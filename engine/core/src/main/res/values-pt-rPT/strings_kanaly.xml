@@ -15,4 +15,6 @@
     <string name="kino_clip_blocked">O vídeo não abriu</string>
     <string name="kino_next_part">Próxima parte dentro de <xliff:g id="seconds">%1$d</xliff:g> s</string>
     <string name="kino_next_clip">Próximo vídeo dentro de <xliff:g id="seconds">%1$d</xliff:g> s</string>
+    <string name="kino_no_link">Sem ligação ao catálogo</string>
+    <string name="kino_closed">O seu operador bloqueia o YouTube</string>
 </resources>

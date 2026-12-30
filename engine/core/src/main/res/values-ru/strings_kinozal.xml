@@ -22,7 +22,6 @@
     <string name="kino_any">Любой</string>
     <string name="kino_reset">Сбросить</string>
     <string name="kino_none">Таких фильмов нет</string>
-    <string name="kino_offline">Список фильмов не загрузился</string>
     <string name="kino_empty">Источники выключены</string>
     <string name="kino_set_up">Настроить</string>
     <string name="kino_everywhere">Все источники</string>

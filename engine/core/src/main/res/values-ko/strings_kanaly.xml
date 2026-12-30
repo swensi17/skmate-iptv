@@ -15,4 +15,6 @@
     <string name="kino_clip_blocked">동영상이 열리지 않았습니다</string>
     <string name="kino_next_part">다음 부분까지 <xliff:g id="seconds">%1$d</xliff:g>초</string>
     <string name="kino_next_clip">다음 동영상까지 <xliff:g id="seconds">%1$d</xliff:g>초</string>
+    <string name="kino_no_link">카탈로그에 연결할 수 없습니다</string>
+    <string name="kino_closed">통신사가 YouTube를 차단했습니다</string>
 </resources>

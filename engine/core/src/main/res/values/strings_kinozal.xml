@@ -44,8 +44,6 @@
     <string name="kino_reset">Reset</string>
     <!-- Shown when nothing fits the filters. -->
     <string name="kino_none">No such films</string>
-    <!-- Shown with a Retry button. -->
-    <string name="kino_offline">The list of films did not load</string>
     <!-- Shown with a Set up button when every library is switched off. -->
     <string name="kino_empty">The sources are off</string>
     <!-- Button: opens the settings of the libraries. -->

@@ -250,4 +250,18 @@ class KinoTest {
         val places = films.mapIndexed { i, film -> place(film.playId(0), if (i == 1) 1f else 0.5f, i.toLong()) }
         assertEquals(listOf("m3", "m1"), goingOn(films, places).map { it.item.key })
     }
+
+    @Test
+    fun `a film's copies on Rutube go by its parts`() {
+        fun film(rt: String) = KinoReader.hallOf(
+            """{"films":[{"id":"m1","n":"Фильм","p":"/a.jpg","yt":["a","b","c"]$rt}]}""",
+        ).films.single()
+        val both = film(""","rt":["web:https://rutube.ru/play/embed/1","",null]""")
+        assertEquals("https://rutube.ru/play/embed/1", both.spareOf(0))
+        assertNull(both.spareOf(1))
+        assertNull(both.spareOf(2))
+        assertNull(both.spareOf(3))
+        assertNull("of another length", film(""","rt":["web:https://rutube.ru/play/embed/1"]""").spareOf(0))
+        assertNull(film("").spareOf(0))
+    }
 }

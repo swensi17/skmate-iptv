@@ -86,7 +86,8 @@ internal fun TrailerPlayerScreen(
     CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
         val context = LocalContext.current
         // Shown one over another without leaving the screen: each has a player of its own.
-        val reel = remember(videoKey) { TrailerReel(clipsOf(videoKey), (film?.startMs ?: 0L) / MS) }
+        val way = rememberReelWay(videoKey, film)
+        val reel = remember(way.key) { TrailerReel(clipsOf(way.key), way.from) }
         val frame = remember(reel) {
             reel.view(context)?.let { SiteFrame(context, it, (reel.spare * context.resources.displayMetrics.density).roundToInt()) }
         }
@@ -116,17 +117,13 @@ internal fun TrailerPlayerScreen(
         }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { reel.pause() }
         LifecycleEventEffect(Lifecycle.Event.ON_START) { reel.wake() }
-        LaunchedEffect(reel, reel.at, reel.started) {
-            if (!reel.started && !reel.failed) {
-                delay(TrailerReel.START_MS)
-                reel.next()
-            }
-        }
+        reelPatience(reel, way)
         val told = if (film == null) face.copy(line = stringResource(R.string.home_trending_trailer)) else face
-        if (frame == null || reel.failed) {
-            trailerFailed(film, sides.takeIf { film?.miss(videoKey) == true }, onExit)
-        } else {
-            trailerWindow(reel, frame, told, marksOf(videoKey, film), sides, onExit)
+        val hasFailed = reel.failed && !way.canTurn
+        if (frame != null && !hasFailed) {
+            trailerWindow(reel, frame, told, marksOf(way.key, film), sides, onExit)
+        } else if (hasFailed) {
+            trailerFailed(film, sides.takeIf { film?.miss(videoKey) == true }, reel.isClosed, onExit)
         }
     }
 
@@ -145,6 +142,8 @@ class ReelFilm(
     val onPlace: (atMs: Long, lengthMs: Long) -> Unit,
     /** The clips that did not open one after another: shared by all that are played in a row. */
     internal val missed: MutableSet<String> = HashSet(),
+    /** The same film at another site. */
+    val spare: String? = null,
     val onOver: () -> Unit,
 ) {
     /** [key] did not open; false: nor did those before it, so the site is shut off and the list does not go on. */
@@ -224,10 +223,10 @@ private fun BoxScope.trailerTouchClose(onExit: () -> Unit) = Box(
 
 /** Its owner shows a clip on YouTube alone: the list goes on past it, as it does at an end. */
 @Composable
-private fun trailerFailed(film: ReelFilm?, sides: ReelSides?, onExit: () -> Unit) {
+private fun trailerFailed(film: ReelFilm?, sides: ReelSides?, isClosed: Boolean, onExit: () -> Unit) {
     val connectivity = koinInject<ConnectivityObserver>()
     val isOnline = remember(connectivity) { connectivity.isOnlineNow() }
-    val next = sides?.follows?.takeIf { isOnline }
+    val next = sides?.follows?.takeIf { isOnline && !isClosed }
     if (next != null) {
         OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
             BackHandler { onExit() }
@@ -239,6 +238,7 @@ private fun trailerFailed(film: ReelFilm?, sides: ReelSides?, onExit: () -> Unit
         return
     }
     val words = when {
+        isClosed && isOnline -> R.string.kino_closed
         film == null -> R.string.player_trailer_blocked_title
         film.isClip -> R.string.kino_clip_blocked
         else -> R.string.kino_blocked

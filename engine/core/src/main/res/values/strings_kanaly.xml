@@ -30,4 +30,8 @@
     <string name="kino_next_part">Next part in <xliff:g id="seconds">%1$d</xliff:g>s</string>
     <!-- Translators: The same, when any other video follows. -->
     <string name="kino_next_clip">Next video in <xliff:g id="seconds">%1$d</xliff:g>s</string>
+    <!-- Translators: Neither server of the film catalogue answers; a button to try again stands under it. -->
+    <string name="kino_no_link">No connection to the catalogue</string>
+    <!-- Translators: Over the picture, short: a video of YouTube did not open because the internet provider blocks the site. -->
+    <string name="kino_closed">Your provider blocks YouTube</string>
 </resources>

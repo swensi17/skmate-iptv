@@ -74,6 +74,23 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         private set
     private var player: ReelPlayer? = null
 
+    /** The site's player has come and takes words. */
+    var isReady by mutableStateOf(false)
+        private set
+
+    /** The player itself said no: the clip is deleted, or kept to its site; or there is no browser engine. */
+    private var isRefused = false
+
+    /** Nothing plays, and nobody said why: the site is closed here. */
+    val isSilent: Boolean get() = failed && !isRefused
+
+    /** YouTube did not come at all, so no other clip of it will. */
+    val isClosed: Boolean get() = isSilent && !isReady && hasSpeed
+
+    /** The last place it was seen at. */
+    var reached = from
+        private set
+
     /** The site shows its advertisement: nothing of ours lies over it, and it is not skipped. */
     var isAd by mutableStateOf(false)
         private set
@@ -100,7 +117,10 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
     fun view(context: Context): View? = runCatching {
         val key = keys.firstOrNull().orEmpty()
         if (SiteTalk.isSite(key)) SiteView(context, key, ::heard, ::shown).also { player = it } else tube(context)
-    }.onFailure { failed = true }.getOrNull()
+    }.onFailure {
+        isRefused = true
+        failed = true
+    }.getOrNull()
 
     private fun tube(context: Context): View =
         YouTubePlayerView(context).apply {
@@ -117,8 +137,19 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
             initialize(Listener(), bare)
         }
 
+    /** It did not begin in time; where the player itself did not come, the other clips are not tried. */
+    fun late() {
+        if (isReady || !hasSpeed) next() else failed = true
+    }
+
+    private fun refused() {
+        isRefused = true
+        next()
+    }
+
     /** The clip did not play, or not in time. */
     fun next() {
+        if (second > 0f) reached = second
         started = false
         come = BEGUN
         second = 0f
@@ -166,6 +197,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
     }
 
     private fun shown() {
+        isReady = true
         nearer(PAGE)
         if (isPlain) started = true
     }
@@ -180,7 +212,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
             SiteHeard.State.PLAY -> begin()
             SiteHeard.State.PAUSE -> playing = false
             SiteHeard.State.END -> if (isOn) over = true
-            SiteHeard.State.ERROR -> next()
+            SiteHeard.State.ERROR -> refused()
             SiteHeard.State.AD -> {
                 isAd = true
                 started = true
@@ -249,6 +281,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
     private inner class Listener : AbstractYouTubePlayerListener() {
         override fun onReady(youTubePlayer: YouTubePlayer) {
             player = Tube(youTubePlayer)
+            isReady = true
             nearer(READY)
             youTubePlayer.loadVideo(keys[at], from)
         }
@@ -271,7 +304,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
 
         override fun onError(youTubePlayer: YouTubePlayer, error: PlayerConstants.PlayerError) {
             Log.w("TrailerPlayer", "trailer error key=${keys[at]} error=$error")
-            next()
+            refused()
         }
 
         override fun onStateChange(youTubePlayer: YouTubePlayer, state: PlayerConstants.PlayerState) {
@@ -295,6 +328,9 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
     companion object {
         /** A clip that has not begun by then gives way to the next one. */
         const val START_MS = 15_000L
+
+        /** A site that has not even answered by then is taken for closed. */
+        const val ANSWER_MS = 8_000L
         const val LOUD = 100
 
         /** YouTube's own words and links are this far from the edges of its page. */

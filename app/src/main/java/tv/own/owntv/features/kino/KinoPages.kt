@@ -225,7 +225,10 @@ internal fun KinoReelScreen(vm: KinoViewModel) {
                 isAsked = told.waits,
             ),
             film = remember(reel) {
-                ReelFilm(reel.startMs, reel.item.isClip, { at, length -> vm.keep(reel, at, length) }, missed) { vm.over(reel) }
+                ReelFilm(
+                    reel.startMs, reel.item.isClip, { at, length -> vm.keep(reel, at, length) },
+                    missed, reel.item.spareOf(reel.part),
+                ) { vm.over(reel) }
             },
             sides = rememberSides(reel, vm),
             onExit = vm::stop,

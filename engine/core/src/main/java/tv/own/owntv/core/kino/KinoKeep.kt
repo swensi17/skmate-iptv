@@ -9,9 +9,9 @@ import java.io.IOException
 
 /**
  * The catalogue kept in [file] together with its mark, the first line. [ask] reads a page of the server by name. The
- * kept one is shown at once; what changed since comes by [news], which asks for a few bytes.
+ * kept one is shown at once; what changed since comes by [news], which asks for a few bytes. [server] is who answered last.
  */
-internal class KinoKeep(private val file: File, private val ask: suspend (String) -> String) {
+internal class KinoKeep(private val file: File, private val server: () -> Int = { 0 }, private val ask: suspend (String) -> String) {
     private class Kept(val mark: String, val hall: KinoHall)
 
     private val lock = Mutex()
@@ -46,11 +46,14 @@ internal class KinoKeep(private val file: File, private val ask: suspend (String
     private suspend fun mark(): String = JSONObject(ask("version")).optString("v")
 
     private suspend fun load(mark: String): Kept {
+        val marked = server()
         val text = ask(if (mark.isEmpty()) LIST else "$LIST?v=$mark")
-        val made = Kept(mark, KinoReader.hallOf(text))
+        // The other server may be a step behind: its list under this mark would never be asked for again.
+        val its = if (server() == marked) mark else ""
+        val made = Kept(its, KinoReader.hallOf(text))
         runCatching {
             val part = File(file.path + ".part")
-            part.writeText("$mark\n$text")
+            part.writeText("$its\n$text")
             part.renameTo(file)
         }
         kept = made

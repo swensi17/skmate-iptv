@@ -15,4 +15,6 @@
     <string name="kino_clip_blocked">影片無法開啟</string>
     <string name="kino_next_part">將在 <xliff:g id="seconds">%1$d</xliff:g> 秒後播放下一部分</string>
     <string name="kino_next_clip">將在 <xliff:g id="seconds">%1$d</xliff:g> 秒後播放下一部影片</string>
+    <string name="kino_no_link">無法連線到片庫</string>
+    <string name="kino_closed">您的電信業者封鎖了 YouTube</string>
 </resources>

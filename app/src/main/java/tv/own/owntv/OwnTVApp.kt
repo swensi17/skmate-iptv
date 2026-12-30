@@ -221,7 +221,9 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             .retryOnConnectionFailure(true)
             .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))
             // TMDB's pictures through SkMate's server where TMDB is closed.
-            .addInterceptor(TmdbPictureFallback(GlobalContext.get().get<TmdbWays>().pictures))
+            .addInterceptor(
+                GlobalContext.get().get<TmdbWays>().let { TmdbPictureFallback(it.pictures, it.spare, it.marks) },
+            )
             .build()
         return ImageLoader.Builder(context)
             .components { add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient })) }

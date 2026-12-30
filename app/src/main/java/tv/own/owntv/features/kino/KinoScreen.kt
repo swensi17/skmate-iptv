@@ -254,7 +254,7 @@ private fun KinoBody(
     Box(touch.onFocusChanged { vm.place.isHeld = it.hasFocus }) {
         when (val show = view.show) {
             KinoShow.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { OwnTVSpinner() }
-            KinoShow.Offline -> KinoNote(vm.place, R.string.kino_offline, R.string.common_retry, vm::load)
+            KinoShow.Offline -> KinoNote(vm.place, R.string.kino_no_link, R.string.common_retry, vm::load)
             KinoShow.Empty -> KinoNote(vm.place, R.string.kino_empty, R.string.kino_set_up, onSetUp)
             is KinoShow.Ready -> when {
                 view.grid == null -> KinoHallRows(vm, view.rows, edges, onGoing, onFilm)

@@ -8,6 +8,7 @@ private const val IMAGES = "https://image.tmdb.org/t/p/"
 private const val MARKS = "https://nutrokstore.xyz/skmate/tv/logo/kn-"
 private const val CLIP = "yt:"
 private const val SITE = "web:"
+private const val SPARE = "web:https://"
 private const val CARD_POSTER = "w342"
 private const val CLIP_STILLS = "https://i.ytimg.com/vi/"
 private const val YEAR = 4
@@ -58,6 +59,8 @@ class KinoItem(
     val cameOut: String = "",
     /** The whole title of a channel's clip, when [name] is a short one. */
     private val raw: String = "",
+    /** Beside each of [links] the same film on Rutube, or nothing: for those YouTube is closed to. */
+    private val spares: List<String> = emptyList(),
 ) {
     /** What is loved: the mark weighs as much as those who gave it. */
     val worth: Double = (mark ?: 0.0) * ln(2.0 + votes)
@@ -73,6 +76,9 @@ class KinoItem(
 
     /** What a wide card shows; the still of a clip is far larger than its card. */
     val wide: String? get() = if (isClip) poster else still() ?: poster
+
+    /** Where else the [part] plays, by the address of its player. */
+    fun spareOf(part: Int): String? = spares.getOrNull(part)?.takeIf { it.startsWith(SPARE) }?.let(::clipOf)
 
     fun still(size: String = "w780"): String? = stillPath?.let { picture(size, it) }
 
@@ -213,6 +219,8 @@ object KinoReader {
             sets = o.optJSONArray("x").strings(),
             links = links,
             isMine = o.optString("w") == "mine",
+            // Of another length it says nothing of which part is which.
+            spares = o.optJSONArray("rt").each { opt(it) as? String ?: "" }.takeIf { it.size == links.size }.orEmpty(),
         )
     }
 

@@ -95,7 +95,7 @@ internal fun MobileKino(playback: MobilePlayback, nav: MobileNav) {
         Tools(vm, view, onAsk = { asked = it }) { if (view.pick.isInside) leave() else vm.choose(KinoPick.None) }
         when (view.show) {
             KinoShow.Loading -> MobileLoading()
-            KinoShow.Offline -> Note(R.string.kino_offline, R.string.common_retry, vm::load)
+            KinoShow.Offline -> Note(R.string.kino_no_link, R.string.common_retry, vm::load)
             KinoShow.Empty -> Note(R.string.kino_empty, R.string.kino_set_up, setUp)
             is KinoShow.Ready -> {
                 val grid = view.grid
