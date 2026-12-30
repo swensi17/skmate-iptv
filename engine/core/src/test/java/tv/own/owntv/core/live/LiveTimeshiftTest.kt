@@ -2,8 +2,11 @@ package tv.own.owntv.core.live
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -53,10 +56,14 @@ class LiveTimeshiftTest {
         val loads = mutableListOf<Pair<Long, Int>>() // startMs to offsetSec
         var liveEdgeRequests = 0
 
+        /** The load under way: until it is over, a stop of the archive is not a new one. */
+        @Volatile private var opening: Job? = null
+
         val timeshift = LiveTimeshift(
             scope = scope,
             playback = playback,
             loadArchive = { _, startMs, offsetSec ->
+                opening = currentCoroutineContext().job
                 loads += startMs to offsetSec
                 if (loadSucceeds) effectiveStart(startMs) else null
             },
@@ -74,6 +81,10 @@ class LiveTimeshiftTest {
                 delay(5)
             }
             throw AssertionError("timed out waiting for $what")
+        }
+
+        fun awaitOpened(count: Int) = await("load $count") {
+            loads.size == count && opening?.isCompleted == true && timeshift.watchingWallMs.value != null
         }
 
         fun stop() = scope.cancel()
@@ -372,7 +383,7 @@ class LiveTimeshiftTest {
         val h = Harness()
         try {
             h.timeshift.beginAt(channel, 7_200)
-            h.await("the first load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            h.awaitOpened(1)
             val start = h.loads[0].first
             h.playback.positionMs = 1_800_000 // half an hour in
             h.now += 1_800_000
@@ -388,12 +399,12 @@ class LiveTimeshiftTest {
         val h = Harness()
         try {
             h.timeshift.beginAt(channel, 7_200)
-            h.await("the first load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            h.awaitOpened(1)
             val start = h.loads[0].first
             h.timeshift.resume(channel, played = true)
-            h.await("the second load") { h.loads.size == 2 && h.timeshift.watchingWallMs.value != null }
+            h.awaitOpened(2)
             h.timeshift.resume(channel, played = false) // nothing came: the same moment again
-            h.await("the third load") { h.loads.size == 3 && h.timeshift.watchingWallMs.value != null }
+            h.awaitOpened(3)
             assertEquals(start, h.loads[2].first)
             h.timeshift.resume(channel, played = true) // it played and stopped there again
             h.await("the fourth load") { h.loads.size == 4 }
@@ -406,7 +417,7 @@ class LiveTimeshiftTest {
         val h = Harness(coalesceMs = 60)
         try {
             h.timeshift.beginAt(channel, 7_200)
-            h.await("the first load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            h.awaitOpened(1)
             val start = h.loads[0].first
             h.playback.positionMs = 1_800_000
             h.now += 1_800_000
@@ -422,7 +433,7 @@ class LiveTimeshiftTest {
         val h = Harness(coalesceMs = 60)
         try {
             h.timeshift.beginAt(channel, 7_200)
-            h.await("the first load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            h.awaitOpened(1)
             h.timeshift.scrub(channel, 600)
             assertTrue(h.timeshift.resume(channel, played = true))
             h.await("the second load") { h.loads.size == 2 }
