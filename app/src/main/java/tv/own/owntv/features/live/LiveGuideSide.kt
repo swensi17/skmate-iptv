@@ -529,7 +529,7 @@ internal fun LiveGuideSideHost(
 }
 
 /** How long the side guide takes to slide in and out, and the share of its width it travels. */
-internal const val GUIDE_SLIDE_MS = 220
+internal const val GUIDE_SLIDE_MS = 170
 private const val GUIDE_SLIDE_PART = 4
 
 /** One day: weekday over date; the day being read is marked, today in brand blue. */

@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.FocusBar
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.PartText
 import tv.own.owntv.ui.stage.chosenFocusRing
@@ -1262,11 +1263,11 @@ private fun ChannelLine(
     ) {
     // The archive as on the channels screen: the blue tag in the row's top-right corner, the name stopping short of it.
     androidx.compose.foundation.layout.Box(modifier.fillMaxWidth()) {
+    if (focused) FocusBar(c.focus)
     Row(
         Modifier
             .fillMaxWidth()
             .height(rowHeight ?: tv.own.owntv.ui.stage.fittedRow(channelRowHeight()))
-            .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .chosenFocusRing(focused)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)

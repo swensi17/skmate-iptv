@@ -37,9 +37,6 @@
         <error line="60" column="11" source="standard:wrapping" />
         <error line="60" column="15" source="standard:wrapping" />
     </file>
-    <file name="app/src/main/java/tv/own/owntv/MainActivity.kt">
-        <error line="225" column="27" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/tv/own/owntv/OwnTVApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
@@ -385,8 +382,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
-        <error line="409" column="11" source="standard:property-naming" />
-        <error line="621" column="1" source="standard:kdoc" />
+        <error line="410" column="11" source="standard:property-naming" />
+        <error line="623" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="107" column="5" source="standard:spacing-between-declarations-with-comments" />
@@ -483,7 +480,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt">
-        <error line="121" column="1" source="standard:kdoc" />
+        <error line="120" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -495,8 +492,8 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="190" column="9" source="standard:property-naming" />
         <error line="191" column="9" source="standard:property-naming" />
+        <error line="192" column="9" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -791,11 +788,11 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="222" column="1" source="standard:spacing-between-declarations-with-annotations" />
         <error line="224" column="32" source="standard:annotation" />
-        <error line="997" column="19" source="standard:wrapping" />
-        <error line="1000" column="27" source="standard:wrapping" />
-        <error line="1077" column="18" source="standard:wrapping" />
-        <error line="1078" column="94" source="standard:wrapping" />
-        <error line="1477" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="996" column="19" source="standard:wrapping" />
+        <error line="999" column="27" source="standard:wrapping" />
+        <error line="1076" column="18" source="standard:wrapping" />
+        <error line="1077" column="94" source="standard:wrapping" />
+        <error line="1476" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -814,7 +811,6 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageSidePanel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="147" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/theme/Animations.kt">
         <error line="29" column="36" source="standard:annotation" />

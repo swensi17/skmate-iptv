@@ -72,7 +72,6 @@ import tv.own.owntv.ui.components.Wordmark
 import tv.own.owntv.ui.components.rememberAppliedIcon
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
-import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.stageGlass
@@ -193,7 +192,7 @@ fun StageRail(
         StageRailOrder.filter { it == MainSection.SEARCH || it in visibleSections } + MainSection.MORE
     }
 
-    // Slide in from the edge (320 ms, or a snap with animations off): the capsule when it leaves
+    // Slide in from the edge (a snap with animations off): the capsule when it leaves
     // HIDDEN, the open rail each time it opens.
     val slide = remember { Animatable(if (state == RailState.HIDDEN) -1f else 0f) }
     // Only the strip moves, over a screen that stands still: a weak box has no more than one layer to shift.
@@ -381,7 +380,7 @@ private val MainSection.stageIcon: OwnTVIcon
         MainSection.MORE, MainSection.SETTINGS -> OwnTVIcon.TILES
     }
 
-/** `.edge`: 7 × 150 at the screen edge, accent, glowing 22 px at 80% and 60 px at 35%, 90% opaque. */
+/** `.edge`: 7 × 150 at the screen edge, accent, 90% opaque. */
 @Composable
 private fun RailEdgeGlow(modifier: Modifier) {
     val accent = stageAccent.accent
@@ -391,8 +390,6 @@ private fun RailEdgeGlow(modifier: Modifier) {
             .alpha(0.9f)
             .drawBehind {
                 val r = 7.mpx.toPx()
-                drawBoxShadow(accent.copy(alpha = 0.35f), 60.mpx.toPx(), r)
-                drawBoxShadow(accent.copy(alpha = 0.8f), 22.mpx.toPx(), r)
                 // border-radius: 0 7 7 0 — square against the screen edge, round on the inside.
                 drawRoundRect(accent, cornerRadius = CornerRadius(r))
                 drawRect(accent, size = size.copy(width = size.width / 2f))
@@ -616,7 +613,7 @@ object TvBoxPanels {
 val TvBoxPanelLight = androidx.compose.ui.graphics.Color(0xFFEFF2F5)
 
 /** The menu slides out for this long. */
-private const val RAIL_SLIDE_MS = 300
+internal const val RAIL_SLIDE_MS = 170
 
 /** The rail pulls focus onto its selected item at most this often (see the entry in [StageRail]). */
 private const val ENTRY_PULL_GAP_MS = 300L

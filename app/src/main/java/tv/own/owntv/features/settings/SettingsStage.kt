@@ -94,6 +94,7 @@ import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.arrives
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
@@ -501,7 +502,8 @@ private fun SettingsSidePage(
 
 /**
  * A page of Settings: the whole screen in one colour, the title, then [content] (the rows, or the list of groups) in a
- * column wide enough to read at a glance. It is there and gone in one frame, and nothing under it is drawn.
+ * column wide enough to read at a glance. It is there in one frame, its content comes in after; nothing under it is
+ * drawn.
  */
 @Composable
 fun SettingsSheet(
@@ -532,7 +534,7 @@ fun SettingsSheet(
         // the first key on the remote leaves touch mode, and the next try lands, so the remote works again.
         while (!sheetHasFocus && (first || hostView.isInTouchMode)) {
             runCatching { sheetFocus.requestFocus() }
-            kotlinx.coroutines.delay(SHEET_REFOCUS_MS)
+            kotlinx.coroutines.delay(if (hostView.isInTouchMode) SHEET_REFOCUS_MS else SHEET_FIRST_FOCUS_MS)
         }
     }
     BoxWithConstraints(modifier.fillMaxSize().background(sheetFill()).keepsTaps()) {
@@ -545,7 +547,7 @@ fun SettingsSheet(
             tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
         ) {
             val pageW = settingsPageWidth(screenW, wide)
-            Column(Modifier.padding(start = SettingsPageStart).width(pageW).fillMaxHeight()) {
+            Column(Modifier.padding(start = SettingsPageStart).arrives(title).width(pageW).fillMaxHeight()) {
                 // A sheet with no title starts with its rows.
                 if (title.isEmpty() && headerTools == null) {
                     androidx.compose.foundation.layout.Spacer(Modifier.height(UNTITLED_TOP.mpx))
@@ -1802,7 +1804,7 @@ private fun focusedBlue(focused: Boolean, content: @Composable () -> Unit) {
 private const val CHOICE_ROW_SHEET = 84
 private const val CHOICE_TEXT_SHEET = 24
 
-private const val SHEET_FIRST_FOCUS_MS = 250L
+private const val SHEET_FIRST_FOCUS_MS = 50L
 private const val SHEET_REFOCUS_MS = 700L
 private const val UNTITLED_TOP = 28
 private const val CHOICE_HEADING_SHEET = 22
