@@ -27,5 +27,7 @@ describe("Back over the picture", () => {
 describe("going round chosen in the settings (#6340)", () => {
   it("is asked by the categories as by the channels", () => {
     expect(live).toMatch(/pastEnd\(at, dir, all\.length, \{[^}]*chosen: p\.settings\.listWrap \}\)/);
+    // over the search that stands above many categories: it took the press (seen in the app)
+    expect(live).toMatch(/p\.settings\.listWrap && !e\.repeat && first > 0/);
   });
 });
