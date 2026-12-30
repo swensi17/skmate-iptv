@@ -110,7 +110,8 @@ class HallMoveTest {
         println("read, mcs: ${spent { KinoReader.hallOf(text) }}; rows, mcs: ${spent { kinoRows(hall.films, hall) }}")
         val last = LastMade<List<KinoRow>>()
         val first = last.of(hall) { kinoRows(hall.films, hall) }
-        println("rows of a hall opened again, mcs: ${spent { assertSame(first, last.of(hall) { kinoRows(hall.films, hall) }) }}")
+        val again = spent { assertSame(first, last.of(hall) { kinoRows(hall.films, hall) }) }
+        println("rows of a hall opened again, mcs: $again")
         assertTrue(rows.size > 15)
     }
 
