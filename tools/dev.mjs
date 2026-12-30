@@ -62,10 +62,18 @@ const page = async () => {
 const ws = new WebSocket((await page()).webSocketDebuggerUrl);
 await new Promise((r) => { ws.onopen = r; });
 let n = 0;
-const send = (method, params = {}) => ws.send(JSON.stringify({ id: ++n, method, params }));
+const send = (method, params = {}, sessionId) => ws.send(JSON.stringify({ id: ++n, method, params, ...(sessionId ? { sessionId } : {}) }));
+const frames = `(() => {\n${readFileSync(join(bridge, "frames.js"), "utf8")}\n})();`;
 ws.onmessage = async (m) => {
   const e = JSON.parse(m.data);
-  if (e.method !== "Fetch.requestPaused") return;
+  if (e.method === "Target.attachedToTarget") { // кадр сайта: своё правило до его первого кода
+    const id = e.params.sessionId;
+    send("Page.enable", {}, id);
+    send("Page.addScriptToEvaluateOnNewDocument", { source: frames, runImmediately: true }, id);
+    send("Runtime.runIfWaitingForDebugger", {}, id);
+    return;
+  }
+  if (e.method !== "Fetch.requestPaused" || e.sessionId) return;
   const { requestId, request } = e.params;
   try {
     const url = new URL(request.url);
@@ -79,6 +87,7 @@ send("Network.enable");
 send("Network.setCacheDisabled", { cacheDisabled: true });
 send("Fetch.enable", { patterns: [{ urlPattern: "http://tauri.localhost/*" }] });
 send("Page.enable");
+send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: "iframe" }] });
 send("Page.addScriptToEvaluateOnNewDocument", { source: parts.map((p) => `(() => {\nif (window !== window.top) return;\n${p}\n})();`).join("\n") });
 send("Page.reload", { ignoreCache: true });
 console.log(`готово: экраны из ${web}`);

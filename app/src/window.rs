@@ -197,6 +197,7 @@ pub fn open(app: &AppHandle, paths: &Paths, bridge: &str) -> tauri::Result<Webvi
         // Страница прозрачна там, где под ней картинка.
         .background_color(Color(0, 0, 0, 0))
         .initialization_script(bridge)
+        .initialization_script_for_all_frames(concat!("(() => {\n", include_str!("../../ui/bridge/frames.js"), "\n})();"))
         // Файл, брошенный в окно, получает страница, а не Tauri.
         .disable_drag_drop_handler()
         .build()?;
