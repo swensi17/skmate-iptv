@@ -1,5 +1,6 @@
 package tv.own.owntv.core.kino
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -66,8 +67,12 @@ internal class KinoWays(
         try {
             val text = get(SERVERS[server] + name)
             if (isWhole(name, text)) Answer(server, text) else Answer(server, null, IOException("$name: not whole"))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: IOException) {
             Answer(server, null, e)
+        } catch (e: RuntimeException) {
+            Answer(server, null, IOException(name, e))
         }
     }
 

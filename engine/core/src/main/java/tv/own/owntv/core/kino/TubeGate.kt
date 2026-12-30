@@ -1,5 +1,6 @@
 package tv.own.owntv.core.kino
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -88,9 +89,14 @@ class TubeGate(
 
     private suspend fun isReached(): Boolean = heard(reaches)
 
+    /** It is asked at every start, so nothing that goes wrong in a device's own network code may close the app. */
     private suspend fun heard(ask: suspend () -> Boolean): Boolean = try {
         ask()
+    } catch (e: CancellationException) {
+        throw e
     } catch (_: IOException) {
+        false
+    } catch (_: RuntimeException) {
         false
     }
 

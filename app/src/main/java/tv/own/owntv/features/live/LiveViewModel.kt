@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import tv.own.owntv.core.util.BackgroundErrors
 import androidx.paging.Pager
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
@@ -145,7 +146,7 @@ class LiveViewModel(
     private val recordings: tv.own.owntv.core.recording.RecordingManager,
     private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink,
     private val searchReader: tv.own.owntv.core.content.SearchReader,
-) : ViewModel(), ChannelGuide {
+) : ViewModel(BackgroundErrors.screenScope()), ChannelGuide {
 
     /** The "On now" list being shown: which one, and what was found (null items while it is loading). */
     data class PickState(val pick: tv.own.owntv.core.content.SmartPick, val items: List<tv.own.owntv.core.content.ProgrammeSearchResult>?)
