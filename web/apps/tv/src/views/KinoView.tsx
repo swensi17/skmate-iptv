@@ -37,7 +37,7 @@ function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: numb
     <button class={`kn-card ${LOOK[p.look]}${p.look !== "top" ? "" : p.place === 1 ? " one" : p.place === 10 ? " ten" : ""}`} data-focus={p.id} onClick={() => p.onOpen(p.it)} onFocus={ahead} onPointerEnter={ahead}>
       {p.look === "top" ? <span class="kn-place" data-n={p.place} aria-hidden="true">{p.place}</span> : null}
       <span class="kn-pic">
-        <Poster src={f.t !== undefined ? p.it.poster : p.look === "wide" ? stillOf(p.it) : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
+        <Poster src={f.t !== undefined ? p.it.poster : p.look === "wide" ? stillOf(p.it, "w500") : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
         {f.r ? <span class="kn-rate">{f.r.toFixed(1)}</span> : null}
         {f.t ? <span class="kn-time">{lengthOf(f.t)}</span> : null}
         {p.look === "big" ? <span class="kn-over"><RunName class="kn-name" text={p.it.name} /><span class="kn-sub">{sub}</span></span> : null}
@@ -388,7 +388,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
                 <Strip id="cont" name={t("vodContinue")} full>
                   {p.continued.map((r) => (
                     <button class="kn-card kn-w" key={r.itemId} data-focus={`kn-cont-${r.itemId}`} onClick={() => p.onContinue(r)}>
-                      <span class="kn-pic"><Poster src={stillOf(r.item as KinoItem) ?? r.poster} name={r.name} /><span class="kn-bar"><i style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span></span>
+                      <span class="kn-pic"><Poster src={stillOf(r.item as KinoItem, "w500") ?? r.poster} name={r.name} /><span class="kn-bar"><i style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span></span>
                       <RunName class="kn-name" text={r.name} />
                     </button>
                   ))}

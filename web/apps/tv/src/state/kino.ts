@@ -363,7 +363,7 @@ export function rowsOf(items: readonly KinoItem[], words: Record<string, string>
   const sets = (id: string, look: string, least: number) => tiles(id, "tile", hall.sets.filter((s) => look.split(" ").indexOf(s.look) >= 0 && n(s.id) >= least).sort((a, b) => n(b.id) - n(a.id)).map((s) => {
     const best = all.find((it) => it.kino.b && !shown.has(it.kino.b) && (it.kino.x ?? []).indexOf(s.id) >= 0) ?? count.get(s.id)?.best;
     if (best?.kino.b) shown.add(best.kino.b);
-    return { id: s.id, name: s.name, pic: (best && stillOf(best)) ?? "", of: "set" as const };
+    return { id: s.id, name: s.name, pic: (best && stillOf(best, "w500")) ?? "", of: "set" as const };
   }).filter((x) => x.pic));
   const world = (it: KinoItem) => it.kino.s === "world";
   const adult = all.filter((it) => !toon(it)), main = adult.filter((it) => !world(it));
