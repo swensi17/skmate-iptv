@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import androidx.compose.ui.input.key.Key
 import java.lang.reflect.Proxy
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
@@ -29,6 +30,8 @@ class FilmSkipsTest {
         canShow = true
         begin(SkipMarks.of("""{"d":100,"s":[[10,30,"ad"],[90,100,"ad"]]}"""))
     }
+
+    private fun ok() = skips.keys.takes(Key.DirectionCenter, isDown = true, isAnew = true)
 
     private fun at(second: Double, isPlaying: Boolean = true) {
         place.value = (second * 1_000).toLong()
@@ -83,8 +86,35 @@ class FilmSkipsTest {
         at(96.0)
         assertNull(skips.waited)
         assertEquals(96_000L, place.value)
-        assertTrue(skips.takesOk(0))
+        assertTrue(ok())
         assertEquals(99_000L, place.value)
+    }
+
+    @Test
+    fun `a key taken by the buttons is theirs till it is let go, one held since before them is not`() {
+        at(10.0)
+        assertFalse("wound past", skips.keys.takes(Key.DirectionRight, isDown = true, isAnew = false))
+        assertTrue(ok())
+        assertNull(skips.offer)
+        assertTrue("held on", skips.keys.takes(Key.DirectionCenter, isDown = true, isAnew = false))
+        assertTrue("let go", skips.keys.takes(Key.DirectionCenter, isDown = false, isAnew = false))
+        assertFalse(ok())
+    }
+
+    @Test
+    fun `a window closed over the controls does not call the remote back to the buttons`() {
+        skips.keys.raise(true)
+        at(10.0)
+        assertEquals(SkipKey.SKIP, skips.keys.lit)
+        assertTrue(skips.keys.takes(Key.DirectionDown, isDown = true, isAnew = true))
+        skips.canShow = false
+        at(11.0)
+        skips.canShow = true
+        at(12.0)
+        assertNotNull(skips.offer)
+        assertNull(skips.keys.lit)
+        skips.keys.raise(false)
+        assertEquals("nowhere else to be", SkipKey.SKIP, skips.keys.lit)
     }
 
     @Test
@@ -92,7 +122,7 @@ class FilmSkipsTest {
         skips.mode = SkipMode.INTROS
         at(10.0)
         assertNull(skips.offer)
-        assertFalse(skips.takesOk(0))
+        assertFalse(ok())
         skips.mode = SkipMode.ASK
         at(10.0)
         assertNotNull(skips.offer)

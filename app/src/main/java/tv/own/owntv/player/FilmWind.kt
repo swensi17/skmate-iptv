@@ -79,11 +79,8 @@ internal class FilmWind(private val player: PlaybackEngine, private val skips: F
     var presses by mutableIntStateOf(0)
         private set
 
-    /** Whether the key winds or skips a part; then it has done so. Left is always back, as on the timeline. */
-    fun takes(e: KeyEvent): Boolean = when (e.key) {
-        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> skips?.takesOk(e.nativeKeyEvent.repeatCount) == true
-        else -> winds(e.key)
-    }
+    /** Whether the key winds; then it has done so. Left is always back, as on the timeline. */
+    fun takes(e: KeyEvent): Boolean = winds(e.key)
 
     /** The key that has stopped or started the film: till it is let go it presses nothing that comes under it. */
     private var held: Key? = null
@@ -98,11 +95,13 @@ internal class FilmWind(private val player: PlaybackEngine, private val skips: F
         return true
     }
 
+    /** The key belongs to the buttons that skip a part, or it is the one still held since it stopped the film. */
     fun holds(e: KeyEvent): Boolean {
-        if (held != e.key) return false
         val isAnew = e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0
-        if (isAnew || e.type == KeyEventType.KeyUp) held = null
-        return !isAnew
+        val isTaken = skips?.keys?.takes(e.key, isDown = e.type == KeyEventType.KeyDown, isAnew = isAnew) == true
+        val isHeld = held == e.key
+        if (isHeld && (isAnew || e.type == KeyEventType.KeyUp)) held = null
+        return isTaken || (isHeld && !isAnew)
     }
 
     private fun winds(key: Key): Boolean {
@@ -137,11 +136,11 @@ internal fun rememberFilmWind(player: PlaybackEngine): FilmWind {
 internal fun windsFilm(hasArchive: Boolean, isLive: Boolean, duration: Long): Boolean =
     !hasArchive && !isLive && duration > 0L
 
-/** Over the picture with the controls up or not: how far it was wound and the button that skips a part. */
+/** Over the picture with the controls up or not: how far it was wound and the buttons that skip a part. */
 @Composable
 internal fun BoxScope.FilmOver(wind: FilmWind, isUp: Boolean, isFine: Boolean, isAlone: Boolean, play: FocusRequester) {
     FilmWound(wind, isHidden = !isUp && isFine)
-    SkipButton(isUp, canShow = isFine && isAlone, play)
+    SkipButtons(isUp, canShow = isFine && isAlone, play)
 }
 
 /** A dark plate at the side the film goes to: the arrows, the seconds of this run and the new place. */
