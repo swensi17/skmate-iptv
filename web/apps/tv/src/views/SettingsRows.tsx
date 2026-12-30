@@ -516,6 +516,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     editor: choice(sounds, s.audioLang, (v) => set({ audioLang: v })) });
   // The TV's own output decides (#4928): said where people look for a switch.
   add({ key: "vp_surround", icon: "AUDIO", title: t("surroundTitle"), line: t("surroundDesc"), find: "Pass Through", hidden: detectPlatform() === "browser" });
+  const KW = kinoWords();
+  const skips = [{ value: "auto", label: KW.skipAuto, desc: KW.skipAutoHint, recommended: true }, { value: "ask", label: KW.skipAsk }, { value: "off", label: KW.skipOff, desc: KW.skipFrom }] as Array<Choice<Settings["skipParts"]>>;
+  add({ key: "vp_skip", icon: "AUTOPLAY_NEXT", title: KW.skipSet as string, line: skips.find((x) => x.value === s.skipParts)?.label, editor: choice(skips, s.skipParts, (v) => set({ skipParts: v })) });
   add({ key: "vp_vod_buffer", icon: "DOWNLOADS", title: t("sa_settings_vod_buffer"), line: vodBufferLabel(s.vodBuffer),
     editor: choice([0, 10, 20, 30, 60, 120, 300].map((n) => ({ value: n, label: vodBufferLabel(n), recommended: n === 0 })), s.vodBuffer, (v) => set({ vodBuffer: v })) });
   add({ key: "vp_channel_numbers", icon: "LIVE_TV", title: t("sa_settings_channel_numbers"), find: t("sa_settings_line_channel_numbers"), end: sw(s.showNumbers), ok: () => set({ showNumbers: !s.showNumbers }) });
@@ -941,7 +944,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_pictures", "recent_preview", "home_row", "recent_limit", "recent_clear",
     { h: "sa_common_nav_movies" }, "film_trailer", "film_picks"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
-  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_audio_lang", "vp_surround", "vp_external", "vp_mini", "vp_vod_buffer",
+  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_audio_lang", "vp_surround", "vp_external", "vp_mini", "vp_skip", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_preview", "vp_panel_dwell", "vp_live_latency", "vp_latency_sources", "vp_zap_spinner", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],
