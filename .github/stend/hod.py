@@ -23,6 +23,7 @@ def tap(*words,wait=10,after=2,must=True,exact=False):
         N=nodes()
         for w in words:
             for s,b,c,_ in N:
+                if exact and s.isdigit() and b[1]<200: continue
                 if ('EditText' in c) if w=='#edit' else (w.lower()==s.lower() if exact else w.lower() in s.lower()):
                     hit(b); print('нажато',w,'->',s[:60]); time.sleep(after); return True
         time.sleep(1)
@@ -52,18 +53,26 @@ def mode(m):
     keep('shared_prefs/device_mode.xml',f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"mode\">{m}</string>\n</map>\n".encode())
 isTv=sys.argv[1]=='tv'
 adb('logcat','-G','8M'); print(adb('root')); time.sleep(4); adb('wait-for-device')
-print(adb('install','-r','-g','a.apk',t=200)); sh('settings put system accelerometer_rotation 0'); sh('settings put secure immersive_mode_confirmations confirmed')
+print(adb('install','-r','-g','a.apk',t=200)); sh('settings put system accelerometer_rotation 0'); sh('settings put secure immersive_mode_confirmations confirmed'); sh('settings put global hide_error_dialogs 1')
 mode('PHONE'); start(25); shot('pervyi')
 tap('Принять'); tap('Добавить плейлист'); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); key(BACK) if not isTv else key(BACK)
 time.sleep(1); shot('adres'); tap('Начать импорт',after=20); tap('Позже',wait=3,must=False); shot('import'); names('после импорта')
 sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',pref('metadata_server_url','http://10.0.2.2:8000')+pref('skip_parts','ask'))
 if isTv: mode('TV'); sh('wm size 1920x1080'); sh('wm density 320'); time.sleep(4)
 
-def home(): start(14); tap('Больше не напоминать',wait=4 if isTv else 1,must=False); tap('Позже',wait=1,must=False)
+def home():
+    start(16)
+    if isTv and any('Больше не напоминать' in t for t,_,_,_ in nodes()): key(DOWN); key(DOWN); shot('chat'); key(OK); time.sleep(2)
+    if isTv: return
+    tap('Больше не напоминать',wait=1,must=False); tap('Позже',wait=1,must=False)
 home(); shot('dom'); names('дом'); alive('dom')
-ICON={'Поиск':603,'Медиатека':533}
+STEPS={'Поиск':3,'Медиатека':2}
 def goto(*w):
-    if isTv: sh(f'input tap 52 {ICON[w[0]]}'); time.sleep(5); return
+    if isTv:
+        for _ in range(5): key(LEFT)
+        time.sleep(1); shot('menu')
+        for _ in range(STEPS[w[0]]): key(DOWN,.6)
+        shot('menu-'+w[0]); key(OK); time.sleep(6); return
     if not tap(*w,wait=3,after=4,must=False,exact=True):
         for _ in range(3): key(LEFT)
         time.sleep(1); shot('menu'); names('меню'); tap(*w,wait=5,after=4)
@@ -71,10 +80,12 @@ def watch(e,wait=0):
     """Серия e с начала: поиск, страница сериала, серия."""
     print(f'--- серия {e}'); home(); goto('Поиск'); 
     if e==2: shot('poisk0'); names('поиск')
-    tap('#edit',wait=5,must=False); sh('input text Thrones'); time.sleep(4)
+    
+    (None if any(f and 'EditText' in c for _,_,c,f in nodes()) else tap('#edit',wait=5,must=False)); sh('input text Thrones'); time.sleep(4)
     if not isTv: key(BACK)
     if not tap('Game of Thrones',after=6,must=False,exact=True): shot('poisk'); names('поиск'); key(66); time.sleep(3); tap('Game of Thrones',after=6)
     if e==2: shot('serial'); names('сериал')
+    if isTv and e==2: key(DOWN); shot('serial-vniz')
     if not tap(str(e),wait=4,after=0,must=False,exact=True): names('сериал'); tap(f'Серия {e}',f'{e}. ',f'S01E{e:02d}','Смотреть',after=0)
     time.sleep(wait)
 def press(k,word,gap=1.5): print('  клавиша',word); key(k,gap)
