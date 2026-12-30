@@ -8,3 +8,7 @@ put('features/kino/KinoScreen.kt','    val place = vm.place\n','    tv.own.owntv
 put('features/kino/KinoRows.kt','    val density = LocalDensity.current\n','    tv.own.owntv.probe.ScrollProbe("ряд", place.strip(id))\n','private fun <T> kinoStrip(')
 put('features/movies/PickRows.kt','    val place = shelf.place\n','    tv.own.owntv.probe.ScrollProbe("подборка", place.state(row.key))\n','private fun <T> pickLine(')
 put('features/movies/MoviesScreen.kt','CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {\n','                            tv.own.owntv.probe.ScrollProbe("сетка", effectiveGridState)\n','Spacer(Modifier.height(VodFit.GRID_GAP.mpx))')
+# The app's own check of texts: the words of the probe are declared for the log, in this checkout alone.
+import subprocess
+for f,t in (('features/kino/KinoRows.kt','ряд'),('features/kino/KinoScreen.kt','зал'),('features/movies/MoviesScreen.kt','сетка'),('features/movies/PickRows.kt','подборка'),('probe/ScrollProbe.kt','$name-${System.identityHashCode(list)}|$it'),('probe/ScrollProbe.kt','ScrollProbe')):
+    subprocess.run([sys.executable,'tools/i18n/check_hardcoded_strings.py','classify-safe','--path','app/src/main/java/tv/own/owntv/'+f,'--text',t,'--category','log'],cwd=sys.argv[1],check=True)
