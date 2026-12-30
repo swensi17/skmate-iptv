@@ -11,5 +11,5 @@ await w.send("Page.navigate", { url: "https://skmate.uz/version.json" }); await 
 await w.ev(`(()=>{const m=${JSON.stringify(mine)};localStorage.clear();for(const k in m)localStorage[k]=m[k];return 1})()`);
 await w.send("Page.navigate", { url: "https://skmate.uz/?msx=1" }); 
 for (let i = 0; i < 60 && !(await w.ev(`location.protocol==='http:' && !!document.querySelector('[data-focus^=ch-],[data-focus=terms-accept],[data-focus=sw-next]')`).catch(() => false)); i++) await sleep(500);
-await sleep(1500); console.log("адрес", await w.ev("location.href.slice(0,80)"), "плейлист на месте:", await w.ev(`(localStorage['skmate.playlists.v1']||'').length > 20`), await w.where()); await w.shot("plain.jpg");
-await w.send("Page.navigate", { url: "https://skmate.uz/?msx=1" }); await sleep(6000); console.log("второй запуск", await w.ev("location.href.slice(0,80)"), await w.ev(`(localStorage['skmate.playlists.v1']||'').length > 20`), await w.where()); await w.send("Fetch.disable"); w.done();
+await sleep(1500); console.log("адрес", await w.ev("location.href.slice(0,80)"), "плейлист на месте:", await w.ev(`(localStorage['skmate.playlists.v1']||'').indexOf('k.m3u') > 0`), await w.where()); await w.shot("plain.jpg");
+await w.send("Page.navigate", { url: "https://skmate.uz/?msx=1" }); await sleep(6000); console.log("второй запуск", await w.ev("location.href.slice(0,80)"), await w.ev(`(localStorage['skmate.playlists.v1']||'').indexOf('k.m3u') > 0`), await w.where()); await w.send("Fetch.disable"); w.done();
