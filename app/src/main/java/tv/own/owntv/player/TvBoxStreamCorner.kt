@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.InfoClockPlace
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -137,7 +137,7 @@ private fun factTag(text: String) {
         text, style = stageText(FACT_TEXT, SEMI_BOLD).copy(fontFeatureSettings = TABULAR), color = Soft,
         maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier
-            .border(FACT_FRAME.mpx, Color.White.copy(alpha = FACT_FRAME_ALPHA), RoundedCornerShape(FACT_CORNER.mpx))
+            .border(FACT_FRAME.mpx, Color.White.copy(alpha = FACT_FRAME_ALPHA), StageCornerShape)
             .padding(horizontal = 7.mpx, vertical = 2.mpx),
     )
 }
@@ -194,7 +194,6 @@ private const val HD_LINES = 720
 
 private const val FACT_FRAME = 1
 private const val FACT_FRAME_ALPHA = 0.5f
-private const val FACT_CORNER = 5
 private const val TABULAR = "tnum"
 private val Soft = Color.White.copy(alpha = 0.8f)
 private const val MINUTE_MS = 60_000L

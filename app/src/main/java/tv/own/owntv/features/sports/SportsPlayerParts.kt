@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageTag
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -154,7 +154,7 @@ fun GoalToast(alert: MatchAlert, modifier: Modifier = Modifier) {
     Row(
         modifier
             .width(525.mpx)
-            .background(Color(0xD906090B), RoundedCornerShape(21.mpx))
+            .background(Color(0xD906090B), StageCornerShape)
             .padding(horizontal = 24.mpx, vertical = 18.mpx),
         horizontalArrangement = Arrangement.spacedBy(18.mpx),
         verticalAlignment = Alignment.CenterVertically,

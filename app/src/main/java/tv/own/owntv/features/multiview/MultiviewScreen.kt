@@ -2,6 +2,7 @@ package tv.own.owntv.features.multiview
 
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.stage.chosenFocusRing
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
@@ -342,7 +343,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TileCaption(name: String
         Modifier
             .align(Alignment.BottomStart)
             .padding(10.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(StageCornerShape)
             .background(hudShade(0.55f))
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,

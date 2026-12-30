@@ -1,6 +1,8 @@
 package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.ui.theme.stageTone
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.ui.theme.LocalStagePalette
 import androidx.compose.foundation.background
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -284,9 +285,9 @@ private fun GlassBackgroundPreview() {
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(18.mpx))
+                .clip(StageCornerShape)
                 .background(stageTone(Color(0xFF05080A), LocalStagePalette.current.page))
-                .drawBehind { drawInnerRing(previewRim, 1.mpx.toPx(), 18.mpx.toPx()) },
+                .drawBehind { drawInnerRing(previewRim, 1.mpx.toPx(), StageRadii.Corner.toPx()) },
         ) {
             val scale = maxWidth / 1920.mpx
             Box(
@@ -299,7 +300,8 @@ private fun GlassBackgroundPreview() {
                 Box(Modifier.fillMaxSize().stageBackground(a.accent))
                 // The rail at rest: a glass capsule of icons, Live TV lit.
                 Column(
-                    Modifier.padding(start = 26.mpx, top = 230.mpx).width(60.mpx).stageGlass(30.mpx).padding(vertical = 18.mpx),
+                    Modifier.padding(start = 26.mpx, top = 230.mpx).width(60.mpx)
+                        .stageGlass(StageRadii.Corner).padding(vertical = 18.mpx),
                     verticalArrangement = Arrangement.spacedBy(22.mpx),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -320,8 +322,8 @@ private fun GlassBackgroundPreview() {
                                 .height(92.mpx)
                                 .then(
                                     if (focused) Modifier
-                                        .drawBehind { drawOuterRing(a.focus, 2.mpx.toPx(), 20.mpx.toPx(), inset = -2.mpx.toPx()) }
-                                        .background(Brush.horizontalGradient(listOf(a.accent.copy(alpha = 0.34f), a.accent.copy(alpha = 0.14f))), RoundedCornerShape(20.mpx))
+                                        .drawBehind { drawOuterRing(a.focus, 2.mpx.toPx(), StageRadii.Corner.toPx(), inset = -2.mpx.toPx()) }
+                                        .background(Brush.horizontalGradient(listOf(a.accent.copy(alpha = 0.34f), a.accent.copy(alpha = 0.14f))), StageCornerShape)
                                     else Modifier,
                                 )
                                 .padding(horizontal = 22.mpx),
@@ -339,7 +341,7 @@ private fun GlassBackgroundPreview() {
                     Modifier
                         .padding(start = 940.mpx, top = 120.mpx)
                         .size(916.mpx, 516.mpx)
-                        .clip(RoundedCornerShape(28.mpx))
+                        .clip(StageCornerShape)
                         .background(Color.Black),
                 ) {
                     if (still != null) AsyncImage(model = backdropOf(still), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

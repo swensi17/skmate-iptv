@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.UpdatePrefs
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
@@ -151,14 +151,14 @@ private fun UpdateProgressBar(percent: Int) {
         Modifier
             .fillMaxWidth()
             .height(8.mpx)
-            .clip(RoundedCornerShape(4.mpx))
+            .clip(StageCornerShape)
             .background(StageColors.Text.copy(alpha = 0.12f)),
     ) {
         Box(
             Modifier
                 .fillMaxWidth(fraction)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(4.mpx))
+                .clip(StageCornerShape)
                 .background(stageAccent.accent),
         )
     }

@@ -74,6 +74,7 @@ import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.ownTvTween
 import tv.own.owntv.ui.theme.stageAccent
@@ -292,7 +293,7 @@ fun StageRail(
                             if (LocalStagePalette.current.isLight) TvBoxPanelLight else TvBoxMenuFill,
                         )
                             .drawBehind { drawRect(androidx.compose.ui.graphics.Color(0x14000000), topLeft = androidx.compose.ui.geometry.Offset(drawContext.size.width - 1.mpx.toPx(), 0f), size = androidx.compose.ui.geometry.Size(1.mpx.toPx(), drawContext.size.height)) }
-                        open -> Modifier.stageGlass(34.mpx, overContent = true)
+                        open -> Modifier.stageGlass(StageRadii.Corner, overContent = true)
                         else -> Modifier
                     },
                 )
@@ -453,8 +454,7 @@ private fun RailItem(
     accentIcon: Boolean = false,
 ) {
     val a = stageAccent
-    // TV-box look: a round item, so its own fill and the focus are one circle.
-    val r = if (tv.own.owntv.features.shell.TvBoxNav) 29.mpx else 20.mpx
+    val r = StageRadii.Corner
     // TV-box look: focus is the soft grey fill (FX), the section in use a faint one; no rings.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     StageSurface(
@@ -526,7 +526,7 @@ private fun RailProfile(open: Boolean, name: String, line: String?, avatarId: In
     StageSurface(
         onClick = onSwitchProfile,
         onLongClick = onPickAvatar,
-        radius = if (open) 20.mpx else 23.mpx,
+        radius = if (open) StageRadii.Corner else 23.mpx,
         modifier = if (open) Modifier.fillMaxWidth() else Modifier.padding(top = 4.mpx).size(46.mpx),
         // Alone in the capsule the avatar covers a fill, so it takes the ring instead.
         focusStyle = if (open) StageFocus.FILLED else StageFocus.POSTER,

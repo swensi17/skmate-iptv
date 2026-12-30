@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -82,7 +83,7 @@ private class ClockSpot(val align: Alignment, val margin: PaddingValues, val sha
 private fun clockSpot(position: Int, plate: Boolean): ClockSpot {
     val left = position == CLOCK_TOP_LEFT || position == CLOCK_BOTTOM_LEFT
     val bottom = position == CLOCK_BOTTOM_RIGHT || position == CLOCK_BOTTOM_LEFT
-    val corner = CORNER_CLOCK_RADIUS.mpx
+    val corner = StageRadii.Corner
     val edge = if (plate) 0.mpx else CORNER_CLOCK_TOP.mpx
     val side = CORNER_CLOCK_END.mpx
     val align = when {
@@ -124,7 +125,6 @@ private const val CLOCK_SHADOW_BLUR = 8f
 
 private const val CORNER_CLOCK_MINUTE_MS = 60_000L
 private const val CORNER_CLOCK_SHADE = 0.45f
-private const val CORNER_CLOCK_RADIUS = 8
 private const val CORNER_CLOCK_TOP = 28
 private const val CORNER_CLOCK_END = 40
 private const val CORNER_CLOCK_PAD_H = 16

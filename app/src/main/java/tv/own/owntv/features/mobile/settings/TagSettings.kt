@@ -85,7 +85,7 @@ private fun Example(look: TagLook) {
 private fun LookCard(look: TagLook) = MobileCard {
     PickRow(OwnTVIcon.TEXT_SIZE, stringResource(R.string.settings_size), look.size, ChipSize.entries, { stringResource(it.label()) }) { TagPrefs.set(look.copy(size = it)) }
     PickRow(
-        OwnTVIcon.ASPECT, stringResource(R.string.tel_tag_shape), look.round, listOf(true, false),
+        OwnTVIcon.ASPECT, stringResource(R.string.tel_tag_shape), look.round, listOf(false, true),
         { stringResource(if (it) R.string.tel_tag_round else R.string.tel_tag_soft) },
     ) { TagPrefs.set(look.copy(round = it)) }
     PickRow(

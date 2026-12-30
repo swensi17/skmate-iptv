@@ -36,6 +36,7 @@ import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
@@ -80,7 +81,7 @@ fun SetTmdbNameDialog(
                     .padding(top = if (ime.visible) top else 0.mpx)
                     .width(760.mpx)
                     .heightIn(max = room.coerceAtLeast(120.mpx))
-                    .stageGlass(30.mpx, overContent = true)
+                    .stageGlass(StageRadii.Corner, overContent = true)
                     .listScroll(rememberScrollState())
                     .padding(horizontal = 36.mpx, vertical = 32.mpx),
             ) {

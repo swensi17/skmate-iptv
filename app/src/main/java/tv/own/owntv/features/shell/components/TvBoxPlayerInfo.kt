@@ -1,6 +1,7 @@
 package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.player.pointerPress
 import tv.own.owntv.player.pointerSeek
 import kotlinx.coroutines.launch
@@ -482,7 +483,8 @@ internal fun transportKey(
             if (badge != null) {
                 Text(
                     badge, style = stageText(TRANSPORT_BADGE, 800), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.border(2.mpx, ink, RoundedCornerShape(6.mpx)).padding(horizontal = 8.mpx, vertical = 1.mpx),
+                    modifier = Modifier.border(2.mpx, ink, StageCornerShape)
+                        .padding(horizontal = 8.mpx, vertical = 1.mpx),
                 )
             } else {
                 // Solid glyphs, as on every player: the outline set read as hollow "00" bars on the pause key.
@@ -573,7 +575,7 @@ private fun counterPill(label: String, size: Int, modifier: Modifier = Modifier)
     Text(
         label, style = stageText(size, COUNTER_WEIGHT), color = Color.Black, maxLines = 1,
         overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        modifier = modifier.background(Color.White, RoundedCornerShape(10.mpx))
+        modifier = modifier.background(Color.White, StageCornerShape)
             .padding(horizontal = 14.mpx, vertical = 6.mpx),
     )
 }
@@ -594,8 +596,8 @@ private fun seekPeek(
     overDot(progress) {
         Row(
             Modifier.widthIn(max = PEEK_WIDTH.mpx)
-                .background(PeekBack, RoundedCornerShape(PEEK_RADIUS.mpx))
-                .border(1.mpx, PeekRim, RoundedCornerShape(PEEK_RADIUS.mpx))
+                .background(PeekBack, StageCornerShape)
+                .border(1.mpx, PeekRim, StageCornerShape)
                 .padding(PEEK_PAD.mpx),
             horizontalArrangement = Arrangement.spacedBy(14.mpx),
             verticalAlignment = Alignment.Bottom,
@@ -739,7 +741,6 @@ private val PeekBack = Color(PEEK_RGB).copy(alpha = PEEK_ALPHA)
 private const val PEEK_RGB = 0xFF14161BL
 private val PeekRim = Color.White.copy(alpha = 0.10f)
 private const val PEEK_ALPHA = 0.88f
-private const val PEEK_RADIUS = 16
 private const val PEEK_PAD = 12
 private const val COUNTER_TEXT = 22
 private const val COUNTER_WEIGHT = 700

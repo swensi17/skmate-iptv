@@ -15,14 +15,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.features.mobile.Stand
+import tv.own.owntv.features.mobile.kit.MobileCorner
 
 private const val WIDE_SHARE = 0.62f
 private const val FILM_WIDTH = 16f
 private const val FILM_HEIGHT = 9f
 private const val HALF = 0.5f
-
-/** The picture's corners in the strip. */
-private val StripCorner = 8.dp
 
 /** Where the player goes from here: how it stands now, how it stands once put [after], and the places kept for it. */
 internal class PlayerStands(val now: Stand, val after: Stand, private val strip: Rect?, private val dock: Rect?) {
@@ -90,7 +88,7 @@ private fun placeOf(layout: PlayerLayout, window: Size, insets: PaddingValues): 
 /** The picture put away at [slot]; without one (the keyboard took its room) it waits under the window. */
 @Composable
 private fun putAt(slot: Rect?, layout: PlayerLayout, window: Size): Spot {
-    val corner = with(LocalDensity.current) { StripCorner.toPx() }
+    val corner = with(LocalDensity.current) { MobileCorner.toPx() }
     return slot?.let { Spot.of(it, open = 0f, corner = if (layout == PlayerLayout.MINI) corner else 0f) }
         ?: Spot(window.width / 2, window.height + window.width, window.width, open = 0f)
 }

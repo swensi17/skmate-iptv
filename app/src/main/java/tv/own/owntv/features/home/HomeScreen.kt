@@ -2,6 +2,8 @@ package tv.own.owntv.features.home
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.ui.stage.backdropLeftWash
@@ -1035,7 +1037,7 @@ private fun TrendingPager(
     val a = stageAccent
     StageSurface(
         onClick = {},
-        radius = 14.mpx,
+        radius = StageRadii.Corner,
         focusStyle = StageFocus.FX,
         modifier = modifier
             .offset(x = (-14).mpx)
@@ -1154,7 +1156,7 @@ private fun StillArtwork(still: HomeStill) {
         is HomeStill.Logo -> Box(Modifier.fillMaxSize().background(tv.own.owntv.ui.stage.stageStillBack), contentAlignment = Alignment.Center) {
             tv.own.owntv.ui.components.ChannelLogoTile(
                 logoUrl = still.url,
-                modifier = Modifier.fillMaxSize(0.5f).clip(RoundedCornerShape(12.mpx)),
+                modifier = Modifier.fillMaxSize(0.5f).clip(StageCornerShape),
                 imageModifier = Modifier.fillMaxSize().padding(8.mpx),
                 fill = Color.Transparent,
             ) {}
@@ -1412,7 +1414,7 @@ private fun HeroFallbackPane(
             .focusRequester(focusRequester)
             .focusable()
             .onFocusChanged { if (it.hasFocus) onChildFocused() }
-            .clip(RoundedCornerShape(20.dp))
+            .clip(StageCornerShape)
             .background(tv.own.owntv.ui.theme.StageColors.GlassOff)
             .padding(24.dp),
         contentAlignment = Alignment.Center,

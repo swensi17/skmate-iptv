@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +38,8 @@ import tv.own.owntv.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.pluralStringResource
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.core.menu.applyMenuOrder
@@ -249,10 +250,10 @@ private fun ArrangeMenuRow(
     tv.own.owntv.ui.stage.StageSurface(
         onClick = { if (android.os.SystemClock.uptimeMillis() - longAt > 800) onPick() },
         onLongClick = { longAt = android.os.SystemClock.uptimeMillis(); onPick() },
-        radius = 4.mpx,
+        radius = StageRadii.Corner,
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
         // The action being carried stays lit, focused or not.
-        idle = if (picked) Modifier.background(a.accent.copy(alpha = 0.22f), RoundedCornerShape(4.mpx)) else Modifier,
+        idle = if (picked) Modifier.background(a.accent.copy(alpha = 0.22f), StageCornerShape) else Modifier,
         // Edge to edge, as the settings rows, the text on the heading's line.
         modifier = modifier.sheetBleed().fillMaxWidth()
             .heightIn(min = if (line != null) ROW_LINED.mpx else ROW_PLAIN.mpx),

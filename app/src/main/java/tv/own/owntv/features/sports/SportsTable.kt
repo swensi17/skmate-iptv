@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +16,7 @@ import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.sports.model.StandingsRow
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
@@ -52,7 +52,7 @@ internal fun StandingsHeader() {
 internal fun StandingsLine(row: StandingsRow, highlight: Boolean) {
     Row(
         Modifier.fillMaxWidth()
-            .then(if (highlight) Modifier.background(stageAccent.accent.copy(alpha = 0.14f), RoundedCornerShape(10.mpx)) else Modifier)
+            .then(if (highlight) Modifier.background(stageAccent.accent.copy(alpha = 0.14f), StageCornerShape) else Modifier)
             .padding(horizontal = 12.mpx, vertical = 7.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -1,6 +1,7 @@
 package tv.own.owntv.player
 
 import tv.own.owntv.ui.theme.hudShade
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.hudInk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +48,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .widthForText(min = 300.dp, max = 460.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(StageCornerShape)
             .background(hudShade(0.78f))
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {

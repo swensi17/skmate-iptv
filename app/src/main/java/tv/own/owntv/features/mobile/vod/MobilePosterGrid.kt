@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +47,7 @@ import coil3.compose.AsyncImage
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.picks.PickRow
 import tv.own.owntv.features.mobile.kit.MobileArt
+import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileStrip
@@ -209,7 +209,7 @@ private const val CAPTION_GAP = 12f
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 2) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = felt(action = onClick))) {
+    Column(modifier.clip(MobileCornerShape).combinedClickable(onClick = felt(action = onClick))) {
         Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
             PosterArt(card.poster, Modifier.fillMaxSize())
             if (card.favourite) {
@@ -230,7 +230,7 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
 /** A poster, over a sign that shows while (or when) there is no picture: the name stands beside it anyway. */
 @Composable
 internal fun PosterArt(url: String?, modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(12.dp)).background(StageColors.Ink.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+    Box(modifier.clip(MobileCornerShape).background(StageColors.Ink.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
         OwnTVIcon(OwnTVIcon.MOVIES, StageColors.Dim, Modifier.size(32.dp))
         if (!url.isNullOrBlank()) AsyncImage(url, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }

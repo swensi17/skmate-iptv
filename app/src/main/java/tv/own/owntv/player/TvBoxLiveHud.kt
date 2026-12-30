@@ -41,6 +41,8 @@ import tv.own.owntv.core.uispec.ControlLook
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -250,7 +252,7 @@ internal fun TvBoxRecentRow(
                 val grow by androidx.compose.animation.core.animateFloatAsState(
                     if (focused) RECENT_GROW else 1f, recentGrowSpec(), label = "recentGrow",
                 )
-                val shape = RoundedCornerShape(RECENT_RADIUS.mpx)
+                val shape = StageCornerShape
                 val onAir = r.nowTitle != null && now in r.startMs until r.stopMs
                 // The card takes the logo's own colour; the frame alone while it is not known yet.
                 val tint = tv.own.owntv.ui.components.rememberLogoTint(r.logoUrl)
@@ -260,7 +262,7 @@ internal fun TvBoxRecentRow(
                         .then(if (i == 0 && lead.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier)
                         .clip(shape)
                         .background((tint ?: RecentMatte).let { if (focused) androidx.compose.ui.graphics.lerp(it, Color.White, RECENT_FOCUS_FILL) else it })
-                        .chosenFocusRing(focused, RECENT_RADIUS.mpx, plain = Color.White, usual = RECENT_RING.mpx)
+                        .chosenFocusRing(focused, StageRadii.Corner, plain = Color.White, usual = RECENT_RING.mpx)
                         .onKeyEvent { e ->
                             val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                             when {
@@ -331,14 +333,14 @@ private fun recentLeadCard(action: TvBoxAction, first: Boolean, last: Boolean, f
     val grow by androidx.compose.animation.core.animateFloatAsState(
         if (focused) RECENT_GROW else 1f, recentGrowSpec(), label = "leadGrow",
     )
-    val shape = RoundedCornerShape(RECENT_RADIUS.mpx)
+    val shape = StageCornerShape
     Column(
         Modifier.size(RECENT_CARD_W.mpx, recentCardHeight())
             .graphicsLayer { scaleX = grow; scaleY = grow }
             .then(if (first) Modifier.focusRequester(firstFocus) else Modifier)
             .clip(shape)
             .background(if (focused) androidx.compose.ui.graphics.lerp(RecentMatte, Color.White, RECENT_FOCUS_FILL) else RecentMatte)
-            .chosenFocusRing(focused, RECENT_RADIUS.mpx, plain = Color.White, usual = RECENT_RING.mpx)
+            .chosenFocusRing(focused, StageRadii.Corner, plain = Color.White, usual = RECENT_RING.mpx)
             .onKeyEvent { e ->
                 val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 when {
@@ -380,7 +382,6 @@ private const val RECENT_TITLE = 20
 private const val RECENT_GAP = 14
 private const val RECENT_CARD_W = 184
 private const val RECENT_CARD_H = 122
-private const val RECENT_RADIUS = 12
 private const val RECENT_PAD = 12
 private const val RECENT_PAD_TOP = 10
 private const val RECENT_LOGO = 70

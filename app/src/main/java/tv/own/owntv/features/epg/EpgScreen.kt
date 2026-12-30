@@ -2,6 +2,8 @@ package tv.own.owntv.features.epg
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.roomFor
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.background
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -1069,13 +1070,13 @@ private fun GuideRow(
                     onHold = { at -> focusRequester.requestFocus(); onCursor(at); onMenu(programmeAt(programmes, at)) },
                 )
                 // TV-box look: no bar over the row, the lit programme tile says where the cursor is.
-                .then(if (rowSelected && !tvBox) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, 14.mpx) else Modifier),
+                .then(if (rowSelected && !tvBox) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, StageRadii.Corner) else Modifier),
         ) {
             // While the row is read, a quiet bar where its programmes go, so the grid never opens on empty rows.
             if (programmes == null) {
                 Box(
                     Modifier.fillMaxSize().padding(vertical = GUIDE_SKELETON_PAD.mpx)
-                        .background(StageColors.Text.copy(alpha = GUIDE_SKELETON_ALPHA), RoundedCornerShape(10.mpx)),
+                        .background(StageColors.Text.copy(alpha = GUIDE_SKELETON_ALPHA), StageCornerShape),
                 )
             }
             programmes?.let { progs ->

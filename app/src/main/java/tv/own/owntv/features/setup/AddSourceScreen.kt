@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.focusRequester
 import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.StageColors
@@ -19,7 +21,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -567,7 +568,7 @@ fun AddSourceScreen(
     val submitShape = if (tv.own.owntv.features.shell.TvBoxNav) {
         tv.own.owntv.ui.stage.FocusBarShape
     } else {
-        RoundedCornerShape(16.mpx)
+        StageCornerShape
     }
     val submitLabel = stringResource(if (editing) R.string.setup_update_source_save else R.string.setup_start_import)
     // The panel's button: only while the form can be sent, so ▶ never lands on a dead control.
@@ -667,7 +668,7 @@ fun AddSourceScreen(
             // The form's one button, under the rows; dim and out of the focus path until the form can be sent.
             tv.own.owntv.ui.stage.StageSurface(
                 onClick = { submit() },
-                radius = if (tv.own.owntv.features.shell.TvBoxNav) 4.mpx else 16.mpx,
+                radius = StageRadii.Corner,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.NONE,
                 enabled = canStart,
                 idle = Modifier.background(

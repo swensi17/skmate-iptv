@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -236,20 +237,27 @@ fun stageTone(dark: Color, light: Color): Color = if (LocalStagePalette.current.
 @ReadOnlyComposable
 fun stageShadow(alpha: Float): Color = LocalStagePalette.current.shadow(alpha)
 
-/** Corner radii, in design pixels (rail, video, guide cell…). */
+/**
+ * Corner radii, in design pixels. One corner for everything with a straight side; faces, dots, sliders, switches and
+ * spinners are round and take a circle instead.
+ */
 object StageRadii {
-    val Sheet = 32.mpx
-    val Menu = 28.mpx
-    val Button = 16.mpx
-    val Row = 16.mpx
-    val Pill = 16.mpx
-    val Poster = 16.mpx
-    val SheetItem = 16.mpx
-    val Tool = 16.mpx
-    val MenuItem = 16.mpx
-    val Plate = 12.mpx
-    val Tag = 6.mpx
+    val Corner = 4.mpx
+    val Sheet = Corner
+    val Menu = Corner
+    val Button = Corner
+    val Row = Corner
+    val Pill = Corner
+    val Poster = Corner
+    val SheetItem = Corner
+    val Tool = Corner
+    val MenuItem = Corner
+    val Plate = Corner
+    val Tag = Corner
 }
+
+/** [StageRadii.Corner] as the shape most of the app is cut to. */
+val StageCornerShape = RoundedCornerShape(StageRadii.Corner)
 
 /** The accent triple every Stage treatment is built from. */
 data class StageAccent(val accent: Color, val onAccent: Color, val focus: Color)

@@ -4,6 +4,7 @@ import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.features.shell.pushedFromStart
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -2286,7 +2287,7 @@ internal fun EpgOffsetDialog(
         // ◀ ▶ shift by half an hour, -12 h … +14 h; Done keeps it.
         tv.own.owntv.ui.stage.StageSurface(
             onClick = { onSet(minutes); onDismiss() },
-            radius = 18.mpx,
+            radius = StageRadii.Corner,
             focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
             modifier = Modifier.fillMaxWidth().height(tv.own.owntv.ui.stage.roomFor(84.mpx, 36.mpxSp)).focusRequester(valueFocus).onPreviewKeyEvent { e ->
                 val d = when (e.sideKey) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }

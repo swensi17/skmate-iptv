@@ -44,6 +44,7 @@ import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
@@ -101,7 +102,7 @@ fun StagePopup(
                     .padding(top = if (ime.visible) edge else 0.mpx)
                     .width(width.coerceAtMost(maxWidth - edge * 2))
                     .heightIn(max = room.coerceAtLeast(120.mpx))
-                    .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.solidCard(30.mpx) else Modifier.stageGlass(30.mpx, overContent = true))
+                    .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.solidCard(StageRadii.Corner) else Modifier.stageGlass(StageRadii.Corner, overContent = true))
                     // Taps on the panel itself stay on it instead of reaching the closing backdrop.
                     .pointerInput(Unit) { detectTapGestures { } }
                     .then(if (scroll) Modifier.listScroll(rememberScrollState()) else Modifier)
@@ -297,7 +298,7 @@ fun StagePopupOption(
     val bled = LocalSheetEditorInset.current > 0.mpx
     StageSurface(
         onClick = onClick,
-        radius = 18.mpx,
+        radius = StageRadii.Corner,
         modifier = modifier.sheetBleed().fillMaxWidth()
             .heightIn(min = if (subtitle != null) OPTION_LINED_HEIGHT.mpx else OPTION_HEIGHT.mpx)
             .alpha(if (enabled) 1f else 0.45f),
@@ -424,7 +425,7 @@ fun StagePopupButton(
     // focused one fully white and a little larger, so where focus is never depends on which button it is.
     val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
     // TV-box look: square, as the buttons and rows in Settings.
-    val radius = if (tv.own.owntv.features.shell.TvBoxNav) TV_BUTTON_RADIUS else 14.dp
+    val radius = TV_BUTTON_RADIUS
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(radius)
     StageSurface(
         onClick = onClick,

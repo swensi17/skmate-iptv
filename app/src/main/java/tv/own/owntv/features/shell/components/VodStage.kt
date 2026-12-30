@@ -3,6 +3,8 @@ package tv.own.owntv.features.shell.components
 import androidx.compose.foundation.focusGroup
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.stage.StageTitleArt
 import tv.own.owntv.ui.stage.fittedRow
@@ -25,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -362,10 +363,10 @@ internal fun VodCast(cast: List<CastMember>, count: Int, modifier: Modifier = Mo
  */
 @Composable
 internal fun VodDetailsCard(info: VodTitleInfo?, hints: List<Pair<String, String>>, series: Boolean, modifier: Modifier = Modifier) {
-    Box(modifier.stageGlass(30.mpx).padding(20.mpx)) {
+    Box(modifier.stageGlass(StageRadii.Corner).padding(20.mpx)) {
         if (info != null) {
             Column(Modifier.fillMaxSize().clipToBounds()) {
-                Box(Modifier.fillMaxWidth().height(290.mpx).clip(RoundedCornerShape(20.mpx)).background(Color.Black.copy(alpha = 0.3f))) {
+                Box(Modifier.fillMaxWidth().height(290.mpx).clip(StageCornerShape).background(Color.Black.copy(alpha = 0.3f))) {
                     val art = info.backdropUrl ?: info.posterUrl
                     if (!art.isNullOrBlank()) {
                         AsyncImage(
@@ -450,7 +451,7 @@ internal fun VodListRow(
 ) {
     Box(modifier.fillMaxWidth()) {
         StageRow(onClick = onClick, onLongClick = onLongClick, height = fittedRow(118.mpx), horizontalPadding = 16.mpx, gap = 20.mpx, modifier = Modifier.fillMaxWidth()) { focused ->
-            Box(Modifier.size(66.mpx, 99.mpx).clip(RoundedCornerShape(10.mpx)).background(StageColors.Ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(66.mpx, 99.mpx).clip(StageCornerShape).background(StageColors.Ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
                 if (!posterUrl.isNullOrBlank()) {
                     AsyncImage(model = posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
@@ -627,7 +628,7 @@ internal fun VodOptionsMenu(
         StageMenuHeader(
             title = title, subtitle = subtitle,
             leading = {
-                Box(Modifier.size(artWidth, artHeight).clip(RoundedCornerShape(9.mpx)).background(StageColors.Ink.copy(alpha = 0.06f))) {
+                Box(Modifier.size(artWidth, artHeight).clip(StageCornerShape).background(StageColors.Ink.copy(alpha = 0.06f))) {
                     if (!posterUrl.isNullOrBlank()) AsyncImage(model = posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
             },

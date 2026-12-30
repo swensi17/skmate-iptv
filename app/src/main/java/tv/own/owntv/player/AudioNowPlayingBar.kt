@@ -2,6 +2,7 @@ package tv.own.owntv.player
 
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.LocalStagePalette
 import androidx.activity.compose.BackHandler
@@ -29,7 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -216,7 +216,7 @@ fun AudioNowPlayingBar(
         } else {
             // Focused: the whole card is one target, drawn FX. OK: the accent rim,
             // and focus moves into the buttons.
-            val r = 22.mpx
+            val r = StageRadii.Corner
             Row(
                 Modifier
                     .height(roomFor(76.mpx, 19.mpxSp, 15.mpxSp))
@@ -236,7 +236,7 @@ fun AudioNowPlayingBar(
                 // on an accent wash. It is never empty.
                 val logo = meta.logoUrl
                 Box(
-                    Modifier.size(52.mpx).clip(RoundedCornerShape(12.mpx))
+                    Modifier.size(52.mpx).clip(StageCornerShape)
                         .background(if (logo.isNullOrBlank()) accent.accent.copy(alpha = 0.16f) else Color.White),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -441,7 +441,7 @@ private fun AudioBtn(
     val d = if (big) 52.mpx else 44.mpx
     StageSurface(
         onClick = { if (enabled) onClick() },
-        radius = 10.mpx,
+        radius = StageRadii.Corner,
         modifier = Modifier
             .size(d)
             .alpha(if (enabled) 1f else 0.35f)
@@ -449,7 +449,12 @@ private fun AudioBtn(
             .onFocusChanged { if (it.isFocused) onFocused(slot) }
             .focusProperties { canFocus = focusable && enabled },
         // `.audc .ab.big`: ink 10% (8% in light).
-        idle = if (big) Modifier.background(StageColors.Ink.copy(alpha = if (LocalStagePalette.current.isLight) 0.08f else 0.10f), RoundedCornerShape(10.mpx)) else Modifier,
+        idle = if (big) {
+            val shade = if (LocalStagePalette.current.isLight) 0.08f else 0.10f
+            Modifier.background(StageColors.Ink.copy(alpha = shade), StageCornerShape)
+        } else {
+            Modifier
+        },
         contentAlignment = Alignment.Center,
     ) { focused ->
         OwnTVIcon(

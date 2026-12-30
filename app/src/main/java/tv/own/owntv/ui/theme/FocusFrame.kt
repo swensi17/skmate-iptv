@@ -12,7 +12,6 @@ data class FocusFrame(val color: Color?, val width: Dp)
 val LocalFocusFrame = staticCompositionLocalOf<FocusFrame?> { null }
 
 /** The offered ring widths in dp: thin, normal, thick, extra thick. */
-@Suppress("MagicNumber")
 val FocusBorderWidthChoices = listOf(1, 2, 4, 6)
 
 /** The width of a viewer who never chose one. */

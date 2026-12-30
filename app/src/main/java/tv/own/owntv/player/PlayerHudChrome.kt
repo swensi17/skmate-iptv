@@ -1,6 +1,7 @@
 package tv.own.owntv.player
 
 import tv.own.owntv.ui.theme.hudAccent
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.compose.animation.core.Animatable
@@ -61,14 +62,15 @@ internal fun ChannelOsdCard(
     guide: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier = modifier.widthIn(max = if (guide != null) 420.dp else 340.dp).clip(RoundedCornerShape(14.dp)).background(hudShade(0.55f)).padding(14.dp),
+        modifier = modifier.widthIn(max = if (guide != null) 420.dp else 340.dp)
+            .clip(StageCornerShape).background(hudShade(0.55f)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // The mark's own fill only behind the letters: under a see-through logo it was a green square.
         tv.own.owntv.ui.components.ChannelLogoTile(
             logoUrl = logoUrl,
             modifier = Modifier.size(if (logoUrl.isNullOrBlank()) 44.dp else 66.dp, 44.dp)
-                .clip(RoundedCornerShape(10.dp)),
+                .clip(StageCornerShape),
             fill = Color(0xFF004F46),
         ) {
             Text(
@@ -122,7 +124,7 @@ internal fun ChannelNumberCard(digits: String, error: String? = null, modifier: 
     }
     val track = hudInk.copy(alpha = 0.08f)
     Column(
-        modifier.widthIn(min = 148.dp, max = 340.dp).clip(RoundedCornerShape(14.dp)).background(hudShade(0.55f))
+        modifier.widthIn(min = 148.dp, max = 340.dp).clip(StageCornerShape).background(hudShade(0.55f))
             // Painted, not laid out: a real bar would fillMaxWidth and stretch the card to its max width.
             .drawWithContent {
                 drawContent()
@@ -175,7 +177,7 @@ internal fun NextEpisodeCard(
     Column(
         modifier = modifier
             .widthIn(max = 360.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(StageCornerShape)
             .background(hudShade(0.82f))
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +40,7 @@ import tv.own.owntv.R
 import tv.own.owntv.features.remote.TelegramRemote
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -200,7 +200,7 @@ private fun PairingCard(state: TelegramRemote.State) {
             if (code != null || qrAlpha > 0f) {
                 val qr = remember(code) { code?.let { tv.own.owntv.core.companion.CompanionLink.renderQr(TelegramRemote.botLink(it)) } }
                 if (qr != null) {
-                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = qrAlpha }.clip(RoundedCornerShape(20.mpx)).background(Color.White).padding(16.mpx)) {
+                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = qrAlpha }.clip(StageCornerShape).background(Color.White).padding(16.mpx)) {
                         androidx.compose.foundation.Image(qr.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
                     }
                 }

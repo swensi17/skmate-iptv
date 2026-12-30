@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -83,7 +82,7 @@ internal fun MobileField(
 @Composable
 private fun FieldBox(empty: Boolean, example: String, field: @Composable () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(14.dp))
+        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(MobileCornerShape)
             .background(StageColors.Ink.copy(alpha = 0.07f)).padding(horizontal = 14.dp, vertical = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -111,7 +110,7 @@ internal fun MobileSearchField(value: String, onChange: (String) -> Unit, modifi
             modifier = modifier,
             decorationBox = { field ->
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(MobileCornerShape)
                         .background(StageColors.Ink.copy(alpha = 0.07f)).padding(start = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

@@ -2,6 +2,8 @@ package tv.own.owntv.features.sports
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.stage.textExtra
@@ -431,7 +433,7 @@ internal fun SportsChip(
     onClick: () -> Unit,
 ) {
     val a = stageAccent
-    val r = 26.mpx
+    val r = StageRadii.Corner
     StageSurface(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -476,7 +478,7 @@ internal fun MatchCard(
     onHold: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val r = 20.mpx
+    val r = StageRadii.Corner
     val locale = LocalConfiguration.current.locales[0]
     StageSurface(
         onClick = onClick,
@@ -588,7 +590,7 @@ private fun OnChannelsRow(item: GuideSportItem, now: Long, modifier: Modifier, o
     ) { _ ->
         ChannelLogoTile(
             logoUrl = ch.displayLogoUrl,
-            modifier = Modifier.size(78.mpx, 48.mpx).background(stageStillBack, RoundedCornerShape(10.mpx)),
+            modifier = Modifier.size(78.mpx, 48.mpx).background(stageStillBack, StageCornerShape),
             fill = Color.Transparent,
         ) {
             // No logo in the playlist: the TV mark, so the row never shows an empty box.
@@ -625,10 +627,10 @@ private fun OnChannelsSkeleton(modifier: Modifier = Modifier) {
     Column(modifier.graphicsLayer { alpha = pulse?.value ?: SKELETON_STILL }) {
         repeat(5) {
             Row(Modifier.fillMaxWidth().height(96.mpx).padding(horizontal = 18.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(78.mpx, 48.mpx).background(bar, RoundedCornerShape(10.mpx)))
+                Box(Modifier.size(78.mpx, 48.mpx).background(bar, StageCornerShape))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.mpx)) {
-                    Box(Modifier.fillMaxWidth(0.42f).height(20.mpx).background(bar, RoundedCornerShape(10.mpx)))
-                    Box(Modifier.fillMaxWidth(0.30f).height(14.mpx).background(bar, RoundedCornerShape(7.mpx)))
+                    Box(Modifier.fillMaxWidth(0.42f).height(20.mpx).background(bar, StageCornerShape))
+                    Box(Modifier.fillMaxWidth(0.30f).height(14.mpx).background(bar, StageCornerShape))
                     Box(Modifier.fillMaxWidth(0.7f).height(4.mpx).background(bar, RoundedCornerShape(2.mpx)))
                 }
             }

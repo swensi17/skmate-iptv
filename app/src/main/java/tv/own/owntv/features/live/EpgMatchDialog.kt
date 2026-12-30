@@ -64,6 +64,7 @@ import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.sheetBleed
 import tv.own.owntv.ui.stage.sheetRowInset
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
@@ -359,7 +360,7 @@ private fun Letters(jump: LetterJump) {
         itemsIndexed(jump.pick.letters, key = { _, l -> l.text }) { i, letter ->
             StageSurface(
                 onClick = { jump.letter = i; jump.toRows() },
-                radius = 10.mpx,
+                radius = StageRadii.Corner,
                 modifier = Modifier.fillMaxWidth().height(44.mpx)
                     .onFocusChanged { if (it.hasFocus && jump.letter != i) jump.onLetter(i) }
                     .askedFor(jump.letterFocus, i == jump.letter),

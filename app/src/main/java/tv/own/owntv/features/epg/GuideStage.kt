@@ -1,6 +1,8 @@
 package tv.own.owntv.features.epg
 
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.plateInk
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
@@ -128,7 +130,7 @@ internal fun GuideVideo(
     val previewState by previewEngine.state.collectAsStateWithLifecycle()
     val playing = showVideo && previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR &&
         previewState != tv.own.owntv.player.LivePreviewEngine.State.IDLE
-    val r = 28.mpx
+    val r = StageRadii.Corner
     val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
     Box(
         modifier
@@ -271,7 +273,8 @@ internal fun GuideRuler(
             if (nowIn) {
                 Text(
                     formatTime(now), style = stageText(15, 800).copy(fontFeatureSettings = Tabular), color = chipText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.background(chipFill, RoundedCornerShape(8.mpx)).padding(horizontal = 9.mpx, vertical = 3.mpx),
+                    modifier = Modifier.background(chipFill, StageCornerShape)
+                        .padding(horizontal = 9.mpx, vertical = 3.mpx),
                 )
             }
         },
@@ -336,7 +339,7 @@ internal fun GuideChannelLabel(
                     )
                 }
                 if (parts.logo) {
-                    LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 10.mpx)
+                    LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = StageRadii.Corner)
                     Spacer(Modifier.width(2.mpx))
                 }
                 Text(
@@ -789,7 +792,7 @@ internal fun GuideReviewPopup(
                 Modifier
                     .padding(start = maxWidth * (420f / 1920f), top = 150.mpx, bottom = 24.mpx)
                     .width(1080.mpx)
-                    .stageGlass(30.mpx, overContent = true)
+                    .stageGlass(StageRadii.Corner, overContent = true)
                     .padding(30.mpx)
                     .trapAllFocusExit()
                     .focusGroup(),
@@ -854,7 +857,7 @@ internal fun GuideReviewPopup(
                     horizontalArrangement = Arrangement.spacedBy(12.mpx),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    StageSurface(onClick = { onIncludeLogos(!includeLogos) }, radius = 15.mpx) { focused ->
+                    StageSurface(onClick = { onIncludeLogos(!includeLogos) }, radius = StageRadii.Corner) { focused ->
                         Row(
                             Modifier.height(56.mpx).padding(horizontal = 16.mpx),
                             horizontalArrangement = Arrangement.spacedBy(12.mpx),
@@ -900,7 +903,7 @@ private fun GuideReviewRow(
             .fillMaxWidth()
             .height(78.mpx)
             .onFocusChanged { hasFocus = it.hasFocus; if (it.hasFocus) onFocused() }
-            .then(if (hasFocus) Modifier.stageFocusLook(StageFocus.FX, 18.mpx) else Modifier)
+            .then(if (hasFocus) Modifier.stageFocusLook(StageFocus.FX, StageRadii.Corner) else Modifier)
             .padding(horizontal = 14.mpx),
         horizontalArrangement = Arrangement.spacedBy(16.mpx),
         verticalAlignment = Alignment.CenterVertically,
@@ -913,7 +916,7 @@ private fun GuideReviewRow(
             Text(
                 stringResource(R.string.common_percent, (s.score * 100).toInt()),
                 style = stageText(15, 800), color = LocalStagePalette.current.chipWarnText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.background(LocalStagePalette.current.chipWarnFill, RoundedCornerShape(8.mpx))
+                modifier = Modifier.background(LocalStagePalette.current.chipWarnFill, StageCornerShape)
 .padding(horizontal = 9.mpx, vertical = 4.mpx),
             )
         }
@@ -959,7 +962,7 @@ internal fun ReminderPrompt(
             Column(
                 Modifier
                     .width(760.mpx)
-                    .stageGlass(30.mpx, overContent = true)
+                    .stageGlass(StageRadii.Corner, overContent = true)
                     .padding(30.mpx)
                     .trapAllFocusExit()
                     .focusGroup(),

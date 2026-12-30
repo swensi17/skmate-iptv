@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +34,8 @@ import tv.own.owntv.core.settings.SettingsRepository.Design
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageCornerShape
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -95,16 +96,16 @@ internal fun DesignStep(onNext: () -> Unit, onBack: () -> Unit) {
 private fun DesignTile(card: DesignCard, modifier: Modifier, onClick: () -> Unit) {
     StageSurface(
         onClick = onClick,
-        radius = 16.mpx,
+        radius = StageRadii.Corner,
         focusStyle = StageFocus.FX,
-        idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(16.mpx)),
+        idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), StageCornerShape),
         contentAlignment = Alignment.TopStart,
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(16.mpx)) {
             Image(
                 painterResource(card.picture), null,
-                Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.mpx)),
+                Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(StageCornerShape),
                 contentScale = ContentScale.Crop,
             )
             Text(

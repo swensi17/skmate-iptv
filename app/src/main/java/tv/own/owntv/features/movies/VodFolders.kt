@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -52,6 +51,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StagePoster
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 
 /** The rows of picks for the page of folders, and the page of a film opened from them. */
@@ -216,7 +216,7 @@ private fun FolderTile(tile: LiveCategoryEntry, page: FolderPage, width: Dp, mod
         if (cover != null) {
             Box(
                 Modifier.align(Alignment.TopStart).padding(8.mpx).size(BADGE.mpx)
-                    .background(Color.Black.copy(alpha = BADGE_SHADE), RoundedCornerShape(8.mpx)),
+                    .background(Color.Black.copy(alpha = BADGE_SHADE), StageCornerShape),
                 contentAlignment = Alignment.Center,
             ) { OwnTVIcon(OwnTVIcon.FOLDER, Color.White, Modifier.size(BADGE_ICON.mpx)) }
         }

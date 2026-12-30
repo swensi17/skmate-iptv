@@ -54,6 +54,7 @@ import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -250,7 +251,7 @@ private fun NoAccess(focusFirst: Boolean) {
     LaunchedEffect(focusFirst) { if (focusFirst) { delay(FOCUS_DELAY_MS); runCatching { focus.requestFocus() } } }
     Row(
         Modifier.fillMaxWidth().padding(bottom = 14.mpx)
-            .background(StageColors.Text.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(16.mpx))
+            .background(StageColors.Text.copy(alpha = 0.06f), StageCornerShape)
             .padding(horizontal = 22.mpx, vertical = 16.mpx),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.mpx),
