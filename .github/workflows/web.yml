@@ -1,12 +1,10 @@
+## proverka-32-zapusk
 name: Web (webOS / Tizen)
-on: { push: { branches: [ proverka-32-skorost ] } }
+on: { push: { branches: [ proverka-32-zapusk ] } }
 jobs:
-  zamer:
+  profil:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix: { include: [ { run: build, dist: dist, old: "" }, { run: "build:old", dist: dist-old, old: "1" } ] }
+    timeout-minutes: 120
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
@@ -15,14 +13,54 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
       - run: |
-          cp -r proba /tmp/proba; cat proba/versii.txt
-          while read tag sha; do git checkout -q -f $sha; npm run ${{ matrix.run }} > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r apps/tv/${{ matrix.dist }} /tmp/d-$tag; done < /tmp/proba/versii.txt
+          cp -r proba /tmp/proba; git checkout -q -f 7df000d4
+          (cd apps/tv && npx vite build --mode old --sourcemap && npx vite build --sourcemap) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }
+          cp -r apps/tv/dist-old /tmp/d-old; cp -r apps/tv/dist /tmp/d-norm; ls -la /tmp/d-old /tmp/d-old/assets | head -40
       - run: |
-          cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4
-          nproc; google-chrome --version
-          for n in 0 1 2; do if [ $n = 1 ]; then tac proba/versii.txt; else cat proba/versii.txt; fi > /tmp/v.txt
-          while read tag sha; do TURN=$n OLD=${{ matrix.old }} timeout 900 node proba/plavno.mjs /tmp/d-$tag $tag p-$tag-$n.json < /dev/null || true; done < /tmp/v.txt; done
-          node proba/plavno-svod.mjs b31 v32
+          cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4; nproc; google-chrome --version
+          go() { timeout 420 node proba/zapusk.mjs /tmp/d-$1 $2 z-$2.json < /dev/null || true; }
+          PROF=1 RATE=6 go old prof-old6; PROF=1 RATE=1 go old prof-old1; PROF=1 RATE=6 VAR=noworker go norm prof-norm6-bezpotoka; PROF=1 RATE=6 VAR=noguide go old prof-old6-bezgida
+          node proba/funkcii.mjs /tmp/d-old $GITHUB_WORKSPACE/web prof-old6.cpuprofile prof-old1.cpuprofile prof-old6-bezgida.cpuprofile || true
+          node proba/funkcii.mjs /tmp/d-norm $GITHUB_WORKSPACE/web prof-norm6-bezpotoka.cpuprofile || true
+          TRACE=1 RATE=6 go old trace-old6
+          for n in 1 2 3; do for r in 6 1; do
+            RATE=$r go old old-r$r-$n; RATE=$r VAR=noguide go old old-bezgida-r$r-$n; RATE=$r VAR=noprogress go old old-bezpokaza-r$r-$n
+            RATE=$r go norm norm-r$r-$n; RATE=$r VAR=noworker go norm norm-bezpotoka-r$r-$n
+          done; done
+          for n in 1 2; do RATE=6 N=1500 go old old-1500-r6-$n; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "plavno-${{ matrix.dist }}", path: "/tmp/*.jpg\n/tmp/p-*.json" }
+        with: { name: profil, path: "/tmp/*.jpg\n/tmp/z-*.json\n/tmp/*.cpuprofile" }
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: |
+          cp -r proba /tmp/proba; git checkout -q -f 7df000d4
+          npm run build > /tmp/b.log 2>&1 && npm run build:old >> /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }
+          cp -r apps/tv/dist-old /tmp/d-old; cp -r apps/tv/dist /tmp/d-norm
+      - run: |
+          cd /tmp; B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
+          for v in 53:403382 56:433059 63:508578; do n=${v%%:*}; p=${v##*:}
+            for i in $(seq 0 400); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then echo "== chromium $n: позиция $((p-i))"; curl -sfo c$n.zip $u; mkdir -p cr-$n; unzip -q c$n.zip -d cr-$n; break; fi; done; done; ls -d cr-*
+          printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
+          docker build -q -t staryi -f Dockerfile - < Dockerfile
+          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi-$DPORT --network host --user %s:%s -e HOME=/tmp/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh; mkdir -p dom
+          for n in 53 56 63; do docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp/dom -v /tmp:/tmp staryi /tmp/cr-$n/chrome-linux/chrome --version || true; done
+      - run: |
+          cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4; google-chrome --version
+          for n in 1 2 3; do
+            for v in 53 56 63; do CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm c$v-norm-$n z-c$v-norm-$n.json < /dev/null || tail -5 cr-$v.log; docker kill staryi-$((9300+v)) 2>/dev/null; sleep 1; done
+            CRV=53 DPORT=9353 CHROME=/tmp/staryi.sh USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-old c53-old-$n z-c53-old-$n.json < /dev/null || true; docker kill staryi-9353 2>/dev/null; sleep 1
+            USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm new-norm-$n z-new-norm-$n.json < /dev/null || true
+            USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-old new-old-$n z-new-old-$n.json < /dev/null || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: chromium, path: "/tmp/*.jpg\n/tmp/z-*.json\n/tmp/cr-*.log" }

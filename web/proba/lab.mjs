@@ -18,12 +18,14 @@ const tmdb = (u) => { const q = new URL(u); if (/genre\//.test(q.pathname)) retu
   const p = +(q.searchParams.get("page") || 1), tr = /trending/.test(q.pathname); return { results: Array.from({ length: 20 }, (_, k) => film(tr ? p * 100 + k : (p * 20 + k) * 9)) }; };
 const film = (i) => ({ id: i + 1000, title: `Фильм номер ${i}`, original_title: `Film ${i}`, release_date: `${1980 + (i * 7) % 47}-05-01`, vote_average: 5 + (i % 50) / 10, vote_count: 900, genre_ids: [1 + (i % 8), 1 + ((i >> 3) % 8)], poster_path: `/p${i}.png`, popularity: 9 });
 const f = (t) => new Date(t).toISOString().replace(/[-:T]/g, "").slice(0, 14) + " +0000";
-export async function lab({ dist, set = {}, seedExtra = "", N = 300, cpu = 6, port = 8951, w = 1920, h = 1080, mobile = false, lists = null, boot = 6000, ua = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Safari/537.36 WebAppManager", guide = true, G = N, first = 1, early = "", bigs = 24 }) {
+export async function lab({ dist, set = {}, seedExtra = "", N = 300, cpu = 6, port = 8951, w = 1920, h = 1080, mobile = false, lists = null, boot = 6000, ua = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Safari/537.36 WebAppManager", guide = true, G = N, first = 1, early = "", bigs = 24, before = null }) {
   const root = path.resolve(dist), C = { "Access-Control-Allow-Origin": "*" }, n = { tmdb: 0, img: 0, logos: 0, live: [] }, pics = Array.from({ length: 24 }, (_, i) => png(i));
   const t0 = Math.floor(Date.now() / 36e5) * 36e5; let g = "<tv>";
   if (guide) { for (let i = 0; i < G; i++) g += `<channel id="c${i}"><display-name>Канал номер ${i} HD</display-name></channel>`; for (let i = 0; i < G; i++) for (let h = -6; h < 18; h++) g += `<programme start="${f(t0 + h * 36e5)}" stop="${f(t0 + (h + 1) * 36e5)}" channel="c${i}"><title>Передача ${i} о разном, выпуск ${h + 7}</title><desc>Описание ${i}</desc></programme>`; } g += "</tv>";
   const srv = http.createServer((q, s) => { const p = decodeURIComponent(q.url.split("?")[0]);
     if (p === "/pl.m3u") { s.writeHead(200, C); return s.end(`#EXTM3U url-tvg="http://127.0.0.1:${port}/g.xml"\n` + Array.from({ length: N }, (_, i) => `#EXTINF:-1 tvg-id="c${i}" tvg-logo="http://127.0.0.1:${port}/logo/${i}.png" group-title="Группа ${i % 30}"${i % 2 ? ' catchup="shift" tvg-rec="3"' : ""},Канал номер ${i} HD\nhttp://127.0.0.1:${port}/live/${i}`).join("\n")); }
+    if (p.startsWith("/nk/")) { const F = `${KD}/${p.split("/").pop()}`, ok = fs.existsSync(F); s.writeHead(ok ? 200 : 404, { ...C, "Content-Type": "application/json" }); return s.end(ok ? fs.readFileSync(F) : ""); }
+    if (p.startsWith("/im/")) return setTimeout(() => { s.writeHead(200, { ...C, "Content-Type": "image/png" }); s.end(sized(p)); }, 80);
     if (p === "/films.m3u") { s.writeHead(200, C); return s.end(FILMS(port)); }
     if (p.startsWith("/poster/")) { n.logos++; return setTimeout(() => { s.writeHead(200, { ...C, "Content-Type": "image/png", "Cache-Control": "max-age=864000" }); s.end(POSTERS[parseInt(p.slice(8)) % 24]); }, 60); }
     if (p.startsWith("/v/")) { const F = process.env.CLIP, z = fs.statSync(F).size, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ""); const a = m ? +m[1] : 0, b = m && m[2] ? +m[2] : z - 1; s.writeHead(m ? 206 : 200, { ...C, "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Content-Length": b - a + 1, "Content-Range": `bytes ${a}-${b}/${z}` }); return fs.createReadStream(F, { start: a, end: b }).pipe(s); }
@@ -34,8 +36,9 @@ export async function lab({ dist, set = {}, seedExtra = "", N = 300, cpu = 6, po
     s.writeHead(200, { "Content-Type": T[path.extname(F)] ?? "application/octet-stream" }); fs.createReadStream(F).pipe(s); });
   await new Promise((r) => srv.listen(port, "127.0.0.1", r));
   const dir = fs.mkdtempSync(path.join(process.cwd(), "prof-"));
-  const cp = spawn("google-chrome", ["--headless=new", "--no-sandbox", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "--window-size=1920,1080", "about:blank"], { stdio: "ignore" });
-  let dp; for (let i = 0; i < 200 && !dp; i++) { await sleep(100); try { dp = fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch {} }
+  const DP = process.env.DPORT; const cp = spawn(process.env.CHROME || "google-chrome", ["--headless=new", "--no-sandbox", `--remote-debugging-port=${DP || 0}`, `--user-data-dir=${dir}`, "--no-first-run", "--mute-audio", "--autoplay-policy=no-user-gesture-required", "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "--window-size=1920,1080", "about:blank"], { stdio: "ignore" });
+  let dp; for (let i = 0; i < 200 && !dp && !DP; i++) { await sleep(100); try { dp = fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch {} }
+  if (DP) { dp = DP; for (let i = 0; i < 300; i++) { try { if ((await (await fetch(`http://127.0.0.1:${dp}/json`)).json()).some((t) => t.type === "page")) break; } catch {} await sleep(200); } }
   const tab = (await (await fetch(`http://127.0.0.1:${dp}/json`)).json()).find((t) => t.type === "page");
   const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r; });
   const asked = [], trace = {}; let traced; let id = 0; let pz; const wait = new Map(), errors = [];
@@ -50,11 +53,11 @@ export async function lab({ dist, set = {}, seedExtra = "", N = 300, cpu = 6, po
   const key = async (k, ms = 300) => { await down(k); await sleep(30); await up(k); await sleep(ms); };
   const shot = async (file) => { const r = await send("Page.captureScreenshot", { format: "jpeg", quality: 80 }); fs.writeFileSync(file, Buffer.from(r.data, "base64")); };
   await send("Runtime.enable"); await send("Fetch.enable", { patterns: [{ urlPattern: "*api.themoviedb.org*" }, { urlPattern: "*image.tmdb.org*" }, { urlPattern: "*nutrokstore.xyz*" }, { urlPattern: "*archive.org*" }, { urlPattern: "*ytimg.com*" }, { urlPattern: "*googleusercontent.com*" }, { urlPattern: "*youtube.com/favicon*" }] }); await send("Page.enable"); await send("Emulation.setUserAgentOverride", { userAgent: ua });
-  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile, fitWindow: false });
   if (mobile) await send("Emulation.setTouchEmulationEnabled", { enabled: true });
   const seed = `if(!localStorage.getItem("skmate.playlists.v1")){const S=(k,v)=>localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v));
 S("skmate.playlists.v1",${JSON.stringify(lists ?? { list: [{ id: "1", name: "Test", url: `http://127.0.0.1:${port}/pl.m3u` }, { id: "2", name: "Фильмы", url: `http://127.0.0.1:${port}/films.m3u`, kind: "movies" }], activeId: "1" })});S("skmate.settings.v1",Object.assign({language:"ru",theme:"dark",epgShared:false,weatherOn:false,updateOnStart:false,metadataOn:false},${JSON.stringify(set)}));for(const k of ["skmate.columns272","skmate.preview273","skmate.dwell276","skmate.snow281","skmate.oldMotion275","skmate.quickZoom280"])S(k,"1");S("skmate.termsAccepted","99");S("skmate.tgWelcome",String(Date.now()));S("skmate.profiles.v1",{profiles:[{id:"main",name:"A"}],activeId:"main"});}${seedExtra}`;
-  await send("Page.addScriptToEvaluateOnNewDocument", { source: early + seed }); if (first > 1) await send("Emulation.setCPUThrottlingRate", { rate: first });
+  const put = await send("Page.addScriptToEvaluateOnNewDocument", { source: early + seed }); if (put.error) await send("Page.addScriptToEvaluateOnLoad", { scriptSource: early + seed }); if (before) await before(send); if (first > 1) await send("Emulation.setCPUThrottlingRate", { rate: first });
   await send("Page.navigate", { url: `http://127.0.0.1:${port}/` }); await sleep(boot);
   const slow = (r = cpu) => send("Emulation.setCPUThrottlingRate", { rate: r });
   const heap = async () => { for (let i = 0; i < 3; i++) await send("HeapProfiler.collectGarbage"); return { mb: Math.round((await send("Runtime.getHeapUsage")).usedSize / 1e5) / 10, nodes: (await send("Memory.getDOMCounters")).nodes }; };
