@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { OLD_TV } from "./platform/oldTv";
+import { motionRough } from "./platform/smooth";
 import { installIntlStub } from "./platform/intlStub";
 import { installFetch, installPlainFallback, mayLackLetsEncrypt, setOnPlainHttp } from "./platform/fetchXhr";
 import { installTextDecoder } from "./platform/textDecoder";
@@ -63,7 +64,7 @@ installPictureFallback();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => {
   // The theme, the sizes and the colours before the first frame, not after it: the whole page was styled twice.
-  try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
+  try { applyAll(load(), motionRough()); } catch { /* the app applies them once drawn */ }
   setHaptics(load().haptics !== false);
   render(<App />, document.getElementById("app") as HTMLElement);
 };

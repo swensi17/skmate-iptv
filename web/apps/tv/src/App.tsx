@@ -85,6 +85,7 @@ import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHer
 import { clipQueue } from "./state/clipQueue";
 import { focusLost, settingsRow } from "./platform/giveBack";
 import { channelStopsUnder } from "./platform/look";
+import { forgetRough, motionRough, rememberRough } from "./platform/smooth";
 import { lookTube, pictureOn, useSitesHere, whenCalm } from "./state/rutube";
 import { tryRutube } from "./state/kino";
 import { FilmClip } from "./views/TrailerPlayer";
@@ -176,7 +177,7 @@ export function App() {
     primeLive({ favorites: settings.startup === "favorites", rememberGroup: !!settings.browseLastCat[0], rememberItem: !!settings.browseLastItem[0] });
     return 0;
   });
-  const [throttled, setThrottled] = useState(false);
+  const [throttled, setThrottled] = useState(motionRough);
   const [favorites, setFavorites] = useState<Set<string>>(loadFavorites);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
@@ -294,7 +295,15 @@ export function App() {
   useEffect(() => { void loadLanguage(settings.language).then((other) => { if (other) setLangReady((n) => n + 1); }); }, [settings.language]);
 
   useEffect(() => { applyAll(settings, throttled); save(settings); }, [settings, throttled]);
-  useEffect(() => watchFrames(() => setThrottled(true)), []);
+  // The animations are watched only where the device decides, and stopped once: they never come and go by themselves.
+  const motionWas = useRef(settings.motion);
+  useEffect(() => {
+    const asked = settings.motion === "auto" && motionWas.current !== "auto";
+    motionWas.current = settings.motion;
+    if (asked && throttled) { forgetRough(); setThrottled(false); return; }
+    if (settings.motion !== "auto" || throttled) return;
+    return watchFrames(() => { rememberRough(); setThrottled(true); });
+  }, [settings.motion, throttled]);
   // The pointer near the left edge brings the menu out, as Left does for the remote; away from it, it goes again.
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
