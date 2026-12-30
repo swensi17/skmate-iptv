@@ -1,14 +1,18 @@
 package tv.own.owntv.core.kino
 
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 /** Whether YouTube opens here, by a small picture of it. */
 class TubeGateTest {
@@ -29,6 +33,7 @@ class TubeGateTest {
         save = { saved = it },
         now = { clock },
         waitMs = 100,
+        againMs = 20,
         scope = CoroutineScope(Dispatchers.Unconfined),
     )
 
@@ -102,5 +107,18 @@ class TubeGateTest {
         assertTrue(gate.isClosed.value)
         gate.played()
         assertFalse(gate.isClosed.value)
+    }
+
+    @Test
+    fun `in the hall a closed site is asked again till it opens`() = runBlocking {
+        saved = true
+        probe = { probes > 4 }
+        val gate = gate()
+        val again = launch { gate.recheck() }
+        withTimeout(5_000) { gate.isClosed.first { !it } }
+        val asked = probes
+        delay(100)
+        assertEquals("an open one is left alone", asked, probes)
+        again.cancel()
     }
 }

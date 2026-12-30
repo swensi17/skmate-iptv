@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -381,7 +382,8 @@ internal class KinoViewModel(
     }
 
     /** Asks whether the author changed the catalogue, for as long as it is looked at. */
-    suspend fun watch() {
+    suspend fun watch(): Unit = coroutineScope {
+        launch { store.gate.recheck() }
         while (true) {
             store.look()
             delay(ASK_MS)

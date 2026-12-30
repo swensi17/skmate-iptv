@@ -148,6 +148,10 @@ fun clipOf(url: String): String? = when {
 private fun picture(size: String, path: String): String = if (path.startsWith("/")) "$IMAGES$size$path" else path
 
 object KinoReader {
+    /** The clips of a channel, their copies on Rutube and the pictures of those; and the same of its clips that have one. */
+    private val Names = Triple("v", "rt", "rp")
+    private val CopyNames = Triple("rv", "rvt", "rvp")
+
     /** The catalogue as the server keeps it. A film with nothing to play or to show is left out. */
     fun hallOf(text: String): KinoHall {
         val root = JSONObject(text)
@@ -181,14 +185,21 @@ object KinoReader {
         val chosen = o.optJSONArray("f").strings().distinct().mapNotNull(films::get)
         val id = o.optString("id")
         if (id.isEmpty() || (clips.isEmpty() && chosen.isEmpty())) return null
-        return KinoTube(id, name, if (clips.isEmpty()) 0 else o.optInt("c"), clips, genres, chosen)
+        return KinoTube(id, name, if (clips.isEmpty()) 0 else o.optInt("c"), clips, genres, chosen, copiesOf(o, genres, name))
+    }
+
+    private fun copiesOf(o: JSONObject, genres: List<String>, channel: String): TubeCopies? {
+        val clips = clipsOf(o, genres, channel, CopyNames)
+        return if (clips.isEmpty()) null else TubeCopies(o.optInt("rn"), clips)
     }
 
     /** In a category of several channels each clip says by its fifth word what its channel is about. */
-    private fun clipsOf(o: JSONObject, genres: List<String>, channel: String): List<KinoItem> {
-        val rows = o.optJSONArray("v")
-        val spares = besides(o, "rt", rows?.length() ?: 0)
-        val pics = besides(o, "rp", rows?.length() ?: 0)
+    private fun clipsOf(
+        o: JSONObject, genres: List<String>, channel: String, names: Triple<String, String, String> = Names,
+    ): List<KinoItem> {
+        val rows = o.optJSONArray(names.first)
+        val spares = besides(o, names.second, rows?.length() ?: 0)
+        val pics = besides(o, names.third, rows?.length() ?: 0)
         // By the place in the list as it came: a row that is no clip still has its own copy beside it.
         return rows.each { at ->
             optJSONArray(at)?.let { Triple(it, listOfNotNull(spares.getOrNull(at)), listOfNotNull(pics.getOrNull(at))) }

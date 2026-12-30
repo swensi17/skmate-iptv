@@ -2,8 +2,6 @@ package tv.own.owntv.core.kino
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +26,7 @@ class TubeGate(
     private val save: (Boolean) -> Unit = {},
     private val now: () -> Long = System::currentTimeMillis,
     private val waitMs: Long = WAIT_MS,
+    private val againMs: Long = AGAIN_MS,
     private val scope: CoroutineScope,
 ) {
     private val lock = Mutex()
@@ -52,17 +51,15 @@ class TubeGate(
         set(!opens)
     }
 
-    /** For as long as the app is on screen: every other network of [networks] is asked over, and a closed site again. */
-    suspend fun watch(networks: Flow<String?>): Unit = coroutineScope {
-        launch { networks.collectLatest { if (it != null) look(it) } }
-        launch {
-            // A VPN of the router changes nothing on the device.
-            while (true) {
-                delay(AGAIN_MS)
-                if (closed.value || isOwed) look(isForced = true)
-            }
+    /** For as long as the app is on screen: every other network of [networks] is asked over. */
+    suspend fun watch(networks: Flow<String?>) = networks.collectLatest { if (it != null) look(it) }
+
+    /** For as long as the hall is: a closed site is asked again, as a VPN of the router changes nothing on the device. */
+    suspend fun recheck() {
+        while (true) {
+            delay(againMs)
+            if (closed.value || isOwed) look(isForced = true)
         }
-        awaitCancellation()
     }
 
     /** Its player did not come in time; without the network no other site does either. */

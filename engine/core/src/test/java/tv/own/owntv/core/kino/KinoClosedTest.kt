@@ -73,22 +73,48 @@ class KinoClosedTest {
         assertEquals(tube, hall.films.first().poster)
     }
 
+    /** The channel of 130 clips, its copies: none of the first twenty clips has one. */
+    private fun channel(id: String, copies: String) = """{"id":"$id","n":"Канал","c":130,"v":[${clips(1..20)}]$copies}"""
+
+    private val copies = ""","rn":43,"rv":[${clips(101..120)}],"rvt":[${(101..120).joinToString(",") { "\"$copy\"" }}],""" +
+        """"rvp":[${(101..120).joinToString(",") { "\"$pic\"" }}]"""
+
     @Test
-    fun `a channel shows what has a copy on every page, and is whole again once open`() = runBlocking {
-        val hall = hall(emptyList(), """{"id":"a","n":"Канал","c":130,${list(1..20)}},{"id":"b","n":"Пустой","c":2,"v":[${clips(1..2)}]}""")
-        val open = hall.tubes.first()
+    fun `a channel begins with its copies and tells their number, and without any is not there`() {
+        val hall = hall(emptyList(), listOf(channel("a", copies), channel("b", ""), channel("c", ""","rn":0""")).joinToString(","))
+        assertEquals("open it is as before", (1..20).map { "tube-c$it" }, keys(hall.tubes.first().clips))
+        assertEquals(130, hall.tubes.first().count)
         val tube = hall.whereClosed().tubes.single()
-        assertEquals(6, tube.clips.size)
-        assertEquals(pic, tube.clips.first().wide)
+        assertEquals("a", tube.id)
+        assertEquals((101..120).map { "tube-c$it" }, keys(tube.clips))
+        assertEquals(43, tube.size)
         assertTrue(tube.hasMore)
-        assertFalse("how many of the rest play is not known", tube.isCounted)
-        val pages = KinoTubePages { name -> if (name.endsWith("-0.json")) "{${list(1..60)}}" else "{${list(1..130)}}" }
-        pages.more(tube)
-        assertEquals(20, pages.had.value.clipsOf(tube).size)
-        assertEquals(60, pages.had.value.clipsOf(open).size)
-        assertEquals(1, pages.had.value.of(tube)?.pages)
+        assertEquals(pic, tube.clips.first().wide)
+        assertNotNull(tube.clips.first().spareOf(0))
+    }
+
+    @Test
+    fun `a category without copies stays with the author's films`() {
+        val films = listOf(film("own", """"yt":["a"],"rt":["$copy"]"""))
+        val tube = hall(films, """{"id":"a","n":"Канал","c":130,"v":[${clips(1..20)}],"f":["own"]}""").whereClosed().tubes.single()
+        assertEquals(1, tube.size)
+        assertFalse(tube.hasMore)
+    }
+
+    @Test
+    fun `the rest of a channel is read whole, and is all there once open`() = runBlocking {
+        val open = hall(emptyList(), channel("a", copies)).tubes.single()
+        val tube = hall(emptyList(), channel("a", copies)).whereClosed().tubes.single()
+        val asked = mutableListOf<String>()
+        val pages = KinoTubePages { name ->
+            asked += name
+            if (name.endsWith("-0.json")) "{${list(1..60)}}" else "{${list(1..130)}}"
+        }
+        pages.more(open)
+        assertEquals("the first pages say little", keys(tube.clips), keys(pages.had.value.clipsOf(tube)))
         assertFalse(pages.had.value.isWhole(tube))
-        pages.all(tube)
+        pages.more(tube)
+        assertEquals(listOf("tube-a-0.json", "tube-a-all.json"), asked)
         assertTrue(pages.had.value.isWhole(tube))
         assertEquals(43, pages.had.value.clipsOf(tube).size)
         assertEquals(130, pages.had.value.clipsOf(open).size)
