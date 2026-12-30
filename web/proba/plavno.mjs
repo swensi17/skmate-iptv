@@ -86,7 +86,7 @@ async function pass(mode, kind) {
     const a0 = await q(`(()=>{const r=document.activeElement&&document.activeElement.closest(".kn-row");return r?Array.prototype.indexOf.call(document.querySelectorAll(".kn-row"),r)+1:0})()`); if (!a0 || start && a0 !== start) throw new Error(`${name}: пульт на ряду ${a0}, ждали ${start}`);
     await q("__s.begin();0"); from = L.n.img;
     if (kind === "ход") {
-      await trace(true); await q("__s.go();0"); await act(); const s = await q("__s.stop()"); await trace(false);
+      const pr = process.env.PAUZA && /^зажата вн|^зажата вв/.test(name); if (pr) { await L.send("Profiler.enable"); await L.send("Profiler.setSamplingInterval", { interval: 200 }); await L.send("Profiler.start"); if (process.env.PAUZA === "2") await L.tracing(true); } else await trace(true); await q("__s.go();0"); await act(); const s = await q("__s.stop()"); if (pr) { if (process.env.PAUZA === "2") { await L.tracing(false); console.log(`== ${tag} ${name} ТРАССА ` + Object.entries(L.trace).sort((a, b) => b[1][0] - a[1][0]).slice(0, 24).map(([k, v]) => `${k} ${Math.round(v[0])} x${v[1]}`).join(" | ")); } const { profile } = await L.send("Profiler.stop"); fs.writeFileSync(`${tag}-${/вниз/.test(name) ? "vniz" : "vverh"}.cpuprofile`, JSON.stringify(profile)); let w = [0, 0]; s.fr.forEach((x, i) => { const d = i ? x[0] - s.fr[i - 1][0] : 0; if (d > w[0]) w = [d, s.fr[i - 1][0], s.fr[i - 1][4]]; }); console.log(`== ${tag} ${name} пауза ${Math.round(w[0])} мс через ${Math.round(w[1] - s.keys[0])} мс после первого нажатия, нажатий до неё ${s.keys.filter((k) => k <= w[1]).length} из ${s.keys.length}, scrollTop ${w[2]}`); } else await trace(false);
       Object.assign(o, rough(s.fr, ax, way), walk(s, ax, mode !== "сразу"), { "пустых рядов": s.blank, "пустых картинок": s.wait, "нарисовано": cc.DrawFrame, "сорвано композитором": cc.DrawFrame ? cc.DroppedFrame : null, ...holes(s) });
     } else {
       const a = await task(), c = chrome(); await act(); const b = await task(), all = chrome() - c, main = Math.round((b.TaskDuration - a.TaskDuration) * 1000), paint = Math.round((b.RecalcStyleDuration - a.RecalcStyleDuration + b.LayoutDuration - a.LayoutDuration) * 1000);
@@ -99,6 +99,7 @@ async function pass(mode, kind) {
 try {
   await until('[data-focus="nav-kino"]'); await L.send("Performance.enable"); await L.send("Network.enable"); await sleep(2000);
   const t = Date.now(), turn = Number(process.env.TURN || 0) % 3, order = MODES.slice(turn).concat(MODES.slice(0, turn));
+  if (process.env.PAUZA) { await pass("сразу", "ход"); fs.writeFileSync(out, JSON.stringify(R)); ws.close(); await L.close(); process.exit(0); }
   for (const mode of order) for (const kind of ["ход", "нагрузка"]) await pass(mode, kind);
   // Проверка самого замера: сдвиг ряда через transform на 10 px за кадр должен быть виден как 20 движений по 10, при неподвижном scrollTop.
   await place(10); const own = await q(`new Promise(done=>{__s.go();let i=0;const r=document.activeElement.closest(".kn-row");const f=()=>{if(++i>25){r.style.transform="";done(__s.stop().fr);return}if(i<=20)r.style.transform="translateY("+(-10*i)+"px)";requestAnimationFrame(f)};requestAnimationFrame(f)})`);

@@ -1,5 +1,5 @@
 name: Web (webOS / Tizen)
-on: { push: { branches: [ proverka-32-skorost ] } }
+on: { push: { branches: [ proverka-32-pauza ] } }
 jobs:
   zamer:
     runs-on: ubuntu-latest
@@ -16,13 +16,12 @@ jobs:
       - run: npm ci
       - run: |
           cp -r proba /tmp/proba; cat proba/versii.txt
-          while read tag sha; do git checkout -q -f $sha; npm run ${{ matrix.run }} > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r apps/tv/${{ matrix.dist }} /tmp/d-$tag; done < /tmp/proba/versii.txt
+          while read tag sha; do git checkout -q -f $sha; (cd apps/tv && npx vite build ${{ matrix.old && '--mode old' || '' }} --sourcemap) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r apps/tv/${{ matrix.dist }} /tmp/d-$tag; done < /tmp/proba/versii.txt
       - run: |
           cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4
           nproc; google-chrome --version
-          for n in 0 1 2; do if [ $n = 1 ]; then tac proba/versii.txt; else cat proba/versii.txt; fi > /tmp/v.txt
-          while read tag sha; do TURN=$n OLD=${{ matrix.old }} timeout 900 node proba/plavno.mjs /tmp/d-$tag $tag p-$tag-$n.json < /dev/null || true; done < /tmp/v.txt; done
-          node proba/plavno-svod.mjs b31 v32
+          for n in 1 2; do PAUZA=$n OLD=${{ matrix.old }} timeout 300 node proba/plavno.mjs /tmp/d-v32 v32-$n p-v32-$n.json < /dev/null || true; PAUZA=1 OLD=${{ matrix.old }} timeout 300 node proba/plavno.mjs /tmp/d-b31 b31-$n p-b31-$n.json < /dev/null || true; done
+          for f in v32-1-vniz v32-1-vverh v32-2-vniz b31-1-vniz; do PAUZA=1 node proba/funkcii.mjs /tmp/d-v32 $GITHUB_WORKSPACE/web $f.cpuprofile || true; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "plavno-${{ matrix.dist }}", path: "/tmp/*.jpg\n/tmp/p-*.json" }
