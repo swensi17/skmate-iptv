@@ -1,0 +1,43 @@
+name: Стенд
+on:
+  push:
+    branches: [ zamer-skorost ]
+    paths: [ ".github/tv/plan3" ]
+concurrency: { group: "stend-${{ github.sha }}", cancel-in-progress: false }
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { runs: "${{ steps.p.outputs.runs }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - { id: p, run: cat .github/tv/plan3 >> $GITHUB_OUTPUT }
+  tv:
+    needs: plan
+    name: ${{ matrix.run.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    strategy: { fail-fast: false, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
+    env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", ANDROID_AVD_HOME: /home/runner/avd, SCRIPT: "${{ matrix.run.script }}", ARGS: "${{ matrix.run.args }}", SETS: "${{ matrix.run.env }}", CORES: "${{ matrix.run.cores || 2 }}", RAM: "${{ matrix.run.ram || 2048 }}", IMG: "system-images;android-${{ matrix.run.api || 28 }};google_apis;x86_64" }
+    steps:
+      - uses: actions/checkout@v7
+      - env: { SKMATE_TMDB_KEY: "${{ secrets.SKMATE_TMDB_KEY }}" }
+        run: |
+          for s in $SETS; do echo "$s" >> $GITHUB_ENV; done
+          mkdir -p a g; for r in $(echo '${{ matrix.run.from }}' | tr , ' '); do gh run download $r -R ${{ github.repository }} -p 'proba-*' -D g; done; cp g/*/* a/; ls -l a
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh; cd w; python3 ../.github/tv/films.py; python3 ../.github/tv/big.py; { cat big.m3u; tail -n +2 films.m3u; } > vse.m3u
+          python3 -c "
+          from PIL import Image,ImageDraw
+          for i in range(6):
+              m=Image.effect_noise((400,600),60).convert('RGB'); d=ImageDraw.Draw(m); d.ellipse((60+i*20,140,340,460),fill=(200-i*30,i*40,90)); m.save(f'm{i}.png')
+          "
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf "hw.lcd.width=${LCDW:-1920}\nhw.lcd.height=${LCDH:-1080}\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=$RAM\nhw.cpu.ncore=$CORES\n" >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -memory $RAM -cores $CORES -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
+      - run: bash .github/tv/stend.sh "$ARGS"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "stend-${{ matrix.run.name }}", path: "out/*" }
