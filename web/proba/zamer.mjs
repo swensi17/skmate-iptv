@@ -38,7 +38,7 @@ try {
   await seg("media-vpravo-niz", () => hold("ArrowRight", 10)); await seg("media-shag", () => steps("ArrowUp", 15));
   await seg("epg-otkryt", open("guide", '[data-focus="guide-grid"]')); await L.shot(`${tag}-epg.jpg`);
   await q(`document.querySelector('[data-focus="guide-grid"]').focus()`); await seg("epg-vpravo20", () => hold("ArrowRight", 20)); await seg("epg-vniz40", () => hold("ArrowDown", 40));
-  await seg("kanaly-otkryt", open("live", '[data-focus^="ch-"]')); await seg("media-snova", open("kino", '[data-focus^="kn-top-"]')); await seg("kanaly-snova", open("live", '[data-focus^="ch-"]'));
+  await seg("kanaly-otkryt", open("live", '[data-focus^="ch-"]')); await seg("media-snova", open("kino", '.kn-row .kn-card')); await seg("kanaly-snova", open("live", '[data-focus^="ch-"]'));
   await q(`document.querySelector('[data-focus="nav-kino"]').click()`); await sleep(1500); await L.shot(`${tag}-snova.jpg`);
   const look = () => q(`JSON.stringify({f:document.activeElement?.dataset?.focus??null,top:document.querySelector(".kn-page").scrollTop,h:document.querySelector(".kn-page").scrollHeight,left:document.activeElement?.closest?.(".kn-strip")?.scrollLeft,rows:Array.from(document.querySelectorAll(".kn-row")).filter(r=>r.querySelector(".kn-card")).length,cards:document.querySelectorAll(".kn-card").length})`);
   await q(`(()=>{const p=document.querySelector(".kn-page").getBoundingClientRect();Array.from(document.querySelectorAll(".kn-card")).find(x=>x.getBoundingClientRect().top>p.top+100)?.focus()})()`); await hold("ArrowRight", 14, 120); await sleep(600); const x1 = await look();
