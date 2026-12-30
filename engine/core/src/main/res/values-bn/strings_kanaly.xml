@@ -8,4 +8,8 @@
     <string name="kino_east_germany">পূর্ব জার্মানি</string>
     <string name="kino_czechoslovakia">চেকোস্লোভাকিয়া</string>
     <string name="kino_yugoslavia">যুগোস্লাভিয়া</string>
+    <string name="kino_to_start">শুরুতে</string>
+    <string name="kino_to_middle">মাঝখানে</string>
+    <string name="kino_to_end">শেষে</string>
+    <string name="kino_type_clips">শো ও ভিডিও</string>
 </resources>

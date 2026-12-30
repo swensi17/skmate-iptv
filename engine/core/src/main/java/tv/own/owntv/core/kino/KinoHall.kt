@@ -109,8 +109,10 @@ object KinoReader {
     /** The catalogue as the server keeps it. A film with nothing to play or to show is left out. */
     fun hallOf(text: String): KinoHall {
         val root = JSONObject(text)
+        // The server says how old a film may be: the list itself is the same for every version of the app.
+        val since = root.optInt("since")
         return KinoHall(
-            films = root.getJSONArray("films").objects().mapNotNull(::filmOf),
+            films = root.getJSONArray("films").objects().mapNotNull(::filmOf).filter { it.year >= since },
             studios = root.optJSONArray("studios").rows().map { row ->
                 val id = row.getString(0)
                 KinoStudio(id, row.getString(1), "$MARKS$id.png".takeIf { row.optString(2).isNotEmpty() }, row.optString(3))
@@ -120,27 +122,31 @@ object KinoReader {
         )
     }
 
-    /** A page of a channel's clips. */
-    fun clipsOf(text: String): List<KinoItem> = clipsOf(JSONObject(text).optJSONArray("v"))
+    /** A page of the clips of a channel that is about [genres]. */
+    fun clipsOf(text: String, genres: List<String> = emptyList()): List<KinoItem> =
+        clipsOf(JSONObject(text).optJSONArray("v"), genres)
 
     private fun tubeOf(o: JSONObject): KinoTube? {
-        val clips = clipsOf(o.optJSONArray("v"))
+        val genres = o.optJSONArray("g").strings()
+        val clips = clipsOf(o.optJSONArray("v"), genres)
         val id = o.optString("id")
-        return if (id.isEmpty() || clips.isEmpty()) null else KinoTube(id, o.optString("n"), o.optInt("c"), clips)
+        return if (id.isEmpty() || clips.isEmpty()) null else KinoTube(id, o.optString("n"), o.optInt("c"), clips, genres)
     }
 
-    private fun clipsOf(rows: JSONArray?): List<KinoItem> = rows.each(JSONArray::optJSONArray).mapNotNull { row ->
-        val key = row.optString(0)
-        val name = row.optString(1)
-        if (key.isEmpty() || name.isEmpty()) null else clipOf(key, name, row.optInt(2), row.opt(3) as? String ?: "")
-    }
+    private fun clipsOf(rows: JSONArray?, genres: List<String>): List<KinoItem> =
+        rows.each(JSONArray::optJSONArray).mapNotNull { row ->
+            val key = row.optString(0)
+            val name = row.optString(1)
+            val cameOut = row.opt(3) as? String ?: ""
+            if (key.isEmpty() || name.isEmpty()) null else clipOf(key, name, row.optInt(2), cameOut, genres)
+        }
 
-    private fun clipOf(key: String, name: String, seconds: Int, cameOut: String) = KinoItem(
+    private fun clipOf(key: String, name: String, seconds: Int, cameOut: String, genres: List<String>) = KinoItem(
         key = KinoItem.CLIP_KEY + key,
         isSeries = false,
         name = name,
         year = cameOut.take(YEAR).toIntOrNull() ?: 0,
-        genres = emptyList(),
+        genres = genres,
         countries = emptyList(),
         minutes = null,
         mark = null,

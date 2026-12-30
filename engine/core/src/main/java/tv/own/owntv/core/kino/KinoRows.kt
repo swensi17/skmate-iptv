@@ -194,7 +194,7 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         if (added.isNotEmpty()) rows += KinoFilms(KinoRowId.ADDED, KinoLook.POSTER, added)
         val marks = hall.studios.filter { films(it.id) >= 2 }.sortedByDescending { films(it.id) }
         tiles(KinoRowId.STUDIOS, KinoLook.STUDIO, marks.map { KinoTile(it.id, it.name, true, it.pic) }, least = 3)
-        rows += tubes.drop(1)
+        val start = rows.size
         if (isHoliday()) {
             // A snowy evening in the plot does not make a dark film a New Year one.
             val snowy = all.filter { item -> NEW_YEAR in item.sets && Dark.none { it in item.genres } && Warm.any { it in item.genres } }
@@ -224,8 +224,10 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         add(KinoRowId.DRAMA, KinoLook.POSTER, of("драма"))
         add(KinoRowId.TOONS, KinoLook.POSTER, all.filter { it.isToon })
         filed()
-        add(KinoRowId.FRESH, KinoLook.POSTER, newest.filter { it.year >= FRESH_FROM })
-        add(KinoRowId.REST, KinoLook.POSTER, all.filter { it.votes == 0 })
+        add(KinoRowId.FRESH, KinoLook.POSTER, newest.filter { it.year >= FRESH_FROM && !it.isMine })
+        add(KinoRowId.REST, KinoLook.POSTER, all.filter { it.votes == 0 && !it.isMine })
+        // The first channel is what most come for; the others stand one by one between the rows of films.
+        tubes.drop(1).forEachIndexed { i, tube -> rows.add((start + i * 2).coerceAtMost(rows.size), tube) }
         return rows
     }
 
@@ -239,7 +241,7 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         const val HOTTEST = 5
         const val LIKED = 6.5
         const val SHARE = 0.6
-        const val FRESH_FROM = 1992
+        const val FRESH_FROM = 2015
         const val NEW_YEAR = "k-new"
         val Dark = listOf("ужасы", "криминал", "военный", "триллер", "история")
         val Warm = listOf("комедия", "семейный", "мультфильм", "фэнтези", "мелодрама")

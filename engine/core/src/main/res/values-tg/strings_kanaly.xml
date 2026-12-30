@@ -8,4 +8,8 @@
     <string name="kino_east_germany">ҶДГ</string>
     <string name="kino_czechoslovakia">Чехословакия</string>
     <string name="kino_yugoslavia">Югославия</string>
+    <string name="kino_to_start">Ба аввал</string>
+    <string name="kino_to_middle">Ба миёна</string>
+    <string name="kino_to_end">Ба охир</string>
+    <string name="kino_type_clips">Шоу ва видеоҳо</string>
 </resources>

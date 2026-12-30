@@ -8,4 +8,8 @@
     <string name="kino_east_germany">ГДР</string>
     <string name="kino_czechoslovakia">Чехословакия</string>
     <string name="kino_yugoslavia">Югославия</string>
+    <string name="kino_to_start">В начало</string>
+    <string name="kino_to_middle">В середину</string>
+    <string name="kino_to_end">В конец</string>
+    <string name="kino_type_clips">Шоу и ролики</string>
 </resources>

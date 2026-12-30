@@ -33,6 +33,12 @@ enum class OwnTVIcon {
     // both panel width and focus highlight, SKIP_NEXT was both channel paging and autoplay-next.
     DNS, PANEL_WIDTH, FOCUS_HIGHLIGHT, CH_NAV, AUTOPLAY_NEXT, LIVE_DOT, SEEK_BACK, SEEK_FORWARD, MORE,
     REMOTE_CHANNEL_UP, REMOTE_CHANNEL_DOWN, PAGE_TOWARD_FIRST, PAGE_TOWARD_LAST,
+
+    // Through a long list: an arrow against the upper line, two to the middle one, an arrow against the lower line.
+    TO_START,
+    TO_MIDDLE,
+    TO_END,
+
     // Where the files go. A gear said "settings for this screen"; the question this button actually
     // asks is "which folder?", and a folder is the one mark that says so without a word.
     FOLDER,

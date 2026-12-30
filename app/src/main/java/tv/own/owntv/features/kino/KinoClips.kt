@@ -66,8 +66,12 @@ internal fun ClipsAhead(vm: KinoViewModel, view: KinoView, grid: LazyGridState) 
     val isSearching = query.isNotBlank()
     LaunchedEffect(clips.tube.id, clips.tube.count, clips.pages, clips.isWaiting, isSearching, grid) {
         if (!clips.isWaiting) return@LaunchedEffect
+        if (isSearching) {
+            vm.allClips(clips.tube)
+            return@LaunchedEffect
+        }
         // The clips that come with the catalogue are only its beginning.
-        if (clips.pages > 0 && !isSearching) snapshotFlow { grid.isNearEnd() }.first { it }
+        if (clips.pages > 0) snapshotFlow { grid.isNearEnd() }.first { it }
         vm.moreClips(clips.tube)
     }
 }

@@ -8,4 +8,8 @@
     <string name="kino_east_germany">NDK</string>
     <string name="kino_czechoslovakia">Csehszlovákia</string>
     <string name="kino_yugoslavia">Jugoszlávia</string>
+    <string name="kino_to_start">Az elejére</string>
+    <string name="kino_to_middle">A közepére</string>
+    <string name="kino_to_end">A végére</string>
+    <string name="kino_type_clips">Műsorok és videók</string>
 </resources>

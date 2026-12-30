@@ -8,4 +8,8 @@
     <string name="kino_east_germany">Östtyskland</string>
     <string name="kino_czechoslovakia">Tjeckoslovakien</string>
     <string name="kino_yugoslavia">Jugoslavien</string>
+    <string name="kino_to_start">Till början</string>
+    <string name="kino_to_middle">Till mitten</string>
+    <string name="kino_to_end">Till slutet</string>
+    <string name="kino_type_clips">Program och videor</string>
 </resources>

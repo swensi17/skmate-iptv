@@ -35,12 +35,12 @@ import tv.own.owntv.core.kino.KinoItem
 import tv.own.owntv.core.kino.KinoPick
 import tv.own.owntv.features.kino.ClipsAhead
 import tv.own.owntv.features.kino.KinoAsk
-import tv.own.owntv.features.kino.KinoClips
 import tv.own.owntv.features.kino.KinoReelScreen
 import tv.own.owntv.features.kino.KinoShow
 import tv.own.owntv.features.kino.KinoView
 import tv.own.owntv.features.kino.KinoViewModel
 import tv.own.owntv.features.kino.KinoWatch
+import tv.own.owntv.features.kino.isLong
 import tv.own.owntv.features.kino.kinoChips
 import tv.own.owntv.features.kino.kinoOptions
 import tv.own.owntv.features.kino.kinoValues
@@ -103,7 +103,7 @@ internal fun MobileKino(playback: MobilePlayback, nav: MobileNav) {
                 ClipsAhead(vm, view, vm.place.grid)
                 when {
                     grid == null -> PhoneRows(vm, view.rows, open) { vm.goOn(it, playback::movie, openShow) }
-                    grid.isNotEmpty() -> Films(vm, grid, clips, open)
+                    grid.isNotEmpty() -> Films(vm, view, grid, open)
                     clips == null -> Note(R.string.kino_none)
                     clips.isWaiting -> MobileLoading()
                     clips.hasFailed -> Note(R.string.kino_offline_clips, R.string.common_retry, vm::askAgain)
@@ -159,26 +159,28 @@ private fun Chips(vm: KinoViewModel, view: KinoView, onAsk: (KinoAsk) -> Unit, o
 @Composable
 private fun Films(
     vm: KinoViewModel,
+    view: KinoView,
     films: List<KinoItem>,
-    clips: KinoClips?,
     onOpen: (KinoItem) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    LaunchedEffect(view.pick, view.query) { vm.place.shows(view.pick to view.query) }
     val text = with(LocalDensity.current) { (MobileType.Line.lineHeight.toDp() * 2 + MobileType.Label.lineHeight.toDp()).value }
-    val columns = if (clips != null) {
+    val columns = if (view.isWide) {
         ((maxWidth - Edge * 2 + Gap) / (ClipLeast + Gap)).toInt().coerceAtLeast(1)
     } else {
         posterColumns(maxWidth.value - Edge.value * 2, maxHeight.value - Edge.value, text + CAPTION, Gap.value)
     }
-    MobileGrid(columns, Modifier.fillMaxSize(), vm.place.grid, PaddingValues(Edge, 8.dp, Edge, Edge), Gap, Edge) {
+    MobileGrid(columns, Modifier.fillMaxSize(), vm.place.grid, PaddingValues(Edge, if (view.isLong) UnderJumps else 8.dp, Edge, Edge), Gap, Edge) {
         items(films, key = { it.key }) { film ->
-            if (clips == null) PhonePoster(film, Modifier) { onOpen(film) } else WideCard(film, Modifier) { onOpen(film) }
+            if (view.isWide) WideCard(film, Modifier) { onOpen(film) } else PhonePoster(film, Modifier) { onOpen(film) }
         }
-        if (clips?.hasFailed == true) {
+        if (view.clips?.hasFailed == true) {
             item(key = "again", span = { GridItemSpan(maxLineSpan) }) {
                 MobileButton(stringResource(R.string.common_retry), vm::askAgain, filled = false)
             }
         }
     }
+    if (view.isLong) PhoneJumps(vm, Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = Edge))
 }
 
 @Composable

@@ -79,6 +79,7 @@ internal val KinoType.title: Int
         KinoType.MOVIES -> R.string.kino_movies
         KinoType.SERIES -> R.string.kino_series
         KinoType.TOONS -> R.string.kino_toons
+        KinoType.CLIPS -> R.string.kino_type_clips
     }
 
 internal val KinoOrder.title: Int
@@ -202,7 +203,7 @@ internal fun kinoOptions(
             listOf(KinoOption(stringResource(R.string.kino_every), pick.folder == null, pick.copy(folder = null))) +
                 (marked + values.filterIsInstance<String>()).map { KinoOption(folderName(it), it == pick.folder, pick.copy(folder = it)) }
         }
-        KinoAsk.TYPE -> KinoType.entries.map { KinoOption(stringResource(it.title), it == pick.type, pick.copy(type = it)) }
+        KinoAsk.TYPE -> KinoType.entries.filter { it != KinoType.CLIPS || view.hasClips }.map { KinoOption(stringResource(it.title), it == pick.type, pick.copy(type = it)) }
         KinoAsk.ORDER -> KinoOrder.entries.map { KinoOption(stringResource(it.title), it == pick.order, pick.copy(order = it)) }
         KinoAsk.GENRE -> listOf(KinoOption(stringResource(R.string.kino_any), pick.genre == null, pick.copy(genre = null))) +
             values.filterIsInstance<String>().map { KinoOption(capital(it), it == pick.genre, pick.copy(genre = it)) }

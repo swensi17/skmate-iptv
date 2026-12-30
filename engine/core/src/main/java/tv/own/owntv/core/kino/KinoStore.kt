@@ -41,6 +41,9 @@ class KinoStore(context: Context, private val http: HttpClient) {
     /** Reads the next page of a channel into [clips]; false when it did not come. */
     suspend fun moreOf(tube: KinoTube): Boolean = asked("tube") { tubes.more(tube); true } ?: false
 
+    /** Reads a channel whole into [clips]; false when it did not come. */
+    suspend fun allOf(tube: KinoTube): Boolean = asked("tube") { tubes.all(tube); true } ?: false
+
     /** What the site of [item] says of it; null: no such, or it did not come, and the next page asks again. */
     suspend fun about(item: KinoItem): ClipFacts? {
         val key = item.siteKey ?: return null

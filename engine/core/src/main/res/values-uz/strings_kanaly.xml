@@ -8,4 +8,8 @@
     <string name="kino_east_germany">GDR</string>
     <string name="kino_czechoslovakia">Chexoslovakiya</string>
     <string name="kino_yugoslavia">Yugoslaviya</string>
+    <string name="kino_to_start">Boshiga</string>
+    <string name="kino_to_middle">Oʻrtasiga</string>
+    <string name="kino_to_end">Oxiriga</string>
+    <string name="kino_type_clips">Shou va videolar</string>
 </resources>

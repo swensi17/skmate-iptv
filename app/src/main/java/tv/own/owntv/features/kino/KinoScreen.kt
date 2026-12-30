@@ -176,13 +176,15 @@ private fun KinoTools(vm: KinoViewModel, view: KinoView, edges: KinoEdges, onAsk
     val scope = rememberCoroutineScope()
     val from = remember { FocusRequester() }
     BoxWithConstraints(Modifier.padding(start = edges.start, end = edges.end).fillMaxWidth()) {
-        val most = maxWidth - (SEARCH_LEAST + TOOLS_GAP).mpx
+        val jumps = if (view.isLong) JUMPS_WIDE + TOOLS_GAP else 0
+        val most = maxWidth - (SEARCH_LEAST + TOOLS_GAP + jumps).mpx
         Row(horizontalArrangement = Arrangement.spacedBy(TOOLS_GAP.mpx), verticalAlignment = Alignment.CenterVertically) {
             StageSearchField(
                 query = query, onQueryChange = vm::search, placeholder = stringResource(R.string.kino_search_hint),
                 modifier = Modifier.weight(1f).focusRequester(vm.place.search),
                 height = VOD_TOOL_H.mpx, textSize = VOD_TOOL_TEXT,
             )
+            if (view.isLong) KinoJumps(vm)
             Row(
                 Modifier.widthIn(max = most).horizontalScroll(rememberScrollState()).focusGroup(),
                 horizontalArrangement = Arrangement.spacedBy(CHIPS_GAP.mpx),
@@ -256,7 +258,7 @@ private fun KinoBody(
             KinoShow.Empty -> KinoNote(vm.place, R.string.kino_empty, R.string.kino_set_up, onSetUp)
             is KinoShow.Ready -> when {
                 view.grid == null -> KinoHallRows(vm, view.rows, edges, onGoing, onFilm)
-                view.grid.isNotEmpty() -> KinoGrid(vm, view.grid, edges, view.clips, onFilm)
+                view.grid.isNotEmpty() -> KinoGrid(vm, view, view.grid, edges, onFilm)
                 view.clips == null -> KinoNote(vm.place, R.string.kino_none)
                 view.clips.isWaiting -> Box(Modifier.fillMaxSize(), Alignment.Center) { OwnTVSpinner() }
                 view.clips.hasFailed -> KinoNote(vm.place, R.string.kino_offline_clips, R.string.common_retry, vm::askAgain)
@@ -341,17 +343,18 @@ private fun rememberFoot(list: LazyListState): State<Float> {
 @Composable
 private fun KinoGrid(
     vm: KinoViewModel,
+    view: KinoView,
     films: List<KinoItem>,
     edges: KinoEdges,
-    clips: KinoClips?,
     onFilm: (KinoItem) -> Unit,
 ) = BoxWithConstraints {
     val place = vm.place
+    LaunchedEffect(view.pick, view.query) { place.shows(view.pick to view.query) }
     val scope = rememberCoroutineScope()
     val gap = GAP.mpx
     val room = maxWidth - edges.start - edges.end
-    val look = if (clips == null) KinoLook.POSTER else KinoLook.WIDE
-    val columns = ((room + gap) / ((if (clips == null) WIDTH else CLIP_LEAST).mpx + gap)).toInt().coerceAtLeast(2)
+    val look = if (view.isWide) KinoLook.WIDE else KinoLook.POSTER
+    val columns = ((room + gap) / ((if (view.isWide) CLIP_LEAST else WIDTH).mpx + gap)).toInt().coerceAtLeast(2)
     val width: Dp = (room - gap * (columns - 1)) / columns
     ListGrid(
         GridCells.Fixed(columns), Modifier.fillMaxSize(), place.grid,
@@ -361,8 +364,8 @@ private fun KinoGrid(
         itemsIndexed(films, key = { _, film -> film.key }, contentType = { _, _ -> look }) { i, film ->
             KinoCard(film, look, Modifier.known("$GRID|${film.key}", place, i == 0), width) { onFilm(film) }
         }
-        if (clips?.hasFailed == true) {
-            item(key = "again", span = { GridItemSpan(maxLineSpan) }) {
+        if (view.clips?.hasFailed == true) {
+            item(key = AGAIN, span = { GridItemSpan(maxLineSpan) }) {
                 Box(contentAlignment = Alignment.Center) {
                     StageButton(stringResource(R.string.common_retry), {
                         // The button goes away from under the cursor: that stays on the last clip.

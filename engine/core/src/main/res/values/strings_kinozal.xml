@@ -117,7 +117,7 @@
     <!-- Heading of a row. -->
     <string name="kino_row_drama">Drama</string>
     <!-- Heading of a row. -->
-    <string name="kino_row_fresh">After 1992</string>
+    <string name="kino_row_fresh">Recent films</string>
     <!-- Heading of a row. -->
     <string name="kino_row_rest">More films</string>
     <!-- Heading over the parts of one film. -->

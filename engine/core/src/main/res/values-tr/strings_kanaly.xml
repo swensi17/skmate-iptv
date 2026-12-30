@@ -8,4 +8,8 @@
     <string name="kino_east_germany">Doğu Almanya</string>
     <string name="kino_czechoslovakia">Çekoslovakya</string>
     <string name="kino_yugoslavia">Yugoslavya</string>
+    <string name="kino_to_start">Başa</string>
+    <string name="kino_to_middle">Ortaya</string>
+    <string name="kino_to_end">Sona</string>
+    <string name="kino_type_clips">Programlar ve videolar</string>
 </resources>

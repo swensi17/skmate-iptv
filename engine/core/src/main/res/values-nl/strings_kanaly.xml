@@ -8,4 +8,8 @@
     <string name="kino_east_germany">Oost-Duitsland</string>
     <string name="kino_czechoslovakia">Tsjecho-Slowakije</string>
     <string name="kino_yugoslavia">Joegoslavië</string>
+    <string name="kino_to_start">Naar het begin</string>
+    <string name="kino_to_middle">Naar het midden</string>
+    <string name="kino_to_end">Naar het einde</string>
+    <string name="kino_type_clips">Shows en video\'s</string>
 </resources>

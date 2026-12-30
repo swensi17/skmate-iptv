@@ -8,4 +8,8 @@
     <string name="kino_east_germany">東ドイツ</string>
     <string name="kino_czechoslovakia">チェコスロバキア</string>
     <string name="kino_yugoslavia">ユーゴスラビア</string>
+    <string name="kino_to_start">先頭へ</string>
+    <string name="kino_to_middle">中央へ</string>
+    <string name="kino_to_end">末尾へ</string>
+    <string name="kino_type_clips">番組と動画</string>
 </resources>

@@ -7,8 +7,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** A channel of YouTube: the newest [clips] of its [count] come with the catalogue, the rest by [KinoTubePages]. */
-class KinoTube(val id: String, val name: String, val count: Int, val clips: List<KinoItem>) {
+/**
+ * A channel of YouTube: the newest [clips] of its [count] come with the catalogue, the rest by [KinoTubePages].
+ * [genres] is what it is about, by the server; its clips have the same.
+ */
+class KinoTube(
+    val id: String,
+    val name: String,
+    val count: Int,
+    val clips: List<KinoItem>,
+    val genres: List<String> = emptyList(),
+) {
     val hasMore: Boolean get() = count > clips.size
 }
 
@@ -29,16 +38,45 @@ class KinoTubePages(private val ask: suspend (String) -> String) {
         val now = _had.value.of(tube)
         if (now?.isWhole == true) return@withLock
         val page = now?.pages ?: 0
-        val came = KinoReader.clipsOf(ask("tube-${tube.id}-$page.json"))
-        val clips = (now?.clips.orEmpty() + came).distinctBy { it.key }
+        val came = KinoReader.clipsOf(ask("tube-${tube.id}-$page.json"), tube.genres)
+        val clips = (_had.value.clipsOf(tube) + came).distinctBy { it.key }
         val isWhole = came.isEmpty() || clips.size >= tube.count
         _had.update { it + (tube.id to Had(tube.count, clips, page + 1, isWhole)) }
     }
+
+    /** Reads all of [tube] at once: for its middle, its end and a search through it. */
+    suspend fun all(tube: KinoTube) = lock.withLock {
+        val now = _had.value.of(tube)
+        if (now?.isWhole == true) return@withLock
+        val came = KinoReader.clipsOf(ask("tube-${tube.id}-all.json"), tube.genres)
+        val clips = came.distinctBy { it.key }.ifEmpty { _had.value.clipsOf(tube) }
+        _had.update { it + (tube.id to Had(tube.count, clips, now?.pages ?: 1, isWhole = true)) }
+    }
 }
 
-/** What was read of [tube]; nothing once the channel has another number of clips. */
+/** What was read of [tube]; nothing once the channel has another number of clips: it is read anew. */
 fun Map<String, KinoTubePages.Had>.of(tube: KinoTube): KinoTubePages.Had? = this[tube.id]?.takeIf { it.of == tube.count }
 
-/** The clips of [tube] that are here: the pages begin with the newest ones again. */
-fun Map<String, KinoTubePages.Had>.clipsOf(tube: KinoTube): List<KinoItem> =
-    of(tube)?.clips?.ifEmpty { null } ?: tube.clips
+/** The clips of [tube] that are here. Those read before a new one came out stay under it: the page is being looked at. */
+fun Map<String, KinoTubePages.Had>.clipsOf(tube: KinoTube): List<KinoItem> {
+    val had = this[tube.id]?.clips.orEmpty()
+    return when {
+        had.isEmpty() -> tube.clips
+        of(tube) != null -> had
+        else -> (tube.clips + had).distinctBy { it.key }
+    }
+}
+
+/**
+ * The [films] and the clips of the channels that are here: a genre or a type looks through both. A clip added by hand
+ * is not shown beside the same one of its channel.
+ */
+fun withClips(films: List<KinoItem>, tubes: List<KinoTube>, had: Map<String, KinoTubePages.Had>): List<KinoItem> {
+    if (tubes.isEmpty()) return films
+    val clips = tubes.flatMap(had::clipsOf).distinctBy { it.key }
+    val links = clips.flatMapTo(HashSet()) { it.links }
+    return films.filterNot { it.isMine && it.links.any(links::contains) } + clips
+}
+
+/** Mostly clips: their pictures lie, a film among them shows its still. */
+fun areMostlyClips(items: List<KinoItem>): Boolean = items.count { it.isClip } * 2 > items.size

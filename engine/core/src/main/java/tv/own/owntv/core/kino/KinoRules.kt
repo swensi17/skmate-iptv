@@ -4,7 +4,12 @@ enum class KinoOrder { KNOWN, NEW, OLD, BEST, AZ }
 /** The films marked as favourites, among the categories of [KinoPick.folder]. */
 const val KINO_FAVOURITES = "\u2665"
 
-enum class KinoType { ALL, MOVIES, SERIES, TOONS }
+enum class KinoType {
+    ALL, MOVIES, SERIES, TOONS,
+
+    /** Of the channels of YouTube. */
+    CLIPS,
+}
 
 /** What the filters are set to; [from] is one of [KinoPlaces] or the number of a playlist, [folder] a category of one. */
 data class KinoPick(
@@ -43,8 +48,9 @@ data class KinoPick(
     private fun takesType(it: KinoItem): Boolean = when (type) {
         KinoType.ALL -> true
         KinoType.TOONS -> it.isToon
-        KinoType.MOVIES -> !it.isToon && !it.isSeries
+        KinoType.MOVIES -> !it.isToon && !it.isSeries && !it.isClip
         KinoType.SERIES -> !it.isToon && it.isSeries
+        KinoType.CLIPS -> it.isClip
     }
 
     companion object {

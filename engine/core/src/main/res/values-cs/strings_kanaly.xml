@@ -8,4 +8,8 @@
     <string name="kino_east_germany">NDR</string>
     <string name="kino_czechoslovakia">Československo</string>
     <string name="kino_yugoslavia">Jugoslávie</string>
+    <string name="kino_to_start">Na začátek</string>
+    <string name="kino_to_middle">Doprostřed</string>
+    <string name="kino_to_end">Na konec</string>
+    <string name="kino_type_clips">Pořady a videa</string>
 </resources>

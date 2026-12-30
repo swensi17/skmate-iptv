@@ -28,7 +28,9 @@ class KinoTubeTest {
     private fun pages(count: Int) = KinoTubePages { name ->
         asked += name
         if (isDown) throw IOException("down")
-        val from = name.removeSuffix(".json").substringAfterLast('-').toInt() * 60 + 1
+        val page = name.removeSuffix(".json").substringAfterLast('-')
+        if (page == "all") return@KinoTubePages """{"c":$count,"v":[${rows(1..count)}]}"""
+        val from = page.toInt() * 60 + 1
         """{"c":$count,"v":[${if (from > count) "" else rows(from..minOf(from + 59, count))}]}"""
     }
 
@@ -91,11 +93,76 @@ class KinoTubeTest {
         assertTrue(pages.had.value.of(tube)!!.isWhole)
         val now = hall(""","tubes":[${tube("a", 71, 1..20)}]""").tubes.single()
         assertNull(pages.had.value.of(now))
-        assertEquals(20, pages.had.value.clipsOf(now).size)
     }
 
     @Test
-    fun `the first channel stands after the ten, the others after the studios, and added has no clip twice`() {
+    fun `a clip that came out stands first, those read before stay under it`() = runBlocking {
+        val pages = pages(130)
+        repeat(2) { pages.more(hall(""","tubes":[${tube("a", 130, 1..20)}]""").tubes.single()) }
+        val now = hall(""","tubes":[${tube("a", 131, 0..19)}]""").tubes.single()
+        val clips = pages.had.value.clipsOf(now)
+        assertEquals((0..120).map { "tube-key$it" }, clips.map { it.key })
+        pages.more(now)
+        assertEquals(clips.map { it.key }, pages.had.value.clipsOf(now).map { it.key })
+    }
+
+    @Test
+    fun `a channel is read whole by one request`() = runBlocking {
+        val tube = hall(""","tubes":[${tube("a", 130, 1..20)}]""").tubes.single()
+        val pages = pages(130)
+        pages.more(tube)
+        pages.all(tube)
+        assertEquals(130, pages.had.value.clipsOf(tube).size)
+        assertTrue(pages.had.value.of(tube)!!.isWhole)
+        pages.all(tube)
+        pages.more(tube)
+        assertEquals(listOf("tube-a-0.json", "tube-a-all.json"), asked)
+    }
+
+    @Test
+    fun `clips have the genres of their channel and are found by them beside films`() {
+        val film = """{"id":"m1","k":"m","n":"Фильм","y":2000,"g":["наука"],"c":[],"p":"/p.jpg","b":null,"d":"","s":"studios","yt":["f"]}"""
+        val mine = """{"id":"x1","k":"m","n":"Ролик 1","y":2026,"g":[],"c":[],"p":"/p.jpg","b":null,"d":"","s":"studios","w":"mine","yt":["key1"]}"""
+        val about = """{"id":"a","n":"А","c":2,"g":["наука","мультфильм"],"v":[${rows(1..2)}]}"""
+        val hall = hall(""","tubes":[$about]""", "$film,$mine")
+        assertEquals(listOf("наука", "мультфильм"), hall.tubes.single().genres)
+        val all = withClips(hall.films, hall.tubes, emptyMap())
+        fun found(pick: KinoPick) = picked(all, pick).map { it.key }.toSet()
+        val clips = setOf("tube-key1", "tube-key2")
+        assertEquals("the clip added by hand is the channel's", clips + "m1", all.map { it.key }.toSet())
+        assertEquals(clips + "m1", found(KinoPick(genre = "наука")))
+        assertEquals(clips, found(KinoPick(type = KinoType.TOONS)))
+        assertEquals(clips, found(KinoPick(type = KinoType.CLIPS)))
+        assertEquals(setOf("m1"), found(KinoPick(type = KinoType.MOVIES)))
+        assertTrue(areMostlyClips(all))
+        assertFalse(areMostlyClips(hall.films))
+    }
+
+    @Test
+    fun `a film older than the server allows is left out`() {
+        fun film(n: Int, year: Int) =
+            """{"id":"m$n","k":"m","n":"Фильм $n","y":$year,"g":[],"c":[],"p":"/p.jpg","b":null,"d":"","s":"studios","yt":["f$n"]}"""
+        val films = listOf(film(1, 1989), film(2, 1990)).joinToString(",")
+        assertEquals(listOf("m2"), hall(""","since":1990""", films).films.map { it.key })
+        assertEquals(2, hall("", films).films.size)
+    }
+
+    @Test
+    fun `a clip begun by its channel and by hand is shown once, the last watched`() {
+        val mine = """{"id":"x1","k":"m","n":"Ролик","y":2026,"g":[],"c":[],"p":"/p.jpg","b":null,"d":"","s":"studios","w":"mine","yt":["key1"]}"""
+        val hall = hall(""","tubes":[${tube("a", 1, 1..1)}]""", mine)
+        val both = hall.films + hall.tubes.single().clips
+        val places = both.mapIndexed { i, item ->
+            PlaybackProgressEntity(
+                profileId = 1, mediaType = MediaType.MOVIE, itemId = item.playId(0), positionMs = 10_000, durationMs = 100_000,
+                updatedAt = i.toLong(),
+            )
+        }
+        assertEquals(listOf("tube-key1"), goingOn(both, places).map { it.item.key })
+    }
+
+    @Test
+    fun `the first channel stands after the ten, the others between the rows, and added has no clip twice`() {
         val films = (1..12).joinToString(",") {
             """{"id":"m$it","k":"m","n":"Фильм $it","y":2000,"g":[],"c":[],"r":8.0,"v":900,"p":"/p.jpg","b":"/b.jpg","d":"","s":"studios","o":["x","y","z"],"yt":["f$it"]}"""
         }

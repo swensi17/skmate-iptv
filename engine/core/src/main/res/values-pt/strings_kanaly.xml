@@ -8,4 +8,8 @@
     <string name="kino_east_germany">Alemanha Oriental</string>
     <string name="kino_czechoslovakia">Tchecoslováquia</string>
     <string name="kino_yugoslavia">Iugoslávia</string>
+    <string name="kino_to_start">Para o início</string>
+    <string name="kino_to_middle">Para o meio</string>
+    <string name="kino_to_end">Para o fim</string>
+    <string name="kino_type_clips">Programas e vídeos</string>
 </resources>

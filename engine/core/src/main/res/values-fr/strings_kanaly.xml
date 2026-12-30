@@ -8,4 +8,8 @@
     <string name="kino_east_germany">RDA</string>
     <string name="kino_czechoslovakia">Tchécoslovaquie</string>
     <string name="kino_yugoslavia">Yougoslavie</string>
+    <string name="kino_to_start">Au début</string>
+    <string name="kino_to_middle">Au milieu</string>
+    <string name="kino_to_end">À la fin</string>
+    <string name="kino_type_clips">Émissions et vidéos</string>
 </resources>

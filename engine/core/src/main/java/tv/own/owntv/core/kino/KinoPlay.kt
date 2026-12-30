@@ -84,9 +84,12 @@ fun nextOf(item: KinoItem, places: Map<Long, PlaybackProgressEntity>): KinoNext 
 class KinoShowPlace(val id: Long, val share: Float, val at: Long)
 
 /** A film or a show being watched: of the hall ([item], [part]) or of a playlist, by its own item. */
-class KinoGoing(val item: KinoItem, val part: Int, val share: Float, val at: Long)
+class KinoGoing(val item: KinoItem, val part: Int, val share: Float, val at: Long) {
+    /** The address of what goes on; a film of a playlist has only its key here. */
+    internal val plays: String = item.links.getOrNull(part) ?: item.key
+}
 
-/** What of [films] was begun and is not over, the last watched first, a film once. */
+/** What of [films] was begun and is not over, the last watched first, a film once, by its channel or by hand. */
 fun goingOn(
     films: List<KinoItem>,
     places: Collection<PlaybackProgressEntity>,
@@ -109,5 +112,6 @@ fun goingOn(
         out += KinoGoing(item, part, place.share, place.updatedAt)
     }
     for (show in shows) byKey[ownKey(show.id, isSeries = true)]?.let { out += KinoGoing(it, 0, show.share, show.at) }
-    return out.sortedByDescending { it.at }.distinctBy { it.item.key }.take(most)
+    return out.sortedByDescending { it.at }.distinctBy { it.item.key }
+        .distinctBy { it.plays }.take(most)
 }

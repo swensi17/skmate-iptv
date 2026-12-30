@@ -16,4 +16,12 @@
     <string name="kino_czechoslovakia">Czechoslovakia</string>
     <!-- A country of films that is no more. -->
     <string name="kino_yugoslavia">Yugoslavia</string>
+    <!-- Said by the screen reader for a button with an arrow: to the first card of a long list. -->
+    <string name="kino_to_start">To the beginning</string>
+    <!-- The same, to the middle of the list. -->
+    <string name="kino_to_middle">To the middle</string>
+    <!-- The same, to the last card. -->
+    <string name="kino_to_end">To the end</string>
+    <!-- In the list of what to show, beside films, series and cartoons: the videos of YouTube channels. -->
+    <string name="kino_type_clips">Shows and videos</string>
 </resources>
