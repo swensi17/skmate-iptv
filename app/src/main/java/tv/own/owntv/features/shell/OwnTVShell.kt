@@ -188,6 +188,7 @@ fun OwnTVShell(
     // does not close a film that is playing.
     val shellVm = org.koin.androidx.compose.koinViewModel<ShellViewModel>()
     var playerMode by shellVm.playerMode
+    if (playerMode == PlayerMode.FULLSCREEN) tv.own.owntv.ui.theme.videoOnWholeScreen()
     // Deep-link: the Guide's "Add EPG" button switches to Settings and opens EPG Sources → add.
     var openEpgAdd by remember { mutableStateOf(false) }
     // Setup's "Add a TV guide" lands on the same page once the shell is up.

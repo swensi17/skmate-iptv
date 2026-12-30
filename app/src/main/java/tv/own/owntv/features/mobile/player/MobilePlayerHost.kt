@@ -49,6 +49,7 @@ import tv.own.owntv.player.rememberFilmSkips
 import tv.own.owntv.ui.components.TimeshiftResumeDialog
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
+import tv.own.owntv.ui.theme.videoOnWholeScreen
 
 /**
  * The player over the app. One picture moves between the strip, the page and the whole screen, see [PlayerMotion];
@@ -87,6 +88,7 @@ private fun BoxScope.Player(playback: MobilePlayback, state: PlayerState, motion
     val skips = rememberFilmSkips(playback.engine(), playback.source, playback.models.movies, playback.models.series)
     val turn = !stage.mini && playback.turnsPhone()
     FullScreenEffect(full = full && !pip, turn = turn, screen)
+    if (full) videoOnWholeScreen()
     HeldSidewaysEffect(watch = turn) { playback.expanded = false }
     // On its way to the strip the page it leaves is still seen, but no longer in the way of a finger.
     val leaves = layout.small && (motion.moving || motion.layout != layout)

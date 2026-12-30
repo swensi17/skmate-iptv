@@ -79,12 +79,15 @@ open class MainActivity : ComponentActivity() {
     /** The DRM design reads the remote itself while it is on the screen: a key is its own, whatever holds the focus. */
     internal var keyDoor: ((android.view.KeyEvent) -> Boolean)? = null
 
-    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
-        tv.own.owntv.features.touch.TouchNav.takes(event) || super.dispatchTouchEvent(event)
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        tv.own.owntv.ui.theme.MotionPrefs.onInput()
+        return tv.own.owntv.features.touch.TouchNav.takes(event) || super.dispatchTouchEvent(event)
+    }
 
     /** Esc on a keyboard and Exit on a remote are Back (see [exitAsBack]). */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        tv.own.owntv.ui.theme.MotionPrefs.onInput()
         if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
         tv.own.owntv.features.touch.TouchNav.onKey(event)
         // Back held down (about a second of key repeats) closes the app outright, in every layout; onStop then

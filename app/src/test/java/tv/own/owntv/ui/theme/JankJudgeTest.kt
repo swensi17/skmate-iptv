@@ -68,4 +68,59 @@ class JankJudgeTest {
         g.onFrameGap(16)
         assertTrue(g.throttled)
     }
+
+    @Test fun aFilmsRateOfTheScreenIsNotSlow() {
+        assertEquals(34L, JankJudge.limitFor(60f))
+        assertEquals("a steady 60 on a screen of 120", 34L, JankJudge.limitFor(120f))
+        assertEquals("the rate is not known", 34L, JankJudge.limitFor(0f))
+        for ((hz, gap) in listOf(24f to 42L, 25f to 40L)) {
+            val g = MotionGovernor({ 0L })
+            repeat(4 * JankJudge.WINDOW) { g.onFrameGap(gap, JankJudge.limitFor(hz)) }
+            assertFalse("$hz Hz", g.throttled)
+        }
+        val slow = MotionGovernor({ 0L })
+        repeat(2 * JankJudge.WINDOW) { slow.onFrameGap(125, JankJudge.limitFor(24f)) }
+        assertTrue("a box that is slow at 24 Hz", slow.throttled)
+    }
+
+    @Test fun animationsAreSwitchedOnlyAtRest() {
+        var t = 100_000L
+        val watch = MotionWatch({ t }, MotionGovernor({ t }))
+        val told = mutableListOf<Boolean>()
+        // A key is held: it says so on every frame.
+        repeat(3 * JankJudge.WINDOW) {
+            t += 60
+            watch.onInput()
+            watch.onFrameGap(60)?.let(told::add)
+        }
+        assertEquals("decided once", listOf(true), told)
+        assertFalse("not while the list moves", watch.throttled)
+        t += MotionWatch.REST_MS
+        watch.onFrameGap(16)
+        assertTrue(watch.throttled)
+        // Tried again after the probe time, at rest as well.
+        t += MotionGovernor.PROBE_MS + 1
+        watch.onInput()
+        assertEquals(false, watch.onFrameGap(16))
+        watch.onFrameGap(16)
+        assertTrue(watch.throttled)
+        t += MotionWatch.REST_MS
+        watch.onFrameGap(16)
+        assertFalse(watch.throttled)
+    }
+
+    @Test fun theLastSwitchEndsTheWatch() {
+        var t = 0L
+        val watch = MotionWatch({ t }, MotionGovernor({ t }))
+        repeat(MotionGovernor.MAX_THROTTLES) { time ->
+            repeat(2 * JankJudge.WINDOW) { watch.onFrameGap(60) }
+            assertFalse("the last word is still to be shown", watch.isDone)
+            watch.onFrameGap(16)
+            assertTrue(watch.throttled)
+            assertEquals(time == MotionGovernor.MAX_THROTTLES - 1, watch.isDone)
+            t += MotionGovernor.PROBE_MS * 10
+            repeat(2) { watch.onFrameGap(16) }
+        }
+        assertTrue(watch.throttled)
+    }
 }
