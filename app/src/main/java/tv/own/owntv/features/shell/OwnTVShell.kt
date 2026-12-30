@@ -989,19 +989,8 @@ fun OwnTVShell(
     androidx.compose.runtime.SideEffect {
         tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth = menuPushTarget
     }
-    // Eased; read only inside layer and placement lambdas, so a step redraws layers, never recomposes.
-    val menuPushEased by androidx.compose.animation.core.animateDpAsState(
-        menuPushTarget,
-        androidx.compose.animation.core.tween(
-            tv.own.owntv.ui.theme.MotionPrefs.layerMs(MENU_PUSH_MS),
-            easing = androidx.compose.animation.core.FastOutSlowInEasing,
-        ),
-        label = "menuPush",
-    )
-    // With animations off (or held back on a struggling box) the screen moves in the same frame the menu
-    // appears; an animation of no length still landed a frame late.
-    // A weak box moves it too, briefly: the push is a layer offset, so it costs no layout.
-    val menuPush = if (tv.own.owntv.ui.theme.MotionPrefs.layerMs(MENU_PUSH_MS) > 0) menuPushEased else menuPushTarget
+    // A function: read here, its value made the whole shell anew on every frame of the menu's way.
+    val menuPush = rememberMenuPush(menuPushTarget)
     // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
     // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
     val playlistLabel = when {
@@ -1715,7 +1704,7 @@ fun OwnTVShell(
                                     } else 0.dp,
                                 )
                                 // TV-box style the open menu pushes the screen to the right, as one strip.
-                                .pushedFromStart { menuPush }
+                                .pushedFromStart(menuPush)
                                 // ◀ with nothing further left in the content goes back to the rail, however the
                                 // content was entered. The D-pad search alone missed it whenever the open rail
                                 // overlapped the content's left edge, which left Back as the only way out.
@@ -2142,7 +2131,7 @@ fun OwnTVShell(
                         .fillMaxSize()
                         // Read at layout time: a padding here recomposed the whole screen on every
                         // frame of the menu's slide, which is what made it stutter on slower TVs.
-                        .offset { androidx.compose.ui.unit.IntOffset(menuPush.roundToPx(), 0) }
+                        .offset { androidx.compose.ui.unit.IntOffset(menuPush().roundToPx(), 0) }
                         .pointerInput(entry) {
                             detectTapGestures {
                                 menuTappedAway = true
@@ -2365,8 +2354,8 @@ fun OwnTVShell(
             // laid out at that size (a SurfaceView ignores layer scaling), and comes back when it closes.
             val docked = TvBoxNav && isFull && zapSource == MainSection.LIVE_TV && (showChannelList || showHistoryList)
             val videoDock = rememberVideoDock(
-                docked, docked && showCategoryBrowser, playerDock, panelInset,
-            ) { menuPush }
+                docked, docked && showCategoryBrowser, playerDock, panelInset, menuPush,
+            )
             val pictureAt = if (drmHere) tv.own.owntv.features.drm.rememberDrmPicture { drmBox } else videoDock
             // "Promote Preview": a Live channel playing on ExoPlayer renders the ExoPlayer surface — in BOTH
             // full-screen AND the docked mini-player (same call site = the surface persists across dock/
@@ -2753,7 +2742,7 @@ fun OwnTVShell(
                 // Left — the playing channel's own provider category.
                 if (showChannelList && isLiveChannel) {
                     if (TvBoxNav) {
-                      Box(Modifier.pushedFromStart { menuPush }) {
+                      Box(Modifier.pushedFromStart(menuPush)) {
                       PanelEnter(fromX = -48f) {
                         TvBoxPlayerPanels(
                             liveVm = liveVm,
@@ -2766,7 +2755,8 @@ fun OwnTVShell(
                             railCounts = browserRailCounts,
                             categoriesOpen = showCategoryBrowser,
                             inset = panelInset.value,
-                            menuShift = menuPush,
+                            // Read inside the panel: its window narrows with the menu, the shell stays as it is.
+                            menuShift = menuPush(),
                             categoriesWidth = CategoriesColumnWidth,
                             dockProgress = { playerDock.value },
                             onClose = { showChannelList = false },
@@ -3173,9 +3163,6 @@ private val DockMs: Int get() = 0
 /** How often, and how far apart, the shell tries to put focus in a screen that is still composing. */
 private const val ContentFocusTries = 60
 private const val ContentFocusStepMs = 50L
-
-/** How long the side menu takes to move the screen aside. */
-private const val MENU_PUSH_MS = 300
 
 /** How long the first picture of a channel takes to fade in from black. */
 private const val PICTURE_FADE_MS = 320

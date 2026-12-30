@@ -1819,7 +1819,6 @@
 1	performance	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	epg-preload
 1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	home
 1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	info
-1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	menuPush
 1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	movie
 1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	movies
 1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	no such screen
