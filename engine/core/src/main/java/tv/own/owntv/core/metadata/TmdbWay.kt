@@ -7,12 +7,13 @@ import java.io.IOException
 
 /**
  * Which way to TMDB is asked first. The straight one, as long as it answers; once it failed while SkMate's server
- * answered, the server for a day. Kept over a restart: where TMDB is closed, every start waited for it anew.
+ * answered, the server for a day ([keepMs]). Kept over a restart: where TMDB is closed, every start waited for it anew.
  */
 class TmdbWay(
     private val now: () -> Long = System::currentTimeMillis,
     saved: () -> Long = { 0L },
     private val save: (Long) -> Unit = {},
+    private val keepMs: Long = KEEP_MS,
 ) {
     private val kept by lazy(saved)
 
@@ -23,13 +24,13 @@ class TmdbWay(
     val serverFirst: Boolean
         get() {
             val until = chosen ?: kept
-            return now() in (until - KEEP_MS)..<until
+            return now() in (until - keepMs)..<until
         }
 
     /** An answer came: from the [server], or straight from TMDB. */
     fun came(server: Boolean) {
         if (server == serverFirst) return
-        val until = if (server) now() + KEEP_MS else 0L
+        val until = if (server) now() + keepMs else 0L
         chosen = until
         save(until)
     }
@@ -37,7 +38,11 @@ class TmdbWay(
     companion object {
         internal const val SERVER = "https://nutrokstore.xyz/skmate/tmdb/"
         internal const val SPARE = "https://skmate.uz/zal/"
-        private const val KEEP_MS = 24 * 3_600_000L
+        private const val HOUR_MS = 3_600_000L
+        internal const val KEEP_MS = 24 * HOUR_MS
+
+        /** The copy of the posters has one small size of each: after a moment without a network it is not kept long. */
+        internal const val SPARE_MS = HOUR_MS
     }
 }
 
@@ -49,11 +54,11 @@ class TmdbWays(context: Context) {
     val api = way("api")
 
     /** The copy of the posters on skmate.uz, and the one of the studios' marks: where SkMate's server is closed too. */
-    val spare = way("spare")
+    val spare = way("spare", TmdbWay.SPARE_MS)
     val marks = way("marks")
 
-    private fun way(name: String) =
-        TmdbWay(saved = { prefs.getLong(name, 0L) }, save = { until -> prefs.edit { putLong(name, until) } })
+    private fun way(name: String, keepMs: Long = TmdbWay.KEEP_MS) =
+        TmdbWay(saved = { prefs.getLong(name, 0L) }, save = { until -> prefs.edit { putLong(name, until) } }, keepMs = keepMs)
 }
 
 /**

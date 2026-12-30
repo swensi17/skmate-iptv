@@ -38,7 +38,7 @@
         <error line="60" column="15" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/MainActivity.kt">
-        <error line="217" column="27" source="standard:property-naming" />
+        <error line="220" column="27" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/OwnTVApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -431,11 +431,11 @@
         <error line="316" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
-        <error line="2606" column="35" source="standard:wrapping" />
-        <error line="3153" column="19" source="standard:property-naming" />
-        <error line="3168" column="1" source="standard:kdoc" />
-        <error line="3174" column="19" source="standard:property-naming" />
-        <error line="3175" column="19" source="standard:property-naming" />
+        <error line="2596" column="35" source="standard:wrapping" />
+        <error line="3144" column="19" source="standard:property-naming" />
+        <error line="3159" column="1" source="standard:kdoc" />
+        <error line="3165" column="19" source="standard:property-naming" />
+        <error line="3166" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -633,7 +633,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/ChannelLogoTile.kt">
-        <error line="169" column="19" source="standard:property-naming" />
+        <error line="170" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/DwellCountdown.kt">
         <error line="53" column="11" source="standard:property-naming" />
@@ -643,7 +643,7 @@
         <error line="60" column="15" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/FocusMarquee.kt">
-        <error line="38" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="40" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/FocusTrap.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -818,7 +818,7 @@
         <error line="144" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/theme/Animations.kt">
-        <error line="26" column="36" source="standard:annotation" />
+        <error line="29" column="36" source="standard:annotation" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/theme/DevicePerf.kt">
         <error line="14" column="23" source="standard:property-naming" />
