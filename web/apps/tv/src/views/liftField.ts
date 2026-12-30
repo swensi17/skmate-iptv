@@ -15,9 +15,10 @@ export function liftField(el: HTMLElement, tv: boolean = detectPlatform() !== "b
   if (by < 1) return () => undefined;
   // The stage is drawn scaled: a pixel of the screen is not a pixel of the page.
   const scale = box.offsetHeight > 0 ? box.getBoundingClientRect().height / box.offsetHeight : 1, up = Math.round(by / (scale || 1));
-  // The layer fills the screen by its edges: both move, its size stays, and nothing in it is laid out anew.
-  const { top, bottom } = box.style;
-  box.style.top = `${-up}px`;
-  box.style.bottom = `${up}px`;
+  // The layer fills the screen by its edges: both move, its size stays. A window in the middle of its dimmed layer goes
+  // up as the layer grows over the upper edge: the dimming stays whole.
+  const { top, bottom } = box.style, middle = /(^| )scrim( |$)/.test(box.className);
+  box.style.top = `${middle ? -2 * up : -up}px`;
+  if (!middle) box.style.bottom = `${up}px`;
   return () => { box.style.top = top; box.style.bottom = bottom; };
 }
