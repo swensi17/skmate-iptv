@@ -838,6 +838,10 @@ class MovieViewModel(
         }
     }
 
+    /** What TMDB knows of the film on screen. */
+    suspend fun foundOf(movie: MovieEntity): tv.own.owntv.core.database.entity.MetadataCacheEntity? =
+        runCatching { metadata.movieForPage(movie) }.getOrNull()
+
     suspend fun playByIdAsync(movieId: Long, startPositionMs: Long = 0): Boolean {
         val movie = movieDao.getById(movieId) ?: return false
         play(movie, startPositionMs)

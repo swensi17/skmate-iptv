@@ -2370,6 +2370,10 @@ fun OwnTVShell(
                     afrMatchResolution = afrMatchResolution, afrHoldSecs = afrPauseSecs,
                 )
             }
+            val filmStart = if (liveOnExo) null else tv.own.owntv.player.rememberFilmStart(mpvEngine, zapSource)
+            if (isFull && filmStart != null) {
+                tv.own.owntv.player.FilmStartWait(filmStart, mpvEngine, zapSource, movieVm, seriesVm)
+            }
             // Opening a channel on full screen: black while the stream connects, then the picture fades in
             // instead of jumping out of the black. Only for that first picture; a zap after it keeps its own look.
             if (isFull && liveOnExo) {
@@ -2515,6 +2519,7 @@ fun OwnTVShell(
                   // With the channel panel open the picture is in its window, and so is its error.
                   androidx.compose.runtime.CompositionLocalProvider(
                       tv.own.owntv.player.LocalFinishedVideo provides clip,
+                      tv.own.owntv.player.LocalFilmStart provides filmStart,
                       tv.own.owntv.player.LocalFilmExtras provides remember(zapSource) {
                           tv.own.owntv.player.filmExtras(zapSource, movieVm, seriesVm)
                       },

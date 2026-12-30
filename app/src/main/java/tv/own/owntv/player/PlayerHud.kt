@@ -66,7 +66,6 @@ import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.RemoteShortcutPress
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.theme.gradientWash
 
 /**
@@ -1342,7 +1341,7 @@ fun PlayerHud(
                     val waiting = providerBackOff != null
                     tv.own.owntv.ui.components.ChannelSpinner(tunedTitle.title, sizeDp = 48, waiting = waiting)
                 } else {
-                    OwnTVSpinner(sizeDp = 56)
+                    FilmSpinner()
                 }
                 val stalledSince = stalledSinceMs
                 if (providerBackOff == null && stalledSince != null) {
