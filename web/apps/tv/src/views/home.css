@@ -12,6 +12,8 @@
 main.content.home-on { padding: 0; }
 /* The menu, the categories and the settings lie over the page: it never moves, is never laid out again for them. */
 :root:not([data-layout="compact"]) main.content { z-index: 0; }
+/* Under the settings nothing of the screen is drawn; it keeps its size, and its lists where they were scrolled to. */
+main.content.sheet-open { visibility: hidden; }
 
 /* --- The side menu (StageRail.kt, TV-box strip): over the page --- */
 nav.tb-rail {

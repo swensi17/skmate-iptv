@@ -83,6 +83,8 @@ import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
 import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { clipQueue } from "./state/clipQueue";
+import { focusLost, settingsRow } from "./platform/giveBack";
+import { channelStopsUnder } from "./platform/look";
 import { lookTube, pictureOn, useSitesHere, whenCalm } from "./state/rutube";
 import { tryRutube } from "./state/kino";
 import { FilmClip } from "./views/TrailerPlayer";
@@ -216,12 +218,18 @@ export function App() {
   // Read by the menu's focus entry in the very event that closes the sheet, before the screen is drawn again.
   const sheetRef = useRef(false);
   sheetRef.current = sheet;
-  // The sheet closes the moment focus lands on the screen or the picture behind it (a dialog over it keeps it open).
+  /** The settings were opened from the side menu: closed, they give the focus to the screen, not back to the menu. */
+  const sheetFromRail = useRef(true);
+  /** The row of the settings focused last: where the side menu over them gives the focus back. */
+  const sheetRow = useRef<HTMLElement | null>(null);
+  // The settings close the moment focus lands on the screen or the picture behind them (a dialog over them keeps them open).
   useEffect(() => {
     if (!sheet) return;
+    sheetRow.current = null;
     const away = (e: FocusEvent) => {
       const el = e.target as HTMLElement | null;
       if (!el || !el.dataset || !el.dataset.focus) return;
+      if (el.closest(".st-sheet-body")) sheetRow.current = el;
       if (el.closest(".st-sheet-layer, [data-modal], .tb-rail")) return;
       if (!document.querySelector(".st-sheet-layer")) return; // the settings are still loading: the list under them took its first focus
       sheetRef.current = false;
@@ -242,6 +250,7 @@ export function App() {
   // playlist picker ("Manage playlists"), never somewhere the viewer has not been.
   const [sheetFrom, setSheetFrom] = useState<"menu" | "screen" | "picker">("menu");
   const openSheet = (page: Page | null, from: "menu" | "screen" | "picker") => {
+    sheetFromRail.current = !isCompact() && !!document.activeElement?.closest(".tb-rail");
     setSheetFrom(from); setSheetPage(page); setSheet(true);
   };
   const sheetBack = () => {
@@ -326,27 +335,24 @@ export function App() {
       const sheetLayer = before.closest(".st-sheet-layer");
       const onSheet = !!sheetLayer && !!before.closest(".st-sheet-body") && (() => { const m = document.querySelectorAll("[data-modal]"); return m[m.length - 1] === sheetLayer; })();
       if (!onSheet && (!before.closest(".content") || document.querySelector("[data-modal]"))) return;
-      sheetRow = onSheet ? before as HTMLElement : null;
       document.querySelector<HTMLElement>(".tb-rail [data-focus]")?.focus(); // the menu puts it on the open place
     };
     // ▶ from the menu while the settings sheet is still open goes back into the sheet, on the row it was left from,
     // never to the screen under it (#937: "◀ then ▶ in the settings and the remote goes wild").
-    let sheetRow: HTMLElement | null = null;
     const back = (e: KeyboardEvent) => {
       if (!(e.key === "ArrowRight" || e.keyCode === 39) || !document.activeElement?.closest(".tb-rail")) return;
-      const sheet = document.querySelector<HTMLElement>(".st-sheet-layer[data-modal] .st-sheet-body");
-      if (!sheet) { sheetRow = null; return; }
+      const row = settingsRow(sheetRow.current);
+      if (!row) return;
       e.preventDefault(); e.stopPropagation();
-      const target = sheetRow && sheet.contains(sheetRow) ? sheetRow : sheet.querySelector<HTMLElement>("[data-focus]");
-      target?.focus();
+      row.focus();
     };
     window.addEventListener("keydown", early, true);
     window.addEventListener("keydown", back, true);
     window.addEventListener("keydown", late);
     return () => { window.removeEventListener("keydown", early, true); window.removeEventListener("keydown", back, true); window.removeEventListener("keydown", late); };
   }, []);
-  // The stage never scrolls. A sheet that is still rising sits below the screen, and focusing a control in it makes the
-  // browser scroll the stage to show it, which would leave the whole screen shifted once the sheet is up.
+  // The stage never scrolls: focusing a control of a panel still on its way in makes the browser scroll the stage to
+  // show it, which would leave the whole screen shifted once the panel is there.
   useEffect(() => {
     const stage = document.getElementById("app");
     if (!stage) return;
@@ -976,11 +982,23 @@ export function App() {
   // The control last focused on the page, so Right from the menu (or its icon of the open place) returns exactly there.
   const lastContent = useRef<string | null>(null);
   const backToContent = () => {
-    if (section === "live" && !sheet && liveEntry.current?.enter()) return;
+    const row = sheetRef.current ? settingsRow(sheetRow.current) : null;
+    if (row) { row.focus(); return; } // the menu lay over the settings
+    if (section === "live" && liveEntry.current?.enter()) return;
     const all = Array.from(document.querySelectorAll<HTMLElement>(".content [data-focus]"));
     // Never a text field first: it would open the TV's keyboard.
     (all.find((e) => e.dataset.focus === lastContent.current) ?? all.find((e) => !(e instanceof HTMLInputElement)))?.focus();
   };
+  // The settings are closed: the screen under them has the focus again, where it was. Their opener gets it first, if it
+  // was not the side menu; a window that opens in their place takes its own.
+  const sheetWas = useRef(sheet);
+  useEffect(() => {
+    if (sheetWas.current === sheet) return;
+    sheetWas.current = sheet;
+    if (sheet) return;
+    const id = setTimeout(() => { if (focusLost() && !redo && !document.querySelector("[data-modal]")) backToContent(); }, 0);
+    return () => clearTimeout(id);
+  }, [sheet]);
   /** The menu's place lit now: Live TV drawn as the guide is still Home. */
   const railSection: Section = section === "guide" && guideAsLive ? "live" : section;
   /** Live TV as the list or as the guide (Вид экрана › Прямой эфир открывается в виде; the toolbar's «Вид телегида»). */
@@ -1003,7 +1021,14 @@ export function App() {
    */
   const goTo = (id: Section) => {
     fromAir.current = null;
-    if (id !== railSection || sheet) {
+    if (id === railSection && sheet) {
+      // The settings close, the screen under them is this very place.
+      sheetRef.current = false;
+      setSheet(false);
+      setTimeout(backToContent, 0);
+      return;
+    }
+    if (id !== railSection) {
       setSheet(false);
       // Home opens Live TV the way it is set to open; the menu's Guide is the plain guide.
       const asGuide = id === "live" && settings.liveOpensIn === "guide";
@@ -1057,13 +1082,11 @@ export function App() {
     );
   }
 
-  // The Settings sheet (Android: the side menu's gear): over the screens and over the live picture alike.
-  const settingsLayer = (
-    <Presence show={sheet} ms={300}>
-      {(out) => (
+  // The settings (Android: the side menu's gear): over the screens and over the live picture alike, there and gone at once.
+  const settingsLayer = sheet ? (
         <Guard area="settings" onFail={(m) => { setSheet(false); setFlash({ icon: "warning", text: m }); }}>
         <SettingsSheet
-          show={!out} page={sheetPage} onPage={(pg) => { setSheetFrom("menu"); setSheetPage(pg); }} onClose={() => setSheet(false)} onBack={sheetBack}
+          page={sheetPage} returnFocus={!sheetFromRail.current} onPage={(pg) => { setSheetFrom("menu"); setSheetPage(pg); }} onClose={() => setSheet(false)} onBack={sheetBack}
           settings={settings} onChange={setSettings} store={pl.store} status={pl.status}
           onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onRefreshPlaylist={pl.refresh} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
           onAskReset={() => setResetting(true)}
@@ -1076,9 +1099,7 @@ export function App() {
           update={update} onRedoWizard={() => { setSheet(false); setPlaying(null); setVodPlay(null); setRedo(true); }} channels={channels}
         />
         </Guard>
-      )}
-    </Presence>
-  );
+  ) : null;
 
   // Over any picture (a channel, a film, the multiview) and over the screens alike: a reminder and the short notes.
   const overPicture = (
@@ -1262,7 +1283,7 @@ export function App() {
             onOpen={open} onFav={toggleFavorite} left={left} onOpenLeft={openLeft} onForgetLeft={() => setLeft(null)}
             onAddPlaylist={() => openSheet("playlists", "screen")}
             playlists={pl.lives.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.lives] : pl.lives} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}
-            recents={recents} paused={book === null || redo || (sheet && OLD_TV && detectPlatform() === "tizen") /* Tizen 2.4 draws the picture through the settings (#3394) */} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
+            recents={recents} paused={book === null || redo || (sheet && channelStopsUnder())} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
             onGuideView={() => showLiveAs("guide")} onUpcoming={openUpcoming} onArchive={openArchive} entry={liveEntry}
             adultLocked={settings.adultLock ? adultLocked : null} onAdult={toggleAdult}
           />
@@ -1343,7 +1364,7 @@ export function App() {
             </button>
           ))}
           <button class={`st-focusable tb-rail-item${sheet ? " active" : ""}`} data-focus="nav-settings" aria-label={t("homeNavMore")} aria-current={sheet}
-            onClick={() => { if (section === "live") liveEntry.current?.closeBeside(); openSheet(null, "menu"); }}>
+            onClick={() => { if (sheet && !sheetPage) { closeMenuToContent(); return; } if (section === "live" && !sheet) liveEntry.current?.closeBeside(); openSheet(null, "menu"); }}>
             <StageIcon name="gear" size={32} />
             {compact ? <span class="tb-rail-label">{t("homeNavMore")}</span> : null}
           </button>
