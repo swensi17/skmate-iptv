@@ -84,7 +84,7 @@ import { clipOf, HERE, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } 
 import { FilmClip } from "./views/TrailerPlayer";
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
-import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
+import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled, fitBar } from "./state/sections";
 
 type Section = "kino" | "live" | "movies" | "series" | "guide" | "sport" | "search";
 const SECTIONS: readonly Section[] = ["kino", "live", "movies", "series", "guide", "sport", "search"];
@@ -944,8 +944,10 @@ export function App() {
     setSection(view === "guide" ? "guide" : "live");
   };
   /** The menu's item of the place open now (or the gear while Settings is up): where focus lands on entering the menu. */
-  const nav = navWith(filled, settings.emptySections, settings.vodApart);
-  const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
+  const allNav = navWith(filled, settings.emptySections, settings.vodApart);
+  // A phone's bar holds five places, "More" the last of them: the others wait inside it, Sport first.
+  const { bar: nav, more: moreNav } = compact ? fitBar(allNav) : { bar: allNav, more: [] };
+  const railTarget = () => (sheetRef.current || moreNav.some(([id]) => id === railSection) ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
   const focusRail = () => { document.querySelector<HTMLElement>(`.tb-rail [data-focus="${railTarget()}"]`)?.focus(); };
   /** Closes the menu: focus back into the screen (the channels: the open categories, else the current row). */
   const closeMenuToContent = () => { backToContent(); setRailOpen(false); };
@@ -1018,6 +1020,7 @@ export function App() {
           settings={settings} onChange={setSettings} store={pl.store} status={pl.status}
           onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onRefreshPlaylist={pl.refresh} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
           onAskReset={() => setResetting(true)}
+          places={moreNav.map(([id, , label]) => ({ id, icon: id === "sport" ? "SPORTS" : "MOVIES", title: t(label), open: () => goTo(id) }))}
           guide={{ data: guide.data, status: guide.status, outcomes: guide.outcomes, linked: guide.linkedHere, onRefresh: () => void guide.sync(true), onClear: guide.clear }}
           channelCount={pl.channels.length} filmShare={filmShare} active={pl.active} headerGuides={pl.headerGuides}
           book={book ?? firstBook("", true)} onSwitchProfile={switchTo} onAddProfile={addOne}
@@ -1290,7 +1293,7 @@ export function App() {
               {compact ? <span class="tb-rail-label">{id === "kino" ? kinoWords().nav : t(id === "guide" ? "navGuide" : label)}</span> : null}
             </button>
           ))}
-          <button class={`st-focusable tb-rail-item${sheet ? " active" : ""}`} data-focus="nav-settings" aria-label={t("homeNavMore")} aria-current={sheet}
+          <button class={`st-focusable tb-rail-item${sheet || moreNav.some(([id]) => id === railSection) ? " active" : ""}`} data-focus="nav-settings" aria-label={t("homeNavMore")} aria-current={sheet}
             onClick={() => { if (section === "live") liveEntry.current?.closeBeside(); openSheet(null, "menu"); }}>
             <StageIcon name="gear" size={32} />
             {compact ? <span class="tb-rail-label">{t("homeNavMore")}</span> : null}

@@ -11,6 +11,7 @@ export function InlineSearch(p: { id: string; value: string; placeholder: string
   const [draft, setDraft] = useState(p.value);
   const timer = useRef(0);
   const input = useRef<HTMLInputElement>(null);
+  const finger = useRef({ x: 0, y: 0 });
   // What was handed on comes back as [value], maybe trimmed, maybe after more letters: only a value from elsewhere is taken.
   const sent = useRef(p.value);
   useEffect(() => { if (p.value.trim() !== sent.current.trim()) { sent.current = p.value; setDraft(p.value); } }, [p.value]);
@@ -22,7 +23,15 @@ export function InlineSearch(p: { id: string; value: string; placeholder: string
     else timer.current = window.setTimeout(hand, wait);
   };
   return (
-    <label class="in-search">
+    <label class="in-search"
+      onTouchStart={(e) => { const f = e.touches[0]; if (f) finger.current = { x: f.clientX, y: f.clientY }; }}
+      // An iPhone may keep the click of a tap to itself: the field takes the focus as the finger leaves it.
+      onTouchEnd={(e) => {
+        const f = e.changedTouches[0], el = input.current;
+        if (!f || !el || document.activeElement === el || (e.target as HTMLElement).closest?.(".in-clear")) return;
+        if (Math.abs(f.clientX - finger.current.x) + Math.abs(f.clientY - finger.current.y) < 12) el.focus();
+      }}
+    >
       <Icon name="search" size={20} />
       <input
         ref={input} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellcheck={false}

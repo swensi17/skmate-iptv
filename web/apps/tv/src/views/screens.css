@@ -13,7 +13,7 @@
 
 /* ===== Sport (Android TV-box Sports board, features/sports/SportsBoard.kt). Stage 1728×972: the board is 1560/1920 of
    the width, so 162 on each side; mpx = px. Margins, not flex gap (Chromium 63). ===== */
-.screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; display: flex; flex-direction: column;
+.screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; display: flex; flex-direction: column;
   font-family: var(--st-font); color: var(--st-text); }
 .sp-head { flex: none; padding: 36px 162px 0; }
 .sp-title { text-align: left; font-size: calc(46px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -1px; line-height: 1.261; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -64,7 +64,7 @@
 /* The title on the clock's line (its centre at 60, as on the channels screen), then one row of tools, then the columns. */
 .screen.vod h2 { text-align: left; margin-top: -24px; margin-bottom: 20px; }
 /* The space under the toolbar to the bottom of the 1728×972 stage. */
-.screen.vod .vod-columns { height: 792px; }
+.screen.vod .vod-columns { height: 792px; height: calc(var(--stage-h, 972px) - 180px); }
 .screen.vod .vod-cats { scrollbar-width: none; padding-bottom: 0; }
 .screen.vod .vod-cats::-webkit-scrollbar { display: none; }
 .screen.vod .vod-cat { flex: none; }
@@ -100,7 +100,7 @@
 .screen.vod .vod-continue { flex: none; }
 /* A computer: the heading, the tools and the posters are one page under the wheel. The clock leaves with the heading. */
 .screen.vod.whole { position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; box-sizing: border-box; padding: 56px 54px 0 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: rgba(128, 128, 128, .5) transparent; animation: fade-in 200ms linear; }
-.screen.vod.whole .vod-columns { height: auto; min-height: 792px; }
+.screen.vod.whole .vod-columns { height: auto; min-height: calc(var(--stage-h, 972px) - 180px); }
 .screen.vod.whole .poster-page { position: relative; flex: none; margin: 0 -8px 24px; }
 /* "Continue watching" stands on the same eight columns as the posters under it. */
 .screen.vod.whole .vod-strip { gap: 8px; margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
@@ -186,7 +186,7 @@
 
 /* ===== Search (Android TV-box Search, features/search/SearchScreen.kt). Stage 1728×972: list x fx(64) = 57.6, list
    width fx(846) = 761.4, centred x 483.3, panel x fx(944) = 849.6, panel width fx(912) = 820.8; mpx = px. ===== */
-.screen.sr { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; font-family: var(--st-font); color: var(--st-text); }
+.screen.sr { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; font-family: var(--st-font); color: var(--st-text); }
 /* Before anything is typed: the rolling caption over the field, both in the middle of the screen. */
 .sr-caption { position: absolute; left: 483.3px; top: 322px; width: 761.4px; height: 64px; overflow: hidden; }
 .sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: calc(64px * 1); text-align: center; font-size: calc(40px * var(--fs-h, 1)); font-weight: 800;
@@ -225,7 +225,7 @@
 /* Four words side by side: with large text they grow as far as the row holds them, instead of ending in "…". */
 :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab { padding: 13px 6px; }
 :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-l, :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-n { font-size: calc(25px * 1); }
-.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 694px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 694px; height: calc(var(--stage-h, 972px) - 278px); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .sr-list::-webkit-scrollbar { display: none; }
 .sr-list .sr-group { padding: 18px 0 8px 20px; font-size: 15px; color: var(--st-text); }
 .sr-row { position: relative; }
@@ -244,7 +244,7 @@
 .sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 1.278; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-all { margin: 2px 0 8px; }
 /* Nothing found and the spinner stand in the middle of the space the results would fill (under the kinds, above the bottom). */
-.sr-none { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding: 0 40px 60px;
+.sr-none { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; height: calc(var(--stage-h, 972px) - 348px); box-sizing: border-box; padding: 0 40px 60px;
   display: flex; flex-direction: column; justify-content: center; text-align: center; }
 .sr-none-t { font-size: 30px; font-weight: 800; line-height: 1.267; max-height: 2.533em; overflow: hidden; overflow-wrap: break-word; }
 .sr-none-b { margin-top: 10px; font-size: 19px; line-height: 1.55; color: var(--st-muted); }
@@ -304,7 +304,7 @@
 .sr-sched::-webkit-scrollbar { display: none; }
 
 /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
-.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding-bottom: 60px; }
+.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; height: calc(var(--stage-h, 972px) - 348px); box-sizing: border-box; padding-bottom: 60px; }
 .sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 1.333; font-weight: 700; color: var(--st-muted); }
 .sr-loading .state-spin { transform: scale(0.8); }
 

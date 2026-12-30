@@ -287,7 +287,7 @@ export function usePlayback(
     const said: string[] = [];
     // The player gave up: the reason from what the engines said, else one short request to the address.
     const explain = () => {
-      if (twin) { if (o.explain) leaveSecure(window); setReason("mixed"); return; }
+      if (twin) { if (o.explain && !offlineNow()) leaveSecure(window); setReason("mixed"); return; }
       const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
       if (known) { setReason(known); return; }
       if (!o.explain) return;

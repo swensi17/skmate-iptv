@@ -98,6 +98,8 @@ interface Props {
   onEditPlaylist: (id: string, name: string, url: string, kind?: PlaylistKind) => string | null;
   onAskDeletePlaylist: (id: string) => void;
   onAskReset: () => void;
+  /** Places of the menu a phone's bar has no room for. */
+  places?: ReadonlyArray<{ id: string; icon: string; title: string; open: () => void }>;
   guide: { data: GuideData; status: GuideStatus; outcomes: SourceOutcome[]; linked: number; onRefresh: () => void; onClear: () => void };
   channelCount: number;
   filmShare: number;
@@ -358,6 +360,7 @@ export function SettingsSheet(p: Props) {
 
   const list = (
     <>
+      {p.places?.map((x) => <Line key={x.id} id={`sheet-to-${x.id}`} icon={x.icon} title={x.title} onClick={x.open} />)}
       <Line id="sheet-search" icon="SEARCH" title={t("navSearch")} onClick={() => p.onPage("search")} />
       {GROUPS.filter((g) => { const items = GROUP_ITEMS[g.id]; return !items || items.length === 0 || items.some((it) => typeof it === "string" && rows[it] && !rows[it]!.hidden); }).map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
       {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}

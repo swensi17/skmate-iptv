@@ -26,3 +26,11 @@ export function savedFilled(playlist: string, store: Pick<Storage, "getItem"> = 
 export function saveFilled(playlist: string, has: Filled, store: Pick<Storage, "setItem"> = localStorage): void {
   try { store.setItem(scoped(KEY), JSON.stringify({ of: playlist, has })); } catch { /* shown as found next time */ }
 }
+
+/** A phone's bar has five places, "More" the last of them: these go into it first, as far as needed. */
+const BAR_PLACES = 4;
+const LEAVES_BAR = ["sport", "series", "movies"];
+export function fitBar<T extends readonly [string, ...unknown[]]>(all: readonly T[]): { bar: T[]; more: T[] } {
+  const out = LEAVES_BAR.filter((id) => all.some((x) => x[0] === id)).slice(0, Math.max(0, all.length - BAR_PLACES));
+  return { bar: all.filter((x) => out.indexOf(x[0]) < 0), more: all.filter((x) => out.indexOf(x[0]) >= 0) };
+}

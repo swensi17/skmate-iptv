@@ -5,7 +5,7 @@
  */
 
 /* The whole stage, whatever padding the content area has. Enter: PanelEnter(fromY = 24 dp, startAlpha = 0.7), 260 ms. */
-.screen.gd { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; overflow: hidden;
+.screen.gd { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; height: var(--stage-h, 972px); padding: 0; overflow: hidden;
   font-family: var(--st-font); color: var(--st-text); animation: gd-enter 260ms var(--st-ease) both; }
 @keyframes gd-enter { from { opacity: 0.7; transform: translateY(43px); } to { opacity: 1; transform: none; } }
 

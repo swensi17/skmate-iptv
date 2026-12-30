@@ -9,7 +9,7 @@ import "./app.css";
 import { App } from "./App";
 import "./views/phone.css";
 import { installIconMarks } from "./views/iconMarks";
-import { installEdges, isCompact, fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
+import { installEdges, isCompact, fitStage, readMsx, stretchStage, TV_WORDS, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
 import { detectPlatform, registerRemoteKeys } from "./platform";
 import { installAndroidBack } from "./platform/android";
 import { installWebBack } from "./platform/webBack";
@@ -45,6 +45,8 @@ installLegacySupport();
 registerRemoteKeys(detectPlatform());
 installIconMarks(); // every icon in the Solar set, as on Android
 installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
+// A computer's browser is seldom 16:9: the stage takes the shape of its window. A television's stage never does.
+if (!OLD_TV && detectPlatform() === "browser" && /^https?:$/.test(location.protocol) && !TV_WORDS.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) && !readMsx()) stretchStage();
 fitStage();
 installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
 installAndroidBack();

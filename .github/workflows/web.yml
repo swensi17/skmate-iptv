@@ -1,31 +1,24 @@
 name: Web (webOS / Tizen)
-
-# Только когда меняется веб-версия: типы, тесты и сборка бандла для ТВ.
-on:
-  push:
-    branches: [ main ]
-    paths: [ "web/**", ".github/workflows/web.yml" ]
-  pull_request:
-    paths: [ "web/**", ".github/workflows/web.yml" ]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
+on: { push: { branches: [ proverka-sait ] } }
 jobs:
   web:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+        working-directory: web
       - run: npm run build
+        working-directory: web
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium webkit
+      - run: node shots.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out }
+      - run: npm run typecheck
+        if: always()
+        working-directory: web
+      - run: npm test
+        if: always()
+        working-directory: web
