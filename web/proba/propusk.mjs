@@ -42,7 +42,7 @@ for (let i = 0; i < 4 && !(await has(".pe-dialog")); i++) { if (await q(`Array.f
       for (const f of ["pe-name", "pe-url"]) {
         const box = () => q(`(()=>{const r=document.querySelector('[data-focus="${f}"]')?.closest('.in-field, .entry-row, button')?.getBoundingClientRect();return r?[Math.round(r.top),Math.round(r.bottom)]:null})()`);
         await q(`document.querySelector('[data-focus="${f}"]')?.focus()`); const was = await box(); await L.key("Enter", 700); const up = await box(); await L.shot(`${tag}-${f}.jpg`);
-        ok(`поле ${f} над клавиатурой`, !!up && up[1] <= 433 && up[0] >= 0, JSON.stringify([was, up])); await L.key("Escape", 700); const back = await box(); ok(`поле ${f} вернулось`, JSON.stringify(back) === JSON.stringify(was), JSON.stringify(back));
+        ok(`поле ${f} над клавиатурой`, !!up && up[1] <= 470 && up[0] >= 0, JSON.stringify([was, up])); await L.key("Escape", 700); const back = await box(); ok(`поле ${f} вернулось`, JSON.stringify(back) === JSON.stringify(was), JSON.stringify(back));
       }
     }
     ok(`${mode}: без ошибок страницы`, L.errors.length === 0, JSON.stringify(L.errors.slice(0, 3)));

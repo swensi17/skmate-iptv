@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, isBack, Menu, MenuItem, runGate, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
 import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
@@ -21,7 +21,7 @@ const LOOK = { poster: "kn-v", wide: "kn-w", top: "kn-t", big: "kn-b", studio: "
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type Asked = "from" | "cat" | "type" | "genre" | "decade" | "country" | "order";
 /** Where the hall was left: a film opened from it returns there. */
-const stood: { pick: KinoPick; query: string; focus: string | null; top: number; left: Record<string, number>; /** The tile the open studio, collection or channel was entered by. */ from: { focus: string; top: number } | null } = { pick: NO_PICK, query: "", focus: null, top: 0, left: {}, from: null };
+const stood: { pick: KinoPick; query: string; focus: string | null; top: number; left: Record<string, number>; /** The rows that stood in the window as the library was left. */ rows: string[]; /** The tile the open studio, collection or channel was entered by. */ from: { focus: string; top: number } | null } = { pick: NO_PICK, query: "", focus: null, top: 0, left: {}, rows: [], from: null };
 
 /** "52:46", "1:03:10". */
 /** "2026-12" as "декабрь 2026"; of an old video only the year is known. */
@@ -110,25 +110,30 @@ const moreInside = (row: KinoRow): boolean => { const x = row.tube; if (!x) retu
 
 /** A row is made so far before the window comes to it, and emptied so far behind: about two screens. */
 const NEAR = 700, FAR = 1600;
+/** As a row comes near it gets the cards the window shows of it; the rest once ▲ ▼ are let go. */
+const SHOWN = 9;
 /** One row: its cards are made once it is near the window, and go when it is left far behind; its place stays as high as it was. */
 function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
+  const [whole, setWhole] = useState(p.near);
   const high = useRef(0);
+  useEffect(() => (near && !whole ? runGate.wait(() => setWhole(true)) : undefined), [near, whole]);
+  const upTo = <T,>(all: readonly T[]) => (whole ? all : all.slice(0, SHOWN));
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const page = el.closest(".kn-page");
-    if (!near) return whenNear(el, page, NEAR, () => setNear(true));
+    if (!near) return whenNear(el, page, NEAR, () => { setWhole(!!stood.left[p.row.id]); setNear(true); });
     return whenFar(el, page, FAR, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return; high.current = el.offsetHeight; setNear(false); });
   }, [near]);
   return (
-    <section class={`kn-row ${LOOK[p.row.look]}`} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>
+    <section class={`kn-row ${LOOK[p.row.look]}`} data-row={p.row.id} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>
       <h3>{p.row.name}</h3>
       <Strip id={p.row.id} name={p.row.name} full={near}>
-        {!near ? null : "tiles" in p.row ? p.row.tiles.map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
-          : p.row.items.map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
-        {near && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
+        {!near ? null : "tiles" in p.row ? upTo(p.row.tiles).map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
+          : upTo(p.row.items).map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
+        {near && whole && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
           <button class="kn-card kn-w kn-all" data-focus={`kn-${p.row.id}-all`} onClick={() => p.onTube((p.row as KinoRow).tube as KinoTube)}>
             <span class="kn-pic">
               {p.row.items.slice(0, 1).map((it) => <Pic key={it.id} src={it.poster} />)}
@@ -175,7 +180,11 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const tube = pick.tube ? hall?.tubes?.find((x) => x.id === pick.tube) ?? null : null;
   const root = useRef<HTMLDivElement>(null);
   // Told by a mark on the root, not by `:has()`: that one was looked for again at every card that came into the page.
-  useLayoutEffect(() => { document.documentElement.setAttribute("data-kino", ""); return () => document.documentElement.removeAttribute("data-kino"); }, []);
+  useLayoutEffect(() => { document.documentElement.setAttribute("data-kino", ""); return () => {
+    document.documentElement.removeAttribute("data-kino");
+    const page = root.current, at = page?.getBoundingClientRect();
+    stood.rows = Array.from(page?.querySelectorAll<HTMLElement>("[data-row]") ?? []).filter((x) => { const r = x.getBoundingClientRect(); return !!at && r.top < at.bottom && r.bottom > at.top; }).map((x) => x.dataset.row!);
+  }; }, []);
   const compact = useLayout().layout === "compact";
   const load = () => { setFailed(false); kinoHall().then(setHall, () => setFailed(true)); };
   /** "Retry" goes from the page once pressed: the remote stands on the filters, not on nothing. */
@@ -387,7 +396,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
               </section>
             ) : null}
             {favs ? <Row row={favs} near onOpen={open} onTile={enter} onTube={enterTube} /> : null}
-            {rows.map((r, i) => <Row key={r.id} row={r} near={i < 2 || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} onTube={enterTube} />)}
+            {rows.map((r, i) => <Row key={r.id} row={r} near={(stood.top > 0 ? stood.rows.indexOf(r.id) >= 0 : i < 2) || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} onTube={enterTube} />)}
           </>
         )}
     </div>

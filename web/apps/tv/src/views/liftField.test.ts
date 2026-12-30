@@ -9,12 +9,17 @@ describe("поле над клавиатурой телевизора", () => {
   });
   it("the whole window goes up, by the scale of the stage, and comes back", () => {
     vi.stubGlobal("window", { innerHeight: 1080 });
-    const box = { offsetHeight: 972, style: { top: "", bottom: "" }, getBoundingClientRect: () => ({ height: 1080 }) };
+    const box = { className: "st-sheet", offsetHeight: 972, style: { top: "", bottom: "" }, getBoundingClientRect: () => ({ height: 1080 }) };
     const el = { closest: () => box, getBoundingClientRect: () => ({ top: 500, bottom: 590 }) } as unknown as HTMLElement;
     const back = liftField(el, true);
     expect(box.style).toEqual({ top: "-142px", bottom: "142px" });
     back();
     expect(box.style).toEqual({ top: "", bottom: "" });
+    box.className = "scrim pe-scrim";
+    liftField(el, true)();
+    const down = liftField(el, true);
+    expect(box.style).toEqual({ top: "-284px", bottom: "" });
+    down();
     liftField(el, false); // a computer has keys of its own
     expect(box.style.top).toBe("");
     vi.unstubAllGlobals();
