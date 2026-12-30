@@ -58,7 +58,7 @@ def theme(t): sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.pre
 def begin(wait=18): start(wait); tap('Позже',wait=2,must=False)
 adb('logcat','-G','8M'); print(adb('root')); time.sleep(4); adb('wait-for-device')
 print(adb('install','-r','-g','apk/a.apk',t=250)); sh('settings put system accelerometer_rotation 0; settings put secure immersive_mode_confirmations confirmed')
-print(sh('cat /proc/meminfo | head -1; nproc; wm size; wm density'))
+print(sh('getprop ro.build.version.release; cat /proc/meminfo | head -1; nproc; wm size; wm density'))
 mode('PHONE'); start(25)
 tap('Принять'); tap('Добавить плейлист'); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); key(BACK); time.sleep(1)
 tap('Начать импорт',after=25); tap('Позже',wait=3,must=False); names('после импорта'); time.sleep(20)
