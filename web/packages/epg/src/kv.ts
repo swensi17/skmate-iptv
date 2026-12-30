@@ -32,7 +32,7 @@ export interface GuideKv {
   /** The whole database made anew. */
   reset?(): Promise<void>;
   /** What the app has taken of its room; null when the engine does not tell. */
-  room?(): Promise<{ usage: number; quota: number } | null>;
+  roomTaken?(): Promise<{ usage: number; quota: number } | null>;
 }
 
 /** Less room than this does not hold a week of a big playlist's guide, let alone the old one beside the new. */
@@ -90,7 +90,7 @@ class IdbKv implements GuideKv {
   packed = false;
   constructor(private db: IDBDatabase, private readonly name: string, readonly small: boolean) {}
 
-  room(): Promise<Room | null> { return room(); }
+  roomTaken(): Promise<Room | null> { return room(); }
 
   /**
    * Rows deleted one by one leave their space taken: Chromium's store frees it only when it tidies itself, and at a full
