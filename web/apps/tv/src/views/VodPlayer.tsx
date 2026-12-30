@@ -13,7 +13,8 @@ import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
 import { useSite } from "../state/useSite";
 import { offlineNow } from "../platform/oldTv";
-import { clipOf, isClip } from "../state/kino";
+import { clipOf, isClip, remindRutube } from "../state/kino";
+import { hallId, useSeen } from "../state/kinoSeen";
 import { mayGo, SKIP_WAIT_S, skipAt, useSkips } from "../state/skips";
 import { SiteFrame } from "./SiteFrame";
 import {
@@ -98,12 +99,14 @@ export function VodPlayer(p: Props) {
   const [soundOn, setSoundOn] = useState(() => playerFor(itemKey));
   /** A film of YouTube, Rutube or Vimeo: the site's player under these controls. The screen is a new one for every address, so the choice stands. */
   const clip = clipOf(p.url);
+  useMemo(() => remindRutube(p.item), [p.url]);
   const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, site } = clip ? useSite(video, clip) : { site: null, ...usePlayback(video, target, {
     // Settings › films and archive buffer: seconds ahead, 0 = Auto (hls.js' own amount).
     userAgent: p.settings.userAgent, engine: soundOn ?? p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
     log: p.settings.playbackLog, trackKey: itemKey, explain: true, nameTracks: true,
   }) };
   useEffect(() => { if (state === "playing") setBegun(true); if (state === "failed") p.onFailed?.(); }, [state]);
+  useSeen(video, hallId(p.item, p.trailer), state === "playing" && !site?.ad);
   const [pos, setPos] = useState(p.startMs);
   const [dur, setDur] = useState(0);
   const [shown, setShown] = useState(true);
@@ -153,6 +156,8 @@ export function VodPlayer(p: Props) {
 
   // A site opens slower than the controls stay: they come with its first picture.
   useEffect(() => { if (begun && site && !p.suspended && dialog === null) show("vod-play"); }, [begun]);
+  // The TV gives the sound only after a press: the remote stands on the button for it.
+  useEffect(() => { if (site?.waits && begun && !p.suspended && dialog === null) show("vod-mute"); }, [site?.waits]);
 
   // Each time an engine has the picture (the first time, or after a restart) it goes to the place reached.
   useEffect(() => {
@@ -194,7 +199,7 @@ export function VodPlayer(p: Props) {
   // The card counts down to a start that happens by itself, so it is shown only while autoplay is on.
   const card = inList ? upNext !== null : autoNext && !dismissed && left <= NEXT_EPISODE_AT_END_MS + NEXT_EPISODE_CARD_MS && left > 0;
   // A video its owner shows on YouTube alone: the list goes on past it, as it does at an end.
-  useEffect(() => { if (state === "failed" && inList && autoNext && !offlineNow()) setUpNext((n) => n ?? WAIT_NEXT_S); }, [state, inList]);
+  useEffect(() => { if (state === "failed" && inList && autoNext && !offlineNow() && !site?.closed) setUpNext((n) => n ?? WAIT_NEXT_S); }, [state, inList]);
   useEffect(() => {
     if (upNext === null || p.suspended) return;
     const id = setTimeout(() => { if (document.hidden) return setUpNext(WAIT_NEXT_S); if (upNext > 1) setUpNext(upNext - 1); else p.next?.play(); }, 1000);
@@ -458,7 +463,7 @@ export function VodPlayer(p: Props) {
           </div>
         </div>
       ) : null}
-      {failed && upNext === null ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} {...(clip ? { title: kinoWords().clipFailed as string } : {})} /> : null}
+      {failed && upNext === null ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} {...(clip ? { title: kinoWords()[site?.closed ? "clipClosed" : "clipFailed"] as string } : {})} /> : null}
       {dialog === "aspect" ? <AspectDialog value={aspect} onClose={closeDialog} onPick={(a) => { pickZoom(a); closeDialog(); }} /> : null}
       {dialog === "audio" || dialog === "subs" ? (
         <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? tracks.audio : tracks.subs} onClose={closeDialog}

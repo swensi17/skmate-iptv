@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { clipGrow } from "../state/clipBars";
 import { desktop } from "../state/desktop";
+import { tubeClosed } from "../state/rutube";
 
 const HOST = "https://www.youtube-nocookie.com";
 /** A page only passed through loads nothing. */
@@ -39,7 +40,7 @@ export function FilmTrailer(p: { keys: readonly string[]; hold: boolean }) {
   const width = Math.round(widest() / Math.max(1, window.devicePixelRatio || 1)), height = Math.round((width * 9) / 16);
   const say = (o: object) => frame.current?.contentWindow?.postMessage(JSON.stringify({ ...o, id: 1, channel: "widget" }), HOST);
   const tell = (func: string, args: unknown[] = []) => say({ event: "command", func, args });
-  useEffect(() => { const id = setTimeout(() => setN(0), SETTLE_MS); return () => clearTimeout(id); }, []);
+  useEffect(() => { if (tubeClosed()) return; const id = setTimeout(() => setN(0), SETTLE_MS); return () => clearTimeout(id); }, []);
   const key = p.keys[n];
   const ready = !!key && grow?.key === key;
   useEffect(() => {

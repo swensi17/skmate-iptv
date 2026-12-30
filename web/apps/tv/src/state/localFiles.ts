@@ -1,5 +1,6 @@
 import { allKeys } from "./idbKeys";
 import { parseM3U } from "@skmate/core";
+import { packText, unpackText } from "@skmate/epg";
 import { scoped } from "./scope";
 
 // A playlist opened from a file has no address to fetch it from again: its text is the only copy, so it is kept in
@@ -66,7 +67,16 @@ function keptKeys(): Promise<string[]> {
 const keyOf = (url: string) => scoped(`skmate.file.${url}`);
 
 export function fileGet(url: string): Promise<string | null> {
-  return run<unknown>("readonly", (s) => s.get(keyOf(url))).then((v) => (typeof v === "string" ? v : null), () => null);
+  return fileRead(url).then((v) => (typeof v === "string" ? v : v instanceof Uint8Array ? unpackText(v) : null)).catch(() => null);
+}
+
+/**
+ * Keeps a playlist's text. A TV with little room for the app takes the same list by its link (that copy is packed) and
+ * refused it as a file: refused whole, it is kept packed, a fifth to a tenth of the size (#6293). As it is where it
+ * fits: a version before 2.9.31, gone back to, reads only that.
+ */
+export async function fileKeep(url: string, text: string, put: (url: string, v: string | Uint8Array) => Promise<void> = filePut): Promise<void> {
+  try { await put(url, text); } catch { await put(url, await packText(text)); }
 }
 
 /** What is kept under [url], as it was put. */

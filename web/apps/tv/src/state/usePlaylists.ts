@@ -3,7 +3,7 @@ import { asKind, guidesInHeader, kindOf, parseM3UChunked, type Channel, type Pla
 import { t, type Key } from "../i18n";
 import { bigGet, cacheAt, cacheDrop, cacheGet, cacheOld, cachePut, cacheStale, fetchPlaylist, playlistDue, PlaylistError } from "./fetchPlaylist";
 import { playlistOpener } from "./guideTransport";
-import { fileDrop, fileGet, filePut, isLocal, localUrl, readPlaylistFile } from "./localFiles";
+import { fileDrop, fileGet, fileKeep, isLocal, localUrl, readPlaylistFile } from "./localFiles";
 import { desktop } from "./desktop";
 import { note } from "./journal";
 import { textOf } from "./textOf";
@@ -15,6 +15,11 @@ export type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; m
 const ERRORS: Record<PlaylistError["kind"], Key> = {
   cors: "playlistErrCors",
   network: "playlistErrNetwork", http: "playlistErrHttp", invalid: "playlistErrInvalid", timeout: "playlistErrTimeout",
+};
+/** What to say. A bad certificate looks to an app like no network at all, so an https link that failed names it too (#6426). */
+export const errorKey = (e: unknown, url: string): Key => {
+  const kind = e instanceof PlaylistError ? e.kind : "network";
+  return kind === "network" && /^\s*https:/i.test(url) ? "playlistErrHttps" : ERRORS[kind];
 };
 
 
@@ -287,7 +292,7 @@ export function usePlaylists(every = -1) {
         nothing();
         // A portal says 401 when it refuses the MAC (desktop/stalker.cjs), anything else when it cannot be reached.
         if (stalker) { setStatus({ kind: "error", message: t(e instanceof PlaylistError && e.message === "http: 401" ? "stkMacRefused" : "stkPortalFailed") }); return; }
-        setStatus({ kind: "error", message: t(ERRORS[e instanceof PlaylistError ? e.kind : "network"]) });
+        setStatus({ kind: "error", message: t(errorKey(e, active.url)) });
       },
     ); };
     // Not its time yet: a long list's copy is enough too, the link only when there is none.
@@ -335,7 +340,7 @@ export function usePlaylists(every = -1) {
     const { name, ok } = readPlaylistFile(fileName, text);
     if (!ok) { note("file", fileShape(fileName, text)); return t("srcFileBad"); }
     const url = localUrl();
-    try { await filePut(url, text); } catch (e) { note("file", `could not keep ${text.length} chars: ${String((e as { message?: string } | null)?.message ?? e)}`); return t("srcFileBad"); }
+    try { await fileKeep(url, text); } catch (e) { note("file", `could not keep ${text.length} chars: ${String((e as { message?: string } | null)?.message ?? e)}`); return t("fxTooBig"); }
     setStore((s) => {
       const list = addPlaylist(s.list, url, given?.trim() || name, kind);
       return { list, activeId: list.find((p) => p.url === url)?.id ?? s.activeId };

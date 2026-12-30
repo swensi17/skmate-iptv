@@ -3,7 +3,7 @@
  * The app hands the row over in the launch request (src/state/homeRow.ts); it is kept in the app's own folder, because
  * the TV also starts this service by itself, about every ten minutes, and then the last row is given once more.
  * It gives the row to the TV and ends at once: the TV shows it once the service is gone. What the TV answered is left in
- * a second file for the settings of the app. Written for the Node of Tizen 3 (4.4), without dependencies.
+ * a second file for the settings of the app, and told to it by a message. Written for the Node of Tizen 3 (4.4), without dependencies.
  */
 "use strict";
 var fs = require("fs");
@@ -18,7 +18,14 @@ function file(name) {
   var at = typeof __filename === "string" ? __filename.indexOf("/res/wgt/") : -1;
   return at < 0 ? "" : __filename.slice(0, at) + "/data/" + name;
 }
-function say(text) { try { fs.writeFileSync(file("skmate-row-answer.txt"), Date.now() + " " + text); } catch (e) { /* only for the settings */ } }
+function say(text) {
+  var line = Date.now() + " " + text;
+  try { fs.writeFileSync(file("skmate-row-answer.txt"), line); } catch (e) { /* only for the settings */ }
+  try {
+    var own = tizen.application.getCurrentApplication().appInfo.packageId; // eslint-disable-line no-undef
+    tizen.messageport.requestRemoteMessagePort(own + ".SkMate", "skmate-row").sendMessage([{ key: "answer", value: line }]); // eslint-disable-line no-undef
+  } catch (e) { /* the app is not there to hear it */ }
+}
 function failed(e) { say(String((e && (e.name || e.message)) || "error").slice(0, 60)); end(); }
 /** The row from the app, or "" when the TV itself or another app started the service. */
 function given() {

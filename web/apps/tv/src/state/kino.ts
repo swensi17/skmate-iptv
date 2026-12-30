@@ -6,6 +6,9 @@ import { askedTitles, plainName } from "./filmFacts";
 import { isAdultCategory } from "@skmate/core";
 import type { VodSource } from "./library";
 import { scoped } from "./scope";
+import { tenOf, topItems } from "./kinoTop";
+import { askHall, HALL, hallWay } from "./kinoWays";
+import { knowRutube, onTube, rutubeOf, tubeClosed } from "./rutube";
 
 /*
  * The film hall every device has, whatever playlist is open: one list from SkMate's server, kept, and read again when it changed.
@@ -14,25 +17,25 @@ import { scoped } from "./scope";
  * The libraries the viewer added stand among them: a list of well-known films tells their genre, country and studio.
  */
 
-export interface KinoFilm { id: string; k: "m" | "s"; n: string; /** A channel's title as it is written there: series and parts are told by it. */ raw?: string; y: number; g: string[]; c: string[]; m: number | null; r: number | null; v: number; /** How much it is looked for now: 1000 and more for the films of this week. */ h?: number; p: string; b: string | null; d: string; s: string; o?: string[]; x?: string[]; yt?: string[]; u?: string[]; /** The provider's category, by name; [a]: one for adults, shown only when it is asked for. */ f?: string; a?: boolean; /** Links of several kinds, as [clipOf] reads them. */ l?: string[]; /** Its library: "mine" is what SkMate's author added by hand, "tube" a channel's video. */ w?: string; /** Of a video: its seconds and its month. */ t?: number; at?: string }
+export interface KinoFilm { id: string; k: "m" | "s"; n: string; /** A channel's title as it is written there: series and parts are told by it. */ raw?: string; y: number; g: string[]; c: string[]; m: number | null; r: number | null; v: number; /** How much it is looked for now: 1000 and more for the films of this week. */ h?: number; p: string; b: string | null; d: string; s: string; o?: string[]; x?: string[]; yt?: string[]; u?: string[]; /** The provider's category, by name; [a]: one for adults, shown only when it is asked for. */ f?: string; a?: boolean; /** Links of several kinds, as [clipOf] reads them. */ l?: string[]; /** The same videos on Rutube, in step with them ("web:address" or ""), for where YouTube is closed. */ rt?: string[]; /** Their pictures on Rutube, in step too. */ rp?: string[]; /** Its library: "mine" is what SkMate's author added by hand, "tube" a channel's video. */ w?: string; /** Of a video: its seconds and its month. */ t?: number; at?: string }
 /** A film in one part is a [Movie], in several a [Show] whose [film] says TMDB knows it as one film. */
 export type KinoItem = (Movie | Show) & { film?: boolean; kino: KinoFilm };
 export interface KinoRow { id: string; name: string; look: "poster" | "wide" | "top" | "big"; items: KinoItem[]; /** The row of a YouTube channel: its last card opens all of its videos. */ tube?: KinoTube }
 /** A YouTube channel: its newest videos come with the list, the others by pages as the viewer goes down. */
-export interface KinoTube { id: string; name: string; count: number; items: KinoItem[]; /** What it is about, by the server. */ genres?: string[]; /** Films the author put into the same category, before the videos. */ films?: KinoItem[] }
+export interface KinoTube { id: string; name: string; count: number; items: KinoItem[]; /** What it is about, by the server. */ genres?: string[]; /** Films the author put into the same category, before the videos. */ films?: KinoItem[]; /** Its videos that are on Rutube: how many, and the newest of them. */ ru?: { count: number; items: KinoItem[] }; /** Where YouTube is closed: the same channel with all of its videos. */ was?: KinoTube }
 /** A studio (its mark) or a collection (a still of its best film): OK shows its films alone. */
 export interface KinoTile { id: string; name: string; pic: string; of: "studio" | "set"; /** The posters of its three best films. */ fan?: string[]; /** How many titles, and how many of them are series. */ n?: number; shows?: number }
 export interface KinoTiles { id: string; name: string; look: "studio" | "tile" | "fan"; tiles: KinoTile[] }
 /** [group]: "ru" for the studios of the USSR and Russia, "kid" for those of children's films. */
 export interface KinoMark { id: string; name: string; pic: string; group?: string }
-export interface KinoHall { /** The categories the author filled: a channel, one of his own, or one of ours ("comedy") with something added. */ tubes?: KinoTube[]; /** The order of all categories, the hidden ones and the renamed, as the author set them. */ order?: string[]; hid?: string[]; names?: Record<string, string>; films: KinoItem[]; studios: KinoMark[]; sets: Array<{ id: string; name: string; look: string }> }
+export interface KinoHall { /** The categories the author filled: a channel, one of his own, or one of ours ("comedy") with something added. */ tubes?: KinoTube[]; /** The order of all categories, the hidden ones and the renamed, as the author set them. */ order?: string[]; hid?: string[]; names?: Record<string, string>; films: KinoItem[]; /** The most watched, in their places (kinoTop.ts). */ top?: KinoItem[]; studios: KinoMark[]; sets: Array<{ id: string; name: string; look: string }> }
 export type KinoOrder = "known" | "new" | "old" | "best" | "az";
 export interface KinoPick { type: "all" | "movies" | "series" | "toons" | "clips"; genre: string | null; decade: number | null; country: string | null; studio: string | null; set: string | null; /** A YouTube channel opened whole. */ tube?: string | null; from: string | null; /** A category of the viewer's own playlists, or [FAVS]. */ cat: string | null; order: KinoOrder }
 export const NO_PICK: KinoPick = { type: "all", genre: null, decade: null, country: null, studio: null, set: null, tube: null, from: null, cat: null, order: "known" };
 /** Where the films of the open playlist come from, and the films marked as favourites among the categories. */
 export const HERE = "here", FAVS = "\u2665";
 
-const SERVER = "https://nutrokstore.xyz/skmate/tv/kino/", ADDRESS = `${SERVER}v1.json`, KNOWN = `${SERVER}known.json`, KEPT = "skmate.kino.v1";
+const SERVER = HALL, ADDRESS = `${SERVER}v1.json`, KNOWN = `${SERVER}known.json`, KEPT = "skmate.kino.v1";
 const MARK = "f:kino:";
 /** The same place the films of other playlists keep their progress in. */
 export const KINO_PLACE = FILMS;
@@ -48,40 +51,57 @@ export const stillOf = (it: KinoItem, size = "w780"): string | undefined => (it.
 
 const urls = (f: KinoFilm): string[] => f.l ?? (f.yt ? f.yt.map((k) => `yt:${k}`) : f.u ?? []);
 export function toItem(f: KinoFilm): KinoItem {
-  const all = urls(f), base = { id: MARK + f.id, name: f.n, category: f.g[0] ?? "", poster: picture("w342", f.p), plot: f.d, year: f.y, ...(f.r ? { rating: f.r } : {}), kino: f };
+  const all = urls(f);
+  knowRutube(all, f.rt, f.rp);
+  const base = { id: MARK + f.id, name: f.n, category: f.g[0] ?? "", poster: picture("w342", f.p), plot: f.d, year: f.y, ...(f.r ? { rating: f.r } : {}), kino: f };
   return f.k === "m" && all.length === 1 ? { ...base, url: all[0] as string } : { ...base, film: f.k === "m" };
+}
+/** One kept from an earlier run, to be watched on: where its videos are on Rutube is said again. */
+export const remindRutube = (it: object | undefined): void => { const f = (it as { kino?: KinoFilm } | undefined)?.kino; if (f?.rt) knowRutube(urls(f), f.rt, f.rp); };
+const plays = (url: string): boolean => url.slice(0, 3) !== "yt:" || rutubeOf(url.slice(3)) !== null;
+/** Something of it can be watched here: where YouTube is closed, what stands on YouTube alone is shown nowhere. A film of the viewer's own playlist always can. */
+export function playsHere(it: object): boolean {
+  const f = (it as { kino?: KinoFilm }).kino;
+  if (!f || !tubeClosed()) return true;
+  const all = urls(f);
+  if (all.length === 0 || all.some(plays)) return true;
+  remindRutube(it);
+  return all.some(plays);
 }
 export const partsOf = (it: KinoItem): Episode[] => urls(it.kino).map((url, i) => ({ id: `${it.id}:${i + 1}`, season: 1, episode: i + 1, title: "", url }));
 
+/** The videos of a list; [rt] goes in step with it, as in a film. */
+const clipsOf = (list: readonly Clip[], rt: string[] | undefined, rp: string[] | undefined, all: string[] | undefined, channel: string): KinoItem[] => list.map((v, i) => clipItem(v, all, channel, rt?.length === list.length ? rt[i] : "", rp?.length === list.length ? rp[i] : ""));
 /** A video of a channel as the server lists it: its key, name, seconds and "2026-12" or, of an old one, "2024". */
 type Clip = [string, string, number, string, string?];
 const TUBE = "tube";
-export function clipItem([key, name, seconds, at, own]: Clip, all: string[] = [], channel = ""): KinoItem {
+export function clipItem([key, name, seconds, at, own]: Clip, all: string[] = [], channel = "", rt = "", rp = ""): KinoItem {
   // In a category of several channels each video says what its channel is about.
   const genres = own === undefined ? all : own.split(",").filter(Boolean);
   // The still of 480x360 has dark bands above and below, which a wide card cuts off to the pixel.
   const small = `https://i.ytimg.com/vi/${key}/hqdefault.jpg`, large = `https://i.ytimg.com/vi/${key}/maxresdefault.jpg`;
-  return toItem({ id: `${TUBE}-${key}`, k: "m", n: clipTitle(name, channel), raw: name, y: Number(at.slice(0, 4)) || 0, at, t: seconds, g: genres, c: [], m: Math.max(1, Math.round(seconds / 60)), r: null, v: 0, p: small, b: large, d: "", s: "studios", w: TUBE, yt: [key] });
+  return toItem({ id: `${TUBE}-${key}`, k: "m", n: clipTitle(name, channel), raw: name, y: Number(at.slice(0, 4)) || 0, at, t: seconds, g: genres, c: [], m: Math.max(1, Math.round(seconds / 60)), r: null, v: 0, p: small, b: large, d: "", s: "studios", w: TUBE, yt: [key], ...(rt ? { rt: [rt], rp: [rp] } : {}) });
 }
 /** A video of a channel is no film: no film's facts are asked for it. */
 export const isClip = (it: object): boolean => (it as { kino?: KinoFilm }).kino?.w === TUBE;
 
-const asked = (url: string): Promise<string> => fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); });
+const asked = (url: string): Promise<string> => askHall(url.slice(SERVER.length));
 /** One of the hall's files on the server by its name. */
-export const askServer = (name: string): Promise<string> => asked(SERVER + name);
+export const askServer = askHall;
 const twoOf = (n: number): string => (n < 10 ? `0${n}` : String(n));
 /** 3216 seconds as "53:36". */
 export const lengthOf = (s: number): string => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${twoOf(m)}` : m}:${twoOf(s % 60)}`; };
 let kept: Promise<KinoHall> | null = null;
 const read = (text: string): KinoHall => {
-  const got = JSON.parse(text) as { films: KinoFilm[]; since?: number; studios?: string[][]; sets?: string[][]; tubes?: Array<{ id: string; n: string; c: number; g?: string[]; f?: string[]; v: Clip[] }>; rows?: string[]; hid?: string[]; names?: Record<string, string> };
+  const got = JSON.parse(text) as { films: KinoFilm[]; since?: number; top?: string[]; studios?: string[][]; sets?: string[][]; tubes?: Array<{ id: string; n: string; c: number; g?: string[]; f?: string[]; v: Clip[]; rt?: string[]; rp?: string[]; rn?: number; rv?: Clip[]; rvt?: string[]; rvp?: string[] }>; rows?: string[]; hid?: string[]; names?: Record<string, string> };
   const byId = new Map(got.films.map((f) => [f.id, f] as const));
   return {
     // A film the author chose himself is shown whatever its year.
-    tubes: (got.tubes ?? []).map((x) => ({ id: x.id, name: x.n, count: x.c, genres: x.g ?? [], items: x.v.map((v) => clipItem(v, x.g, x.n)), films: (x.f ?? []).map((id) => byId.get(id)).filter((f): f is KinoFilm => !!f && !!f.p && urls(f).length > 0).map(toItem) })),
+    tubes: (got.tubes ?? []).map((x) => ({ id: x.id, name: x.n, count: x.c, genres: x.g ?? [], items: clipsOf(x.v, x.rt, x.rp, x.g, x.n), ...(x.rn && x.rv ? { ru: { count: x.rn, items: clipsOf(x.rv, x.rvt, x.rvp, x.g, x.n).filter((it) => it.kino.rt) } } : {}), films: (x.f ?? []).map((id) => byId.get(id)).filter((f): f is KinoFilm => !!f && !!f.p && urls(f).length > 0).map(toItem) })),
     ...(got.rows ? { order: got.rows, hid: got.hid ?? [], names: got.names ?? {} } : {}),
     // The server says how old a film may be: the list itself is the same for every version of the app.
     films: got.films.filter((f) => f.y >= (got.since ?? 0) && f.id && f.n && f.p && urls(f).length > 0).map(toItem),
+    top: topItems(got.top, byId, toItem),
     studios: (got.studios ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, pic: x[2] ? `${MARKS}${x[0]}.png` : "", group: x[3] ?? "" })),
     sets: (got.sets ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, look: x[2] as string })),
   };
@@ -100,19 +120,21 @@ export function kinoHall(ask: (url: string) => Promise<string> = asked): Promise
     keep("", text);
     return hall;
   })().catch((e: unknown) => { kept = null; throw e; });
-  return kept;
+  return kept.then(shown);
 }
 /** Asks for the list's mark, a few bytes, and for the list only when that is another one. Null: nothing new. */
 export function kinoNews(ask: (url: string) => Promise<string> = asked): Promise<KinoHall | null> {
   news ??= (async () => {
     await kinoHall(ask).catch(() => null);
-    const { v } = JSON.parse(await ask(`${SERVER}version`)) as { v?: string };
+    const { v } = JSON.parse(await ask(`${SERVER}version`)) as { v?: string }, from = hallWay();
     if (!v || v === mark) return null;
     const text = await ask(`${ADDRESS}?v=${v}`), hall = read(text);
+    // The mark of one place and the list of the other: they may differ in age, and the next question goes to one of them.
+    if (hallWay() !== from) return null;
     mark = v;
     kept = Promise.resolve(hall);
     keep(v, text);
-    return hall;
+    return shown(hall);
   })().then((x) => { news = null; return x; }, (e: unknown) => { news = null; throw e; });
   return news;
 }
@@ -121,18 +143,30 @@ export function kinoNews(ask: (url: string) => Promise<string> = asked): Promise
 const pages = new Map<string, { of: string; items: KinoItem[]; page: number; asking: Promise<void> | null }>();
 /** Another number of videos, or another one first (the author moved the channels): the pages are read anew. */
 const likeness = (x: KinoTube): string => `${x.count}|${x.items[0]?.id ?? ""}`;
-export const tubeHere = (x: KinoTube): readonly KinoItem[] => { const had = pages.get(x.id); return had && had.of === likeness(x) && had.items.length > 0 ? had.items : x.items; };
+const allHere = (x: KinoTube): readonly KinoItem[] => { const had = pages.get(x.id); return had && had.of === likeness(x) && had.items.length > 0 ? had.items : x.items; };
+const cut = new WeakMap<readonly KinoItem[], KinoItem[]>();
+export function tubeHere(x: KinoTube): readonly KinoItem[] {
+  if (!x.was) return allHere(x);
+  const all = allHere(x.was);
+  let own = cut.get(all);
+  if (!own) cut.set(all, own = all.filter(playsHere));
+  return own.length >= x.items.length ? own : x.items;
+}
+/** Every video of the channel is here. */
+export const tubeWhole = (x: KinoTube): boolean => allHere(x.was ?? x).length >= (x.was ?? x).count;
 /** All of a category that is here: the author's films, then the videos. */
 export const shelfHere = (x: KinoTube): readonly KinoItem[] => (x.films?.length ? x.films.concat(tubeHere(x)) : tubeHere(x));
 /** Reads the next page of a channel; false when everything is here. */
 export async function tubeMore(x: KinoTube, ask: (url: string) => Promise<string> = asked): Promise<boolean> {
+  // Of a page there may be nothing to show: such a channel is read whole.
+  if (x.was) { await tubeAll(x, ask); return false; }
   let had = pages.get(x.id);
   if (!had || had.of !== likeness(x)) pages.set(x.id, had = { of: likeness(x), items: [], page: 0, asking: null });
   const now = had;
   if (now.items.length >= x.count) return false;
   now.asking ??= ask(`${SERVER}tube-${x.id}-${now.page}.json`).then((text) => {
-    const seen = new Set(now.items.map((it) => it.id)), got = (JSON.parse(text) as { v: Clip[] }).v;
-    now.items = now.items.concat(got.map((v) => clipItem(v, x.genres, x.name)).filter((it) => !seen.has(it.id)));
+    const seen = new Set(now.items.map((it) => it.id)), { v: got, rt, rp } = JSON.parse(text) as Page;
+    now.items = now.items.concat(clipsOf(got, rt, rp, x.genres, x.name).filter((it) => !seen.has(it.id)));
     now.page++;
     if (got.length === 0) now.of = "";
   }).then(() => { now.asking = null; }, (e: unknown) => { now.asking = null; throw e; });
@@ -141,11 +175,30 @@ export async function tubeMore(x: KinoTube, ask: (url: string) => Promise<string
 }
 
 /** All the videos of a channel at once: for its middle, its end and a search through it. */
-export async function tubeAll(x: KinoTube, ask: (url: string) => Promise<string> = asked): Promise<void> {
-  if (tubeHere(x).length >= x.count) return;
-  const got = (JSON.parse(await ask(`${SERVER}tube-${x.id}-all.json`)) as { v: Clip[] }).v;
-  if (got.length > 0) pages.set(x.id, { of: likeness(x), items: got.map((v) => clipItem(v, x.genres, x.name)), page: Math.ceil(got.length / 60), asking: null });
+export async function tubeAll(one: KinoTube, ask: (url: string) => Promise<string> = asked): Promise<void> {
+  const x = one.was ?? one;
+  if (tubeWhole(x)) return;
+  const { v: got, rt, rp } = JSON.parse(await ask(`${SERVER}tube-${x.id}-all.json`)) as Page;
+  if (got.length > 0) pages.set(x.id, { of: likeness(x), items: clipsOf(got, rt, rp, x.genres, x.name), page: Math.ceil(got.length / 60), asking: null });
 }
+/*
+ * Where YouTube is closed (rutube.ts), the hall is given out without what stands on YouTube alone, here and nowhere else:
+ * the rows, the tiles, their counts, the search and what plays next are all made of what is given out.
+ */
+interface Page { v: Clip[]; rt?: string[]; rp?: string[] }
+const cutHalls = new WeakMap<KinoHall, KinoHall>();
+function shown(hall: KinoHall): KinoHall {
+  if (!tubeClosed()) return hall;
+  let now = cutHalls.get(hall);
+  if (!now) cutHalls.set(hall, now = {
+    ...hall, films: hall.films.filter(playsHere), top: (hall.top ?? []).filter(playsHere),
+    tubes: (hall.tubes ?? []).map((x): KinoTube => ({ ...x, items: x.ru?.items ?? [], count: x.ru?.count ?? 0, films: (x.films ?? []).filter(playsHere), was: x })).filter((x) => x.items.length + (x.films?.length ?? 0) > 0),
+  });
+  return now;
+}
+/** Tells that the hall is to be taken anew: YouTube closed here or opened. */
+export const onHall = onTube;
+
 /** The same video stands in one of the channels. */
 export const isKnownClip = (hall: Pick<KinoHall, "tubes">, it: KinoItem): boolean => "url" in it && (hall.tubes ?? []).some((x) => tubeHere(x).some((v) => (v as Movie).url === (it as Movie).url));
 /** What was begun, once each: a video known both by its channel and by hand, or renamed since, is one video. */
@@ -248,7 +301,7 @@ const twin = (it: KinoItem) => `${it.name.toLowerCase()}|${it.kino.y}`;
 /** From the middle of December to the middle of January. */
 const holidays = (d: Date) => (d.getMonth() === 11 && d.getDate() > 10) || (d.getMonth() === 0 && d.getDate() < 15);
 /** The rows of the first page: the ten, the studios, then genres, large pictures and collections between them. A film stands in one row only. */
-export function rowsOf(items: readonly KinoItem[], words: Record<string, string>, hall: Pick<KinoHall, "studios" | "sets" | "tubes" | "order" | "hid" | "names"> = { studios: [], sets: [] }, now = new Date()): Array<KinoRow | KinoTiles> {
+export function rowsOf(items: readonly KinoItem[], words: Record<string, string>, hall: Pick<KinoHall, "studios" | "sets" | "tubes" | "order" | "hid" | "names" | "top"> = { studios: [], sets: [] }, now = new Date()): Array<KinoRow | KinoTiles> {
   const all = ordered(items.filter((it) => !it.kino.a), "known"), used = new Set<string>(), rows: Array<KinoRow | KinoTiles> = [];
   // What the author put into a category stands there and in no other row of films.
   const shelves = new Map((hall.tubes ?? []).map((x) => [x.id, x] as const)), chosen = new Map<string, string>();
@@ -314,7 +367,9 @@ export function rowsOf(items: readonly KinoItem[], words: Record<string, string>
   const world = (it: KinoItem) => it.kino.s === "world";
   const adult = all.filter((it) => !toon(it)), main = adult.filter((it) => !world(it));
   /** What is looked for this week, of what is liked; without that knowledge the order of the liked stays. */
-  add("top", "top", main.filter((it) => it.kino.k === "m" && (it.kino.r ?? 0) >= 6.5).sort((a, b) => (b.kino.h ?? 0) - (a.kino.h ?? 0)), 10);
+  const ten = tenOf(hall.top);
+  if (ten) { ten.forEach((it) => used.add(twin(it))); rows.push({ id: "top", name: words.top ?? "top", look: "top", items: ten }); }
+  else add("top", "top", main.filter((it) => it.kino.k === "m" && (it.kino.r ?? 0) >= 6.5).sort((a, b) => (b.kino.h ?? 0) - (a.kino.h ?? 0)), 10);
   const tubes = (hall.tubes ?? []).filter((x) => /^(UC|c-)/.test(x.id) && x.items.length + (x.films?.length ?? 0) > 0).map((x): KinoRow => ({ id: `tube-${x.id}`, name: x.name, look: x.items.length > 0 ? "wide" : "poster", items: (x.films ?? []).concat(x.items).slice(0, MOST), tube: x }));
   // The first channel is what most come for; the others stand one by one between the rows of films.
   rows.push(...tubes.slice(0, 1));

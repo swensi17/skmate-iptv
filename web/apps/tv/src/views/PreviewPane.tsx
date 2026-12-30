@@ -1,6 +1,6 @@
 import { Title } from "./ChannelRow";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { flussonicRecordingUrl, type Channel } from "@skmate/core";
+import { flussonicCopies, flussonicRecordingUrl, type Channel } from "@skmate/core";
 import type { LeftArchive } from "../state/leftArchive";
 import { OLD_TV } from "../platform/oldTv";
 import type { Programme } from "@skmate/epg";
@@ -277,9 +277,11 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
   // A TV gets a finished Flussonic programme as a closed recording, as in the player (its live-looking list starts at the edge).
   const [target, spare] = useMemo(() => {
     if (!recording) return [channel, []];
-    const closed = detectPlatform() === "browser" ? null : flussonicRecordingUrl(recording.url, channel.url, recording.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000);
+    const tv = detectPlatform() !== "browser", end = recording.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000;
+    const closed = tv ? flussonicRecordingUrl(recording.url, channel.url, end) : null;
+    const more = flussonicCopies(recording.url, channel.url, end, tv).map((url) => ({ ...channel, url }));
     const plain = { ...channel, url: recording.url };
-    return closed ? [{ ...channel, url: closed }, [plain]] : [plain, []];
+    return closed ? [{ ...channel, url: closed }, [plain, ...more]] : [plain, more];
   }, [channel, recording?.url]);
   const own = useRef<HTMLVideoElement | null>(null);
   // Before usePlayback puts the one that came over in its place.

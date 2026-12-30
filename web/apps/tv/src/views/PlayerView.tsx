@@ -11,7 +11,7 @@ import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
-  behindLive, earlierArchiveUrls, flussonicRecordingUrl, lagBehind, LIVE_EDGE_S, pickMirrors, timeshiftPhpAlternate,
+  behindLive, earlierArchiveUrls, flussonicCopies, flussonicRecordingUrl, lagBehind, LIVE_EDGE_S, pickMirrors, timeshiftPhpAlternate,
   type Channel, type LiveAnchor, type SeekWindow,
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -192,7 +192,8 @@ export function PlayerView(p: Props) {
     // Near the live edge a TV clock running ahead asks for an archive that has not begun yet (404): a little earlier then.
     const earlier = earlierArchiveUrls(archive.url).map((url) => ({ ...channel, url }));
     const usual = closedRec ? [{ ...channel, url: archive.url }] : [];
-    return [...usual, ...(alt ? [{ ...channel, url: alt }] : []), ...earlier];
+    const more = flussonicCopies(archive.url, channel.url, archive.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000, onTv).map((url) => ({ ...channel, url }));
+    return [...usual, ...more, ...(alt ? [{ ...channel, url: alt }] : []), ...earlier];
   }, [channel.id, catalog, archive?.url, closedRec]);
   // Timeshift: the live stream opened this far behind its edge, on hls.js (the TV's own decoder cannot); 0 = live.
   const [liveBehind, setLiveBehind] = useState(0);
@@ -829,6 +830,8 @@ export function PlayerView(p: Props) {
       : askSound ? [{ id: "tb-audio", icon: "volume_high" as IconName, glyph: "audio" as const, label: t("pfAudio"), run: askSound }] : []),
     ...(showSubtitleTile(subList) ? [{ id: "tb-subs", icon: "info" as IconName, glyph: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
     ...(at.now ? [{ id: "tb-about", icon: "info" as IconName, label: t("sa_settings_live_key_action_describe"), run: () => setDialog("about") }] : []),
+    { id: "tb-search", icon: "search", label: t("navSearch"), run: () => { hide(); p.onGo("search"); } },
+    { id: "tb-library", icon: "movies", label: t("tbLibrary"), run: () => { hide(); p.onGo("kino"); } },
     ...(p.onOpenSettings ? [{ id: "tb-settings", icon: "settings" as IconName, label: t("navSettings"), run: () => { hide(); p.onOpenSettings?.(); } }] : []),
     ...(canPip ? [{ id: "tb-mini", icon: "pip" as IconName, label: t("tbMini"), run: () => { hide(); pip(); } }] : []),
     ...(settings.multiview && !archive ? [{ id: "tb-mv", icon: "grid" as IconName, label: t("tbMultiview"), run: () => { hide(); p.onMultiview(channel); } }] : []),
@@ -1315,7 +1318,6 @@ export function PlayerView(p: Props) {
         <CornerClock size={settings.clockSize} weight={settings.clockWeight} bg={settings.clockBg} color={settings.clockColor} alpha={settings.clockAlpha} corner={settings.clockCorner} />
       ) : null}
       {recording ? <RecBadge /> : null}
-      {paused && !failed && !inert ? <PauseMark /> : null}
 
       {/* Top-start: the digits being typed, or what they found. */}
       {digits !== "" || tuneNote ? (
@@ -1371,6 +1373,8 @@ export function PlayerView(p: Props) {
           </div>
         )}
       </Presence>
+      {/* After the controls: they hide it, a paused button of theirs says the same (player.css). */}
+      {paused && !failed && !inert ? <PauseMark /> : null}
 
       {failed ? <PlayerError quiet={panel !== null} frame={dock} onRetry={retry} retryId="pl-retry" reason={reason} /> : null}
 

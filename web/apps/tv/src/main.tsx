@@ -14,6 +14,7 @@ import { detectPlatform, registerRemoteKeys } from "./platform";
 import { installAndroidBack } from "./platform/android";
 import { installWebBack } from "./platform/webBack";
 import { plainAddress, takeCarried } from "./platform/msxPlain";
+import { installObservers } from "./platform/observers";
 import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
@@ -46,6 +47,7 @@ if (OLD_TV || mayLackLetsEncrypt(navigator.userAgent)) {
 document.documentElement.setAttribute("data-platform", detectPlatform());
 // First: old TV engines (Chromium 53-63) get `html.no-flex-gap` and a few polyfills before anything is drawn.
 installLegacySupport();
+installObservers();
 registerRemoteKeys(detectPlatform());
 installIconMarks(); // every icon in the Solar set, as on Android
 installSystemKeys(); // before every other listener of keys

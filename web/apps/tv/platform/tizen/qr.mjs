@@ -26,9 +26,10 @@ export function qrConfig(config) {
   let out = put(config, /required_version="[^"]*"/, 'required_version="3.0"');
   out = put(out, /(\n *)(<feature name="http:\/\/tizen\.org\/feature\/screen\.size\.all"\/>)/, '$1$2$1<feature name="http://tizen.org/feature/web.service"/>');
   out = put(out, /(\n *)<tizen:profile name="tv"\/>/, `$1<tizen:privilege name="http://tizen.org/privilege/application.launch"/>$1<tizen:profile name="tv-samsung"/>` +
-    `$1<tizen:service id="${id}.Service">$1  <tizen:content src="${SERVICE_FILE}"/>$1  <tizen:name>SkMate QR</tizen:name>$1  <tizen:description>The page a phone opens over the home Wi-Fi, only while the QR is on the screen</tizen:description>$1</tizen:service>` +
+    // The row's service stands first: use.preview names none, and the TV is to start this one by itself, not the QR's.
     `$1<tizen:service id="${id}.Preview" auto-restart="false">$1  <tizen:content src="${PREVIEW_FILE}"/>$1  <tizen:name>SkMate Preview</tizen:name>$1  <tizen:icon src="icon.png"/>` +
     `$1  <tizen:description>The recently watched channels on the home screen</tizen:description>$1  <tizen:category name="http://tizen.org/category/service"/>$1</tizen:service>` +
+    `$1<tizen:service id="${id}.Service">$1  <tizen:content src="${SERVICE_FILE}"/>$1  <tizen:name>SkMate QR</tizen:name>$1  <tizen:description>The page a phone opens over the home Wi-Fi, only while the QR is on the screen</tizen:description>$1</tizen:service>` +
     `$1<tizen:metadata key="http://samsung.com/tv/metadata/use.preview" value="bg_service"/>` +
     `$1<tizen:app-control>$1  <tizen:src name="index.html" reload="disable"/>$1  <tizen:operation name="http://samsung.com/appcontrol/operation/eden_resume"/>$1</tizen:app-control>`);
   // The home bar of 2016-2021 draws the icon 16:9 and pulls a square one wide; a set that takes the first icon gets the wide one.

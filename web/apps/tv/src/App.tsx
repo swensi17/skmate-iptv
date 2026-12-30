@@ -45,6 +45,7 @@ import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
 import { GuideView, openGuideAt } from "./views/GuideView";
+import { leftOn } from "./state/panelList";
 import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, turnPlaylist, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
@@ -82,8 +83,9 @@ import { DrmGate } from "./drm/DrmGate";
 import { useBring } from "./views/Bring";
 import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
-import { isClip, clipOf, HERE, begunOnce, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { clipQueue } from "./state/clipQueue";
+import { lookTube, useTubeClosed } from "./state/rutube";
 import { FilmClip } from "./views/TrailerPlayer";
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
@@ -379,6 +381,8 @@ export function App() {
     if (playing) { exitPlayer(); return true; }
     // The side menu: Back closes it, the focus goes back to the screen (OwnTVShell.kt closeMenuToContent).
     if (document.activeElement?.closest(".tb-rail")) { closeMenuToContent(); return true; }
+    // Opened from the picture: back to it, the same channel or the recording at its minute (#6501).
+    if (fromAir.current === section) { backToWatched.current(); underAir(); return true; }
     // Live TV shown as the guide: Back turns it into the list and keeps that (EpgScreen.kt TV-box setLiveView(LIST)).
     if (section === "guide" && guideAsLive) { showLiveAs("list"); return true; }
     // The guide goes back to the menu it was opened from; any other place to the channels.
@@ -394,6 +398,13 @@ export function App() {
     return true;
   }, () => { if (!desktop()) exitApp(); /* a window has its own button; on a TV Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, full?.on, section, guideAsLive, settings.backToLive]);
 
+  // Whether Back has something to do here besides windows and players: platform/webBack.ts asks, Media Station X closes the
+  // app on a Back nobody waits for. From the menu over the guide it leaves: there Back would only go round.
+  useEffect(() => {
+    const on = unlocked && (multiview !== null || (section === "guide" ? !railOpen : section !== "live" || railOpen));
+    if (on) document.documentElement.setAttribute("data-back", ""); else document.documentElement.removeAttribute("data-back");
+  }, [unlocked, multiview !== null, section, railOpen]);
+
   // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
   useEffect(() => {
     if (!backAt || !playing) return;
@@ -403,7 +414,7 @@ export function App() {
   }, [backAt, playing !== null]);
   /** What the player was left on in this run, with the moment of a recording. */
   const watched = useRef<{ channel: Channel; list: readonly Channel[]; at: number | null } | null>(null);
-  const backToWatched = useRef<() => void>(() => undefined);
+  const backToWatched = useRef<() => boolean>(() => false);
 
   // The recording left for the channel list: it plays on in the preview there, and OK on its channel goes back into it
   // (it opened live, the place lost: #4620). Any other channel opened, or this one asked for live, forgets it.
@@ -500,19 +511,34 @@ export function App() {
     if (on) leavePlace(on, channels, favorites, recents);
     const at = playing?.archive ? moment.current?.() ?? null : null;
     setLeft(on && at !== null ? leftArchive(on, editedGuide.of(on.id), at) : null);
+    leftOn.id = on?.id ?? null;
     if (on && playing) watched.current = { channel: on, list: playing.list, at };
     // At once: the picture stands full screen until the list is drawn, and goes on in its window. Faded out first, it
     // left the TV's empty plane on the screen, black, for as long as the list took to be made (#5696).
     setPlaying(null);
   };
+  /** The screen opened from the full-screen picture: Back on it is Back to the picture (#6501). */
+  const fromAir = useRef<Section | null>(null);
+  /** A channel plays again: the channels screen stands under it, not the guide or the search it came from. */
+  const underAir = () => {
+    if (fromAir.current === null) return;
+    fromAir.current = null;
+    const asGuide = settings.liveOpensIn === "guide";
+    setGuideAsLive(asGuide);
+    setSection(asGuide ? "guide" : "live");
+  };
+  // A channel found in the search: out of it is back to what was found, as from the menu's search and on Android.
+  useEffect(() => { if (!playing) return; if (fromAir.current === "search") fromAir.current = null; else underAir(); }, [playing !== null]);
   backToWatched.current = () => {
     const w = watched.current;
     // What goes on in the picture beside the list comes first: the recording at its minute, or the channel put there.
-    if (!w || !channels.some((c) => c.id === w.channel.id) || liveEntry.current?.back()) return;
+    if (!w || !channels.some((c) => c.id === w.channel.id) ) return false;
+    if (liveEntry.current?.back()) return true;
     const rec = w.at !== null ? leftArchive(w.channel, editedGuide.of(w.channel.id), w.at) : null;
-    if (!rec) { open(w.channel, w.list); return; }
+    if (!rec) { open(w.channel, w.list); return true; }
     setLeft(null);
     setPlaying({ list: w.list, index: Math.max(0, w.list.findIndex((x) => x.id === w.channel.id)), archive: { programme: rec.programme, url: rec.url } });
+    return true;
   };
   const me = book?.profiles.find((x) => x.id === book.activeId);
   // Мой профиль › 18+: off by default. Turned on, it asks for its own PIN once; adult groups and channels (their words, or
@@ -610,6 +636,9 @@ export function App() {
   // The playlists marked "Films + Series" are there whichever one is open (#5443).
   // A library switched off is nowhere; the only playlist there is, a library too, is in the hall beside being opened as any other.
   const kinoAway = useKinoOff();
+  // Whether YouTube opens here is known before the hall is entered.
+  useTubeClosed();
+  useEffect(() => { const id = setTimeout(() => { void lookTube(kinoNews); }, 3_000); return () => clearTimeout(id); }, []);
   const filmShare = useMemo(() => (sheet && pl.channels.length > 0 ? pl.channels.filter((c) => c.media !== undefined).length / pl.channels.length : 0), [sheet, pl.channels]);
   const libraries = useMemo(() => pl.store.list.filter((x) => isLibrary(x) && kinoAway.indexOf(x.id) < 0), [pl.store.list, kinoAway]);
   const films = useFilms(libraries, settings.plEvery, pl.renewed, hideAdult);
@@ -986,6 +1015,7 @@ export function App() {
    * closes; the place already open closes the menu (on the channels, the categories beside it first).
    */
   const goTo = (id: Section) => {
+    fromAir.current = null;
     if (id !== railSection || sheet) {
       setSheet(false);
       // Home opens Live TV the way it is set to open; the menu's Guide is the plain guide.
@@ -1199,7 +1229,8 @@ export function App() {
   }
   drmOn.current = false;
 
-  const exitToast = backAt ? <div class="toast home-exit-toast" role="status"><span>{t("homePressBackAgain")}</span></div> : null;
+  // Not over the picture that this Back led to: the viewer asked for the picture, not for the way out (#6306).
+  const exitToast = backAt && !playing ? <div class="toast home-exit-toast" role="status"><span>{t("homePressBackAgain")}</span></div> : null;
   if (playing) {
     const current = playing.list[playing.index] as Channel;
     return (
@@ -1215,7 +1246,7 @@ export function App() {
         onMultiview={openMultiview} onArchiveOf={openArchive} onUpcoming={openUpcoming}
         archive={playing.archive ?? null} moment={moment} onLive={() => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index } : cur))}
         onArchive={(programme, url) => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index, archive: { programme, url } } : cur))}
-        onGo={(to) => { const on = playing.list[playing.index]; if (to === "guide" && on) openGuideAt(on.id); setSection(to); exitPlayer(); }}
+        onGo={(to) => { const on = playing.list[playing.index]; if (to === "guide" && on) openGuideAt(on.id); exitPlayer(); setSection(to); fromAir.current = to === "live" ? null : to; }}
         settings={liveSettings} onChangeSettings={changeFromPlayer}
         suspended={prompt !== null || upcoming !== null || asking}
         settingsOpen={sheet} onOpenSettings={() => openSheet(null, "menu")}
@@ -1264,7 +1295,7 @@ export function App() {
         {section === "kino" ? (
           <KinoView own={hallOwn} lists={hallLists} onSources={() => openSheet("playlists", "screen")}
             marked={hallMarked} anyMarked={filmMarks.length > 0}
-            continued={begunOnce(continueWatching(FILMS).filter((r) => isKino(r.itemId)).concat(continueRow).sort((x, y) => y.at - x.at))}
+            continued={begunOnce(continueWatching(FILMS).filter((r) => isKino(r.itemId) && playsHere(r.item)).concat(continueRow).sort((x, y) => y.at - x.at))}
             onOpen={(item, kind) => openVod(item, kind)} onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
         {vod || details ? filmsOpened(details).map((d, i, all) => (

@@ -1,4 +1,4 @@
-import { earlierArchiveUrls, flussonicRecordingUrl, pickMirrors, timeshiftPhpAlternate, type Channel } from "@skmate/core";
+import { earlierArchiveUrls, flussonicCopies, flussonicRecordingUrl, pickMirrors, timeshiftPhpAlternate, type Channel } from "@skmate/core";
 import type { DrmBox } from "@skmate/drm";
 import type { Programme } from "@skmate/epg";
 import { pictureMoved, ZOOM_MODES, type ZoomMode } from "@skmate/player";
@@ -40,9 +40,10 @@ function useCopies(channel: Channel, catalog: readonly Channel[], archive: Props
   return useMemo(() => {
     if (!archive) return { target: channel, mirrors: pickMirrors(channel, catalog) as Channel[] };
     const as = (url: string): Channel => ({ ...channel, url });
-    const closed = onTv() ? flussonicRecordingUrl(archive.url, channel.url, archive.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000) : null;
+    const end = archive.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000;
+    const closed = onTv() ? flussonicRecordingUrl(archive.url, channel.url, end) : null;
     const php = timeshiftPhpAlternate(archive.url);
-    return { target: as(closed ?? archive.url), mirrors: [...(closed ? [as(archive.url)] : []), ...(php ? [as(php)] : []), ...earlierArchiveUrls(archive.url).map(as)] };
+    return { target: as(closed ?? archive.url), mirrors: [...(closed ? [as(archive.url)] : []), ...flussonicCopies(archive.url, channel.url, end, onTv()).map(as), ...(php ? [as(php)] : []), ...earlierArchiveUrls(archive.url).map(as)] };
   }, [channel, catalog, archive?.url]);
 }
 

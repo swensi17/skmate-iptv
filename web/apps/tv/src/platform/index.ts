@@ -98,6 +98,10 @@ interface TizenApp { application?: { getCurrentApplication(): { exit(): void } }
 interface WebOsApi { platformBack?(): void }
 interface PalmSystemApi { platformBack?(): void }
 
+let leaveAsked = -Infinity;
+/** When the app last asked to be left (Media Station X: platform/webBack.ts does not stand in the way of the next Back). */
+export const leaveAskedAt = (): number => leaveAsked;
+
 /**
  * Leaves the app the TV's way, as the stores require for Back on the entry screen (LG App Self Checklist, Samsung QA):
  * Tizen closes the application; webOS (appinfo `disableBackHistoryAPI: true`, so the app owns Back) calls
@@ -106,6 +110,7 @@ interface PalmSystemApi { platformBack?(): void }
  * resort. In the Android shell Capacitor's App.exitApp closes the app. In a desktop browser there is nothing to leave to: false, and the page stays.
  */
 export function exitApp(platform: PlatformId = detectPlatform()): boolean {
+  leaveAsked = Date.now();
   startStood(); // leaving by choice is not a start that was cut off
   const app = desktop();
   if (app?.leave) { app.leave(); return true; }

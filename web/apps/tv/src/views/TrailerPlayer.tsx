@@ -95,7 +95,7 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
       const info = talk.hear(d ?? {}), s = now.current;
       if (info.step && !on) nearer(info.step);
       if (info.state === "error") { next(); return; }
-      if (info.quiet !== undefined) { setQuiet(info.quiet); if (info.quiet && !s.loud) { s.loud = true; say(talk.loud); } return; }
+      if (info.quiet !== undefined) { setQuiet(info.quiet); if (info.quiet && !s.loud) { s.loud = true; say(talk.loud); } }
       // The site's advertisement is its own: nothing of ours stands over it.
       if (info.state === "ad" || info.state === "on") { setAd(info.state === "ad"); if (info.state === "ad" && !on) { clearTimeout(late); clearTimeout(mute); setBegun(true); } return; }
       if (info.length && info.length !== s.length) { s.length = info.length; setLength(info.length); }
