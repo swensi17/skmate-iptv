@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { Icon } from "./Icon";
 import { useReturnFocus } from "./returnFocus";
 
 /**
@@ -6,9 +7,9 @@ import { useReturnFocus } from "./returnFocus";
  * Back or a click outside closes it ([onClose]). It leaves when [closing] is set (see `Presence`).
  *
  * [variant] picks one of the Android app's two side panels (ui.css documents the classes):
- * - `"sheet"`: the Settings sheet (SettingsStage.kt `SettingsSheet`): flush with the right edge, 37% of the screen
- *   (`wide`: 64%), full height, left corners rounded, no wash over the screen beside it. It slides in from the right
- *   with a fade (300 ms) when Settings opens; pages inside it change at once ([instant]), as on Android.
+ * - `"sheet"`: the settings (SettingsStage.kt `SettingsSheet`): one solid screen, its rows in a column of 1040 from 128
+ *   (`wide`: as far from the right edge). It comes and goes at once, a press beside the column does nothing; [back] is
+ *   the pointer's and the finger's way out.
  * - `"panel"`: `StageSidePanel`, for short single-choice lists: 620 wide (or [width]), over a dimmed screen, 240 ms.
  * Both take a [title] for the header (and [subtitle] for a panel); without one the children draw their own.
  *
@@ -18,10 +19,10 @@ import { useReturnFocus } from "./returnFocus";
 export function Drawer(p: {
   side?: "left" | "right";
   variant?: "sheet" | "panel";
-  /** Sheet: the wide layout (64% of the screen) for pages built for a wide screen. */
+  /** Sheet: the wide column, for pages built for a wide screen. */
   wide?: boolean;
-  /** Sheet: no slide and no fade, in or out (a page replacing another one inside Settings). */
-  instant?: boolean;
+  /** Sheet: the arrow before the title, shown to a mouse and a finger only; its name for a screen reader. */
+  back?: { label: string; go: () => void };
   title?: string;
   subtitle?: string;
   /** Header tools beside a sheet's title. */
@@ -45,11 +46,17 @@ export function Drawer(p: {
 
   if (p.variant === "sheet") {
     return (
-      <div class={`st-layer st-sheet-layer${p.closing ? " closing" : ""}`} data-modal={dialog} onClick={p.onClose}>
+      <div class={`st-layer st-sheet-layer${p.closing ? " closing" : ""}`} data-modal={dialog}>
         <aside
-          ref={root} role="dialog" aria-label={p.label} onClick={(e) => e.stopPropagation()}
-          class={`st-sheet${p.wide ? " wide" : ""}${p.instant ? " instant" : ""}${p.closing ? " out" : ""}${extra}`}
+          ref={root} role="dialog" aria-label={p.label}
+          class={`st-sheet${p.wide ? " wide" : ""}${p.closing ? " out" : ""}${extra}`}
         >
+          {p.back ? (
+            // Out of the remote's order, and a press leaves the focus on its row.
+            <button type="button" class="st-sheet-back" tabIndex={-1} aria-label={p.back.label} onMouseDown={(e) => e.preventDefault()} onClick={p.back.go}>
+              <Icon name="back" size={28} />
+            </button>
+          ) : null}
           {p.title !== undefined ? <PanelHeader title={p.title} tools={p.tools} /> : null}
           {p.children}
         </aside>

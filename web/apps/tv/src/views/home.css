@@ -12,6 +12,8 @@
 main.content.home-on { padding: 0; }
 /* The menu, the categories and the settings lie over the page: it never moves, is never laid out again for them. */
 :root:not([data-layout="compact"]) main.content { z-index: 0; }
+/* Under the settings nothing of the screen is drawn; it keeps its size, and its lists where they were scrolled to. */
+main.content.sheet-open { visibility: hidden; }
 
 /* --- The side menu (StageRail.kt, TV-box strip): over the page --- */
 nav.tb-rail {
@@ -46,6 +48,8 @@ button.tb-rail-avatar:focus { box-shadow: 0 0 0 3px var(--st-page), 0 0 0 6px va
 .home-status-icon { flex: none; width: 42px; height: 42px; margin-right: 12px; }
 .home-status-lines { display: flex; flex-direction: column; align-items: flex-start; }
 .home-status-sub { font-size: 19px; font-weight: 600; color: var(--st-muted); white-space: pre; line-height: normal; }
+/* Over a film's picture the muted grey is too faint. */
+main.content.film-on ~ .home-status .home-status-sub { color: var(--st-text); }
 .home-status-time { margin-left: 18px; font-size: 40px; font-weight: 700; letter-spacing: -0.5px; line-height: 40px;
   font-variant-numeric: tabular-nums; white-space: pre; }
 .home-status-sub > span, .home-status-time > span { display: inline-block; }

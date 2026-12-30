@@ -81,8 +81,9 @@ const SUBS: Record<string, Key> = {
 };
 
 interface Props {
-  show: boolean;
   page: Page | null;
+  /** Closed, the focus goes back to what opened it; not when that was the side menu (App.tsx puts it into the screen). */
+  returnFocus: boolean;
   onPage: (p: Page | null) => void;
   onClose: () => void;
   /** One step back from an open section: to the menu, or wherever the section was opened from. */
@@ -124,7 +125,7 @@ interface Props {
 }
 
 /**
- * Settings as Android's sheet on the right (SettingsStage.kt SettingsSheet, MorePages.kt SettingsGroupList): the list of
+ * Settings as Android's: a screen of their own over the app (SettingsStage.kt SettingsSheet, MorePages.kt SettingsGroupList): the list of
  * groups, a group's page (headings and rows), a row's own page, and the choice list or stepper a row opens over the
  * rows. Pages change at once, as on Android; Back goes one step: editor → page → group → list → closed.
  */
@@ -191,6 +192,7 @@ export function SettingsSheet(p: Props) {
   };
   useEffect(() => {
     const mineOnTop = () => {
+      if (document.activeElement?.closest(".tb-rail")) return false; // the side menu lies over the rows: Back closes it first
       const r = root.current;
       const layer = r?.querySelector(".st-sheet-layer[data-modal]");
       if (!r || !layer) return false;
@@ -222,7 +224,6 @@ export function SettingsSheet(p: Props) {
   // A page opens on its first control; back on the list, the focus is on the line just left.
   useEffect(() => {
     setSub(null); setEditor(null); setQuery("");
-    if (!p.show) return;
     if (page) left.current = page === "playlists" ? left.current : page;
     setTimeout(() => {
       if (body.current) body.current.scrollTop = 0;
@@ -232,7 +233,7 @@ export function SettingsSheet(p: Props) {
         ?? body.current?.querySelector<HTMLElement>("[data-focus]:not([aria-disabled])") ?? body.current?.querySelector<HTMLElement>("[data-focus]");
       first?.focus();
     }, 0);
-  }, [page, p.show]);
+  }, [page]);
   useEffect(() => {
     if (!sub) return;
     setTimeout(() => { if (body.current) body.current.scrollTop = 0; (body.current?.querySelector<HTMLElement>("[data-focus]:not([aria-disabled])") ?? body.current?.querySelector<HTMLElement>("[data-focus]"))?.focus(); }, 0);
@@ -370,7 +371,7 @@ export function SettingsSheet(p: Props) {
     <SheetCtx.Provider value={api}>
       <div ref={root}>
         <Drawer
-          variant="sheet" label={title} onClose={() => (page ? p.onBack() : p.onClose())} closing={!p.show} returnFocus
+          variant="sheet" label={title} onClose={() => step.current()} back={compact ? undefined : { label: t("wizBack"), go: () => step.current() }} returnFocus={p.returnFocus}
           // 2.5.8: How to use has no title of its own: the questions start at once.
           title={page === "help" && !sub && !over && !compact ? undefined : title}
           className={page && !sub ? `set-page-${page}` : undefined}
