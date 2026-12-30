@@ -15,10 +15,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** A long name under the cursor goes round twice and stands with its "…", as one that has no cursor. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MarqueeEndTest {
     @get:Rule
     val screen = createAndroidComposeRule<ComponentActivity>()
@@ -43,6 +45,7 @@ class MarqueeEndTest {
     fun `it is whole on its way and cut with dots at the end`() {
         open()
         assertFalse(isCut())
+        assertTrue("the line is longer than its room: ${laid!!.size}", laid!!.size.width > ROOM)
         val whole = marqueeMs(ROOM, laid!!.size.width, 30f, 2)
         screen.mainClock.advanceTimeBy(whole / 2)
         assertFalse("half the way", isCut())

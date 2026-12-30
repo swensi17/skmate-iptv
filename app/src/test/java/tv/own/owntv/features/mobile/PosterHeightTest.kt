@@ -15,12 +15,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.features.mobile.vod.MobilePoster
 import tv.own.owntv.features.mobile.vod.PosterCard
 
 /** The posters of a row are of one height, whatever is written under them: the row does not jump as it is scrolled. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PosterHeightTest {
     @get:Rule
     val screen = createAndroidComposeRule<ComponentActivity>()
