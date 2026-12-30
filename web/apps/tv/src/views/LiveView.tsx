@@ -13,7 +13,7 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { groupsOf, type Channel } from "@skmate/core";
 import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import type { Programme } from "@skmate/epg";
-import { keepRowsWhole, focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
+import { keepRowsWhole, focusFirst, Icon, isBack, isCompact, createPager, isMenuKey, Menu, MenuItem, pagingDirection, pastEnd, Presence, runGate, useLayout, useStageHeight, isTextField, VirtualList } from "@skmate/ui";
 import { sorted, useSort } from "../state/listSort";
 import { ListLook, LookItems, SORT_TEXT } from "./ListLook";
 import { moveIn } from "../state/moveIn";
@@ -62,7 +62,6 @@ const ROW_C = 64;
 const WIDE_MIN = 900;
 /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
 const LIST_TOP = 186;
-const LIST_HEIGHT = 972 - LIST_TOP;
 /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
 const DWELL_MS = 1000;
 const TYPING_PAUSE_MS = 180;
@@ -363,6 +362,9 @@ let plFoldedMemory = false;
 /** An id for a selector. `CSS` itself is missing on old engines (Tizen 2.4): `CSS.escape ?` threw there and the right arrow from the rail went nowhere. */
 const cssId = (id: string): string => (typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(id) : id.replace(/["\\]/g, "\\$&"));
 
+/** A finger is in a text field: a list that comes in meanwhile must not take the keyboard away. */
+const typingHere = (): boolean => isCompact() && isTextField(document.activeElement);
+
 export function LiveView(p: Props) {
   // Compact (tablet, phone): a list that measures itself, category chips, the preview only when there is room beside the list.
   const { compact, orient } = useLayout();
@@ -383,7 +385,8 @@ export function LiveView(p: Props) {
   const pvSize = compact ? 0 : previewSizeOf(p.settings);
   const rowsBox = useRef<HTMLDivElement>(null);
   const chipsBox = useRef<HTMLDivElement>(null);
-  const [rowsH, setRowsH] = useState(LIST_HEIGHT);
+  const listH = useStageHeight() - LIST_TOP;
+  const [rowsH, setRowsH] = useState(listH);
   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
   // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
   const [order, setOrder] = useState(loadChannelOrder);
@@ -462,13 +465,13 @@ export function LiveView(p: Props) {
   const textK = textScale(p.settings.fontSize);
   /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
   const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
-  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), LIST_HEIGHT - 8);
+  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(listH / listRows)) : wholeRows(Math.max(ROW_PITCH, rowNeed(textK)), listH - 8);
   // A set number of rows: each is drawn smaller or larger as a whole, exactly as in the list over the picture.
   const zoom = !tiles && !compact && listRows > 0 ? rowZoom(rowPitch, textK) : null;
   const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
   // A larger window takes room from the list: fewer tiles across, each as big as before.
   const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
-  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
+  const tilePitch = Math.floor(listH / Math.ceil(tileShown / tileColumns(tileShown)));
   const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
   const [lineProg, setLineProg] = useState<Programme | null>(null);
   // The list stays shrunk only while the focus is in the programme column (its days included).
@@ -589,12 +592,13 @@ export function LiveView(p: Props) {
   useEffect(() => {
     if (!late.current || shown.length === 0 || pendingKey !== null) return;
     late.current = false;
+    if (typingHere()) return;
     const on = document.activeElement as HTMLElement | null;
     const at = on?.dataset?.focus;
     if (catsRef.current || query !== "" || (on && on !== document.body && at !== "live-search" && at !== `ch-${shown[0]?.id}`)) return;
     const id = shown.some((c) => c.id === memory.channel) ? memory.channel : shown[0]?.id;
     setLanded((n) => n + 1);
-    setTimeout(() => focusFirst(document, `ch-${id}`), 30);
+    setTimeout(() => { if (!typingHere()) focusFirst(document, `ch-${id}`); }, 30);
   }, [shown, partial]);
   // The row the cursor was on before a channel was opened, while it is still in the list; else the first.
   if (pendingKey !== null && p.channels.length > 0) {
@@ -649,6 +653,7 @@ export function LiveView(p: Props) {
   useEffect(() => { if (p.left && preview && preview.id !== p.left.channel.id) p.onForgetLeft?.(); }, [preview?.id]);
   useEffect(() => {
     if (catsRef.current) return; // the list follows the category the cursor is on (2.6.9): the cursor stays there
+    if (typingHere()) return;
     if (document.querySelector(".st-sheet-layer")) return; // settings are open over the list: a cursor put here would close them
     const id = back >= 0 ? memory.channel : shown[0]?.id;
     focusFirst(document, id ? `ch-${id}` : "live-search");
@@ -1013,7 +1018,7 @@ export function LiveView(p: Props) {
             ) : tiles ? (
               // A list of its own per category: the one before it must not leave its scroll behind (#3229).
               <VirtualList key={`${group}.${landed}`}
-                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
+                items={tileRows} rowHeight={tilePitch} height={listH} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                 renderRow={(row, r) => (
                   <div class="ltiles">
@@ -1027,7 +1032,7 @@ export function LiveView(p: Props) {
               />
             ) : (
               <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
-                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} above initialIndex={Math.max(0, back)}
+                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : listH} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} above initialIndex={Math.max(0, back)}
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (

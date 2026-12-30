@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { comparer } from "../state/collate";
 import type { Movie, Show, VodCategory } from "@skmate/core";
 import { StageIcon } from "./GroupIcon";
-import { focusFirst, Icon, isBack, Menu, MenuItem, typingOwnsBack, useLayout, useOwnBack, VirtualList } from "@skmate/ui";
+import { focusFirst, Icon, isBack, Menu, MenuItem, typingOwnsBack, useLayout, useOwnBack, useStageHeight, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
 import type { VodKind, VodSource } from "../state/library";
 import { foldersOf, type Folder } from "../state/folders";
@@ -31,7 +31,7 @@ import "./screens.css";
 const PER_ROW = 8;
 const ROW_H = 396;
 /** The space under the toolbar (screens.css .vod-columns). */
-const LIST_H = 792;
+const LIST_TOP = 972 - 792;
 const TYPING_PAUSE_MS = 180;
 
 export type Sort = "provider" | "az" | "added" | "rating" | "year";
@@ -167,6 +167,7 @@ export function VodView(p: {
   }, [items, settled, sort, cat, cat === FAVORITES ? p.marked : null]);
   // A phone or tablet: as many posters to a row as fit, the list as tall as the room it has (rotation changes both).
   const { compact, orient } = useLayout();
+  const listH = useStageHeight() - LIST_TOP;
   const room = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0, fs: 1 });
   useLayoutEffect(() => {
@@ -372,7 +373,7 @@ export function VodView(p: {
           {items === null ? (
             <LoadingState class="vod-state" title={t("playlistLoading")} />
           ) : tvRows ? (
-            <VirtualList key={`${p.kind}|tv|${folders ? "folders" : sort}`} items={tvRows} initialIndex={tvFrom} rowHeight={ROW_H} height={LIST_H} columns idOf={(r) => r.id} renderRow={tvRow} />
+            <VirtualList key={`${p.kind}|tv|${folders ? "folders" : sort}`} items={tvRows} initialIndex={tvFrom} rowHeight={ROW_H} height={listH} columns idOf={(r) => r.id} renderRow={tvRow} />
           ) : folders && pc ? (
             <PosterPage key={`${p.kind}|folders`} rows={folderRows} rowHeight={ROW_H} page={root} idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`} renderRow={folderRow} back={left.current !== null}
               initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))} />
@@ -380,7 +381,7 @@ export function VodView(p: {
             <VirtualList
               key={`${p.kind}|folders|${grid ? `${perRow}.${size.h}` : ""}`} items={folderRows}
               initialIndex={Math.max(0, folderRows.findIndex((r) => r.some((f) => `vod-folder-${f.id ?? ""}` === left.current)))}
-              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined}
+              rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined}
               idOf={(r) => `vod-folders-${r[0]?.id ?? ""}`}
               renderRow={folderRow}
             />
@@ -396,7 +397,7 @@ export function VodView(p: {
               initialIndex={Math.max(0, backRow)} />
           ) : (
             <VirtualList
-              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
+              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : listH} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
               renderRow={posterRow}
             />

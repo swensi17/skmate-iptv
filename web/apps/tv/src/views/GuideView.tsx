@@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { hasArchive, type Channel } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
+import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack, useStageHeight } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { channelNumbers, placesInGroups } from "../state/channelNumbers";
@@ -67,8 +67,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
   return Math.round(Math.max(LABEL_MIN, Math.min(LABEL_MAX, 8 + numLeft + 78 + widest + 14)));
 }
 const LEFT = fx(48);
-/** Whole rows only: seven, the air under them left to the page (the eighth showed a strip of its top); fewer under a larger picture. */
-const viewHeight = (size: PreviewSize): number => Math.floor((972 - (44 + GUIDE_WINDOW_H[size] + 30 + 48) + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
+/** Whole rows only: seven on a TV, the air under them left to the page (the eighth showed a strip of its top); fewer under a larger picture, more in a taller window. */
+const viewHeight = (stage: number, size: PreviewSize): number => Math.floor((stage - (44 + GUIDE_WINDOW_H[size] + 30 + 48) + ROW_GAP) / ROW_STEP) * ROW_STEP - ROW_GAP;
 /** Android clips the strip 40 past its right edge, so the last cell runs a little under the screen's margin. */
 const CLIP_EXTRA = 40;
 /** Cells are kept this far beyond the view, so a step of the cursor rarely has to build new ones. */
@@ -120,7 +120,6 @@ function GuideGrid(p: Props) {
   const { settings, channels, favorites, status } = p;
   const { data, now } = useContext(GuideContext);
   const pvSize = previewSizeOf(settings);
-  const VIEW_H = viewHeight(pvSize);
   const ui = useContext(UiContext);
   const marks = ui.marks;
   const onLogo = ui.numbers && ui.onLogo !== false;
@@ -157,7 +156,8 @@ function GuideGrid(p: Props) {
     return guideWindow(now, Math.max(last, data.horizon));
   }, [rows, data, halfHour]);
   const maxX = Math.max(0, Math.round(pxAt(win.end, win.start) - TIMELINE_W));
-  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H);
+  const viewH = viewHeight(useStageHeight(), pvSize);
+  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - viewH);
 
   // --- Focus, cursor and the two scrolls (refs mirror them, so a held key counts from where the last press went) ---
   const startRow = Math.max(0, lastTuned ? rows.findIndex((c) => c.id === lastTuned) : 0);
@@ -166,7 +166,8 @@ function GuideGrid(p: Props) {
   const [gridFocused, setGridFocused] = useState(false);
   const [cursor, setCursor] = useState(0);
   const [scrollX, setScrollX] = useState(0);
-  const [scrollY, setScrollY] = useState(() => stepScroll(startRow, 0, VIEW_H, maxY));
+  const [scrollY, setScrollY] = useState(() => stepScroll(startRow, 0, viewH, maxY));
+  useEffect(() => { if (st.current.scrollY > maxY) { st.current.scrollY = maxY; setScrollY(maxY); } }, [maxY]);
   const [menu, setMenu] = useState<MenuFor>(null);
   const [tick, setTick] = useState(0);
   const st = useRef({ row, cursor, scrollX, scrollY, cellMode });
@@ -202,7 +203,7 @@ function GuideGrid(p: Props) {
     regrouped.current = false;
     if (at < 0 && anew) { st.current.row = 0; st.current.scrollY = 0; setRow(0); setScrollY(0); }
     else if (at >= 0 && at !== st.current.row) {
-      const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
+      const y = Math.min(Math.max(0, rows.length * ROW_STEP - ROW_GAP - viewH), Math.max(0, st.current.scrollY + (at - st.current.row) * ROW_STEP));
       st.current.row = at;
       st.current.scrollY = y;
       setRow(at);
@@ -261,7 +262,7 @@ function GuideGrid(p: Props) {
     logoGate.busy();
     st.current.row = to;
     setRow(to);
-    const y = stepScroll(to, st.current.scrollY, VIEW_H, maxY);
+    const y = stepScroll(to, st.current.scrollY, viewH, maxY);
     st.current.scrollY = y;
     setScrollY(y);
   };
@@ -401,6 +402,16 @@ function GuideGrid(p: Props) {
     if (prog) { stepped.current = true; setCellMode(true); setCursor(Math.max(prog.start, win.start)); }
     setMenu({ channel: c, programme: prog ?? programmeAt(listOf(i), Date.now()) });
   };
+  // The wheel slides the channels, with Shift (or a sideways wheel) the hours; the cursor stays on its row.
+  const onWheel = (e: WheelEvent) => {
+    if (menu) return;
+    e.preventDefault();
+    logoGate.busy();
+    const unit = e.deltaMode === 1 ? 33 : 1;
+    const dx = (e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX) * unit, dy = e.shiftKey ? 0 : e.deltaY * unit;
+    if (dx) { const x = Math.min(maxX, Math.max(0, Math.round(st.current.scrollX + dx * 2))); st.current.scrollX = x; setScrollX(x); }
+    if (dy) { const y = Math.min(maxY, Math.max(0, st.current.scrollY + Math.sign(dy) * ROW_STEP * Math.max(1, Math.round(Math.abs(dy) / 60)))); st.current.scrollY = y; setScrollY(y); }
+  };
   latest.current = { reminded: p.reminded, clickCell, menuCell };
 
   // --- What the top shows: the programme under the cursor on the focused row (Android: `selected`) ---
@@ -429,7 +440,7 @@ function GuideGrid(p: Props) {
 
   // --- Rows and cells in view ---
   const first = Math.max(0, Math.floor(scrollY / ROW_STEP) - 1);
-  const last = Math.min(rows.length - 1, Math.floor((scrollY + VIEW_H) / ROW_STEP) + 1);
+  const last = Math.min(rows.length - 1, Math.floor((scrollY + viewH) / ROW_STEP) + 1);
   const shownRows: number[] = [];
   for (let i = first; i <= last; i++) shownRows.push(i);
   const nowX = pxAt(now, win.start) - scrollX;
@@ -477,12 +488,12 @@ function GuideGrid(p: Props) {
           <div class="gd-day" style={{ width: `${labelW - 24}px` }}>{dayLabel(dayAt)}</div>
           {syncing ? <div class="gd-sync" role="status"><span class="gd-sync-spin"><Ticks /></span>{status.text}</div> : null}
           <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W} />
-          <div class="gd-labels" style={{ width: `${labelW}px` }}>
+          <div class="gd-labels" style={{ width: `${labelW}px`, height: `${viewH}px` }}>
             <div class="gd-plane" style={{ transform: `translate3d(0,${-scrollY}px,0)` }}>
               {shownRows.map((i) => {
                 const c = rows[i] as Channel, from = marks ? markOf(marks, c.id) : null;
                 return (
-                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)} {...holdProps(() => menuCell(i, null))}
+                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)} onWheel={onWheel} {...holdProps(() => menuCell(i, null))}
                     onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); menuCell(i, null); }}>
                     {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
                     {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
@@ -502,8 +513,8 @@ function GuideGrid(p: Props) {
           {/* A soft edge where the strips go under the channel column: one still gradient over them, never repainted with a scroll. */}
           <div class="gd-fade" aria-hidden="true" style={{ left: `${GX}px` }} />
           <div
-            class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
-            onKeyDown={onKeyDown} onKeyUp={onKeyUp}
+            class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px`, height: `${viewH}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
+            onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
             onFocus={() => {
               setGridFocused(true);
               if (st.current.cursor < win.start || st.current.cursor >= win.end) { stepped.current = false; setCursor(0); }

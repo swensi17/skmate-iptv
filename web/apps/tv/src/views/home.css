@@ -479,19 +479,22 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] {
   --tab-h: 64px;                          /* the bottom bar (portrait) */
   --rail-w: 76px;                         /* the side bar (landscape) */
+  /* What the bar takes with the phone's own edge. Worked out here: the page sets its --safe-* to nothing for what is in it. */
+  --tab-room: calc(var(--tab-h) + var(--safe-bottom));
+  --rail-room: calc(var(--rail-w) + var(--safe-left));
   --hd: calc(var(--safe-top) + 56px);     /* the screen's heading row */
   --live-w: 46%;                          /* the channel list's width when the preview stands beside it */
 }
 :root[data-layout="compact"][data-orient="landscape"] { --hd: calc(var(--safe-top) + 52px); }
 /* --- The page: above the bottom bar in portrait, right of the side bar in landscape (the bar's inset takes the safe area) --- */
 :root[data-layout="compact"] main.content {
-  left: 0; top: 0; right: 0; bottom: calc(var(--tab-h) + var(--safe-bottom)); padding: 0;
+  left: 0; top: 0; right: 0; bottom: var(--tab-room); padding: 0;
   transform: none; transition: none; will-change: auto; --safe-bottom: 0px;
 }
 :root[data-layout="compact"] main.content.menu-pushed { transform: none; }
 :root[data-layout="compact"] main.content.sheet-open .screen.empty { padding-right: 0; }
 :root[data-layout="compact"][data-orient="landscape"] main.content {
-  left: calc(var(--rail-w) + var(--safe-left)); bottom: 0; --pad-x: var(--gutter); --safe-left: 0px; --safe-bottom: env(safe-area-inset-bottom, 0px);
+  left: var(--rail-room); bottom: 0; --pad-x: var(--gutter); --safe-left: 0px; --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 /* --- The menu: a bottom tab bar in portrait --- */
 :root[data-layout="compact"] nav.tb-rail {

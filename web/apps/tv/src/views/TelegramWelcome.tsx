@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { focusFirst, Popup, PopupButton, Qr, SocialIcon, useLayout } from "@skmate/ui";
+import { focusFirst, isTextField, Popup, PopupButton, Qr, SocialIcon, useLayout } from "@skmate/ui";
 import { OverSheet } from "./SettingsKit";
 import { t } from "../i18n";
 
@@ -24,11 +24,14 @@ export function TelegramWelcome({ quiet }: { quiet: boolean }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!quiet || asked || !tgWelcomeDue()) return;
-    const id = setTimeout(() => {
+    let id: ReturnType<typeof setTimeout>;
+    const ask = () => {
       if (document.querySelector("[data-modal]")) return; // another window is up: next quiet moment
+      if (isTextField(document.activeElement)) { id = setTimeout(ask, 4000); return; } // a search is being typed
       asked = true;
       setOpen(true);
-    }, 4000);
+    };
+    id = setTimeout(ask, 4000);
     return () => clearTimeout(id);
   }, [quiet]);
   const { compact } = useLayout();

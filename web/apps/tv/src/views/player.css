@@ -655,3 +655,6 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 :root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; font-size: 15px; }
 :root[data-layout="compact"] .tb-ch-name, :root[data-layout="compact"] span.tb-next-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 :root[data-layout="compact"] .tb-ch-name.mq-run, :root[data-layout="compact"] span.tb-title.mq-run, :root[data-layout="compact"] span.tb-next-title.mq-run { text-overflow: clip; }
+/* A window wider than 2:1: the picture takes the room beside the stage. */
+.stage-wide #app:has(.player.pv), .stage-wide #app:has(.film), .stage-wide .film { overflow: visible; }
+.stage-wide .player.pv, .stage-wide .film-art { left: calc(var(--stage-side, 0px) * -1); right: auto; width: calc(100% + var(--stage-side, 0px) * 2); }

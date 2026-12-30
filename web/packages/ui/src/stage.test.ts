@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fitScale, fitStage, stageOffset } from "./stage";
+import { heightFor, fitScale, fitStage, stageOffset } from "./stage";
 
 // The design box is 1728×972 (Android mpx at its default 100% UI zoom), so a 1920×1080 TV draws it ×1.111.
 describe("fitScale", () => {
@@ -18,6 +18,24 @@ describe("fitScale", () => {
   it("grows on a 4K screen and survives a zero-size window", () => {
     expect(fitScale(3840, 2160)).toBeCloseTo(3840 / 1728, 6);
     expect(fitScale(0, 0)).toBe(1);
+  });
+});
+
+describe("heightFor", () => {
+  it("follows a window taller than 16:9 and leaves no band", () => {
+    expect(heightFor(1280, 720)).toBe(972);
+    const tall = heightFor(1028, 720);
+    expect(tall).toBe(1210);
+    expect(tall * fitScale(1028, 720, tall)).toBeCloseTo(720, 0);
+    expect(heightFor(600, 1200)).toBe(1458);
+    expect(heightFor(0, 0)).toBe(972);
+  });
+  it("gets lower in a wider window, so nothing is left at its sides", () => {
+    expect(heightFor(1920, 1040)).toBe(936);
+    expect(fitScale(1920, 1040, heightFor(1920, 1040))).toBeCloseTo(1920 / 1728, 6);
+    expect(heightFor(1920, 1004)).toBe(903);
+    expect(heightFor(1366, 625)).toBe(790);
+    expect(heightFor(3440, 1440)).toBe(768);
   });
 });
 

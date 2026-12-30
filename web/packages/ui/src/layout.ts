@@ -144,6 +144,8 @@ function trackKeyboard(win: Window, doc: Document): () => void {
     }
     if (was === now) return;
     if (now) root.setAttribute("data-kb", now); else root.removeAttribute("data-kb");
+    // An iPhone leaves the page slid up after its keyboard: what is drawn and what the finger hits stood apart.
+    if (was === "over") win.scrollTo(0, 0);
     if (now) { clearTimeout(timer); timer = setTimeout(show, 60); }
   };
   const later = () => { setTimeout(apply, 0); };

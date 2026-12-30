@@ -10,18 +10,22 @@ const PLAYLISTS = "skmate.playlists.v1";
 const CARRY = "#sk=";
 /** An address longer than this may be cut by an old engine: the page goes without its data then, and keeps both. */
 const MOST = 200_000;
+/** A channel was refused on the secure page here once: from then on this browser opens the http one. */
+const REFUSED = "skmate.plain";
 type Page = Pick<Window, "location" | "localStorage" | "history"> & { top: unknown; self: unknown };
 
-/** The http address of this MSX page with the viewer's data, or null where it has none to go to. */
+const fromMsx = (w: Page): boolean => /[?&]msx(=|&|$)/.test(w.location.search);
+
+/** The http address of this page with the viewer's data, or null where it has none to go to. */
 function httpAddress(w: Page): string | null {
   const l = w.location;
-  if (l.protocol !== "https:" || !/^(www\.)?skmate\.uz$/.test(l.hostname) || !/[?&]msx(=|&|$)/.test(l.search)) return null;
+  if (l.protocol !== "https:" || !/^(www\.)?skmate\.uz$/.test(l.hostname)) return null;
   if (/[?&]plain=1/.test(l.search)) return null; // it was there and was sent back: no circle
   let carried = "";
   try {
     if (w.localStorage.getItem(PLAYLISTS)) carried = CARRY + encodeURIComponent(JSON.stringify(buildBackup(w.localStorage)));
   } catch { /* storage off */ }
-  return `http://skmate.uz${l.pathname}?msx=1&plain=1${carried.length > MOST ? "" : carried}`;
+  return `http://skmate.uz${l.pathname}?${fromMsx(w) ? "msx=1&" : ""}plain=1${carried.length > MOST ? "" : carried}`;
 }
 
 /** MSX on LG and Samsung keeps the page in a frame. A frame of a secure page may not show an http one: it would stay empty. */
@@ -35,14 +39,33 @@ function underSecure(w: Page): boolean {
 
 /** At start: the http address to go to, or null where the page stays. */
 export function plainAddress(w: Page): string | null {
-  return underSecure(w) ? null : httpAddress(w);
+  if (underSecure(w)) return null;
+  if (!fromMsx(w)) {
+    try {
+      if (w.localStorage.getItem(REFUSED) !== "1") return null;
+      // Sent back here by a browser that opens only https: it is not asked again.
+      if (w.location.protocol === "https:" && /[?&]plain=1/.test(w.location.search)) { w.localStorage.setItem(REFUSED, "0"); return null; }
+    } catch { return null; }
+  }
+  return httpAddress(w);
 }
 
 /**
- * A channel the secure page refused, in a frame of a secure MSX: the whole window goes to the http address (the viewer
+ * A channel the secure page refused: a browser goes to the http page; from a frame of a secure MSX the whole window goes to the http address (the viewer
  * has pressed a key by now, so the browser lets it). False where it does not; the error screen says why then.
  */
 export function leaveSecure(w: Page): boolean {
+  if (!fromMsx(w)) {
+    // An ordinary browser: the page itself goes, once.
+    if (w.top !== w.self) return false;
+    const plain = httpAddress(w);
+    try {
+      if (!plain || w.localStorage.getItem(REFUSED) === "0") return false;
+      w.localStorage.setItem(REFUSED, "1");
+      w.location.href = plain;
+      return true;
+    } catch { return false; }
+  }
   if (!underSecure(w)) return false;
   const to = httpAddress(w);
   if (!to) return false;

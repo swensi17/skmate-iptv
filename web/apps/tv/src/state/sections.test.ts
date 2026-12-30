@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
-import { hasSport, isShown, savedFilled, saveFilled } from "./sections";
+import { fitBar, hasSport, isShown, savedFilled, saveFilled } from "./sections";
 
 const ch = (name: string, group = ""): Channel => ({ id: name, name, group, url: "x" });
 describe("empty sections (#5163)", () => {
@@ -24,4 +24,15 @@ describe("empty sections (#5163)", () => {
     expect(savedFilled("1", store)).toEqual({ ...none, sport: true });
     expect(savedFilled("2", store)).toBeNull();
   });
+});
+
+describe("a phone's bar", () => {
+  const nav = (...ids: string[]) => ids.map((id) => [id] as const);
+  it("keeps four places beside More, Sport leaves first", () => {
+    const { bar, more } = fitBar(nav("live", "sport", "guide", "kino", "search"));
+    expect(bar.map((x) => x[0])).toEqual(["live", "guide", "kino", "search"]);
+    expect(more.map((x) => x[0])).toEqual(["sport"]);
+    expect(fitBar(nav("live", "sport", "movies", "series", "guide", "kino", "search")).bar.map((x) => x[0])).toEqual(["live", "guide", "kino", "search"]);
+  });
+  it("leaves a bar that fits as it is", () => { expect(fitBar(nav("live", "guide", "kino", "search")).more).toEqual([]); });
 });

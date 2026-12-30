@@ -39,6 +39,21 @@ describe("MSX over https", () => {
     expect(leaveSecure(page("https://skmate.uz/", {}, ["https://msx.benzac.de"]))).toBe(false);
     expect(leaveSecure(page("https://skmate.uz/?msx=1"))).toBe(false);
   });
+  it("an ordinary browser goes to http once a channel was refused, and from then on at start", () => {
+    const p = page("https://skmate.uz/", MINE);
+    expect(leaveSecure(p)).toBe(true);
+    expect(p.location.href.startsWith("http://skmate.uz/?plain=1#sk=")).toBe(true);
+    expect(plainAddress(page("https://skmate.uz/", { ...MINE, "skmate.plain": "1" }))?.startsWith("http://skmate.uz/?plain=1#sk=")).toBe(true);
+    expect(plainAddress(page("http://skmate.uz/?plain=1", { ...MINE, "skmate.plain": "1" }))).toBe(null);
+  });
+  it("a browser that opens only https sends it back: it stays there and does not try again", () => {
+    const back = page("https://skmate.uz/?plain=1", { ...MINE, "skmate.plain": "1" });
+    expect(plainAddress(back)).toBe(null);
+    expect(back.localStorage.getItem("skmate.plain")).toBe("0");
+    const later = page("https://skmate.uz/", { ...MINE, "skmate.plain": "0" });
+    expect(plainAddress(later)).toBe(null);
+    expect(leaveSecure(later)).toBe(false);
+  });
   it("never replaces playlists that are there, and survives a damaged address", () => {
     const to = plainAddress(page("https://skmate.uz/?msx=1", MINE)) as string;
     const there = page(to, { "skmate.playlists.v1": "own" });
