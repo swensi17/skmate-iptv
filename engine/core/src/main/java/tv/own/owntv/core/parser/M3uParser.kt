@@ -106,7 +106,7 @@ class M3uParser {
         var isPlaylist = false
         if (debug) Log.d(TAG, "parse start")
 
-        decodedReader(input).forEachLineSafe { read ->
+        decodedReader(input).forEachLineSafe({ isPlaylist || it < NOT_A_LIST_CHARS }) { read ->
             // A UTF-8 byte-order mark decodes to U+FEFF at the start of the first line. trim() keeps it
             // (it is not whitespace), so the #EXTM3U header, and with it url-tvg, was not recognised.
             val raw = if (firstLine) { firstLine = false; if (read.startsWith('\uFEFF')) read.substring(1) else read } else read
@@ -536,7 +536,7 @@ private fun isWindows1251(head: ByteArray, n: Int): Boolean {
             more > 0 && (1..more).all { at(i + it) in 0x80..0xBF } -> { good++; i += more + 1 }
             else -> {
                 bad++
-                if (at(i + 1) >= 0xC0) beside++
+                if (i + 1 < n && at(i + 1) >= 0xC0) beside++
                 i++
             }
         }
@@ -567,15 +567,60 @@ private const val SNIFF_BYTES = 64 * 1024
 private const val MARK_BYTES = 4
 private const val PROBE_CHARS = 1024
 
-private suspend inline fun BufferedReader.forEachLineSafe(action: suspend (String) -> Unit) {
-    val ctx = currentCoroutineContext()
-    try {
-        var line = readLine()
-        while (line != null) {
-            ctx.ensureActive()
-            action(line)
-            line = readLine()
+/** A text this long with neither `#EXTM3U` nor `#EXTINF` in it is no playlist: a video, or a stream that never ends. */
+private const val NOT_A_LIST_CHARS = 4L * 1024 * 1024
+
+/** Longer than any line of a real list, a logo written into it as data included. */
+private const val LONGEST_LINE = 1024 * 1024
+private const val READ_CHARS = 16 * 1024
+
+/** The lines of a text that comes in pieces; of one longer than [LONGEST_LINE] only the start is kept. */
+private class LineCutter {
+    val line = StringBuilder()
+    private var afterReturn = false
+
+    suspend inline fun cut(piece: CharArray, size: Int, action: suspend (String) -> Unit) {
+        var from = 0
+        for (i in 0 until size) {
+            val c = piece[i]
+            if (c != '\n' && c != '\r') continue
+            keep(piece, from, i)
+            // "\r\n" cut in two by the pieces is still one end of a line.
+            if (c == '\r' || i > from || !afterReturn) {
+                action(line.toString())
+                line.setLength(0)
+            }
+            afterReturn = c == '\r'
+            from = i + 1
         }
+        keep(piece, from, size)
+        if (from < size) afterReturn = false
+    }
+
+    fun keep(piece: CharArray, from: Int, to: Int) {
+        val room = LONGEST_LINE - line.length
+        if (room > 0 && to > from) line.append(piece, from, minOf(to - from, room))
+    }
+}
+
+/**
+ * Hands [action] the text line by line, as `readLine` would, but never a line that fills the memory: an address that
+ * answers with a video has no line ends for megabytes. Stops once [wanted] says no to the count of characters read.
+ */
+private suspend inline fun BufferedReader.forEachLineSafe(wanted: (Long) -> Boolean, action: suspend (String) -> Unit) {
+    val ctx = currentCoroutineContext()
+    val piece = CharArray(READ_CHARS)
+    val lines = LineCutter()
+    var total = 0L
+    try {
+        var size = read(piece)
+        while (size >= 0 && wanted(total)) {
+            ctx.ensureActive()
+            lines.cut(piece, size, action)
+            total += size
+            size = read(piece)
+        }
+        if (lines.line.isNotEmpty()) action(lines.line.toString())
     } finally {
         close()
     }
