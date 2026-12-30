@@ -8,26 +8,24 @@
  * Old TVs (Chromium 53-63): margins instead of flex gap; only transform and opacity animate; no blur, no big shadows.
  */
 
-/* ===== Shell: the page, the menu's push, the clock ===== */
+/* ===== Shell: the page, the clock ===== */
 main.content.home-on { padding: 0; }
-main.content { transition: transform 300ms var(--st-ease); }
-main.content.menu-pushed { transform: translateX(84px); }
-/* The Settings sheet covers the right 37 %: what is centred on a screen with nothing else (no playlist yet) is centred in what is left of it. */
-main.content.sheet-open .screen.empty { padding-right: 37%; }
-:root[data-motion="off"] main.content { transition: none; }
+/* The menu, the categories and the settings lie over the page: it never moves, is never laid out again for them. */
+:root:not([data-layout="compact"]) main.content { z-index: 0; }
 
-/* --- The side menu (StageRail.kt, TV-box strip) --- */
+/* --- The side menu (StageRail.kt, TV-box strip): over the page --- */
 nav.tb-rail {
-  position: absolute; left: 0; top: 0; bottom: 0; z-index: 6; width: 84px;
+  position: absolute; left: 0; top: 0; bottom: 0; z-index: 12; /* over the settings too */ width: 84px;
   display: flex; flex-direction: column; align-items: center; padding: 48px 0;
-  background: var(--st-page); box-shadow: inset -1px 0 0 rgba(var(--st-ink-rgb), 0.10);
-  transform: translateX(-84px); opacity: 0;
-  transition: transform 300ms var(--st-ease), opacity 300ms var(--st-ease);
-  will-change: transform;
+  background: var(--st-page); box-shadow: inset -1px 0 0 rgba(var(--st-ink-rgb), 0.16);
+  transform: translateX(-84px);
+  transition: transform 300ms var(--st-ease);
 }
 :root[data-theme="light"] nav.tb-rail { background: #eff2f5; }
-nav.tb-rail.open { transform: none; opacity: 1; }
+nav.tb-rail.open { transform: none; }
 :root[data-motion="off"] nav.tb-rail { transition: none; }
+/* The rest of the screen while the menu is open: a press there closes the menu and reaches nothing under it. */
+.tb-rail-away { position: absolute; left: 84px; top: 0; right: 0; bottom: 0; z-index: 11; }
 .tb-rail-logo { flex: none; height: 30px; width: auto; cursor: pointer; }
 .tb-rail-mid { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; }
 .tb-rail-mid > * + * { margin-top: 6px; }
@@ -36,17 +34,15 @@ button.tb-rail-item { width: 58px; height: 58px; padding: 0; display: flex; alig
 button.tb-rail-item.active { background: rgba(241, 242, 243, 0.06); color: var(--st-text); }
 :root[data-theme="light"] button.tb-rail-item.active { background: rgba(18, 18, 18, 0.06); }
 button.tb-rail-item:focus { background: var(--st-focus-fill); color: #121212; }
-/* The profile: 46, the initial on the orange gradient; focus = the poster ring and a 1.08 lift (StageFocus.POSTER). */
+/* The profile: 46, the initial on the orange gradient; focus = the poster ring. */
 button.tb-rail-avatar { flex: none; width: 46px; height: 46px; margin-top: 4px; padding: 0; border: 0; border-radius: 50%; outline: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #ffb35c, #ff5f7a); color: #2a0d12; font: 800 20px var(--st-font);
-  transition: transform var(--st-lift-ms) var(--st-ease); transform-origin: 50% 40%; }
-button.tb-rail-avatar:focus { transform: scale(1.08); box-shadow: 0 0 0 3px var(--st-page), 0 0 0 6px var(--st-focus-ring, var(--st-accent)); }
+  background: linear-gradient(135deg, #ffb35c, #ff5f7a); color: #2a0d12; font: 800 20px var(--st-font); }
+button.tb-rail-avatar:focus { box-shadow: 0 0 0 3px var(--st-page), 0 0 0 6px var(--st-focus-ring, var(--st-accent)); }
 
 /* --- The clock, date and weather (StageStatus.kt StageClock, TV-box): 64 from the right, 34 from the top --- */
 .home-status { position: absolute; top: 34px; right: 64px; z-index: 5; display: flex; align-items: center; pointer-events: none;
-  color: var(--st-text); font-family: var(--st-font); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
-:root[data-theme="light"] .home-status { text-shadow: none; }
+  color: var(--st-text); font-family: var(--st-font); }
 .home-status-icon { flex: none; width: 42px; height: 42px; margin-right: 12px; }
 .home-status-lines { display: flex; flex-direction: column; align-items: flex-start; }
 .home-status-sub { font-size: 19px; font-weight: 600; color: var(--st-muted); white-space: pre; line-height: normal; }
@@ -61,20 +57,6 @@ button.tb-rail-avatar:focus { transform: scale(1.08); box-shadow: 0 0 0 3px var(
 /* ===== The channels screen ===== */
 .screen.home { position: relative; height: 100%; overflow: hidden; animation: none; color: var(--st-text); font-family: var(--st-font); }
 .home-side { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-/* Categories open: the channels give up their width and the picture with what is under it stays where and as big as it is. */
-.home-side.pushed .home-title { left: 448.2px; width: 403px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-side.pushed .home-list { left: 430.2px; width: 421.2px; }
-.home-side.pushed .home-tool > span:not(.st-icon):not(svg) { display: none; }
-.home-side.pushed .home-tool { padding-left: 12px; padding-right: 12px; }
-.home-3col.pushed > .gs { visibility: hidden; }
-/* Three columns with the categories: the programme steps aside, the channels reach up to the picture, no empty band. */
-.home-side.home-3col.pushed .home-list { width: 708px; }
-/* The side menu pushes everything 84 right: the picture and its description give up that width, nothing leaves the edge. */
-main.content.menu-pushed .home-side.pushed .hp-pane { width: 736.8px; }
-main.content.menu-pushed .home-side.home-3col.pushed .hp-pane { width: 456px; }
-/* ...and the picture keeps 16:9 at that width (736.8 × 9/16, 456 × 9/16): a fixed height would crop it at the sides. */
-main.content.menu-pushed .home-side.pushed .hp-card { height: 414.45px; }
-main.content.menu-pushed .home-side.home-3col.pushed .hp-card { height: 256.5px; }
 /* A larger preview window (#3353): 60% and 70% of the screen's width, the channels take the rest; 16:9 kept. */
 .home-side.pv-1 .home-title { width: 593px; }
 .home-side.pv-1 .home-list { width: 611px; }
@@ -88,11 +70,6 @@ main.content.menu-pushed .home-side.home-3col.pushed .hp-card { height: 256.5px;
 /* The programme in the list's place: as wide as the list is. */
 .home-side.pv-1.home-guide > .gs { width: 611px; }
 .home-side.pv-2.home-guide > .gs { width: 437px; }
-/* The side menu pushes everything 84 right: the window gives up that width, as beside the categories. */
-main.content.menu-pushed .home-side.pv-1 .hp-pane { width: 952px; }
-main.content.menu-pushed .home-side.pv-1 .hp-card { height: 535.5px; }
-main.content.menu-pushed .home-side.pv-2 .hp-pane { width: 1125.8px; }
-main.content.menu-pushed .home-side.pv-2 .hp-card { height: 633.25px; }
 
 /* The open category 46/800, level with the clock (LiveStage.kt LiveHeader, LiveScreen.kt: x fx(48), top 28). */
 .home-title { position: absolute; left: 43.2px; top: 28px; width: 808.2px; margin: 0; font-size: 46px; font-weight: 800; letter-spacing: -1px;
@@ -209,11 +186,9 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 
 /* --- The stage (LiveStage.kt LiveStagePane): x 882, top 120, 820.8 wide --- */
 .hp-pane { position: absolute; left: 882px; top: 120px; bottom: 0; width: 820.8px; overflow: hidden; }
-/* 2.5.6: a soft shade at the top while the pane is scrolled down the schedule. */
-.hp-pane-fade { position: sticky; top: 0; z-index: 3; height: 50px; margin-bottom: -50px; background: linear-gradient(var(--st-page), transparent); pointer-events: none; }
-.hp-card { position: relative; width: 100%; height: 461.7px; border-radius: var(--st-r-focus); overflow: hidden; background: #000;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
-:root[data-theme="light"] .hp-card { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08); }
+/* A line at the top while the pane is scrolled down the schedule. */
+.hp-pane-fade { position: sticky; top: 0; z-index: 3; height: 1px; margin-bottom: -1px; background: rgba(var(--st-ink-rgb), 0.16); pointer-events: none; }
+.hp-card { position: relative; width: 100%; height: 461.7px; border-radius: var(--st-r-focus); overflow: hidden; background: #000; }
 .hp-card.empty { background: #1e2125; }
 :root[data-theme="light"] .hp-card.empty { background: #edeef0; }
 .hp-ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: var(--st-r-focus); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); pointer-events: none; }
@@ -241,11 +216,12 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 .hp-card .spinner.hp-spin { width: 65px; height: 65px; margin: -32.5px 0 0 -32.5px; opacity: 0.85; }
 /* The site over https cannot open a plain http channel: said on the card, in place of an empty one. */
 .hp-blocked { position: absolute; left: 26px; right: 26px; top: 62px; z-index: 1; font-size: 20px; font-weight: 600; line-height: 1.35; color: #fff; text-align: center; }
-.hp-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 100%); }
 .hp-facts { position: absolute; left: 20px; top: 18px; display: flex; }
 .hp-fact { display: flex; padding: 3px 6px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: var(--st-r-focus); background: rgba(0, 0, 0, 0.18);
   font-size: 16px; font-weight: 700; line-height: normal; color: rgba(255, 255, 255, 0.92); text-transform: uppercase; white-space: nowrap; }
-.hp-chan { position: absolute; left: 26px; bottom: 22px; right: 26px; display: flex; align-items: center; }
+/* On a plate of its own, no wider than the words: the picture round it stays clean. */
+.hp-chan { position: absolute; left: 26px; bottom: 22px; max-width: calc(100% - 52px); box-sizing: border-box; display: flex; align-items: center; padding: 8px 14px;
+  border-radius: var(--st-r-focus); background: rgba(0, 0, 0, 0.6); }
 .hp-chan > .logo-tile { flex: none; width: 64px; height: 46px; margin-right: 14px; }
 .hp-chan-text { min-width: 0; }
 .hp-chan-num { font-size: 18px; font-weight: 600; color: #cfd8d4; line-height: normal; }
@@ -277,11 +253,15 @@ button.hp-sched-item:focus, button.hp-sched-item:focus > b { color: #121212; }
 /* --- The categories (LiveStage.kt LiveCategories, sheet, TV-box): 405 wide, full height, the page's grey. Android 2.5.2
    (a90e933): the rows span the strip from edge to edge, their text 30 in as the settings rows; the search keeps 28 each side. --- */
 .home-cats { position: absolute; left: 0; top: 0; bottom: 0; z-index: 3; width: 405px; display: flex; flex-direction: column; padding: 30px 0;
-  background: var(--st-page); box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.08);
-  /* Always there, out of sight. It comes and goes in one frame with the list beside it, which cannot slide: its width
-     changes. Sliding alone, the categories crossed over the channels. Hidden, it takes no focus. */
+  background: var(--st-page); box-shadow: inset -1px 0 0 rgba(var(--st-ink-rgb), 0.16);
+  /* Always there, out of sight; it comes and goes in one frame, over the list. Hidden, it takes no focus. */
   transform: translateX(-100%); visibility: hidden; }
 .home-cats.open { transform: none; visibility: visible; }
+/* The menu over the same edge: the categories stand beside it, or it would cover the beginnings of their names. */
+:root:not([data-layout="compact"]) main.content.menu-pushed .home-cats { left: 84px; }
+/* The rest of the screen while they are open: a press there closes them and turns nothing on. */
+.home-cats-scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 3; display: none; }
+.home-cats-scrim.open { display: block; }
 :root[data-theme="light"] .home-cats { background: #eff2f5; }
 .home-cats-title { flex: none; padding: 0 14px 16px 30px; font-size: 26px; font-weight: 800; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-cats-list { flex: 1 1 0%; min-height: 0; padding: 4px 0 8px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
@@ -317,7 +297,7 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .gs { position: absolute; left: 882px; top: 120px; bottom: 0; width: 820.8px; z-index: 2; display: flex; flex-direction: column; background: var(--st-page, #232629); border-radius: var(--st-r-focus); overflow: hidden; animation: gs-in 220ms var(--st-ease) both; }
 /* Why OK did nothing (a programme over, no archive): a plate at the column's foot, gone after three seconds. */
 .gs-note { position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 3; padding: 14px 18px; border-radius: var(--st-r-focus); background: rgba(14, 16, 20, 0.94);
-  color: #ffffff; font-size: 20px; font-weight: 700; line-height: 26px; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+  color: #ffffff; font-size: 20px; font-weight: 700; line-height: 26px; text-align: center; }
 @keyframes gs-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .gs-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px 10px; }
 .gs-logo { width: 54px; height: 40px; display: flex; align-items: center; justify-content: center; }
@@ -416,12 +396,6 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-side.home-3col.guide-on.pv-1 .home-list, .home-side.home-3col.guide-on.pv-2 .home-list { width: 150px; }
 .home-side.home-3col.guide-on.pv-1 > .gs { left: 199px; width: 839px; }
 .home-side.home-3col.guide-on.pv-2 > .gs { left: 199px; width: 739px; }
-.home-side.home-3col.pushed.pv-1 .home-list { width: 608px; }
-.home-side.home-3col.pushed.pv-2 .home-list { width: 508px; }
-main.content.menu-pushed .home-side.home-3col.pv-1 .hp-pane { width: 556px; }
-main.content.menu-pushed .home-side.home-3col.pv-1 .hp-card { height: 312.75px; }
-main.content.menu-pushed .home-side.home-3col.pv-2 .hp-pane { width: 656px; }
-main.content.menu-pushed .home-side.home-3col.pv-2 .hp-card { height: 369px; }
 /* Shrunk: the channel's logo, bigger and in the middle, and the blue archive tag. */
 :root[data-motion="off"] .home-3col .home-list, :root[data-motion="off"] .home-3col > .gs { transition: none; }
 .gs-t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -434,10 +408,8 @@ main.content.menu-pushed .home-side.home-3col.pv-2 .hp-card { height: 369px; }
 .home-3col .gs-day-date, .tp-mid .gs-day-date { font-size: 18px; }
 /* The catch-up tag sits in the row's top right corner: the channel's name stops short of it. */
 .lrow.has-days .lrow-name { padding-right: var(--days-room, 70px); box-sizing: border-box; }
-/* The categories beside the list leave a name little room: the tag is the clock and the number then. */
-:root[data-layout="compact"] .with-pane .st-archive.days .days-word, .guide-on .st-archive.days .days-word, .tp-guide-on .st-archive.days .days-word,
-:root:not([data-layout="compact"]) .pushed .st-archive.days .days-word { display: none; }
-:root:not([data-layout="compact"]) .pushed .lrow.has-days .lrow-name { padding-right: 62px; }
+/* A narrow list leaves a name little room: the tag is the clock and the number then. */
+:root[data-layout="compact"] .with-pane .st-archive.days .days-word, .guide-on .st-archive.days .days-word, .tp-guide-on .st-archive.days .days-word { display: none; }
 /* Three columns off (2.7.2): ▶ puts the programme in the list's place, the preview stays where it is. */
 .home-guide .home-list { visibility: hidden; }
 .home-guide > .gs { left: 25.2px; width: 826.2px; top: 118px; }
@@ -485,10 +457,8 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 /* --- The page: above the bottom bar in portrait, right of the side bar in landscape (the bar's inset takes the safe area) --- */
 :root[data-layout="compact"] main.content {
   left: 0; top: 0; right: 0; bottom: calc(var(--tab-h) + var(--safe-bottom)); padding: 0;
-  transform: none; transition: none; will-change: auto; --safe-bottom: 0px;
+  --safe-bottom: 0px;
 }
-:root[data-layout="compact"] main.content.menu-pushed { transform: none; }
-:root[data-layout="compact"] main.content.sheet-open .screen.empty { padding-right: 0; }
 :root[data-layout="compact"][data-orient="landscape"] main.content {
   left: calc(var(--rail-w) + var(--safe-left)); bottom: 0; --pad-x: var(--gutter); --safe-left: 0px; --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -496,7 +466,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] nav.tb-rail {
   left: 0; right: 0; top: auto; bottom: 0; width: auto; height: calc(var(--tab-h) + var(--safe-bottom));
   flex-direction: row; align-items: stretch; padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
-  transform: none; opacity: 1; transition: none; will-change: auto; box-shadow: 0 -1px 0 rgba(var(--st-ink-rgb), 0.10);
+  z-index: 6; transform: none; transition: none; box-shadow: 0 -1px 0 rgba(var(--st-ink-rgb), 0.10);
 }
 :root[data-layout="compact"] .tb-rail-mid { flex: 1 1 0%; min-width: 0; min-height: 0; flex-direction: row; align-items: stretch; justify-content: space-around; padding: 0; }
 :root[data-layout="compact"] .tb-rail-mid > * + * { margin-top: 0; }
@@ -557,7 +527,6 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .home-list { left: 0; right: 0; top: var(--hd); bottom: 0; width: auto; display: flex; flex-direction: column; }
 /* The preview stands beside the list, not over its right half. */
 :root[data-layout="compact"] .home-side.with-pane .home-list { right: auto; width: var(--live-w); }
-:root[data-layout="compact"] .home-side.pushed { transform: none; }
 /* Category chips: a row a finger sweeps sideways; the first button opens the whole list of categories. */
 :root[data-layout="compact"] .home-chips {
   flex: none; display: flex; align-items: center; height: 56px; padding: 4px 0 4px var(--hx); overflow-x: auto; overflow-y: hidden;
@@ -629,9 +598,10 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"][data-input="touch"] button.home-cat:focus .home-cat-count { color: var(--st-dim); }
 :root[data-layout="compact"][data-input="touch"] button.home-cat.sel:focus, :root[data-layout="compact"][data-input="touch"] button.home-cat.sel:focus > .st-icon { color: var(--st-accent); }
 :root[data-layout="compact"] .home-cats-scrim {
-  position: absolute; left: 0; right: 0; top: var(--hd); bottom: 0; z-index: 7; background: var(--st-scrim); opacity: 0; visibility: hidden;
+  display: block; top: var(--hd); z-index: 7; background: var(--st-scrim); opacity: 0; visibility: hidden;
   transition: opacity 280ms var(--st-ease), visibility 0s linear 280ms;
 }
+:root[data-layout="compact"][data-look="lite"] .home-cats-scrim { background: none; }
 :root[data-layout="compact"] .home-cats-scrim.open { opacity: 1; visibility: visible; transition: opacity 280ms var(--st-ease), visibility 0s; }
 :root[data-layout="compact"][data-orient="landscape"] .home-cats { right: auto; width: 380px; max-width: 100%; transform: translateX(-100%); }
 :root[data-layout="compact"][data-orient="landscape"] .home-cats.open { transform: none; }
@@ -665,7 +635,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .hp-card .spinner.hp-spin { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
 :root[data-layout="compact"] .hp-facts { left: 12px; top: 10px; }
 :root[data-layout="compact"] .hp-fact { font-size: 12px; }
-:root[data-layout="compact"] .hp-chan { left: 14px; right: 14px; bottom: 12px; }
+:root[data-layout="compact"] .hp-chan { left: 14px; bottom: 12px; max-width: calc(100% - 28px); }
 :root[data-layout="compact"] .hp-chan > .logo-tile { width: 48px; height: 34px; margin-right: 10px; }
 :root[data-layout="compact"] .hp-chan-num { font-size: 13px; }
 :root[data-layout="compact"] .hp-chan-name { font-size: var(--fs-title); }

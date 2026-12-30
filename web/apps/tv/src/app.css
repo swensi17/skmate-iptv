@@ -74,8 +74,6 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 
 /* The player panel runs the whole width, like the Android one. */
 
-/* Rail: the places in the middle, Settings apart at the bottom; the name appears beside the icon in focus. */
-.rail { justify-content: center; padding-top: 0; }
 
 /* Live: title and toolbar on top; groups, list, preview below. */
 .live { display: flex; flex-direction: column; }
@@ -153,7 +151,6 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .live .list { padding-right: 16px; border-right: 1px solid var(--line); }
 .welcome { width: 900px; }
 .welcome .field { width: 100%; }
-.rail { padding-top: 0; }
 
 .row { height: var(--row-h, 84px); }
 .tag { font-size: 20px; font-weight: 600; padding: 4px 10px; border-radius: var(--st-r-focus); background: var(--control); color: var(--muted); white-space: nowrap; }
@@ -192,7 +189,7 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .link-hint { max-width: 560px; font-size: 21px; color: var(--muted); line-height: 1.45; }
 /* Its own card over the dimmed screen in every theme (the black theme's panel is the page's black). */
 .link-scrim .dialog.qr.link { padding: 44px 52px; border-radius: var(--st-r-focus); background: var(--st-card-fill, #1c1f24);
-  box-shadow: 0 0 0 1px rgba(var(--st-ink-rgb, 255, 255, 255), 0.1), 0 24px 60px rgba(0, 0, 0, 0.5); }
+  box-shadow: 0 0 0 1px rgba(var(--st-ink-rgb, 255, 255, 255), 0.16); }
 /* Over the setup wizard (z 30): its "Remotely" page opens this window, which at the .scrim's 10 stayed under the wizard, a bare dark page (2.8.0). Popups (60) stay above it. */
 .link-scrim { z-index: 50; }
 .link-scrim .drawer-head { margin-bottom: 0; }
@@ -231,10 +228,6 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .dialog.qr .drawer-head { margin-bottom: 8px; }
 .dialog.qr .drawer-title { font-size: 34px; }
 
-/* The side menu floats: out of sight while you browse, in on Left (or the pointer at the edge), smoothly. */
-.rail { transform: translateX(-100%); transition: transform 240ms cubic-bezier(.2, 0, 0, 1); z-index: 6; box-shadow: none; }
-.rail.open { transform: none; box-shadow: 1px 0 0 var(--line); }
-:root[data-motion="off"] .rail { transition: none; }
 
 /* Live: categories slide in and out; the channel list takes whatever room they leave. */
 .live .groups { width: 400px; flex: none; margin-right: 32px; overflow: hidden; }
@@ -394,33 +387,12 @@ button.sc-now:not(:focus) { color: var(--text); }
 .guide .block:focus { background: var(--focus-fill); color: var(--focus-text); }
 .guide .block.gap { color: var(--dim); background: rgba(255,255,255,.05); pointer-events: none; }
 
-/* The main menu as on a box: it slides in from the left with the names beside the icons and the whole mark on top.
-   It keeps one width and only slides (a transform), so nothing is laid out again while it moves. */
-nav.rail { width: 400px; align-items: stretch; padding: 0 28px; background: #181a1d; will-change: transform; }
-:root[data-motion-pref="auto"] nav.rail { transition-duration: 240ms !important; }
-
-/* The main menu opens like the lists do: it slides in from the left and the page moves aside to the right. Both only
-   move (a transform), so nothing is laid out again while they do. */
-.content { transition: transform 260ms cubic-bezier(.2, 0, 0, 1); will-change: transform; }
-nav.rail.open ~ .content { transform: translateX(400px); }
-
-/* The categories no longer grow in width (that laid the whole list out again on every frame, and it lagged): the column
-   takes its place at once and only its content slides and fades in, which the compositor does without the main thread. */
-.live .groups { animation: cats-appear 220ms cubic-bezier(.2, 0, 0, 1) both; will-change: transform, opacity; }
-.live .groups.out { animation: cats-vanish 160ms linear both; }
-@keyframes cats-appear { from { transform: translateX(-48px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes cats-vanish { to { opacity: 0; } }
-:root[data-motion-pref="auto"] .live .groups { animation-duration: 220ms !important; }
-:root[data-motion-pref="auto"] .live .groups.out { animation-duration: 160ms !important; }
 /* The player's side lists slide as the menu does, also when the page has measured slow frames: a slide is a transform
    only, cheap even beside a playing video, and a panel that jumps in reads as a glitch. Only an explicit "off" in the
    settings makes them instant. (Settings, popups and menus are the st-* layers of packages/ui/src/ui.css.) */
-.drawer { will-change: transform; }
 :root[data-motion-pref="auto"] .drawer { animation-duration: 240ms !important; }
 :root[data-motion-pref="auto"] .drawer.out { animation-duration: 180ms !important; }
 :root[data-motion-pref="auto"] .drawer-scrim { animation-duration: 200ms !important; }
-/* The main menu is grey, not near black: the page's own panel grey, a little lighter than the page. */
-nav.rail { background: var(--control); }
 
 /* Adding a playlist: each value is a row (what it is · what is filled in), OK opens the entry panel. */
 

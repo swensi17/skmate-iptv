@@ -199,12 +199,12 @@ export function App() {
   const [note, setNote] = useState<Reminder | null>(null);
   const [qr, setQr] = useState<{ name: string; address: string } | null>(null);
   const [railOpen, setRail] = useState(false);
-  // Left and Right in quick turns must not make the menu and the screen beside it sway: the menu opens at once and
-  // closes only when nothing has asked for it for a moment, so a run of presses moves the screen once, not every time.
+  // The pointer may only pass by: moved away, the menu closes when nothing has asked for it for a moment. The remote,
+  // a press beside it and a place chosen close it [now].
   const railTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const setRailOpen = (open: boolean) => {
+  const setRailOpen = (open: boolean, now = false) => {
     clearTimeout(railTimer.current);
-    if (open) setRail(true); else railTimer.current = setTimeout(() => setRail(false), 260);
+    if (open || now) setRail(open); else railTimer.current = setTimeout(() => setRail(false), 260);
   };
   // The channels screen's way in from the side menu (its open categories, else the channel row): see LiveView.
   const liveEntry = useRef<LiveEntry | null>(null);
@@ -371,11 +371,11 @@ export function App() {
     if (picking) { setPicking(false); return true; }
     if (pickingAvatar) { setPickingAvatar(false); setTimeout(() => document.querySelector<HTMLElement>('.tb-rail [data-focus="nav-profile"]')?.focus(), 0); return true; }
     if (multiview) return true; // the multiview takes Back itself
+    // The side menu lies over all that follows: Back closes it first, the focus goes back to the screen (OwnTVShell.kt closeMenuToContent).
+    if (document.activeElement?.closest(".tb-rail")) { closeMenuToContent(); return true; }
     if (details) { setDetails(details.under ?? null); return true; }
     if (sheet) { sheetBack(); return true; }
     if (playing) { exitPlayer(); return true; }
-    // The side menu: Back closes it, the focus goes back to the screen (OwnTVShell.kt closeMenuToContent).
-    if (document.activeElement?.closest(".tb-rail")) { closeMenuToContent(); return true; }
     // Opened from the picture: back to it, the same channel or the recording at its minute (#6501).
     if (fromAir.current === section) { backToWatched.current(); underAir(); return true; }
     // Live TV shown as the guide: Back turns it into the list and keeps that (EpgScreen.kt TV-box setLiveView(LIST)).
@@ -994,7 +994,9 @@ export function App() {
   const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
   const focusRail = () => { document.querySelector<HTMLElement>(`.tb-rail [data-focus="${railTarget()}"]`)?.focus(); };
   /** Closes the menu: focus back into the screen (the channels: the open categories, else the current row). */
-  const closeMenuToContent = () => { backToContent(); setRailOpen(false); };
+  const closeMenuToContent = () => { backToContent(); setRailOpen(false, true); };
+  /** A press beside the open menu: the menu closes; a focus that never left the screen stays where it is. */
+  const pressBeside = () => { if (document.activeElement?.closest(".tb-rail")) closeMenuToContent(); else setRailOpen(false, true); };
   /**
    * OK on a menu item (OwnTVShell.kt selectFromNav, TV-box): another place opens with the focus in it and the menu
    * closes; the place already open closes the menu (on the channels, the categories beside it first).
@@ -1300,7 +1302,8 @@ export function App() {
           вид), under the sheets and popups; the oldest TVs and "animations off" show none. */}
       {section === "live" && settings.festive && festiveSeason() && !OLD_TV && settings.motion !== "off" ? <Festive snow /> : null}
       {/* After the page in the document, so a plain "first control" is never in the menu. The side menu (StageRail.kt, TV-box): out of sight until ◀ brings the focus to it; then an 84-wide strip at the
-          left edge, the screen pushed right by its width. "sk" on top, the places in the middle, the profile at the bottom. */}
+          left edge, over the screen, which stays where it is. "sk" on top, the places in the middle, the profile at the bottom. */}
+      {railOpen && !compact ? <div class="tb-rail-away" aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onClick={pressBeside} /> : null}
       <nav
         class={`tb-rail${railOpen ? " open" : ""}`} data-collapsed={railOpen || compact ? undefined : ""}
         onFocusIn={(e) => {
@@ -1329,7 +1332,7 @@ export function App() {
           const at = all.indexOf(document.activeElement as HTMLElement);
           all[Math.max(0, Math.min(all.length - 1, at + dir))]?.focus();
         }}
-        onFocusOut={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) setRailOpen(false); }}
+        onFocusOut={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) setRailOpen(false, true); }}
       >
         {compact ? null : <img class="tb-rail-logo" src={skLogo} alt="" onClick={() => goTo("live")} />}
         <div class="tb-rail-mid">

@@ -753,7 +753,7 @@ export function LiveView(p: Props) {
   // app's own Back, which would leave the screen). Back in a toolbar menu closes it and returns to its tool.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!isBack(e)) return;
+      if (!isBack(e) || document.activeElement?.closest(".tb-rail")) return; // the menu over it all closes first
       // Back in the move window keeps the order, as it says there.
       if (moving) { e.stopPropagation(); e.preventDefault(); document.querySelector<HTMLElement>('[data-focus="mv-save"]')?.click(); return; }
       if (catLayer) { e.stopPropagation(); e.preventDefault(); const save = catLayer.kind === "move" ? document.querySelector<HTMLElement>('[data-focus="mv-save"]') : null; if (save) save.click(); else if (catLayer.kind === "restore") setCatLayer({ kind: "menu", name: catLayer.name }); else closeCatLayer(); return; }
@@ -974,12 +974,11 @@ export function LiveView(p: Props) {
   const [over] = useState(() => !!preview && canTake(preview.url));
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
-  // Beside the open categories the list has no room to give: the usual window there (three columns have it: the programme steps aside).
-  const pvClass = previewClass(catsOpen && !cols ? 0 : pvSize);
+  const pvClass = previewClass(pvSize);
 
   return (
     <div class={`screen home${over ? " over" : ""}`}>
-      <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${pvClass}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
+      <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${shape && guideActive ? " guide-on" : ""}${pvClass}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{groupLabel}</h1>
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
@@ -1067,9 +1066,9 @@ export function LiveView(p: Props) {
         ) : null}
       </div>
 
-      {/* Compact: a tap outside the sheet closes it. */}
-      {compact ? <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} aria-hidden="true" /> : null}
-      {/* Built once and only slid in and out (2.6.3): no long first frame on ◀, the list and the panel move as one. */}
+      {/* A press outside the categories closes them and does nothing else. */}
+      <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} aria-hidden="true" />
+      {/* Built once and only shown and hidden (2.6.3), over the list: no long first frame on ◀. */}
       {(
           <aside class={`home-cats${catsOpen ? " open" : ""}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void} onKeyUp={onCatsKeyUp as unknown as (e: Event) => void}
             onFocusIn={onCatsFocus as unknown as (e: Event) => void} onFocusOut={() => setCatFocus(null)}>
