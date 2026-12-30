@@ -37,8 +37,8 @@ private const val ZOOM_135_FACTOR = 1.35f
 private const val FULL_PART = 0.85f
 
 /**
- * In a small window the picture is shown whole. The video lies under the app's own pictures, and the parts the zoom
- * cuts off came through them all over the screen: under the settings, the menus and the channel list.
+ * In a small window the picture is shown whole: cut there, too little of it is left to see. The zoom is for the full
+ * screen.
  */
 internal fun ZoomMode.inWindow(width: Float, screen: Float): ZoomMode {
     val isCut = this == ZoomMode.FILL || this == ZoomMode.SCALE_135 || this == ZoomMode.ORIGINAL
