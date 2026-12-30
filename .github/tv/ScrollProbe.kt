@@ -13,17 +13,17 @@ import androidx.compose.ui.platform.LocalView
 
 /** Measuring branch only: where a list stands in each frame drawn while it moves. Asks for no frames, silent at rest. */
 @Composable
-internal fun ScrollProbe(name: String, list: LazyListState) = Probe(name, list, { list.isScrollInProgress }) {
+internal fun ScrollProbe(name: String, list: LazyListState) = Probe(name, list, { list.isScrollInProgress }, { list.firstVisibleItemIndex }) {
     list.layoutInfo.visibleItemsInfo.associate { it.key to it.offset }
 }
 
 @Composable
-internal fun ScrollProbe(name: String, list: LazyGridState) = Probe(name, list, { list.isScrollInProgress }) {
+internal fun ScrollProbe(name: String, list: LazyGridState) = Probe(name, list, { list.isScrollInProgress }, { list.firstVisibleItemIndex }) {
     list.layoutInfo.visibleItemsInfo.associate { it.key to it.offset.y }
 }
 
 @Composable
-private fun Probe(name: String, list: Any, moves: () -> Boolean, places: () -> Map<Any, Int>) {
+private fun Probe(name: String, list: Any, moves: () -> Boolean, first: () -> Int, places: () -> Map<Any, Int>) {
     val view = LocalView.current
     DisposableEffect(list, view) {
         if (!Log.isLoggable("ScrollProbe", Log.DEBUG)) return@DisposableEffect onDispose { }
@@ -35,13 +35,16 @@ private fun Probe(name: String, list: Any, moves: () -> Boolean, places: () -> M
         }
         var was = places()
         var at = 0
+        var index = first()
         var moved = false
         val seen = ViewTreeObserver.OnPreDrawListener {
             val now = places()
             val same = now.keys.firstOrNull { it in was }
-            // No row in common: a leap over a whole screen.
-            val step = if (same != null) was.getValue(same) - now.getValue(same) else if (was.isEmpty() || now.isEmpty()) 0 else LEAP
+            val head = first()
+            // No row in common: a leap over a whole screen, its length is not known.
+            val step = if (same != null) was.getValue(same) - now.getValue(same) else if (was.isEmpty() || now.isEmpty()) 0 else if (head < index) -LEAP else LEAP
             was = now
+            index = head
             at += step
             val moving = moves()
             if (step != 0 || moving || moved) {
