@@ -8,7 +8,7 @@ const early = `${process.env.OLD ? "delete window.IntersectionObserver;delete wi
 const ids=new Map(),idOf=e=>{if(!e)return 0;if(!ids.has(e))ids.set(e,ids.size+1);return ids.get(e)};
 const page=()=>document.querySelector(".kn-page"),all=()=>Array.prototype.slice.call(document.querySelectorAll(".kn-row")),rowOf=e=>e&&e.closest?e.closest(".kn-row"):null;
 const m=window.__s={way:[],last:0,keys:[],fr:[],blank:0,wait:0,run:0,layer:false};
-document.addEventListener("keydown",()=>{m.keys.push(performance.now())},true);
+document.addEventListener("keydown",()=>{m.keys.push(performance.now())},true);document.addEventListener("keyup",()=>{m.up=performance.now()},true);
 document.addEventListener("focusin",e=>{const r=rowOf(e.target);if(r){m.last=all().indexOf(r)+1;m.way.push("р"+m.last)}else m.way.push("ВНЕ:"+(e.target.dataset&&e.target.dataset.focus||e.target.tagName))},true);
 m.begin=()=>{m.way=[];m.keys=[]};
 let top0=0;const an=new Map();
@@ -24,7 +24,7 @@ m.go=()=>{m.fr=[];m.blank=m.wait=0;const id=++m.run;let row=null,ry=0,card=null,
  const l=()=>{if(id!==m.run)return;const p=page();if(p){const b=p.getBoundingClientRect(),on=x=>{const r=x.getBoundingClientRect();return r.bottom>b.top+20&&r.top<b.bottom-20&&r.left<b.right&&r.right>b.left};
   for(const r of p.querySelectorAll(".kn-row"))if(on(r)&&!r.querySelector(".kn-card"))m.blank++;
   for(const w of p.querySelectorAll(".poster-img.wait"))if(on(w))m.wait++}setTimeout(l,100)};l()};
-m.stop=()=>{m.run++;return{keys:m.keys,fr:m.fr,blank:m.blank,wait:m.wait}};
+m.stop=()=>{m.run++;return{up:m.up,keys:m.keys,fr:m.fr,blank:m.blank,wait:m.wait}};
 document.addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style");s.textContent="html[data-glide] .kn-page,html[data-glide] .kn-strip{scroll-behavior:smooth}";document.head.appendChild(s)})})();`;
 fs.copyFileSync(new URL("./v1.json", import.meta.url), "v1.json"); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
 const L = await lab({ dist, N: 300, port: 8951, boot: 100, first: 1, early, set: { preview: false } }), q = L.ev;
@@ -67,6 +67,8 @@ function walk(s, ax, glide) {
   const abs = step.map((x) => Math.round(Math.abs(x))).sort((a, b) => a - b);
   return { "шаг наименьший, px": abs[0] ?? 0, "шаг медиана, px": abs[abs.length >> 1] ?? 0, "шаг наибольший, px": abs[abs.length - 1] ?? 0, "сдвиг без нажатия": glide ? null : self, list: step.map(Math.round) };
 }
+/** Где встал главный поток: под кнопкой или после того, как её отпустили. */
+function holes(s) { let held = 0, after = 0, when = null; for (let i = 1; i < s.fr.length; i++) { const d = s.fr[i][0] - s.fr[i - 1][0]; if (s.fr[i - 1][0] < s.up - 5) held = Math.max(held, d); else { if (d > after) when = Math.round(s.fr[i - 1][0] - s.up); after = Math.max(after, d); } } return { "пауза под кнопкой, мс": Math.round(held), "пауза после отпускания, мс": Math.round(after), "через, мс": when }; }
 const R = {}, MODES = ["сразу", "плавно", "слой"];
 /** Пульт ставится на первую видимую карточку ряда и проверяется, что он там. */
 async function place(r) {
@@ -85,7 +87,7 @@ async function pass(mode, kind) {
     await q("__s.begin();0"); from = L.n.img;
     if (kind === "ход") {
       await trace(true); await q("__s.go();0"); await act(); const s = await q("__s.stop()"); await trace(false);
-      Object.assign(o, rough(s.fr, ax, way), walk(s, ax, mode !== "сразу"), { "пустых рядов": s.blank, "пустых картинок": s.wait, "нарисовано": cc.DrawFrame, "сорвано композитором": cc.DrawFrame ? cc.DroppedFrame : null });
+      Object.assign(o, rough(s.fr, ax, way), walk(s, ax, mode !== "сразу"), { "пустых рядов": s.blank, "пустых картинок": s.wait, "нарисовано": cc.DrawFrame, "сорвано композитором": cc.DrawFrame ? cc.DroppedFrame : null, ...holes(s) });
     } else {
       const a = await task(), c = chrome(); await act(); const b = await task(), all = chrome() - c, main = Math.round((b.TaskDuration - a.TaskDuration) * 1000), paint = Math.round((b.RecalcStyleDuration - a.RecalcStyleDuration + b.LayoutDuration - a.LayoutDuration) * 1000);
       const e = await q("({way:__s.way,last:__s.last})"), n = ax === 2 ? e.way.length : Math.abs(e.last - a0);
