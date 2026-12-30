@@ -222,6 +222,7 @@ internal class McpUiTools(
             PlayerControl.SPEED to "Playback speed (its glyph is the current rate, e.g. 1.0x).",
             PlayerControl.SUBTITLES to "Subtitle picker; the badge shows how many tracks exist.",
             PlayerControl.AUDIO to "Audio track picker.",
+            PlayerControl.SKIPS to "What to skip: marked ads and intros (only when what plays has such marks).",
             PlayerControl.FAVOURITE to "Adds or removes the playing item from favourites.",
             PlayerControl.CATCH_UP to "Jump to a time in this channel's archive (catch-up channels only).",
             PlayerControl.PREVIOUS_CHANNEL to "Return to the previously watched channel.",

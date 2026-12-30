@@ -2526,6 +2526,8 @@ fun OwnTVShell(
                       tv.own.owntv.player.LocalFilmExtras provides remember(zapSource) {
                           tv.own.owntv.player.filmExtras(zapSource, movieVm, seriesVm)
                       },
+                      tv.own.owntv.player.LocalFilmSkips provides
+                          tv.own.owntv.player.rememberFilmSkips(hudEngine, zapSource, movieVm, seriesVm),
                       tv.own.owntv.player.LocalHudErrorFrame provides (if (docked) videoDock else null),
                       tv.own.owntv.player.LocalTvBoxCornerClock provides tv.own.owntv.player.infoClockPlace(
                           cornerClock, cornerClockPos, overVideo = playerClockStyle.position.takeIf { playerClock },

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Přeskakování reklam a znělek</string>
+    <string name="skip_tile">Přeskočení</string>
+    <string name="skip_auto">Vše automaticky</string>
+    <string name="skip_ads">Jen reklamy</string>
+    <string name="skip_intros">Jen znělky</string>
+    <string name="skip_ask">Tlačítkem</string>
+    <string name="skip_off">Nepřeskakovat</string>
+    <string name="skip_marks">Značky ze SponsorBlock a TheIntroDB</string>
+    <string name="skip_part_ad">Přeskočit reklamu</string>
+    <string name="skip_part_intro">Přeskočit znělku</string>
+    <string name="skip_part_recap">Přeskočit rekapitulaci</string>
+    <string name="skip_now">Přeskočit</string>
+</resources>

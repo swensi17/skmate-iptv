@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Saltar anuncios e intros</string>
+    <string name="skip_tile">Saltar</string>
+    <string name="skip_auto">Todo automáticamente</string>
+    <string name="skip_ads">Solo anuncios</string>
+    <string name="skip_intros">Solo intros</string>
+    <string name="skip_ask">Con un botón</string>
+    <string name="skip_off">Nunca</string>
+    <string name="skip_marks">Marcas de SponsorBlock y TheIntroDB</string>
+    <string name="skip_part_ad">Saltar el anuncio</string>
+    <string name="skip_part_intro">Saltar la intro</string>
+    <string name="skip_part_recap">Saltar el resumen</string>
+    <string name="skip_now">Saltar</string>
+</resources>

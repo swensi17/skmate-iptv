@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Salta pubblicità e sigle</string>
+    <string name="skip_tile">Salta</string>
+    <string name="skip_auto">Tutto automaticamente</string>
+    <string name="skip_ads">Solo pubblicità</string>
+    <string name="skip_intros">Solo sigle</string>
+    <string name="skip_ask">Con un pulsante</string>
+    <string name="skip_off">Mai</string>
+    <string name="skip_marks">Segnalazioni di SponsorBlock e TheIntroDB</string>
+    <string name="skip_part_ad">Salta la pubblicità</string>
+    <string name="skip_part_intro">Salta la sigla</string>
+    <string name="skip_part_recap">Salta il riassunto</string>
+    <string name="skip_now">Salta</string>
+</resources>

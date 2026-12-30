@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Pomijanie reklam i czołówek</string>
+    <string name="skip_tile">Pomijanie</string>
+    <string name="skip_auto">Wszystko automatycznie</string>
+    <string name="skip_ads">Tylko reklamy</string>
+    <string name="skip_intros">Tylko czołówki</string>
+    <string name="skip_ask">Przyciskiem</string>
+    <string name="skip_off">Nie pomijaj</string>
+    <string name="skip_marks">Oznaczenia SponsorBlock i TheIntroDB</string>
+    <string name="skip_part_ad">Pomiń reklamę</string>
+    <string name="skip_part_intro">Pomiń czołówkę</string>
+    <string name="skip_part_recap">Pomiń streszczenie</string>
+    <string name="skip_now">Pomiń</string>
+</resources>

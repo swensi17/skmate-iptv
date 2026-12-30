@@ -2602,6 +2602,13 @@
 1	compiler	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	UseKtx
 1	technical	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	owntv_locale
 1	preference-key	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	ui_language
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	a
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	by
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	c
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	d
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	s
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	v
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	x[0-9a-f]{10}
 5	empty	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$CLIP_STILLS$key/hqdefault.jpg
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$CLIP_STILLS$key/maxresdefault.jpg
@@ -2691,14 +2698,18 @@
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRules.kt	♥
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$what is not read: ${e.message}
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$what: ${e.message}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	${SERVER}about-$key.json
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	${SERVER}skip-$name.json
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	.part
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	KinoStore
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	about
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	hall
 1	url	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	https://nutrokstore.xyz/skmate/tv/kino/
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_$KNOWN
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_hall
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	known.json
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	news
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	skip
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	tube
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoTube.kt	tube-${tube.id}-$page.json
 6	empty	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	\0
@@ -2715,6 +2726,21 @@
 2	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	m
 1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	own:${if (isSeries) "s" else "m"}:$id
 2	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	s
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	[\\w-]{11}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	ad
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	ads
+2	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	ask
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	auto
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	d
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	intro
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	intros
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	m
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	movie-$tmdb
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	off
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	recap
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	s
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	tv-$tmdb-$season-$episode
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	yt-$it
 3	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	episode
 2	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	episodeRemoteId
 6	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	itemId
@@ -3297,6 +3323,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality of streams that offer several.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	What the film or the episode is about, when it is known.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	What to skip: marked ads and intros (only when what plays has such marks).
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Whole screens drawn from blocks: spec = {"screens": {"<screen id>": <root block>}}. Each screen below says
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Your own icon or picture: any block icon / image takes src = an https link to a png, svg or webp.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	actions
@@ -4917,6 +4944,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	settings_menu_order_$menu
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	settings_quick_pinned
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sheet_counts
+1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	skip_parts
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	software_decode_above_1080p
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sort_guide
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sort_live

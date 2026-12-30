@@ -33,6 +33,7 @@ internal fun filmDialog(which: HudDialog, player: PlaybackEngine, onDismiss: () 
     val extras = LocalFilmExtras.current
     val episodes = extras?.episodes
     when {
+        which == HudDialog.SKIPS && LocalFilmSkips.current != null -> skipDialog(onDismiss)
         which == HudDialog.EPISODES && episodes != null -> episodesDialog(episodes, onDismiss)
         which == HudDialog.ABOUT && extras != null -> extras.page(player, onDismiss)
         // The film gave way to something without them while the window was opening.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Жарнама мен кіріспені өткізу</string>
+    <string name="skip_tile">Өткізу</string>
+    <string name="skip_auto">Бәрін автоматты түрде</string>
+    <string name="skip_ads">Тек жарнаманы</string>
+    <string name="skip_intros">Тек кіріспені</string>
+    <string name="skip_ask">Батырмамен</string>
+    <string name="skip_off">Өткізбеу</string>
+    <string name="skip_marks">SponsorBlock және TheIntroDB белгілері</string>
+    <string name="skip_part_ad">Жарнаманы өткізу</string>
+    <string name="skip_part_intro">Кіріспені өткізу</string>
+    <string name="skip_part_recap">Қысқаша мазмұнды өткізу</string>
+    <string name="skip_now">Өткізу</string>
+</resources>

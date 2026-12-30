@@ -123,7 +123,20 @@ private const val MAX_DIRECT_TUNE_DIGITS = 5
  *  Counted from the stall, which itself only starts once the buffer (~10s) has run dry. */
 private const val RECONNECT_NOTICE_AFTER_MS = 10_000L
 
-internal enum class HudDialog { NONE, AUDIO, SUBS, SPEED, ZOOM, QUALITY, VOLUME, SLEEP_TIMER, EPISODES, ABOUT, EXIT }
+internal enum class HudDialog {
+    NONE,
+    AUDIO,
+    SUBS,
+    SPEED,
+    ZOOM,
+    QUALITY,
+    VOLUME,
+    SLEEP_TIMER,
+    EPISODES,
+    ABOUT,
+    SKIPS,
+    EXIT,
+}
 
 /** What the top-left channel OSD shows for direct tune: the digits being typed, the channel a number
  *  resolved to, or a failure message. All three render as the same card as the channel OSD. */
@@ -880,7 +893,7 @@ fun PlayerHud(
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionDown -> { zap(-1); true }
                 // A film with its controls hidden is wound under a clear picture: only a mark says how far.
                 !controlsVisible && error == null && !showNextCard && windsFilm(hasArchive, isLive, duration) &&
-                    wind.takes(e.key) -> true
+                    wind.takes(e) -> true
                 // Left/Right on a channel with the controls hidden: reveal them on the timeline and take the first
                 // step, so the jump is seen and holding the key goes on scrubbing the bar itself. Physical
                 // keys, like the bars: left is back in time in every locale. Only with its archive and the
@@ -915,7 +928,7 @@ fun PlayerHud(
             )
         }
 
-        FilmWound(wind, isHidden = !controlsVisible && error == null)
+        FilmOver(wind, controlsVisible, error == null, !inert && dialog == HudDialog.NONE && !showNextCard, playFocus)
 
         // Stream technical info — drawn over everything (and kept up even when the controls auto-hide), so
         // you can read live bitrate/buffer while watching. Toggled from the bottom bar's info button.
@@ -1413,7 +1426,7 @@ fun PlayerHud(
             programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
             onDismiss = { dialog = HudDialog.NONE },
         )
-        HudDialog.EPISODES, HudDialog.ABOUT -> filmDialog(dialog, player) { dialog = HudDialog.NONE }
+        HudDialog.EPISODES, HudDialog.ABOUT, HudDialog.SKIPS -> filmDialog(dialog, player) { dialog = HudDialog.NONE }
         HudDialog.EXIT -> exitFromPlayer { dialog = HudDialog.NONE }
         HudDialog.NONE -> Unit
     }

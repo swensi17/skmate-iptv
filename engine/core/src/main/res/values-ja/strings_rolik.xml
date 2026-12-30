@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="kino_more_from">%1$s の他の動画</string>
-    <string name="kino_views_millions">%1$s 百万回視聴</string>
-    <string name="kino_views_thousands">%1$s千回視聴</string>
-    <string name="kino_views">視聴回数: %1$d</string>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_more_from"><xliff:g id="channel">%1$s</xliff:g> の他の動画</string>
+    <string name="kino_views_millions"><xliff:g id="number">%1$s</xliff:g> 百万回視聴</string>
+    <string name="kino_views_thousands"><xliff:g id="number">%1$s</xliff:g>千回視聴</string>
+    <string name="kino_views">視聴回数: <xliff:g id="number">%1$d</xliff:g></string>
 </resources>

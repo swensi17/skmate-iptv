@@ -87,6 +87,7 @@ internal val SETTING_LINE: Map<String, Int> = mapOf(
     "vp_autoplay" to R.string.settings_line_autoplay,
     "vp_multiview_tiles" to R.string.settings_line_tiles,
     "vp_mini" to R.string.settings_line_mini,
+    "vp_skip" to R.string.skip_marks,
     "vp_measured_stats" to R.string.settings_line_measured_stats,
     "vp_logging" to R.string.settings_line_logging,
     "rec_list" to R.string.settings_recordings_description,

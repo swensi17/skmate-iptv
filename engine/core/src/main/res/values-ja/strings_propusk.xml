@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">広告とイントロのスキップ</string>
+    <string name="skip_tile">スキップ</string>
+    <string name="skip_auto">すべて自動</string>
+    <string name="skip_ads">広告のみ</string>
+    <string name="skip_intros">イントロのみ</string>
+    <string name="skip_ask">ボタンで</string>
+    <string name="skip_off">スキップしない</string>
+    <string name="skip_marks">SponsorBlock と TheIntroDB のマーク</string>
+    <string name="skip_part_ad">広告をスキップ</string>
+    <string name="skip_part_intro">イントロをスキップ</string>
+    <string name="skip_part_recap">あらすじをスキップ</string>
+    <string name="skip_now">スキップ</string>
+</resources>

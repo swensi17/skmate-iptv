@@ -88,6 +88,7 @@ internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack
                 BottomButtons(playback, state, onFull, Modifier.align(Alignment.BottomCenter))
             }
         }
+        PhoneSkip(state.controls, canShow = !state.channels && error == null && state.sheet == null, Modifier.windowInsetsPadding(cutout(state.full)))
         if (error != null) PlayerError(playback, Modifier.align(Alignment.Center))
         state.hint?.let { PlayerHintView(it, Modifier.align(Alignment.Center)) }
     }

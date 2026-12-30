@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.absolutePadding
@@ -26,8 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Text
 import kotlin.math.abs
@@ -51,7 +56,7 @@ internal fun windOn(run: WindRun?, stepMs: Long, atMs: Long, lengthMs: Long): Wi
 
 /** Winding a film while its controls are hidden: the picture stays clear, only a mark says how far. */
 @Stable
-internal class FilmWind(private val player: PlaybackEngine) {
+internal class FilmWind(private val player: PlaybackEngine, private val skips: FilmSkips?) {
     /** The last run; it is still drawn while its mark fades. */
     var run by mutableStateOf<WindRun?>(null)
         private set
@@ -60,8 +65,13 @@ internal class FilmWind(private val player: PlaybackEngine) {
     var presses by mutableIntStateOf(0)
         private set
 
-    /** Whether [key] winds; then it has done so. Left is back in every language, as on the timeline. */
-    fun takes(key: Key): Boolean {
+    /** Whether the key winds or skips a part; then it has done so. Left is always back, as on the timeline. */
+    fun takes(e: KeyEvent): Boolean = when (e.key) {
+        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> skips?.takesOk(e.nativeKeyEvent.repeatCount) == true
+        else -> winds(e.key)
+    }
+
+    private fun winds(key: Key): Boolean {
         val step = player.seekStepMs.value
         val by = when (key) {
             Key.DirectionLeft, Key.MediaRewind -> -step
@@ -83,7 +93,8 @@ internal class FilmWind(private val player: PlaybackEngine) {
 
 @Composable
 internal fun rememberFilmWind(player: PlaybackEngine): FilmWind {
-    val wind = remember(player) { FilmWind(player) }
+    val skips = LocalFilmSkips.current
+    val wind = remember(player, skips) { FilmWind(player, skips) }
     LaunchedEffect(wind.presses) { if (wind.isOn) wind.rest() }
     return wind
 }
@@ -92,9 +103,16 @@ internal fun rememberFilmWind(player: PlaybackEngine): FilmWind {
 internal fun windsFilm(hasArchive: Boolean, isLive: Boolean, duration: Long): Boolean =
     !hasArchive && !isLive && duration > 0L
 
+/** Over the picture with the controls up or not: how far it was wound and the button that skips a part. */
+@Composable
+internal fun BoxScope.FilmOver(wind: FilmWind, isUp: Boolean, isFine: Boolean, isAlone: Boolean, play: FocusRequester) {
+    FilmWound(wind, isHidden = !isUp && isFine)
+    SkipButton(isUp, canShow = isFine && isAlone, play)
+}
+
 /** A dark circle at the side the film goes to: the arrows, the seconds of this run and the new place. */
 @Composable
-internal fun FilmWound(wind: FilmWind, isHidden: Boolean) {
+private fun FilmWound(wind: FilmWind, isHidden: Boolean) {
     AnimatedVisibility(
         wind.isOn && isHidden, Modifier.fillMaxSize(),
         enter = fadeIn(tween(MotionPrefs.dur(IN_MS))), exit = fadeOut(tween(MotionPrefs.dur(OUT_MS))),

@@ -52,7 +52,7 @@ internal fun PlayerSheets(playback: MobilePlayback, state: PlayerState) {
         PlayerSheet.QUALITY -> QualitySheet(engine, close)
         PlayerSheet.SLEEP -> SleepSheet(close)
         PlayerSheet.EPISODES -> EpisodesSheet(playback.models.series, close)
-        PlayerSheet.ABOUT -> FilmPage(playback, close)
+        PlayerSheet.SKIPS -> SkipSheet(close)
     }
 }
 

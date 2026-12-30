@@ -63,7 +63,7 @@ internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerCont
             TvBoxAction(stringResource(R.string.common_exit), OwnTVIcon.POWER, { doors.openDialog(HudDialog.EXIT) }),
     ) - (player as? SiteEngine)?.absent.orEmpty()
 
-/** What only a film or an episode has: its beginning, the show's episodes, what it is about. */
+/** What only a film or an episode has: its beginning, the show's episodes, what it is about, what is skipped. */
 @Composable
 private fun aboutTheFilm(doors: FilmDoors): Map<PlayerControl, TvBoxAction?> {
     val extras = LocalFilmExtras.current
@@ -79,6 +79,10 @@ private fun aboutTheFilm(doors: FilmDoors): Map<PlayerControl, TvBoxAction?> {
         PlayerControl.DESCRIPTION to TvBoxAction(
             stringResource(R.string.content_media_overview), OwnTVIcon.LIST, { doors.openDialog(HudDialog.ABOUT) },
         ).takeIf { extras != null },
+        // Only where somebody marked something.
+        PlayerControl.SKIPS to TvBoxAction(
+            stringResource(R.string.skip_tile), OwnTVIcon.SKIP_NEXT, { doors.openDialog(HudDialog.SKIPS) },
+        ).takeIf { LocalFilmSkips.current?.marks != null },
     )
 }
 

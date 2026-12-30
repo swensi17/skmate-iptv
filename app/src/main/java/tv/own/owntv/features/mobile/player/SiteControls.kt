@@ -77,9 +77,11 @@ internal fun SiteControls(engine: SiteEngine, onBack: () -> Unit) {
                 ClipLine(engine, touch, Modifier.align(Alignment.BottomCenter))
             }
         }
+        PhoneSkip(isUp, canShow = sheet == null, Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
     }
     val close = { sheet = null }
     when (sheet) {
+        PlayerSheet.SKIPS -> SkipSheet(close)
         PlayerSheet.MORE -> MoreSheet(engine, { if (sheet == PlayerSheet.MORE) sheet = null }) { sheet = it }
         PlayerSheet.SPEED -> SpeedSheet(engine, close)
         PlayerSheet.ZOOM -> ZoomSheet(engine, close)
@@ -160,10 +162,11 @@ private fun MoreSheet(engine: SiteEngine, onDismiss: () -> Unit, onPick: (Player
         if (PlayerControl.SPEED !in engine.absent) {
             item { MobileRow(stringResource(R.string.player_tool_speed), { close { onPick(PlayerSheet.SPEED) } }, line = "${speed}x", icon = OwnTVIcon.MOTION) }
         }
+        item { SkipRow { close { onPick(PlayerSheet.SKIPS) } } }
         item { MobileRow(stringResource(R.string.player_tool_aspect), { close { onPick(PlayerSheet.ZOOM) } }, line = zoomLabel, icon = OwnTVIcon.ASPECT) }
-        item {
-            val label = if (volume == 0) R.string.player_unmute else R.string.player_mute
-            MobileRow(stringResource(label), { close(engine::toggleMute) }, icon = OwnTVIcon.AUDIO)
+        // One that begins without sound is a rare site's: the phone's own keys do the rest.
+        if (volume == 0) {
+            item { MobileRow(stringResource(R.string.player_unmute), { close(engine::toggleMute) }, icon = OwnTVIcon.AUDIO) }
         }
         item { MobileRow(stringResource(R.string.player_sleep_timer), { close { onPick(PlayerSheet.SLEEP) } }, icon = OwnTVIcon.BEDTIME) }
     }

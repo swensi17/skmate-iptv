@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Reclame en intro\'s overslaan</string>
+    <string name="skip_tile">Overslaan</string>
+    <string name="skip_auto">Alles automatisch</string>
+    <string name="skip_ads">Alleen reclame</string>
+    <string name="skip_intros">Alleen intro\'s</string>
+    <string name="skip_ask">Met een knop</string>
+    <string name="skip_off">Nooit</string>
+    <string name="skip_marks">Markeringen van SponsorBlock en TheIntroDB</string>
+    <string name="skip_part_ad">Reclame overslaan</string>
+    <string name="skip_part_intro">Intro overslaan</string>
+    <string name="skip_part_recap">Samenvatting overslaan</string>
+    <string name="skip_now">Overslaan</string>
+</resources>

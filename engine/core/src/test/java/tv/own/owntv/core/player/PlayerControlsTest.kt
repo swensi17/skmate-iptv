@@ -119,8 +119,8 @@ class PlayerControlsTest {
     fun `a film's tools go in the order the web app has them`() {
         val film = listOf(
             PlayerControl.FROM_START, PlayerControl.EPISODES, PlayerControl.FAVOURITE, PlayerControl.SUBTITLES,
-            PlayerControl.AUDIO, PlayerControl.SPEED, PlayerControl.ASPECT, PlayerControl.DESCRIPTION,
-            PlayerControl.SLEEP_TIMER, PlayerControl.SETTINGS,
+            PlayerControl.AUDIO, PlayerControl.SKIPS, PlayerControl.SPEED, PlayerControl.ASPECT,
+            PlayerControl.DESCRIPTION, PlayerControl.SLEEP_TIMER, PlayerControl.SETTINGS,
         )
         listOf(true, false).forEach { tv -> assertEquals(film, PlayerControl.orderFor(tv).filter { it in film }) }
     }
@@ -139,6 +139,7 @@ class PlayerControlsTest {
                 PlayerControl.FAVOURITE,
                 PlayerControl.SUBTITLES,
                 PlayerControl.AUDIO,
+                PlayerControl.SKIPS,
                 PlayerControl.SPEED,
                 PlayerControl.CATCH_UP,
                 PlayerControl.PREVIOUS_CHANNEL,

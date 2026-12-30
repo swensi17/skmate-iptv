@@ -131,10 +131,6 @@ internal fun MobileShell(
     val select = { section: MainSection -> nav.clear(); shell.selectSection(section) }
     val open = rememberTabOpener(live, tabs, key, select)
     nav.home = { open(tabs.first()) }
-    playback.toSettings = {
-        playback.minimise()
-        open(MobileTab.SETTINGS)
-    }
     BackgroundWork(playback, playlists)
     StartupAction(playback, select)
     DeepLinks(playback, nav, link, profile, select, onLinkConsumed)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">광고 및 오프닝 건너뛰기</string>
+    <string name="skip_tile">건너뛰기</string>
+    <string name="skip_auto">모두 자동으로</string>
+    <string name="skip_ads">광고만</string>
+    <string name="skip_intros">오프닝만</string>
+    <string name="skip_ask">버튼으로</string>
+    <string name="skip_off">건너뛰지 않음</string>
+    <string name="skip_marks">SponsorBlock 및 TheIntroDB의 표시</string>
+    <string name="skip_part_ad">광고 건너뛰기</string>
+    <string name="skip_part_intro">오프닝 건너뛰기</string>
+    <string name="skip_part_recap">줄거리 건너뛰기</string>
+    <string name="skip_now">건너뛰기</string>
+</resources>

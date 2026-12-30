@@ -73,6 +73,9 @@ enum class PlayerControl(
     SUBTITLES(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_subtitles),
     AUDIO(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_audio),
 
+    /** Which ads and intros are left out. Only when somebody marked them in what is playing. */
+    SKIPS(ControlCluster.MEDIA, ControlHost.BOTH, R.string.skip_tile),
+
     /** Playback speed. Was television-only for no reason anybody could name; the phone has it too. */
     SPEED(ControlCluster.MEDIA, ControlHost.BOTH, R.string.player_tool_speed),
 

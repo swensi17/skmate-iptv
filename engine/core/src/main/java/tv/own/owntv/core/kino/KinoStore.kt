@@ -48,6 +48,10 @@ class KinoStore(context: Context, private val http: HttpClient) {
             ?.also { facts[key] = it }
     }
 
+    /** What viewers marked in the video of that [name] ([SkipNames]); null: nothing, or it did not come. */
+    suspend fun skips(name: String): SkipMarks? =
+        asked("skip") { SkipMarks.of(http.getText("${SERVER}skip-$name.json")) }
+
     /** Without it a viewer's films keep the names and pictures of their own playlist. */
     suspend fun known(): KnownTitles = knownLock.withLock {
         val now = System.currentTimeMillis()

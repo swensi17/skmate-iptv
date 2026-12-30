@@ -40,17 +40,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOf
 import tv.own.owntv.R
+import tv.own.owntv.core.kino.SkipNames
 import tv.own.owntv.core.metadata.TrailerKeys
 import tv.own.owntv.device.Device
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.player.SiteControls
+import tv.own.owntv.player.LocalFilmSkips
 import tv.own.owntv.player.MediaMeta
 import tv.own.owntv.player.SiteHud
 import tv.own.owntv.player.SiteSleepEffect
 import tv.own.owntv.player.ZoomMode
+import tv.own.owntv.player.rememberFilmSkips
 import tv.own.owntv.player.rememberSiteEngine
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.stageGlass
@@ -116,8 +120,15 @@ internal fun TrailerPlayerScreen(
             }
         }
         val told = if (film == null) face.copy(line = stringResource(R.string.home_trending_trailer)) else face
-        if (frame == null || reel.failed) trailerBlocked(film != null, onExit) else trailerWindow(reel, frame, told, onExit)
+        if (frame == null || reel.failed) {
+            trailerBlocked(film != null, onExit)
+        } else {
+            trailerWindow(reel, frame, told, marksOf(videoKey, film), onExit)
+        }
     }
+
+/** The name the ads of [key] are marked by; a trailer has nothing to leave out. */
+private fun marksOf(key: String, film: ReelFilm?): String? = film?.let { SkipNames.ofClip(key) }
 
 /** The address of a site's player is one clip; it may have commas of its own. */
 private fun clipsOf(key: String): List<String> =
@@ -133,13 +144,15 @@ class ReelFilm(val startMs: Long, val onPlace: (atMs: Long, lengthMs: Long) -> U
 /**
  * Its own window, so that the menu and the clock never lie over the video. The film player's controls come with the
  * first picture; the advertisement of a site and a player with its own buttons are left alone.
+ * [marks]: the name its ads are marked by ([SkipNames]).
  */
 @Composable
-private fun trailerWindow(reel: TrailerReel, frame: SiteFrame, face: FilmFace, onExit: () -> Unit) =
+private fun trailerWindow(reel: TrailerReel, frame: SiteFrame, face: FilmFace, marks: String?, onExit: () -> Unit) =
     OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
         BackHandler { onExit() }
         SiteSleepEffect(onExit)
         val engine = rememberSiteEngine(reel, MediaMeta(title = face.name, subtitle = face.line))
+        val skips = rememberFilmSkips(engine, remember(marks) { flowOf(marks) })
         val zoom by engine.zoomMode.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize().background(Color.Black).trapAllFocusExit().focusGroup()) {
             key(frame) {
@@ -147,10 +160,12 @@ private fun trailerWindow(reel: TrailerReel, frame: SiteFrame, face: FilmFace, o
             }
             FilmWait(face, reel.come, isOver = reel.started)
             val isOurs = reel.started && !reel.isAd && !reel.isPlain
-            when {
-                !isOurs -> trailerStand(reel, onExit)
-                Device.mobile -> SiteControls(engine, onExit)
-                else -> SiteHud(engine, onExit)
+            CompositionLocalProvider(LocalFilmSkips provides skips) {
+                when {
+                    !isOurs -> trailerStand(reel, onExit)
+                    Device.mobile -> SiteControls(engine, onExit)
+                    else -> SiteHud(engine, onExit)
+                }
             }
         }
     }

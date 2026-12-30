@@ -24,17 +24,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import tv.own.owntv.core.brand.AppIcon
 import tv.own.owntv.core.CoreBuildInfo
+import tv.own.owntv.core.brand.AppIcon
 import tv.own.owntv.core.i18n.LocaleStore
+import tv.own.owntv.core.kino.SkipMode
 import tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES
 import tv.own.owntv.core.live.MAX_MULTIVIEW_TILES
 import tv.own.owntv.core.live.MIN_MULTIVIEW_TILES
-import tv.own.owntv.core.recording.RecordingSchedule
+import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.core.model.HomeConfig
 import tv.own.owntv.core.player.SurroundMode
-import tv.own.owntv.core.util.Pin
-import tv.own.owntv.core.model.ContentMenu
+import tv.own.owntv.core.recording.RecordingSchedule
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.theme.FontCustomization
@@ -44,6 +44,7 @@ import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.timeshift.TimeshiftRules
+import tv.own.owntv.core.util.Pin
 
 /** Per-profile startup landing. LAST_CHANNEL also covers "auto-play my channel" since
  *  it's always the one you last watched. */
@@ -548,6 +549,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val SORT_MOVIES = stringPreferencesKey("sort_movies")
         val SORT_SERIES = stringPreferencesKey("sort_series")
         val RESUME_MODE = stringPreferencesKey("resume_mode")
+        val SKIP_PARTS = stringPreferencesKey("skip_parts")
         val UPDATE_CHECK_ON_START = booleanPreferencesKey("update_check_on_start")
         val CLOSE_ON_SLEEP = booleanPreferencesKey("close_on_sleep")
         val CATCHUP_TZ = stringPreferencesKey("catchup_timezone")
@@ -1252,6 +1254,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setResumeMode(mode: ResumeMode) {
         context.dataStore.edit { it[Keys.RESUME_MODE] = mode.name }
+    }
+
+    /** Which ads and intros the player leaves out, and whether by itself. */
+    val skipParts: Flow<SkipMode> = prefsFlow { SkipMode.of(it[Keys.SKIP_PARTS]) }
+
+    suspend fun setSkipParts(mode: SkipMode) {
+        context.dataStore.edit { it[Keys.SKIP_PARTS] = mode.word }
     }
 
     /** Coming back to a channel whose saved copy was kept: ask, resume where you were, or go live. */
@@ -3570,7 +3579,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.PLAYER_TILES,
             Keys.MAIN_FONT_FAMILY, Keys.POPUP_FONT_FAMILY,
             Keys.PREF_AUDIO_LANG, Keys.PREF_SUB_LANG, Keys.SUB_SEARCH_LANGS, Keys.SORT_LIVE, Keys.SORT_GUIDE, Keys.SORT_MOVIES,
-            Keys.SORT_SERIES, Keys.RESUME_MODE, Keys.TIMESHIFT_RESUME_MODE, Keys.CATCHUP_TZ, Keys.CATCHUP_PLAYER, Keys.ANIMATION_LEVEL, Keys.VOD_VIEW_MODE, Keys.GUIDE_VIEW,
+            Keys.SORT_SERIES, Keys.RESUME_MODE, Keys.SKIP_PARTS, Keys.TIMESHIFT_RESUME_MODE, Keys.CATCHUP_TZ, Keys.CATCHUP_PLAYER, Keys.ANIMATION_LEVEL, Keys.VOD_VIEW_MODE, Keys.GUIDE_VIEW,
             Keys.EPISODE_VIEW_MODE, Keys.VOD_LAYOUT, Keys.LIVE_LAYOUT, Keys.LIVE_VIEW, Keys.DESIGN, Keys.DRM_PREFS, Keys.REMINDER_MODE,
             Keys.WEATHER_LOCATION, Keys.RECENT_SEARCHES,
             Keys.CLOCK_TIME_COLOR, Keys.CLOCK_DATE_COLOR, Keys.CLOCK_WEATHER_COLOR,
