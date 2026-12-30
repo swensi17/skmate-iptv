@@ -1,10 +1,15 @@
 package tv.own.owntv.core.kino
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.edit
 import java.io.File
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +37,7 @@ class KinoStore(context: Context, private val http: HttpClient) {
     private class Known(val at: Long, val titles: KnownTitles)
 
     private val knownFile = File(context.filesDir, "kino_$KNOWN")
+    private val isDebug = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val prefs by lazy { context.getSharedPreferences("kino_way", Context.MODE_PRIVATE) }
     private val ways = KinoWays(
@@ -50,6 +56,15 @@ class KinoStore(context: Context, private val http: HttpClient) {
         reaches = { ways.text("version").isNotEmpty() },
         saved = { prefs.getBoolean(CLOSED, false) },
         save = { isClosed -> prefs.edit { putBoolean(CLOSED, isClosed) } },
+        scope = scope,
+    )
+    /** What was watched, for the ten most watched; the app being written tells nothing. */
+    val watches = KinoWatches(
+        send = { key -> if (!isDebug) http.get(WATCHED + key) { } },
+        saved = { prefs.getString(TOLD, null).orEmpty() },
+        save = { told -> prefs.edit { putString(TOLD, told) } },
+        today = { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) },
+        now = SystemClock::elapsedRealtime,
         scope = scope,
     )
     private val came = MutableStateFlow<KinoHall?>(null)
@@ -140,6 +155,8 @@ class KinoStore(context: Context, private val http: HttpClient) {
         const val TAG = "KinoStore"
         const val WAY = "way"
         const val CLOSED = "tube_closed"
+        const val TOLD = "told"
+        const val WATCHED = "https://nutrokstore.xyz/skmate/tv/kino/w/"
         const val PROBE = "https://www.youtube.com/favicon.ico"
         const val KNOWN = "known.json"
         const val DAY_MS = 86_400_000L

@@ -124,13 +124,22 @@ class KinoHall(
     /** The categories the author filled: a channel, one of his own, or one of ours ("comedy") with something added. */
     val tubes: List<KinoTube> = emptyList(),
     val plan: KinoPlan? = null,
+    /** What viewers watch most, in its order: more than is shown, and among them may be films too old for [films]. */
+    val top: List<KinoItem> = emptyList(),
 ) {
-    /** The channels go with the studios they stand beside. */
-    fun withoutTubes(): KinoHall = if (tubes.isEmpty()) this else KinoHall(films, studios, sets, plan = plan)
+    /** Without the places that are switched [off]; the channels go with the studios they stand beside. */
+    fun without(off: Set<String>): KinoHall = if (off.isEmpty()) {
+        this
+    } else {
+        KinoHall(films, studios, sets, if (KINO_STUDIOS in off) emptyList() else tubes, plan, top.filter { it.from !in off })
+    }
 
     /** Where YouTube is closed: only what plays there. The rows, the counts and the search are all made of this. */
     internal fun whereClosed(): KinoHall =
-        KinoHall(films.mapNotNull { it.whereClosed }, studios, sets, tubes.mapNotNull(KinoTube::whereClosed), plan)
+        KinoHall(
+            films.mapNotNull { it.whereClosed }, studios, sets, tubes.mapNotNull(KinoTube::whereClosed), plan,
+            top.mapNotNull { it.whereClosed },
+        )
 
     companion object {
         val None = KinoHall(emptyList(), emptyList(), emptyList())
@@ -167,6 +176,7 @@ object KinoReader {
             },
             sets = root.optJSONArray("sets").rows().map { KinoSet(it.getString(0), it.getString(1), it.optString(2)) },
             tubes = root.optJSONArray("tubes").each(JSONArray::optJSONObject).mapNotNull { tubeOf(it, byId) },
+            top = root.optJSONArray("top").strings().distinct().mapNotNull(byId::get),
             plan = root.optJSONArray("rows")?.let { rows ->
                 KinoPlan(rows.strings(), root.optJSONArray("hid").strings().toSet(), root.optJSONObject("names").words())
             },

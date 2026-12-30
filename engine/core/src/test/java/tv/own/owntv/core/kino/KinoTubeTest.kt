@@ -174,7 +174,7 @@ class KinoTubeTest {
         val rows = kinoRows(hall.films, hall, GregorianCalendar(2026, 5, 1))
         assertEquals(listOf("TOP", "TUBE|a", "ADDED", "STUDIOS", "TUBE|b"), rows.map { it.key }.take(5))
         assertEquals(listOf("own"), (rows[2] as KinoFilms).items.map { it.name })
-        assertFalse(kinoRows(hall.films, hall.withoutTubes()).any { it.id == KinoRowId.TUBE })
+        assertFalse(kinoRows(hall.films, hall.without(setOf(KINO_STUDIOS))).any { it.id == KinoRowId.TUBE })
     }
 
     @Test

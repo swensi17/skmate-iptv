@@ -47,7 +47,6 @@ import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.kino.ClipFacts
 import tv.own.owntv.core.kino.ClipSides
-import tv.own.owntv.core.kino.KINO_STUDIOS
 import tv.own.owntv.core.kino.KinoFilms
 import tv.own.owntv.core.kino.KinoGoing
 import tv.own.owntv.core.kino.KinoHall
@@ -62,6 +61,7 @@ import tv.own.owntv.core.kino.KinoRowId
 import tv.own.owntv.core.kino.KinoShowPlace
 import tv.own.owntv.core.kino.KinoStore
 import tv.own.owntv.core.kino.KinoTube
+import tv.own.owntv.core.kino.KinoTubePages
 import tv.own.owntv.core.kino.KnownTitles
 import tv.own.owntv.core.kino.areMostlyClips
 import tv.own.owntv.core.kino.asMovie
@@ -108,6 +108,10 @@ internal sealed interface KinoShow {
     class Ready(val films: List<KinoItem>, val hall: KinoHall, val rows: List<KinoRow>) : KinoShow {
         val sources: Set<String> = films.mapTo(HashSet()) { it.from }
         val hasFolders: Boolean = films.any { it.folder != null }
+
+        /** All that may have been begun: the most watched may be too old for the [films]. */
+        fun watchable(clips: Map<String, KinoTubePages.Had>): List<KinoItem> =
+            films + hall.top + hall.tubes.flatMap(clips::shelfOf)
     }
 }
 
@@ -255,7 +259,7 @@ internal class KinoViewModel(
             else -> return if (hall == Hall.Failed && !isWaiting) KinoShow.Offline else KinoShow.Loading
         }
         if (films.isEmpty()) return if (isWaiting) KinoShow.Loading else KinoShow.Empty
-        val names = (known ?: KinoHall.None).let { if (KINO_STUDIOS in off) it.withoutTubes() else it }
+        val names = (known ?: KinoHall.None).without(off)
         return KinoShow.Ready(films, names, kinoRows(films, names))
     }
 
@@ -346,7 +350,7 @@ internal class KinoViewModel(
     }
 
     val going: StateFlow<List<KinoGoing>> = combine(show, places, shows, store.clips) { show, places, shows, clips ->
-        if (show is KinoShow.Ready) goingOn(show.films + show.hall.tubes.flatMap(clips::shelfOf), places.values, shows) else emptyList()
+        if (show is KinoShow.Ready) goingOn(show.watchable(clips), places.values, shows) else emptyList()
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), emptyList())
 
     val place = KinoPlace()

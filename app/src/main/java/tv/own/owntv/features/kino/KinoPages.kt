@@ -227,7 +227,7 @@ internal fun KinoReelScreen(vm: KinoViewModel) {
             film = remember(reel) {
                 ReelFilm(
                     reel.startMs, reel.item.isClip, { at, length -> vm.keep(reel, at, length) },
-                    missed, reel.item.spareOf(reel.part),
+                    missed, reel.item.spareOf(reel.part), reel.item.key.takeIf { !reel.item.isClip },
                 ) { vm.over(reel) }
             },
             sides = rememberSides(reel, vm),

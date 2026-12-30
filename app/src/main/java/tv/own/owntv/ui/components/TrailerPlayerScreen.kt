@@ -56,6 +56,7 @@ import tv.own.owntv.player.MediaMeta
 import tv.own.owntv.player.SiteHud
 import tv.own.owntv.player.SiteSleepEffect
 import tv.own.owntv.player.ZoomMode
+import tv.own.owntv.player.reelWatch
 import tv.own.owntv.player.rememberFilmSkips
 import tv.own.owntv.player.rememberSiteEngine
 import tv.own.owntv.ui.stage.StageButton
@@ -118,6 +119,7 @@ internal fun TrailerPlayerScreen(
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { reel.pause() }
         LifecycleEventEffect(Lifecycle.Event.ON_START) { reel.wake() }
         reelPatience(reel, way)
+        reelWatch(reel, film?.countedAs)
         val told = if (film == null) face.copy(line = stringResource(R.string.home_trending_trailer)) else face
         val hasFailed = way.isOver(reel)
         if (frame != null && !hasFailed) {
@@ -144,6 +146,8 @@ class ReelFilm(
     internal val missed: MutableSet<String> = HashSet(),
     /** The same film at another site. */
     val spare: String? = null,
+    /** By which key it is counted as watched; null: it is not. */
+    val countedAs: String? = null,
     val onOver: () -> Unit,
 ) {
     /** [key] did not open; false: nor did those before it, so the site is shut off and the list does not go on. */
