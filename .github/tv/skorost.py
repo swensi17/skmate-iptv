@@ -68,5 +68,8 @@ def measure(v,n):
     if n==0: round_(v,'fresh: ')
     sh(f'cmd package compile -m speed-profile -f {P}'); say(sh(f'dumpsys package dexopt | grep -A4 "\\[{P}\\]"')); round_(v,'')
     c=sh('logcat -d -b crash'); P in c and rec(v,'CRASH',c[:1500])
-still(True); HZ=int(sh('getconf CLK_TCK') or 100)
-for n,v in enumerate(sys.argv[1].split(',')): part(lambda:measure(v,0 if os.environ.get('FRESH')=='1' else 1))
+if __name__=="__main__": still(True); HZ=int(sh("getconf CLK_TCK") or 100)
+if __name__=="__main__":
+    for v in sys.argv[1].split(","):
+        if os.environ.get("FRESH")=="prof": import skorprof; part(lambda:skorprof.go(v))
+        else: part(lambda:measure(v,0 if os.environ.get("FRESH")=="1" else 1))
