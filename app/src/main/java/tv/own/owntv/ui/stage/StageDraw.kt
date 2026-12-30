@@ -1,8 +1,5 @@
 package tv.own.owntv.ui.stage
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -44,8 +41,15 @@ private fun roundRect(bounds: Rect, inflate: Float, radius: Float) = RoundRect(
 )
 
 /** Draws nothing: the screens are flat. It goes once the last file that asks for a shadow does without. */
-@Suppress("UnusedParameter", "UnusedReceiverParameter", "LongParameterList")
-fun DrawScope.drawBoxShadow(color: Color, blur: Float, radius: Float, dy: Float = 0f, spread: Float = 0f, bounds: Rect = size.toRect()) = Unit
+@Suppress("UnusedParameter")
+fun DrawScope.drawBoxShadow(
+    color: Color,
+    blur: Float,
+    radius: Float,
+    dy: Float = 0f,
+    spread: Float = 0f,
+    bounds: Rect = size.toRect(),
+) = Unit
 
 /** CSS `box-shadow: 0 0 0 <width> <color>`: a solid ring just outside the element, starting at [inset] out. */
 fun DrawScope.drawOuterRing(color: Color, width: Float, radius: Float, inset: Float = 0f) {
@@ -167,15 +171,6 @@ fun Modifier.stageGlass(radius: Dp, overContent: Boolean = false): Modifier {
 internal fun panelLine(): Color = LocalStagePalette.current.ink.copy(alpha = PANEL_LINE)
 
 private const val PANEL_LINE = 0.16f
-
-/** Words on a video stand on a plate of their own, as large as they are. */
-fun Modifier.wordPlate(): Modifier = background(VideoPlate, FocusBarShape).padding(14.mpx, 8.mpx)
-
-/** What stands over the foot of a picture lies on one even strip along it. */
-fun Modifier.pictureStrip(): Modifier = fillMaxWidth().background(PictureStrip).padding(16.mpx, 12.mpx)
-
-internal val VideoPlate = Color.Black.copy(alpha = 0.6f)
-internal val PictureStrip = Color.Black.copy(alpha = 0.72f)
 
 /** Menus, popups and sheets over content stay solid: what lies behind them never shows through. */
 private const val OPAQUE_OVER_CONTENT = 0.98f

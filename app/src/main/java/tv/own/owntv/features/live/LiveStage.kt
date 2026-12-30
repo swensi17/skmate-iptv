@@ -624,7 +624,9 @@ internal fun LiveStagePane(
             Modifier
         ).then(
             if (tvBox) {
-                Modifier.padding(bottom = PANE_FOOT.mpx).paneTopLine(StageColors.Ink.copy(alpha = 0.16f)) { paneScroll.value > 0 }.listScroll(paneScroll)
+                Modifier.padding(bottom = PANE_FOOT.mpx)
+                    .paneTopLine(StageColors.Ink.copy(alpha = 0.16f)) { paneScroll.value > 0 }
+                    .listScroll(paneScroll)
             } else {
                 Modifier
             },
@@ -718,13 +720,19 @@ internal fun LiveStagePane(
                     }
                 }
                 Row(
-                    Modifier.align(Alignment.BottomStart).padding(start = 12.mpx, end = 12.mpx, bottom = 14.mpx).wordPlate(),
+                    Modifier.align(Alignment.BottomStart)
+                        .padding(start = 12.mpx, end = 12.mpx, bottom = 14.mpx).wordPlate(),
                     horizontalArrangement = Arrangement.spacedBy(14.mpx),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     LivePlate(channel.displayLogoUrl, 64.mpx, 46.mpx)
                     Column {
-                        channel.number?.let { Text(it.toString(), style = stageText(15, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        channel.number?.let {
+                            Text(
+                                it.toString(), style = stageText(15, 600), color = Color.White, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         Text(channelName.orEmpty(), style = stageText(22, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }

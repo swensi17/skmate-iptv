@@ -46,7 +46,9 @@ class WordsOverPictureTest {
             Stage {
                 Box(Modifier.fillMaxSize().background(Color.White)) {
                     Box(Modifier.size(640.mpx, 360.mpx)) {
-                        Box(Modifier.align(Alignment.BottomStart).pictureStrip()) { Box(Modifier.size(100.mpx, 40.mpx)) }
+                        Box(Modifier.align(Alignment.BottomStart).pictureStrip()) {
+                            Box(Modifier.size(100.mpx, 40.mpx))
+                        }
                     }
                     Box(Modifier.offset(700.mpx, 100.mpx).wordPlate()) { Box(Modifier.size(100.mpx, 40.mpx)) }
                 }

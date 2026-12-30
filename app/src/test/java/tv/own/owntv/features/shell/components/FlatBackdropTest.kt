@@ -35,7 +35,7 @@ import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.veilOver
 
-/** The picture behind the heads of Films and Series: a plain rectangle under one even veil, and none in the light look. */
+/** The picture behind the heads of Films and Series: one even veil over it, and none in the light look. */
 @OptIn(DelicateCoilApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34], qualifiers = "w960dp-h540dp-land-television-xhdpi")

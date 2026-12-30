@@ -41,11 +41,17 @@ internal enum class Shade {
 }
 
 /**
- * The picture of a title, there at once and under an even veil of the [page] colour, or the page's own without one. While
- * [clip] runs the picture gives way to it, under the same veil.
+ * The picture of a title, there at once and under an even veil of the [page] colour, or the page's own without one.
+ * While [clip] runs the picture gives way to it, under the same veil.
  */
 @Composable
-internal fun TitleBackdrop(url: String?, page: Color?, shade: Shade, modifier: Modifier = Modifier, clip: FilmTrailer? = null) {
+internal fun TitleBackdrop(
+    url: String?,
+    page: Color?,
+    shade: Shade,
+    modifier: Modifier = Modifier,
+    clip: FilmTrailer? = null,
+) {
     if (url.isNullOrBlank()) return
     val veil = pictureVeil(page ?: titlePageColor, StageColors.Body, LEAST_VEIL)
     Box(
@@ -67,8 +73,8 @@ internal fun TitleBackdrop(url: String?, page: Color?, shade: Shade, modifier: M
 }
 
 /**
- * The light look's picture: a small one in the top end corner, clear, with no words on it. A title without a picture has
- * its poster there, once it is known that no picture comes; one without a poster has nothing.
+ * The light look's picture: a small one in the top end corner, clear, with no words on it. A title without a picture
+ * has its poster there, once it is known that no picture comes; one without a poster has nothing.
  */
 @Composable
 internal fun BoxScope.TitlePicture(

@@ -115,7 +115,8 @@ class FlatHallTest {
 
     private fun film(name: String) = KinoItem(
         key = "m1", isSeries = false, name = name, year = 0, genres = emptyList(), countries = emptyList(),
-        minutes = null, mark = null, votes = 0, heat = 0, poster = "poster", stillPath = null, plot = "", from = "studios",
+        minutes = null, mark = null, votes = 0, heat = 0, poster = "poster", stillPath = null, plot = "",
+        from = "studios",
         studios = emptyList(), sets = emptyList(), links = emptyList(),
     )
 

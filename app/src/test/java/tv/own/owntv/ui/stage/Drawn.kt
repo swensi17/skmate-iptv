@@ -46,7 +46,8 @@ internal fun Bitmap.isAt(x: Int, y: Int, colour: Color, what: String = "") {
 /** Every picture is of one [colour] and is there at once; [onAsk] is told what was asked for. */
 @OptIn(DelicateCoilApi::class)
 internal fun AndroidComposeTestRule<*, out ComponentActivity>.plainPictures(colour: Color, onAsk: (Any) -> Unit = {}) {
-    val picture = Bitmap.createBitmap(PLAIN, PLAIN, Bitmap.Config.ARGB_8888).apply { eraseColor(colour.toArgb()) }.asImage()
+    val plain = Bitmap.createBitmap(PLAIN, PLAIN, Bitmap.Config.ARGB_8888)
+    val picture = plain.apply { eraseColor(colour.toArgb()) }.asImage()
     val answer = Interceptor { chain ->
         onAsk(chain.request.data)
         SuccessResult(picture, chain.request, DataSource.MEMORY)

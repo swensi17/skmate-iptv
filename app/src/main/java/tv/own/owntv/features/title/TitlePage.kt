@@ -98,11 +98,7 @@ internal fun TitlePage(
                 val across = maxWidth
                 val tall = maxHeight
                 val small = if (DevicePerf.lite) SmallPicture(across) else null
-                if (small != null) {
-                    TitlePicture(ui, series = false, small, Modifier.goesWith(list), clip)
-                } else {
-                    BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
-                }
+                PageBehind(ui, page, list, across, small, clip)
                 TitleList(list) {
                     item(key = "head") {
                         Head(ui, actions.watched == true, across, tall, small) {
@@ -200,6 +196,21 @@ internal fun BoxScope.BackdropBehind(
     Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).goesWith(list),
     clip,
 )
+
+/** What a film's page has behind it or, in the light look, in its corner. */
+@Composable
+private fun BoxScope.PageBehind(
+    ui: TitleUi,
+    page: Color,
+    list: LazyListState,
+    across: Dp,
+    small: SmallPicture?,
+    clip: FilmTrailer?,
+) = if (small != null) {
+    TitlePicture(ui, series = false, small, Modifier.goesWith(list), clip)
+} else {
+    BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
+}
 
 /** Up with the head of the page as it scrolls, and not drawn at all once the head is gone. */
 private fun Modifier.goesWith(list: LazyListState) = graphicsLayer {

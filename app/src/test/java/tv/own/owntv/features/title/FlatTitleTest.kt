@@ -55,7 +55,11 @@ class FlatTitleTest {
     private fun open(palette: StagePalette, content: @Composable BoxScope.() -> Unit) {
         screen.setContent {
             CompositionLocalProvider(LocalStagePalette provides palette) {
-                Stage { Box(Modifier.fillMaxSize()) { Box(Modifier.size(WIDE.mpx, 972.mpx).background(palette.page), content = content) } }
+                Stage {
+                    Box(Modifier.fillMaxSize()) {
+                        Box(Modifier.size(WIDE.mpx, 972.mpx).background(palette.page), content = content)
+                    }
+                }
             }
         }
         screen.waitForIdle()

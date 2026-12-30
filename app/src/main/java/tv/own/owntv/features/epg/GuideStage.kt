@@ -156,10 +156,12 @@ internal fun GuideVideo(
             Text(
                 buildAnnotatedString {
                     append(channelLine.orEmpty())
-                    if (!nowTitle.isNullOrBlank()) withStyle(SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) { append(" · $nowTitle") }
+                    val quieter = SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    if (!nowTitle.isNullOrBlank()) withStyle(quieter) { append(" · $nowTitle") }
                 },
                 style = stageText(19, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 8.mpx, end = 8.mpx, bottom = 10.mpx).wordPlate(),
+                modifier = Modifier.align(Alignment.BottomStart)
+                    .padding(start = 8.mpx, end = 8.mpx, bottom = 10.mpx).wordPlate(),
             )
         }
     }

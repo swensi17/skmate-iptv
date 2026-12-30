@@ -29,7 +29,8 @@ internal fun Modifier.cardTouch(touch: InteractionSource, radius: Dp): Modifier 
     indication(touch, CardTouch(StageColors.Ink.copy(alpha = HOVER_INK), radius))
 
 private data class CardTouch(private val ink: Color, private val radius: Dp) : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = CardTouchNode(interactionSource, ink, radius)
+    override fun create(interactionSource: InteractionSource): DelegatableNode =
+        CardTouchNode(interactionSource, ink, radius)
 }
 
 private class CardTouchNode(

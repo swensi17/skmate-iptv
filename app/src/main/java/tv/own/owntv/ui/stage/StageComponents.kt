@@ -131,7 +131,10 @@ private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAcce
         }
         StageFocus.FX, StageFocus.FILLED, StageFocus.PRIMARY -> {
             // One focus on the TV: the same grey bar, corners barely softened, whatever the row or button is made of.
-            drawRoundRect(if (palette.isLight) LightFocusFill else SheetFocusFill, cornerRadius = CornerRadius(FocusCorner.toPx()))
+            drawRoundRect(
+                if (palette.isLight) LightFocusFill else SheetFocusFill,
+                cornerRadius = CornerRadius(FocusCorner.toPx()),
+            )
             // A coloured accent rings the grey bar (the default ink keeps it plain).
             if (!a.accent.isGrey()) drawInnerRing(a.accent, 3 * px, FocusCorner.toPx())
         }
@@ -1190,7 +1193,8 @@ private val WatchedFilter = ColorFilter.colorMatrix(
 /**
  * `.ep`: the 16:9 still, radius 16, with the episode number in its corner, a ✓ for a watched
  * one (its still dimmed), the 6 px progress bar for one in progress; the title 19/700 and the muted
- * line ("Jan 21, 2024 · 24 min · 12 min left") under it. Focused: the POSTER frame round the still. [artwork] gets the watched filter to apply to its image.
+ * line ("Jan 21, 2024 · 24 min · 12 min left") under it. Focused: the POSTER frame round
+ * the still. [artwork] gets the watched filter to apply to its image.
  */
 @Composable
 fun StageEpisode(

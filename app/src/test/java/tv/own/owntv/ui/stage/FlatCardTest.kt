@@ -45,7 +45,8 @@ class FlatCardTest {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         screen.setContent {
             CompositionLocalProvider(
-                LocalStagePalette provides palette, LocalStageAccentOverride provides StageAccent(Ring, Color.White, Ring),
+                LocalStagePalette provides palette,
+                LocalStageAccentOverride provides StageAccent(Ring, Color.White, Ring),
             ) { Stage { Box(Modifier.fillMaxSize().background(palette.page)) { content() } } }
         }
         screen.waitForIdle()
