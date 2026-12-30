@@ -160,6 +160,8 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const root = useRef<HTMLDivElement>(null);
   const compact = useLayout().layout === "compact";
   const load = () => { setFailed(false); kinoHall().then(setHall, () => setFailed(true)); };
+  /** "Retry" goes from the page once pressed: the remote stands on the filters, not on nothing. */
+  const again = () => { load(); setTimeout(() => focusFirst(root.current?.closest(".kino") ?? document, "kn-f-from"), 0); };
   useEffect(load, []);
   /** The list as it is on the server now: asked on the way in and while the page is looked at. */
   useEffect(() => {
@@ -329,7 +331,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     <div class="kn-page" ref={root} onScroll={() => { if (root.current) stood.top = root.current.scrollTop; if (tube && grid) wantMore.current?.(); }}>
       {compact ? head : null}
       {compact ? jumps : null}
-      {failed && !films ? <div class="kn-note"><p>{W.offline}</p><button class="st-focusable kn-chip" data-focus="kn-again" onClick={load}><span>{t("playerRetry")}</span></button></div>
+      {failed && !films ? <div class="kn-note"><p>{W.offline}</p><button class="st-focusable kn-chip" data-focus="kn-again" onClick={again}><span>{t("playerRetry")}</span></button></div>
         : !films ? <LoadingState class="vod-state" title={t("playlistLoading")} />
         : films.length === 0 ? <div class="kn-note"><p>{W.empty}</p><button class="st-focusable kn-chip" data-focus="kn-setup" onClick={p.onSources}><span>{W.setUp}</span></button></div>
         : grid ? (grid.length === 0 ? <div class="kn-note"><p>{tube ? W.clipsNone : W.none}</p></div>

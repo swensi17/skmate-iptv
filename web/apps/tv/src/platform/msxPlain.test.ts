@@ -25,6 +25,12 @@ describe("MSX over https", () => {
     expect(plainAddress(page("https://skmate.uz/?msx=1"))).toBe("http://skmate.uz/?msx=1&plain=1");
     expect(plainAddress(page("https://skmate.uz/?msx=1", { ...MINE, "skmate.favs": "x".repeat(300_000) }))).toBe("http://skmate.uz/?msx=1&plain=1");
   });
+  it("carries the playlists also once the film catalogue is kept here", () => {
+    const there = page(plainAddress(page("https://skmate.uz/?msx=1", { ...MINE, "skmate.kino.v1": "x".repeat(700_000), "skmate.kinoOff.v1": "[]" })) as string);
+    expect(takeCarried(there)).toBe(true);
+    expect(there.localStorage.getItem("skmate.kino.v1")).toBe(null);
+    expect(there.localStorage.getItem("skmate.kinoOff.v1")).toBe("[]");
+  });
   it("stays when sent back, in a frame, outside MSX, on http and on another site", () => {
     for (const a of ["https://skmate.uz/?msx=1&plain=1", "https://skmate.uz/", "http://skmate.uz/?msx=1", "https://evil.example/?msx=1"]) expect(plainAddress(page(a, MINE))).toBe(null);
     expect(plainAddress(page("https://skmate.uz/?msx=1", MINE, ["https://msx.benzac.de"]))).toBe(null);

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { exitApp } from "./index";
 import { installWebBack } from "./webBack";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -52,6 +53,36 @@ describe("Back from Media Station X", () => {
     installWebBack(p.w, "browser", true);
     p.fire("keydown", { key: "ArrowDown", keyCode: 40, isTrusted: true });
     expect(p.history.pushState).not.toHaveBeenCalled();
+  });
+
+  it("sees what the key itself has opened: Back right after OK stays in the app", () => {
+    vi.useFakeTimers();
+    const p = page(false), w = p.w as unknown as { document: { querySelector: unknown }; setTimeout: unknown; clearTimeout: unknown };
+    let open = false;
+    w.document.querySelector = () => (open ? {} : null);
+    w.setTimeout = setTimeout; w.clearTimeout = clearTimeout;
+    installWebBack(p.w, "browser", true);
+    p.fire("keydown", { key: "Enter", keyCode: 13, isTrusted: true });
+    open = true; // the film's page is drawn a moment after OK
+    vi.advanceTimersByTime(400);
+    expect(p.history.pushState).toHaveBeenCalledOnce();
+    p.back();
+    expect(p.escapes).toEqual(["Escape"]);
+    vi.useRealTimers();
+  });
+
+  it("does not stand guard again once the app has asked to leave", () => {
+    vi.useFakeTimers();
+    const p = page(), w = p.w as unknown as { setTimeout: unknown; clearTimeout: unknown };
+    w.setTimeout = setTimeout; w.clearTimeout = clearTimeout;
+    vi.stubGlobal("window", { history: { length: 1 }, close: () => undefined });
+    installWebBack(p.w, "browser", true);
+    p.fire("keydown", { key: "ArrowDown", keyCode: 40, isTrusted: true });
+    p.back();
+    exitApp("browser");
+    vi.advanceTimersByTime(3000);
+    expect(p.history.pushState).toHaveBeenCalledOnce();
+    vi.useRealTimers();
   });
 
   it("outside MSX a remote's keys leave history as it was", () => {
