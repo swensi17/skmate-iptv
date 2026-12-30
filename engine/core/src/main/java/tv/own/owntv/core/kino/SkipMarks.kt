@@ -47,7 +47,7 @@ class SkipMarks(val length: Double, val parts: List<SkipPart>) {
      */
     fun partAt(at: Double, long: Double): SkipPart? {
         val isOther = long <= 0 || (length > 0 && abs(length - long) > SAME)
-        val part = if (isOther) null else parts.firstOrNull { at >= it.from - EARLY && at < it.to - LEAST && it.from < long }
+        val part = parts.firstOrNull { !isOther && at >= it.from - EARLY && at < it.to - LEAST && it.from < long }
         return if (part != null && part.to >= long - SAME) part.copy(to = long, isSure = false) else part
     }
 

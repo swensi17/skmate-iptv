@@ -95,12 +95,15 @@ internal class FilmSkips(
             return
         }
         val now = met?.takeIf { it.from == part.from && it.mode == mode }
-            ?: Met(part.from, at, mode, part.isSure && mode.takes(part.kind) == true && part.from !in left).also { met = it }
+            ?: Met(part.from, at, mode, goesItself(part)).also { met = it }
         val stood = (at - now.at).coerceAtLeast(0.0)
         offer = part
         waited = stood.takeIf { now.isAuto }
         if (now.isAuto && isPlaying && stood >= WAIT) leave()
     }
+
+    private fun goesItself(part: SkipPart): Boolean =
+        part.isSure && mode.takes(part.kind) == true && part.from !in left
 
     /** To the end of the part; one that ends with the film leaves its last second. */
     fun leave() {
@@ -180,10 +183,11 @@ private fun skipNames(
         emit(null)
         emit(film?.let { nameOf(it, metadata) })
     }
-    MainSection.SERIES -> combine(series.playingSeries, series.playingEpisode, ::Pair).transformLatest { (show, episode) ->
-        emit(null)
-        if (show != null && episode != null) emit(nameOf(show, episode, metadata))
-    }
+    MainSection.SERIES ->
+        combine(series.playingSeries, series.playingEpisode, ::Pair).transformLatest { (show, episode) ->
+            emit(null)
+            if (show != null && episode != null) emit(nameOf(show, episode, metadata))
+        }
     else -> flowOf(null)
 }
 

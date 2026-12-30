@@ -88,7 +88,8 @@ private fun BoxScope.SkipPlate(label: Int, skips: FilmSkips, isUp: Boolean, onFo
             .clickable(touch, indication = null, role = Role.Button, onClick = skips::leave),
         Alignment.Center,
     ) {
-        SkipFill(skips, if (isLit) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.16f), Modifier.matchParentSize())
+        val fill = if (isLit) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.16f)
+        SkipFill(skips, fill, Modifier.matchParentSize())
         Text(
             stringResource(label), Modifier.padding(horizontal = EDGE.mpx), style = stageText(26, 600),
             color = if (isLit) Ink else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,

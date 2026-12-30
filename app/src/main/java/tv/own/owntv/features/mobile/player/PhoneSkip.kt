@@ -55,7 +55,8 @@ internal fun PhoneSkip(isUp: Boolean, canShow: Boolean, modifier: Modifier = Mod
             Modifier.align(AbsoluteAlignment.BottomRight)
                 .absolutePadding(right = 14.dp, bottom = placeOver(under, isUp, isTight))
                 .height(if (isTight) 32.dp else 44.dp).clip(RoundedCornerShape(12.dp)).background(Dark)
-                .clickable(role = Role.Button, onClick = felt(action = skips::leave)).semantics { contentDescription = whole },
+                .clickable(role = Role.Button, onClick = felt(action = skips::leave))
+                .semantics { contentDescription = whole },
             Alignment.Center,
         ) {
             SkipFill(skips, Color.White.copy(alpha = LIGHT), Modifier.matchParentSize())
@@ -82,7 +83,9 @@ private fun placeOver(under: Dp, isUp: Boolean, isTight: Boolean): Dp {
 internal fun SkipRow(onOpen: () -> Unit) {
     val skips = LocalFilmSkips.current ?: return
     if (skips.marks == null) return
-    MobileRow(stringResource(R.string.skip_tile), onOpen, line = stringResource(skips.mode.label), icon = OwnTVIcon.SKIP_NEXT)
+    MobileRow(
+        stringResource(R.string.skip_tile), onOpen, line = stringResource(skips.mode.label), icon = OwnTVIcon.SKIP_NEXT,
+    )
 }
 
 /** The setting itself, chosen over the film. */
@@ -97,5 +100,6 @@ internal fun SkipSheet(onDismiss: () -> Unit) {
 
 private const val PICTURE = 9f / 16
 private val Roomy = 280.dp
-private val Dark = Color(24, 26, 29).copy(alpha = 0.9f)
+private const val PANEL = 0xE6181A1D
+private val Dark = Color(PANEL)
 private const val LIGHT = 0.16f
