@@ -2359,6 +2359,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/ui/components/FilmWait.kt	MagicNumber
 1	technical	app/src/main/java/tv/own/owntv/ui/components/FilmWait.kt	filmCome
 1	technical	app/src/main/java/tv/own/owntv/ui/components/FilmWait.kt	filmWait
+1	technical	app/src/main/java/tv/own/owntv/ui/components/FocusMarquee.kt	UNUSED_PARAMETER
 1	performance	app/src/main/java/tv/own/owntv/ui/components/GuideLoading.kt	guide-loading
 1	performance	app/src/main/java/tv/own/owntv/ui/components/GuideLoading.kt	guide-loading-alpha
 1	empty	app/src/main/java/tv/own/owntv/ui/components/NumberInputDialog.kt	\0

@@ -685,7 +685,7 @@ private fun programmeAbout(art: tv.own.owntv.core.metadata.ProgrammeArt) {
     if (text.isBlank()) return
     Text(
         text, style = infoText(ABOUT_TEXT, 500), color = Soft, maxLines = 1, overflow = marqueeOverflow(true),
-        modifier = Modifier.widthIn(max = ABOUT_WIDTH.mpx).focusMarquee(true),
+        modifier = Modifier.widthIn(max = ABOUT_WIDTH.mpx).focusMarquee(true, Int.MAX_VALUE),
     )
 }
 

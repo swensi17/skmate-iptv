@@ -1,0 +1,63 @@
+package tv.own.owntv.ui.components
+
+import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** A long name under the cursor goes round twice and stands with its "…", as one that has no cursor. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [34])
+class MarqueeEndTest {
+    @get:Rule
+    val screen = createAndroidComposeRule<ComponentActivity>()
+    private var laid: TextLayoutResult? = null
+
+    private fun open(passes: Int? = null) {
+        screen.mainClock.autoAdvance = false
+        val line = if (passes == null) Modifier.focusMarquee(true) else Modifier.focusMarquee(true, passes)
+        screen.setContent {
+            BasicText(
+                "A name too long to be seen whole", Modifier.width(ROOM.dp).then(line), onTextLayout = { laid = it },
+                maxLines = 1, overflow = marqueeOverflow(true),
+            )
+        }
+        screen.mainClock.advanceTimeByFrame()
+        screen.waitForIdle()
+    }
+
+    private fun isCut(): Boolean = screen.runOnIdle { laid!!.isLineEllipsized(0) }
+
+    @Test
+    fun `it is whole on its way and cut with dots at the end`() {
+        open()
+        assertFalse(isCut())
+        val whole = marqueeMs(ROOM, laid!!.size.width, 30f, 2)
+        screen.mainClock.advanceTimeBy(whole / 2)
+        assertFalse("half the way", isCut())
+        screen.mainClock.advanceTimeBy(whole)
+        assertTrue("the end", isCut())
+    }
+
+    @Test
+    fun `the running line of the player has no end`() {
+        open(Int.MAX_VALUE)
+        screen.mainClock.advanceTimeBy(120_000)
+        assertFalse(isCut())
+    }
+
+    private companion object {
+        const val ROOM = 60
+    }
+}
