@@ -1,19 +1,22 @@
 /* The page of a film or a show (VodDetails.tsx). TV sizes are px of the 1920 stage; the phone and tablet part is at the
-   end. No blur, no shadows, nothing that moves by itself: one still, one flat wash over it, and only opacity changes.
+   end. No blur, no shadows, nothing that moves by itself: one still, one gradient over it that never moves.
    Margins, not flex gap (Chromium 47 and 53). */
 .film { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; overflow: hidden; background: var(--st-page); color: var(--st-text); font-family: var(--st-font); text-align: left; }
 .player .film { z-index: 40; } /* opened from the player */
 .film-art { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .film-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
-.film-art::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--st-page); opacity: .72; }
+/* One still gradient: the page itself under the words, the picture clearest at the top right, darker again under the clock. */
+.film-art::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(to top right, var(--st-page) 26%, rgba(var(--st-wash-rgb), .74) 66%, rgba(var(--st-wash-rgb), .5) 84%, rgba(var(--st-wash-rgb), .67) 100%); }
+[dir="rtl"] .film-art::after { background: linear-gradient(to top left, var(--st-page) 26%, rgba(var(--st-wash-rgb), .74) 66%, rgba(var(--st-wash-rgb), .5) 84%, rgba(var(--st-wash-rgb), .67) 100%); }
+:root[data-layout="compact"] .film-art::after { background: linear-gradient(to top, var(--st-page) 40%, rgba(var(--st-wash-rgb), .72) 100%); }
 /* The words over the still: a grey made for the plain page is too faint on a light picture. */
 .film:not(.low) { --st-item: #e6e8ea; --st-body: #e6e8ea; --st-muted: #dfe2e5; }
 :root[data-theme="light"] .film:not(.low) { --st-item: #2c2e32; --st-body: #2c2e32; --st-muted: #35383c; }
 /* The trailer over the still, under the same wash. The still leaves while it runs: both at once showed through each other. */
-.film-clip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0; transition: opacity 700ms linear; pointer-events: none; background: var(--st-page); }
+.film-clip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0; pointer-events: none; background: var(--st-page); }
 .film-clip.on { opacity: 1; }
 .film-clip iframe { position: absolute; left: 50%; top: 50%; border: 0; }
-.film-art.running img { opacity: 0; transition: opacity 700ms linear; }
+.film-art.running img { opacity: 0; }
 /* Below the first screen the words matter: the still is not drawn at all. */
 .film.low .film-art { visibility: hidden; }
 .film-scroll { position: absolute; left: 0; top: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0 96px 96px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
@@ -85,6 +88,9 @@
 /* A video of a channel has no poster of its own: its wide still is behind the page. */
 .film.clip .film-poster { display: none; }
 .film.clip .film-top { min-height: 470px; }
+/* The words and the keys come in by a step; the page and its still stand at once: a sheet as large as the screen never fades. */
+.film-side { animation: film-on 140ms cubic-bezier(.2, 0, 0, 1); }
+@keyframes film-on { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 .film-side { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .film-when { min-height: 34px; font-size: 26px; line-height: 34px; color: var(--st-item); }
 .film-when b { font-weight: 700; color: var(--st-text); }
@@ -321,9 +327,10 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 :root[data-layout="compact"] .film-bones-cast i:last-child { width: 60px; height: 12px; }
 
 /* ===== The light look: a plain page, the still a picture of its own at the top right, the words beside it ===== */
-:root[data-look="lite"] .film-art::after { display: none; }
+/* Its side to the words goes over into the page. */
+:root[data-look="lite"]:not([data-layout="compact"]) .film-art::after { right: auto; width: 220px; background: linear-gradient(to right, var(--st-page), rgba(var(--st-wash-rgb), 0)); }
+[dir="rtl"][data-look="lite"]:not([data-layout="compact"]) .film-art::after { left: auto; right: 0; background: linear-gradient(to left, var(--st-page), rgba(var(--st-wash-rgb), 0)); }
 :root[data-look="lite"]:not([data-layout="compact"]) .film-art { left: auto; right: 96px; top: 96px; bottom: auto; width: 640px; height: 360px; border-radius: var(--st-r-focus); overflow: hidden; }
-:root[data-look="lite"] .film-clip, :root[data-look="lite"] .film-art.running img { transition: none; }
 /* 48 between the words and the picture; the buttons stand under it and keep the whole line. */
 :root[data-look="lite"]:not([data-layout="compact"]) .film-text { max-width: 848px; }
 :root[data-look="lite"]:not([data-layout="compact"]) .film-name { font-size: 64px; }

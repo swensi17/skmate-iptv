@@ -64,14 +64,14 @@
 .kn-card.kn-s .kn-pic { background: #30363b; display: flex; align-items: center; justify-content: center; height: 130px; }
 .kn-card.kn-c .kn-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .kn-card.kn-s .kn-pic img { max-width: 164px; max-height: 78px; }
-/* Three posters of one size side by side: the best film in the middle. */
-.kn-row.kn-f .kn-strip { min-height: 340px; padding-top: 22px; }
-.kn-card.kn-f { width: 336px; }
+/* Three whole posters side by side, 12 px from the plate's edges and from each other: the best film in the middle. */
+.kn-row.kn-f .kn-strip { min-height: 326px; }
+.kn-card.kn-f { width: 444px; }
 .kn-card.kn-f .kn-pic { height: 222px; background: #30363b; }
-.kn-card.kn-f .kn-pic img { position: absolute; top: 25px; width: 104px; height: 172px; border-radius: var(--st-r-focus); object-fit: cover; }
-.kn-card.kn-f .kn-pic .f1 { left: 6px; }
-.kn-card.kn-f .kn-pic .f0 { left: 116px; }
-.kn-card.kn-f .kn-pic .f2 { left: 226px; }
+.kn-card.kn-f .kn-pic img { position: absolute; top: 12px; width: 132px; height: 198px; border-radius: var(--st-r-focus); object-fit: cover; }
+.kn-card.kn-f .kn-pic .f1 { left: 12px; }
+.kn-card.kn-f .kn-pic .f0 { left: 156px; }
+.kn-card.kn-f .kn-pic .f2 { left: 300px; }
 /* A hair past the edges: the picture under it must not shine through as a thin line. */
 .kn-over { position: absolute; left: -1px; right: -1px; bottom: -1px; padding: 12px 17px 13px; background: rgba(0, 0, 0, .72); color: #fff; }
 .kn-over .kn-name { margin: 0; font-size: 26px; }
@@ -175,23 +175,23 @@
 :root[data-layout="compact"] .kn-card.kn-c .kn-pic { height: 113px; border-radius: var(--st-r-focus); }
 :root[data-layout="compact"] .kn-card.kn-s .kn-pic { height: 76px; border-radius: var(--st-r-focus); }
 :root[data-layout="compact"] .kn-card.kn-s .kn-pic img { max-width: 92px; max-height: 42px; }
-:root[data-layout="compact"] .kn-row.kn-f .kn-strip { min-height: 200px; padding-top: 14px; }
-:root[data-layout="compact"] .kn-card.kn-f { width: 200px; }
+:root[data-layout="compact"] .kn-row.kn-f .kn-strip { min-height: 194px; }
+:root[data-layout="compact"] .kn-card.kn-f { width: 266px; }
 :root[data-layout="compact"] .kn-card.kn-f .kn-pic { height: 134px; border-radius: var(--st-r-focus); }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic img { top: 15px; width: 62px; height: 103px; border-radius: var(--st-r-focus); }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f1 { left: 4px; }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f0 { left: 69px; }
-:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f2 { left: 134px; }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic img { top: 8px; width: 78px; height: 118px; border-radius: var(--st-r-focus); }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f1 { left: 8px; }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f0 { left: 94px; }
+:root[data-layout="compact"] .kn-card.kn-f .kn-pic .f2 { left: 180px; }
 :root[data-layout="compact"] .kn-over { padding: 8px 13px 9px; }
 /* The light look on a phone: the names of the rows, and the chosen row as a grid. */
 :root[data-layout="compact"] .kn-shelves { margin-bottom: 14px; }
 :root[data-layout="compact"] .kn-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 640px) { :root[data-layout="compact"] .kn-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 :root[data-layout="compact"] .kn-grid.kn-tiles .kn-card { width: auto; }
-:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic { height: 114px; }
-:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic img { top: 14px; width: 31%; height: 86px; }
-:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic .f1 { left: 2%; }
-:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic .f0 { left: 34.5%; }
-:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic .f2 { left: 67%; }
+:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic { height: 0; padding-top: 50%; }
+:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic img { top: 5.4%; width: 29.7%; height: 89.2%; }
+:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic .f1 { left: 2.7%; }
+:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic .f0 { left: 35.1%; }
+:root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic .f2 { left: 67.6%; }
 :root[data-layout="compact"] .kn-chip.kn-rest { margin: 16px 0 0; }
 :root[data-layout="compact"] .kn-over .kn-name { margin: 0; font-size: 16px; }

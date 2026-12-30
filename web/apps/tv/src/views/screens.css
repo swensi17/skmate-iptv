@@ -2,7 +2,7 @@
    theme variables; only transform and opacity move. Selectors carry the screen's class so they win over app.css. */
 
 /* ===== Loading and empty states: one look everywhere (title, a quieter line, maybe a button), fading in. ===== */
-.state { animation: state-in 220ms cubic-bezier(.2, 0, 0, 1) both; }
+.state { animation: state-in 140ms cubic-bezier(.2, 0, 0, 1); }
 @keyframes state-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 :root[data-motion="off"] .state { animation: none; }
 .state .empty-hint { max-width: 960px; margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
@@ -98,7 +98,7 @@
 .screen.vod .poster-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 24px; }
 .screen.vod .vod-continue { flex: none; }
 /* A computer: the heading, the tools and the posters are one page under the wheel. The clock leaves with the heading. */
-.screen.vod.whole { position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; box-sizing: border-box; padding: 56px 54px 0 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: rgba(128, 128, 128, .5) transparent; animation: fade-in 200ms linear; }
+.screen.vod.whole { position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; box-sizing: border-box; padding: 56px 54px 0 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: rgba(128, 128, 128, .5) transparent; animation: none; }
 .screen.vod.whole .vod-columns { height: auto; min-height: 792px; }
 .screen.vod.whole .poster-page { position: relative; flex: none; margin: 0 -8px 24px; }
 /* "Continue watching" stands on the same eight columns as the posters under it. */
@@ -190,13 +190,13 @@
 .sr-caption { position: absolute; left: 483.3px; top: 322px; width: 761.4px; height: 64px; overflow: hidden; }
 .sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: calc(64px * 1); text-align: center; font-size: calc(40px * var(--fs-h, 1)); font-weight: 800;
   letter-spacing: -1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sr-cap.in { animation: sr-cap-in 420ms var(--st-ease) both; }
-.sr-cap.out { animation: sr-cap-out 420ms var(--st-ease) both; }
+.sr-cap.in { animation: sr-cap-in 180ms var(--st-ease); }
+.sr-cap.out { animation: sr-cap-out 180ms var(--st-ease) both; }
 @keyframes sr-cap-in { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
 @keyframes sr-cap-out { 0% { opacity: 1; transform: none; } 66% { opacity: 0; } 100% { opacity: 0; transform: translateY(-32px); } }
-/* The field waits in the middle (x 483.3, top 404) and rises to the results' place (x 57.6, top 118) over 360 ms. */
+/* The field waits in the middle (x 483.3, top 404) and rises to the results' place (x 57.6, top 118) over 180 ms. */
 .sr-field { position: absolute; left: 57.6px; top: 118px; width: 761.4px; transform: translate3d(425.7px, 286px, 0);
-  transition: transform 360ms var(--st-ease); }
+  transition: transform 180ms var(--st-ease); }
 .screen.sr.results .sr-field { transform: none; }
 .sr-field .ss-field { width: 100%; height: 60px; padding: 0 22px; }
 .sr-field .ss-field > svg { width: calc(24px * var(--ic, 1)); height: calc(24px * var(--ic, 1)); margin-right: 14px; }

@@ -1,0 +1,4 @@
+// Свод: медиана по прогонам и разброс. node svod.mjs d-*.json
+import fs from "node:fs"; const all = {}; for (const f of process.argv.slice(2)) { const r = JSON.parse(fs.readFileSync(f)), v = r.tag.split("-")[0]; for (const [w, s] of Object.entries(r.res)) for (const [n, x] of Object.entries(s)) for (const [k, y] of Object.entries(x)) if (typeof y === "number") ((all[`${v} | ${n}`] ??= {})[w] ??= {})[k] = [...((all[`${v} | ${n}`][w] ?? {})[k] ?? []), y]; }
+const m = (a) => { const s = [...a].sort((x, y) => x - y); return `${s[s.length >> 1]}${s.length > 1 ? ` (${s[0]}..${s[s.length - 1]})` : ""}`; };
+for (const [k, ws] of Object.entries(all)) { console.log(`СВОД ## ${k}`); for (const [w, x] of Object.entries(ws)) console.log(`СВОД ${w}: ` + Object.entries(x).map(([n, a]) => `${n} ${m(a)}`).join("; ")); }
