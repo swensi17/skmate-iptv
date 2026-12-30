@@ -17,8 +17,16 @@ class KinoTube(
     val count: Int,
     val clips: List<KinoItem>,
     val genres: List<String> = emptyList(),
+    /** The films the author put here; they stand before the clips. */
+    val films: List<KinoItem> = emptyList(),
 ) {
     val hasMore: Boolean get() = count > clips.size
+
+    /** All that is in it. */
+    val size: Int get() = count + films.size
+
+    /** Another number of clips, or another one first, and what was read of it is of another time. */
+    internal val likeness: String get() = "$count|${clips.firstOrNull()?.key}"
 }
 
 /**
@@ -26,8 +34,8 @@ class KinoTube(
  * of the server by name.
  */
 class KinoTubePages(private val ask: suspend (String) -> String) {
-    /** The first [pages] pages of a channel that had [of] clips then. */
-    class Had(val of: Int, val clips: List<KinoItem>, val pages: Int, val isWhole: Boolean)
+    /** The first [pages] pages of a channel that was like [of] then ([KinoTube.likeness]). */
+    class Had(val of: String, val clips: List<KinoItem>, val pages: Int, val isWhole: Boolean)
 
     private val lock = Mutex()
     private val _had = MutableStateFlow<Map<String, Had>>(emptyMap())
@@ -38,34 +46,45 @@ class KinoTubePages(private val ask: suspend (String) -> String) {
         val now = _had.value.of(tube)
         if (now?.isWhole == true) return@withLock
         val page = now?.pages ?: 0
-        val came = KinoReader.clipsOf(ask("tube-${tube.id}-$page.json"), tube.genres)
+        val came = KinoReader.clipsOf(ask("tube-${tube.id}-$page.json"), tube.genres, tube.name)
         val clips = (_had.value.clipsOf(tube) + came).distinctBy { it.key }
         val isWhole = came.isEmpty() || clips.size >= tube.count
-        _had.update { it + (tube.id to Had(tube.count, clips, page + 1, isWhole)) }
+        _had.update { it + (tube.id to Had(tube.likeness, clips, page + 1, isWhole)) }
     }
 
     /** Reads all of [tube] at once: for its middle, its end and a search through it. */
     suspend fun all(tube: KinoTube) = lock.withLock {
         val now = _had.value.of(tube)
         if (now?.isWhole == true) return@withLock
-        val came = KinoReader.clipsOf(ask("tube-${tube.id}-all.json"), tube.genres)
+        val came = KinoReader.clipsOf(ask("tube-${tube.id}-all.json"), tube.genres, tube.name)
         val clips = came.distinctBy { it.key }.ifEmpty { _had.value.clipsOf(tube) }
-        _had.update { it + (tube.id to Had(tube.count, clips, now?.pages ?: 1, isWhole = true)) }
+        _had.update { it + (tube.id to Had(tube.likeness, clips, now?.pages ?: 1, isWhole = true)) }
     }
 }
 
-/** What was read of [tube]; nothing once the channel has another number of clips: it is read anew. */
-fun Map<String, KinoTubePages.Had>.of(tube: KinoTube): KinoTubePages.Had? = this[tube.id]?.takeIf { it.of == tube.count }
+/** What was read of [tube]; nothing once the channel has changed: it is read anew. */
+fun Map<String, KinoTubePages.Had>.of(tube: KinoTube): KinoTubePages.Had? = this[tube.id]?.takeIf { it.of == tube.likeness }
 
-/** The clips of [tube] that are here. Those read before a new one came out stay under it: the page is being looked at. */
+/** Nothing of [tube] is left to read. */
+fun Map<String, KinoTubePages.Had>.isWhole(tube: KinoTube): Boolean = !tube.hasMore || of(tube)?.isWhole == true
+
+/**
+ * The clips of [tube] that are here. Those read before a new one came out stay under it: the page is being looked at.
+ * Once the author filled the category anew, they are of no use.
+ */
 fun Map<String, KinoTubePages.Had>.clipsOf(tube: KinoTube): List<KinoItem> {
     val had = this[tube.id]?.clips.orEmpty()
     return when {
-        had.isEmpty() -> tube.clips
+        had.isEmpty() || !tube.hasMore -> tube.clips
         of(tube) != null -> had
+        had.none { it.key == tube.clips.last().key } -> tube.clips
         else -> (tube.clips + had).distinctBy { it.key }
     }
 }
+
+/** All of [tube] that is here: the author's films, then the clips. */
+fun Map<String, KinoTubePages.Had>.shelfOf(tube: KinoTube): List<KinoItem> =
+    if (tube.films.isEmpty()) clipsOf(tube) else tube.films + clipsOf(tube)
 
 /**
  * The [films] and the clips of the channels that are here: a genre or a type looks through both. A clip added by hand

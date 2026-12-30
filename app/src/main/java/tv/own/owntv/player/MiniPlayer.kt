@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -95,7 +94,7 @@ fun MiniPlayer(
 
         // The window itself is the focus indicator: an accent rim the moment it holds focus.
         if (focused) {
-            Box(Modifier.matchParentSize().border(2.dp, accent, RoundedCornerShape(14.dp)))
+            Box(Modifier.matchParentSize().border(2.dp, accent, RoundedCornerShape(4.dp)))
         }
 
         // Progress along the TOP edge — the bottom belongs to the pill and its shadow. Live streams
@@ -130,13 +129,13 @@ fun MiniPlayer(
             )
         }
 
-        // One floating pill inset from the bottom, not a bar welded to the edge. Play leads it as an
+        // One floating plate inset from the bottom, not a bar welded to the edge. Play leads it as an
         // accent circle; the rest are dark tiles grouped by what they do, hairlines between groups.
         Row(
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).alpha(controlsAlpha)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(4.dp))
                 .background(hudShade(0.62f))
-                .border(1.dp, hudInk.copy(alpha = 0.12f), CircleShape)
+                .border(1.dp, hudInk.copy(alpha = 0.12f), RoundedCornerShape(4.dp))
                 .padding(horizontal = 6.dp, vertical = 5.dp)
                 .horizontalScroll(rememberScrollState())
                 .focusGroup(),
@@ -204,13 +203,13 @@ private fun MiniBtn(
     val size = if (lead) 38.dp else 30.dp
     StageSurface(
         onClick = onClick,
-        radius = 8.dp,
+        radius = 4.dp,
         modifier = modifier.size(size),
         // The dark tiles take focus as light. Play is already the accent circle, so washing it in
         // more accent would say nothing — it fills and takes a white ring instead.
         focusStyle = if (lead) StageFocus.FILLED else StageFocus.FX,
         // Play is the one accent tile; everything else is a small dark tile. Softly squared, as every focus on the TV.
-        idle = Modifier.background(if (lead) accent else hudInk.copy(alpha = 0.10f), RoundedCornerShape(8.dp)),
+        idle = Modifier.background(if (lead) accent else hudInk.copy(alpha = 0.10f), RoundedCornerShape(4.dp)),
         accent = hudFocus(ring = if (lead) hudInk else accent),
         contentAlignment = Alignment.Center,
     ) { focusedTile ->

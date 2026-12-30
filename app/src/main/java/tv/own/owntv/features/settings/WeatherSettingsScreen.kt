@@ -194,7 +194,7 @@ private fun ClockPreview(colors: ClockColors) {
         Modifier
             .padding(top = 20.mpx)
             .fillMaxWidth()
-            .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(18.mpx))
+            .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(4.mpx))
             .padding(20.mpx),
         contentAlignment = Alignment.CenterEnd,
     ) { StageClock(weather, fahrenheit, colors) }

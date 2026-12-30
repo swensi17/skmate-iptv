@@ -195,7 +195,7 @@ internal fun MobileCategoryList(
 private fun CategoryRow(label: String, provider: String?, count: Int?, selected: Boolean, color: String?, onHold: () -> Unit, onClick: () -> Unit) {
     val accent = mobileAccent
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(4.dp))
             .then(if (selected) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
             .combinedClickable(onLongClick = onHold, onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

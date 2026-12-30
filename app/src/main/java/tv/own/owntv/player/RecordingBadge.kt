@@ -76,7 +76,7 @@ fun RecordingBadge(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .padding(top = 18.dp, end = 22.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(hudShade(0.55f))
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

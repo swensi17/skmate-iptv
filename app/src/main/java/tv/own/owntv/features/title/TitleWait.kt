@@ -64,7 +64,7 @@ internal fun WaitBreath(waits: Boolean, content: @Composable () -> Unit) {
 
 /** An empty place, sized by [modifier] as what comes into it. */
 @Composable
-internal fun WaitBlock(modifier: Modifier, shape: Shape = RoundedCornerShape(8.mpx)) {
+internal fun WaitBlock(modifier: Modifier, shape: Shape = RoundedCornerShape(4.mpx)) {
     val breath = LocalWaitBreath.current
     Box(modifier.graphicsLayer { alpha = breath.value }.background(StageColors.Ink.copy(alpha = BLOCK), shape))
 }

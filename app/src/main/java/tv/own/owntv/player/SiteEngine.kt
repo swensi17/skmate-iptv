@@ -19,6 +19,7 @@ import tv.own.owntv.core.player.PlayerControl
 import tv.own.owntv.core.settings.INFO_TEXT_MIN
 import tv.own.owntv.core.settings.InfoClockPlace
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.ui.components.ReelSides
 import tv.own.owntv.ui.components.TrailerReel
 
 /**
@@ -51,6 +52,26 @@ internal class SiteEngine(
         add(PlayerControl.AUDIO)
         add(PlayerControl.INFO)
         if (!reel.hasSpeed) add(PlayerControl.SPEED)
+    }
+
+    override val nav = MutableStateFlow(NavState(hasPrev = false, hasNext = false))
+
+    /** One of a list of clips: its keys go to the clips beside it, not ten seconds back and forward. */
+    val isInList = MutableStateFlow(false)
+    private var sides: ReelSides? = null
+
+    fun put(beside: ReelSides?) {
+        sides = beside
+        isInList.value = beside != null
+        nav.value = NavState(beside?.prev != null, beside?.next != null)
+    }
+
+    override fun previous() {
+        sides?.prev?.play?.invoke()
+    }
+
+    override fun next() {
+        sides?.next?.play?.invoke()
     }
 
     /** Tells what the site's player says for as long as it is on screen. */
@@ -152,3 +173,6 @@ internal fun SiteHud(engine: SiteEngine, onExit: () -> Unit) {
         )
     }
 }
+
+@Composable
+internal fun SiteEngine.inList(): Boolean = isInList.collectAsStateWithLifecycle().value

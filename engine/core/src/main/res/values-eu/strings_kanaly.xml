@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="kino_clips">Bideo guztiak</string>
     <string name="kino_none_clips">Ez dago horrelako bideorik</string>
     <string name="kino_offline_clips">Bideoak ez dira kargatu</string>
@@ -12,4 +12,7 @@
     <string name="kino_to_middle">Erdira</string>
     <string name="kino_to_end">Amaierara</string>
     <string name="kino_type_clips">Saioak eta bideoak</string>
+    <string name="kino_clip_blocked">Bideoa ez da ireki</string>
+    <string name="kino_next_part">Hurrengo zatia <xliff:g id="seconds">%1$d</xliff:g>s barru</string>
+    <string name="kino_next_clip">Hurrengo bideoa <xliff:g id="seconds">%1$d</xliff:g>s barru</string>
 </resources>

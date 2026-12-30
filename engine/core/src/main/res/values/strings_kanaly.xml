@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- The last card of the row of a YouTube channel, with their number under it. -->
     <string name="kino_clips">All videos</string>
     <!-- Shown when no video of the channel has the searched words in its name. -->
@@ -24,4 +24,10 @@
     <string name="kino_to_end">To the end</string>
     <!-- In the list of what to show, beside films, series and cartoons: the videos of YouTube channels. -->
     <string name="kino_type_clips">Shows and videos</string>
+    <!-- Translators: Shown when a video of a YouTube channel may be watched on YouTube only. -->
+    <string name="kino_clip_blocked">The video did not open</string>
+    <!-- Translators: Countdown on the card after a video whose next part follows. 'seconds' is the seconds remaining. -->
+    <string name="kino_next_part">Next part in <xliff:g id="seconds">%1$d</xliff:g>s</string>
+    <!-- Translators: The same, when any other video follows. -->
+    <string name="kino_next_clip">Next video in <xliff:g id="seconds">%1$d</xliff:g>s</string>
 </resources>

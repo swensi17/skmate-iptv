@@ -194,7 +194,7 @@ private const val HD_LINES = 720
 
 private const val FACT_FRAME = 1
 private const val FACT_FRAME_ALPHA = 0.5f
-private const val FACT_CORNER = 5
+private const val FACT_CORNER = 4
 private const val TABULAR = "tnum"
 private val Soft = Color.White.copy(alpha = 0.8f)
 private const val MINUTE_MS = 60_000L

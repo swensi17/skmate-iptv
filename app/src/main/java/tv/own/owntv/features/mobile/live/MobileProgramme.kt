@@ -171,7 +171,7 @@ private fun ProgrammeRow(
         else -> StageColors.Text
     }
     Row(
-        Modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(4.dp))
             .then(if (onAir) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
             .clickable(onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

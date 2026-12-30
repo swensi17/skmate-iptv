@@ -92,7 +92,7 @@ fun SubtitleOverlay(
             ),
             modifier = Modifier
                 .widthIn(max = 1100.dp * sizeScale)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(boxColor)
                 .padding(horizontal = 16.dp * sizeScale, vertical = 6.dp * sizeScale),
         )

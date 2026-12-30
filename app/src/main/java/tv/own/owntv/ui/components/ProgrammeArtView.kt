@@ -115,7 +115,7 @@ private const val ART_SETTLE_MS = 450L
 private const val POSTER_WAIT_MS = 1_500L
 private const val POSTER_FADE_MS = 220
 private const val POSTER_RATIO = 1.5f
-private const val POSTER_RADIUS = 10
+private const val POSTER_RADIUS = 4
 private const val POSTER_BACK_ALPHA = 0.06f
 
 /**
@@ -175,6 +175,6 @@ private val CLOSE_KEYS = setOf(Key.Back, Key.DirectionCenter, Key.Enter, Key.Num
 private val VIEWER_SCRIM = Color(VIEWER_SCRIM_ARGB)
 private const val VIEWER_SCRIM_ARGB = 0xE6000000
 private const val VIEWER_HEIGHT = 0.86f
-private const val VIEWER_RADIUS = 18
+private const val VIEWER_RADIUS = 4
 private const val VIEWER_FROM = 0.94f
 private const val VIEWER_MS = 180

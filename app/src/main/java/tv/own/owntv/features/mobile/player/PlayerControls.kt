@@ -143,7 +143,7 @@ private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, modifier
             if (winds) {
                 MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { state.touch(); state.step(-1) }, tint = Color.White)
             }
-            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), CircleShape).padding(6.dp)) { PlayButton(playback, onMobileAccent, state::touch) }
+            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), RoundedCornerShape(4.dp)).padding(6.dp)) { PlayButton(playback, onMobileAccent, state::touch) }
             if (winds) {
                 MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { state.touch(); state.step(1) }, tint = Color.White)
             }
@@ -198,7 +198,7 @@ internal fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
 @Composable
 private fun PlayerHintView(hint: PlayerHint, modifier: Modifier) {
     Row(
-        modifier.clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 18.dp, vertical = 12.dp),
+        modifier.clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when (hint) {

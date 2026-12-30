@@ -224,8 +224,8 @@ internal fun LiveStageRow(
             if (logosOnly) {
                 Box(
                     Modifier.weight(1f).fillMaxHeight()
-                        .background(if (lit && !focused) litFill() else Color.Transparent, RoundedCornerShape(10.mpx))
-                        .then(if (lit && !focused) Modifier.border(2.mpx, tv.own.owntv.ui.theme.liveAccent, RoundedCornerShape(10.mpx)) else Modifier),
+                        .background(if (lit && !focused) litFill() else Color.Transparent, RoundedCornerShape(4.mpx))
+                        .then(if (lit && !focused) Modifier.border(2.mpx, tv.own.owntv.ui.theme.liveAccent, RoundedCornerShape(4.mpx)) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
                     LogoCell(channel.number, now?.let { progressOf(it) }) { LivePlate(channel.displayLogoUrl, LOGO_ONLY_W.mpx, LOGO_ONLY_H.mpx) }
@@ -464,7 +464,7 @@ internal const val LOGO_ONLY_W = 112
 internal const val LOGO_ONLY_H = 52
 private const val LOGO_ONLY_NUMBER = 21
 private const val WATCHED_MARK_INSET = 12
-private const val ARCHIVE_TAG_RADIUS = 10
+private const val ARCHIVE_TAG_RADIUS = 4
 private const val ARCHIVE_TAG_EDGE_RADIUS = 4
 private const val ARCHIVE_TAG_TEXT_SIZE = 14
 private const val ARCHIVE_TAG_SMALL_TEXT = 12
@@ -608,7 +608,7 @@ internal fun LiveStagePane(
     val skeleton = showVideo && channel != null && readyFor != channel.id && mpvPlayer == null && !goesOn &&
         previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR
     val surfaceAlpha by androidx.compose.animation.core.animateFloatAsState(if (skeleton) 0f else 1f, androidx.compose.animation.core.tween(if (skeleton) 0 else tv.own.owntv.ui.theme.MotionPrefs.dur(260)), label = "previewSurface")
-    val videoR = 28.mpx
+    val videoR = 4.mpx
     val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
     // TV-box look: the whole pane is one block that scrolls as the guide below is read, the picture and the
     // title going up out of the way, as the channel panel in the player does; back on the list it returns.
@@ -716,8 +716,8 @@ internal fun LiveStagePane(
                             if (index == 0 && recordedAt == null) OnAirChip(fact) else Text(
                                 fact.uppercase(), style = stageText(14, 700), color = Color.White.copy(alpha = 0.92f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 modifier = Modifier
-                                    .background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(5.mpx))
-                                    .border(1.mpx, Color.White.copy(alpha = 0.7f), RoundedCornerShape(5.mpx))
+                                    .background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(4.mpx))
+                                    .border(1.mpx, Color.White.copy(alpha = 0.7f), RoundedCornerShape(4.mpx))
                                     .padding(horizontal = 8.mpx, vertical = 3.mpx),
                             )
                         }
@@ -746,7 +746,7 @@ internal fun LiveStagePane(
                 Text(
                     stringResource(R.string.content_preview_single_stream),
                     style = stageText(15, 700), color = Color.White,
-                    modifier = Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(8.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx),
+                    modifier = Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(4.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx),
                 )
             }
         }
@@ -881,7 +881,7 @@ private fun LiveScheduleItem(p: XtEpgEntry, accentTime: Boolean, onClick: () -> 
     val formatTime = rememberSystemTimeFormatter()
     val a = stageAccent
     // TV-box look: the whole line is the row, so its focus runs the full width of the pane.
-    StageSurface(onClick = onClick, radius = 12.mpx, modifier = if (tv.own.owntv.features.shell.TvBoxNav) modifier.fillMaxWidth() else modifier) { focused ->
+    StageSurface(onClick = onClick, radius = 4.mpx, modifier = if (tv.own.owntv.features.shell.TvBoxNav) modifier.fillMaxWidth() else modifier) { focused ->
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontFeatureSettings = Tabular, color = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else if (accentTime) a.accent else StageColors.Muted)) {
@@ -1203,7 +1203,7 @@ internal fun LiveCategories(
                         .focusRequester(searchFocus)
                         .then(if (query.isEmpty()) rightKey else Modifier),
                     height = if (sheet) 54.mpx else 48.mpx,
-                    radius = if (sheet) 16.mpx else 15.mpx,
+                    radius = 4.mpx,
                     horizontalPadding = if (sheet) 16.mpx else 18.mpx,
                 )
             }
@@ -1271,7 +1271,7 @@ private fun LiveColumnItem(
     StageSurface(
         onClick = onClick,
         onLongClick = onLongClick,
-        radius = 15.mpx,
+        radius = 4.mpx,
         modifier = modifier.fillMaxWidth().padding(bottom = 2.mpx).heightIn(min = 52.mpx)
             .then(if (selected) Modifier.stageSelectedBar(a.accent, 14.mpx) else Modifier),
     ) { focused ->
@@ -1339,11 +1339,11 @@ private fun TextSkeleton() {
     // The pulse only fades one layer: the bars themselves stay put, so nothing recomposes every frame.
     val bar = StageColors.Text
     Column(Modifier.graphicsLayer { alpha = pulse.value }, verticalArrangement = Arrangement.spacedBy(14.mpx)) {
-        Box(Modifier.fillMaxWidth(0.7f).height(40.mpx).background(bar, RoundedCornerShape(10.mpx)))
-        Box(Modifier.fillMaxWidth(0.25f).height(16.mpx).background(bar, RoundedCornerShape(8.mpx)))
+        Box(Modifier.fillMaxWidth(0.7f).height(40.mpx).background(bar, RoundedCornerShape(4.mpx)))
+        Box(Modifier.fillMaxWidth(0.25f).height(16.mpx).background(bar, RoundedCornerShape(4.mpx)))
         Box(Modifier.fillMaxWidth().height(6.mpx).background(bar, RoundedCornerShape(3.mpx)))
-        Box(Modifier.fillMaxWidth(0.95f).height(14.mpx).background(bar, RoundedCornerShape(7.mpx)))
-        Box(Modifier.fillMaxWidth(0.8f).height(14.mpx).background(bar, RoundedCornerShape(7.mpx)))
+        Box(Modifier.fillMaxWidth(0.95f).height(14.mpx).background(bar, RoundedCornerShape(4.mpx)))
+        Box(Modifier.fillMaxWidth(0.8f).height(14.mpx).background(bar, RoundedCornerShape(4.mpx)))
     }
 }
 
@@ -1354,9 +1354,9 @@ internal fun NoGuideCard() {
     val bar = StageColors.Text.copy(alpha = 0.06f)
     Column(verticalArrangement = Arrangement.spacedBy(14.mpx)) {
         GuideStatusText(stringResource(R.string.content_no_guide), stageText(22, 700), StageColors.Muted)
-        Box(Modifier.fillMaxWidth(0.45f).height(16.mpx).background(bar, RoundedCornerShape(8.mpx)))
-        Box(Modifier.fillMaxWidth().height(14.mpx).background(bar, RoundedCornerShape(7.mpx)))
-        Box(Modifier.fillMaxWidth(0.75f).height(14.mpx).background(bar, RoundedCornerShape(7.mpx)))
+        Box(Modifier.fillMaxWidth(0.45f).height(16.mpx).background(bar, RoundedCornerShape(4.mpx)))
+        Box(Modifier.fillMaxWidth().height(14.mpx).background(bar, RoundedCornerShape(4.mpx)))
+        Box(Modifier.fillMaxWidth(0.75f).height(14.mpx).background(bar, RoundedCornerShape(4.mpx)))
     }
 }
 
@@ -1397,11 +1397,11 @@ internal fun ChannelListSkeleton(modifier: Modifier = Modifier) {
     Column(modifier.graphicsLayer { alpha = pulse.value }) {
         repeat(8) {
             Row(Modifier.fillMaxWidth().height(84.mpx).padding(horizontal = 20.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(40.mpx).height(16.mpx).background(bar, RoundedCornerShape(8.mpx)))
-                Box(Modifier.size(76.mpx, 54.mpx).background(bar, RoundedCornerShape(12.mpx)))
+                Box(Modifier.width(40.mpx).height(16.mpx).background(bar, RoundedCornerShape(4.mpx)))
+                Box(Modifier.size(76.mpx, 54.mpx).background(bar, RoundedCornerShape(4.mpx)))
                 Column(verticalArrangement = Arrangement.spacedBy(8.mpx)) {
-                    Box(Modifier.width(220.mpx).height(18.mpx).background(bar, RoundedCornerShape(9.mpx)))
-                    Box(Modifier.width(300.mpx).height(12.mpx).background(bar, RoundedCornerShape(6.mpx)))
+                    Box(Modifier.width(220.mpx).height(18.mpx).background(bar, RoundedCornerShape(4.mpx)))
+                    Box(Modifier.width(300.mpx).height(12.mpx).background(bar, RoundedCornerShape(4.mpx)))
                 }
             }
         }

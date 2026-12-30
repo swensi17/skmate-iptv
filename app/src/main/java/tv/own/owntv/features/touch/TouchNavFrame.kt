@@ -108,7 +108,7 @@ private fun OverPicture(modifier: Modifier) {
     }
     if (!shown) return
     Row(
-        modifier.padding(top = 20.dp).clip(RoundedCornerShape(20.dp)).background(OverPictureFill).padding(6.dp),
+        modifier.padding(top = 20.dp).clip(RoundedCornerShape(4.dp)).background(OverPictureFill).padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) { Buttons(Color.White) }
 }
@@ -129,7 +129,7 @@ internal fun TouchBack(modifier: Modifier, onBack: () -> Unit) {
     if (!TouchNav.buttons) return
     val real = Density(LocalConfiguration.current.densityDpi / DISPLAY_BASE_DPI)
     CompositionLocalProvider(LocalDensity provides real) {
-        Box(modifier.padding(12.dp).clip(RoundedCornerShape(16.dp)).background(OverPictureFill)) {
+        Box(modifier.padding(12.dp).clip(RoundedCornerShape(4.dp)).background(OverPictureFill)) {
             TouchButton(OwnTVIcon.BACK, stringResource(R.string.common_back), Color.White, onBack)
         }
     }
@@ -139,7 +139,7 @@ internal fun TouchBack(modifier: Modifier, onBack: () -> Unit) {
 @Composable
 private fun TouchButton(icon: OwnTVIcon, label: String, ink: Color, onClick: () -> Unit) {
     Column(
-        Modifier.size(ButtonSize).focusProperties { canFocus = false }.clip(RoundedCornerShape(16.dp))
+        Modifier.size(ButtonSize).focusProperties { canFocus = false }.clip(RoundedCornerShape(4.dp))
             .background(ink.copy(alpha = 0.08f))
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),

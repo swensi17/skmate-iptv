@@ -19,12 +19,14 @@ import java.util.concurrent.ConcurrentHashMap
  * without the network the kept ones serve, of whatever age. The author changes the catalogue at any time ([news]); the
  * well-known films are asked for once a day.
  */
+@Suppress("TooManyFunctions")
 class KinoStore(context: Context, private val http: HttpClient) {
     private class Known(val at: Long, val titles: KnownTitles)
 
     private val knownFile = File(context.filesDir, "kino_$KNOWN")
     private val keep = KinoKeep(File(context.filesDir, "kino_hall")) { http.getText(SERVER + it) }
     private val tubes = KinoTubePages { http.getText(SERVER + it) }
+    private val queue = ClipQueue(tubes)
     private val facts = ConcurrentHashMap<String, ClipFacts>()
     private val knownLock = Mutex()
     private var known: Known? = null
@@ -49,6 +51,11 @@ class KinoStore(context: Context, private val http: HttpClient) {
         val key = item.siteKey ?: return null
         return facts[key] ?: asked("about") { ClipFacts.of(http.getText("${SERVER}about-$key.json")) }
             ?.also { facts[key] = it }
+    }
+
+    /** What plays before and after [item] among the clips of [all] categories. */
+    suspend fun sides(item: KinoItem, all: List<KinoTube>): ClipSides = withContext(Dispatchers.Default) {
+        queue.around(item, all, { allOf(it) }) { about(item)?.channel }
     }
 
     /** What viewers marked in the video of that [name] ([SkipNames]); null: nothing, or it did not come. */

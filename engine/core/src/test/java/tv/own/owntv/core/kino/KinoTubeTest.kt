@@ -178,6 +178,39 @@ class KinoTubeTest {
     }
 
     @Test
+    fun `the categories stand as the author set them`() {
+        val films = (0 until 30).joinToString(",") {
+            val genre = if (it % 2 == 1) "комедия" else "драма"
+            """{"id":"m$it","k":"m","n":"Фильм $it","y":${if (it == 0) 1927 else 2000 + it % 20},"g":["$genre"],"c":[],""" +
+                """"p":"/p.jpg","b":"/b.jpg","v":${100 - it},"r":5,"d":"","s":"studios","yt":["f$it"]}"""
+        }
+        val tubes = """{"id":"UC1","n":"Топлес","c":2,"v":[${rows(1..2)}]},""" +
+            """{"id":"c-0000aaaa","n":"Вечер","c":1,"f":["m0","m1"],"v":[["key3","Ролик 3",60,"2026-12","юмор"]]},""" +
+            """{"id":"c-0000bbbb","n":"Только фильмы","c":0,"f":["m3"],"v":[]},""" +
+            """{"id":"comedy","n":"Смешное","c":2,"f":[],"v":[${rows(4..5)}]}"""
+        val plan = ""","rows":["c-0000bbbb","drama","comedy","c-0000aaaa","UC1","rest"],"hid":["rest"],"names":{"drama":"Драма"}"""
+        val hall = hall(""","since":1990,"tubes":[$tubes]$plan""", films)
+        val made = kinoRows(hall.films, hall, GregorianCalendar(2026, 5, 1)).map { it as KinoFilms }
+        assertEquals(listOf("c-0000bbbb", "drama", "comedy", "c-0000aaaa", "UC1"), made.map { it.planId })
+        assertEquals(listOf("POSTER", "POSTER", "WIDE", "WIDE", "WIDE"), made.map { it.look.name })
+        assertEquals("Драма", made[1].title)
+        assertEquals("a film chosen by hand is shown whatever its year", listOf("Фильм 0", "Фильм 1", "Ролик 3"), made[3].items.map { it.name })
+        assertEquals(listOf("Ролик 4", "Ролик 5"), made[2].items.map { it.name }.take(2))
+        assertFalse("it stands in its own category", made[2].items.any { it.name == "Фильм 1" })
+        assertFalse(made[3].hasMore)
+        assertEquals(listOf("юмор"), hall.tubes[1].clips.single().genres)
+        assertEquals(3, emptyMap<String, KinoTubePages.Had>().shelfOf(hall.tubes[1]).size)
+    }
+
+    @Test
+    fun `clips of another time are not mixed with those the author put instead`() = runBlocking {
+        val pages = pages(130)
+        pages.more(hall(""","tubes":[${tube("a", 130, 1..20)}]""").tubes.single())
+        val now = hall(""","tubes":[${tube("a", 130, 300..319)}]""").tubes.single()
+        assertEquals(now.clips.map { it.key }, pages.had.value.clipsOf(now).map { it.key })
+    }
+
+    @Test
     fun `a clip left half way is found by its number`() {
         val clips = KinoReader.clipsOf("""{"v":[${rows(1..200)}]}""")
         assertEquals("every clip has a number of its own", 200, clips.map { it.playId(0) }.distinct().size)

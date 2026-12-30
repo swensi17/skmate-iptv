@@ -116,8 +116,8 @@ internal fun MobileButton(
     val accent = mobileAccent
     val ink = if (filled) onMobileAccent else accent
     Row(
-        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
-            .then(if (filled) Modifier.background(accent) else Modifier.border(1.5.dp, accent, RoundedCornerShape(24.dp)))
+        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(4.dp))
+            .then(if (filled) Modifier.background(accent) else Modifier.border(1.5.dp, accent, RoundedCornerShape(4.dp)))
             .graphicsLayer { alpha = if (enabled) 1f else DISABLED }
             .clickable(enabled = enabled, role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
             .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -176,7 +176,7 @@ internal fun MobileProblem(text: String, art: MobileArt, modifier: Modifier = Mo
         gone()
     }
     val palette = LocalStagePalette.current
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(4.dp)
     Column(
         modifier.padding(24.dp).widthIn(max = 320.dp).shadow(12.dp, shape).clip(shape).background(palette.page).border(1.dp, palette.ink.copy(alpha = 0.1f), shape)
             .clickable(onClick = onGone).padding(20.dp).semantics { liveRegion = LiveRegionMode.Assertive },

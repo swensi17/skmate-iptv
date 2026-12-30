@@ -276,10 +276,14 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
 
         override fun onStateChange(youTubePlayer: YouTubePlayer, state: PlayerConstants.PlayerState) {
             when (state) {
-                PlayerConstants.PlayerState.ENDED -> over = true
+                PlayerConstants.PlayerState.ENDED -> {
+                    playing = false
+                    over = true
+                }
                 PlayerConstants.PlayerState.PLAYING -> {
                     started = true
                     playing = true
+                    over = false
                 }
                 PlayerConstants.PlayerState.PAUSED -> playing = false
                 PlayerConstants.PlayerState.UNSTARTED -> nearer(FOUND)

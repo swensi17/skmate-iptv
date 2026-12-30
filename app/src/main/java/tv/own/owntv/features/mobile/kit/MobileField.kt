@@ -83,7 +83,7 @@ internal fun MobileField(
 @Composable
 private fun FieldBox(empty: Boolean, example: String, field: @Composable () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(14.dp))
+        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(4.dp))
             .background(StageColors.Ink.copy(alpha = 0.07f)).padding(horizontal = 14.dp, vertical = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -111,7 +111,7 @@ internal fun MobileSearchField(value: String, onChange: (String) -> Unit, modifi
             modifier = modifier,
             decorationBox = { field ->
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(4.dp))
                         .background(StageColors.Ink.copy(alpha = 0.07f)).padding(start = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

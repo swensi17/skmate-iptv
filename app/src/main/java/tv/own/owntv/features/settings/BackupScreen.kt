@@ -186,7 +186,7 @@ fun BackupScreen(
                 runCatching { SavedCopies.beside(last?.path.orEmpty(), context.cacheDir) }.getOrDefault(emptyList())
             }
         }
-        val cardShape = RoundedCornerShape(26.mpx)
+        val cardShape = RoundedCornerShape(4.mpx)
         Row(
             Modifier
                 .padding(top = 26.mpx)
@@ -708,8 +708,8 @@ private fun CheckRow(
 @Composable
 private fun BackupTool(text: String, icon: OwnTVIcon, modifier: Modifier = Modifier, onClick: () -> Unit) {
     StageSurface(
-        onClick = onClick, radius = 15.mpx, modifier = modifier.height(roomFor(42.mpx, 16.mpxSp)),
-        idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
+        onClick = onClick, radius = 4.mpx, modifier = modifier.height(roomFor(42.mpx, 16.mpxSp)),
+        idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(4.mpx)),
     ) { focused ->
         val c = if (focused) stageAccent.onAccent else StageColors.Text
         Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {

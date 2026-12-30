@@ -34,13 +34,15 @@ import tv.own.owntv.ui.theme.StageColors
 internal fun PhoneJumps(vm: KinoViewModel, modifier: Modifier) {
     val scope = rememberCoroutineScope()
     Row(
-        modifier.shadow(6.dp, Corners).clip(Corners).background(LocalStagePalette.current.page).background(StageColors.ControlFill)
+        modifier.shadow(6.dp, Corners).clip(Corners)
+            .background(LocalStagePalette.current.page).background(StageColors.ControlFill)
             .border(1.dp, StageColors.Text.copy(alpha = 0.08f), Corners),
     ) {
         KinoJump.entries.forEach { to ->
             val word = stringResource(to.title)
             Box(
-                Modifier.size(52.dp, JumpTall).clickable(role = Role.Button, onClick = felt { scope.launch { vm.jump(to) } })
+                Modifier.size(52.dp, JumpTall)
+                    .clickable(role = Role.Button, onClick = felt { scope.launch { vm.jump(to) } })
                     .semantics { contentDescription = word },
                 Alignment.Center,
             ) { OwnTVIcon(to.icon, StageColors.Text, Modifier.size(22.dp)) }
@@ -48,7 +50,7 @@ internal fun PhoneJumps(vm: KinoViewModel, modifier: Modifier) {
     }
 }
 
-private val Corners = RoundedCornerShape(12.dp)
+private val Corners = RoundedCornerShape(4.dp)
 private val JumpTall = 44.dp
 
 /** The first cards of a long list stand under the jumps, not behind them. */

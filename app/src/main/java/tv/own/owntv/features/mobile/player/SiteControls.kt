@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.mobile.player
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -49,10 +50,13 @@ import tv.own.owntv.features.mobile.kit.onMobileAccent
 import tv.own.owntv.player.SiteEngine
 import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.endlessMarquee
 import tv.own.owntv.ui.components.formatTimestamp
+import tv.own.owntv.ui.components.marqueeOverflow
 
 private const val SECOND_MS = 1_000L
 private const val SHADE = 0.45f
+private const val PALE = 0.35f
 
 /** The phone player's buttons over the clip of a site, which has no [MobilePlayback] of its own. */
 @Composable
@@ -96,7 +100,7 @@ private fun TopButtons(engine: SiteEngine, onBack: () -> Unit, onMore: () -> Uni
     Row(modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
         MobileIconButton(OwnTVIcon.BACK, stringResource(R.string.common_back), onBack, tint = Color.White, mirrored = true)
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
-            Text(meta.title.orEmpty(), style = MobileType.Row, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(meta.title.orEmpty(), Modifier.endlessMarquee(), style = MobileType.Row, color = Color.White, maxLines = 1, overflow = marqueeOverflow(true))
             meta.subtitle?.let {
                 Text(it, style = MobileType.Line, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -109,21 +113,36 @@ private fun TopButtons(engine: SiteEngine, onBack: () -> Unit, onMore: () -> Uni
 private fun MiddleButtons(engine: SiteEngine, onTouch: () -> Unit, modifier: Modifier) {
     val playing by engine.isPlaying.collectAsStateWithLifecycle()
     val step by engine.seekStepMs.collectAsStateWithLifecycle()
+    val isInList by engine.isInList.collectAsStateWithLifecycle()
+    val nav by engine.nav.collectAsStateWithLifecycle()
     // Back on the left and forward on the right in every language, as the time line runs.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(modifier, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { onTouch(); engine.seekBy(-step) }, tint = Color.White)
-            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), CircleShape).padding(6.dp)) {
+            if (isInList) {
+                SideButton(OwnTVIcon.SKIP_PREVIOUS, R.string.settings_remote_button_previous, nav.hasPrev, engine::previous)
+            } else {
+                MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { onTouch(); engine.seekBy(-step) }, tint = Color.White)
+            }
+            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), RoundedCornerShape(4.dp)).padding(6.dp)) {
                 MobileIconButton(
                     if (playing) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
                     stringResource(if (playing) R.string.home_trending_pause else R.string.home_trending_play),
                     { onTouch(); engine.togglePlayPause() }, tint = onMobileAccent, filled = true,
                 )
             }
-            MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { onTouch(); engine.seekBy(step) }, tint = Color.White)
+            if (isInList) {
+                SideButton(OwnTVIcon.SKIP_NEXT, R.string.settings_remote_button_next, nav.hasNext, engine::next)
+            } else {
+                MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { onTouch(); engine.seekBy(step) }, tint = Color.White)
+            }
         }
     }
 }
+
+/** To the clip beside this one; at the end of the list it is pale and does nothing. */
+@Composable
+private fun SideButton(icon: OwnTVIcon, @StringRes label: Int, isOn: Boolean, onClick: () -> Unit) =
+    MobileIconButton(icon, stringResource(label), { if (isOn) onClick() }, tint = Color.White.copy(alpha = if (isOn) 1f else PALE), filled = true)
 
 @Composable
 private fun ClipLine(engine: SiteEngine, onTouch: () -> Unit, modifier: Modifier) {

@@ -210,7 +210,7 @@ internal fun SquareButton(
 /** What a button of an icon alone is called aloud. */
 internal fun Modifier.named(label: String): Modifier = semantics { contentDescription = label }
 
-private val MarkShape = RoundedCornerShape(8.mpx)
+private val MarkShape = RoundedCornerShape(4.mpx)
 internal const val POSTER_TALL = 1.5f
 private const val BUTTON = 84
 private const val MARK = 24

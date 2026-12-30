@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -43,6 +43,7 @@ import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.theme.MotionPrefs
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -144,7 +145,7 @@ internal fun BoxScope.FilmOver(wind: FilmWind, isUp: Boolean, isFine: Boolean, i
     SkipButton(isUp, canShow = isFine && isAlone, play)
 }
 
-/** A dark circle at the side the film goes to: the arrows, the seconds of this run and the new place. */
+/** A dark plate at the side the film goes to: the arrows, the seconds of this run and the new place. */
 @Composable
 private fun FilmWound(wind: FilmWind, isHidden: Boolean) {
     AnimatedVisibility(
@@ -157,8 +158,8 @@ private fun FilmWound(wind: FilmWind, isHidden: Boolean) {
             val edge = maxWidth * EDGE
             Box(
                 Modifier.align(if (isBack) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight)
-                    .absolutePadding(left = edge, right = edge).size(CIRCLE.mpx)
-                    .background(Color.Black.copy(alpha = DARK), CircleShape),
+                    .absolutePadding(left = edge, right = edge).size(PLATE.mpx)
+                    .background(Color.Black.copy(alpha = DARK), RoundedCornerShape(StageRadii.Plate)),
                 Alignment.Center,
             ) { WoundWords(run, isBack) }
         }
@@ -183,7 +184,7 @@ private const val IN_MS = 120
 private const val OUT_MS = 200
 private const val EDGE = 0.14f
 private const val DARK = 0.55f
-private const val CIRCLE = 184
+private const val PLATE = 184
 private const val ICON = 44
 private const val COUNT = 26
 private const val PLACE = 20

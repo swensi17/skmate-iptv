@@ -94,7 +94,7 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
                         items(row.items, key = { it.key }) { film ->
                             FilmCard(film, row.look, row.items.indexOf(film) + 1) { onFilm(film) }
                         }
-                        row.tube?.takeIf { it.hasMore }?.let { tube ->
+                        row.tube?.takeIf { row.hasMore }?.let { tube ->
                             item(key = ALL_CLIPS) {
                                 Picture(Wide, WideTall, { onTube(tube) }) { kinoClipsArt(tube, 24.dp, MobileType.Button, MobileType.Line) }
                             }
@@ -150,7 +150,7 @@ internal fun WideCard(film: KinoItem, modifier: Modifier = Modifier.width(Wide),
     Column(modifier.clip(Round).clickable(onClick = felt(action = onClick))) {
         Box(Modifier.fillMaxWidth().aspectRatio(Wide / WideTall)) {
             PosterArt(film.wide, Modifier.fillMaxSize())
-            ClipTime(film, MobileType.Label, edge = 6.dp, inner = 5.dp, radius = 5.dp)
+            ClipTime(film, MobileType.Label, edge = 6.dp, inner = 5.dp, radius = 4.dp)
             progress?.let { MobileProgress(it, Modifier.align(Alignment.BottomCenter).padding(8.dp)) }
         }
         Text(
@@ -198,7 +198,7 @@ private fun Name(text: String, modifier: Modifier = Modifier) =
 private fun Quiet(text: String, modifier: Modifier) =
     Text(text, modifier, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
-private val Corner = 12.dp
+private val Corner = 4.dp
 private val Round = RoundedCornerShape(Corner)
 private val PosterWide = 110.dp
 private val PhonePlace = PlaceLook(171.dp, 4.dp, 31.dp, 8.dp, rooms = listOf(48.dp, 68.dp, 124.dp))

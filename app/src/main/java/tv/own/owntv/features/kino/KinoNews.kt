@@ -62,7 +62,7 @@ internal fun linesOf(view: KinoView, going: List<KinoGoing>): List<KinoLine> {
     val rows = view.rows.map { row ->
         when (row) {
             is KinoFilms -> {
-                val all = ALL_CLIPS.takeIf { row.tube?.hasMore == true }
+                val all = ALL_CLIPS.takeIf { row.hasMore }
                 KinoLine(row.key, row.items.map { it.key } + listOfNotNull(all))
             }
             is KinoTiles -> KinoLine(row.key, row.tiles.map { it.id })

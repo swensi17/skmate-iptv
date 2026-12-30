@@ -101,7 +101,7 @@ internal fun LazyListScope.kinoRows(going: List<KinoGoing>, rows: List<KinoRow>,
             when (row) {
                 is KinoFilms -> kinoStrip(
                     row.key, name, row.items, keys.place, edges, { it.key }, isFirst,
-                    last = row.tube?.takeIf { it.hasMore }?.let { tube ->
+                    last = row.tube?.takeIf { row.hasMore }?.let { tube ->
                         { card -> AllCard(tube, card) { keys.onTube(tube, "${row.key}|$ALL_CLIPS") } }
                     },
                 ) { film, card ->
@@ -249,7 +249,7 @@ internal fun KinoCard(
             film.name, onClick, width, width * (WIDE_TALL / WIDE.toFloat()), modifier, about = about, progress = progress,
         ) {
             VodPosterArt(film.wide, OwnTVIcon.MOVIES)
-            ClipTime(film, stageText(TIME, MEDIUM), edge = 10.mpx, inner = 8.mpx, radius = 7.mpx)
+            ClipTime(film, stageText(TIME, MEDIUM), edge = 10.mpx, inner = 8.mpx, radius = 4.mpx)
         }
         else -> StagePoster(film.name, onClick, width, width * TALL, modifier, about = about, progress = progress) {
             VodPosterArt(film.poster, OwnTVIcon.MOVIES)

@@ -1,8 +1,6 @@
 package tv.own.owntv.player
 
 import androidx.compose.foundation.background
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -10,26 +8,31 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -37,10 +40,13 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.core.uispec.ControlLook
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -80,12 +86,16 @@ internal fun TvBoxActionRow(
     val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
     val narrow = tilesOverflow(actions.size, (bar.tileWidth ?: TILE_LEAST).mpx)
     val tileWidth = bar.tileWidth ?: TILE_NARROW.takeIf { narrow }
+    // The tiles touch, thin lines between them; none at the side of the white one.
+    val isJoined = bar.tileWidth == null
+    var held by remember { mutableIntStateOf(-1) }
     androidx.compose.foundation.layout.Row(
-        modifier.fillMaxWidth().runsSideways(narrow),
-        horizontalArrangement = if (bar.tileWidth != null) Arrangement.SpaceEvenly else Arrangement.SpaceBetween,
+        modifier.fillMaxWidth().onFocusChanged { if (!it.hasFocus) held = -1 }.runsSideways(narrow),
+        horizontalArrangement = if (isJoined) Arrangement.Start else Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.Top,
     ) {
         actions.forEachIndexed { i, action ->
+            val hasEdge = isJoined && i > 0
             val interaction = remember { MutableInteractionSource() }
             val focused = interaction.collectIsFocusedAsState().value
             // OK acts on release, and only for a press that also went down here: the release of the OK
@@ -99,11 +109,11 @@ internal fun TvBoxActionRow(
                 // A favourite is told by its whole heart, not by a colour.
                 action.active && action.icon == OwnTVIcon.FAVORITE -> own ?: ink
                 action.active -> own ?: if (bar.accent != null) accent else tv.own.owntv.ui.theme.liveAccent
-                else -> own ?: ink.copy(alpha = 0.86f)
+                else -> own ?: ink
             }
             val disc = (DISC_DP * scale).mpx
             val shape = when (bar.shape) {
-                "SQUARE" -> RoundedCornerShape(4.mpx)
+                null, "SQUARE" -> RoundedCornerShape(StageRadii.Tool)
                 "ROUNDED" -> RoundedCornerShape((bar.radius ?: ROUNDED_DP).mpx)
                 else -> androidx.compose.foundation.shape.CircleShape
             }
@@ -127,13 +137,17 @@ internal fun TvBoxActionRow(
                                 leavesRow(e.key, first = i == 0, last = i == actions.lastIndex, direction)
                         }
                     }
+                    .onFocusChanged { if (it.isFocused) held = i }
                     .focusable(interactionSource = interaction)
-                    .pointerPress(action.onClick),
+                    .pointerPress(action.onClick)
+                    .then(if (hasEdge && held != i && held != i - 1) Modifier.tileEdge() else Modifier)
+                    .background(if (focused) accent else idle, shape)
+                    .padding(top = 12.mpx, bottom = 14.mpx),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.mpx),
+                verticalArrangement = Arrangement.spacedBy(4.mpx),
             ) {
                 Box(
-                    Modifier.size(disc).background(if (focused) accent else idle, shape),
+                    Modifier.size(disc),
                     contentAlignment = Alignment.Center,
                 ) {
                     val glyph = look.glyph
@@ -154,8 +168,10 @@ internal fun TvBoxActionRow(
                 if (bar.captions != false && look.glyph != "TEXT") {
                     Text(
                         look.label ?: action.label,
-                        style = stageText(CAPTION_SP * (bar.captionSizePercent ?: FULL) / FULL, if (focused) 700 else 500),
-                        color = if (focused) ink else ink.copy(alpha = 0.78f),
+                        style = stageText(
+                            CAPTION_SP * (bar.captionSizePercent ?: FULL) / FULL, if (focused) 700 else 500,
+                        ).copy(shadow = CaptionShadow.takeIf { !focused }),
+                        color = if (focused) onAccent else ink,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 4.mpx),
                     )
@@ -165,8 +181,19 @@ internal fun TvBoxActionRow(
     }
 }
 
+/** The line at the side of a tile where the one before it ends. */
+private fun Modifier.tileEdge(): Modifier = drawBehind {
+    val x = if (layoutDirection == LayoutDirection.Rtl) size.width else 0f
+    val line = Color.White.copy(alpha = EDGE_LIGHT)
+    drawLine(line, Offset(x, size.height * EDGE_FROM), Offset(x, size.height * EDGE_TO), 1.mpx.toPx())
+}
+
+private val CaptionShadow = Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), blurRadius = 4f)
+private const val EDGE_LIGHT = 0.24f
+private const val EDGE_FROM = 0.26f
+private const val EDGE_TO = 0.74f
 private const val FULL = 100
-private const val DISC_DP = 64
+private const val DISC_DP = 44
 
 /** The least width a tile still reads at, and its width in a row that runs sideways. */
 private const val TILE_LEAST = 84
@@ -379,7 +406,7 @@ private const val RECENT_TITLE = 20
 private const val RECENT_GAP = 14
 private const val RECENT_CARD_W = 184
 private const val RECENT_CARD_H = 122
-private const val RECENT_RADIUS = 12
+private const val RECENT_RADIUS = 4
 private const val RECENT_PAD = 12
 private const val RECENT_PAD_TOP = 10
 private const val RECENT_LOGO = 70

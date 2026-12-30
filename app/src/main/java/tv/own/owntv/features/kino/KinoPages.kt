@@ -223,7 +223,10 @@ internal fun KinoReelScreen(vm: KinoViewModel) {
                 line = if (reel.item.isParted) stringResource(R.string.kino_part, reel.part + 1) else null,
                 isAsked = told.waits,
             ),
-            film = remember(reel) { ReelFilm(reel.startMs, { at, length -> vm.keep(reel, at, length) }) { vm.over(reel) } },
+            film = remember(reel) {
+                ReelFilm(reel.startMs, reel.item.isClip, { at, length -> vm.keep(reel, at, length) }) { vm.over(reel) }
+            },
+            sides = rememberSides(reel, vm),
             onExit = vm::stop,
         )
     }

@@ -64,8 +64,9 @@ internal val KinoRowId.title: Int
 
 /** A row of a playlist's category is called as the category is, a channel's as the channel. */
 @Composable
-internal fun KinoRow.named(): String = (this as? KinoFilms)?.let { row -> row.tube?.name ?: row.folder?.let { folderName(it) } }
-    ?: stringResource(id.title)
+internal fun KinoRow.named(): String = title ?: (this as? KinoFilms)?.let { row ->
+    row.tube?.name?.takeIf { id == KinoRowId.TUBE } ?: row.folder?.let { folderName(it) }
+} ?: stringResource(id.title)
 
 @Composable
 private fun folderName(folder: String): String = when {

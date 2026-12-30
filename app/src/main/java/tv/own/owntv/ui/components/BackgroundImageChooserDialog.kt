@@ -154,7 +154,7 @@ internal fun QrBeside(qr: android.graphics.Bitmap?, lines: @Composable () -> Uni
     // Read from the sofa, so it is as big as the popup lets it be; a phone's narrow popup keeps it small.
     val size = (maxWidth * QR_SHARE).coerceIn(200.mpx, 340.mpx)
     val card = @Composable {
-        Box(Modifier.size(size).clip(RoundedCornerShape(16.mpx)).background(Color.White).padding(12.mpx)) {
+        Box(Modifier.size(size).clip(RoundedCornerShape(4.mpx)).background(Color.White).padding(12.mpx)) {
             qr?.let {
                 androidx.compose.foundation.Image(
                     bitmap = it.asImageBitmap(),

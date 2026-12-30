@@ -109,7 +109,7 @@ fun AccentPopup(
                 Modifier
                     .height(roomFor(54.mpx, 19.mpxSp))
                     .drawBehind { drawOuterRing(a.focus, 3.mpx.toPx(), 22.mpx.toPx()) }
-                    .background(a.accent, RoundedCornerShape(22.mpx))
+                    .background(a.accent, RoundedCornerShape(4.mpx))
                     .padding(horizontal = 26.mpx),
                 horizontalArrangement = Arrangement.spacedBy(10.mpx),
                 verticalAlignment = Alignment.CenterVertically,
@@ -245,7 +245,7 @@ fun StageColorPopup(
                     StageFieldRow(
                         // The height of the buttons beside it, outlined like them: one row of three controls.
                         modifier = Modifier.width(520.mpx).height(roomFor(BOTTOM_ROW_H.mpx, 26.mpxSp, 20.mpxSp))
-                            .border(1.5.mpx, StageColors.Text.copy(alpha = 0.25f), RoundedCornerShape(12.mpx)),
+                            .border(1.5.mpx, StageColors.Text.copy(alpha = 0.25f), RoundedCornerShape(4.mpx)),
                         icon = OwnTVIcon.PENCIL,
                         label = stringResource(R.string.settings_hex_code),
                         value = hexInput,
@@ -342,7 +342,7 @@ private fun ColorField(hue: Float, sat: Float, value: Float, onHue: (Float) -> U
     val hueColor = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
     Column {
         EditBox(
-            radius = 22.mpx,
+            radius = 4.mpx,
             onX = { dx -> onSat((sat + dx * 0.04f).coerceIn(0f, 1f)) },
             onY = { dy -> onValue((value - dy * 0.04f).coerceIn(0f, 1f)) },
         ) {
@@ -350,7 +350,7 @@ private fun ColorField(hue: Float, sat: Float, value: Float, onHue: (Float) -> U
                 Modifier
                     .fillMaxWidth()
                     .height(330.mpx)
-                    .clip(RoundedCornerShape(22.mpx))
+                    .clip(RoundedCornerShape(4.mpx))
                     .background(Brush.horizontalGradient(listOf(Color.White, hueColor)))
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black))),
             ) {

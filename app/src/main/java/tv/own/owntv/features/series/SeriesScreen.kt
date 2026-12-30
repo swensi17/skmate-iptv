@@ -1818,10 +1818,10 @@ private fun EpisodeView(
                                 onClick = { startEpisode(ep) },
                                 onLongClick = { openMenu(ep) },
                                 height = fittedRow(roomFor(138.mpx, 24.mpxSp, 17.mpxSp, 16.mpxSp)),
-                                horizontalPadding = 22.mpx, gap = 24.mpx, radius = 24.mpx,
+                                horizontalPadding = 22.mpx, gap = 24.mpx, radius = 4.mpx,
                                 modifier = epModifierFor(index, ep).fillMaxWidth(),
                             ) { focused ->
-                                Box(Modifier.size(224.mpx, 126.mpx).clip(RoundedCornerShape(14.mpx))) {
+                                Box(Modifier.size(224.mpx, 126.mpx).clip(RoundedCornerShape(4.mpx))) {
                                     EpisodeStill(episodeStillUrl(meta, series, "w300"), null)
                                 }
                                 Column(Modifier.weight(1f)) {

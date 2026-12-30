@@ -119,7 +119,7 @@ fun MediaDetailsScreen(details: MediaDetailsUi, onExit: () -> Unit, modifier: Mo
                     if (!details.posterUrl.isNullOrBlank()) {
                         AsyncImage(
                             model = details.posterUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.width(220.mpx).aspectRatio(2f / 3f).clip(RoundedCornerShape(20.mpx)),
+                            modifier = Modifier.width(220.mpx).aspectRatio(2f / 3f).clip(RoundedCornerShape(4.mpx)),
                         )
                     }
                     Column(Modifier.weight(1f)) {

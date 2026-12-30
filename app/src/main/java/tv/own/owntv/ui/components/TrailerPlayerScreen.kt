@@ -41,9 +41,11 @@ import androidx.tv.material3.Text
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
+import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.kino.SkipNames
 import tv.own.owntv.core.metadata.TrailerKeys
+import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.device.Device
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileIconButton
@@ -69,7 +71,7 @@ import tv.own.owntv.ui.theme.stageText
  * A trailer inside the app, over everything: the site's own player as a bare picture under the controls of the film
  * player. Until the clip moves the film's [face] fills with light. [videoKey] may hold several clips, the best first;
  * when none plays, a word about it and a button to close. The app never leaves for YouTube. With [film] it is no
- * trailer but the whole film; a trailer keeps no place.
+ * trailer but the whole film; a trailer keeps no place. The clips on its [sides] follow it: the next one by itself.
  */
 @Suppress("FunctionNaming")
 @Composable
@@ -77,6 +79,7 @@ internal fun TrailerPlayerScreen(
     videoKey: String,
     face: FilmFace,
     film: ReelFilm? = null,
+    sides: ReelSides? = null,
     onExit: () -> Unit,
 ) =
     // Video keeps its dark chrome in every theme.
@@ -95,8 +98,8 @@ internal fun TrailerPlayerScreen(
         }
         LaunchedEffect(reel.over) {
             if (!reel.over) return@LaunchedEffect
-            film?.onPlace?.invoke((reel.length * MS).toLong(), (reel.length * MS).toLong())
-            if (film != null) film.onOver() else onExit()
+            // With a next one its card is on the screen now, or the buttons that lead to it.
+            if (film == null) onExit() else film.end(reel, isLast = sides?.next == null)
         }
         if (film != null) {
             LaunchedEffect(reel, reel.started) {
@@ -121,9 +124,9 @@ internal fun TrailerPlayerScreen(
         }
         val told = if (film == null) face.copy(line = stringResource(R.string.home_trending_trailer)) else face
         if (frame == null || reel.failed) {
-            trailerBlocked(film != null, onExit)
+            trailerFailed(film, sides, onExit)
         } else {
-            trailerWindow(reel, frame, told, marksOf(videoKey, film), onExit)
+            trailerWindow(reel, frame, told, marksOf(videoKey, film), sides, onExit)
         }
     }
 
@@ -135,7 +138,19 @@ private fun clipsOf(key: String): List<String> =
     if (SiteTalk.isSite(key)) listOf(key) else TrailerKeys.split(key).ifEmpty { listOf(key) }
 
 /** A whole film in the trailer's player: where it begins, who keeps the place in it, and what comes when it is over. */
-class ReelFilm(val startMs: Long, val onPlace: (atMs: Long, lengthMs: Long) -> Unit, val onOver: () -> Unit) {
+class ReelFilm(
+    val startMs: Long,
+    /** Of a channel: it is called a video, not a film. */
+    val isClip: Boolean,
+    val onPlace: (atMs: Long, lengthMs: Long) -> Unit,
+    val onOver: () -> Unit,
+) {
+    internal fun end(reel: TrailerReel, isLast: Boolean) {
+        val length = (reel.length * MS).toLong()
+        onPlace(length, length)
+        if (isLast) onOver()
+    }
+
     internal fun keep(reel: TrailerReel) {
         if (reel.started) onPlace((reel.second * MS).toLong(), (reel.length * MS).toLong())
     }
@@ -147,11 +162,19 @@ class ReelFilm(val startMs: Long, val onPlace: (atMs: Long, lengthMs: Long) -> U
  * [marks]: the name its ads are marked by ([SkipNames]).
  */
 @Composable
-private fun trailerWindow(reel: TrailerReel, frame: SiteFrame, face: FilmFace, marks: String?, onExit: () -> Unit) =
+private fun trailerWindow(
+    reel: TrailerReel,
+    frame: SiteFrame,
+    face: FilmFace,
+    marks: String?,
+    sides: ReelSides?,
+    onExit: () -> Unit,
+) =
     OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
         BackHandler { onExit() }
         SiteSleepEffect(onExit)
         val engine = rememberSiteEngine(reel, MediaMeta(title = face.name, subtitle = face.line))
+        LaunchedEffect(engine, sides) { engine.put(sides) }
         val skips = rememberFilmSkips(engine, remember(marks) { flowOf(marks) })
         val zoom by engine.zoomMode.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize().background(Color.Black).trapAllFocusExit().focusGroup()) {
@@ -161,10 +184,12 @@ private fun trailerWindow(reel: TrailerReel, frame: SiteFrame, face: FilmFace, m
             FilmWait(face, reel.come, isOver = reel.started)
             val isOurs = reel.started && !reel.isAd && !reel.isPlain
             CompositionLocalProvider(LocalFilmSkips provides skips) {
+                val next = sides?.follows?.takeIf { reel.over }
                 when {
+                    next != null -> upNext(next, hasFailed = false, onExit)
                     !isOurs -> trailerStand(reel, onExit)
-                    Device.mobile -> SiteControls(engine, onExit)
-                    else -> SiteHud(engine, onExit)
+                    // At the end the buttons come up anew.
+                    else -> key(reel.over) { if (Device.mobile) SiteControls(engine, onExit) else SiteHud(engine, onExit) }
                 }
             }
         }
@@ -186,10 +211,33 @@ private fun BoxScope.trailerTouchClose(onExit: () -> Unit) = Box(
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)).padding(8.dp),
 ) { MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), onExit, filled = true) }
 
+/** Its owner shows a clip on YouTube alone: the list goes on past it, as it does at an end. */
+@Composable
+private fun trailerFailed(film: ReelFilm?, sides: ReelSides?, onExit: () -> Unit) {
+    val connectivity = koinInject<ConnectivityObserver>()
+    val isOnline = remember(connectivity) { connectivity.isOnlineNow() }
+    val next = sides?.follows?.takeIf { isOnline }
+    if (next != null) {
+        OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
+            BackHandler { onExit() }
+            SiteSleepEffect(onExit)
+            Box(Modifier.fillMaxSize().background(Color.Black).trapAllFocusExit().focusGroup()) {
+                upNext(next, hasFailed = true, onExit)
+            }
+        }
+        return
+    }
+    val words = when {
+        film == null -> R.string.player_trailer_blocked_title
+        film.isClip -> R.string.kino_clip_blocked
+        else -> R.string.kino_blocked
+    }
+    trailerBlocked(stringResource(words), onExit)
+}
+
 /** No clip plays: the owner may keep it to YouTube, or the device has no browser engine. */
 @Composable
-private fun trailerBlocked(isFilm: Boolean, onExit: () -> Unit) {
-    val text = stringResource(if (isFilm) R.string.kino_blocked else R.string.player_trailer_blocked_title)
+private fun trailerBlocked(text: String, onExit: () -> Unit) {
     if (Device.mobile) {
         MobileSheet(text, onExit) { close ->
             MobileButton(stringResource(R.string.content_close), { close {} }, Modifier.padding(SHEET_EDGE.dp))

@@ -280,7 +280,7 @@ private fun Words(ui: TitleUi, seasons: String?, modifier: Modifier = Modifier) 
                 marks.forEach {
                     Text(
                         it, style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.heightIn(min = 26.dp).border(1.dp, StageColors.Dim, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.heightIn(min = 26.dp).border(1.dp, StageColors.Dim, RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
                 if (ui.waits) waitingMarks(marks.isNotEmpty()).forEach { WaitBlock(Modifier.size((it / 2).dp, 26.dp)) }
@@ -328,7 +328,7 @@ private fun LazyListScope.waitingDetails(ui: TitleUi) = item(key = "about") {
             Text(stringResource(R.string.title_details), style = MobileType.Title, color = StageColors.Text)
             if (ui.plot.isNullOrBlank()) WaitingPlot(14.dp, 10.dp) else MobileText(ui.plot, MobileType.Body, StageColors.Body, Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(LISTS) { WaitBlock(Modifier.weight(1f).height(40.dp), RoundedCornerShape(12.dp)) }
+                repeat(LISTS) { WaitBlock(Modifier.weight(1f).height(40.dp), RoundedCornerShape(4.dp)) }
             }
             WaitingCast(72.dp, 84.dp, 12.dp, 12.dp)
         }
@@ -365,7 +365,7 @@ private fun Lists(lists: List<Pair<Int, List<String>>>) {
             all.forEach {
                 Text(
                     it, style = MobileType.Line, color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.background(StageColors.Ink.copy(alpha = 0.08f), RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
+                    modifier = Modifier.background(StageColors.Ink.copy(alpha = 0.08f), RoundedCornerShape(4.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
                 )
             }
         }
@@ -379,7 +379,7 @@ private fun Cast(cast: List<CastMember>, more: MoreUi?) {
         MobileStrip(contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(cast, key = { i, _ -> i }) { _, member ->
                 val isOn = more?.place?.who == member
-                val press = if (more == null) Modifier else Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = felt { more.place.press(member) })
+                val press = if (more == null) Modifier else Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = felt { more.place.press(member) })
                 Column(press.width(84.dp).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PersonPhoto(member.name, MetadataImages.profile(member.profilePath), 72.dp, MobileType.Heading)
                     Text(member.name, style = MobileType.Line, color = if (isOn) mobileAccent else StageColors.Body, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -390,7 +390,7 @@ private fun Cast(cast: List<CastMember>, more: MoreUi?) {
 }
 
 private val Edge = 16.dp
-private val MarkShape = RoundedCornerShape(24.dp)
+private val MarkShape = RoundedCornerShape(4.dp)
 private const val LISTS = 3
 private val WideFrom = 600.dp
 private val TabletFrom = 520.dp

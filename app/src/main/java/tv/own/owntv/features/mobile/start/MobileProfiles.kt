@@ -91,7 +91,7 @@ internal fun MobileProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit
 @Composable
 private fun Tile(name: String, line: String?, onClick: () -> Unit, picture: @Composable () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = felt(action = onClick)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = felt(action = onClick)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.clip(CircleShape)) { picture() }
         Text(

@@ -54,7 +54,7 @@ internal fun PhoneSkip(isUp: Boolean, canShow: Boolean, modifier: Modifier = Mod
         Box(
             Modifier.align(AbsoluteAlignment.BottomRight)
                 .absolutePadding(right = 14.dp, bottom = placeOver(under, isUp, isTight))
-                .height(if (isTight) 32.dp else 44.dp).clip(RoundedCornerShape(12.dp)).background(Dark)
+                .height(if (isTight) 32.dp else 44.dp).clip(RoundedCornerShape(4.dp)).background(Dark)
                 .clickable(role = Role.Button, onClick = felt(action = skips::leave))
                 .semantics { contentDescription = whole },
             Alignment.Center,

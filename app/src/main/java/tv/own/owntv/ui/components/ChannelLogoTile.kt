@@ -1,6 +1,5 @@
 package tv.own.owntv.ui.components
 
-import coil3.request.crossfade
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -24,11 +23,13 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
+import coil3.request.crossfade
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.epg.EpgLogoStore
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.max
+import tv.own.owntv.ui.theme.mpx
 
 /** Set where logos lie on the picture or on black whatever the theme: a white one needs no plate there. */
 private val LocalLogoOnPicture = staticCompositionLocalOf { false }
@@ -125,7 +126,7 @@ fun ChannelLogoTile(
     Box(modifier.background(background), contentAlignment = Alignment.Center) {
         // While the logo is on its way: a soft grey placeholder, so the row never pops from empty to full.
         if (showLogo && loaded == null && tv.own.owntv.features.shell.TvBoxNav) {
-            Box(Modifier.matchParentSize().background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(10)))
+            Box(Modifier.matchParentSize().background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(4.mpx)))
         }
         if (showLogo) {
             AsyncImage(

@@ -200,7 +200,7 @@ private fun PairingCard(state: TelegramRemote.State) {
             if (code != null || qrAlpha > 0f) {
                 val qr = remember(code) { code?.let { tv.own.owntv.core.companion.CompanionLink.renderQr(TelegramRemote.botLink(it)) } }
                 if (qr != null) {
-                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = qrAlpha }.clip(RoundedCornerShape(20.mpx)).background(Color.White).padding(16.mpx)) {
+                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = qrAlpha }.clip(RoundedCornerShape(4.mpx)).background(Color.White).padding(16.mpx)) {
                         androidx.compose.foundation.Image(qr.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
                     }
                 }

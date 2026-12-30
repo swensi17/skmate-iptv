@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="kino_clips">Todos los videos</string>
     <string name="kino_none_clips">No hay videos así</string>
     <string name="kino_offline_clips">Los videos no se cargaron</string>
@@ -12,4 +12,7 @@
     <string name="kino_to_middle">A la mitad</string>
     <string name="kino_to_end">Al final</string>
     <string name="kino_type_clips">Programas y videos</string>
+    <string name="kino_clip_blocked">El video no se abrió</string>
+    <string name="kino_next_part">Siguiente parte en <xliff:g id="seconds">%1$d</xliff:g> s</string>
+    <string name="kino_next_clip">Siguiente video en <xliff:g id="seconds">%1$d</xliff:g> s</string>
 </resources>

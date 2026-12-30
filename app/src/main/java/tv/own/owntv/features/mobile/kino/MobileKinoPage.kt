@@ -109,7 +109,7 @@ private fun Parts(film: KinoItem, vm: KinoViewModel, playback: MobilePlayback, c
                     clip?.stop()
                     vm.start(film, part, places.placeIn(film, part), playback::movie)
                 }
-                Column(Modifier.width(PartWide).clip(RoundedCornerShape(12.dp)).clickable(onClick = felt(action = play))) {
+                Column(Modifier.width(PartWide).clip(RoundedCornerShape(4.dp)).clickable(onClick = felt(action = play))) {
                     Box(Modifier.size(PartWide, PartTall)) {
                         PosterArt(film.still() ?: film.poster, Modifier.fillMaxSize())
                         if (at?.isSeen == true) {

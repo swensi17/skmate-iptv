@@ -95,16 +95,16 @@ internal fun DesignStep(onNext: () -> Unit, onBack: () -> Unit) {
 private fun DesignTile(card: DesignCard, modifier: Modifier, onClick: () -> Unit) {
     StageSurface(
         onClick = onClick,
-        radius = 16.mpx,
+        radius = 4.mpx,
         focusStyle = StageFocus.FX,
-        idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(16.mpx)),
+        idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(4.mpx)),
         contentAlignment = Alignment.TopStart,
         modifier = modifier,
     ) {
         Column(Modifier.fillMaxWidth().padding(16.mpx)) {
             Image(
                 painterResource(card.picture), null,
-                Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.mpx)),
+                Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(4.mpx)),
                 contentScale = ContentScale.Crop,
             )
             Text(

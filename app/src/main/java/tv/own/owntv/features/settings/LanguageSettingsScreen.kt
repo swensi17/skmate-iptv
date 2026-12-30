@@ -88,10 +88,10 @@ fun FirstRunLanguageGlobe(modifier: Modifier = Modifier) {
     var showPicker by remember { mutableStateOf(false) }
     tv.own.owntv.ui.stage.StageSurface(
         onClick = { showPicker = true },
-        radius = 16.mpx,
+        radius = 4.mpx,
         // Focus: the same grey bar as every button on the TV.
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-        idle = Modifier.border(2.mpx, StageColors.Text.copy(alpha = 0.14f), RoundedCornerShape(16.mpx)),
+        idle = Modifier.border(2.mpx, StageColors.Text.copy(alpha = 0.14f), RoundedCornerShape(4.mpx)),
         contentAlignment = Alignment.Center,
         modifier = modifier.size(76.mpx),
     ) { focused ->

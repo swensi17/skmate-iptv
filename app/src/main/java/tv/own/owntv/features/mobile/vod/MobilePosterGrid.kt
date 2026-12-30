@@ -209,7 +209,7 @@ private const val CAPTION_GAP = 12f
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 2) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = felt(action = onClick))) {
+    Column(modifier.clip(RoundedCornerShape(4.dp)).combinedClickable(onClick = felt(action = onClick))) {
         Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
             PosterArt(card.poster, Modifier.fillMaxSize())
             if (card.favourite) {
@@ -230,7 +230,7 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
 /** A poster, over a sign that shows while (or when) there is no picture: the name stands beside it anyway. */
 @Composable
 internal fun PosterArt(url: String?, modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(12.dp)).background(StageColors.Ink.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+    Box(modifier.clip(RoundedCornerShape(4.dp)).background(StageColors.Ink.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
         OwnTVIcon(OwnTVIcon.MOVIES, StageColors.Dim, Modifier.size(32.dp))
         if (!url.isNullOrBlank()) AsyncImage(url, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }

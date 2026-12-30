@@ -55,7 +55,7 @@ import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
-/** The card after the clips of a channel's row: all of them. */
+/** The card after a row of a channel or a category: all that is in it. */
 internal const val ALL_CLIPS = "all"
 
 /** While a channel is on screen its next page is read before the viewer comes to the end; a search goes through all. */
@@ -94,10 +94,10 @@ internal fun AllCard(tube: KinoTube, modifier: Modifier, onClick: () -> Unit) = 
     }
 }
 
-/** The newest clip of [tube] large and out of focus, and over it how many there are. */
+/** The newest clip or the first film of [tube] large and out of focus, and over it how many there are. */
 @Composable
 internal fun BoxScope.kinoClipsArt(tube: KinoTube, blur: Dp, name: TextStyle, number: TextStyle) {
-    val url = tube.clips.firstOrNull()?.wide
+    val url = (tube.clips.firstOrNull() ?: tube.films.firstOrNull())?.wide
     val isBlurred = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !DevicePerf.lite
     val context = LocalContext.current
     // Where nothing can be blurred a picture of a few dots, stretched, looks the same.
@@ -115,8 +115,8 @@ internal fun BoxScope.kinoClipsArt(tube: KinoTube, blur: Dp, name: TextStyle, nu
             Modifier.fillMaxSize().background(Veil).padding(blur / 2),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ArtLine(stringResource(R.string.kino_clips), name, Color.White)
-            ArtLine(tube.count.toString(), number, Color.White.copy(alpha = 0.85f))
+            ArtLine(stringResource(if (tube.count > 0) R.string.kino_clips else R.string.kino_all), name, Color.White)
+            ArtLine(tube.size.toString(), number, Color.White.copy(alpha = 0.85f))
         }
     }
 }

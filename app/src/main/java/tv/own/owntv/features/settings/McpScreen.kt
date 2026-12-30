@@ -266,10 +266,10 @@ private fun McpCard(state: McpController.State) {
 
 private const val PAGE = "https://skmate.uz/mcp/"
 private const val QR_DP = 200
-private const val HOW_CORNER = 12
+private const val HOW_CORNER = 4
 private const val HOW_PAD = 10
 private const val HOW_FOCUS_ALPHA = 0.12f
-private const val QR_CORNER = 20
+private const val QR_CORNER = 4
 private const val QR_PAD = 16
 private const val GAP = 14
 private const val SIDE = 24

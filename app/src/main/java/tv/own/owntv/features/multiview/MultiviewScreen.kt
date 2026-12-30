@@ -344,7 +344,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TileCaption(name: String
         Modifier
             .align(Alignment.BottomStart)
             .padding(10.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(hudShade(0.55f))
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -373,7 +373,7 @@ private val TileGap = 6.dp
 
 /** A provider's own words can be long: what fits a small tile, never past its edges. */
 private const val TILE_NOTE_LINES = 5
-private val TileShape = RoundedCornerShape(10.dp)
+private val TileShape = RoundedCornerShape(4.dp)
 
 /** How long OK must be held for "open the tile menu" rather than "give it the sound". */
 private const val LongPressMs = 500L

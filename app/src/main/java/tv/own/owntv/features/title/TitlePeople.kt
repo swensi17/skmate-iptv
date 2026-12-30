@@ -63,7 +63,7 @@ private fun Person(member: CastMember, isOn: Boolean, onClick: (() -> Unit)?) {
     val touch = remember { MutableInteractionSource() }
     val focused by touch.collectIsFocusedAsState()
     Column(
-        Modifier.width(176.mpx).background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(12.mpx))
+        Modifier.width(176.mpx).background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(4.mpx))
             .then(if (onClick == null) Modifier.focusable(interactionSource = touch) else Modifier.clickable(touch, indication = null, onClick = onClick))
             .padding(12.mpx),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.mpx),

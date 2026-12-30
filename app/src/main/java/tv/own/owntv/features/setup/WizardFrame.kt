@@ -350,9 +350,9 @@ internal fun WizardCards(cards: List<WizardCard>, firstFocus: FocusRequester? = 
         cards.forEachIndexed { i, card ->
             StageSurface(
                 onClick = card.onClick,
-                radius = 16.mpx,
+                radius = 4.mpx,
                 focusStyle = StageFocus.FX,
-                idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(16.mpx)),
+                idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(4.mpx)),
                 contentAlignment = Alignment.TopStart,
                 modifier = Modifier
                     .weight(1f)

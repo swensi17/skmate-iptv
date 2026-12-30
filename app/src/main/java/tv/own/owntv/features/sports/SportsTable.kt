@@ -52,7 +52,7 @@ internal fun StandingsHeader() {
 internal fun StandingsLine(row: StandingsRow, highlight: Boolean) {
     Row(
         Modifier.fillMaxWidth()
-            .then(if (highlight) Modifier.background(stageAccent.accent.copy(alpha = 0.14f), RoundedCornerShape(10.mpx)) else Modifier)
+            .then(if (highlight) Modifier.background(stageAccent.accent.copy(alpha = 0.14f), RoundedCornerShape(4.mpx)) else Modifier)
             .padding(horizontal = 12.mpx, vertical = 7.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {

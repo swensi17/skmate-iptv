@@ -359,7 +359,7 @@ private fun Letters(jump: LetterJump) {
         itemsIndexed(jump.pick.letters, key = { _, l -> l.text }) { i, letter ->
             StageSurface(
                 onClick = { jump.letter = i; jump.toRows() },
-                radius = 10.mpx,
+                radius = 4.mpx,
                 modifier = Modifier.fillMaxWidth().height(44.mpx)
                     .onFocusChanged { if (it.hasFocus && jump.letter != i) jump.onLetter(i) }
                     .askedFor(jump.letterFocus, i == jump.letter),

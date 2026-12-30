@@ -106,7 +106,7 @@ private fun Plot(text: String) {
     Text(
         text,
         Modifier.offset(x = -PLOT_EDGE.mpx).fillMaxWidth()
-            .background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(12.mpx))
+            .background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(4.mpx))
             .clickable(touch, indication = null) { if (cut) open = !open }
             .padding(horizontal = PLOT_EDGE.mpx, vertical = 12.mpx).wholePart(lines),
         style = stageText(24, 400).copy(lineHeight = 1.5.em), color = StageColors.Body,
@@ -143,7 +143,7 @@ private fun ListButton(name: String, count: Int, modifier: Modifier, onClick: ()
         Text(name, style = stageText(24, 600), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(
             Modifier.defaultMinSize(minWidth = 52.mpx, minHeight = 52.mpx)
-                .background(if (focused) ink.copy(alpha = 0.12f) else ink, RoundedCornerShape(12.mpx)).padding(horizontal = 10.mpx),
+                .background(if (focused) ink.copy(alpha = 0.12f) else ink, RoundedCornerShape(4.mpx)).padding(horizontal = 10.mpx),
             contentAlignment = Alignment.Center,
         ) { Text(count.toString(), style = stageText(24, 800), color = if (focused) ink else titlePageColor, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
@@ -180,7 +180,7 @@ private fun Lists(lists: List<Pair<Int, List<String>>>) {
                 all.forEach {
                     Text(
                         it, style = stageText(20, 600), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.background(StageColors.Ink.copy(alpha = CHIP), RoundedCornerShape(8.mpx)).padding(horizontal = 16.mpx, vertical = 9.mpx),
+                        modifier = Modifier.background(StageColors.Ink.copy(alpha = CHIP), RoundedCornerShape(4.mpx)).padding(horizontal = 16.mpx, vertical = 9.mpx),
                     )
                 }
             }

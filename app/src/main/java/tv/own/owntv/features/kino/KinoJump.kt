@@ -83,7 +83,9 @@ internal fun KinoJumps(vm: KinoViewModel, modifier: Modifier = Modifier) {
                 contentAlignment = Alignment.Center,
             ) { focused ->
                 // On the grey of the key its focus is a shade lighter, as that of the tools beside it.
-                if (focused && TvBoxNav) Box(Modifier.matchParentSize().background(StageColors.Text.copy(alpha = 0.09f), FocusBarShape))
+                if (focused && TvBoxNav) {
+                    Box(Modifier.matchParentSize().background(StageColors.Text.copy(alpha = 0.09f), FocusBarShape))
+                }
                 OwnTVIcon(to.icon, if (focused) stageAccent.onAccent else StageColors.Text, Modifier.size(24.mpx))
             }
         }

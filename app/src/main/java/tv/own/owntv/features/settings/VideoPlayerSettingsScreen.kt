@@ -2738,7 +2738,7 @@ internal fun PickerDialog(
                     if (query.isBlank() && list.firstVisibleItemIndex == rowAbove(selIndex)) down = fr
                 },
                 height = 56.mpx,
-                radius = 18.mpx,
+                radius = 4.mpx,
             )
             Spacer(Modifier.height(14.mpx))
         }
@@ -3088,7 +3088,7 @@ private fun SubtitlePreview(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(SUB_PREVIEW_BRUSH),
         contentAlignment = anchor.alignment(),
     ) {
@@ -3102,7 +3102,7 @@ private fun SubtitlePreview(
             color = textColor,
             modifier = Modifier
                 .padding(10.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(boxColor)
                 .padding(horizontal = 10.dp, vertical = 3.dp),
         )

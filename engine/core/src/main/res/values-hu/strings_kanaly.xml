@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="kino_clips">Összes videó</string>
     <string name="kino_none_clips">Nincs ilyen videó</string>
     <string name="kino_offline_clips">A videók nem töltődtek be</string>
@@ -12,4 +12,7 @@
     <string name="kino_to_middle">A közepére</string>
     <string name="kino_to_end">A végére</string>
     <string name="kino_type_clips">Műsorok és videók</string>
+    <string name="kino_clip_blocked">A videó nem nyílt meg</string>
+    <string name="kino_next_part">Következő rész <xliff:g id="seconds">%1$d</xliff:g> mp múlva</string>
+    <string name="kino_next_clip">Következő videó <xliff:g id="seconds">%1$d</xliff:g> mp múlva</string>
 </resources>

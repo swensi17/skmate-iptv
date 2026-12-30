@@ -145,11 +145,9 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
     }
     val shown = rows.take(MAX_ROWS)
     val hidden = rows.size - shown.size
-    val lineCount = shown.size + (if (hidden > 0) 1 else 0) +
-        (if (currentCompleted != null) 1 else 0) + (if (currentTrendingCompleted != null) 2 else 0) + (if (sportsFailed) 1 else 0)
 
-    // The Stage glass card (as the top-right pills): fully round for one line, a rounded card for a stack.
-    val radius = if (lineCount > 1) 22.mpx else 30.mpx
+    // The Stage glass card, as the top-right plates.
+    val radius = 4.mpx
     // TV-box plate: light in the light theme, like the panels; in the dark one the grey of the notices from the
     // top, which stands out from the dark screen (the panel's own dark grey would melt into it).
     val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight

@@ -67,7 +67,7 @@ fun MiniPlayerSettingsDialog(onDismiss: () -> Unit) {
             // ◀ ▶ step the size, clamped at the ends.
             tv.own.owntv.ui.stage.StageSurface(
                 onClick = {},
-                radius = 18.mpx,
+                radius = 4.mpx,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
                 modifier = Modifier.fillMaxWidth()
                     .height(roomFor(72.mpx, 30.mpxSp)).onPreviewKeyEvent { e ->
