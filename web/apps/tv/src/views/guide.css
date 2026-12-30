@@ -10,19 +10,18 @@
 @keyframes gd-enter { from { opacity: 0.7; transform: translateY(43px); } to { opacity: 1; transform: none; } }
 
 /* ===== Top: the video (640×360, radius 28) and the programme under the cursor ===== */
-.gd-video { position: absolute; left: 57.6px; top: 44px; width: 640px; height: 360px; border-radius: var(--st-r-focus); background: #000; overflow: hidden;
-  /* Android: black 55 %, blur 80, 30 down; smaller here, an old TV pays for a large blur. */
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
+.gd-video { position: absolute; left: 57.6px; top: 44px; width: 640px; height: 360px; border-radius: var(--st-r-focus); background: #000; overflow: hidden; }
 .gd-video .gd-logo { position: absolute; left: 220px; top: 80px; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; color: var(--st-dim); }
 .gd-video .gd-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .gd-video video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 :root[data-platform="tizen"] .gd-video[data-see] { background: transparent; border-radius: 0; }
 :root[data-platform="tizen"] .gd-video[data-see] .gd-logo { visibility: hidden; }
 .gd-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: var(--st-r-focus); pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
-.gd-cap { position: absolute; left: 22px; right: 22px; bottom: 18px; font-size: 19px; font-weight: 700; line-height: 1.27; color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+/* The words over the picture stand on a plate of their own; the picture itself stays clear. */
+.gd-cap { position: absolute; left: 0; bottom: 0; max-width: 100%; box-sizing: border-box; padding: 8px 14px; border-radius: 0 var(--st-r-focus) 0 0; background: rgba(0, 0, 0, .6); font-size: 19px; font-weight: 700; line-height: 1.27; color: #ffffff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gd-cap > span { color: #a9adb2; font-weight: 600; }
+.gd-cap > span { color: #ececec; font-weight: 600; }
 
 /* The group of channels the grid shows, on the picture's top line (#5898). */
 .gd-group { position: absolute; left: 743.6px; top: 44px; max-width: 560px; height: 52px; padding: 0 18px; display: flex; align-items: center; border: 0; border-radius: var(--st-r-focus);
@@ -53,7 +52,7 @@
 .gd-chip { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: var(--st-r-focus); background: var(--st-blue); color: var(--st-on-blue);
   font-size: 18px; font-weight: 800; line-height: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gd-nowline { position: absolute; left: 0; top: 472px; bottom: 0; width: 3px; border-radius: 1.5px; background: var(--st-blue);
-  box-shadow: 0 0 14px var(--st-blue); pointer-events: none; z-index: 2; }
+  pointer-events: none; z-index: 2; }
 
 .gd-labels { position: absolute; left: 43.2px; top: 482px; width: 378px; height: 468px; overflow: hidden; contain: strict; }
 .gd-plane { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
@@ -75,11 +74,8 @@
 /* The strips: 40 wider than the timeline, as Android clips them. The element itself holds the focus of the grid. */
 .gd-view { position: absolute; left: 421.2px; top: 482px; width: 1289.2px; height: 468px; overflow: hidden; outline: none; contain: strict; }
 .gd-row { position: absolute; left: 0; width: 0; height: 60px; }
-/* The strips' left edge fades into the page (a still layer; the page colour of each theme, no variables for the light build). */
-.gd-fade { position: absolute; left: 421.2px; top: 482px; width: 18px; height: 468px; z-index: 1; pointer-events: none;
-  background: linear-gradient(to right, #232629, rgba(35, 38, 41, 0)); }
-:root[data-theme="light"] .gd-fade { background: linear-gradient(to right, #fbfaf9, rgba(251, 250, 249, 0)); }
-:root[data-black] .gd-fade { background: linear-gradient(to right, #000000, rgba(0, 0, 0, 0)); }
+/* The strips end at their left edge as they are: nothing is drawn over it. */
+.gd-fade { display: none; }
 /* Big separate tiles (an 8 px gap: a clear 4 px border each side), one bold line each; only the programme under the cursor is lit. */
 .gd-cell { position: absolute; top: 0; height: 60px; box-sizing: border-box; border: 0 solid transparent; border-width: 0 4px;
   background-clip: padding-box; border-radius: var(--st-r-focus); overflow: hidden; background-color: rgba(var(--st-ink-rgb), 0.11); cursor: pointer; }
@@ -129,10 +125,10 @@
 .gd.pv-1 .gd-block { left: 871.6px; width: 798.8px; }
 .gd.pv-1 .gd-day, .gd.pv-1 .gd-ruler { top: 506px; }
 .gd.pv-1 .gd-nowline { top: 544px; }
-.gd.pv-1 .gd-labels, .gd.pv-1 .gd-view, .gd.pv-1 .gd-fade { top: 554px; height: 400px; }
+.gd.pv-1 .gd-labels, .gd.pv-1 .gd-view { top: 554px; height: 400px; }
 .gd.pv-2 .gd-video { width: 896px; height: 504px; }
 .gd.pv-2 .gd-video .gd-logo { left: 348px; top: 152px; }
 .gd.pv-2 .gd-block { left: 999.6px; width: 670.8px; }
 .gd.pv-2 .gd-day, .gd.pv-2 .gd-ruler { top: 578px; }
 .gd.pv-2 .gd-nowline { top: 616px; }
-.gd.pv-2 .gd-labels, .gd.pv-2 .gd-view, .gd.pv-2 .gd-fade { top: 626px; height: 332px; }
+.gd.pv-2 .gd-labels, .gd.pv-2 .gd-view { top: 626px; height: 332px; }
