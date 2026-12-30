@@ -540,11 +540,7 @@ def lastcat(big=False,two=False):
         for i in range(2): go(); time.sleep(2); sh(f'am force-stop {P}')
         m=len(srv()); go(); time.sleep(W); a=[int(x.split()[1]) for x in opens(m)]; m=len(srv()); key(166,wait=9); b=[int(x.split()[1]) for x in opens(m)]; key(4,wait=5); t=texts(snap('lc-hand-after')); ok('cat hand: watched in Favourites, comes back there',bool(o) and o[-1] in FAV and a[:1]==o[-1:] and b[-1:]!=[] and b[-1] in FAV and under(t,'Избранное'),o,a,b,sorted(nums(t))[:9])
         # the box itself restarted
-        c=pull(); seed(c); write(c); lay('FAV'); go(); time.sleep(3); adb('reboot'); time.sleep(20); adb('wait-for-device'); boot(); adb('root'); time.sleep(4); adb('wait-for-device'); def part(f):
-    # a scenario that did not reach its end is not a passed one
-    try: f()
-    except Exception as e: ok('scenario to the end '+f.__name__,False,repr(e))
-still(True); sh('wm size 1920x1080; wm density 285'); key(20,19); say('after the reboot: record',pos('last_live_watched')); look('reboot',{3,2*G+7},'Избранное')
+        c=pull(); seed(c); write(c); lay('FAV'); go(); time.sleep(3); adb('reboot'); time.sleep(20); adb('wait-for-device'); boot(); adb('root'); time.sleep(4); adb('wait-for-device'); still(True); sh('wm size 1920x1080; wm density 285'); key(20,19); say('after the reboot: record',pos('last_live_watched')); look('reboot',{3,2*G+7},'Избранное')
         # the other starts
         c=pull(); seed(c); write(c); lay('FAV',cursor=B); raw2('HOME'); start(); t=texts(snap('lc-home')); ok('cat home: the list opens in the category',under(t,'Избранное'),sorted(nums(t))[:9]); m=len(srv()); key(23,wait=6); key(23,wait=6); key(166,wait=9); b=[int(x.split()[1]) for x in opens(m)]; ok('cat home: played from it, CH+ stays in it',bool(b) and set(b)<=set(FAV),b)
         lay('CUSTOM:custom:abc',cursor=B); raw2('FAVORITES'); start(); t=texts(snap('lc-favstart')); ok('cat favourites start: Favourites, not the last category',under(t,'Избранное'),sorted(nums(t))[:9])
@@ -1497,7 +1493,7 @@ exit28=exit16
 def hall():
     # the films of the library: name -> source
     import urllib.request,json
-    q=urllib.request.Request('https://nutrokstore.xyz/skmate/tv/kino/v1.json',headers={'User-Agent':'Mozilla/5.0'}); 
+    q=urllib.request.Request('https://nutrokstore.xyz/skmate/tv/kino/v1.json',headers={'User-Agent':'Mozilla/5.0'})
     for i in range(8):
         try: return json.loads(urllib.request.urlopen(q,timeout=30).read())['films']
         except OSError as e: say('hall again',repr(e)); time.sleep(10)
@@ -1548,6 +1544,10 @@ def tel30():
     F=hall(); w=[x.get('n') or x.get('t') or '' for x in F if x.get('s')=='world']; r=still_dump(); hit=next((n for n in r.iter('node') if any(x and label(n).split('|')[0].startswith(x) for x in w)),None); ok('a film to open',hit is not None)
     if hit is not None: tap(hit); time.sleep(5); snap('tk-page'); ok('watch',go('мотреть',None,wait=25)); d=moving30('tk-play'); ok('a classic plays on the phone',d>.004,d); key(4,wait=3); snap('tk-after')
     ok('alive',alive())
+def part(f):
+    # a scenario that did not reach its end is not a passed one
+    try: f()
+    except Exception as e: ok('scenario to the end '+f.__name__,False,repr(e))
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
 c=sh('logcat -d -b crash'); ok('no crash',P not in c,c[:1500] if P in c else ''); say('RESULT failed:',dec26.bad2 or 'none'); sys.exit(1 if dec26.bad2 else 0)
