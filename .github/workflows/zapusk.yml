@@ -12,25 +12,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 28, target: default, put: novoe }
-          - { api: 28, target: default, put: poverh }
-          - { api: 26, target: default, put: novoe }
-          - { api: 30, target: default, put: poverh }
-          - { api: 34, target: default, put: poverh }
+          - { api: 28, vid: tv }
+          - { api: 28, vid: telefon }
+          - { api: 30, vid: tv }
+          - { api: 26, vid: tv }
     steps:
       - uses: actions/checkout@v7
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          for v in 2.9.30 2.9.31; do curl -sL -o $v.apk https://github.com/swensi17/skmate-iptv/releases/download/v$v/SkMate-IPTV-v$v-x86_64.apk; done; ls -l *.apk
+          for v in 2.9.30 2.9.31; do curl -sL -o $v.apk https://github.com/swensi17/skmate-iptv/releases/download/v$v/SkMate-IPTV-v$v-x86_64.apk & done; sudo apt-get install -y -qq ffmpeg >/dev/null; wait
+          mkdir srv; python3 .github/zap/pl.py; ffmpeg -loglevel error -f lavfi -i testsrc=s=640x360:r=25 -f lavfi -i sine -t 120 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac srv/v.ts; ffmpeg -loglevel error -f lavfi -i testsrc=s=200x200 -frames:v 1 srv/l.png; ls -l srv
+          (cd srv; nohup python3 -m http.server 8000 >/dev/null 2>&1 &)
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
           arch: x86_64
           disable-animations: false
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
-          script: bash .github/zap/zap.sh ${{ matrix.put }}
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -writable-system
+          script: bash .github/zap/tv.sh ${{ matrix.vid }}
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: "zap-${{ matrix.api }}-${{ matrix.put }}", path: out }
+        with: { name: "zap-${{ matrix.api }}-${{ matrix.vid }}", path: out }
