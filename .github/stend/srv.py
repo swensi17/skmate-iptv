@@ -1,0 +1,35 @@
+# Плейлист, видео с перемоткой и ответы каталога по названию сериала.
+import http.server as H, json, os, re
+SHOW={'id':1399,'name':'Game of Thrones','original_name':'Game of Thrones','original_language':'en','first_air_date':'2011-04-17','vote_average':8.4,'vote_count':20000,'popularity':300.0,'overview':'Стенд.','genre_ids':[],'adult':False,'poster_path':None,'backdrop_path':None}
+PL=['#EXTM3U']
+for i in range(1,4): PL+=[f'#EXTINF:-1 group-title="Группа",Канал {i}',f'http://10.0.2.2:8000/live/{i}.ts']
+for e in range(2,10): PL+=[f'#EXTINF:-1 group-title="Сериалы",Game of Thrones S01E{e:02d}',f'http://10.0.2.2:8000/series/{e}.mp4']
+class S(H.BaseHTTPRequestHandler):
+    protocol_version='HTTP/1.1'
+    def out(s,b,t,code=200,extra=()):
+        s.send_response(code); s.send_header('Content-Type',t); s.send_header('Content-Length',str(len(b)))
+        for k,v in extra: s.send_header(k,v)
+        s.end_headers()
+        if s.command!='HEAD': s.wfile.write(b)
+    def do_HEAD(s): s.do_GET()
+    def do_GET(s):
+        p=s.path
+        if p.startswith('/3/'):
+            if 'search/tv' in p: a={'page':1,'results':[SHOW],'total_results':1,'total_pages':1}
+            elif p.startswith('/3/tv/1399') and '/season' not in p: a=dict(SHOW,genres=[],seasons=[],number_of_seasons=1)
+            else: a={'page':1,'results':[]}
+            return s.out(json.dumps(a).encode(),'application/json')
+        if p.endswith('pl.m3u'): return s.out('\n'.join(PL).encode(),'audio/x-mpegurl')
+        if not p.endswith(('.mp4','.ts')): return s.out(b'',"text/plain",404)
+        n=os.path.getsize('srv/v.mp4'); m=re.match(r'bytes=(\d+)-(\d*)',s.headers.get('Range') or ''); a=int(m[1]) if m else 0; b=int(m[2]) if m and m[2] else n-1; b=min(b,n-1)
+        s.send_response(206 if m else 200); s.send_header('Content-Type','video/mp4'); s.send_header('Accept-Ranges','bytes'); s.send_header('Content-Length',str(b-a+1))
+        if m: s.send_header('Content-Range',f'bytes {a}-{b}/{n}')
+        s.end_headers()
+        if s.command=='HEAD': return
+        with open('srv/v.mp4','rb') as f:
+            f.seek(a); left=b-a+1
+            while left>0:
+                c=f.read(min(65536,left)); left-=len(c)
+                try: s.wfile.write(c)
+                except OSError: s.close_connection=True; return
+H.ThreadingHTTPServer(('',8000),S).serve_forever()
