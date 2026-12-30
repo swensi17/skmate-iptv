@@ -72,7 +72,14 @@
 .kn-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .3); }
 .kn-bar i { display: block; height: 100%; background: #fff; }
 .kn-grid { display: flex; flex-wrap: wrap; margin: 0 -10px; padding-top: 8px; }
-.kn-grid .kn-card { margin: 0 10px 30px; }
+.kn-grid .kn-card { margin: 0 10px 30px; scroll-margin: 16px 0; }
+/* The posters share the whole width; a TV without grid keeps the row above. */
+@supports (display: grid) {
+  :root:not([data-layout="compact"]) .kn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); grid-gap: 30px 20px; margin: 0; }
+  :root:not([data-layout="compact"]) .kn-grid .kn-card { width: auto; min-width: 0; margin: 0; }
+  :root:not([data-layout="compact"]) .kn-grid .kn-pic { height: 0; padding-top: 150%; }
+  :root:not([data-layout="compact"]) .kn-grid .kn-pic .poster-img { position: absolute; top: 0; left: 0; }
+}
 .kn-turn { position: absolute; top: 50%; width: 56px; height: 56px; margin-top: -28px; border: 0; border-radius: 50%; background: var(--st-control-solid); color: var(--st-text); opacity: 0; cursor: pointer; transition: opacity .15s; }
 .kn-turn.left { left: -4px; }
 .kn-turn.left svg { transform: rotate(180deg); }
