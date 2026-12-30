@@ -44,7 +44,7 @@ describe("an update that cannot go on (#6631, webOS 4.10)", () => {
     s.x.mute = true;
     const first = go();
     await vi.advanceTimersByTimeAsync(STALL_MS);
-    expect(first.x.end).toMatchObject({ fault: "slow", message: "store silent" });
+    expect(first.x.end).toMatchObject({ fault: "slow", message: "StoreSilent store silent" });
     s.x.mute = false;
     const second = go();
     await vi.advanceTimersByTimeAsync(1_000);
