@@ -26,15 +26,17 @@ jobs:
           for n in 53 56 63; do docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp/dom -v /tmp:/tmp staryi /tmp/cr-$n/chrome-linux/chrome --version || true; done
       - run: |
           cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4; google-chrome --version
-          for v in 53 56 63; do CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh PROF=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm prof-c$v z-prof-c$v.json < /dev/null || true; docker kill staryi-$((9300+v)) 2>/dev/null || true; sleep 2; done
-          CRV=53 DPORT=9353 CHROME=/tmp/staryi.sh PROF=1 VAR=noguide timeout 420 node proba/zapusk.mjs /tmp/d-norm prof-c53-bezgida z-prof-c53-bezgida.json < /dev/null || true; docker kill staryi-9353 2>/dev/null || true; sleep 2
-          PROF=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm prof-new z-prof-new.json < /dev/null || true
-          for f in prof-c53 prof-c53-bezgida prof-c56 prof-c63 prof-new; do node proba/funkcii.mjs /tmp/d-norm $GITHUB_WORKSPACE/web $f.cpuprofile || true; done
+          curl -sfL -o channels.csv https://raw.githubusercontent.com/iptv-org/database/master/data/channels.csv; wc -l channels.csv
+          st() { v=$1; shift; CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh timeout 420 node proba/zapusk.mjs "$@" < /dev/null || tail -3 cr-$v.log; docker kill staryi-$((9300+v)) > /dev/null 2>&1 || true; sleep 2; }
+          no() { timeout 420 node proba/zapusk.mjs "$@" < /dev/null || true; }
+          REAL=1 PROF=1 st 53 /tmp/d-norm prof-c53-real z-prof-c53-real.json; REAL=1 G=5000 PROF=1 RATE=6 no /tmp/d-old prof-old6-real5 z-prof-old6-real5.json; PROF=1 st 56 /tmp/d-norm prof-c56 z-prof-c56.json
+          for f in prof-c53-real prof-c56; do node proba/funkcii.mjs /tmp/d-norm $GITHUB_WORKSPACE/web $f.cpuprofile || true; done; node proba/funkcii.mjs /tmp/d-old $GITHUB_WORKSPACE/web prof-old6-real5.cpuprofile || true
           for n in 1 2 3; do
-            for v in 53 56 63; do CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm c$v-norm-$n z-c$v-norm-$n.json < /dev/null || tail -5 cr-$v.log; docker kill staryi-$((9300+v)) 2>/dev/null || true; sleep 2; done
-            CRV=53 DPORT=9353 CHROME=/tmp/staryi.sh USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-old c53-old-$n z-c53-old-$n.json < /dev/null || true; docker kill staryi-9353 2>/dev/null || true; sleep 2
-            USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm new-norm-$n z-new-norm-$n.json < /dev/null || true
-            USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-old new-old-$n z-new-old-$n.json < /dev/null || true
+            for r in 6 1; do
+              RATE=$r no /tmp/d-old old-vydum-r$r-$n z-old-vydum-r$r-$n.json; REAL=1 RATE=$r no /tmp/d-old old-real-r$r-$n z-old-real-r$r-$n.json; REAL=1 G=5000 RATE=$r no /tmp/d-old old-real5-r$r-$n z-old-real5-r$r-$n.json; RATE=$r VAR=noguide no /tmp/d-old old-bezgida-r$r-$n z-old-bezgida-r$r-$n.json
+            done
+            REAL=1 st 53 /tmp/d-norm c53-real-$n z-c53-real-$n.json; REAL=1 G=5000 st 53 /tmp/d-norm c53-real5-$n z-c53-real5-$n.json; VAR=noguide st 53 /tmp/d-norm c53-bezgida-$n z-c53-bezgida-$n.json
+            USE=1 st 56 /tmp/d-norm c56-vydum-$n z-c56-vydum-$n.json; REAL=1 st 56 /tmp/d-norm c56-real-$n z-c56-real-$n.json; REAL=1 st 63 /tmp/d-norm c63-real-$n z-c63-real-$n.json
           done
       - uses: actions/upload-artifact@v4
         if: always()
