@@ -78,7 +78,13 @@ def goto(*w):
         time.sleep(1); shot('menu'); names('меню'); tap(*w,wait=5,after=4)
 def watch(e,wait=0):
     """Серия e с начала: поиск, страница сериала, серия."""
-    print(f'--- серия {e}'); home(); goto('Поиск'); 
+    print(f'--- серия {e}'); home()
+    if isTv:
+        print(sh(f"am start -a android.intent.action.VIEW -d 'owntv://play/episode?seriesSourceId=1&seriesName=Game%20of%20Thrones&season=1&episode={e}' -n {P}/tv.own.owntv.MainActivity").strip())
+        end=time.time()+25
+        while time.time()<end and (state() or (0,))[0]!=3: time.sleep(1)
+        say('открыто'); time.sleep(wait); return
+    goto('Поиск'); 
     if e==2: shot('poisk0'); names('поиск')
     
     (None if any(f and 'EditText' in c for _,_,c,f in nodes()) else tap('#edit',wait=5,must=False)); sh('input text Thrones'); time.sleep(4)
