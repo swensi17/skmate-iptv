@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyFailure, probeFailure, reasonForStatus, secureTwin } from "./diagnose";
+import { classifyFailure, LIBRARY_LOST, probeFailure, reasonForStatus, secureTwin } from "./diagnose";
 import { chooseSound, type TrackOption } from "./tracks";
 import { heardIn } from "./engines/hls";
 import { codecName, nextFacts, ShownFps, standardFps } from "./facts";
@@ -9,6 +9,7 @@ describe("classifyFailure (PlayerErrors.classify)", () => {
     expect(classifyFailure("hlsjs: error (manifestLoadError http error 404)")).toBe("http404");
     expect(classifyFailure("mpegts: error (NetworkError/HttpStatusCodeInvalid http error 403)")).toBe("http403");
     expect(classifyFailure("http error 509")).toBe("http509");
+    expect(classifyFailure(`hlsjs: error (${LIBRARY_LOST})`)).toBe("library");
     expect(classifyFailure("status code: 429")).toBe("oneSession");
     expect(classifyFailure("response code 401")).toBe("http401");
   });

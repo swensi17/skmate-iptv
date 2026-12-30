@@ -7,13 +7,17 @@
 
 /** The reasons a web engine or the probe can find (a subset of Android's PlayerFailureReason). */
 export type FailureReason =
-  | "http509" | "oneSession" | "http403" | "http401" | "http404" | "http400" | "mixed" | "ssl" | "format" | "network";
+  | "http509" | "oneSession" | "http403" | "http401" | "http404" | "http400" | "mixed" | "ssl" | "format" | "network" | "library";
+
+/** What an engine says when its own code did not come (a bad line, or a newer version of the site is out). */
+export const LIBRARY_LOST = "player library not loaded";
 
 const HTTP_STATUS_RX = /(?:\bhttp(?: error)? |\bresponse code[:= ]+|\bstatus(?: code)?[:= ]+)(\d{3})\b/;
 
 /** PlayerErrors.classify, the parts a browser can meet: HTTP statuses, certificates, a damaged stream, the network. */
 export function classifyFailure(raw: string): FailureReason | null {
   const l = raw.toLowerCase();
+  if (l.includes(LIBRARY_LOST)) return "library";
   const code = HTTP_STATUS_RX.exec(l)?.[1];
   if (code === "509") return "http509";
   if (code === "429" || code === "458") return "oneSession";

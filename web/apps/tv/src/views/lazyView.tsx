@@ -1,28 +1,45 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { ComponentType, FunctionComponent } from "preact";
+import { loadTwice } from "@skmate/player";
+import { Button, focusFirst, isBack } from "@skmate/ui";
+import { t } from "../i18n";
+import { offlineNow } from "../platform/oldTv";
 import { note } from "../state/journal";
+import { loadWords } from "./loadWords";
+import { Ticks } from "./Spinner";
+import "./lazyView.css";
 
 /**
  * A screen loaded as its own chunk. The first start parses far less code on slow TVs; the chunk is fetched in the
- * background a few seconds after the start (`preloadViews`), so a person never waits for it, and if it is still
- * missing the place stays empty for a moment instead of blocking the screen.
+ * background a few seconds after the start (`preloadViews`), so a person rarely waits for it. A chunk that did not come
+ * is asked for once more; then the screen says so and offers to try again, it never stays empty.
  */
 export type LazyView<P> = FunctionComponent<P> & { preload: () => void };
 
-export function lazyView<P>(load: () => Promise<ComponentType<P>>): LazyView<P> {
+/** A quicker one is not announced: the spinner would only flash. */
+const SLOW_MS = 700;
+
+/**
+ * Whether the app can be opened anew. A chunk of a version that is no longer on the site never comes: a reload brings the
+ * new one. Without a line a reload would lose the app that still runs. A package on the TV is always at hand.
+ */
+export async function canReopen(page: Pick<Location, "protocol" | "href"> = location): Promise<boolean> {
+  if (page.protocol === "file:") return true;
+  try { return (await fetch(page.href.split("#")[0] as string, { cache: "no-store" })).ok; } catch { return false; }
+}
+
+export function lazyView<P>(load: () => Promise<ComponentType<P>>, wait?: number): LazyView<P> {
   let loaded: ComponentType<P> | null = null;
-  let pending: Promise<void> | null = null;
-  let tries = 0;
-  const start = (): Promise<void> => {
+  let pending: Promise<boolean> | null = null;
+  const start = (): Promise<boolean> => {
     if (!pending) {
-      pending = load().then(
-        (c) => { loaded = c; },
+      pending = loadTwice(load, wait).then(
+        (c) => { loaded = c; return true; },
         (e: unknown) => {
           // Into the journal, so a screen that never opens on some TV says why; the next attempt fetches it anew.
           note("view", `screen not loaded: ${e instanceof Error ? e.message : String(e)}`);
           pending = null;
-          if (++tries >= 3) { tries = 0; return undefined; }
-          return new Promise<void>((r) => setTimeout(r, 2000)).then(start);
+          return false;
         },
       );
     }
@@ -30,17 +47,57 @@ export function lazyView<P>(load: () => Promise<ComponentType<P>>): LazyView<P> 
   };
   const View = ((props: P) => {
     const [, bump] = useState(0);
+    const [state, setState] = useState<"quiet" | "slow" | "failed">("quiet");
+    const live = useRef(true);
+    const get = (again: boolean) => {
+      const slow = setTimeout(() => { if (live.current && !loaded) setState("slow"); }, again ? 0 : SLOW_MS);
+      void start().then(async (ok) => {
+        clearTimeout(slow);
+        if (!live.current) return;
+        if (ok) { bump((n) => n + 1); return; }
+        // Asked for by hand and still nothing: most likely a newer version is out. The app comes back to this place (state/place.ts).
+        if (again && await canReopen()) { location.reload(); return; }
+        if (live.current) setState("failed");
+      });
+      return slow;
+    };
     useEffect(() => {
-      if (loaded) return;
-      let live = true;
-      void start().then(() => { if (live) bump((n) => n + 1); });
-      return () => { live = false; };
+      live.current = true;
+      const slow = loaded ? undefined : get(false);
+      return () => { live.current = false; clearTimeout(slow); };
     }, []);
     const C = loaded;
-    return C ? <C {...(props as P & object)} /> : null;
+    if (C) return <C {...(props as P & object)} />;
+    // The screens over the whole page take Back themselves: until one is here, Back closes its empty place.
+    const over = props as { onExit?: () => void; onClose?: () => void; onCancel?: () => void; onFinish?: unknown };
+    const close = over.onExit ?? over.onClose ?? over.onCancel;
+    return <Missing failed={state === "failed"} slow={state === "slow"} onAgain={() => get(true)} onClose={close} over={!!close || !!over.onFinish} />;
   }) as LazyView<P>;
   View.preload = () => { void start(); };
   return View;
+}
+
+function Missing(p: { failed: boolean; slow: boolean; onAgain: () => void; onClose: (() => void) | undefined; /** Over the whole page: the keys stay in it. */ over: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(p.onClose);
+  close.current = p.onClose;
+  useEffect(() => { if (p.failed && box.current && !document.querySelector(".terms")) focusFirst(box.current); }, [p.failed]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (!close.current || !isBack(e)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      close.current();
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, []);
+  if (p.failed) return (
+    <div class="view-lost" role="alert" ref={box} {...(p.over ? { "data-modal": "" } : {})}>
+      <p>{offlineNow() ? t("tbErrInternet") : loadWords().screen}</p>
+      <Button id="view-again" text={t("playerRetry")} onClick={p.onAgain} />
+    </div>
+  );
+  return p.slow ? <div class="loading" role="status"><Ticks /></div> : null;
 }
 
 /** Fetches the given screens one by one once the start has settled. */

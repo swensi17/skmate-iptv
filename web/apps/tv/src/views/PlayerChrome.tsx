@@ -5,6 +5,7 @@ import { Icon, Option, Popup } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { languageName } from "../i18n/trackLanguages";
 import { clock } from "../time";
+import { loadWords } from "./loadWords";
 import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
 import { Spinner } from "./Spinner";
@@ -110,7 +111,7 @@ export function ErrorArt(p: { kind: "signal" | "internet" }) {
 
 /** The error screen: picture, one headline saying why, Retry. [quiet]: behind an open panel, only the faded mark. */
 /** The reason's sentence (Android PlayerFailureReason.messageRes). */
-export const REASON_TEXT: Record<FailureReason, Key> = {
+export const REASON_TEXT: Record<Exclude<FailureReason, "library">, Key> = {
   http509: "plReason509", oneSession: "plReasonOneSession", http403: "plReason403", http401: "plReason401", http404: "plReason404",
   mixed: "plReasonMixed", http400: "plReason400", ssl: "plReasonSsl", format: "plReasonFormat", network: "plReasonNetwork",
 };
@@ -141,7 +142,7 @@ export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: 
       <div class="pv-error-col">
         <ErrorArt kind={kind} />
         {/* One line: the reason once it is known (a 404, a 403, no answer), else that the channel is silent. */}
-        <div class="pv-error-title">{!offline && p.title ? p.title : t(offline ? "tbErrInternet" : p.reason ? REASON_TEXT[p.reason] : "tbErrSignal")}</div>
+        <div class="pv-error-title">{!offline && p.title ? p.title : !offline && p.reason === "library" ? loadWords().player : t(offline ? "tbErrInternet" : p.reason && p.reason !== "library" ? REASON_TEXT[p.reason] : "tbErrSignal")}</div>
         <button class="pv-error-btn" data-focus={p.retryId} onClick={p.onRetry}>{t("tbRetry")}</button>
       </div>
     </div>

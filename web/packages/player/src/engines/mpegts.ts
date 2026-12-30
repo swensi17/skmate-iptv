@@ -1,5 +1,7 @@
 import type Mpegts from "mpegts.js";
+import { loadTwice } from "../again";
 import { playWithSound } from "../autoplay";
+import { LIBRARY_LOST } from "../diagnose";
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import type { EngineFacts } from "../facts";
 import { elementTracks, type TrackSource } from "../tracks";
@@ -26,7 +28,7 @@ export class MpegTsEngine implements PlayerEngine {
   async start(video: HTMLVideoElement, source: Source): Promise<void> {
     this.stopped = false;
     this.video = video;
-    const { default: lib } = await import("mpegts.js");
+    const { default: lib } = await loadTwice(() => import("mpegts.js")).catch(() => { throw new PlayFailure(this.id, "error", LIBRARY_LOST); });
     if (this.stopped || !lib.isSupported()) throw new PlayFailure(this.id, "unsupported");
     return new Promise<void>((resolve, refuse) => {
       let plays = false;
