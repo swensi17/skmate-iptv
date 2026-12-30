@@ -11,7 +11,7 @@ import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
-import { whenNear } from "../state/whenNear";
+import { whenFar, whenNear } from "../state/whenNear";
 import { useGatedImage } from "./gatedImage";
 import { KinoGrid } from "./KinoGrid";
 import { kinoWords } from "./kinoWords";
@@ -81,15 +81,17 @@ function Strip(p: { id: string; name: string; full: boolean; children: Component
   const look = () => {
     const el = strip.current;
     if (!el) return;
-    stood.left[p.id] = el.scrollLeft;
+    if (p.full) stood.left[p.id] = el.scrollLeft; // an emptied row stands at its beginning: that is not where it was left
+    if (document.documentElement.getAttribute("data-input") !== "mouse") return; // the buttons are the mouse's alone
     const left = el.scrollLeft > 4, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
     setEnds((e) => (e.left === left && e.right === right ? e : { left, right }));
   };
-  useLayoutEffect(() => { if (strip.current) strip.current.scrollLeft = stood.left[p.id] ?? 0; look(); }, [p.full]);
+  // Nothing is measured as a row is made: that laid the whole page out again for each of them.
+  useLayoutEffect(() => { const at = stood.left[p.id]; if (strip.current && p.full && at) strip.current.scrollLeft = at; }, [p.full]);
   const turn = (by: number) => strip.current?.scrollBy({ left: by * strip.current.clientWidth * 0.9, behavior: "smooth" });
   return (
     <>
-      <div class="kn-strip" ref={strip} onScroll={look} onFocusIn={(e) => {
+      <div class="kn-strip" ref={strip} onScroll={look} onMouseEnter={look} onFocusIn={(e) => {
         const el = strip.current, on = (e.target as HTMLElement).closest<HTMLElement>(".kn-card");
         if (!el || !on) return;
         const l = on.offsetLeft - 80, r = on.offsetLeft + on.offsetWidth + 80;
@@ -106,17 +108,22 @@ function Strip(p: { id: string; name: string; full: boolean; children: Component
 /** The category holds more than its row shows. */
 const moreInside = (row: KinoRow): boolean => { const x = row.tube; if (!x) return false; const own = new Set((x.films ?? []).map((it) => it.id)); return x.count + own.size > row.items.filter((it) => isClip(it) || own.has(it.id)).length; };
 
-/** One row: its cards are made once it is near the window, and go with it. */
+/** A row is made so far before the window comes to it, and emptied so far behind: about two screens. */
+const NEAR = 700, FAR = 1600;
+/** One row: its cards are made once it is near the window, and go when it is left far behind; its place stays as high as it was. */
 function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
+  const high = useRef(0);
   useEffect(() => {
     const el = box.current;
-    if (!el || near) return;
-    return whenNear(el, el.closest(".kn-page"), 700, () => setNear(true));
+    if (!el) return;
+    const page = el.closest(".kn-page");
+    if (!near) return whenNear(el, page, NEAR, () => setNear(true));
+    return whenFar(el, page, FAR, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return; high.current = el.offsetHeight; setNear(false); });
   }, [near]);
   return (
-    <section class={`kn-row ${LOOK[p.row.look]}`} ref={box}>
+    <section class={`kn-row ${LOOK[p.row.look]}`} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>
       <h3>{p.row.name}</h3>
       <Strip id={p.row.id} name={p.row.name} full={near}>
         {!near ? null : "tiles" in p.row ? p.row.tiles.map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
@@ -167,6 +174,8 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const [tubeRound, setTubeRound] = useState(0), [tubeFailed, setTubeFailed] = useState(false);
   const tube = pick.tube ? hall?.tubes?.find((x) => x.id === pick.tube) ?? null : null;
   const root = useRef<HTMLDivElement>(null);
+  // Told by a mark on the root, not by `:has()`: that one was looked for again at every card that came into the page.
+  useLayoutEffect(() => { document.documentElement.setAttribute("data-kino", ""); return () => document.documentElement.removeAttribute("data-kino"); }, []);
   const compact = useLayout().layout === "compact";
   const load = () => { setFailed(false); kinoHall().then(setHall, () => setFailed(true)); };
   /** "Retry" goes from the page once pressed: the remote stands on the filters, not on nothing. */
