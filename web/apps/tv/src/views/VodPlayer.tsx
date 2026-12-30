@@ -137,6 +137,8 @@ export function VodPlayer(p: Props) {
 
   // A site opens slower than the controls stay: they come with its first picture.
   useEffect(() => { if (begun && site && !p.suspended && dialog === null) show("vod-play"); }, [begun]);
+  // The TV gives the sound only after a press: the remote stands on the button for it.
+  useEffect(() => { if (site?.waits && begun && !p.suspended && dialog === null) show("vod-mute"); }, [site?.waits]);
 
   // Each time an engine has the picture (the first time, or after a restart) it goes to the place reached.
   useEffect(() => {

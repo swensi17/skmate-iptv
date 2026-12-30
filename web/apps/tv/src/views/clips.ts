@@ -22,7 +22,7 @@ const YOUTUBE: Talk = {
     if (d.event === "onError") return { state: "error" };
     const i = d.info && typeof d.info === "object" ? d.info : {}, s = i.playerState;
     const step = s >= 0 && s < 3 ? undefined : s === 3 && i.videoLoadedFraction > 0 ? .9 : s === -1 ? .6 : i.duration || d.event === "apiInfoDelivery" ? .7 : d.event === "onReady" ? .4 : d.event === "infoDelivery" ? .5 : undefined;
-    return { ...(step ? { step } : {}), ...(typeof i.currentTime === "number" ? { at: i.currentTime } : {}), ...(i.duration ? { length: i.duration } : {}), ...(s === 1 ? { state: "play" as const } : s === 2 ? { state: "pause" as const } : s === 0 ? { state: "end" as const } : {}) };
+    return { ...(step ? { step } : {}), ...(typeof i.currentTime === "number" ? { at: i.currentTime } : {}), ...(i.duration ? { length: i.duration } : {}), ...(typeof i.muted === "boolean" ? { quiet: i.muted } : {}), ...(s === 1 ? { state: "play" as const } : s === 2 ? { state: "pause" as const } : s === 0 ? { state: "end" as const } : {}) };
   },
 };
 const ru = (type: string, data: object = {}) => ({ type: `player:${type}`, data });
