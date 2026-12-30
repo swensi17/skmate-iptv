@@ -5,9 +5,9 @@ const key = (n) => `abcdefghi${String(n).padStart(2, "0")}`, RT = "https://rutub
 const films = Array.from({ length: 30 }, (_, i) => film(i));
 films[1] = film(1, { id: "s1", k: "s", n: "Сериал", u: [1, 2, 3].map((x) => `http://127.0.0.1:${port}/v/${x}.mp4`) });
 films[2] = film(2, { u: undefined, yt: [key(2)] }); films[3] = film(3, { u: undefined, yt: [key(3)], rt: ["web:" + RT] });
-fs.writeFileSync("v1.json", JSON.stringify({ since: 1980, top: ["m0", "s1", "m2", "m3", "m5", "m6"], films })); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
+fs.writeFileSync("v1.json", JSON.stringify({ since: 1980, top: ["m9", "s1", "m2", "m3", "m5", "m6"], films })); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
 const m = (d, k = "intro") => JSON.stringify({ d, s: [[0, 20, k]] });
-fs.writeFileSync("skip-movie-0.json", m(0)); fs.writeFileSync("skip-tv-1-1-1.json", m(0)); fs.writeFileSync(`skip-yt-${key(2)}.json`, m(60)); fs.writeFileSync(`skip-yt-${key(3)}.json`, m(60));
+fs.writeFileSync("skip-movie-9.json", m(0)); fs.writeFileSync("skip-tv-1-1-1.json", m(0)); fs.writeFileSync(`skip-yt-${key(2)}.json`, m(60)); fs.writeFileSync(`skip-yt-${key(3)}.json`, m(60));
 let bad = 0; const ok = (name, got, more = "") => { if (!got) bad++; console.log(got ? "да " : "НЕТ", tag, name, more); };
 async function run(mode, ids, rut) {
   const L = await lab({ dist, N: 20, guide: false, port: +port, boot: 7000, set: { skipParts: mode }, seedExtra: (old === "1" ? "delete window.IntersectionObserver;" : "") + (rut ? `localStorage.setItem("skmate.tubeClosed.v1",String(Date.now()+36e5));` : "") });
@@ -37,7 +37,8 @@ async function run(mode, ids, rut) {
     if (mode === "ask" && !rut) {
       const byText = (s, t) => q(`(()=>{const e=Array.from(document.querySelectorAll(${JSON.stringify(s)})).find(x=>x.textContent.indexOf(${JSON.stringify(t)})>=0);if(e){e.focus();e.click()}return !!e})()`);
       await q(`document.querySelector('[data-focus="nav-settings"]').click()`); await sleep(1200); await byText("[data-focus]", "Плейлисты"); await sleep(900); if (!(await has('[data-focus="pl-1"]'))) { await byText(".st-sheet [data-focus]", "Плейлисты"); await sleep(900); }
-      await q(`document.querySelector('[data-focus="pl-1"]')?.click()`); await sleep(900); await byText("[data-modal] [data-focus]", "Изменить"); await sleep(900);
+const press = async (sel, t) => { await q(`(()=>{const e=Array.from(document.querySelectorAll(${JSON.stringify(sel)})).find(x=>x.textContent.indexOf(${JSON.stringify(t)})>=0);if(e)e.focus()})()`); await L.key("Enter", 1000); };
+      await press('[data-focus="pl-1"]', ""); await press("[data-modal] [data-focus]", "Изменить"); await until('[data-focus="pe-url"]', 3000);
       for (const f of ["pe-name", "pe-url"]) {
         const box = () => q(`(()=>{const r=document.querySelector('[data-focus="${f}"]')?.closest('.in-field')?.getBoundingClientRect();return r?[Math.round(r.top),Math.round(r.bottom)]:null})()`);
         await q(`document.querySelector('[data-focus="${f}"]')?.focus()`); const was = await box(); await L.key("Enter", 700); const up = await box(); await L.shot(`${tag}-${f}.jpg`);
@@ -47,5 +48,5 @@ async function run(mode, ids, rut) {
     ok(`${mode}: без ошибок страницы`, L.errors.length === 0, JSON.stringify(L.errors.slice(0, 3)));
   } catch (e) { bad++; console.log(tag, "ERR", e.stack); await L.shot(tag + "-err.jpg").catch(() => 0); } finally { await L.close(); }
 }
-await run("ask", ["m0", "s1", "m2"]); await run("ask", ["m3"], true); await run("auto", ["m2"]);
+await run("ask", ["m9", "s1", "m2"]); await run("ask", ["m3"], true); await run("auto", ["m2"]);
 process.exit(bad ? 1 : 0);
