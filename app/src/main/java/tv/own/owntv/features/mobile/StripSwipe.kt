@@ -17,19 +17,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.SwipeRules
 import tv.own.owntv.features.mobile.kit.rememberTouch
+import tv.own.owntv.features.mobile.player.FILM_RATIO
+import tv.own.owntv.features.mobile.player.Spot
 import tv.own.owntv.ui.theme.MotionPrefs
 
 private const val OFF_SHARE = 0.35f
@@ -55,7 +57,7 @@ internal class StripMotion(
     var sunk by mutableFloatStateOf(0f)
         private set
     private var down = 0f
-    private var tall = 0f
+    private var tall by mutableFloatStateOf(0f)
     private var width by mutableFloatStateOf(0f)
     private var armed = false
     var leaving by mutableStateOf(false)
@@ -63,12 +65,21 @@ internal class StripMotion(
     private var job: Job? = null
     val alpha: Float get() = (1f - sunk) * if (width <= 0f) 1f else 1f - (abs(aside) / width).coerceIn(0f, 1f)
 
-    fun measured(px: Int) {
-        width = px.toFloat()
+    /** How far the strip is from its place. */
+    val offset: Offset get() = Offset(aside, sunk * tall)
+
+    fun measured(size: IntSize) {
+        width = size.width.toFloat()
+        tall = size.height.toFloat()
     }
 
-    fun stands(px: Int) {
-        tall = px.toFloat()
+    /**
+     * The picture that stands at [spot] in the strip, taken along. Going down it grows smaller: a video is not clipped,
+     * it would lie over the sections.
+     */
+    fun carries(spot: Spot): Spot {
+        val height = spot.span / FILM_RATIO
+        return spot.copy(x = spot.x + aside, y = spot.y + sunk * (tall - height / 2), span = spot.span * (1f - sunk))
     }
 
     fun grab() {
@@ -151,7 +162,7 @@ internal fun rememberStripMotion(playback: MobilePlayback): StripMotion {
 
 /** The two ways a finger takes the strip. It stands around what moves, see [StripMotion.aside]. */
 @Composable
-internal fun Modifier.stripTouch(motion: StripMotion): Modifier = onSizeChanged { motion.measured(it.width) }
+internal fun Modifier.stripTouch(motion: StripMotion): Modifier = onSizeChanged { motion.measured(it) }
     .draggable(
         rememberDraggableState(motion::drag), Orientation.Horizontal, onDragStarted = { motion.grab() }, onDragStopped = { motion.letGo(it) },
     )
@@ -159,9 +170,9 @@ internal fun Modifier.stripTouch(motion: StripMotion): Modifier = onSizeChanged 
         rememberDraggableState(motion::lift), Orientation.Vertical, onDragStarted = { motion.grab() }, onDragStopped = { motion.lifted(it) },
     )
 
-/** Takes as much room as is not [StripMotion.sunk] yet: the plate goes down with it, and the list follows. */
-internal fun Modifier.sinksWith(motion: StripMotion): Modifier = clipToBounds().layout { measurable, constraints ->
-    val strip = measurable.measure(constraints)
-    motion.stands(strip.height)
-    layout(strip.width, (strip.height * (1f - motion.sunk)).roundToInt()) { strip.place(0, 0) }
+/** Moves the strip as a layer. The room it takes stays until it is gone, so the list over it is not laid out anew. */
+internal fun Modifier.goesWith(motion: StripMotion): Modifier = graphicsLayer {
+    translationX = motion.offset.x
+    translationY = motion.offset.y
+    alpha = motion.alpha
 }

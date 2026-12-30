@@ -1,21 +1,23 @@
 package tv.own.owntv.features.mobile.kit
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
-
-/** Time [ms] of what a button opens or puts away: none in the light look. What a finger moves never asks this. */
-internal fun buttonMs(ms: Int): Int = if (DevicePerf.lite) 0 else ms
 
 /** A line along the top edge or, with [atTop] off, the bottom one: it parts a plate from what is behind it. */
 @Composable
 internal fun Modifier.edgeLine(atTop: Boolean): Modifier {
-    val ink = LocalStagePalette.current.ink.copy(alpha = EDGE_LINE)
+    val ink = edgeInk
     return drawWithContent {
         drawContent()
         val thick = 1.dp.toPx()
@@ -23,4 +25,27 @@ internal fun Modifier.edgeLine(atTop: Boolean): Modifier {
     }
 }
 
+internal val edgeInk: Color @Composable get() = LocalStagePalette.current.ink.copy(alpha = EDGE_LINE)
+
 private const val EDGE_LINE = 0.16f
+
+/** What lies over a page, and whether it hides all of it: then the page under it is not drawn. */
+@Stable
+internal class PageCover {
+    private var rests by mutableStateOf<(() -> Boolean)?>(null)
+
+    /** Asked while drawing, so the page is back in the very frame the cover begins to move. */
+    val isWhole: Boolean by derivedStateOf { rests?.invoke() == true }
+
+    fun lies(isStill: () -> Boolean) {
+        rests = isStill
+    }
+
+    fun gone() {
+        rests = null
+    }
+}
+
+/** Not drawn while [isHidden]; it stays where it is, with its list as it was read. */
+internal fun Modifier.drawnUnless(isHidden: () -> Boolean): Modifier =
+    drawWithContent { if (!isHidden()) drawContent() }

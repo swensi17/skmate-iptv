@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -124,16 +123,16 @@ private fun rememberBreath(): State<Float> {
 /** Looking: the rows to come are there already, without their names. */
 @Composable
 internal fun SearchWait() {
-    val breath by rememberBreath()
+    val breath = rememberBreath()
     Column(Modifier.fillMaxSize().clipToBounds()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OwnTVIcon(OwnTVIcon.SEARCH, StageColors.Muted, Modifier.padding(end = 10.dp).size(18.dp).graphicsLayer { alpha = breath })
+            OwnTVIcon(OwnTVIcon.SEARCH, StageColors.Muted, Modifier.padding(end = 10.dp).size(18.dp).graphicsLayer { alpha = breath.value })
             Text(stringResource(R.string.tel_search_busy), style = MobileType.Line, color = StageColors.Muted)
         }
-        Column(Modifier.weight(1f).graphicsLayer { alpha = breath }) { repeat(WAIT_ROWS) { WaitingRow(it % LINES) } }
+        Column(Modifier.weight(1f)) { repeat(WAIT_ROWS) { WaitingRow(it % LINES) } }
     }
 }
 

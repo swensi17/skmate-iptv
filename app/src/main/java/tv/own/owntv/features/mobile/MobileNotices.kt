@@ -141,8 +141,8 @@ private class NoticeMotion(private val scope: CoroutineScope) {
     }
 
     private companion object {
-        const val COMES_MS = 280
-        const val GOES_MS = 200
+        const val COMES_MS = 180
+        const val GOES_MS = 140
     }
 }
 

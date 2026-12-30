@@ -24,9 +24,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import tv.own.owntv.features.mobile.StripMotion
 import tv.own.owntv.ui.theme.MotionPrefs
 
-private const val FILM_RATIO = 16f / 9f
+internal const val FILM_RATIO = 16f / 9f
 
 /** How wide a film stands in a box of [width] by [height]. */
 internal fun filmSpan(width: Float, height: Float): Float = minOf(width, height * FILM_RATIO)
@@ -46,8 +47,8 @@ internal data class Spot(val x: Float, val y: Float, val span: Float, val open: 
     }
 }
 
-private const val MOVE_MS = 300
-private const val BACK_MS = 220
+private const val MOVE_MS = 220
+private const val BACK_MS = 160
 
 /** The picture follows the finger over at least this much of the window before it is all the way down. */
 private const val SHORTEST_PULL = 0.4f
@@ -57,7 +58,7 @@ private const val SHORTEST_PULL = 0.4f
  * all of it and only its layer is moved and scaled: a surface given a new size on every frame blinks and lags behind.
  */
 @Stable
-internal class PlayerMotion(private val scope: CoroutineScope) {
+internal class PlayerMotion(private val scope: CoroutineScope, private val strip: () -> StripMotion? = { null }) {
     /** Where it stands or goes to. */
     var layout by mutableStateOf<PlayerLayout?>(null)
         private set
@@ -91,11 +92,15 @@ internal class PlayerMotion(private val scope: CoroutineScope) {
     }
 
     fun spot(): Spot? {
-        val end = to ?: return null
+        val put = to ?: return null
+        val end = if (layout == PlayerLayout.MINI) strip()?.carries(put) ?: put else put
         val base = from?.towards(end, way) ?: end
         val low = rest.takeIf { pull > 0f }
         return low?.let { base.towards(it, (pull / maxOf(it.y - base.y, window.height * SHORTEST_PULL)).coerceIn(0f, 1f)) } ?: base
     }
+
+    /** The player takes the whole window and stands still. */
+    val isWhole: Boolean get() = layout?.small == false && (spot()?.open ?: 0f) >= 1f
 
     /** The player stands as [stage] says now. In the same layout and window the picture just stays with its place. */
     fun stand(stage: PlayerStage) {
@@ -148,8 +153,8 @@ internal class PlayerMotion(private val scope: CoroutineScope) {
     }
 }
 
-/** Draws a box laid out at [place] where [motion] has the picture. */
-internal fun Modifier.movesWith(motion: PlayerMotion, place: Rect, fades: Boolean = false): Modifier = graphicsLayer {
+/** Draws a box laid out at [place] where [motion] has the picture. The buttons [isOver] it are there while it stands. */
+internal fun Modifier.movesWith(motion: PlayerMotion, place: Rect, isOver: Boolean = false): Modifier = graphicsLayer {
     val spot = motion.spot() ?: return@graphicsLayer
     val scale = spot.span / filmSpan(place.width, place.height).coerceAtLeast(1f)
     transformOrigin = TransformOrigin(0f, 0f)
@@ -157,18 +162,18 @@ internal fun Modifier.movesWith(motion: PlayerMotion, place: Rect, fades: Boolea
     scaleY = scale
     translationX = spot.x - scale * place.width / 2 - place.left
     translationY = spot.y - scale * place.height / 2 - place.top
-    if (fades) alpha = spot.open * spot.open * spot.open
+    if (isOver && spot.open < 1f) alpha = 0f
 }
 
-/** The page around the picture: it goes with its lower edge and shows as far as the player is open. */
+/** What is around the picture: never above its lower edge, and down with the [ground] when the player goes. */
 internal fun Modifier.goesUnder(motion: PlayerMotion, place: Rect): Modifier = graphicsLayer {
     val spot = motion.spot() ?: return@graphicsLayer
     val height = place.height * spot.span / filmSpan(place.width, place.height).coerceAtLeast(1f)
-    translationY = spot.y + height / 2 - place.bottom
-    alpha = spot.open * spot.open
+    translationY = maxOf(spot.y + height / 2 - place.bottom, (1f - spot.open) * size.height)
 }
 
-internal fun Modifier.showsWith(motion: PlayerMotion): Modifier = graphicsLayer { alpha = motion.spot()?.open ?: 1f }
+/** What the player stands on goes down as one plate: a window that is seen through would be drawn twice. */
+internal fun Modifier.ground(motion: PlayerMotion): Modifier = graphicsLayer { translationY = (1f - (motion.spot()?.open ?: 1f)) * size.height }
 
 /**
  * Round corners for a picture in the strip, painted over it in the strip's own [color]: a video surface lies behind

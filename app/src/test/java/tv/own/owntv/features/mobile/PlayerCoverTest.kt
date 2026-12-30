@@ -35,6 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.features.mobile.player.PlayerCover
 import tv.own.owntv.features.mobile.player.PlayerQuiet
 import tv.own.owntv.features.mobile.player.PlayerShade
+import tv.own.owntv.ui.theme.MotionPrefs
 
 /** The buttons over a film darken only what is under them, and in the light look they are there at once. */
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +48,10 @@ class PlayerCoverTest {
     private var isShown by mutableStateOf(true)
 
     @After
-    fun strongAgain() = lookOf(screen.activity, isLight = false)
+    fun strongAgain() {
+        MotionPrefs.isWeakBox = false
+        MotionPrefs.animationsOn = true
+    }
 
     private fun show(hasFailed: Boolean) {
         screen.setContent {
@@ -74,14 +78,12 @@ class PlayerCoverTest {
 
     @Test
     fun `only the strips are dark over a film`() {
-        lookOf(screen.activity, isLight = true)
         show(hasFailed = false)
         assertEquals(listOf(102, 255, 102), greys())
     }
 
     @Test
     fun `all of it is dark under words of a failure`() {
-        lookOf(screen.activity, isLight = true)
         show(hasFailed = true)
         assertEquals(listOf(102, 102, 102), greys())
         assertTrue(screen.onAllNodesWithTag("middle").fetchSemanticsNodes().isEmpty())
@@ -100,16 +102,16 @@ class PlayerCoverTest {
     }
 
     @Test
-    fun `in the light look they go at once`() {
-        lookOf(screen.activity, isLight = true)
+    fun `with the animations off they go at once`() {
+        MotionPrefs.animationsOn = false
         show(hasFailed = false)
         val frames = framesToGo()
         assertTrue("$frames frames", frames <= FEW)
     }
 
     @Test
-    fun `in the full look they fade`() {
-        lookOf(screen.activity, isLight = false)
+    fun `a weak phone moves them away too`() {
+        MotionPrefs.isWeakBox = true
         show(hasFailed = false)
         val frames = framesToGo()
         assertTrue("$frames frames", frames > FEW)

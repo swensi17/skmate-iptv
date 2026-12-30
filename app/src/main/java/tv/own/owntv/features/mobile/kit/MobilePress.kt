@@ -35,7 +35,7 @@ internal object MobilePress : IndicationNodeFactory {
 private const val LIGHT = 0.06f
 private const val RESTING = 0.8f
 private const val COMES_MS = 70
-private const val GOES_MS = 220
+private const val GOES_MS = 120
 private val Corner = 4.dp
 
 private class PressNode(private val source: InteractionSource) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {

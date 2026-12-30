@@ -2,7 +2,6 @@
 
 package tv.own.owntv.features.mobile
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -55,13 +54,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.tv.material3.Text
-import kotlin.math.roundToInt
 import tv.own.owntv.R
 import tv.own.owntv.features.mobile.kit.MobileFitText
 import tv.own.owntv.features.mobile.kit.MobileHaptics
@@ -149,12 +146,12 @@ private fun Tab(tab: MobileTab, icon: OwnTVIcon, selected: Boolean, onClick: () 
     // The section open is lit, the rest are dimmed: nothing else marks it. One held down lights up and gives a little.
     val touches = remember { MutableInteractionSource() }
     val held by touches.collectIsPressedAsState()
-    val ink by animateColorAsState(if (selected || held) StageColors.Text else StageColors.Muted, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, LIT_MS)))
-    val scale by animateFloatAsState(if (held) HELD_SCALE else 1f, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, LIT_MS)))
+    val ink = if (selected || held) StageColors.Text else StageColors.Muted
+    val scale = animateFloatAsState(if (held) HELD_SCALE else 1f, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, LIT_MS)))
     val name = stringResource(tab.label)
     Column(
         modifier.heightIn(min = if (BarPrefs.labels) 60.dp else 52.dp).clickable(touches, indication = null, role = Role.Tab, onClick = felt(action = onClick)).semantics { this.selected = selected; if (!BarPrefs.labels) contentDescription = name }
-            .graphicsLayer { scaleX = scale; scaleY = scale }.padding(horizontal = 2.dp, vertical = 6.dp),
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value }.padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         OwnTVIcon(icon, ink, Modifier.size(26.dp))
@@ -179,10 +176,16 @@ private const val PICTURE_RATIO = 16f / 9f
 internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
     val titles = playback.titles()
     val low = lowWindow
-    DisposableEffect(Unit) { onDispose { onSlot(null) } }
     val motion = rememberStripMotion(playback)
+    DisposableEffect(motion) {
+        playback.strip = motion
+        onDispose {
+            playback.strip = null
+            onSlot(null)
+        }
+    }
     Row(
-        Modifier.sinksWith(motion).fillMaxWidth().stripTouch(motion).absoluteOffset { IntOffset(motion.aside.roundToInt(), 0) }.graphicsLayer { alpha = motion.alpha }
+        Modifier.fillMaxWidth().clipToBounds().stripTouch(motion).goesWith(motion)
             .clickable(enabled = !motion.leaving, onClick = felt(action = playback::restore)).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -190,9 +193,8 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
             // Its whole place, also where it hangs over the edge: cut there, the picture would be squeezed.
             Modifier.padding(horizontal = 12.dp, vertical = if (low) 4.dp else 8.dp).height(if (low) 44.dp else 56.dp).aspectRatio(PICTURE_RATIO)
                 .clip(RoundedCornerShape(4.dp)).onGloballyPositioned {
-                    // Going down the picture grows smaller with its place: a video is not clipped, it would lie over the sections.
-                    val size = it.size.toSize()
-                    onSlot(Rect(it.positionInRoot(), size.copy(height = size.height * (1f - motion.sunk))))
+                    // Where it stands at rest: the picture follows the finger by itself, see [StripMotion.carries].
+                    onSlot(Rect(it.positionInRoot() - motion.offset, it.size.toSize()))
                 },
         )
         Column(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 4.dp)) {
@@ -200,6 +202,6 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
             titles.line?.let { Text(it, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         PlayButton(playback, StageColors.Text)
-        MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), motion::close, held = StageColors.Danger, lit = motion.leaving)
+        MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), playback::close, held = StageColors.Danger, lit = motion.leaving)
     }
 }

@@ -34,9 +34,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +59,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.tv.material3.Text
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -65,11 +68,11 @@ import tv.own.owntv.ui.theme.StageColors
 
 /** The motion of one sheet: how much of it is shown, and how far a finger has pulled it down. */
 private class SheetMotion(private val scope: CoroutineScope, private val feel: (MobileHaptics) -> Unit, private val onGone: () -> Unit) : NestedScrollConnection {
-    /** In the light look it lies where it belongs from the first frame. */
-    val shown = Animatable(if (DevicePerf.lite) 1f else 0f)
+    val shown = Animatable(0f)
     var height by mutableIntStateOf(0)
     var pulled by mutableFloatStateOf(0f)
-    private var closing = false
+    var closing by mutableStateOf(false)
+        private set
     private val far: Boolean get() = pulled > height * CLOSE_SHARE
 
     /** Down by [d], or back up again; answers how much of it was used. */
@@ -94,30 +97,38 @@ private class SheetMotion(private val scope: CoroutineScope, private val feel: (
         return available
     }
 
-    suspend fun open() = shown.animateTo(1f, tween(buttonMs(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS)), easing = LinearOutSlowInEasing))
+    suspend fun open() {
+        snapshotFlow { height > 0 }.first { it }
+        shown.animateTo(1f, tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing))
+    }
 
-    fun close(then: () -> Unit = {}) = leave(buttonMs(outMs), then)
+    /** Something was picked on it: the sheet is gone and that is done, both at once. */
+    fun pick(then: () -> Unit) {
+        if (closing) return
+        closing = true
+        onGone()
+        then()
+    }
 
     private val outMs: Int get() = MotionPrefs.partMs(MotionPrefs.Part.PAGES, OUT_MS)
 
-    private fun leave(ms: Int, then: () -> Unit = {}) {
+    fun close() {
         if (closing) return
         closing = true
         scope.launch {
-            shown.animateTo(0f, tween(ms, easing = FastOutLinearInEasing))
+            shown.animateTo(0f, tween(outMs, easing = FastOutLinearInEasing))
             onGone()
-            then()
         }
     }
 
     suspend fun letGo(velocity: Float) {
-        if (far || (pulled > 0f && velocity > FLING_PX)) leave(outMs)
+        if (far || (pulled > 0f && velocity > FLING_PX)) close()
         else animate(pulled, 0f, animationSpec = tween(outMs)) { v, _ -> pulled = v }
     }
 
     private companion object {
-        const val IN_MS = 260
-        const val OUT_MS = 180
+        const val IN_MS = 180
+        const val OUT_MS = 140
         const val CLOSE_SHARE = 0.25f
         const val FLING_PX = 1500f
     }
@@ -132,7 +143,7 @@ private val LowWindow = 480.dp
 
 /**
  * A sheet from the bottom edge over a dimmed page; in the light look the page stays as it is and a line parts them. Tapping outside, Back or a pull down from anywhere on it closes it.
- * [content] gets `close`: it slides the sheet away first and only then does what was picked.
+ * [content] gets `close`: it takes the sheet away and does what was picked.
  */
 @Composable
 internal fun MobileSheet(
@@ -143,7 +154,7 @@ internal fun MobileSheet(
     val scope = rememberCoroutineScope()
     val feel = rememberTouch()
     val motion = remember { SheetMotion(scope, feel, onDismiss) }
-    LaunchedEffect(motion.height > 0) { if (motion.height > 0) motion.open() }
+    LaunchedEffect(motion) { motion.open() }
     Dialog(
         onDismissRequest = { motion.close() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -169,7 +180,8 @@ internal fun MobileSheet(
         ) {
             Box(
                 Modifier.fillMaxSize()
-                    .then(if (isPlain) Modifier else Modifier.graphicsLayer { alpha = motion.shown.value }.background(Color.Black.copy(alpha = SCRIM)))
+                    // Dark at once and light at once: fading the whole window costs more than the sheet itself.
+                    .then(if (isPlain || motion.closing) Modifier else Modifier.background(Color.Black.copy(alpha = SCRIM)))
                     .clickable(remember { MutableInteractionSource() }, indication = null) { motion.close() },
             )
             val shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
@@ -187,7 +199,7 @@ internal fun MobileSheet(
                     .nestedScroll(motion).navigationBarsPadding(),
             ) {
                 SheetHandle(title)
-                FeltTouches { content { then -> motion.close(then) } }
+                FeltTouches { content(motion::pick) }
             }
         }
     }

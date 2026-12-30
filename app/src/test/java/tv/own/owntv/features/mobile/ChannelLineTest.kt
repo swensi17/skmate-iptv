@@ -38,11 +38,11 @@ class ChannelLineTest {
     val screen = createAndroidComposeRule<ComponentActivity>()
 
     @After
-    fun strongAgain() = lookOf(screen.activity, isLight = false)
+    fun strongAgain() = lookOf(isLight = false)
 
     /** The heights of the line of a channel that is not watched and of one that is. */
     private fun heights(isLight: Boolean): Pair<Int, Int> {
-        lookOf(screen.activity, isLight)
+        lookOf(isLight)
         val now = XtEpgEntry("News", null, 0L, 100L)
         val tall = IntArray(2)
         screen.setContent {

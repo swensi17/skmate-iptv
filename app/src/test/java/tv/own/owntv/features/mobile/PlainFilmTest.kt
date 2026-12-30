@@ -26,10 +26,10 @@ class PlainFilmTest {
     val screen = createAndroidComposeRule<ComponentActivity>()
 
     @After
-    fun strongAgain() = lookOf(screen.activity, isLight = false)
+    fun strongAgain() = lookOf(isLight = false)
 
     private fun name(isLight: Boolean): Rect {
-        lookOf(screen.activity, isLight)
+        lookOf(isLight)
         screen.setContent {
             VodPage(
                 TitleUi("Film", plot = "Words"), picture = true, actions = null, favourite = false, onFavourite = null,
