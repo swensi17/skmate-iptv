@@ -6,7 +6,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { include: [ { run: build, dist: dist }, { run: "build:old", dist: dist-old } ] }
+      matrix: { include: [ { run: build, dist: dist, old: "" }, { run: "build:old", dist: dist-old, old: "1" } ] }
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
@@ -19,8 +19,10 @@ jobs:
           while read tag sha; do git checkout -q -f $sha; npm run ${{ matrix.run }} > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r apps/tv/${{ matrix.dist }} /tmp/d-$tag; done < /tmp/proba/versii.txt
       - run: |
           cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4
-          for n in 1 2 3; do while read tag sha; do timeout 420 node proba/zamer.mjs /tmp/d-$tag $tag z-$tag-$n.json < /dev/null || true; done < proba/versii.txt; done
-          node proba/svod.mjs
+          nproc; google-chrome --version
+          for n in 0 1 2; do if [ $n = 1 ]; then tac proba/versii.txt; else cat proba/versii.txt; fi > /tmp/v.txt
+          while read tag sha; do TURN=$n OLD=${{ matrix.old }} timeout 300 node proba/plavno.mjs /tmp/d-$tag $tag p-$tag-$n.json < /dev/null || true; done < /tmp/v.txt; done
+          node proba/plavno-svod.mjs b31 v32
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "zamer-${{ matrix.dist }}", path: /tmp/*.jpg }
+        with: { name: "plavno-${{ matrix.dist }}", path: "/tmp/*.jpg\n/tmp/p-*.json" }
