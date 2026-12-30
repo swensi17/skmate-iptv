@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, isBack, isVertical, useLayout } from "@skmate/ui";
 import { SIcon } from "./SettingsKit";
 import { keepVisible } from "./keepVisible";
+import { liftField } from "./liftField";
 import { moveFrom } from "./TextEntry";
 import { t } from "../i18n";
 
@@ -133,8 +134,10 @@ function RemoteField(p: FieldProps) {
     const el = input.current;
     if (!editing || !el) return;
     ended.current = false;
+    const back = liftField(el); // before the keyboard is called: a TV that moves the page itself finds nothing to move
     el.focus();
     try { el.setSelectionRange(el.value.length, el.value.length); } catch { /* a numeric field has no selection */ }
+    return back;
   }, [editing]);
 
   const finish = (how: CommitHow) => {
