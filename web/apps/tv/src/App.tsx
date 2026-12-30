@@ -79,8 +79,10 @@ import { note as journalNote } from "./state/journal";
 import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
 import type { VodSource } from "./state/library";
+import { factsBy } from "./state/filmFacts";
 import { clipOf, HERE, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
-import { TrailerPlayer } from "./views/TrailerPlayer";
+import { FilmClip } from "./views/TrailerPlayer";
+import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
 import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
 
@@ -147,6 +149,8 @@ export function App() {
     key: string; title: string; subtitle?: string; url: string; headers?: Record<string, string>; startMs: number;
     meta: Omit<Progress, "positionMs" | "durationMs" | "at">; next?: { label: string; play: () => void } | null; prev?: { label: string; play: () => void } | null;
     episodes?: Episode[];
+    /** A trailer over its film's page: it keeps no place, and one that does not open gives way to the next of [rest]. */
+    trailer?: { rest: readonly string[] };
   } | null>(null);
   // The multiview: several live channels on one screen; the provider's connection limit comes with it.
   const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
@@ -271,6 +275,7 @@ export function App() {
   const [langReady, setLangReady] = useState(0);
   // Settings › vibration (and a profile or a reset that changes it) reaches the phone's buzz at once.
   useEffect(() => { setHaptics(settings.haptics !== false); }, [settings.haptics]);
+  useEffect(() => { factsBy(settings); }, [settings.metadataOn, settings.tmdbKey, settings.tmdbLanguage]);
   // The rarely opened screens are separate chunks; fetch them quietly once the start has settled.
   useEffect(() => { preloadViews([SettingsSheet, SearchView, VodView, VodDetails, VodPlayer, SportView, MultiviewScreen]); }, []);
   useEffect(() => { void loadLanguage(settings.language).then((other) => { if (other) setLangReady((n) => n + 1); }); }, [settings.language]);
@@ -651,6 +656,13 @@ export function App() {
     setVodPlay({
       key: progressKey(placeOf(m.id), "movie", m.id), title: m.name, url: m.url, headers: m.headers, startMs,
       meta: { kind: "movie", itemId: m.id, name: m.name, poster: m.poster, item: m },
+    });
+  };
+  const playTrailer = (item: Movie | Show, kind: "movie" | "series", name: string, keys: readonly string[]) => {
+    if (keys.length === 0) return;
+    setVodPlay({
+      key: "", title: name, subtitle: t("filmTrailerPlay"), url: `yt:${keys[0]}`, startMs: 0, trailer: { rest: keys.slice(1) },
+      meta: { kind, itemId: item.id, name, poster: item.poster, item },
     });
   };
   const playEpisode = (show: Show, episodes: Episode[], e: Episode, startMs: number) => {
@@ -1081,12 +1093,13 @@ export function App() {
     );
   }
 
+  // A site whose player nobody can talk to is shown as it is; the others play under the film player's controls.
   const clip = vodPlay ? clipOf(vodPlay.url) : null;
-  if (vodPlay && clip) {
+  if (vodPlay && clip && !talkOf(clip)) {
     const over = () => { setVodPlay(null); setProgressTick((n) => n + 1); };
     return (
-      <TrailerPlayer key={clip} keys={[clip]} name={vodPlay.title} still={stillOf(vodPlay.meta.item as KinoItem) ?? null} onClose={over}
-        film={{ startMs: vodPlay.startMs, subtitle: vodPlay.subtitle, onTime: (positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() }), onEnd: () => { if (vodPlay.next) vodPlay.next.play(); else over(); } }} />
+      <FilmClip key={clip} item={vodPlay.meta.item} kind={vodPlay.meta.kind} settings={settings} keys={[clip]} name={vodPlay.title} still={stillOf(vodPlay.meta.item as KinoItem) ?? null} onClose={over}
+        subtitle={vodPlay.subtitle} />
     );
   }
 
@@ -1098,8 +1111,9 @@ export function App() {
           key={vodPlay.url} title={vodPlay.title} subtitle={vodPlay.subtitle} url={vodPlay.url} headers={vodPlay.headers} startMs={vodPlay.startMs}
           settings={settings} next={vodPlay.next} prev={vodPlay.prev}
           // player functions (Android): zoom and audio/subtitle choice are remembered per film or whole series
-          trackKey={`${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`}
-          onProgress={(positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
+          trackKey={vodPlay.trailer ? "trailer" : `${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`} trailer={!!vodPlay.trailer}
+          onFailed={vodPlay.trailer && vodPlay.trailer.rest.length > 0 ? () => playTrailer(vodPlay.meta.item, vodPlay.meta.kind, vodPlay.title, vodPlay.trailer!.rest) : undefined}
+          onProgress={(positionMs, durationMs) => !vodPlay.trailer && saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
           onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={sheet || prompt !== null || asking}
           library={vod ? { source: vod, onOpen: (item, kind) => { setVodPlay(null); setProgressTick((n) => n + 1); openVod(item, kind); } } : undefined}
           item={vodPlay.meta.item} kind={vodPlay.meta.kind} onOpenSettings={() => openSheet(null, "menu")}
@@ -1226,7 +1240,7 @@ export function App() {
             favorite={isMarked(filmMarks, placeOf(d.item.id), d.kind, d.item.id)}
             onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(d.item.id), d.kind, d.item.id))}
             onWatched={(on, minutes) => markWatched(d.item as Movie, on, minutes)}
-            onPlayMovie={playMovie} onPlayEpisode={playEpisode} onClose={() => setDetails(d.under ?? null)} />
+            onPlayMovie={playMovie} onPlayEpisode={playEpisode} onTrailer={(name, keys) => playTrailer(d.item, d.kind, name, keys)} onClose={() => setDetails(d.under ?? null)} />
         )) : null}
         {/* guide-sport-search: films and series are searched too (Android SearchScreen); OK on one opens its card. */}
         {section === "search" ? <SearchView channels={channels} marks={marks} favorites={favorites} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded} onFav={toggleFavorite}

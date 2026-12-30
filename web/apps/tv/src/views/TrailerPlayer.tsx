@@ -1,13 +1,14 @@
+import type { Movie, Show } from "@skmate/core";
 import { Icon, isBack } from "@skmate/ui";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { desktop } from "../state/desktop";
-import { TRAILER_PAGE, trailerDirect } from "../state/filmExtras";
-import { siteUrl, talkOf } from "./clips";
-import { Ticks } from "./Spinner";
+import { frameUrl } from "../state/useSite";
+import type { FactsSettings } from "../state/filmFacts";
+import { spareOf, talkOf } from "./clips";
+import { FilmWait, useFilmLogo } from "./FilmWait";
 import { clockOf } from "./VodPlayer";
 
-const HOST = "https://www.youtube-nocookie.com";
 /** A clip that has not begun by then: the next one. */
 const START_MS = 15_000;
 /** Sound refused without a touch on the picture itself: it begins without it. */
@@ -17,20 +18,16 @@ const STEP_S = 10;
 const SEEN_MS = 2_500;
 const PLAY = [13, 32, 415, 19, 179, 10252];
 
-/** The address of the player for [key]: YouTube's own, or our page around it for an installed package. */
-export function trailerUrl(key: string, direct: boolean, origin: string): string {
-  const ask = "autoplay=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1";
-  return direct ? `${HOST}/embed/${key}?${ask}&origin=${encodeURIComponent(origin)}` : `${TRAILER_PAGE}?v=${key}`;
-}
-
 /**
- * A film's trailer over its page, or a whole film, in the player of the site it stands on (YouTube, Rutube, Vimeo) with our keys: OK stops and goes on, ◀ ▶ step ten seconds,
+ * A film's trailer over its page, or a whole film, in the player of the site it stands on with our keys: OK stops and goes on, ◀ ▶ step ten seconds,
  * Back returns to the film. The frame takes no focus and no clicks, so nothing in it leads out of the app.
  */
-export function TrailerPlayer(p: { keys: readonly string[]; name: string; still: string | null; onClose: () => void; /** A whole film: it goes on from its place, its time is told, and its end is the end of a part. */ film?: { startMs: number; subtitle?: string | undefined; onTime: (positionMs: number, durationMs: number) => void; onEnd: () => void } }) {
+export function TrailerPlayer(p: { keys: readonly string[]; name: string; still: string | null; /** Its drawn name; undefined while it is looked for. */ logo: string | null | undefined; onClose: () => void; subtitle?: string | undefined }) {
   const [n, setN] = useState(0);
   const [begun, setBegun] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [come, setCome] = useState(.06);
+  const nearer = (to: number | "more") => setCome((c) => (to === "more" ? c + (.96 - c) * .15 : Math.max(c, to)));
   const [quiet, setQuiet] = useState(false);
   const [at, setAt] = useState(0);
   const [length, setLength] = useState(0);
@@ -56,11 +53,6 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
   };
   const close = useRef(p.onClose);
   close.current = p.onClose;
-  const film = useRef(p.film);
-  film.current = p.film;
-  const told = useRef(0);
-  const tellPlace = () => { const s = now.current; if (film.current && s.length > 0 && s.at > 1) film.current.onTime(Math.round(s.at * 1000), Math.round(s.length * 1000)); };
-  useEffect(() => () => tellPlace(), []);
   const toggle = () => { say(now.current.paused ? speech.current?.play : speech.current?.pause); show(); };
   const seek = (to: number) => {
     const s = now.current;
@@ -88,7 +80,7 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
   useEffect(() => {
     if (!key) return;
     const talk = talkOf(key);
-    setAd(false); setBegun(false); setAt(0); setLength(0); setQuiet(false);
+    setAd(false); setBegun(false); setCome(.06); setAt(0); setLength(0); setQuiet(false);
     now.current = { at: 0, length: 0, paused: false, seeked: 0, words: false, loud: false };
     let on = false, over = false;
     const next = () => { if (over) return; over = true; setN((i) => i + 1); };
@@ -101,6 +93,7 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
       try { d = JSON.parse(e.data); } catch { return; }
       if (d && (d.type === "player:ready" || d.event === "ready")) { for (const x of talk.hello) say(x); say(talk.play); }
       const info = talk.hear(d ?? {}), s = now.current;
+      if (info.step && !on) nearer(info.step);
       if (info.state === "error") { next(); return; }
       if (info.quiet !== undefined) { setQuiet(info.quiet); if (info.quiet && !s.loud) { s.loud = true; say(talk.loud); } return; }
       // The site's advertisement is its own: nothing of ours stands over it.
@@ -110,13 +103,12 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
       if (typeof info.at === "number" && Date.now() - s.seeked > SEEN_MS / 5) {
         if (Math.floor(info.at) !== Math.floor(s.at)) setAt(info.at);
         s.at = info.at;
-        if (on && Date.now() - told.current > 10_000) { told.current = Date.now(); tellPlace(); }
       }
       if (info.state === "play" && !s.words) { s.words = true; for (const x of talk.begun) say(x); }
       if (info.state && info.state !== "play") s.words = false;
-      if (info.state === "play" && (!on || s.paused)) { if (!on) { on = true; clearTimeout(late); clearTimeout(mute); setBegun(true); if (film.current && film.current.startMs > 0) seek(film.current.startMs / 1000); } s.paused = false; setPaused(false); show(); }
+      if (info.state === "play" && (!on || s.paused)) { if (!on) { on = true; clearTimeout(late); clearTimeout(mute); setBegun(true); } s.paused = false; setPaused(false); show(); }
       else if (info.state === "pause") { if (!s.paused) for (const x of talk.begun) say(x); s.paused = true; setPaused(true); setHud(true); }
-      else if (info.state === "end" && on) { over = true; if (film.current) { tellPlace(); film.current.onEnd(); } else close.current(); }
+      else if (info.state === "end" && on) { over = true; close.current(); }
     };
     window.addEventListener("message", hear);
     return () => { over = true; clearTimeout(late); clearTimeout(mute); window.removeEventListener("message", hear); };
@@ -158,13 +150,15 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
   return (
     <div class={`trl${plain ? " plain hud" : (hud || paused || !begun) && !ad ? " hud" : ""}`} data-modal="" ref={root} tabIndex={-1} role="dialog" aria-label={`${t("filmTrailerPlay")}: ${p.name}`} onMouseMove={show} onClick={() => (begun ? toggle() : undefined)}>
       {key && fit > 0 ? (
-        <iframe key={key} ref={frame} src={/^https?:/.test(key) ? siteUrl(key) : trailerUrl(key, trailerDirect(), location.origin)} allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" tabIndex={-1} title=""
-          style={{ width: `${width}px`, height: `${height}px`, transform: `translate(-50%, -50%) scale(${Math.round(fit * 1000) / 1000})` }}
+        <div class="cut" style={{ width: `${width}px`, height: `${height}px`, transform: `translate(-50%, -50%) scale(${Math.round(fit * 1000) / 1000})` }}>
+        <iframe key={key} ref={frame} src={frameUrl(key)} allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" tabIndex={-1} title=""
+          style={{ width: `${width}px`, height: `${height + 2 * spareOf(key)}px`, top: `${-spareOf(key)}px` }}
           allowFullScreen={plain}
-          onLoad={() => { if (!talk) setBegun(true); else for (const x of talk.hello) say(x); }} />
+          onLoad={() => { nearer(.2); if (!talk) setBegun(true); else for (const x of talk.hello) say(x); }} />
+        </div>
       ) : null}
-      {!begun ? <div class="trl-wait">{p.still ? <img src={p.still} alt="" /> : null}{key ? <div class="spinner"><Ticks /></div> : <div class="trl-none" role="status">{t("filmTrailerBlocked")}</div>}</div> : null}
-      {p.film && !plain && !ad && (hud || paused || !begun) ? <div class="trl-name"><b>{p.name}</b>{p.film.subtitle ? <span>{p.film.subtitle}</span> : null}</div> : null}
+      {key && !ad ? <FilmWait over={begun} done={come} name={p.name} logo={p.logo ?? null} still={p.still} ready={p.logo !== undefined} subtitle={p.subtitle} /> : null}
+      {!key ? <div class="trl-wait"><div class="trl-none" role="status">{t("filmTrailerBlocked")}</div></div> : null}
       <div class="trl-top">
         {quiet && begun ? <button type="button" class="trl-btn" aria-label={t("pfAudio")} onClick={(e) => { e.stopPropagation(); sound(); }}><Icon name="volume_mute" size={30} /></button> : null}
         <button type="button" class="trl-btn" aria-label={t("sa_settings_close")} onClick={(e) => { e.stopPropagation(); p.onClose(); }}><Icon name="close" size={30} /></button>
@@ -178,4 +172,11 @@ export function TrailerPlayer(p: { keys: readonly string[]; name: string; still:
       ) : null}
     </div>
   );
+}
+
+/** [TrailerPlayer] for a film the app knows: the wait shows the film's drawn name. */
+export function FilmClip(p: { item: Movie | Show; kind: "movie" | "series"; settings: FactsSettings } & Omit<Parameters<typeof TrailerPlayer>[0], "logo">) {
+  const { item, kind, settings, ...rest } = p;
+  const got = useFilmLogo(item, kind, settings);
+  return <TrailerPlayer {...rest} still={rest.still ?? got.still} logo={got.ready ? got.logo : undefined} />;
 }

@@ -4,6 +4,7 @@ import { canResume, isWatched, seasonsOf, type Episode, type Movie, type Show } 
 import { focusFirst, Icon, useLayout, useReturnFocus, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { askedTitles, countryName, dollars, longDate, photoUrl, posterUrl, useFilmFacts, type FactsSettings, type FilmFacts } from "../state/filmFacts";
+import { knownHere } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { monogram } from "../text";
@@ -11,7 +12,6 @@ import type { Settings } from "../state/settings";
 import { trailerButton, trailerHere } from "../state/filmExtras";
 import { FilmTrailer } from "./FilmTrailer";
 import { TransportIcon } from "./TransportIcon";
-import { TrailerPlayer } from "./TrailerPlayer";
 import { pointing } from "./pressed";
 import { ActorFilms, FilmMore } from "./FilmMore";
 import { useGatedImage } from "./gatedImage";
@@ -81,7 +81,9 @@ function Cells({ facts, top }: { facts: FilmFacts | null; top?: boolean }) {
 }
 
 /** Below the first screen: what it is about, the dates and the money, the lists, the cast. */
-function About({ facts, plot, compact, photos, films }: {
+function About({ facts, plot, compact, photos, films, wait }: {
+  /** More is being asked for: its places stand empty but drawn. */
+  wait: boolean;
   facts: FilmFacts | null; plot: string | undefined; compact: boolean; photos: boolean;
   /** What an actor plays in; without it (no library at hand) the faces are only looked at. */
   films?: ((person: { id: number; name: string }) => ComponentChildren) | undefined;
@@ -104,7 +106,7 @@ function About({ facts, plot, compact, photos, films }: {
   const lists = all.filter(([, , v]) => v.length > 0);
   const shown = lists.filter(([k]) => k === open)[0];
   const cast = facts?.cast ?? [];
-  if (!plot && !cells && lists.length === 0 && cast.length === 0) return null;
+  if (!wait && !plot && !cells && lists.length === 0 && cast.length === 0) return null;
   // On a TV the arrows go from one block to the next, so a text to read is a stop as well.
   const stop = (id: string) => (compact ? {} : { "data-focus": id, tabIndex: 0 });
   return (
@@ -116,7 +118,14 @@ function About({ facts, plot, compact, photos, films }: {
           <Cells facts={facts} />
         </div>
       ) : null}
-      {lists.length > 0 ? (
+      {wait ? (
+        <div class="film-bones" aria-hidden="true">
+          {plot ? null : <div class="film-bones-text"><i /><i /><i /></div>}
+          <div class="film-bones-row">{[232, 268, 190].map((w) => <i key={w} style={{ width: `${w}px` }} />)}</div>
+          <div class="film-bones-cast">{Array.from({ length: compact ? 5 : 7 }, (_, i) => <span key={i}><i /><i /></span>)}</div>
+        </div>
+      ) : null}
+      {!wait && lists.length > 0 ? (
         <div class="film-lists">
           {lists.map(([k, label, v]) => (
             <button type="button" key={k} class="film-btn film-list" data-focus={`film-${k}`} aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)}>
@@ -125,7 +134,7 @@ function About({ facts, plot, compact, photos, films }: {
           ))}
         </div>
       ) : null}
-      {shown ? <ul class="film-words" ref={words}>{shown[2].map((w) => <li key={w}>{w}</li>)}</ul> : null}
+      {!wait && shown ? <ul class="film-words" ref={words}>{shown[2].map((w) => <li key={w}>{w}</li>)}</ul> : null}
       {cast.length > 0 ? (
         <>
           <h3 class="film-h">{t("filmCast")}</h3>
@@ -147,7 +156,12 @@ function About({ facts, plot, compact, photos, films }: {
  * Play; below, the seasons and episodes, then the details. It opens at once with the playlist's own words, and what
  * TMDB adds takes places kept for it: the buttons and the focus never move.
  */
+/** The page the trailer was opened from: the remote comes back to its button. */
+let seenOf: string | null = null;
+
 export function VodDetails(p: {
+  /** Plays the first of the clips that opens, over the whole screen; without it there is no Trailer button. */
+  onTrailer?: (name: string, keys: readonly string[]) => void;
   item: Movie | Show;
   kind: "movie" | "series";
   source: Pick<VodSource, "episodes">;
@@ -198,14 +212,16 @@ export function VodDetails(p: {
     const on = document.activeElement as HTMLElement | null, moved = !!on && on !== root.current && !!root.current?.contains(on);
     if (p.covered || (opened.current === p.item.id && moved && !/^vd-(play|close)$/.test(on?.dataset.focus ?? ""))) return;
     opened.current = p.item.id;
-    focusFirst(root.current ?? document, "vd-play");
+    const back = seenOf === p.item.id && !!root.current?.querySelector("[data-focus=vd-trailer]");
+    seenOf = null;
+    focusFirst(root.current ?? document, back ? "vd-trailer" : "vd-play");
   }, [p.item.id, episodes === null, failed]);
 
-  const { facts, still, asked } = useFilmFacts(p.item, p.kind === "movie" || (p.item as { film?: boolean }).film ? "movie" : "tv", p.settings, compact);
-  // The Trailer button: the clip over the page, with sound; the one behind it gives up the decoder first.
-  const [clip, setClip] = useState(false);
-  const trailers = !p.watching && trailerButton() ? facts?.trailers ?? [] : [];
-  const closeClip = () => { setClip(false); setTimeout(() => focusFirst(root.current ?? document, "vd-trailer"), 30); };
+  const { facts: told, ahead, still, asked } = useFilmFacts(knownHere(p.item), p.kind === "movie" || (p.item as { film?: boolean }).film ? "movie" : "tv", p.settings, compact);
+  /** What is known by now: TMDB's word, till then what the list says. [wait]: more is on its way, its places are kept. */
+  const facts = told ?? ahead, wait = !told && !asked;
+  const trailers = p.onTrailer && !p.watching && trailerButton() ? facts?.trailers ?? [] : [];
+  const openTrailer = () => { seenOf = p.item.id; p.onTrailer?.(name, trailers); };
   // The way to YouTube is opened while the page is read: the clip starts sooner.
   useEffect(() => {
     if (trailers.length === 0) return;
@@ -215,7 +231,7 @@ export function VodDetails(p: {
     document.head.appendChild(link);
     return () => link.remove();
   }, [trailers.length > 0]);
-  const clips = !clip && !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
+  const clips = !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).
@@ -269,14 +285,16 @@ export function VodDetails(p: {
   else if (p.item.rating) chips.push(<span class="film-chip film-rate" key="r"><b>{t("vodRating", { r: p.item.rating.toFixed(1) })}</b></span>);
   if (facts?.age) chips.push(<span class="film-chip" key="a">{facts.age}</span>);
   if (facts?.state) chips.push(<span class="film-chip" key="s">{t(STATE[facts.state])}</span>);
+  if (wait) for (const w of chips.length > 0 ? [76, 150] : [150, 76, 150]) chips.push(<i class="film-bone" key={`w${chips.length}`} style={{ width: `${w}px` }} />);
   const size = name.length <= 22 ? "" : name.length <= 44 ? " mid" : " long";
 
   /** The marks after Watch. On a phone they are one group of equal squares: it goes to the next line whole, never one of them. */
   const marks = (
     <>
-      {compact && resumable && !p.watching ? <IconButton id="vd-start" icon="restart" on={false} label={t("vodStartOver")} onClick={() => play(0)} /> : null}
-      {trailers.length > 0 ? (compact ? <IconButton id="vd-trailer" icon="movies" on={false} label={t("filmTrailerPlay")} onClick={() => setClip(true)} />
-        : <button type="button" class="film-btn" data-focus="vd-trailer" onClick={() => setClip(true)}><Icon name="movies" size={30} /><span>{t("filmTrailerPlay")}</span></button>) : null}
+      {resumable && !p.watching ? <IconButton id="vd-start" icon="restart" on={false} label={t("vodStartOver")} onClick={() => play(0)} /> : null}
+      {trailers.length > 0 ? (compact ? <IconButton id="vd-trailer" icon="movies" on={false} label={t("filmTrailerPlay")} onClick={openTrailer} />
+        : <button type="button" class="film-btn" data-focus="vd-trailer" onClick={openTrailer}><Icon name="movies" size={30} /><span>{t("filmTrailerPlay")}</span></button>)
+        : wait && p.onTrailer && !p.watching && trailerButton() ? <i class="film-bone film-bone-btn" aria-hidden="true" /> : null}
       <IconButton id="vd-fav" icon="favorite" on={p.favorite} label={t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")} onClick={p.onFavorite} />
       {movie && !p.watching ? <IconButton id="vd-watched" icon="check" on={watched} label={t(watched ? "filmUnwatched" : "filmWatched")} onClick={() => p.onWatched(!watched, facts?.minutes ?? null)} /> : null}
     </>
@@ -296,25 +314,24 @@ export function VodDetails(p: {
               <h2 class={`film-name${size}`}>{name}</h2>
               {facts?.tagline ? <div class="film-tagline">{facts.tagline}</div> : null}
               {chips.length > 0 ? <div class="film-chips">{chips}</div> : null}
-              {words ? <div class="film-meta">{words}</div> : null}
+              {words ? <div class="film-meta">{words}</div> : wait ? <div class="film-meta"><i class="film-bone" /></div> : null}
               {compact ? <Cells facts={facts} top /> : null}
-              {!facts && p.item.plot ? <div class="film-brief">{p.item.plot}</div> : null}
+              {!facts && asked && p.item.plot ? <div class="film-brief">{p.item.plot}</div> : null}
             </div>
             <div class="film-actions">
               {movie || nextUp ? (
                 <>
-                  <button type="button" class="film-btn film-play" data-focus="vd-play" onClick={() => play(resumable ? resumable.positionMs : 0)}>
+                  <button type="button" key="play" class="film-btn film-play" data-focus="vd-play" onClick={() => play(resumable ? resumable.positionMs : 0)}>
                     <Icon name="play" size={30} />
                     <span>{p.watching ? (movie ? t("vodContinue") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })) : resumable ? `${movie ? t("vodResume") : t("vodResumeEpisode", { name: episodeLabel(nextUp as Episode) })} ${clockOf(resumable.positionMs)}`
                       : movie ? t("homeMenuWatch") : t("vodPlayEpisode", { name: episodeLabel(nextUp as Episode) })}</span>
                   </button>
-                  {resumable && !p.watching && !compact ? <button type="button" class="film-btn" data-focus="vd-start" onClick={() => play(0)}>{t("vodStartOver")}</button> : null}
                 </>
               ) : (
                 // Nothing to play (yet): the page still holds the cursor, or the arrows moved the posters behind it.
                 <>
                   {failed ? <button type="button" class="film-btn film-play" data-focus="vd-play" onClick={() => setRound((n) => n + 1)}>{t("playerRetry")}</button> : null}
-                  <button type="button" class="film-btn" data-focus={failed ? "vd-close" : "vd-play"} onClick={p.onClose}>{t("sa_settings_close")}</button>
+                  <button type="button" key="close" class="film-btn" data-focus={failed ? "vd-close" : "vd-play"} onClick={p.onClose}>{t("sa_settings_close")}</button>
                 </>
               )}
               {compact ? <div class="film-marks">{marks}</div> : marks}
@@ -354,11 +371,10 @@ export function VodDetails(p: {
             )}
           </section>
         ) : null}
-        <About facts={facts} plot={facts?.overview ?? p.item.plot} compact={compact} photos={low}
+        <About facts={facts} plot={facts?.overview ?? p.item.plot} compact={compact} photos={low} wait={wait}
           films={lib && p.settings.metadataOn ? (person) => <ActorFilms person={person} {...lib} /> : undefined} />
-        {lib ? <FilmMore {...lib} tmdb={facts ? facts.id : asked ? null : undefined} on={near} /> : null}
+        {lib ? <FilmMore {...lib} tmdb={facts?.id || (asked ? null : undefined)} on={near} /> : null}
       </div>
-      {clip ? <TrailerPlayer keys={trailers} name={name} still={still} onClose={closeClip} /> : null}
     </div>
   );
 }

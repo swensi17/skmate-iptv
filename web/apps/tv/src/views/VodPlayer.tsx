@@ -9,11 +9,16 @@ import { refuseSpeed, setVodSpeed, SPEED_LOOK_MS, speedHolds, speedOffered, vodS
 import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
 import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
+import { useSite } from "../state/useSite";
+import { clipOf } from "../state/kino";
+import { SiteFrame } from "./SiteFrame";
 import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
 } from "./PlayerChrome";
 import { FilmHud, type FilmTile } from "./FilmHud";
+import { pcWords } from "../i18n/pcWords";
 import { VodDetails } from "./VodDetails";
+import { FilmWait, useCome, useFilmLogo } from "./FilmWait";
 import type { VodSource } from "../state/library";
 import { EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
 import "./player.css";
@@ -59,6 +64,10 @@ interface Props {
   favorite?: boolean;
   onFavorite?: () => void;
   onOpenSettings?: () => void;
+  /** A trailer: its film's page stands under the player already. */
+  trailer?: boolean;
+  /** Something else to play instead of what did not open; without it the error is shown. */
+  onFailed?: (() => void) | undefined;
   /** A reminder or the settings are over the film: the keys are theirs. */
   suspended?: boolean;
 }
@@ -74,11 +83,14 @@ export function VodPlayer(p: Props) {
   const itemKey = p.trackKey ?? p.url;
   /** Samsung's own player, for a sound track the page's decoder does not tell of. */
   const [soundOn, setSoundOn] = useState(() => playerFor(itemKey));
-  const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason } = usePlayback(video, target, {
+  /** A film of YouTube, Rutube or Vimeo: the site's player under these controls. The screen is a new one for every address, so the choice stands. */
+  const clip = clipOf(p.url);
+  const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, site } = clip ? useSite(video, clip) : { site: null, ...usePlayback(video, target, {
     // Settings › films and archive buffer: seconds ahead, 0 = Auto (hls.js' own amount).
     userAgent: p.settings.userAgent, engine: soundOn ?? p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
     log: p.settings.playbackLog, trackKey: itemKey, explain: true, nameTracks: true,
-  });
+  }) };
+  useEffect(() => { if (state === "playing") setBegun(true); if (state === "failed") p.onFailed?.(); }, [state]);
   const [pos, setPos] = useState(p.startMs);
   const [dur, setDur] = useState(0);
   const [shown, setShown] = useState(true);
@@ -86,6 +98,10 @@ export function VodPlayer(p: Props) {
   // Zoom: the default unless one was picked for this film or series (OwnTVPlayer setZoomModeByUser).
   const [aspect, setAspect] = useState<ZoomMode>(() => itemPrefs.get(itemKey)?.zoom ?? defaultZoom(p.settings.zoomMode, p.settings.aspect));
   const pickZoom = (z: ZoomMode) => { setAspect(z); itemPrefs.rememberZoom(itemKey, z); };
+  /** Until the first picture the film's own name stands over its still; later waits are a small circle. */
+  const mark = useFilmLogo(p.item, p.kind, p.settings);
+  const [begun, setBegun] = useState(false);
+  const come = useCome(video);
   const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | "episodes" | "speed" | "about" | null>(null);
   const askSound = useSoundAsk({ of: p.url, state, engine, tracks: tracks.audio, toAvplay: () => setSoundOn("avplay"), open: () => setDialog("audio") });
   const [sleep, setSleepState] = useState<VodSleep>(vodSleep);
@@ -118,6 +134,9 @@ export function VodPlayer(p: Props) {
     if (!card && state !== "failed") show(from ? `vod-${from}` : undefined);
   };
   useEffect(() => { setDismissed(false); last.current = p.startMs; due.current = 0; setPos(p.startMs); show("vod-play"); }, [p.url]);
+
+  // A site opens slower than the controls stay: they come with its first picture.
+  useEffect(() => { if (begun && site && !p.suspended && dialog === null) show("vod-play"); }, [begun]);
 
   // Each time an engine has the picture (the first time, or after a restart) it goes to the place reached.
   useEffect(() => {
@@ -165,7 +184,7 @@ export function VodPlayer(p: Props) {
   // the number and plays on at its own is found by the clock, and the button leaves.
   const [rate, setRateState] = useState(() => vodSpeed(itemKey));
   const setRate = (v: number) => { setVodSpeed(itemKey, v); setRateState(v); };
-  const canSpeed = speedOffered(engine, dur);
+  const canSpeed = speedOffered(engine, dur) && (!site || site.speeds);
   useEffect(() => {
     const el = video.current;
     if (!el || !canSpeed || !engine) return;
@@ -280,7 +299,8 @@ export function VodPlayer(p: Props) {
   useEffect(() => () => { clearTimeout(hide.current); report(); }, []);
 
   const look = useZoomStyle(video, aspect);
-  const failed = state === "failed";
+  const words = pcWords();
+  const failed = state === "failed" && !p.onFailed;
   // As on a channel: the sound with a choice to make, the subtitles with any.
   const tiles: FilmTile[] = [
     ...(compactLayout() && dur > 0 ? [{ id: "vod-restart", icon: "restart" as const, label: t("playerStartOver"), run: () => pick(0) }] : []),
@@ -290,14 +310,15 @@ export function VodPlayer(p: Props) {
     ...(showAudioTile(tracks.audio) || askSound ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
     ...(canSpeed ? [{ id: "vod-speed", icon: "speed" as const, label: rate === 1 ? t("vodSpeed") : speedText(rate), active: rate !== 1, run: () => setDialog("speed") }] : []),
     { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
+    ...(site ? [{ id: "vod-mute", icon: site.muted ? "volume_mute" as const : "volume_high" as const, label: site.muted ? words.unmute : words.mute, active: site.muted, run: () => { site.setMuted(!site.muted); wake(); } }] : []),
     { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
-    ...(p.item && p.kind ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: openAbout }] : []),
+    ...(p.item && p.kind && !p.trailer ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: openAbout }] : []),
     ...(p.onOpenSettings ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
     ...(canExit() ? [{ id: "vod-exit", icon: "power" as const, label: t("sa_common_exit"), run: () => { leave(); exitApp(); } }] : []),
   ];
   const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
   // A mouse or an air remote: moving it brings the controls, a click on the picture itself shows or hides them.
-  const free = !failed && !card && dialog === null && !p.suspended;
+  const free = !failed && !card && dialog === null && !p.suspended && !site?.ad;
   const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (!shown) show("vod-play"); else wake(); } };
   const onPicture = (e: MouseEvent) => {
     if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, [data-modal]")) return;
@@ -306,14 +327,16 @@ export function VodPlayer(p: Props) {
   return (
     <div class="player pv vod-player" onClick={onPicture} onMouseMove={onMove}>
       <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="video pv-video" style={look} autoplay playsInline />
+      {site ? <SiteFrame site={site} zoom={look.transform} /> : null}
       {/* Settings › player clock, over the whole picture (PlayerCornerClock.kt). */}
       {p.settings.playerClock ? (
         <CornerClock size={p.settings.clockSize} weight={p.settings.clockWeight} bg={p.settings.clockBg} color={p.settings.clockColor} alpha={p.settings.clockAlpha} corner={p.settings.clockCorner} />
       ) : null}
-      <Loading on={state === "loading"} />
+      {p.item && state !== "failed" && !site?.ad ? <FilmWait name={p.title} {...mark} subtitle={p.subtitle} done={site ? site.come : come} over={begun} /> : null}
+      <Loading on={state === "loading" && (begun || !p.item)} />
       {/* A phone lying down has no room for the mark over the keys, which show the pause themselves. */}
       {paused && !failed && dialog === null && !(shown && compactLayout()) ? <PauseMark /> : null}
-      <Presence show={shown && !failed && !card && dialog === null}>
+      <Presence show={shown && !failed && !card && dialog === null && !site?.ad && (!site || begun)}>
         {(out) => (
           <FilmHud out={out}
             title={p.title} subtitle={p.subtitle ?? null} position={pos} duration={dur} paused={paused}

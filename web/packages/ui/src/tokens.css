@@ -16,6 +16,8 @@
    Android app ships (res/font/plus_jakarta_sans_variable.ttf). It has no Cyrillic: Russian text falls back to the TV's
    own sans, as it falls back to Roboto on Android. Old engines that cannot read the weight range (before Chromium 62)
    drop that one descriptor and use the default instance (400) with synthetic bold. */
+/* The digits of the big places in a row: Plus Jakarta Sans at 800, its 1 with a slanted flag. */
+@font-face { font-family: "SkMate Places"; src: url("./fonts/skmate_places.ttf") format("truetype"); font-weight: 800; font-style: normal; font-display: swap; }
 @font-face {
   font-family: "Plus Jakarta Sans";
   src: url("./fonts/plus_jakarta_sans_variable.ttf") format("truetype");
