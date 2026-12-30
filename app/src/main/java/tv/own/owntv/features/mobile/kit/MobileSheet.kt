@@ -58,13 +58,15 @@ import androidx.core.view.WindowCompat
 import androidx.tv.material3.Text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 
 /** The motion of one sheet: how much of it is shown, and how far a finger has pulled it down. */
 private class SheetMotion(private val scope: CoroutineScope, private val feel: (MobileHaptics) -> Unit, private val onGone: () -> Unit) : NestedScrollConnection {
-    val shown = Animatable(0f)
+    /** In the light look it lies where it belongs from the first frame. */
+    val shown = Animatable(if (DevicePerf.lite) 1f else 0f)
     var height by mutableIntStateOf(0)
     var pulled by mutableFloatStateOf(0f)
     private var closing = false
@@ -92,21 +94,25 @@ private class SheetMotion(private val scope: CoroutineScope, private val feel: (
         return available
     }
 
-    suspend fun open() = shown.animateTo(1f, tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing))
+    suspend fun open() = shown.animateTo(1f, tween(buttonMs(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS)), easing = LinearOutSlowInEasing))
 
-    fun close(then: () -> Unit = {}) {
+    fun close(then: () -> Unit = {}) = leave(buttonMs(outMs), then)
+
+    private val outMs: Int get() = MotionPrefs.partMs(MotionPrefs.Part.PAGES, OUT_MS)
+
+    private fun leave(ms: Int, then: () -> Unit = {}) {
         if (closing) return
         closing = true
         scope.launch {
-            shown.animateTo(0f, tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, OUT_MS), easing = FastOutLinearInEasing))
+            shown.animateTo(0f, tween(ms, easing = FastOutLinearInEasing))
             onGone()
             then()
         }
     }
 
     suspend fun letGo(velocity: Float) {
-        if (far || (pulled > 0f && velocity > FLING_PX)) close()
-        else animate(pulled, 0f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, OUT_MS))) { v, _ -> pulled = v }
+        if (far || (pulled > 0f && velocity > FLING_PX)) leave(outMs)
+        else animate(pulled, 0f, animationSpec = tween(outMs)) { v, _ -> pulled = v }
     }
 
     private companion object {
@@ -125,7 +131,7 @@ private const val LOW_SHARE = 0.93f
 private val LowWindow = 480.dp
 
 /**
- * A sheet from the bottom edge over a dimmed page. Tapping outside, Back or a pull down from anywhere on it closes it.
+ * A sheet from the bottom edge over a dimmed page; in the light look the page stays as it is and a line parts them. Tapping outside, Back or a pull down from anywhere on it closes it.
  * [content] gets `close`: it slides the sheet away first and only then does what was picked.
  */
 @Composable
@@ -145,6 +151,7 @@ internal fun MobileSheet(
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         val view = LocalView.current
         val light = LocalStagePalette.current.isLight
+        val isPlain = DevicePerf.lite
         SideEffect {
             window?.setDimAmount(0f)
             window?.setWindowAnimations(0)
@@ -157,8 +164,8 @@ internal fun MobileSheet(
             ),
         ) {
             Box(
-                Modifier.fillMaxSize().graphicsLayer { alpha = motion.shown.value }
-                    .background(Color.Black.copy(alpha = SCRIM))
+                Modifier.fillMaxSize()
+                    .then(if (isPlain) Modifier else Modifier.graphicsLayer { alpha = motion.shown.value }.background(Color.Black.copy(alpha = SCRIM)))
                     .clickable(remember { MutableInteractionSource() }, indication = null) { motion.close() },
             )
             val shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
@@ -171,6 +178,7 @@ internal fun MobileSheet(
                         translationY = (1f - motion.shown.value) * motion.height + motion.pulled
                     }
                     .clip(shape).background(LocalStagePalette.current.page).background(StageColors.Ink.copy(alpha = 0.04f))
+                    .then(if (isPlain) Modifier.edgeLine(atTop = true) else Modifier)
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
                     .nestedScroll(motion).navigationBarsPadding(),
             ) {

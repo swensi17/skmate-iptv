@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -92,8 +91,7 @@ internal fun mobilePanelColor(): Color {
 @Composable
 internal fun Modifier.mobilePanel(): Modifier {
     val palette = LocalStagePalette.current
-    return shadow(if (palette.isLight) 8.dp else 0.dp, PanelShape).clip(PanelShape).background(mobilePanelColor())
-        .border(1.dp, palette.ink.copy(alpha = 0.07f), PanelShape)
+    return clip(PanelShape).background(mobilePanelColor()).border(1.dp, palette.ink.copy(alpha = if (palette.isLight) 0.12f else 0.07f), PanelShape)
 }
 
 private const val WIDEST_TABS = 1.3f

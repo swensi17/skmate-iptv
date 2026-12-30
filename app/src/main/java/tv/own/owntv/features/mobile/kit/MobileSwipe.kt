@@ -50,6 +50,7 @@ import kotlin.math.sign
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 
@@ -108,6 +109,9 @@ private const val ENTER_SHARE = 0.25f
 private const val OUT_MS = 150
 private const val IN_MS = 240
 
+/** Whether a page opened by a button comes in from the side, or stands in its place at once. */
+private val isSlidIn: Boolean get() = MotionPrefs.moves(MotionPrefs.Part.PAGES) && !DevicePerf.lite
+
 /** Away from its place, [moved] pixels towards the end of the line; before it is what lies at the start. */
 @Stable
 private class PagesMotion(private val scope: CoroutineScope, private val feel: (MobileHaptics) -> Unit, private val peek: Float, private val flick: Float, enter: Int) {
@@ -115,7 +119,7 @@ private class PagesMotion(private val scope: CoroutineScope, private val feel: (
         private set
 
     /** How much of the way in is still left, from the side [side]. */
-    private var entering by mutableFloatStateOf(if (enter != 0 && MotionPrefs.moves(MotionPrefs.Part.PAGES)) 1f else 0f)
+    private var entering by mutableFloatStateOf(if (enter != 0 && isSlidIn) 1f else 0f)
     private var side = enter
     var turning by mutableStateOf(false)
         private set
@@ -254,17 +258,22 @@ internal class SlideMotion(private val scope: CoroutineScope, private val feel: 
 
     fun letGo(velocity: Float) {
         if (leaving) return
-        if (SwipeRules.turn(share * width, velocity, width * AWAY_REACH, flick) > 0) leave() else job = scope.launch { come() }
+        if (SwipeRules.turn(share * width, velocity, width * AWAY_REACH, flick) > 0) go(awayMs) else job = scope.launch { come() }
     }
 
     suspend fun come() = animate(share, 0f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> share = v }
 
-    fun leave() {
+    private val awayMs: Int get() = MotionPrefs.partMs(MotionPrefs.Part.PAGES, AWAY_MS)
+
+    /** By a button; let go by a finger it goes on from there whatever the look is. */
+    fun leave() = go(buttonMs(awayMs))
+
+    private fun go(ms: Int) {
         if (leaving) return
         leaving = true
         job?.cancel()
         scope.launch {
-            animate(share, 1f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, AWAY_MS), easing = FastOutLinearInEasing)) { v, _ -> share = v }
+            animate(share, 1f, animationSpec = tween(ms, easing = FastOutLinearInEasing)) { v, _ -> share = v }
             onGone()
             // A page with steps stays, on another one of them.
             share = 0f
@@ -280,7 +289,7 @@ internal fun rememberSlideMotion(enters: Boolean, onGone: () -> Unit): SlideMoti
     val feel = rememberTouch()
     val gone by rememberUpdatedState(onGone)
     val flick = with(LocalDensity.current) { Flick.toPx() }
-    val motion = remember(feel, flick) { SlideMotion(scope, feel, flick, if (enters && MotionPrefs.moves(MotionPrefs.Part.PAGES)) 1f else 0f) { gone() } }
+    val motion = remember(feel, flick) { SlideMotion(scope, feel, flick, if (enters && isSlidIn) 1f else 0f) { gone() } }
     LaunchedEffect(motion) { if (motion.share > 0f) motion.come() }
     return motion
 }

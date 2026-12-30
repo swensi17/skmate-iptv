@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -178,7 +177,7 @@ internal fun MobileProblem(text: String, art: MobileArt, modifier: Modifier = Mo
     val palette = LocalStagePalette.current
     val shape = RoundedCornerShape(4.dp)
     Column(
-        modifier.padding(24.dp).widthIn(max = 320.dp).shadow(12.dp, shape).clip(shape).background(palette.page).border(1.dp, palette.ink.copy(alpha = 0.1f), shape)
+        modifier.padding(24.dp).widthIn(max = 320.dp).clip(shape).background(palette.page).border(1.dp, palette.ink.copy(alpha = 0.1f), shape)
             .clickable(onClick = onGone).padding(20.dp).semantics { liveRegion = LiveRegionMode.Assertive },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

@@ -108,15 +108,15 @@ private fun PageGround(widest: Dp, bar: @Composable () -> Unit, content: @Compos
 private const val RISE_MS = 280
 private const val SINK_MS = 200
 
-/** A page on its way up from the bottom edge or back down; [away] of its height is still to go. */
+/** A page on its way up from the bottom edge or back down; [away] of its height is still to go. There at once in the light look. */
 @Stable
 internal class RiseMotion(private val scope: CoroutineScope, enters: Boolean, private val onGone: () -> Unit) {
-    private val place = Animatable(if (enters && MotionPrefs.active) 1f else 0f)
+    private val place = Animatable(if (enters && buttonMs(MotionPrefs.dur(RISE_MS)) > 0) 1f else 0f)
     private var leaving = false
     val away: Float get() = place.value
 
     suspend fun come() {
-        place.animateTo(0f, tween(MotionPrefs.dur(RISE_MS), easing = LinearOutSlowInEasing))
+        place.animateTo(0f, tween(buttonMs(MotionPrefs.dur(RISE_MS)), easing = LinearOutSlowInEasing))
     }
 
     /** Down and off, and only then what was picked on it. */
@@ -124,7 +124,7 @@ internal class RiseMotion(private val scope: CoroutineScope, enters: Boolean, pr
         if (leaving) return
         leaving = true
         scope.launch {
-            place.animateTo(1f, tween(MotionPrefs.dur(SINK_MS), easing = FastOutLinearInEasing))
+            place.animateTo(1f, tween(buttonMs(MotionPrefs.dur(SINK_MS)), easing = FastOutLinearInEasing))
             onGone()
             then()
         }

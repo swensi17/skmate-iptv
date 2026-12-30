@@ -32,8 +32,8 @@ internal object MobilePress : IndicationNodeFactory {
     override fun hashCode(): Int = javaClass.hashCode()
 }
 
-private const val LIGHT = 0.08f
-private const val RESTING = 0.6f
+private const val LIGHT = 0.06f
+private const val RESTING = 0.8f
 private const val COMES_MS = 70
 private const val GOES_MS = 220
 private val Corner = 4.dp
