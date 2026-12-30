@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetRutube, lookRutube, playersOf, READY_MS, rutubeHere, setRutubeHere, setTubeClosed } from "./rutube";
-import { kinoHall, kinoSource, onHall, playsHere, rowsOf, tryRutube, type KinoFilm } from "./kino";
+import { kinoHall, kinoSource, onHall, playsHere, remindRutube, rowsOf, tryRutube, type KinoFilm } from "./kino";
 
 const DAY = 24 * 3_600_000, LG = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/79.0.3945.79 Safari/537.36 WebAppManager", SAMSUNG = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.0) AppleWebKit/537.36 Chrome/76.0.3809.146 TV Safari/537.36", PC = "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0.0.0 Safari/537.36";
 const RT = (n: number) => `https://rutube.ru/play/embed/${n.toString(16).padStart(32, "0")}`;
@@ -21,7 +21,7 @@ beforeEach(() => {
   kept = new Map(); frames = []; hear = [];
   vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); } });
   vi.stubGlobal("window", { addEventListener: (k: string, f: any) => { if (k === "message") hear.push(f); }, removeEventListener: (_: string, f: any) => { hear = hear.filter((x) => x !== f); }, focus: () => undefined });
-  vi.stubGlobal("document", { activeElement: null, documentElement: { lang: "ru" }, body: { appendChild: (f: any) => { frames.push(f); } }, createElement: () => ({ style: {}, contentWindow: {}, setAttribute: () => undefined, remove() { this.gone = true; }, blur: () => undefined }) });
+  vi.stubGlobal("document", { activeElement: null, documentElement: { lang: "ru" }, body: { appendChild: (f: any) => { frames.push(f); } }, createElement: (): any => ({ style: {}, contentWindow: {}, setAttribute: () => undefined, remove(this: any) { this.gone = true; }, blur: () => undefined }) });
   tv(LG);
   forgetRutube();
 });
@@ -66,6 +66,7 @@ describe("Rutube на телевизоре", () => {
     await done;
     expect([rutubeHere(), frames[0].gone, told.mock.calls.length, hear.length]).toEqual([true, true, 1, 0]);
     expect(await ids()).toHaveLength(28);
+    (await get()).films.forEach(remindRutube);
     expect(playersOf("aaaaaaaaa26")).toEqual(["aaaaaaaaa26", RT(26)]);
     off();
     // В те же сутки больше не спрашивает, ответ переживает перезапуск.
