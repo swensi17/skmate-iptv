@@ -151,6 +151,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   playlistSave: "保存",
   scheduleNone: "没有节目指南",
   playlistErrNetwork: "无法加载：请检查链接和网络",
+  playlistErrHttps: "无法加载：请检查链接、网络和网站证书",
   playlistErrHttp: "服务器未返回播放列表",
   playlistErrInvalid: "该链接不是 M3U 播放列表",
   playlistErrTimeout: "服务器响应超时",

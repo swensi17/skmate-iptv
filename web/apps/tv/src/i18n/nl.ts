@@ -151,6 +151,7 @@ export const nl: Record<keyof typeof en, string> = {
   playlistSave: "Opslaan",
   scheduleNone: "Geen gids",
   playlistErrNetwork: "Laden mislukt: controleer de link en het netwerk",
+  playlistErrHttps: "Laden mislukt: controleer de link, het netwerk en het certificaat van de site",
   playlistErrHttp: "De server gaf de afspeellijst niet",
   playlistErrInvalid: "Deze link is geen M3U-afspeellijst",
   playlistErrTimeout: "De server antwoordt te traag",

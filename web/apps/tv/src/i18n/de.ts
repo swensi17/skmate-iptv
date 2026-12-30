@@ -151,6 +151,7 @@ export const de: Record<keyof typeof en, string> = {
   playlistSave: "Speichern",
   scheduleNone: "Kein Programm",
   playlistErrNetwork: "Laden fehlgeschlagen: Link und Netzwerk prüfen",
+  playlistErrHttps: "Laden fehlgeschlagen: Link, Netzwerk und Zertifikat der Website prüfen",
   playlistErrHttp: "Der Server hat keine Playlist geliefert",
   playlistErrInvalid: "Dieser Link ist keine M3U-Playlist",
   playlistErrTimeout: "Der Server antwortet zu langsam",

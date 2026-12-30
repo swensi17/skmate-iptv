@@ -153,6 +153,7 @@ export const tg: Record<keyof typeof en, string> = {
   playlistSave: "Захира кардан",
   scheduleNone: "Барномаи ТВ нест",
   playlistErrNetwork: "Плейлист бор нашуд, пайванд ва шабакаро санҷед",
+  playlistErrHttps: "Плейлист бор нашуд, пайванд, шабака ва сертификати сайтро санҷед",
   playlistErrHttp: "Сервер плейлистро надод",
   playlistErrInvalid: "Дар пайванд плейлисти M3U нест",
   playlistErrTimeout: "Сервер хеле дер ҷавоб медиҳад",

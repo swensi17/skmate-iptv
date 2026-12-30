@@ -151,6 +151,7 @@ export const ja: Record<keyof typeof en, string> = {
   playlistSave: "保存",
   scheduleNone: "ガイドなし",
   playlistErrNetwork: "読み込めません: リンクとネットワークを確認してください",
+  playlistErrHttps: "読み込めません: リンク、ネットワーク、サイトの証明書を確認してください",
   playlistErrHttp: "サーバーがプレイリストを返しませんでした",
   playlistErrInvalid: "このリンクは M3U プレイリストではありません",
   playlistErrTimeout: "サーバーの応答が遅すぎます",

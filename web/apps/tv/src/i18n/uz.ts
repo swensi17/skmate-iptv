@@ -153,6 +153,7 @@ export const uz: Record<keyof typeof en, string> = {
   playlistSave: "Saqlash",
   scheduleNone: "Teledastur yoʻq",
   playlistErrNetwork: "Pleylist yuklanmadi, havola va tarmoqni tekshiring",
+  playlistErrHttps: "Pleylist yuklanmadi, havola, tarmoq va sayt sertifikatini tekshiring",
   playlistErrHttp: "Server pleylistni bermadi",
   playlistErrInvalid: "Havoladagi M3U pleylist emas",
   playlistErrTimeout: "Server juda uzoq javob beryapti",

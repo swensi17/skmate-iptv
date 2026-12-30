@@ -151,6 +151,7 @@ export const hi: Record<keyof typeof en, string> = {
   playlistSave: "सहेजें",
   scheduleNone: "गाइड उपलब्ध नहीं",
   playlistErrNetwork: "लोड नहीं हुई: लिंक और नेटवर्क जाँचें",
+  playlistErrHttps: "लोड नहीं हुई: लिंक, नेटवर्क और साइट का प्रमाणपत्र जाँचें",
   playlistErrHttp: "सर्वर ने प्लेलिस्ट नहीं दी",
   playlistErrInvalid: "यह लिंक M3U प्लेलिस्ट नहीं है",
   playlistErrTimeout: "सर्वर बहुत देर से जवाब दे रहा है",

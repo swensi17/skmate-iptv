@@ -151,6 +151,7 @@ export const ko: Record<keyof typeof en, string> = {
   playlistSave: "저장",
   scheduleNone: "가이드 없음",
   playlistErrNetwork: "불러오지 못했습니다: 링크와 네트워크를 확인하세요",
+  playlistErrHttps: "불러오지 못했습니다: 링크, 네트워크, 사이트 인증서를 확인하세요",
   playlistErrHttp: "서버가 플레이리스트를 주지 않았습니다",
   playlistErrInvalid: "이 링크는 M3U 플레이리스트가 아닙니다",
   playlistErrTimeout: "서버 응답이 너무 느립니다",

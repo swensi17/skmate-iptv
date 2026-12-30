@@ -151,6 +151,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   playlistSave: "儲存",
   scheduleNone: "沒有節目指南",
   playlistErrNetwork: "無法載入：請檢查連結和網路",
+  playlistErrHttps: "無法載入：請檢查連結、網路和網站憑證",
   playlistErrHttp: "伺服器沒有提供播放清單",
   playlistErrInvalid: "此連結不是 M3U 播放清單",
   playlistErrTimeout: "伺服器回應逾時",

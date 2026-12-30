@@ -151,6 +151,7 @@ export const es: Record<keyof typeof en, string> = {
   playlistSave: "Guardar",
   scheduleNone: "Sin guía",
   playlistErrNetwork: "No se pudo cargar: revisa el enlace y la red",
+  playlistErrHttps: "No se pudo cargar: revisa el enlace, la red y el certificado del sitio",
   playlistErrHttp: "El servidor no devolvió la lista",
   playlistErrInvalid: "Ese enlace no es una lista M3U",
   playlistErrTimeout: "El servidor tarda demasiado en responder",

@@ -151,6 +151,7 @@ export const cs: Record<keyof typeof en, string> = {
   playlistSave: "Uložit",
   scheduleNone: "Žádný průvodce",
   playlistErrNetwork: "Nelze načíst: zkontrolujte odkaz a síť",
+  playlistErrHttps: "Nelze načíst: zkontrolujte odkaz, síť a certifikát webu",
   playlistErrHttp: "Server playlist nevydal",
   playlistErrInvalid: "Tento odkaz není playlist M3U",
   playlistErrTimeout: "Server odpovídá příliš dlouho",

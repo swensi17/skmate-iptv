@@ -151,6 +151,7 @@ export const tr: Record<keyof typeof en, string> = {
   playlistSave: "Kaydet",
   scheduleNone: "Rehber yok",
   playlistErrNetwork: "Yüklenemedi: bağlantıyı ve ağı kontrol edin",
+  playlistErrHttps: "Yüklenemedi: bağlantıyı, ağı ve sitenin sertifikasını kontrol edin",
   playlistErrHttp: "Sunucu listeyi vermedi",
   playlistErrInvalid: "Bu bağlantı bir M3U listesi değil",
   playlistErrTimeout: "Sunucu çok geç yanıt veriyor",

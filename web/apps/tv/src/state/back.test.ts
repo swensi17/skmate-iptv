@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULTS } from "./settings";
 import app from "../App.tsx?raw";
 import panel from "../views/PlayerPanel.tsx?raw";
+import live from "../views/LiveView.tsx?raw";
 
 describe("Back in the channel list (#5997)", () => {
   it("goes back into the picture unless the viewer chose otherwise", () => {
@@ -20,5 +21,11 @@ describe("Back over the picture", () => {
     expect(panel).toMatch(/const straight = useRef\(!!p\.archive\)/);
     expect(panel.match(/onClose=\{\(\) => \(straight\.current \? p\.onDismiss\(true\) : (closeGuide|leaveCol)\(\)\)\}/g)).toHaveLength(2);
     expect(panel.match(/onLeave=\{(closeGuide|leaveCol)\}/g)).toHaveLength(2);
+  });
+});
+
+describe("going round chosen in the settings (#6340)", () => {
+  it("is asked by the categories as by the channels", () => {
+    expect(live).toMatch(/pastEnd\(at, dir, all\.length, \{[^}]*chosen: p\.settings\.listWrap \}\)/);
   });
 });

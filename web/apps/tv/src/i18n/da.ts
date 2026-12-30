@@ -151,6 +151,7 @@ export const da: Record<keyof typeof en, string> = {
   playlistSave: "Gem",
   scheduleNone: "Ingen guide",
   playlistErrNetwork: "Kunne ikke indlæse: tjek linket og netværket",
+  playlistErrHttps: "Kunne ikke indlæse: tjek linket, netværket og sidens certifikat",
   playlistErrHttp: "Serveren udleverede ikke afspilningslisten",
   playlistErrInvalid: "Linket er ikke en M3U-afspilningsliste",
   playlistErrTimeout: "Serveren svarer for langsomt",

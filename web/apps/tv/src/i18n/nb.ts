@@ -151,6 +151,7 @@ export const nb: Record<keyof typeof en, string> = {
   playlistSave: "Lagre",
   scheduleNone: "Ingen guide",
   playlistErrNetwork: "Kunne ikke laste inn: sjekk lenken og nettverket",
+  playlistErrHttps: "Kunne ikke laste inn: sjekk lenken, nettverket og nettstedets sertifikat",
   playlistErrHttp: "Serveren ga ikke ut spillelisten",
   playlistErrInvalid: "Lenken er ikke en M3U-spilleliste",
   playlistErrTimeout: "Serveren svarer for tregt",

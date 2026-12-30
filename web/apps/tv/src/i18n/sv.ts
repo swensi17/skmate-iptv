@@ -151,6 +151,7 @@ export const sv: Record<keyof typeof en, string> = {
   playlistSave: "Spara",
   scheduleNone: "Ingen tablå",
   playlistErrNetwork: "Kunde inte läsa in: kontrollera länken och nätverket",
+  playlistErrHttps: "Kunde inte läsa in: kontrollera länken, nätverket och webbplatsens certifikat",
   playlistErrHttp: "Servern lämnade inte ut spellistan",
   playlistErrInvalid: "Länken är ingen M3U-spellista",
   playlistErrTimeout: "Servern svarar för långsamt",

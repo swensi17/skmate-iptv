@@ -151,6 +151,7 @@ export const eu: Record<keyof typeof en, string> = {
   playlistSave: "Gorde",
   scheduleNone: "Gida gabe",
   playlistErrNetwork: "Ezin izan da kargatu: egiaztatu esteka eta sarea",
+  playlistErrHttps: "Ezin izan da kargatu: egiaztatu esteka, sarea eta guneko ziurtagiria",
   playlistErrHttp: "Zerbitzariak ez du zerrenda eman",
   playlistErrInvalid: "Esteka hori ez da M3U zerrenda bat",
   playlistErrTimeout: "Zerbitzariak gehiegi behar du erantzuteko",

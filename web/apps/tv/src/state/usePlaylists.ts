@@ -16,6 +16,11 @@ const ERRORS: Record<PlaylistError["kind"], Key> = {
   cors: "playlistErrCors",
   network: "playlistErrNetwork", http: "playlistErrHttp", invalid: "playlistErrInvalid", timeout: "playlistErrTimeout",
 };
+/** What to say. A bad certificate looks to an app like no network at all, so an https link that failed names it too (#6426). */
+export const errorKey = (e: unknown, url: string): Key => {
+  const kind = e instanceof PlaylistError ? e.kind : "network";
+  return kind === "network" && /^\s*https:/i.test(url) ? "playlistErrHttps" : ERRORS[kind];
+};
 
 
 const NONE: Channel[] = [];
@@ -287,7 +292,7 @@ export function usePlaylists(every = -1) {
         nothing();
         // A portal says 401 when it refuses the MAC (desktop/stalker.cjs), anything else when it cannot be reached.
         if (stalker) { setStatus({ kind: "error", message: t(e instanceof PlaylistError && e.message === "http: 401" ? "stkMacRefused" : "stkPortalFailed") }); return; }
-        setStatus({ kind: "error", message: t(ERRORS[e instanceof PlaylistError ? e.kind : "network"]) });
+        setStatus({ kind: "error", message: t(errorKey(e, active.url)) });
       },
     ); };
     // Not its time yet: a long list's copy is enough too, the link only when there is none.

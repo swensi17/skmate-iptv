@@ -151,6 +151,7 @@ export const ar: Record<keyof typeof en, string> = {
   playlistSave: "حفظ",
   scheduleNone: "لا يوجد دليل",
   playlistErrNetwork: "تعذّر التحميل: تحقّق من الرابط والشبكة",
+  playlistErrHttps: "تعذّر التحميل: تحقّق من الرابط والشبكة وشهادة الموقع",
   playlistErrHttp: "لم يُرسل الخادم القائمة",
   playlistErrInvalid: "هذا الرابط ليس قائمة M3U",
   playlistErrTimeout: "الخادم يتأخر كثيرًا في الرد",

@@ -151,6 +151,7 @@ export const hu: Record<keyof typeof en, string> = {
   playlistSave: "Mentés",
   scheduleNone: "Nincs műsorfüzet",
   playlistErrNetwork: "Nem tölthető be: ellenőrizd a hivatkozást és a hálózatot",
+  playlistErrHttps: "Nem tölthető be: ellenőrizd a hivatkozást, a hálózatot és a webhely tanúsítványát",
   playlistErrHttp: "A kiszolgáló nem adta ki a listát",
   playlistErrInvalid: "Ez a hivatkozás nem M3U lista",
   playlistErrTimeout: "A kiszolgáló túl lassan válaszol",

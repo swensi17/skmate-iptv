@@ -153,6 +153,7 @@ export const kk: Record<keyof typeof en, string> = {
   playlistSave: "Сақтау",
   scheduleNone: "Телегид жоқ",
   playlistErrNetwork: "Плейлист жүктелмеді, сілтеме мен желіні тексеріңіз",
+  playlistErrHttps: "Плейлист жүктелмеді, сілтемені, желіні және сайт сертификатын тексеріңіз",
   playlistErrHttp: "Сервер плейлистті бермеді",
   playlistErrInvalid: "Сілтемеде M3U плейлист емес",
   playlistErrTimeout: "Сервер тым ұзақ жауап береді",
