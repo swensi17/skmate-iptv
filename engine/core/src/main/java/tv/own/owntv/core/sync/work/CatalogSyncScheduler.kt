@@ -10,6 +10,7 @@ import androidx.work.workDataOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import tv.own.owntv.core.sync.AutoRefresh
 import tv.own.owntv.core.sync.SyncContentTypes
 
 class CatalogSyncScheduler(private val context: Context) {
@@ -45,6 +46,7 @@ class CatalogSyncScheduler(private val context: Context) {
             )
             .addTag(TAG_CATALOG_SYNC)
             .addTag("source-$sourceId")
+            .apply { if (reason == AutoRefresh.REASON) addTag(TAG_AUTOMATIC) }
             .build()
 
         WorkManager.getInstance(context)
@@ -158,7 +160,7 @@ class CatalogSyncScheduler(private val context: Context) {
         WorkManager.getInstance(context)
             .getWorkInfosForUniqueWorkFlow(workName(sourceId))
             .map { infos ->
-                val active = infos.firstOrNull { !it.state.isFinished }
+                val active = infos.firstOrNull { !it.state.isFinished && showsAsSyncing(it.tags, it.progress.keyValueMap.isEmpty()) }
                 if (active == null) {
                     CatalogSyncState.Idle
                 } else {

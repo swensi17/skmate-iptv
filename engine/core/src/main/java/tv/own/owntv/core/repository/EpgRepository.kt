@@ -25,6 +25,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.computeContentHash
 import tv.own.owntv.core.database.entity.withDetails
 import tv.own.owntv.core.epg.FeedDedupe
+import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.parser.XmltvParser
@@ -49,6 +50,7 @@ class EpgRepository(
     private val sourceDao: tv.own.owntv.core.database.dao.SourceDao,
     private val stalkerEpg: tv.own.owntv.core.stalker.StalkerEpgLoader,
     private val epgSources: tv.own.owntv.core.epg.EpgSourceStore,
+    private val viewerFirst: tv.own.owntv.core.live.ViewerFirst,
 ) {
 
     /** Where a source's downloaded XMLTV is cached, so a later smart-match can top up programmes from it
@@ -356,7 +358,13 @@ class EpgRepository(
         onProgress: (channels: Int, programmes: Int) -> Unit = { _, _ -> },
     ): Int {
         val askedAt = SystemClock.elapsedRealtime()
-        return refreshLock.withLock { refreshUrlLocked(storeId, url, userAgent, askedAt, automatic, onProgress) }
+        // Asked for by hand, it does not wait out the pauses of an automatic one that came first.
+        if (automatic) refreshLock.lock() else viewerFirst.asked { refreshLock.lock() }
+        try {
+            return refreshUrlLocked(storeId, url, userAgent, askedAt, automatic, onProgress)
+        } finally {
+            refreshLock.unlock()
+        }
     }
 
     /**
@@ -526,6 +534,8 @@ class EpgRepository(
                                         }
                                     }
                                     processedCount++
+                                    // Counted by rows read, not written: an unchanged guide costs as much to compare.
+                                    if (processedCount % BulkInsertHelper.CHUNK == 0) yieldToViewer()
                                     if (buffer.size >= chunkSize) {
                                         val batchSize = buffer.size
                                         storeProgrammes(buffer.toList())
@@ -609,6 +619,7 @@ class EpgRepository(
         // Everything above is download + parse + the writes interleaved with it; everything below is
         // retention. Splitting the wall clock here is what makes parseMs and pruneMs mean something.
         val parsedAt = SystemClock.elapsedRealtime()
+        yieldToViewer()
         if (parseCompleted) {
             removedProgrammes = pruneRemovedProgrammes(storeId, hashTracker)
             removedChannels = pruneRemovedChannels(storeId, channels.keys + channelsWithProgrammes)

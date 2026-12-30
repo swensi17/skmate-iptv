@@ -21,6 +21,7 @@ import tv.own.owntv.core.database.entity.SeasonEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.computeContentHash
+import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.drm.DrmConfig
@@ -321,6 +322,7 @@ internal class M3uSyncer(
              *  in [flushedShows] so later episodes append to it. */
             suspend fun flushSeries(final: Boolean = true) {
                 if (seriesAccumulator.isEmpty()) return
+                yieldToViewer()
                 flushCategories()
                 ctx.ensureActive()
                 val start = SystemClock.elapsedRealtime()

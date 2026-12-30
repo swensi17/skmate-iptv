@@ -25,6 +25,7 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.computeContentHash
+import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import kotlin.coroutines.CoroutineContext
@@ -112,7 +113,10 @@ internal class SyncSupport(
         rows: List<T>,
         hashDeferred: Deferred<StoredRows>,
         adapter: ContentAdapter<T>,
-    ): UpsertStats = upsertStable(rows, hashDeferred.await(), adapter)
+    ): UpsertStats {
+        yieldToViewer()
+        return upsertStable(rows, hashDeferred.await(), adapter)
+    }
 
     /** First-ever import: no diffing, just hash + insert. */
     suspend fun <T> insertFresh(rows: List<T>, adapter: ContentAdapter<T>): UpsertStats {

@@ -8,14 +8,17 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import androidx.work.ForegroundInfo
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import tv.own.owntv.core.epg.EpgBackoff
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.i18n.LocaleStore
+import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.repository.EpgRepository
 import tv.own.owntv.core.sync.EpgActivityTracker
 import tv.own.owntv.core.util.isTransientSyncError
+import kotlin.coroutines.EmptyCoroutineContext
 
 class EpgSyncWorker(
     context: Context,
@@ -26,7 +29,7 @@ class EpgSyncWorker(
     private val activityTracker: EpgActivityTracker,
     private val recordings: tv.own.owntv.core.recording.RecordingManager,
     private val localeStore: LocaleStore,
-    private val watchSession: tv.own.owntv.core.live.WatchSession,
+    private val viewerFirst: tv.own.owntv.core.live.ViewerFirst,
     private val autoLink: tv.own.owntv.core.epg.GuideAutoLink,
 ) : CoroutineWorker(context, params) {
 
@@ -60,11 +63,11 @@ class EpgSyncWorker(
             return Result.failure()
         }
 
-        // An automatic refresh never runs under a film or channel: it waits until playback stops
-        // (WorkManager restarts it later if the wait outlives the job's time limit).
-        if (reason == tv.own.owntv.core.sync.AutoRefresh.REASON && watchSession.watching.value.isNotEmpty()) {
-            Log.i(TAG, "auto refresh waiting for playback to stop sourceId=$sourceId")
-            watchSession.awaitIdle()
+        // An automatic refresh lets the app open and playback end first; every wait has its limit.
+        val automatic = reason == tv.own.owntv.core.sync.AutoRefresh.REASON
+        if (automatic && !viewerFirst.awaitTurn(EpgSyncScheduler.workName(sourceId), hasData = source.lastSyncAt != null)) {
+            Log.i(TAG, "auto refresh puts itself off sourceId=$sourceId")
+            return Result.retry()
         }
         val baseProgrammes = inputData.getInt(KEY_BASE_PROGRAMMES, 0)
         val progress = ProgressPublisher(baseProgrammes, source.id, source.name) { channels, programmes ->
@@ -80,9 +83,11 @@ class EpgSyncWorker(
             .onFailure { Log.i(TAG, "EPG sync stays in the background: ${it.message}") }
 
         try {
-            val automatic = reason == tv.own.owntv.core.sync.AutoRefresh.REASON
-            val programmes = epgRepository.refreshUrl(source.id, source.url, source.userAgent, automatic) { channels, count ->
-                progress.publish(channels, count)
+            val pauses = if (automatic) viewerFirst.pauses() else EmptyCoroutineContext
+            val programmes = withContext(pauses) {
+                epgRepository.refreshUrl(source.id, source.url, source.userAgent, automatic) { channels, count ->
+                    progress.publish(channels, count)
+                }
             }
             progress.flush()
             store.setSynced(source.id, System.currentTimeMillis(), null)
@@ -91,6 +96,7 @@ class EpgSyncWorker(
             // every showing" becomes actual timers. Best-effort: a rule that could not be
             // applied is re-applied on the next refresh, and it must never fail the EPG sync.
             // Channels without a tvg-id get this guide by name now (GuideAutoLink); never fails the sync.
+            withContext(pauses) { yieldToViewer() }
             autoLink.run()
             runCatching { recordings.applyRules() }
                 .onFailure { Log.w(TAG, "series rules not applied after EPG sync: ${it.message}") }

@@ -8,8 +8,10 @@ import androidx.work.Data
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
+import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.util.isTransientSyncError
 import tv.own.owntv.core.repository.SourceRepository
@@ -19,6 +21,7 @@ import tv.own.owntv.core.sync.SyncContentTypes
 import tv.own.owntv.core.sync.SyncResult
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.model.HomeRow
+import kotlin.coroutines.EmptyCoroutineContext
 
 class CatalogSyncWorker(
     context: Context,
@@ -31,7 +34,7 @@ class CatalogSyncWorker(
     private val connectivity: ConnectivityObserver,
     private val epgRepository: tv.own.owntv.core.repository.EpgRepository,
     private val settings: SettingsRepository,
-    private val watchSession: tv.own.owntv.core.live.WatchSession,
+    private val viewerFirst: tv.own.owntv.core.live.ViewerFirst,
     private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink,
 ) : CoroutineWorker(context, params) {
 
@@ -59,12 +62,14 @@ class CatalogSyncWorker(
             Log.w(TAG, "Source $sourceId not found — skipping ($reason)")
             return Result.failure()
         }
-        // An automatic refresh never runs under a film or channel: it waits until playback stops
-        // (WorkManager restarts it later if the wait outlives the job's time limit).
-        if (reason == tv.own.owntv.core.sync.AutoRefresh.REASON && watchSession.watching.value.isNotEmpty()) {
-            Log.i(TAG, "auto refresh waiting for playback to stop sourceId=$sourceId")
-            watchSession.awaitIdle()
-            // Hours may have passed: the playlist could have been edited, synced by hand or deleted.
+        // An automatic refresh lets the app open and playback end first; every wait has its limit.
+        val automatic = reason == tv.own.owntv.core.sync.AutoRefresh.REASON
+        if (automatic) {
+            if (!viewerFirst.awaitTurn(CatalogSyncScheduler.workName(sourceId), hasData = source.lastSyncAt != null)) {
+                Log.i(TAG, "auto refresh puts itself off sourceId=$sourceId")
+                return Result.retry()
+            }
+            // Minutes may have passed: the playlist could have been edited, synced by hand or deleted.
             source = sourceRepository.getById(sourceId) ?: return Result.failure()
         }
 
@@ -85,9 +90,12 @@ class CatalogSyncWorker(
         }
 
         val syncStartedAt = SystemClock.elapsedRealtime()
-        val result = sourceRepository.sync(source, onProgress = { stage ->
-            progressPublisher.publish(stage)
-        }, contentTypes = contentTypes, forcePrune = forcePrune)
+        val pauses = if (automatic) viewerFirst.pauses() else EmptyCoroutineContext
+        val result = withContext(pauses) {
+            sourceRepository.sync(source, onProgress = { stage ->
+                progressPublisher.publish(stage)
+            }, contentTypes = contentTypes, forcePrune = forcePrune)
+        }
         progressPublisher.flush()
         Log.i(TAG, "SourceRepository.sync finished sourceId=${source.id} result=${result.name()} ms=${SystemClock.elapsedRealtime() - syncStartedAt}")
 
@@ -112,6 +120,7 @@ class CatalogSyncWorker(
                 // A guide sync filters the feed to the channels the user owned when it *started*,
                 // so channels this pass just added have no programmes. Repair them from the cached
                 // feed (no network). A no-op for the usual case where nothing new appeared.
+                withContext(pauses) { yieldToViewer() }
                 val gapFillStartedAt = SystemClock.elapsedRealtime()
                 runCatching { epgRepository.fillGuideGapsForSource(source.id) }
                     .onSuccess { if (it > 0) Log.i(TAG, "Guide gap fill sourceId=${source.id} channels=$it ms=${SystemClock.elapsedRealtime() - gapFillStartedAt}") }
