@@ -10,6 +10,7 @@ var fs = require("fs");
 var MAX = 65536;
 var END_MS = 20000;
 var WAIT_MS = 3000;
+var END_AFTER_MS = 500; // the TV shows the row once the service is gone, and is given a moment to keep it first
 var ran = false;
 
 function end() { try { tizen.application.getCurrentApplication().exit(); } catch (e) { /* the system ends it */ } } // eslint-disable-line no-undef
@@ -33,6 +34,11 @@ function given() {
 function good(json) {
   try { return json.length <= MAX && Array.isArray(JSON.parse(json).sections); } catch (e) { return false; }
 }
+function count(json) {
+  var n = 0, s = JSON.parse(json).sections;
+  for (var i = 0; i < s.length; i++) n += (s[i].tiles || []).length;
+  return n;
+}
 function run() {
   if (ran) return;
   ran = true;
@@ -41,7 +47,7 @@ function run() {
   if (good(json)) { try { fs.writeFileSync(to, json); } catch (e) { /* given now all the same */ } }
   else { try { json = String(fs.readFileSync(to, "utf8")); } catch (e) { json = ""; } }
   if (!good(json)) { say("empty"); end(); return; }
-  try { webapis.preview.setPreviewData(json, function () { say("ok"); end(); }, failed); } catch (e) { failed(e); } // eslint-disable-line no-undef
+  try { webapis.preview.setPreviewData(json, function () { say("ok " + count(json)); setTimeout(end, END_AFTER_MS); }, failed); } catch (e) { failed(e); } // eslint-disable-line no-undef
 }
 // The request is there in onRequest only (Samsung's own sample reads it there): read in onStart, an older TV has none yet,
 // and the service ended without a row. A start that no request follows gives the last row again.

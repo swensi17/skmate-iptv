@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Channel } from "@skmate/core";
-import { answerOf, chosen, drawable, hasHomeRow, markOf, MAX_TILES, OWN_PICTURES, ratioOf, tilesOf } from "./homeRow";
+import { answerOf, chosen, drawable, hasHomeRow, hasTiles, markOf, MAX_TILES, OWN_PICTURES, ratioOf, tilesOf } from "./homeRow";
 
 const ch = (n: number, logo: string | null = `http://l.tv/${n}.png`) => ({ id: String(n), name: `Канал ${n}`, url: `http://p.tv/user/secret/${n}`, group: "", logo }) as unknown as Channel;
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -34,7 +34,13 @@ describe("the row on the Samsung home screen", () => {
   it("puts the TV's answer into a short line", () => {
     expect(answerOf(`${Date.now()} ok`)).toMatch(/^OK \d/);
     expect(answerOf(`${Date.now()} NotSupportedError`)).toMatch(/^NotSupportedError \d/);
+    expect(answerOf(`${Date.now()} ok 7`)).toMatch(/^OK \d.* · 7$/);
     expect(answerOf("")).toBe("");
+  });
+  it("tells an empty row from one with channels", () => {
+    expect(hasTiles("")).toBe(false);
+    expect(hasTiles(JSON.stringify({ sections: [] }))).toBe(false);
+    expect(hasTiles(JSON.stringify({ sections: [{ tiles: tilesOf([ch(1)], () => null) }] }))).toBe(true);
   });
   it("is there only in the package with the service", () => {
     vi.stubGlobal("tizen", { application: { launchAppControl: () => undefined } });
