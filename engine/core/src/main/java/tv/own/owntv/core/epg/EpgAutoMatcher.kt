@@ -74,8 +74,20 @@ class EpgAutoMatcher(
         /** Matches below this are not looked for: a run nobody is shown the doubtful ones of asks for the sure ones only. */
         minScore: Double = EpgMatcher.REVIEW_THRESHOLD,
     ): AutoMatchOutcome {
-        val startedAt = SystemClock.elapsedRealtime()
         val candidates = guideCandidates.all()
+        val channels = if (candidates.isEmpty()) emptyList() else channelDao.allForSources(playlistIds, maxChannels)
+        return match(cust, channels, candidates, applyWithoutProgrammes, minScore)
+    }
+
+    /** [run] for [channels] and [candidates] already read. */
+    suspend fun match(
+        cust: SectionCustomizations,
+        channels: List<ChannelEntity>,
+        candidates: List<GuideCandidate>,
+        applyWithoutProgrammes: Boolean,
+        minScore: Double,
+    ): AutoMatchOutcome {
+        val startedAt = SystemClock.elapsedRealtime()
         if (candidates.isEmpty()) {
             return AutoMatchOutcome(emptyList(), emptyList(), hadCandidates = false, withheldForNoProgrammes = 0)
         }
@@ -84,7 +96,6 @@ class EpgAutoMatcher(
         val idsWithProgrammes = candidates.filter { it.hasProgrammes }
             .mapTo(HashSet()) { it.epgChannelId.trim().lowercase() }
         val hasProgrammesById = candidates.associate { it.epgChannelId to it.hasProgrammes }
-        val channels = channelDao.allForSources(playlistIds, maxChannels)
 
         return withContext(Dispatchers.Default) {
             val prepared = prepareWithProgrammesFirst(candidates)

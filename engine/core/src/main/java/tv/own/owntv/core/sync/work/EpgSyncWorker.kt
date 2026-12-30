@@ -97,7 +97,7 @@ class EpgSyncWorker(
             // applied is re-applied on the next refresh, and it must never fail the EPG sync.
             // Channels without a tvg-id get this guide by name now (GuideAutoLink); never fails the sync.
             withContext(pauses) { yieldToViewer() }
-            autoLink.run()
+            autoLink.run(force = false, guideCame = true)
             runCatching { recordings.applyRules() }
                 .onFailure { Log.w(TAG, "series rules not applied after EPG sync: ${it.message}") }
             Log.i(
