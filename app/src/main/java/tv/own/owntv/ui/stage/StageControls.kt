@@ -33,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -106,7 +105,7 @@ fun StageSearchField(
     // TV-box look: a plain rectangle with small corners; focus fills it light instead of a ring.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     val r = radius
-    // Among the list's white focus cards the chosen field is one too: white, lifted, no ring.
+    // Among the list's white focus cards the chosen field is one too: white, no ring.
     val white = tvBox && LocalWhiteFocus.current
     val lit = pillFocused || editing
     LaunchedEffect(editing) {
@@ -130,7 +129,6 @@ fun StageSearchField(
     Box(
         modifier
             .height(roomFor(height, textSize.mpxSp))
-            .then(if (lit && white) Modifier.shadow(3.mpx, RoundedCornerShape(r), clip = false, ambientColor = WhiteFocusShadow, spotColor = WhiteFocusShadow) else Modifier)
             .background(if (lit && white) Color.White else if (tvBox && lit) SearchLitFill else StageColors.ControlFill, RoundedCornerShape(r))
             .then(if (lit && !tvBox) Modifier.drawBehind { drawOuterRing(focus, 2.mpx.toPx(), r.toPx()) } else Modifier)
             .chosenFocusRing(lit && tvBox, r)
@@ -252,7 +250,7 @@ fun StageLiveBadge(text: String, mark: Boolean = false) {
         if (mark) {
             OnAirMark(text, red)
         } else {
-            Box(Modifier.size(9.mpx).drawBehind { drawBoxShadow(red, 10.mpx.toPx(), size.minDimension / 2f); drawCircle(red) })
+            Box(Modifier.size(9.mpx).background(red, CircleShape))
             Text(text, style = stageText(15, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

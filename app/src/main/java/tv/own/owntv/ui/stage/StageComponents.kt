@@ -7,7 +7,6 @@ import tv.own.owntv.ui.theme.isGrey
 import androidx.compose.ui.input.pointer.pointerInput
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.theme.stageTone
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,11 +47,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
@@ -74,9 +71,7 @@ import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.ownTvTween
 import tv.own.owntv.ui.theme.stageAccent
-import tv.own.owntv.ui.theme.stageShadow
 
 import tv.own.owntv.ui.theme.stageText
 
@@ -84,10 +79,10 @@ import tv.own.owntv.ui.theme.stageText
  * The Stage component set (the design's `.mine` classes). Idle = nothing, selected = accent text + dot or bar,
  * focused = the one loud thing, in one of four treatments:
  *
- *  FX       rows and cards: accent 34%→14% sweep, 2 px focus ring inside, 44 px accent glow.
- *  FILLED   menu items, sheet items, pills, tools, cells: accent fill, 2 px focus ring outside, glow.
- *  PRIMARY  buttons: accent fill, 3 px ring outside, a larger glow, lifted to 1.04.
- *  POSTER   posters: 3 px focus ring + 4 px accent-35% ring outside, glow, lifted to 1.08.
+ *  FX, FILLED, PRIMARY   rows, menu items, pills and buttons: the grey bar.
+ *  POSTER                posters: a 4 px frame, 3 px off the picture.
+ *
+ * Nothing glows, throws a shadow or grows.
  */
 /**
  * OUTLINE: a ring only, no fill and no lift (the navigation rail's icons). NONE: nothing; the host
@@ -122,75 +117,35 @@ private fun Modifier.framedFocus(style: StageFocus, radius: Dp, a: StageAccent):
     }
 }
 
+/** The bar under a row or a button, the frame round a card: flat, and nothing round them. */
 private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette) = drawBehind {
     val r = radius.toPx()
     val px = 1.mpx.toPx()
-    // One focus on the TV: the same grey bar, corners barely softened, whatever the row or button is made of.
-    if (tv.own.owntv.features.shell.TvBoxNav && (style == StageFocus.FX || style == StageFocus.FILLED || style == StageFocus.PRIMARY)) {
-        val plain = if (palette.isLight) LightFocusFill else SheetFocusFill
-        drawRoundRect(plain, cornerRadius = CornerRadius(FocusCorner.toPx()))
-        // A coloured accent rings the grey bar (the default ink keeps it plain).
-        if (!a.accent.isGrey()) drawInnerRing(a.accent, 3 * px, FocusCorner.toPx())
-        return@drawBehind
-    }
-    if (palette.isLight) {
-        // `.mine.light`: the accent is the ring, set off from the item by a page-coloured gap.
-        when (style) {
-            StageFocus.OUTLINE -> drawInnerRing(a.accent, 2.5f * px, r)
-            StageFocus.NONE -> Unit
-            StageFocus.FX -> {
-                // A soft grey fill, no ring, round at the ends: the TV-box way of showing focus on a white page.
-                val shape = if (tv.own.owntv.features.shell.TvBoxNav) focusCornerPx(size.height, r, PillMaxHeight.toPx()) else r
-                drawRoundRect(LightFocusFill, cornerRadius = CornerRadius(shape))
-            }
-            StageFocus.FILLED, StageFocus.PRIMARY -> {
-                drawBoxShadow(a.accent.copy(alpha = 0.3f), 30 * px, r, dy = 12 * px)
-                drawRoundRect(a.accent, cornerRadius = CornerRadius(r))
-                drawOuterRing(palette.page, 2.5f * px, r)
-                drawOuterRing(a.accent, 2.5f * px, r, inset = 2.5f * px)
-            }
-            StageFocus.POSTER -> {
-                drawBoxShadow(a.accent.copy(alpha = 0.3f), 44 * px, r, dy = 20 * px)
-                drawOuterRing(palette.page, 3 * px, r)
-                drawOuterRing(a.accent, 4 * px, r, inset = 3 * px)
-            }
-        }
-        return@drawBehind
-    }
     when (style) {
-        StageFocus.OUTLINE -> drawInnerRing(Color.White, 2.5f * px, r)
         StageFocus.NONE -> Unit
-        StageFocus.FX -> {
-            drawBoxShadow(a.accent.copy(alpha = 0.28f), 44 * px, r)
-            // A row-sized sweep: small enough to stay a brush (see GradientTextures).
-            drawRoundRect(
-                Brush.horizontalGradient(listOf(a.accent.copy(alpha = 0.34f), a.accent.copy(alpha = 0.14f))),
-                cornerRadius = CornerRadius(r),
-            )
-            drawInnerRing(a.focus, 2 * px, r)
-        }
-        StageFocus.FILLED -> {
-            drawBoxShadow(a.accent.copy(alpha = 0.35f), 30 * px, r, dy = 10 * px)
-            drawRoundRect(a.accent, cornerRadius = CornerRadius(r))
-            drawOuterRing(a.focus, 2 * px, r)
-        }
-        StageFocus.PRIMARY -> {
-            drawBoxShadow(a.accent.copy(alpha = 0.45f), 40 * px, r, dy = 14 * px)
-            drawRoundRect(a.accent, cornerRadius = CornerRadius(r))
-            drawOuterRing(a.focus, 3 * px, r)
-        }
+        StageFocus.OUTLINE -> drawInnerRing(if (palette.isLight) a.accent else Color.White, 2.5f * px, r)
         StageFocus.POSTER -> {
-            drawBoxShadow(a.accent.copy(alpha = 0.35f), 60 * px, r, dy = 24 * px)
-            drawOuterRing(a.accent.copy(alpha = 0.35f), 4 * px, r, inset = 3 * px)
-            drawOuterRing(a.focus, 3 * px, r)
+            // The gap keeps the frame apart from a picture of its own colour.
+            drawOuterRing(palette.page, POSTER_GAP * px, r)
+            drawOuterRing(if (palette.isLight) a.accent else a.focus, POSTER_FRAME * px, r, inset = POSTER_GAP * px)
+        }
+        StageFocus.FX, StageFocus.FILLED, StageFocus.PRIMARY -> {
+            // One focus on the TV: the same grey bar, corners barely softened, whatever the row or button is made of.
+            drawRoundRect(if (palette.isLight) LightFocusFill else SheetFocusFill, cornerRadius = CornerRadius(FocusCorner.toPx()))
+            // A coloured accent rings the grey bar (the default ink keeps it plain).
+            if (!a.accent.isGrey()) drawInnerRing(a.accent, 3 * px, FocusCorner.toPx())
         }
     }
 }
 
+/** The frame of a card under the cursor: how far from the picture it stands, and how wide it is. */
+internal const val POSTER_GAP = 3
+internal const val POSTER_FRAME = 4
+
 /**
  * The focusable base every Stage control is built on: D-pad focus and click wiring (a held OK calls
  * [onLongClick]), the [focusStyle] treatment while focused, [idle] (a fill or [stageGlass]) otherwise.
- * Nothing is clipped, so rings and glows reach past the bounds exactly as a `box-shadow` does.
+ * Nothing is clipped, so the frame of a card reaches past its bounds.
  */
 @Composable
 fun StageSurface(
@@ -244,7 +199,7 @@ fun StageSurface(
                 }
             }
             .stageClickable(interaction, enabled, onClick, onLongClick)
-            .stageLift(focused, focusStyle)
+            .stageLayer()
             .then(
                 when {
                     inkFocus -> Modifier.background(palette.text, FocusBarShape)
@@ -255,7 +210,8 @@ fun StageSurface(
                     else -> idle
                 },
             )
-            .chosenFocusRing(inkFocus || whiteFocus || sheetFocus),
+            .chosenFocusRing(inkFocus || whiteFocus || sheetFocus)
+            .then(if (focusStyle == StageFocus.POSTER) Modifier.cardTouch(interaction, radius) else Modifier),
         contentAlignment = contentAlignment,
     ) {
         // The light bar takes the light theme's dark text: the light palette, and an accent whose "on" colour is ink.
@@ -292,8 +248,6 @@ internal val WhiteFocusRadius = 4.mpx
 internal val FocusCorner = 4.mpx
 internal val FocusBarShape = androidx.compose.foundation.shape.RoundedCornerShape(FocusCorner)
 
-internal val WhiteFocusShadow = Color(0x33000000)
-
 /** The focused row of the settings sheet. */
 internal val SheetFocusFill = Color(0xFFE0E2E4)
 
@@ -301,31 +255,10 @@ internal val SheetFocusFill = Color(0xFFE0E2E4)
 internal val LightFocusFill = Color(0xFFE7E8EA)
 
 /**
- * The PRIMARY (1.04) and POSTER (1.08, from 50% 40%) lift; FX and FILLED stay put. An episode lifts 1.06 from 50% 30%.
- * It comes after [stageClickable]: a focus inside the grown layer is taken for a larger card, and the page went after
- * it and back at every step along a row.
+ * A layer of its own, so that a scroll moves the card without drawing it anew. Nothing grows under the cursor. It comes
+ * after [stageClickable]: the focus is told of the card's own place, whatever becomes of the layer.
  */
-@Composable
-private fun Modifier.stageLift(focused: Boolean, style: StageFocus, episode: Boolean = false): Modifier {
-    val lift = when {
-        episode -> 1.06f
-        style == StageFocus.PRIMARY -> 1.04f
-        style == StageFocus.POSTER -> 1.08f
-        else -> 1f
-    }
-    // A row that stays put keeps its layer, so a scroll moves it without drawing it anew, but needs no animation.
-    if (lift == 1f) return graphicsLayer { }
-    val scale by animateFloatAsState(if (focused) lift else 1f, ownTvTween(170), label = "stageLift")
-    return graphicsLayer {
-        scaleX = scale
-        scaleY = scale
-        transformOrigin = when {
-            episode -> TransformOrigin(0.5f, 0.3f)
-            style == StageFocus.POSTER -> TransformOrigin(0.5f, 0.4f)
-            else -> TransformOrigin.Center
-        }
-    }
-}
+private fun Modifier.stageLayer(): Modifier = graphicsLayer { }
 
 private fun Modifier.stageClickable(
     interaction: MutableInteractionSource,
@@ -338,22 +271,19 @@ private fun Modifier.stageClickable(
     clickable(interaction, null, enabled, onClick = onClick)
 }
 
-/** The glowing 7 px dot that marks the selected item in a sheet (`.ci.sel::before`). */
+/** The 7 px dot that marks the selected item in a sheet (`.ci.sel::before`). */
 @Composable
 fun StageSelectedDot() {
     val accent = stageAccent.accent
     Box(
         Modifier
             .size(7.mpx)
-            .drawBehind {
-                drawBoxShadow(accent, 8.mpx.toPx(), size.minDimension / 2f)
-                drawCircle(accent)
-            },
+            .background(accent, CircleShape),
     )
 }
 
 /**
- * The 4 px glowing accent bar at the left edge of a selected category (`.fcat.sel`, inset 14) or
+ * The 4 px accent bar at the left edge of a selected category (`.fcat.sel`, inset 14) or
  * settings group (`.gsheet .gi.sel`, inset 18).
  */
 fun Modifier.stageSelectedBar(accent: Color, verticalInset: Dp) = drawBehind {
@@ -361,7 +291,6 @@ fun Modifier.stageSelectedBar(accent: Color, verticalInset: Dp) = drawBehind {
     if (size.height <= inset * 2f) return@drawBehind
     val bar = Rect(0f, inset, 4.mpx.toPx(), size.height - inset)
     val r = 3.mpx.toPx()
-    drawBoxShadow(accent, 10.mpx.toPx(), r, bounds = bar)
     drawRoundRect(accent, topLeft = bar.topLeft, size = bar.size, cornerRadius = CornerRadius(r))
 }
 
@@ -536,7 +465,7 @@ fun StageTool(
 
 /**
  * `.ttab`: "Season 1 12", "Movies 3" — 22/700 muted, the count 16 dim; the open tab in full text colour
- * with a 4 px accent underline glowing at 70%. Focused = FILLED.
+ * with a 4 px accent underline. Focused = FILLED.
  */
 @Composable
 fun StageTab(
@@ -576,7 +505,6 @@ fun StageTab(
                             val h = 4.mpx.toPx()
                             val bar = Rect(0f, size.height - h, size.width, size.height)
                             val r = 2.mpx.toPx()
-                            if (!focused) drawBoxShadow(a.accent.copy(alpha = 0.7f), 12.mpx.toPx(), r, bounds = bar)
                             drawRoundRect(
                                 if (focused) a.onAccent else a.accent, topLeft = bar.topLeft, size = bar.size,
                                 cornerRadius = CornerRadius(r),
@@ -968,7 +896,7 @@ fun StageMenuItem(
 }
 
 /**
- * `.sheet .ci`: 56 high, 20/600. Selected = accent text with the glowing dot before it; focused =
+ * `.sheet .ci`: 56 high, 20/600. Selected = accent text with the dot before it; focused =
  * FILLED. [tags] follow the name; [count] and then [trailing] (the playlist mark) sit on the right.
  */
 @Composable
@@ -1118,9 +1046,8 @@ fun StageTile(
 // ---------------------------------------------------------------------------------------------
 
 /**
- * `.pc`: a poster card — artwork with rounded corners and a soft drop shadow, a one-line title
- * below. Focused: the card lifts to 1.08 from 50% 40%, the POSTER ring and
- * glow go round the artwork only, and the title turns white/700.
+ * `.pc`: a poster card, the artwork with a one-line title below. Focused: the POSTER frame goes round the
+ * artwork only, and the title turns white/700.
  */
 @Suppress("FunctionNaming", "LongParameterList")
 @Composable
@@ -1152,22 +1079,13 @@ fun StagePoster(
         modifier
             .width(width)
             .stageClickable(interaction, true, onClick, onLongClick)
-            .stageLift(focused, StageFocus.POSTER),
+            .stageLayer(),
     ) {
         Box(
             Modifier
                 .size(width, height)
-                .then(
-                    if (focused) {
-                        Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current)
-                    } else {
-                        // `.mine.light .pc .img`: a soft green-grey shadow instead of black.
-                        val shadow = stageShadow(0.45f)
-                        Modifier.drawBehind {
-                            drawBoxShadow(shadow, 26.mpx.toPx(), r.toPx(), dy = 10.mpx.toPx())
-                        }
-                    },
-                )
+                .then(if (focused) Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current) else Modifier)
+                .cardTouch(interaction, r)
                 .clip(RoundedCornerShape(r)),
         ) {
             artwork()
@@ -1229,22 +1147,13 @@ fun StageStill(
         modifier
             .width(width)
             .stageClickable(interaction, true, onClick, null)
-            .stageLift(focused, StageFocus.POSTER),
+            .stageLayer(),
     ) {
         Box(
             Modifier
                 .size(width, height)
-                .then(
-                    if (focused) {
-                        Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current)
-                    } else {
-                        // `.mine.light .pc .img`: a soft green-grey shadow instead of black.
-                        val shadow = stageShadow(0.45f)
-                        Modifier.drawBehind {
-                            drawBoxShadow(shadow, 26.mpx.toPx(), r.toPx(), dy = 10.mpx.toPx())
-                        }
-                    },
-                )
+                .then(if (focused) Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current) else Modifier)
+                .cardTouch(interaction, r)
                 .clip(RoundedCornerShape(r)),
         ) {
             artwork()
@@ -1281,8 +1190,7 @@ private val WatchedFilter = ColorFilter.colorMatrix(
 /**
  * `.ep`: the 16:9 still, radius 16, with the episode number in its corner, a ✓ for a watched
  * one (its still dimmed), the 6 px progress bar for one in progress; the title 19/700 and the muted
- * line ("Jan 21, 2024 · 24 min · 12 min left") under it. Focused: lifted 1.06 from 50% 30%, the POSTER
- * ring and glow round the still. [artwork] gets the watched filter to apply to its image.
+ * line ("Jan 21, 2024 · 24 min · 12 min left") under it. Focused: the POSTER frame round the still. [artwork] gets the watched filter to apply to its image.
  */
 @Composable
 fun StageEpisode(
@@ -1307,22 +1215,13 @@ fun StageEpisode(
         modifier
             .width(width)
             .stageClickable(interaction, true, onClick, onLongClick)
-            .stageLift(focused, StageFocus.POSTER, episode = true),
+            .stageLayer(),
     ) {
         Box(
             Modifier
                 .size(width, height)
-                .then(
-                    if (focused) {
-                        Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current)
-                    } else {
-                        // `.mine.light .pc .img`: a soft green-grey shadow instead of black.
-                        val shadow = stageShadow(0.45f)
-                        Modifier.drawBehind {
-                            drawBoxShadow(shadow, 26.mpx.toPx(), r.toPx(), dy = 10.mpx.toPx())
-                        }
-                    },
-                )
+                .then(if (focused) Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current) else Modifier)
+                .cardTouch(interaction, r)
                 .clip(RoundedCornerShape(r)),
         ) {
             artwork(if (watched) WatchedFilter else null)
@@ -1481,15 +1380,15 @@ val stageStillBack: Color
     @androidx.compose.runtime.ReadOnlyComposable
     get() = if (LocalStagePalette.current.isLight) StageColors.Ink.copy(alpha = 0.06f) else Color(0xFF0F1518)
 
-/** A solid card in the page's own colours (white, or the dark grey), with a soft shadow: TV-box menus and popups. */
+/** A solid card in the page's own colours (white, or the dark grey) in a hairline: TV-box menus and popups. */
 @Composable
 fun Modifier.solidCard(radius: Dp): Modifier {
     val light = LocalStagePalette.current.isLight
     val fill = if (light) Color.White else tv.own.owntv.ui.theme.DarkGround.fill(Color(0xFF232629))
-    val shadow = Color.Black.copy(alpha = if (light) 0.16f else 0.5f)
+    val line = panelLine()
     return this
-        .drawBehind { drawBoxShadow(shadow, 40.mpx.toPx(), radius.toPx(), dy = 14.mpx.toPx()) }
         .background(fill, androidx.compose.foundation.shape.RoundedCornerShape(radius))
+        .drawBehind { drawInnerRing(line, 1.mpx.toPx(), radius.toPx()) }
 }
 
 /**

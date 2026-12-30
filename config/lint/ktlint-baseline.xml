@@ -790,25 +790,25 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="222" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="224" column="32" source="standard:annotation" />
-        <error line="997" column="19" source="standard:wrapping" />
-        <error line="1000" column="27" source="standard:wrapping" />
-        <error line="1077" column="18" source="standard:wrapping" />
-        <error line="1078" column="94" source="standard:wrapping" />
-        <error line="1477" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="177" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="179" column="32" source="standard:annotation" />
+        <error line="925" column="19" source="standard:wrapping" />
+        <error line="928" column="27" source="standard:wrapping" />
+        <error line="1005" column="18" source="standard:wrapping" />
+        <error line="1006" column="94" source="standard:wrapping" />
+        <error line="1376" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageDraw.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="129" column="44" source="standard:wrapping" />
-        <error line="131" column="19" source="standard:wrapping" />
-        <error line="133" column="27" source="standard:wrapping" />
-        <error line="134" column="18" source="standard:wrapping" />
-        <error line="141" column="15" source="standard:wrapping" />
-        <error line="220" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="91" column="44" source="standard:wrapping" />
+        <error line="93" column="19" source="standard:wrapping" />
+        <error line="95" column="27" source="standard:wrapping" />
+        <error line="96" column="18" source="standard:wrapping" />
+        <error line="103" column="15" source="standard:wrapping" />
+        <error line="167" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StagePopup.kt">
         <error line="3" column="1" source="standard:import-ordering" />
