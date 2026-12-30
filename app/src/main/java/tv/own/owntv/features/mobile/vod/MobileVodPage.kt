@@ -206,7 +206,7 @@ private fun TrailerMark(key: String, ui: TitleUi, clip: FilmTrailer?, modifier: 
         clip?.stop()
         isOpen = true
     }
-    if (isOpen) TrailerPlayerScreen(key, ui.title, ui.backdrop) { isOpen = false }
+    if (isOpen) TrailerPlayerScreen(key, ui.face) { isOpen = false }
 }
 
 @Composable

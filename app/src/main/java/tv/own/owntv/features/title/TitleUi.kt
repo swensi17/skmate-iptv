@@ -24,6 +24,7 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.shell.components.VodTitleInfo
 import tv.own.owntv.features.shell.components.vodRating
+import tv.own.owntv.ui.components.FilmFace
 import tv.own.owntv.ui.format.rememberAirDateFormatter
 
 /** All that the page of a film or a show says, ready to draw. What nobody knows is null or empty, and has no place there. */
@@ -32,6 +33,8 @@ internal data class TitleUi(
     val title: String,
     val poster: String? = null,
     val backdrop: String? = null,
+    /** The name as the film draws it. */
+    val logo: String? = null,
     val year: Int? = null,
     val countries: List<String> = emptyList(),
     val tagline: String? = null,
@@ -53,6 +56,9 @@ internal data class TitleUi(
 ) {
     /** [tmdb]: whose it is; a playlist's own one is shown without a name. */
     data class Rating(val value: String, val tmdb: Boolean)
+
+    /** For the wait before its clip. */
+    val face: FilmFace get() = FilmFace(title, logo, backdrop, isAsked = waits)
 
     /** "2010, США": the line over the name. */
     val origin: String get() = listOfNotNull(year?.toString(), countries.firstOrNull()).joinToString(", ")
@@ -93,6 +99,7 @@ internal fun rememberTitleUi(
             title = nameOver(HeadlineTitle.of(info.title), info.year),
             poster = info.posterUrl,
             backdrop = backdrop?.takeIf { it.isNotBlank() } ?: MetadataImages.backdrop(meta?.backdropPath, backdropSize),
+            logo = info.logoUrl,
             year = info.year,
             countries = extras.countries.map { countryName(it, locale) },
             tagline = extras.tagline?.let(::unquoted),

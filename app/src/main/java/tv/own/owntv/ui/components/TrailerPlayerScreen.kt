@@ -2,55 +2,56 @@
 
 package tv.own.owntv.ui.components
 
-import android.view.View
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
-import coil3.compose.AsyncImage
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.TrailerKeys
 import tv.own.owntv.device.Device
 import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileSheet
+import tv.own.owntv.features.mobile.player.SiteControls
+import tv.own.owntv.player.MediaMeta
+import tv.own.owntv.player.SiteHud
+import tv.own.owntv.player.SiteSleepEffect
+import tv.own.owntv.player.ZoomMode
+import tv.own.owntv.player.rememberSiteEngine
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -58,22 +59,19 @@ import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.ownTvTween
 import tv.own.owntv.ui.theme.stageText
 
 /**
- * A trailer inside the app, over everything: YouTube's own player as a bare picture, the app's controls over it.
- * They go a few seconds after the last key or touch and come back with the next one. Until the clip moves the
- * film's [still] is shown with a spinner. [videoKey] may hold several clips, the best first; when none plays,
- * a word about it and a button to close. The app never leaves for YouTube. With [film] it is no trailer but the
- * whole film.
+ * A trailer inside the app, over everything: the site's own player as a bare picture under the controls of the film
+ * player. Until the clip moves the film's [face] fills with light. [videoKey] may hold several clips, the best first;
+ * when none plays, a word about it and a button to close. The app never leaves for YouTube. With [film] it is no
+ * trailer but the whole film; a trailer keeps no place.
  */
 @Suppress("FunctionNaming")
 @Composable
-fun TrailerPlayerScreen(
+internal fun TrailerPlayerScreen(
     videoKey: String,
-    title: String? = null,
-    still: String? = null,
+    face: FilmFace,
     film: ReelFilm? = null,
     onExit: () -> Unit,
 ) =
@@ -82,11 +80,13 @@ fun TrailerPlayerScreen(
         val context = LocalContext.current
         // Shown one over another without leaving the screen: each has a player of its own.
         val reel = remember(videoKey) { TrailerReel(clipsOf(videoKey), (film?.startMs ?: 0L) / MS) }
-        val view = remember(reel) { reel.view(context) }
+        val frame = remember(reel) {
+            reel.view(context)?.let { SiteFrame(context, it, (reel.spare * context.resources.displayMetrics.density).roundToInt()) }
+        }
         DisposableEffect(reel) {
             onDispose {
                 if (!reel.over) film?.keep(reel)
-                reel.release(view)
+                reel.release(frame?.player)
             }
         }
         LaunchedEffect(reel.over) {
@@ -115,7 +115,8 @@ fun TrailerPlayerScreen(
                 reel.next()
             }
         }
-        if (view == null || reel.failed) trailerBlocked(film != null, onExit) else trailerWindow(reel, view, title, still, film != null, onExit)
+        val told = if (film == null) face.copy(line = stringResource(R.string.home_trending_trailer)) else face
+        if (frame == null || reel.failed) trailerBlocked(film != null, onExit) else trailerWindow(reel, frame, told, onExit)
     }
 
 /** The address of a site's player is one clip; it may have commas of its own. */
@@ -130,88 +131,45 @@ class ReelFilm(val startMs: Long, val onPlace: (atMs: Long, lengthMs: Long) -> U
 }
 
 /**
- * Its own window, so that the menu and the clock never lie over the video. Whole and unclipped: the player shows video
- * straight from the decoder only while nothing makes it go through the app's own layer; a rounded corner or a veil
- * behind it had every frame copied, and frames were dropped all the time.
+ * Its own window, so that the menu and the clock never lie over the video. The film player's controls come with the
+ * first picture; the advertisement of a site and a player with its own buttons are left alone.
  */
-@Suppress("CyclomaticComplexMethod")
 @Composable
-private fun trailerWindow(
-    reel: TrailerReel,
-    view: View,
-    title: String?,
-    still: String?,
-    isFilm: Boolean,
-    onExit: () -> Unit,
-) = OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
-    val play = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { play.requestFocus() } }
-    BackHandler { onExit() }
-    // Counts keys and touches: the controls show, and go again a while after the last one.
-    var stamp by remember { mutableIntStateOf(0) }
-    var isHudUp by remember { mutableStateOf(true) }
-    LaunchedEffect(stamp, reel.playing, reel.started) {
-        isHudUp = true
-        if (reel.playing && reel.started) {
-            // The first time, outlast YouTube's own start overlay: it is not ours to hide.
-            delay(if (stamp == 0) FIRST_HIDE_MS else HIDE_MS)
-            isHudUp = false
-        }
-    }
-    val alpha by animateFloatAsState(if (isHudUp && !reel.isAd) 1f else 0f, ownTvTween(FADE_MS), label = "trailerHud")
-    Box(
-        Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { e ->
-            if (e.type == KeyEventType.KeyDown) stamp++
-            reel.takes(e, isFilm)
-        }.trapAllFocusExit().focusGroup(),
-    ) {
-        AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
-        if (!reel.started) trailerWait(still)
-        val touch = { if (isHudUp && reel.started) isHudUp = false else stamp++; Unit }
-        when {
-            reel.isPlain -> trailerPlain(reel, play, onExit)
-            !Device.mobile -> trailerHud(reel, title, isFilm, { alpha }, play) { stamp++ }
-            // The advertisement of a site has buttons of its own.
-            !reel.isAd -> {
-                Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClick = touch))
-                // Gone, they take no touch.
-                if (isHudUp || alpha > 0f) trailerTouchHud(reel, title, { alpha }, onTouch = { stamp++ }, onExit)
+private fun trailerWindow(reel: TrailerReel, frame: SiteFrame, face: FilmFace, onExit: () -> Unit) =
+    OwnTVPopup(onDismissRequest = onExit, stageLayout = true, stageScaled = false) {
+        BackHandler { onExit() }
+        SiteSleepEffect(onExit)
+        val engine = rememberSiteEngine(reel, MediaMeta(title = face.name, subtitle = face.line))
+        val zoom by engine.zoomMode.collectAsStateWithLifecycle()
+        Box(Modifier.fillMaxSize().background(Color.Black).trapAllFocusExit().focusGroup()) {
+            key(frame) {
+                AndroidView(factory = { frame }, modifier = Modifier.fillMaxSize(), update = { it.zoom = if (reel.isAd) ZoomMode.FIT else zoom })
+            }
+            FilmWait(face, reel.come, isOver = reel.started)
+            val isOurs = reel.started && !reel.isAd && !reel.isPlain
+            when {
+                !isOurs -> trailerStand(reel, onExit)
+                Device.mobile -> SiteControls(engine, onExit)
+                else -> SiteHud(engine, onExit)
             }
         }
     }
-}
 
-/** A player with its own buttons: something to stand on for the keys, the touches go to the site. */
+/** Without the controls: something to stand on for the keys, the touches go to the site. */
 @Composable
-private fun BoxScope.trailerPlain(reel: TrailerReel, play: FocusRequester, onExit: () -> Unit) {
-    Box(Modifier.size(1.dp).focusRequester(play).clickable { reel.flip() })
+private fun BoxScope.trailerStand(reel: TrailerReel, onExit: () -> Unit) {
+    val stand = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { stand.requestFocus() } }
+    Box(Modifier.size(1.dp).focusRequester(stand).clickable { if (reel.isPlain) reel.flip() })
     if (Device.mobile) trailerTouchClose(onExit)
 }
 
-/**
- * ◀ ▶ go ten seconds, the same way in every language, and through a film faster while they are held; the play button is
- * all there is to stand on, so ▲ ▼ end here.
- */
-private fun TrailerReel.takes(e: KeyEvent, isFilm: Boolean): Boolean {
-    val back = e.key == Key.DirectionLeft
-    val on = e.key == Key.DirectionRight
-    if (e.type == KeyEventType.KeyDown && (back || on)) {
-        val far = if (isFilm && e.nativeKeyEvent.repeatCount > HELD) JUMP * FASTER else JUMP
-        jump(if (back) -far else far)
-    }
-    return back || on || e.key == Key.DirectionUp || e.key == Key.DirectionDown
-}
-
-/** The film's still and a spinner while the clip loads. */
+/** Over a picture with no buttons of ours: only the way out. */
 @Composable
-private fun BoxScope.trailerWait(still: String?) {
-    Box(Modifier.fillMaxSize().background(Color.Black))
-    if (!still.isNullOrBlank()) {
-        AsyncImage(still, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = DIM)))
-    }
-    OwnTVSpinner(Modifier.align(Alignment.Center), color = Color.White)
-}
+private fun BoxScope.trailerTouchClose(onExit: () -> Unit) = Box(
+    Modifier.align(Alignment.TopEnd)
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)).padding(8.dp),
+) { MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), onExit, filled = true) }
 
 /** No clip plays: the owner may keep it to YouTube, or the device has no browser engine. */
 @Composable
@@ -245,12 +203,6 @@ private fun trailerBlocked(isFilm: Boolean, onExit: () -> Unit) {
     }
 }
 
-private const val HIDE_MS = 4_000L
-private const val FIRST_HIDE_MS = 8_000L
-private const val FADE_MS = 320
-private const val JUMP = 10f
-private const val HELD = 8
-private const val FASTER = 3
 private const val MS = 1_000f
 private const val KEEP_MS = 10_000L
 private const val LAND_MS = 300L

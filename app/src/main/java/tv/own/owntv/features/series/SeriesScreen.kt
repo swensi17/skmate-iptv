@@ -157,8 +157,10 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.settings.rememberPanelShares
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.ui.components.MoveOrderOverlay
+import tv.own.owntv.ui.components.FilmFace
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -320,8 +322,7 @@ private fun SeriesGrid(
     var setTmdbNameSeries by remember { mutableStateOf<tv.own.owntv.core.database.entity.SeriesEntity?>(null) }
     // In-app trailer playback; non-null = fullscreen player open with this YouTube key.
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
-    var trailerTitle by remember { mutableStateOf<String?>(null) }
-    var trailerStill by remember { mutableStateOf<String?>(null) }
+    var trailerFace by remember { mutableStateOf(FilmFace("")) }
     // Fullscreen TMDB details window; null = closed.
     var detailsSeries by remember { mutableStateOf<tv.own.owntv.core.database.entity.SeriesEntity?>(null) }
     // Id + list position of the series the context menu was opened on. The id re-focuses the same item
@@ -1071,8 +1072,7 @@ private fun SeriesGrid(
             add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
                 trailerKey?.let {
                     contextSeries = null
-                    trailerTitle = s.name
-                    trailerStill = s.backdropUrl
+                    trailerFace = FilmFace(s.name, MetadataImages.logo(cacheForS?.logoPath), s.backdropUrl)
                     trailerVideoKey = it
                 }
             })
@@ -1216,7 +1216,7 @@ private fun SeriesGrid(
         }
     }
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(key, trailerTitle, trailerStill, onExit = { trailerVideoKey = null })
+        TrailerPlayerScreen(key, trailerFace, onExit = { trailerVideoKey = null })
     }
 
     // Move mode overlay.
@@ -2023,7 +2023,7 @@ private fun EpisodeView(
         }
     }
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(key, series.name, about.backdrop, onExit = { trailerVideoKey = null })
+        TrailerPlayerScreen(key, about.face, onExit = { trailerVideoKey = null })
     }
 
     // Per-episode "Delete subtitles" popup — individual deletion; closes when none remain.

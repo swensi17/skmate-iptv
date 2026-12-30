@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +17,8 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** The player of a site as the reel needs it. */
 internal interface ReelPlayer {
@@ -23,6 +26,12 @@ internal interface ReelPlayer {
     fun play()
     fun pause()
     fun seek(to: Float)
+
+    /** The sound, 0 to 1. */
+    fun sound(share: Float)
+
+    /** Only YouTube takes a speed. */
+    fun pace(speed: Double) = Unit
 }
 
 /**
@@ -53,7 +62,15 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         private set
     var length by mutableFloatStateOf(0f)
         private set
-    var quality by mutableStateOf<PlayerConstants.PlaybackQuality?>(null)
+
+    /** The sound in percent. */
+    var volume by mutableIntStateOf(LOUD)
+        private set
+    var speed by mutableDoubleStateOf(1.0)
+        private set
+
+    /** How far the opening has come, 0 to 1, by what the site itself tells. */
+    var come by mutableFloatStateOf(BEGUN)
         private set
     private var player: ReelPlayer? = null
 
@@ -63,6 +80,12 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
 
     /** A player that takes no words: it is shown as it is. */
     val isPlain: Boolean = keys.firstOrNull()?.let { SiteTalk.isSite(it) && SiteTalk.of(it) == null } == true
+
+    /** YouTube takes a speed, the others play at their own. */
+    val hasSpeed: Boolean = keys.firstOrNull()?.let { !SiteTalk.isSite(it) } == true
+
+    /** How much taller than the picture the player is to be above and below, in dp of the page: see [SiteFrame]. */
+    val spare: Int = if (hasSpeed) SPARE else 0
     private var isOn = false
     private var isOwed = false
     private var settledAt = 0L
@@ -96,6 +119,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
     /** The clip did not play, or not in time. */
     fun next() {
         started = false
+        come = BEGUN
         second = 0f
         length = 0f
         if (at < keys.lastIndex) {
@@ -119,12 +143,29 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         player?.pause()
     }
 
+    fun sound(percent: Int) {
+        volume = percent.coerceIn(0, LOUD)
+        player?.sound(volume / LOUD.toFloat())
+    }
+
+    fun pace(to: Double) {
+        if (!hasSpeed) return
+        speed = to
+        player?.pace(to)
+    }
+
+    private fun nearer(step: Float) {
+        if (started) return
+        come = if (step == SiteHeard.MORE) come + (ALMOST - come) * MORE else maxOf(come, step)
+    }
+
     /** The app is on screen again: a plain player was stopped with its whole page. */
     fun wake() {
         if (isPlain) (player as? SiteView)?.onResume()
     }
 
     private fun shown() {
+        nearer(PAGE)
         if (isPlain) started = true
     }
 
@@ -133,6 +174,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
             site.length?.let { length = it }
             site.at?.let(::placed)
         }
+        site.step?.let(::nearer)
         when (site.state) {
             SiteHeard.State.PLAY -> begin()
             SiteHeard.State.PAUSE -> playing = false
@@ -199,11 +241,14 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         override fun play() = tube.play()
         override fun pause() = tube.pause()
         override fun seek(to: Float) = tube.seekTo(to)
+        override fun sound(share: Float) = tube.setVolume((share * LOUD).roundToInt())
+        override fun pace(speed: Double) = tube.setPlaybackRate(rateOf(speed))
     }
 
     private inner class Listener : AbstractYouTubePlayerListener() {
         override fun onReady(youTubePlayer: YouTubePlayer) {
             player = Tube(youTubePlayer)
+            nearer(READY)
             youTubePlayer.loadVideo(keys[at], from)
         }
 
@@ -216,18 +261,16 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
 
         override fun onVideoDuration(youTubePlayer: YouTubePlayer, duration: Float) {
             length = duration
+            nearer(LENGTH)
+        }
+
+        override fun onVideoLoadedFraction(youTubePlayer: YouTubePlayer, loadedFraction: Float) {
+            if (loadedFraction > 0f) nearer(IN_HAND)
         }
 
         override fun onError(youTubePlayer: YouTubePlayer, error: PlayerConstants.PlayerError) {
             Log.w("TrailerPlayer", "trailer error key=${keys[at]} error=$error")
             next()
-        }
-
-        override fun onPlaybackQualityChange(
-            youTubePlayer: YouTubePlayer,
-            playbackQuality: PlayerConstants.PlaybackQuality,
-        ) {
-            quality = playbackQuality
         }
 
         override fun onStateChange(youTubePlayer: YouTubePlayer, state: PlayerConstants.PlayerState) {
@@ -238,6 +281,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
                     playing = true
                 }
                 PlayerConstants.PlayerState.PAUSED -> playing = false
+                PlayerConstants.PlayerState.UNSTARTED -> nearer(FOUND)
                 else -> Unit
             }
         }
@@ -246,7 +290,34 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
     companion object {
         /** A clip that has not begun by then gives way to the next one. */
         const val START_MS = 15_000L
+        const val LOUD = 100
+
+        /** YouTube's own words and links are this far from the edges of its page. */
+        private const val SPARE = 140
+        private const val BEGUN = 0.06f
+        private const val PAGE = 0.2f
+        private const val READY = 0.4f
+        private const val FOUND = 0.6f
+        private const val LENGTH = 0.7f
+        private const val IN_HAND = 0.9f
+        private const val ALMOST = 0.96f
+        private const val MORE = 0.15f
         private const val NO_NOTES = 3
         private const val SETTLE_MS = 700L
     }
 }
+
+/** YouTube's speed nearest to [speed]. */
+internal fun rateOf(speed: Double): PlayerConstants.PlaybackRate = Rates.minBy { (_, of) -> abs(of - speed) }.first
+
+@Suppress("MagicNumber")
+private val Rates = listOf(
+    PlayerConstants.PlaybackRate.RATE_0_25 to 0.25,
+    PlayerConstants.PlaybackRate.RATE_0_5 to 0.5,
+    PlayerConstants.PlaybackRate.RATE_0_75 to 0.75,
+    PlayerConstants.PlaybackRate.RATE_1 to 1.0,
+    PlayerConstants.PlaybackRate.RATE_1_25 to 1.25,
+    PlayerConstants.PlaybackRate.RATE_1_5 to 1.5,
+    PlayerConstants.PlaybackRate.RATE_1_75 to 1.75,
+    PlayerConstants.PlaybackRate.RATE_2 to 2.0,
+)

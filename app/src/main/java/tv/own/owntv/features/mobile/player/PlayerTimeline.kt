@@ -111,7 +111,7 @@ private fun LiveLine(live: LiveViewModel, state: PlayerState, modifier: Modifier
 private const val LIVE_LINE_SEC = 4 * 3_600
 
 @Composable
-private fun Scrubber(share: Float, buffered: Float, modifier: Modifier, onAim: (Float) -> Unit, onLand: (Float) -> Unit) {
+internal fun Scrubber(share: Float, buffered: Float, modifier: Modifier, onAim: (Float) -> Unit, onLand: (Float) -> Unit) {
     val accent = mobileAccent
     val aim by rememberUpdatedState(onAim)
     val land by rememberUpdatedState(onLand)

@@ -47,13 +47,7 @@ internal fun PlayerSheets(playback: MobilePlayback, state: PlayerState) {
             stringResource(R.string.player_tool_subtitles), remember { engine.textTracks() }, stringResource(R.string.common_off),
             { if (it == null) engine.disableSubtitles() else engine.selectSubtitle(it.mpvId) }, close,
         )
-        PlayerSheet.ZOOM -> {
-            val mode by engine.zoomMode.collectAsStateWithLifecycle()
-            MobileChoiceSheet(
-                stringResource(R.string.player_tool_aspect), ZoomMode.entries.map { it to it.label() }, mode,
-                engine::setZoomModeByUser, close,
-            )
-        }
+        PlayerSheet.ZOOM -> ZoomSheet(engine, close)
         PlayerSheet.SPEED -> SpeedSheet(engine, close)
         PlayerSheet.QUALITY -> QualitySheet(engine, close)
         PlayerSheet.SLEEP -> SleepSheet(close)
@@ -122,11 +116,20 @@ private fun TrackSheet(title: String, tracks: List<TrackOption>, none: String?, 
 }
 
 @Composable
-private fun SpeedSheet(engine: PlaybackEngine, onDismiss: () -> Unit) {
+internal fun SpeedSheet(engine: PlaybackEngine, onDismiss: () -> Unit) {
     val speed by engine.speed.collectAsStateWithLifecycle()
     MobileChoiceSheet(
         stringResource(R.string.player_tool_speed), Speeds.map { it to stringResource(R.string.player_speed, it.toString()) },
         Speeds.firstOrNull { abs(it - speed) < SAME_SPEED }, engine::setSpeed, onDismiss,
+    )
+}
+
+@Composable
+internal fun ZoomSheet(engine: PlaybackEngine, onDismiss: () -> Unit) {
+    val mode by engine.zoomMode.collectAsStateWithLifecycle()
+    MobileChoiceSheet(
+        stringResource(R.string.player_tool_aspect), ZoomMode.entries.map { it to it.label() }, mode,
+        engine::setZoomModeByUser, onDismiss,
     )
 }
 
@@ -144,7 +147,7 @@ private fun QualitySheet(engine: PlaybackEngine, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun SleepSheet(onDismiss: () -> Unit) {
+internal fun SleepSheet(onDismiss: () -> Unit) {
     val timer = koinInject<SleepTimer>()
     val left by timer.remainingMs.collectAsStateWithLifecycle()
     val end = remember { timer.itemEndKind() }

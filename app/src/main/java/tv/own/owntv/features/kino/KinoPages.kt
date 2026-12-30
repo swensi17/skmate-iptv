@@ -39,6 +39,7 @@ import tv.own.owntv.core.kino.nextOf
 import tv.own.owntv.core.kino.playId
 import tv.own.owntv.core.kino.share
 import tv.own.owntv.core.kino.tmdbId
+import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.picks.LibraryTitle
 import tv.own.owntv.core.picks.PageOf
 import tv.own.owntv.core.settings.SettingsRepository
@@ -54,6 +55,7 @@ import tv.own.owntv.features.title.comeBackMs
 import tv.own.owntv.features.title.rememberMore
 import tv.own.owntv.features.title.rememberTitleUi
 import tv.own.owntv.features.title.titleBackdropSize
+import tv.own.owntv.ui.components.FilmFace
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ReelFilm
 import tv.own.owntv.ui.components.TrailerPlayerScreen
@@ -201,11 +203,17 @@ private fun PartsStrip(film: KinoItem, vm: KinoViewModel, edge: Dp, modifier: Mo
 internal fun KinoReelScreen(vm: KinoViewModel) {
     val reel = vm.reel ?: return
     val name = reel.item.name
+    val told = rememberKinoMeta(reel.item, vm)
     key(reel) {
         TrailerPlayerScreen(
             clipOf(reel.item.links[reel.part]).orEmpty(),
-            title = if (reel.item.isParted) "$name, ${stringResource(R.string.kino_part, reel.part + 1)}" else name,
-            still = reel.item.still("w1280"),
+            FilmFace(
+                name = name,
+                logo = MetadataImages.logo(told.meta?.logoPath),
+                still = reel.item.still("w1280"),
+                line = if (reel.item.isParted) stringResource(R.string.kino_part, reel.part + 1) else null,
+                isAsked = told.waits,
+            ),
             film = remember(reel) { ReelFilm(reel.startMs, { at, length -> vm.keep(reel, at, length) }) { vm.over(reel) } },
             onExit = vm::stop,
         )

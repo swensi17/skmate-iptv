@@ -124,7 +124,7 @@ internal fun TitlePage(
             }
         }
         if (trailer == true && trailerKey != null) {
-            TrailerPlayerScreen(trailerKey, ui.title, ui.backdrop, onExit = { trailer = false })
+            TrailerPlayerScreen(trailerKey, ui.face, onExit = { trailer = false })
         }
         LaunchedEffect(trailer) { if (trailer == false) landOn(null, trailerButton) }
     }

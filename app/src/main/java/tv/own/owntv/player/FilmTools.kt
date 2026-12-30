@@ -61,7 +61,7 @@ internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerCont
                 .takeIf { doors.info.on },
         PlayerControl.EXIT to
             TvBoxAction(stringResource(R.string.common_exit), OwnTVIcon.POWER, { doors.openDialog(HudDialog.EXIT) }),
-    )
+    ) - (player as? SiteEngine)?.absent.orEmpty()
 
 /** What only a film or an episode has: its beginning, the show's episodes, what it is about. */
 @Composable

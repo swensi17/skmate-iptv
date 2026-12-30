@@ -1424,6 +1424,10 @@ fun OwnTVShell(
                 if (full) dockPlayer() else playerMode = PlayerMode.MINI
             }
         },
+        tv.own.owntv.player.LocalSettingsDoor provides {
+            if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SETTINGS)
+            onSelectSection(MainSection.SETTINGS)
+        },
         LocalTitleDoor provides shellTitleDoor(movieVm, seriesVm) { section ->
             if (playerMode == PlayerMode.FULLSCREEN) exitPlayerNow()
             restoreFocus = true
