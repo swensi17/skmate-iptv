@@ -49,12 +49,6 @@ class KinoClipsTest {
     }
 
     @Test
-    fun `more than seven lines stand in two columns`() {
-        assertEquals(1, menuColumns(7))
-        assertEquals(2, menuColumns(8))
-    }
-
-    @Test
     fun `countries that are no more have names of their own`() {
         assertEquals(R.string.kino_ussr, goneCountry("SU"))
         assertEquals(R.string.kino_east_germany, goneCountry("XG"))

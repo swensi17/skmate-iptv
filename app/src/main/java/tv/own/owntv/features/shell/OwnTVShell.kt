@@ -2117,7 +2117,10 @@ fun OwnTVShell(
                 clockColors = clockColors,
                 playlistDownFocusRequester = homeFirstRowFocus.takeIf { selectedSection == MainSection.HOME },
                 onPlaylistPillBounds = { playlistPillBounds = it },
-                modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
+                modifier = Modifier.align(Alignment.TopEnd)
+                    // Over the media library it stands at the edge of the last filter, as everything there.
+                    .offset(x = if (selectedSection == MainSection.KINO) KINO_CLOCK_SHIFT.mpx else 0.dp)
+                    .onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
             )
             }
             // While the menu is open a tap anywhere beside it closes it, focus going back to the screen.
@@ -3130,6 +3133,9 @@ private const val ExitBackWindowMs = 2_000L
 
 /** How long the Settings sheet takes to slide in and out. */
 private const val SheetSlideMs = 300
+
+/** From the clock's own margin of 64 to the media library's of 36. */
+private const val KINO_CLOCK_SHIFT = 28
 
 /** Resizing the picture frame by frame reallocates the video's buffers each step: weak TVs jump straight to the result. */
 private val FullGrowMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer) tv.own.owntv.ui.theme.MotionPrefs.ms(320) else 0

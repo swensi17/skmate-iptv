@@ -143,7 +143,7 @@ internal fun KinoScreen(
     var asked by remember { mutableStateOf<KinoAsk?>(null) }
     BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
         val across = maxWidth
-        val edges = remember(across) { KinoEdges(across * (EDGE_L / DESIGN), across * (EDGE_R / DESIGN)) }
+        val edges = remember(across) { (across * (KINO_EDGE / DESIGN)).let { KinoEdges(it, it) } }
         Text(
             view.inside ?: stringResource(R.string.kino_title), style = stageText(TITLE, HEAVY, (-1).mpxSp),
             color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -175,7 +175,7 @@ private fun KinoTools(vm: KinoViewModel, view: KinoView, edges: KinoEdges, onAsk
     val lists by vm.lists.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val from = remember { FocusRequester() }
-    BoxWithConstraints(Modifier.padding(start = edges.start - TOOLS_OUT.mpx, end = edges.end).fillMaxWidth()) {
+    BoxWithConstraints(Modifier.padding(start = edges.start, end = edges.end).fillMaxWidth()) {
         val most = maxWidth - (SEARCH_LEAST + TOOLS_GAP).mpx
         Row(horizontalArrangement = Arrangement.spacedBy(TOOLS_GAP.mpx), verticalAlignment = Alignment.CenterVertically) {
             StageSearchField(
@@ -380,17 +380,17 @@ private fun KinoGrid(
 
 internal const val GRID = "grid"
 
-/** The design is 1920 wide; the edges and the line of tools are those of Films. */
+/** The posters take the whole width: only this much is free on either side, the rows go on over it. */
+internal const val KINO_EDGE = 36
+
+/** The design is 1920 wide; the line of tools is that of Films. */
 private const val DESIGN = 1920f
-private const val EDGE_L = 84f
-private const val EDGE_R = 64f
 private const val TITLE_WIDE = 900f
 private const val TITLE = 46
 private const val HEAVY = 800
 private const val TITLE_TOP = 52
 private const val TITLE_TOP_TV_BOX = 28
 private const val TOOLS_TOP = 122
-private const val TOOLS_OUT = 16
 private const val TOOLS_GAP = 24
 private const val CHIPS_GAP = 10
 private const val CHIP_LONG = 22
