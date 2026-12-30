@@ -45,6 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -244,7 +247,11 @@ private fun KinoBody(
     onFilm: (KinoItem) -> Unit,
 ) {
     KeepCursor(vm, view)
-    Box(Modifier.onFocusChanged { vm.place.isHeld = it.hasFocus }) {
+    val touch = Modifier.onPreviewKeyEvent { e ->
+        if (e.type == KeyEventType.KeyDown) vm.place.isTouched = true
+        false
+    }
+    Box(touch.onFocusChanged { vm.place.isHeld = it.hasFocus }) {
         when (val show = view.show) {
             KinoShow.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { OwnTVSpinner() }
             KinoShow.Offline -> KinoNote(vm.place, R.string.kino_offline, R.string.common_retry, vm::load)
@@ -283,10 +290,7 @@ private fun KinoHallRows(
     val keys = remember(vm, onFilm, onGoing) {
         KinoKeys(
             place,
-            onFilm = {
-                place.opened()
-                onFilm(it)
-            },
+            onFilm = onFilm,
             onTile = { tile, key ->
                 vm.choose(if (tile.isStudio) KinoPick(studio = tile.id) else KinoPick(set = tile.id))
                 place.entered(key)
