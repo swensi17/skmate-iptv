@@ -51,7 +51,6 @@ def mode(m):
     sh(f'am force-stop {P}; rm -f /data/data/{P}/shared_prefs/device_mode.xml')
     keep('shared_prefs/device_mode.xml',f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"mode\">{m}</string>\n</map>\n".encode())
 
-def hold(b,ms=900): x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} {ms}')
 def scroll(n=1):
     for _ in range(n): sh('input swipe 540 1700 540 700 350'); time.sleep(1.2)
 def theme(t): sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',pref('theme_mode',t))
