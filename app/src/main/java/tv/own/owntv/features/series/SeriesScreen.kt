@@ -58,6 +58,7 @@ import tv.own.owntv.features.title.TitleDetailsPage
 import tv.own.owntv.features.title.favouriteLabel
 import tv.own.owntv.features.title.named
 import tv.own.owntv.features.title.rememberTitleUi
+import tv.own.owntv.features.title.rememberWaits
 import tv.own.owntv.features.title.titleBackdropSize
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageEpisode
@@ -1445,7 +1446,9 @@ private fun EpisodeView(
     val info = remember(series, seriesMeta, metadataMode.tmdbWins) {
         seriesTitleInfo(series, seriesMeta, metadataMode.tmdbWins)
     }
-    val about = rememberTitleUi(info, series.backdropUrl, seriesMeta, series = true, titleBackdropSize)
+    val waits = rememberWaits(series.id, selectedSeriesMeta?.seriesId, asks = metadataMode.enrich && seriesMeta == null)
+    val told = rememberTitleUi(info, series.backdropUrl, seriesMeta, series = true, titleBackdropSize)
+    val about = told.copy(waits = waits)
     val showTrailer = seriesMeta?.trailerKey?.takeIf { metadataMode.enrich }
     val categoryName = series.categoryId
         ?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }

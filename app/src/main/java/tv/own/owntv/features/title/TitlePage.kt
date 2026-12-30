@@ -93,32 +93,34 @@ internal fun TitlePage(
         val isCovered = more?.place?.isCovered == true
         LaunchedEffect(isCovered) { if (!isCovered) landOn(more.cardLeft, play) }
         holdTrailer(clip) { trailer == true || list.isScrolled }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val across = maxWidth
-            val tall = maxHeight
-            BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
-            TitleList(list) {
-                item(key = "head") {
-                    Head(ui, actions.watched == true, across, tall) {
-                        // Back from the film the cursor is on the button, not on a poster it was on before.
-                        val leave = { from: Long ->
-                            more?.place?.at = null
-                            actions.onPlay(from)
+        WaitBreath(ui.waits) {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val across = maxWidth
+                val tall = maxHeight
+                BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
+                TitleList(list) {
+                    item(key = "head") {
+                        Head(ui, actions.watched == true, across, tall) {
+                            // Back from the film the cursor is on the button, not on a poster it was on before.
+                            val leave = { from: Long ->
+                                more?.place?.at = null
+                                actions.onPlay(from)
+                            }
+                            val shown = TitleActions(
+                                actions.resumeMs, clip.before { leave(it) }, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
+                                onTrailer = trailerKey?.let { { clip.before { trailer = true }(0) } },
+                                goOn = actions.goOn,
+                            )
+                            TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() }, waits = ui.waits && actions.goOn == null)
                         }
-                        val shown = TitleActions(
-                            actions.resumeMs, clip.before { leave(it) }, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
-                            onTrailer = trailerKey?.let { { clip.before { trailer = true }(0) } },
-                            goOn = actions.goOn,
-                        )
-                        TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() })
                     }
-                }
-                if (parts != null) {
-                    item(key = "parts") {
-                        parts(across * EDGE, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) moves.below() })
+                    if (parts != null) {
+                        item(key = "parts") {
+                            parts(across * EDGE, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) moves.below() })
+                        }
                     }
+                    titleDetails(ui, across * EDGE, more, moves::below)
                 }
-                titleDetails(ui, across * EDGE, more, moves::below)
             }
         }
         if (trailer == true && trailerKey != null) {

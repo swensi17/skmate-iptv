@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -100,10 +101,11 @@ private fun HallPage(
     onOpen: (LibraryTitle) -> Unit,
 ) {
     SideEffect { page.place.isCovered = isCovered }
-    val meta = rememberKinoMeta(film, vm)
+    val told = rememberKinoMeta(film, vm)
+    val meta = told.meta
     val mode by movies.metadataMode.collectAsStateWithLifecycle()
     TitlePage(
-        ui = rememberKinoUi(film, meta, titleBackdropSize),
+        ui = rememberKinoUi(film, told, titleBackdropSize),
         actions = rememberKinoActions(film, vm, onPlay),
         trailerKey = meta?.trailerKey?.takeIf { mode.enrich && !isCovered },
         onExit = onExit,
@@ -119,13 +121,18 @@ private fun HallPage(
 @Composable
 internal fun rememberPageOf(film: KinoItem): PageOf = remember(film) { PageOf(film.asMovie(), null, film.tmdbId) }
 
+/** What TMDB said of a film of the hall; [waits]: it has not answered yet. */
+@Immutable
+internal class KinoTold(val meta: MetadataCacheEntity? = null, val waits: Boolean = false)
+
 @Composable
-internal fun rememberKinoMeta(film: KinoItem, vm: KinoViewModel): MetadataCacheEntity? =
-    produceState<MetadataCacheEntity?>(null, film.key) { value = vm.details(film) }.value
+internal fun rememberKinoMeta(film: KinoItem, vm: KinoViewModel): KinoTold =
+    produceState(KinoTold(waits = film.tmdbId != null), film.key) { value = KinoTold(vm.details(film)) }.value
 
 /** The catalogue's own words for what TMDB does not say, or is not asked. */
 @Composable
-internal fun rememberKinoUi(film: KinoItem, meta: MetadataCacheEntity?, backdropSize: String): TitleUi {
+internal fun rememberKinoUi(film: KinoItem, told: KinoTold, backdropSize: String): TitleUi {
+    val meta = told.meta
     val info = remember(film, meta) {
         movieTitleInfo(film.asMovie(), meta, tmdbWins = false).let {
             if (it.genres.isEmpty()) it.copy(genres = film.genres) else it
@@ -133,7 +140,7 @@ internal fun rememberKinoUi(film: KinoItem, meta: MetadataCacheEntity?, backdrop
     }
     val ui = rememberTitleUi(info, film.still(backdropSize), meta, film.isSeries, backdropSize)
     val countries = film.countries.map { kinoCountry(it) }
-    return if (ui.countries.isEmpty()) ui.copy(countries = countries) else ui
+    return ui.copy(countries = ui.countries.ifEmpty { countries }, waits = told.waits)
 }
 
 /** Goes on where the film was left, whichever part that is. */

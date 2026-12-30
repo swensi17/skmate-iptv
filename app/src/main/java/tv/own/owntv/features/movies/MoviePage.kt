@@ -20,6 +20,7 @@ import tv.own.owntv.features.title.TitleUi
 import tv.own.owntv.features.title.comeBackMs
 import tv.own.owntv.features.title.rememberMore
 import tv.own.owntv.features.title.rememberTitleUi
+import tv.own.owntv.features.title.rememberWaits
 import tv.own.owntv.features.title.titleBackdropSize
 
 /**
@@ -86,7 +87,9 @@ internal fun rememberMovieUi(
             it.copy(posterUrl = it.posterUrl ?: cached[movie.id])
         }
     }
-    return rememberTitleUi(info, movie.backdropUrl, meta, series = false, backdropSize)
+    val answered by vm.selectedMovieMeta.collectAsStateWithLifecycle()
+    val waits = rememberWaits(movie.id, answered?.movieId, asks = mode.enrich && meta == null)
+    return rememberTitleUi(info, movie.backdropUrl, meta, series = false, backdropSize).copy(waits = waits)
 }
 
 @Composable

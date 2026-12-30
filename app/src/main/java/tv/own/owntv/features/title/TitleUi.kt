@@ -48,6 +48,8 @@ internal data class TitleUi(
     val companies: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
     val cast: List<CastMember> = emptyList(),
+    /** More is being asked for: what is still empty keeps its place. */
+    val waits: Boolean = false,
 ) {
     /** [tmdb]: whose it is; a playlist's own one is shown without a name. */
     data class Rating(val value: String, val tmdb: Boolean)

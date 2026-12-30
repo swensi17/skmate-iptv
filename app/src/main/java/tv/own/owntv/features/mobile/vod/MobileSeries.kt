@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "MaxLineLength")
+@file:Suppress("FunctionNaming", "MaxLineLength", "TooManyFunctions")
 
 package tv.own.owntv.features.mobile.vod
 
@@ -63,6 +63,7 @@ import tv.own.owntv.features.title.TitleActions
 import tv.own.owntv.features.title.comeBackMs
 import tv.own.owntv.features.title.goOnLabel
 import tv.own.owntv.features.title.rememberTitleUi
+import tv.own.owntv.features.title.rememberWaits
 import tv.own.owntv.features.title.shownName
 import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -115,7 +116,8 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
             it.copy(posterUrl = it.posterUrl ?: cached[show.id], plot = meta?.overview?.takeIf { text -> text.isNotBlank() } ?: it.plot)
         }
     }
-    val ui = rememberTitleUi(info, show.backdropUrl, meta, series = true, BACKDROP)
+    val waits = showWaits(vm, show, asks = mode.enrich && meta == null).and(over == null)
+    val ui = rememberTitleUi(info, show.backdropUrl, meta, series = true, BACKDROP).copy(waits = waits)
     val favourite = show.id in favourites
     var whole by rememberSaveable(show.id) { mutableStateOf(false) }
     val playing by vm.playingEpisode.collectAsStateWithLifecycle()
@@ -147,6 +149,13 @@ internal fun MobileSeriesPage(show: SeriesEntity, playback: MobilePlayback, onBa
             }
         },
     )
+}
+
+/** Nothing has been said of [show] yet. */
+@Composable
+private fun showWaits(vm: SeriesViewModel, show: SeriesEntity, asks: Boolean): Boolean {
+    val answered by vm.selectedSeriesMeta.collectAsStateWithLifecycle()
+    return rememberWaits(show.id, answered?.seriesId, asks)
 }
 
 /** What the button on the page plays: the next to watch, or, once all of them are seen, the show from its start. */

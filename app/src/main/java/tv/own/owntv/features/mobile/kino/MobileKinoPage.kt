@@ -55,8 +55,9 @@ import tv.own.owntv.ui.theme.StageColors
 internal fun MobileKinoPage(film: KinoItem, playback: MobilePlayback, onBack: () -> Unit, place: MorePlace) {
     val vm: KinoViewModel = koinViewModel()
     val mode by playback.models.movies.metadataMode.collectAsStateWithLifecycle()
-    val meta = rememberKinoMeta(film, vm)
-    val ui = rememberKinoUi(film, meta, BACKDROP)
+    val told = rememberKinoMeta(film, vm)
+    val meta = told.meta
+    val ui = rememberKinoUi(film, told, BACKDROP)
     val clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, watching = vm.reel != null)
     VodPage(
         ui, picture = ui.backdrop != null, actions = rememberKinoActions(film, vm, playback::movie),

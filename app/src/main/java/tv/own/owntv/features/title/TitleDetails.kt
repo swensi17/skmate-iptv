@@ -61,7 +61,7 @@ import tv.own.owntv.ui.theme.stageText
  * that their photos are asked for only when it comes on screen. [onEnter]: the cursor came down here.
  */
 internal fun LazyListScope.titleDetails(ui: TitleUi, edge: Dp, more: MoreUi?, onEnter: () -> Unit) {
-    if (ui.hasDetails) known(ui, edge, more, onEnter)
+    if (ui.hasDetails || ui.waits) known(ui, edge, more, onEnter)
     if (more != null) moreStrips(more, edge, Modifier.onEnter(onEnter))
 }
 
@@ -69,17 +69,26 @@ private fun LazyListScope.known(ui: TitleUi, edge: Dp, more: MoreUi?, onEnter: (
     item(key = "about") {
         Column(Modifier.onEnter(onEnter).padding(start = edge, end = edge, top = 44.mpx)) {
             Text(stringResource(R.string.title_details), Modifier.wholePart(), style = stageText(36, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            ui.plot?.takeIf { it.isNotBlank() }?.let { Plot(it) }
-        }
-    }
-    if (ui.facts.isNotEmpty() || ui.lists.isNotEmpty()) {
-        item(key = "facts") {
-            Column(Modifier.onEnter(onEnter).padding(start = edge, end = edge, top = 14.mpx), verticalArrangement = Arrangement.spacedBy(28.mpx)) {
-                Facts(ui.facts)
-                Lists(ui.lists)
+            if (!ui.plot.isNullOrBlank()) {
+                Plot(ui.plot)
+            } else if (ui.waits) {
+                WaitingPlot(24.mpx, 18.mpx, Modifier.padding(vertical = 18.mpx))
             }
         }
     }
+    if (ui.waits || ui.facts.isNotEmpty() || ui.lists.isNotEmpty()) {
+        item(key = "facts") {
+            Column(Modifier.onEnter(onEnter).padding(start = edge, end = edge, top = 14.mpx), verticalArrangement = Arrangement.spacedBy(28.mpx)) {
+                if (ui.waits) {
+                    WaitingLists()
+                } else {
+                    Facts(ui.facts)
+                    Lists(ui.lists)
+                }
+            }
+        }
+    }
+    if (ui.cast.isEmpty() && ui.waits) item(key = CAST) { WaitingPeople(edge) }
     if (ui.cast.isNotEmpty()) item(key = CAST) { Cast(ui.cast, edge, more?.takeIf { it.hasActors }, Modifier.onEnter(onEnter)) }
 }
 

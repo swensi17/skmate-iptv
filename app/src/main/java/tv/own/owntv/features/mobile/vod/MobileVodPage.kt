@@ -6,17 +6,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -33,7 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,7 +59,6 @@ import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileFullPage
-import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileText
@@ -67,6 +74,10 @@ import tv.own.owntv.features.title.PersonPhoto
 import tv.own.owntv.features.title.Shade
 import tv.own.owntv.features.title.TitleActions
 import tv.own.owntv.features.title.TitleUi
+import tv.own.owntv.features.title.WaitBlock
+import tv.own.owntv.features.title.WaitBreath
+import tv.own.owntv.features.title.WaitingCast
+import tv.own.owntv.features.title.WaitingPlot
 import tv.own.owntv.features.title.before
 import tv.own.owntv.features.title.favouriteLabel
 import tv.own.owntv.features.title.holdTrailer
@@ -128,24 +139,17 @@ internal fun VodPage(
     rows: LazyListScope.() -> Unit = {},
 ) {
     val shown = actions?.withPlay(clip.before(actions.onPlay))
-    MobileFullPage(
-        "", onBack,
-        actions = {
-            // What comes later stands first: the ones at the edge keep their places.
-            clipKey?.let { key -> trailerButton(key, ui, clip) }
-            onFavourite?.let { favouriteButton(favourite, it) }
-            actions?.watched?.let {
-                MobileIconButton(OwnTVIcon.CHECK, watchedLabel(it), actions.onWatched, tint = if (it) mobileAccent else StageColors.Muted)
-            }
-        },
-    ) {
+    val buttons = PageButtons(shown, favourite, onFavourite, clipKey, clip, waits = ui.waits && actions?.goOn == null)
+    MobileFullPage("", onBack) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val shape = shapeFor(maxWidth, maxHeight, picture)
             val list = remember { more?.place?.list ?: LazyListState() }
             holdTrailer(clip) { list.isScrolled }
             BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall, clip)
             MobileList(Modifier.fillMaxSize(), list, PaddingValues(bottom = 24.dp)) {
-                item(key = "head") { if (shape.wide) WideHead(ui, shown, seasons, shape) else TallHead(ui, shown, seasons, shape) }
+                item(key = "head") {
+                    WaitBreath(ui.waits) { if (shape.wide) WideHead(ui, buttons, seasons, shape) else TallHead(ui, buttons, seasons, shape) }
+                }
                 rows()
                 details(ui, factsAbove = shape.tablet, more)
             }
@@ -153,25 +157,60 @@ internal fun VodPage(
     }
 }
 
-/** White and whole once the title is a favourite. */
+/** What can be done with the title, each a button of the page. */
+@Immutable
+private class PageButtons(
+    /** Null: there is nothing to play yet. */
+    val actions: TitleActions?,
+    val favourite: Boolean,
+    val onFavourite: (() -> Unit)?,
+    val clipKey: String?,
+    val clip: FilmTrailer?,
+    /** The trailer is being asked for: its place is kept. */
+    val waits: Boolean,
+) {
+    /** Where the film goes on from, when it can be started anew instead. */
+    val anew: Long? get() = actions?.resumeMs
+    val hasMarks: Boolean get() = anew != null || clipKey != null || waits || onFavourite != null || actions?.watched != null
+}
+
+/** One of the even ones: an icon alone. */
 @Composable
-private fun favouriteButton(on: Boolean, onToggle: () -> Unit) = MobileIconButton(
-    OwnTVIcon.FAVORITE, favouriteLabel(on), onToggle, tint = if (on) StageColors.Text else StageColors.Muted, filled = on,
-)
+private fun Mark(icon: OwnTVIcon, label: String, modifier: Modifier, ink: Color = StageColors.Text, filled: Boolean = false, onClick: () -> Unit) = Box(
+    modifier.height(48.dp).clip(MarkShape).background(StageColors.ControlFill)
+        .clickable(role = Role.Button, onClick = felt(action = onClick)).semantics { contentDescription = label },
+    contentAlignment = Alignment.Center,
+) { OwnTVIcon(icon, ink, Modifier.size(22.dp), filled) }
+
+/** From the start, the trailer, the favourites and the watched mark, all of one size; the place of a trailer to come is kept. */
+@Composable
+private fun RowScope.Marks(ui: TitleUi, at: PageButtons, each: Modifier) {
+    if (at.anew != null) Mark(OwnTVIcon.REFRESH, stringResource(R.string.common_start_over), each) { at.actions?.onPlay?.invoke(0L) }
+    if (at.clipKey != null) {
+        TrailerMark(at.clipKey, ui, at.clip, each)
+    } else if (at.waits) {
+        WaitBlock(each.height(48.dp), MarkShape)
+    }
+    // White and whole once the title is a favourite.
+    at.onFavourite?.let { Mark(OwnTVIcon.FAVORITE, favouriteLabel(at.favourite), each, filled = at.favourite, onClick = it) }
+    at.actions?.watched?.let {
+        Mark(OwnTVIcon.CHECK, watchedLabel(it), each, if (it) mobileAccent else StageColors.Text, onClick = at.actions.onWatched)
+    }
+}
 
 /** The trailer over the page. The clip behind the page stops first: a phone has one decoder to give. */
 @Composable
-private fun trailerButton(key: String, ui: TitleUi, clip: FilmTrailer?) {
+private fun TrailerMark(key: String, ui: TitleUi, clip: FilmTrailer?, modifier: Modifier) {
     var isOpen by rememberSaveable(key) { mutableStateOf(false) }
-    MobileIconButton(OwnTVIcon.PLAY_CIRCLE, stringResource(R.string.content_play_trailer), {
+    Mark(OwnTVIcon.MOVIES, stringResource(R.string.content_play_trailer), modifier) {
         clip?.stop()
         isOpen = true
-    })
+    }
     if (isOpen) TrailerPlayerScreen(key, ui.title, ui.backdrop) { isOpen = false }
 }
 
 @Composable
-private fun TallHead(ui: TitleUi, actions: TitleActions?, seasons: String?, shape: PageShape) {
+private fun TallHead(ui: TitleUi, buttons: PageButtons, seasons: String?, shape: PageShape) {
     Column(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = shape.top)) {
         Row(verticalAlignment = Alignment.Bottom) {
             PosterArt(ui.poster, Modifier.width(shape.poster).aspectRatio(POSTER_RATIO))
@@ -180,13 +219,19 @@ private fun TallHead(ui: TitleUi, actions: TitleActions?, seasons: String?, shap
                 Name(ui.title, TALL_NAME)
             }
         }
-        actions?.let { PlayButtons(it, Modifier.fillMaxWidth().padding(top = 16.dp), whole = true) }
+        // A wide button, and under it an even row.
+        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            buttons.actions?.let { PlayButton(it, Modifier.fillMaxWidth()) }
+            if (buttons.hasMarks) {
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) { Marks(ui, buttons, Modifier.weight(1f)) }
+            }
+        }
         Words(ui, seasons, Modifier.padding(top = 16.dp))
     }
 }
 
 @Composable
-private fun WideHead(ui: TitleUi, actions: TitleActions?, seasons: String?, shape: PageShape) {
+private fun WideHead(ui: TitleUi, buttons: PageButtons, seasons: String?, shape: PageShape) {
     Row(Modifier.fillMaxWidth().heightIn(min = shape.least).padding(start = Edge, end = Edge, top = shape.top, bottom = 8.dp)) {
         PosterArt(ui.poster, Modifier.width(shape.poster).aspectRatio(POSTER_RATIO))
         Column(
@@ -197,7 +242,10 @@ private fun WideHead(ui: TitleUi, actions: TitleActions?, seasons: String?, shap
             Name(ui.title, if (shape.poster < 180.dp) TALL_NAME else WIDE_NAME)
             Words(ui, seasons, Modifier.padding(top = 10.dp))
             if (shape.tablet) Facts(ui.facts)
-            actions?.let { PlayButtons(it, Modifier.padding(top = 18.dp), whole = false) }
+            Row(Modifier.padding(top = 18.dp), Arrangement.spacedBy(10.dp)) {
+                buttons.actions?.let { PlayButton(it, Modifier.weight(1f, fill = false)) }
+                Marks(ui, buttons, Modifier.width(52.dp))
+            }
         }
     }
 }
@@ -225,7 +273,7 @@ private fun Words(ui: TitleUi, seasons: String?, modifier: Modifier = Modifier) 
         // On a tablet a longer line ran over the picture, where it is not covered any more.
         ui.tagline?.let { Text(it, Modifier.widthIn(max = 480.dp), style = MobileType.Body, color = StageColors.Body, maxLines = 3, overflow = TextOverflow.Ellipsis) }
         val marks = ui.marks()
-        if (marks.isNotEmpty()) {
+        if (marks.isNotEmpty() || ui.waits) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 marks.forEach {
                     Text(
@@ -233,27 +281,30 @@ private fun Words(ui: TitleUi, seasons: String?, modifier: Modifier = Modifier) 
                         modifier = Modifier.heightIn(min = 26.dp).border(1.dp, StageColors.Dim, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
+                if (ui.waits) waitingMarks(marks.isNotEmpty()).forEach { WaitBlock(Modifier.size((it / 2).dp, 26.dp)) }
             }
         }
         val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, seasons, ui.genres.joinToString(", ").ifEmpty { null })
-        if (last.isNotEmpty()) Text(last.joinToString(", "), style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Muted)
+        if (last.isNotEmpty()) {
+            Text(last.joinToString(", "), style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Muted)
+        } else if (ui.waits) {
+            WaitBlock(Modifier.size(220.dp, 16.dp))
+        }
     }
 }
 
-/** Play, or go on from where it was left and start again; as wide as the page when [whole]. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Play, or go on from where it was left. */
 @Composable
-private fun PlayButtons(actions: TitleActions, modifier: Modifier, whole: Boolean) {
-    val each = if (whole) Modifier.fillMaxWidth() else Modifier
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val resume = actions.resumeMs
-        MobileButton(playLabel(actions), { actions.onPlay(resume ?: 0L) }, each, icon = OwnTVIcon.PLAY)
-        if (resume != null) MobileButton(stringResource(R.string.common_start_over), { actions.onPlay(0L) }, each, filled = false)
-    }
-}
+private fun PlayButton(actions: TitleActions, modifier: Modifier) =
+    MobileButton(playLabel(actions), { actions.onPlay(actions.resumeMs ?: 0L) }, modifier, icon = OwnTVIcon.PLAY)
 
 /** [factsAbove]: the dates and the money stand beside the poster already. */
 private fun LazyListScope.details(ui: TitleUi, factsAbove: Boolean, more: MoreUi?) {
+    if (ui.waits) waitingDetails(ui) else known(ui, factsAbove, more)
+    if (more != null) phoneStrips(more)
+}
+
+private fun LazyListScope.known(ui: TitleUi, factsAbove: Boolean, more: MoreUi?) {
     val facts = if (factsAbove) emptyList() else ui.facts
     val said = !ui.plot.isNullOrBlank() || facts.isNotEmpty() || ui.lists.isNotEmpty()
     if (said) item(key = "about") {
@@ -266,7 +317,20 @@ private fun LazyListScope.details(ui: TitleUi, factsAbove: Boolean, more: MoreUi
     }
     // A row of its own: the photos are asked for when it comes on screen.
     if (ui.cast.isNotEmpty()) item(key = CAST) { Cast(ui.cast, more?.takeIf { it.hasActors }) }
-    if (more != null) phoneStrips(more)
+}
+
+/** The same places while the rest is asked for. */
+private fun LazyListScope.waitingDetails(ui: TitleUi) = item(key = "about") {
+    WaitBreath(true) {
+        Column(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.title_details), style = MobileType.Title, color = StageColors.Text)
+            if (ui.plot.isNullOrBlank()) WaitingPlot(14.dp, 10.dp) else MobileText(ui.plot, MobileType.Body, StageColors.Body, Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(LISTS) { WaitBlock(Modifier.weight(1f).height(40.dp), RoundedCornerShape(12.dp)) }
+            }
+            WaitingCast(72.dp, 84.dp, 12.dp, 12.dp)
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -324,6 +388,8 @@ private fun Cast(cast: List<CastMember>, more: MoreUi?) {
 }
 
 private val Edge = 16.dp
+private val MarkShape = RoundedCornerShape(24.dp)
+private const val LISTS = 3
 private val WideFrom = 600.dp
 private val TabletFrom = 520.dp
 private const val POSTER_RATIO = 2f / 3f
