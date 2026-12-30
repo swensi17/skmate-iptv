@@ -11,7 +11,7 @@ try {
   const said = async (n) => console.log(`== ${tag} ${n} мин`, JSON.stringify(await L.heap()));
   await go("live", '[data-focus^="ch-"]'); await sleep(1500); await said(0); const t0 = Date.now(); let next = 2, rounds = 0;
   while (Date.now() - t0 < 600000) {
-    await go("live", '[data-focus^="ch-"]'); await hold("ArrowDown", 40); await go("kino", '[data-focus^="kn-top-"]'); await hold("ArrowRight", 8); await hold("ArrowDown", 30); await sleep(500); await hold("ArrowRight", 5);
+    await go("live", '[data-focus^="ch-"]'); await hold("ArrowDown", 40); await go("kino", '.kino [data-focus^="kn-"]:not([data-focus^="kn-f-"]):not([data-focus="kn-search"])'); await hold("ArrowRight", 8); await hold("ArrowDown", 30); await sleep(500); await hold("ArrowRight", 5);
     await L.key("Enter", 1500); await L.key("Escape", 900); await hold("ArrowUp", 10); await go("guide", '[data-focus="guide-grid"]'); await hold("ArrowDown", 15); await hold("ArrowRight", 15); rounds++;
     if ((Date.now() - t0) / 60000 >= next) { await go("live", '[data-focus^="ch-"]'); await sleep(1500); await said(next); next += 2; }
   }

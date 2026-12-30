@@ -39,6 +39,11 @@ try {
   await seg("epg-otkryt", open("guide", '[data-focus="guide-grid"]')); await L.shot(`${tag}-epg.jpg`);
   await q(`document.querySelector('[data-focus="guide-grid"]').focus()`); await seg("epg-vpravo20", () => hold("ArrowRight", 20)); await seg("epg-vniz40", () => hold("ArrowDown", 40));
   await seg("kanaly-otkryt", open("live", '[data-focus^="ch-"]')); await seg("media-snova", open("kino", '[data-focus^="kn-top-"]')); await seg("kanaly-snova", open("live", '[data-focus^="ch-"]'));
+  await q(`document.querySelector('[data-focus="nav-kino"]').click()`); await sleep(1500); await L.shot(`${tag}-snova.jpg`);
+  const look = () => q(`JSON.stringify({f:document.activeElement?.dataset?.focus??null,top:document.querySelector(".kn-page").scrollTop,h:document.querySelector(".kn-page").scrollHeight,left:document.activeElement?.closest?.(".kn-strip")?.scrollLeft,rows:Array.from(document.querySelectorAll(".kn-row")).filter(r=>r.querySelector(".kn-card")).length,cards:document.querySelectorAll(".kn-card").length})`);
+  await q(`(()=>{const p=document.querySelector(".kn-page").getBoundingClientRect();Array.from(document.querySelectorAll(".kn-card")).find(x=>x.getBoundingClientRect().top>p.top+100)?.focus()})()`); await hold("ArrowRight", 14, 120); await sleep(600); const x1 = await look();
+  await L.key("Enter", 4000); await L.shot(`${tag}-film.jpg`); await L.key("Escape", 2500); const x2 = await look(); console.log(`== ${tag} возврат из фильма`, x1, x2); await L.shot(`${tag}-vozvrat.jpg`);
+  for (let i = 0; i < 60; i++) { await L.down("ArrowUp", i > 0); await sleep(120); } await L.up("ArrowUp"); await sleep(1500); console.log(`== ${tag} вверх до конца`, await look()); await L.shot(`${tag}-verh.jpg`);
   R.errors = L.errors.slice(0, 3); console.log(tag, "ошибки", JSON.stringify(R.errors));
 } catch (e) { console.log(tag, "ERR", e.stack); await L.shot(`${tag}-err.jpg`).catch(() => 0); process.exitCode = 1; } finally { fs.writeFileSync(out, JSON.stringify(R)); await L.close(); }
 process.exit(process.exitCode ?? 0);

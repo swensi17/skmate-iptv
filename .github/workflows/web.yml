@@ -27,7 +27,7 @@ jobs:
   pamyat:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { tag: [ a30, b31, c32 ] } }
+    strategy: { fail-fast: false, matrix: { tag: [ d32 ] } }
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
