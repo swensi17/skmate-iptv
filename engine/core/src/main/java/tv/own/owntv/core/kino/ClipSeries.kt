@@ -26,9 +26,15 @@ class ClipSeries(private val list: List<ClipName>) {
         count.filter { (show, n) -> n >= (if (' ' in show) PHRASE else WORD) && n * 2 <= list.size }.keys
     }
 
+    /** The stems of a title, read once: a channel has thousands of them, and every show is looked for in all. */
+    private val stems = arrayOfNulls<String>(list.size)
+
+    private fun stemsAt(at: Int): String =
+        stems[at] ?: stemsOf(list[at].text).joinToString(" ").also { stems[at] = it }
+
     /** The shows a video may be of, the one that says most about it first. */
-    private fun showsOf(name: String): List<String> {
-        val all = stemsOf(name).joinToString(" ")
+    private fun showsOf(at: Int): List<String> {
+        val all = stemsAt(at)
         return shows.filter { holds(all, it) }.sortedByDescending { it.length }
     }
 
@@ -37,14 +43,14 @@ class ClipSeries(private val list: List<ClipName>) {
         val me = list.getOrNull(at) ?: return null
         val way = if (step > 0) at + 1..list.lastIndex else at - 1 downTo 0
         if (me.isSong) return way.firstOrNull()?.let { ClipBeside(it, ClipLink.LIST) }
-        val side = Side(me.text, clipNumber(me.text), showsOf(me.text), step)
+        val side = Side(me.text, clipNumber(me.text), showsOf(at), step)
         side.number?.let { number ->
             numbered(at, side, number)?.let {
                 return ClipBeside(it, if (number.kind == ClipNumber.Kind.PART) ClipLink.PART else ClipLink.EPISODE)
             }
         }
         for (show in side.shows) {
-            way.firstOrNull { side.fits(list[it].text) && holds(stemsOf(list[it].text).joinToString(" "), show) }
+            way.firstOrNull { holds(stemsAt(it), show) && side.fits(list[it].text) }
                 ?.let { return ClipBeside(it, ClipLink.SHOW) }
         }
         return way.firstOrNull { side.fits(list[it].text) }?.let { ClipBeside(it, ClipLink.LIST) }

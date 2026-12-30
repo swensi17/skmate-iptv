@@ -61,7 +61,8 @@ class SkipMarksTest {
         assertNull(SkipNames.ofClip("https://rutube.ru/play/embed/1"))
         assertEquals("tv-1396-1-2", SkipNames.ofEpisode(1396, 1, 2))
         val film = { id: String ->
-            KinoReader.hallOf("""{"films":[{"id":"$id","n":"Фильм","p":"/a.jpg","u":["https://a/1.mp4"]}]}""").films.single().playId(0)
+            val kind = if (id.startsWith("t")) "s" else "m"
+            KinoReader.hallOf("""{"films":[{"id":"$id","k":"$kind","n":"Фильм","p":"/a.jpg","u":["https://a/1.mp4"]}]}""").films.single().playId(0)
         }
         assertEquals("movie-278", SkipNames.ofHall(film("m278"), isWhole = true))
         assertNull("one of its parts", SkipNames.ofHall(film("m278"), isWhole = false))

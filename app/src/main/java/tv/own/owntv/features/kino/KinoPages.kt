@@ -213,6 +213,7 @@ internal fun KinoReelScreen(vm: KinoViewModel) {
     val reel = vm.reel ?: return
     val name = reel.item.name
     val told = rememberKinoMeta(reel.item, vm)
+    val missed = remember { HashSet<String>() }
     key(reel) {
         TrailerPlayerScreen(
             clipOf(reel.item.links[reel.part]).orEmpty(),
@@ -224,7 +225,7 @@ internal fun KinoReelScreen(vm: KinoViewModel) {
                 isAsked = told.waits,
             ),
             film = remember(reel) {
-                ReelFilm(reel.startMs, reel.item.isClip, { at, length -> vm.keep(reel, at, length) }) { vm.over(reel) }
+                ReelFilm(reel.startMs, reel.item.isClip, { at, length -> vm.keep(reel, at, length) }, missed) { vm.over(reel) }
             },
             sides = rememberSides(reel, vm),
             onExit = vm::stop,

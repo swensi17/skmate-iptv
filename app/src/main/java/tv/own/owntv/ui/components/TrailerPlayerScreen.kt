@@ -124,7 +124,7 @@ internal fun TrailerPlayerScreen(
         }
         val told = if (film == null) face.copy(line = stringResource(R.string.home_trending_trailer)) else face
         if (frame == null || reel.failed) {
-            trailerFailed(film, sides, onExit)
+            trailerFailed(film, sides.takeIf { film?.miss(videoKey) == true }, onExit)
         } else {
             trailerWindow(reel, frame, told, marksOf(videoKey, film), sides, onExit)
         }
@@ -143,16 +143,27 @@ class ReelFilm(
     /** Of a channel: it is called a video, not a film. */
     val isClip: Boolean,
     val onPlace: (atMs: Long, lengthMs: Long) -> Unit,
+    /** The clips that did not open one after another: shared by all that are played in a row. */
+    internal val missed: MutableSet<String> = HashSet(),
     val onOver: () -> Unit,
 ) {
+    /** [key] did not open; false: nor did those before it, so the site is shut off and the list does not go on. */
+    internal fun miss(key: String): Boolean {
+        missed.add(key)
+        return missed.size < MISSES
+    }
+
     internal fun end(reel: TrailerReel, isLast: Boolean) {
+        missed.clear()
         val length = (reel.length * MS).toLong()
         onPlace(length, length)
         if (isLast) onOver()
     }
 
     internal fun keep(reel: TrailerReel) {
-        if (reel.started) onPlace((reel.second * MS).toLong(), (reel.length * MS).toLong())
+        if (!reel.started) return
+        missed.clear()
+        onPlace((reel.second * MS).toLong(), (reel.length * MS).toLong())
     }
 }
 
@@ -267,6 +278,7 @@ private fun trailerBlocked(text: String, onExit: () -> Unit) {
 }
 
 private const val MS = 1_000f
+private const val MISSES = 3
 private const val KEEP_MS = 10_000L
 private const val LAND_MS = 300L
 private const val DIM = 0.45f

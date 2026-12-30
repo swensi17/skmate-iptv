@@ -64,4 +64,12 @@ class ClipSeriesTest {
             .map { "$it (Lyrics)" }
         assertEquals(all[1] to ClipLink.LIST, beside(all, all[0]))
     }
+
+    @Test(timeout = 20_000)
+    fun `a channel of five thousand clips`() {
+        val all = List(5_000) { "Передача ${it % 40} про море | Случай $it${'x'}" } + "Следопыт | 1 сезон | 2 серия"
+        val series = ClipSeries((listOf("Следопыт | 1 сезон | 1 серия") + all).map { ClipName(it) })
+        assertEquals(ClipBeside(5_001, ClipLink.EPISODE), series.beside(0, 1))
+        for (at in 1..60) assertEquals(true, series.beside(at, 1) != null)
+    }
 }

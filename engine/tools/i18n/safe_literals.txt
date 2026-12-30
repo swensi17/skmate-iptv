@@ -2610,7 +2610,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	v
 1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	x[0-9a-f]{10}
 1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipQueue.kt	lyric|official (?:music )?(?:video|audio)|visuali[sz]er
-8	empty	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	\0
+7	empty	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	$show
 1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	$stems
 1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	(?:лучш|документаль|года|году|сери|сборн|минут|част|сезон|подряд|новы|нова|ново|премьер|коллекц|мульт|детей|детям|

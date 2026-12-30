@@ -15,6 +15,7 @@ class ClipQueue(private val pages: KinoTubePages) {
     @Volatile
     private var last: Read? = null
 
+    @Synchronized
     private fun sides(clips: List<KinoItem>, key: String): ClipSides? {
         val at = clips.indexOfFirst { it.key == key }
         if (at < 0) return null
