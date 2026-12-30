@@ -51,7 +51,7 @@ jobs:
           mkdir -p a g; for v in 2.9.30 2.9.31; do gh release download v$v -R ${{ github.repository }} -p '*x86_64.apk' -O a/v$v.apk; done
           gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -p 'apk-*' -D g || true; cp g/*/* a/ || true; ls -l a
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh; cd w; python3 ../.github/tv/big.py
-          python3 -c "
+          PYTHONPATH=../.github/tv python3 -c 'import cut,drive,tour,feat' ; python3 -c "
           from PIL import Image,ImageDraw
           for i in range(6):
               m=Image.effect_noise((500,300),60).convert('RGB'); d=ImageDraw.Draw(m); d.ellipse((60+i*20,40,360,260),fill=(200-i*30,i*40,90)); m.save(f'm{i}.png')
