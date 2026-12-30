@@ -1387,7 +1387,7 @@ export function App() {
         )}
       </Presence>
       {update.dialog ? (
-        <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} onInstall={update.install} onLater={update.later} />
+        <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} failed={update.failed} onInstall={update.press} onLater={update.later} />
       ) : null}
       <TelegramWelcome quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog && section === "live"} />
       <Presence show={pickingAvatar && !!me}>

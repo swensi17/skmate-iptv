@@ -19,23 +19,30 @@ export function readOta(store: Pick<Storage, "getItem">, old = OLD_LINE): OtaSta
   return { current: null, previous: null, candidate: null, tries: 0, bad: [] };
 }
 
+/** The store said nothing, neither done nor failed: a TV with a full disk does that, and an update waited for it for ever at 1 % (#6631). */
+export class StoreSilent extends Error { constructor(what: string) { super(what); this.name = "StoreSilent"; } }
+/** The longest file (2 MB) is on a slow TV's disk in seconds. */
+const SILENT_MS = 60_000;
+
 export function openOta(timeoutMs = 15_000): Promise<IDBDatabase> {
   return new Promise((ok, no) => {
-    const timer = setTimeout(() => no(new Error("store did not answer")), timeoutMs);
+    let late = false;
+    const timer = setTimeout(() => { late = true; no(new StoreSilent("store did not answer")); }, timeoutMs);
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
-    req.onsuccess = () => { clearTimeout(timer); ok(req.result); };
+    req.onsuccess = () => { clearTimeout(timer); if (late) req.result.close(); else ok(req.result); };
     req.onerror = () => { clearTimeout(timer); no(req.error ?? new Error("store")); };
   });
 }
 
-/** One transaction; settled when it is on the disk (a full one answers its requests with success, then breaks off). */
-export function otaTx<T>(db: IDBDatabase, mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
+/** One transaction; settled when it is on the disk (a full one answers its requests with success, then breaks off), or given up after [silentMs]. */
+export function otaTx<T>(db: IDBDatabase, mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T> | void, silentMs = SILENT_MS): Promise<T | undefined> {
   return new Promise((ok, no) => {
     const tx = db.transaction(STORE, mode);
     const req = work(tx.objectStore(STORE));
-    tx.oncomplete = () => ok(req ? req.result : undefined);
-    tx.onabort = tx.onerror = () => no(tx.error ?? new Error("store broke off"));
+    const timer = setTimeout(() => { no(new StoreSilent("store silent")); try { tx.abort(); } catch { /* ended */ } }, silentMs);
+    tx.oncomplete = () => { clearTimeout(timer); ok(req ? req.result : undefined); };
+    tx.onabort = tx.onerror = () => { clearTimeout(timer); no(tx.error ?? new Error("store broke off")); };
   });
 }
 

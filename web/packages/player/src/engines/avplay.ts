@@ -135,6 +135,13 @@ export function fitted(b: Box, size: { w: number; h: number } | null): Box | nul
   return [b[0] + Math.round((b[2] - w) / 2), b[1] + Math.round((b[3] - h) / 2), w, h];
 }
 
+/** The TV may list its sounds late, on the oldest ones after the picture is there: looked at again at these moments. */
+const LIST_AGAIN_MS = [4_000, 8_000];
+/** How long a switch of the sound gets before the TV is asked what it plays. */
+const TOOK_MS = 1_500;
+/** This TV goes on naming the old track whatever is asked: its word on the sound is not gone by any more. */
+let deaf = false;
+
 /** The engine the TV's one player works for: another one, stopped later, must not close it. */
 let owner: AvPlayEngine | null = null;
 
@@ -147,7 +154,10 @@ export class AvPlayEngine implements PlayerEngine {
   /** The display method set last: stretched into the box (a "fill" zoom) or letterboxed. */
   private filled = false;
   private listeners: Array<() => void> = [];
-  private chosen: number | null = null;
+  private track: number | null = null;
+  /** The sound asked of the TV; each new one is looked after ([check]). */
+  private get chosen(): number | null { return this.track; }
+  private set chosen(id: number | null) { this.track = id; this.check(id); }
   private mirrored: HTMLVideoElement | null = null;
   /** [stop] was called: a start still on its way must not touch the TV's one player, which the next channel uses. */
   private stopped = false;
@@ -451,9 +461,30 @@ export class AvPlayEngine implements PlayerEngine {
       watch: (fn) => {
         this.listeners.push(fn);
         const t = setTimeout(fn, 1500); // some models list the tracks a moment after playing starts
-        return () => { clearTimeout(t); this.listeners = this.listeners.filter((f) => f !== fn); };
+        const looks = LIST_AGAIN_MS.map((ms) => setTimeout(fn, ms));
+        return () => { clearTimeout(t); looks.forEach((x) => clearTimeout(x)); this.listeners = this.listeners.filter((f) => f !== fn); };
       },
     };
+  }
+
+  private checking: ReturnType<typeof setTimeout> | undefined;
+  /** The sound the TV says it plays, null when it does not say. */
+  private heardTrack(): number | null {
+    try { return avplay()?.getCurrentStreamInfo?.()?.find((t) => t.type === "AUDIO")?.index ?? null; } catch { return null; }
+  }
+  /**
+   * A switch asked for in the first moment may be let pass without a word, and the wrong language played on while the
+   * app took it for done. Asked once more when the TV still names another track.
+   */
+  private check(id: number | null): void {
+    clearTimeout(this.checking);
+    if (deaf || id === null) return;
+    const other = (): boolean => { const now = this.heardTrack(); return !this.stopped && this.chosen === id && now !== null && now !== id; };
+    this.checking = setTimeout(() => {
+      if (!other()) return;
+      try { avplay()?.setSelectTrack("AUDIO", id); } catch { return; }
+      this.checking = setTimeout(() => { if (other()) deaf = true; }, TOOK_MS);
+    }, TOOK_MS);
   }
 
   stop(): void {
