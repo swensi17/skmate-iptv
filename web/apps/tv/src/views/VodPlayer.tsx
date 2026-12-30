@@ -13,7 +13,7 @@ import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
 import { useSite } from "../state/useSite";
 import { clipOf } from "../state/kino";
-import { SKIP_WAIT_S, skipAt, useSkips } from "../state/skips";
+import { mayGo, SKIP_WAIT_S, skipAt, useSkips } from "../state/skips";
 import { SiteFrame } from "./SiteFrame";
 import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
@@ -25,7 +25,7 @@ import { VodDetails } from "./VodDetails";
 import { kinoWords } from "./kinoWords";
 import { FilmWait, useCome, useFilmLogo } from "./FilmWait";
 import type { VodSource } from "../state/library";
-import { EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
+import { EpisodesDialog, SkipDialog, SpeedDialog, speedText } from "./FilmWindows";
 import "./player.css";
 
 /** 1:05:09 or 5:09. */
@@ -71,6 +71,8 @@ interface Props {
   favorite?: boolean;
   onFavorite?: () => void;
   onOpenSettings?: () => void;
+  /** The choice of what to skip, the same as in the settings. */
+  onSkipParts?: (v: Settings["skipParts"]) => void;
   /** A trailer: its film's page stands under the player already. */
   trailer?: boolean;
   /** Something else to play instead of what did not open; without it the error is shown. */
@@ -109,7 +111,7 @@ export function VodPlayer(p: Props) {
   const mark = useFilmLogo(p.item, p.kind, p.settings);
   const [begun, setBegun] = useState(false);
   const come = useCome(video);
-  const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | "episodes" | "speed" | "about" | null>(null);
+  const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | "episodes" | "speed" | "skips" | "about" | null>(null);
   const askSound = useSoundAsk({ of: p.url, state, engine, tracks: tracks.audio, toAvplay: () => setSoundOn("avplay"), open: () => setDialog("audio") });
   const [sleep, setSleepState] = useState<VodSleep>(vodSleep);
   const setSleep = (v: VodSleep) => { setVodSleep(v); setSleepState(v); };
@@ -190,13 +192,15 @@ export function VodPlayer(p: Props) {
   // The ads and the intro: a button over the picture that goes by itself once its line has filled. Back leaves the part to
   // play, and so does winding back into one that was already left.
   const playing = p.series?.episodes.find((e) => e.id === p.series?.current) ?? null;
-  const marks = useSkips(p.settings.skipParts !== "off" && !p.trailer, p.url, p.item, p.kind, playing, p.settings);
-  const part = begun && !card && !site?.ad ? skipAt(marks, pos / 1000, dur / 1000) : null;
-  const met = useRef<{ from: number; at: number; auto: boolean } | null>(null);
+  const marks = useSkips(!p.trailer, p.url, p.item, p.kind, playing, p.settings);
+  const mode = p.settings.skipParts;
+  const here = begun && !card && !site?.ad ? skipAt(marks, pos / 1000, dur / 1000) : null;
+  const part = here && mayGo(mode, here.kind) !== null ? here : null;
+  const met = useRef<{ from: number; at: number; auto: boolean; mode: string } | null>(null);
   const seen = useRef<number[]>([]);
   const [kept, setKept] = useState<number | null>(null);
   if (!part) met.current = null;
-  else if (met.current?.from !== part.from) met.current = { from: part.from, at: pos / 1000, auto: part.sure && p.settings.skipParts === "auto" && seen.current.indexOf(part.from) < 0 };
+  else if (met.current?.from !== part.from || met.current.mode !== mode) met.current = { from: part.from, at: pos / 1000, mode, auto: part.sure && mayGo(mode, part.kind) === true && seen.current.indexOf(part.from) < 0 };
   useEffect(() => { if (!part) setKept(null); }, [part === null]);
   useEffect(() => { seen.current = []; }, [p.url]);
   const skip = part && kept !== part.from && dialog === null && !p.suspended && state !== "failed" ? part : null;
@@ -346,21 +350,23 @@ export function VodPlayer(p: Props) {
   const words = pcWords();
   const failed = state === "failed" && !p.onFailed;
   // As on a channel: the sound with a choice to make, the subtitles with any.
+  // A phone has its own keys for the sound and its own way back to the film's page and the settings: only what is for this film stands there.
+  const phone = compactLayout();
   const tiles: FilmTile[] = [
-    ...(compactLayout() && dur > 0 ? [{ id: "vod-restart", icon: "restart" as const, label: t("playerStartOver"), run: () => pick(0) }] : []),
     ...(p.series && p.series.episodes.length > 1 ? [{ id: "vod-episodes", icon: "list" as const, label: t("sa_content_episodes"), run: () => setDialog("episodes") }] : []),
     ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite_fill" as const : "favorite" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
     ...((pc ? tracks.subs.length > 0 : showSubtitleTile(tracks.subs)) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
     ...(showAudioTile(tracks.audio) || askSound || (pc && tracks.audio.length > 0) ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: askSound ?? (() => setDialog("audio")) }] : []),
+    ...(marks && marks.parts.length > 0 && p.onSkipParts ? [{ id: "vod-skips", icon: "skip" as const, label: kinoWords().skipTile as string, run: () => setDialog("skips") }] : []),
     ...(canSpeed ? [{ id: "vod-speed", icon: "speed" as const, label: rate === 1 ? t("vodSpeed") : speedText(rate), active: rate !== 1, run: () => setDialog("speed") }] : []),
     { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
-    ...(site ? [{ id: "vod-mute", icon: site.muted ? "volume_mute" as const : "volume_high" as const, label: site.muted ? words.unmute : words.mute, active: site.muted, run: () => { site.setMuted(!site.muted); wake(); } }]
+    ...(site && (!phone || site.muted) ? [{ id: "vod-mute", icon: site.muted ? "volume_mute" as const : "volume_high" as const, label: phone ? t("pfAudio") : site.muted ? words.unmute : words.mute, active: site.muted, run: () => { site.setMuted(!site.muted); wake(); } }]
       : pc && volume ? [{ id: "vod-mute", icon: "volume_high" as const, label: volume.mute ? pc.unmute : pc.mute, active: volume.mute, run: () => { volume.toggle(); wake(); } }] : []),
     ...(full ? [{ id: "vod-full", icon: full.on ? "fullscreen_exit" as const : "fullscreen" as const, label: t(full.on ? "fullScreenExit" : "fullScreen"), run: () => { full.toggle(); wake(); } }] : []),
     ...(pc && pinned ? [{ id: "vod-pin", icon: "pin" as const, label: pc.pin, active: pinned.on, run: () => { pinned.toggle(); wake(); } }] : []),
     { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
-    ...(p.item && p.kind && !p.trailer ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: openAbout }] : []),
-    ...(p.onOpenSettings ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
+    ...(p.item && p.kind && !p.trailer && !phone ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: openAbout }] : []),
+    ...(p.onOpenSettings && !phone ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
     ...(canExit() ? [{ id: "vod-exit", icon: "power" as const, label: t("sa_common_exit"), run: () => { leave(); exitApp(); } }] : []),
   ];
   const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
@@ -403,9 +409,9 @@ export function VodPlayer(p: Props) {
         )}
       </Presence>
       {skip ? (
-        <button type="button" class={`st-focusable vod-skip${shown ? " up" : " lit"}`} data-focus="vod-skip" onClick={() => { skipOn(); if (shown) show("vod-play"); }}>
+        <button type="button" class={`st-focusable vod-skip${shown ? " up" : " lit"}`} data-focus="vod-skip" aria-label={kinoWords()[`skip-${skip.kind}`]} onClick={() => { skipOn(); if (shown) show("vod-play"); }}>
           {waited !== null ? <i style={{ transform: `scaleX(${Math.min(1, (waited + 1) / SKIP_WAIT_S)})` }} /> : null}
-          <span>{kinoWords()[`skip-${skip.kind}`]}</span>
+          <span>{kinoWords()[phone ? "skipNow" : `skip-${skip.kind}`]}</span>
         </button>
       ) : null}
       {card && p.next ? (
@@ -425,6 +431,7 @@ export function VodPlayer(p: Props) {
           onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) { if (engine === "avplay") rememberPlayer(itemKey, "avplay"); selectAudio(x); } } else selectSubtitle(x); }} />
       ) : null}
       {dialog === "speed" ? <SpeedDialog value={rate} onClose={closeDialog} onPick={(v) => { setRate(v); closeDialog(); }} /> : null}
+      {dialog === "skips" ? <SkipDialog value={mode} onClose={closeDialog} onPick={(v) => { p.onSkipParts?.(v); closeDialog(); }} /> : null}
       {dialog === "about" && p.item && p.kind ? (
         <VodDetails item={p.item} kind={p.kind} settings={p.settings} watching={{ episode: p.series?.current ?? "", resume: () => closeAbout(true) }} onClose={() => closeAbout()}
           library={p.library ? { source: p.library.source, onOpen: (item, kind) => { setVodSleep(null); report(); p.library?.onOpen(item, kind); } } : undefined}
