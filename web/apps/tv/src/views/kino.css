@@ -83,6 +83,8 @@
 :root[data-input="mouse"] .kn-card:hover:not(:focus) .kn-pic { box-shadow: 0 0 0 2px rgba(var(--st-ink-rgb), .4); }
 :root[data-input="touch"] .kn-card:active .kn-pic::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, .12); }
 .kn-card:focus .kn-pic { box-shadow: 0 0 0 3px var(--st-page), 0 0 0 7px var(--st-focus-fill); }
+/* The plate of the light theme is nearly the page: there the frame is dark. */
+:root[data-theme="light"] .kn-card:focus .kn-pic { box-shadow: 0 0 0 3px var(--st-page), 0 0 0 7px var(--st-accent); }
 .kn-rate { position: absolute; left: 10px; top: 10px; padding: 5px 9px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .78); color: #fff; font: 700 19px/1 var(--st-font); }
 .kn-time { position: absolute; right: 10px; bottom: 10px; padding: 5px 8px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .8); color: #fff; font: 600 18px/1 var(--st-font); }
 /* The end of a channel's row: the way to all of its videos: the name and how many, on a plain plate. */
