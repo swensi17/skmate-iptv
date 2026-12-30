@@ -122,12 +122,19 @@ private class TouchMotor(context: Context) {
     }
 }
 
+/** One motor for the app, looked for at the first touch: every row of a list asked the system for its own as it came. */
+private object AppMotor {
+    private var motor: TouchMotor? = null
+
+    fun of(context: Context): TouchMotor = motor ?: TouchMotor(context).also { motor = it }
+}
+
 @Composable
 internal fun rememberTouch(): (MobileHaptics) -> Unit {
     val context = LocalContext.current.applicationContext
     return remember(context) {
-        TouchPrefs.init(context)
-        TouchMotor(context)::play
+        TouchPrefs.init(context);
+        { touch: MobileHaptics -> AppMotor.of(context).play(touch) }
     }
 }
 
