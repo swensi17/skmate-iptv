@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import tv.own.owntv.core.util.BackgroundErrors
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -55,7 +56,7 @@ class ShellViewModel(
     private val catalogSyncScheduler: tv.own.owntv.core.sync.work.CatalogSyncScheduler,
     private val importFinalizer: tv.own.owntv.core.sync.ImportFinalizer,
     private val customize: tv.own.owntv.core.customize.CustomizationStore,
-) : ViewModel() {
+) : ViewModel(BackgroundErrors.screenScope()) {
 
     companion object {
         /** No browse section leads to these, so a menu without them must not redirect the viewer away. */
