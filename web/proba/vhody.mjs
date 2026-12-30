@@ -7,6 +7,7 @@ const q = L.ev, live = () => L.n.live[L.n.live.length - 1];
 const has = (s) => q(`!!document.querySelector(${JSON.stringify(s)})`);
 const until = async (s, ms = 6000) => { for (let i = 0; i < ms / 100; i++) { if (await has(s)) return true; await sleep(100); } return false; };
 const click = async (f, ms = 1500) => { const got = await until(`[data-focus="${f}"]`); if (got) await q(`document.querySelector('[data-focus="${f}"]').click()`); await sleep(ms); return got; };
+const press = async (f, ms = 1500) => { const got = await until(`[data-focus="${f}"]`); if (got) await q(`document.querySelector('[data-focus="${f}"]').focus()`); await sleep(100); await L.key("Enter", ms); return got; };
 const mark = () => q(`(()=>{const m=document.querySelector('.pv-paused');return [!!document.querySelector('.tb-hud:not(.out)'),!!m,!!m&&getComputedStyle(m).display!=="none"].join()})()`);
 const tiles = async () => { await L.key("Escape", 100); if (!(await has(".player"))) return; };
 const showTiles = async () => { for (let i = 0; i < 4 && !(await has('[data-focus="tb-guide"]')); i++) await L.key(i ? "ArrowDown" : "Enter", 500); return has('[data-focus="tb-guide"]'); };
@@ -22,7 +23,7 @@ try {
   // the entries from the bottom row
   for (const [id, seen] of [["tb-guide", ".gd"], ["tb-search", ".sr"], ["tb-library", ".kn-page,.kn,.kino"]]) {
     await L.key("Escape", 700);
-    ok(`снизу ${id}: ряд`, await showTiles()); await click(id, 2500);
+    ok(`снизу ${id}: ряд`, await showTiles()); await press(id, 2500);
     ok(`снизу ${id}: открыт`, !(await has(".player")) && (await has(seen)));
     let n = 0; while (n < 4 && !(await has(".player"))) { await L.key("Escape", 1200); n++; }
     await sleep(1500); ok(`снизу ${id}: назад в эфир`, (await has(".player")) && live() === first, `нажатий ${n}, канал ${live()}`);
@@ -34,11 +35,11 @@ try {
     let n = 0; while (n < 4 && !(await has(".player"))) { await L.key("Escape", 1200); n++; }
     await sleep(1500); ok(`сбоку ${id}: назад в эфир`, (await has(".player")) && live() === first, `нажатий ${n}, канал ${live()}`);
   }
-  await showTiles(); await click("tb-settings", 1200); ok("снизу настройки поверх", await has(".player")); await L.key("Escape", 1200); ok("настройки: назад в эфир", (await has(".player")) && !(await has(".set,.sheet,.settings-sheet")));
+  await showTiles(); await press("tb-settings", 1500); ok("снизу настройки поверх", (await has(".player")) && (await has("[data-modal]"))); await L.shot(tag + "-nastroiki.jpg"); await L.key("Escape", 1200); ok("настройки: назад в эфир", (await has(".player")) && !(await has("[data-modal]")));
   // out, and the search from the menu
   for (let i = 0; i < 4 && await has(".player"); i++) await L.key("Escape", 1000);
-  await click("nav-search", 1200);
-  await q(`(()=>{const i=document.querySelector('.sr input');const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(i,'номер 1');i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await sleep(1500);
+  await click("nav-search", 1200); await click("sr-field", 600);
+  await q(`(()=>{const i=document.querySelector('.sr-field input');const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(i,'номер 1');i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await sleep(1500);
   const rows = await q(`Array.from(document.querySelectorAll('[data-focus^="sr-c"]')).map(e=>e.dataset.focus)`);
   await q(`document.querySelectorAll('[data-focus^="sr-c"]')[2].focus()`); const was = L.n.live.length; await sleep(2500);
   ok("поиск: канал под курсором не включается", L.n.live.length === was && !(await has(".sr video")), `строк ${rows.length}`); await L.shot(tag + "-poisk.jpg");
