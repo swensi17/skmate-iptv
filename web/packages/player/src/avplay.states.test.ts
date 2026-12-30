@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { avPicture, AvPlayEngine, pictureMoved, PlayFailure, PlayerLadder, type PlayerEngine } from "./index";
+import { avPicture, AvPlayEngine, pictureMoved, PlayFailure, PlayerLadder, type PlayerEngine, type TrackOption } from "./index";
 
 type Track = { index: number; type: string; extra_info: string };
 const V: Track = { index: 0, type: "VIDEO", extra_info: '{"fourCC":"H264","Width":"1920","Height":"1080"}' };
@@ -66,6 +66,56 @@ describe("the sound on Samsung's player", () => {
     expect(t.calls[t.calls.indexOf("play") + 1]).toBe("select AUDIO 2");
     expect(e.tracks()?.audio().map((x) => x.selected)).toEqual([false, true]);
     e.stop();
+  });
+  const ENG = { ...A, extra_info: '{"language":"eng"}' }, RUS = { ...A, index: 2 };
+  const rus = (list: readonly TrackOption[]) => list.find((x) => x.lang === "rus" && !x.selected) ?? null;
+  const asked = () => t.calls.filter((c) => c === "select AUDIO 2").length;
+  it("is listed late: looked for again after the picture is there (#6651)", async () => {
+    t.x.total = [V];
+    const e = new AvPlayEngine(), own = e.tracks();
+    await e.start(screen(), { url: "u" });
+    const seen: number[] = [];
+    own?.watch(() => seen.push(own.audio().length));
+    vi.advanceTimersByTime(3_000);
+    t.x.total = [V, ENG, RUS];
+    vi.advanceTimersByTime(1_000);
+    expect(seen).toEqual([0, 2]);
+    e.stop();
+  });
+  it("is asked for once more when the TV let the first word pass (#6651)", async () => {
+    t.x.total = [V, ENG, RUS]; t.x.current = [V, ENG];
+    const e = new AvPlayEngine();
+    await e.start(screen(), { url: "u", sound: rus });
+    expect(asked()).toBe(1);
+    const select = t.av.setSelectTrack;
+    t.av.setSelectTrack = (type, n) => { select(type, n); t.x.current = [V, RUS]; };
+    vi.advanceTimersByTime(20_000);
+    expect(asked()).toBe(2);
+    e.stop();
+  });
+  it("is left alone on a TV that took it, and after the channel is left", async () => {
+    t.x.total = [V, ENG, RUS]; t.x.current = [V, ENG];
+    const gone = new AvPlayEngine();
+    await gone.start(screen(), { url: "u", sound: rus });
+    gone.stop();
+    vi.advanceTimersByTime(20_000);
+    expect(asked()).toBe(1);
+    t.av.setSelectTrack = () => { t.x.current = [V, RUS]; };
+    const e = new AvPlayEngine();
+    await e.start(screen(), { url: "u", sound: rus });
+    vi.advanceTimersByTime(20_000);
+    expect(asked()).toBe(1);
+    e.stop();
+  });
+  it("a TV that never names the new track is asked once more and no further, on this channel and the next", async () => {
+    t.x.total = [V, ENG, RUS]; t.x.current = [V, ENG];
+    for (const n of [2, 3]) {
+      const e = new AvPlayEngine();
+      await e.start(screen(), { url: "u", sound: rus });
+      vi.advanceTimersByTime(20_000);
+      expect(asked()).toBe(n);
+      e.stop();
+    }
   });
 });
 
