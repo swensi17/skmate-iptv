@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Интерфейс көрінісі</string>
+    <string name="look_light">Жеңіл</string>
+    <string name="look_full">Толық</string>
+    <string name="look_now_light">Қазір жеңіл</string>
+    <string name="look_now_full">Қазір толық</string>
+</resources>

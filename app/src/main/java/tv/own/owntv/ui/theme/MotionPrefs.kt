@@ -57,7 +57,7 @@ object MotionPrefs {
         speed = Speed.entries.getOrElse(p.getInt(KEY_SPEED, Speed.NORMAL.ordinal)) { Speed.NORMAL }
         auto = p.getBoolean(KEY_AUTO, true)
         // A weak box starts without animations; so does one that struggled last time. Both are tried again later.
-        val weakHardware = isWeakDevice(context)
+        val weakHardware = DevicePerf.weak
         pinnedWeak = weakHardware
         val weak = weakHardware || p.getBoolean(KEY_LEARNED_SLOW, false)
         // On weak hardware animations never come back on their own: each probe made the lists stutter again.
@@ -143,13 +143,6 @@ object MotionPrefs {
         Choreographer.getInstance().removeFrameCallback(frameCallback)
     }
 
-    /** Little memory or few cores: animations cost more than they give here. */
-    private fun isWeakDevice(context: Context): Boolean {
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return false
-        val mem = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
-        return am.isLowRamDevice || mem.totalMem < WEAK_RAM_BYTES || Runtime.getRuntime().availableProcessors() <= 2
-    }
-
     fun nextSpeed() = pickSpeed(Speed.entries[(speed.ordinal + 1) % Speed.entries.size])
 
     fun pickSpeed(value: Speed) {
@@ -200,7 +193,4 @@ object MotionPrefs {
     private const val KEY_LEARNED_SLOW = "learned_slow"
     private const val NANOS_IN_MS = 1_000_000L
     private const val STARTUP_GRACE_MS = 6_000L
-
-    // The same line as DevicePerf.lite: a TV under 3 GB gets the light interface everywhere.
-    private const val WEAK_RAM_BYTES = 3L * 1024 * 1024 * 1024
 }

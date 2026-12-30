@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Aparência da interface</string>
+    <string name="look_light">Leve</string>
+    <string name="look_full">Completa</string>
+    <string name="look_now_light">Agora leve</string>
+    <string name="look_now_full">Agora completa</string>
+</resources>

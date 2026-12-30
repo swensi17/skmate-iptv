@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">界面外观</string>
+    <string name="look_light">轻量</string>
+    <string name="look_full">完整</string>
+    <string name="look_now_light">当前为轻量</string>
+    <string name="look_now_full">当前为完整</string>
+</resources>

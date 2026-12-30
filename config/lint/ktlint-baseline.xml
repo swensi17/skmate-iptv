@@ -820,9 +820,6 @@
     <file name="app/src/main/java/tv/own/owntv/ui/theme/Animations.kt">
         <error line="29" column="36" source="standard:annotation" />
     </file>
-    <file name="app/src/main/java/tv/own/owntv/ui/theme/DevicePerf.kt">
-        <error line="14" column="23" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/tv/own/owntv/ui/theme/Dimens.kt">
         <error line="7" column="33" source="standard:no-multi-spaces" />
         <error line="8" column="35" source="standard:no-multi-spaces" />

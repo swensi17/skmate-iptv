@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Vzhled rozhraní</string>
+    <string name="look_light">Lehký</string>
+    <string name="look_full">Plný</string>
+    <string name="look_now_light">Teď lehký</string>
+    <string name="look_now_full">Teď plný</string>
+</resources>

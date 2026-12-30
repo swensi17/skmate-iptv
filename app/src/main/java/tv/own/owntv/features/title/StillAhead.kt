@@ -28,7 +28,7 @@ internal fun StillAhead(own: String?, meta: MetadataCacheEntity?) {
     val context = LocalContext.current
     val url = own?.ifBlank { null } ?: MetadataImages.backdrop(meta?.backdropPath, titleBackdropSize)
     LaunchedEffect(url, meta?.key) {
-        if (url != null && meta != null && !DevicePerf.lite) context.keepPicture(url)
+        if (url != null && meta != null && !DevicePerf.weak) context.keepPicture(url)
     }
 }
 

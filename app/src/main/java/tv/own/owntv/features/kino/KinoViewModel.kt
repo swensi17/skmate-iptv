@@ -514,7 +514,7 @@ internal class KinoViewModel(
      */
     fun lookAt(film: KinoItem, onStill: (String) -> Unit) {
         looking?.cancel()
-        if (DevicePerf.lite || film.tmdbId == null) return
+        if (DevicePerf.weak || film.tmdbId == null) return
         looking = viewModelScope.launch {
             delay(MetadataRepository.LOOK_MS)
             film.still(titleBackdropSize)?.let(onStill)

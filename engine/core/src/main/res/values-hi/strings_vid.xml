@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">इंटरफ़ेस का रूप</string>
+    <string name="look_light">हल्का</string>
+    <string name="look_full">पूरा</string>
+    <string name="look_now_light">अभी हल्का</string>
+    <string name="look_now_full">अभी पूरा</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Gränssnittets utseende</string>
+    <string name="look_light">Lätt</string>
+    <string name="look_full">Fullt</string>
+    <string name="look_now_light">Lätt just nu</string>
+    <string name="look_now_full">Fullt just nu</string>
+</resources>

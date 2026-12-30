@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Weergave</string>
+    <string name="look_light">Licht</string>
+    <string name="look_full">Volledig</string>
+    <string name="look_now_light">Nu licht</string>
+    <string name="look_now_full">Nu volledig</string>
+</resources>

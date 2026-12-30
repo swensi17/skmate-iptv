@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">ইন্টারফেসের চেহারা</string>
+    <string name="look_light">হালকা</string>
+    <string name="look_full">পূর্ণ</string>
+    <string name="look_now_light">এখন হালকা</string>
+    <string name="look_now_full">এখন পূর্ণ</string>
+</resources>

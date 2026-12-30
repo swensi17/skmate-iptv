@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Намуди интерфейс</string>
+    <string name="look_light">Сабук</string>
+    <string name="look_full">Пурра</string>
+    <string name="look_now_light">Ҳоло сабук</string>
+    <string name="look_now_full">Ҳоло пурра</string>
+</resources>
