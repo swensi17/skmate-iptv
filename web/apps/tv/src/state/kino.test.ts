@@ -154,4 +154,14 @@ describe("каналы YouTube", () => {
     expect(asked).toEqual(["UC1-0.json", "UC1-1.json", "UC1-2.json"]);
     expect(new Set(k.tubeHere(x).map((it) => it.id)).size).toBe(130);
   });
+  it("reads a channel whole for its end, and shows one video begun twice once", async () => {
+    const k = await import("./kino");
+    const x = { id: "UCall", name: "Канал", count: 3, items: [], genres: ["наука"] };
+    await k.tubeAll(x, async () => JSON.stringify({ c: 3, v: [1, 2, 3].map((n) => [`keyall0000${n}`, `Ролик ${n}`, 60, "2026-12"]) }));
+    expect(k.tubeHere(x).length).toBe(3);
+    expect(k.tubeHere(x)[0]?.kino.g).toEqual(["наука"]);
+    expect(await k.tubeMore(x, async () => { throw new Error("не спрашивается"); })).toBe(false);
+    const one = { item: { url: "yt:a" }, n: 1 }, same = { item: { url: "yt:a" }, n: 2 }, show = { item: {}, n: 3 };
+    expect(k.begunOnce([one, same, show, show]).map((r) => r.n)).toEqual([1, 3, 3]);
+  });
 });

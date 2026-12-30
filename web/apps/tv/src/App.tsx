@@ -82,7 +82,7 @@ import { DrmGate } from "./drm/DrmGate";
 import { useBring } from "./views/Bring";
 import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
-import { clipOf, HERE, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+import { clipOf, HERE, begunOnce, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { FilmClip } from "./views/TrailerPlayer";
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
@@ -1252,7 +1252,7 @@ export function App() {
         {section === "kino" ? (
           <KinoView own={hallOwn} lists={hallLists} onSources={() => openSheet("playlists", "screen")}
             marked={hallMarked} anyMarked={filmMarks.length > 0}
-            continued={continueWatching(FILMS).filter((r) => isKino(r.itemId)).concat(continueRow).sort((x, y) => y.at - x.at)}
+            continued={begunOnce(continueWatching(FILMS).filter((r) => isKino(r.itemId)).concat(continueRow).sort((x, y) => y.at - x.at))}
             onOpen={(item, kind) => openVod(item, kind)} onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
         {vod || details ? filmsOpened(details).map((d, i, all) => (

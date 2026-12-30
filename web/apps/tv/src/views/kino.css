@@ -8,6 +8,11 @@
 .kn-tools { display: flex; flex: none; align-items: center; margin-bottom: 18px; }
 /* The search takes the room that is left, the filters stand at the right edge. */
 .kn-tools > :first-child { flex: 1 1 260px; width: auto; min-width: 200px; max-width: none; margin-right: 24px; }
+/* Beginning, middle, end of a long list: one key of three parts. */
+.kn-jump { display: flex; flex: none; margin-right: 10px; }
+.kn-jump .kn-chip { width: 56px; margin: 0; padding: 0; justify-content: center; border-radius: 0; }
+.kn-jump .kn-chip:first-child { border-radius: 14px 0 0 14px; }
+.kn-jump .kn-chip:last-child { border-radius: 0 14px 14px 0; }
 .kn-chips { display: flex; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .kn-chips::-webkit-scrollbar { display: none; }
 .kn-chips > :last-child { margin-right: 0; }
@@ -120,6 +125,10 @@
 :root[data-layout="compact"] .kn-page h2 { margin: 0 0 12px; font-size: 26px; }
 :root[data-layout="compact"] .kn-tools { display: block; margin-bottom: 18px; }
 :root[data-layout="compact"] .kn-tools > :first-child { max-width: none; margin: 0 0 10px; }
+:root[data-layout="compact"] .kn-jump { position: -webkit-sticky; position: sticky; top: calc(8px + var(--safe-top, 0px)); z-index: 3; width: 156px; background: var(--st-page); margin: 0 0 14px auto; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 4px 14px rgba(0, 0, 0, .35); }
+:root[data-layout="compact"] .kn-jump .kn-chip { flex: 1 1 0%; width: auto; margin: 0; padding: 0; border-radius: 0; }
+:root[data-layout="compact"] .kn-jump .kn-chip:first-child { border-radius: 12px 0 0 12px; }
+:root[data-layout="compact"] .kn-jump .kn-chip:last-child { border-radius: 0 12px 12px 0; }
 :root[data-layout="compact"] .kn-chips { margin: 0 calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-r) 0 var(--pad-x); overflow-x: auto; scrollbar-width: none; }
 :root[data-layout="compact"] .kn-chips::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .kn-chip { height: 40px; margin-right: 8px; padding: 0 16px; border-radius: 12px; font-size: 15px; }
