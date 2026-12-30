@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetRutube, lookTube, PROBE_MS, rutubeStill, setTubeClosed, tubeClosed } from "./rutube";
 import { kinoHall, kinoSource, onHall, playsHere, remindRutube, rowsOf, tubeAll, tubeHere, tubeMore, tubeWhole, type KinoFilm, type KinoRow, type KinoTube } from "./kino";
 import { clipQueue } from "./clipQueue";
-import { knownWay, pictureWays } from "./tmdbVia";
+import { cameAs, knownWay, pictureWays } from "./tmdbVia";
 import type { Movie } from "@skmate/core";
 vi.mock("./clipFacts", () => ({ clipName: () => null, clipFacts: async () => null }));
 
 const RT = (n: number) => `web:https://rutube.ru/play/embed/${n.toString(16).padStart(32, "0")}`, RP = (n: number) => `https://pic.rutubelist.ru/${n}.jpg`;
 const key = (n: number) => `key${String(n).padStart(8, "0")}`;
-const film = (n: number, x: Partial<KinoFilm> = {}): KinoFilm => ({ id: `f${n}`, k: "m", n: `Фильм ${n}`, y: 1970, g: ["драма"], c: ["SU"], m: 90, r: 8, v: 100, p: "/a.jpg", b: null, d: "", s: "studios", o: ["ru-x"], yt: [`f${key(n).slice(1)}`], ...x });
+const film = (n: number, x: Partial<KinoFilm> = {}): KinoFilm => ({ id: `f${n}`, k: "m", n: `Фильм ${n}`, y: 1970, g: ["драма"], c: ["SU"], m: 90, r: 6, v: 100, p: "/a.jpg", b: null, d: "", s: "studios", o: ["ru-x"], yt: [`f${key(n).slice(1)}`], ...x });
 const clip = (n: number): [string, string, number, string] => [key(n), `Ролик ${n}`, 60, "2026-12"];
 /** Фильмы 0..5 и 20..23 только YouTube, 6 с rt, 7 своя ссылка, 8 две части, на Rutube одна. Каналы: старые на Rutube, ни одного, один фильм автора. */
 const LIST = JSON.stringify({
@@ -138,6 +138,11 @@ describe("медиатека, где YouTube закрыт", () => {
     setTubeClosed(true);
     expect(pictureWays(url(50))).toEqual([RP(50)]);
     expect(knownWay(url(50))).toBe(RP(50));
+    // Нарисованная остаётся на месте, когда YouTube открылся.
+    cameAs(url(50), RP(50));
+    setTubeClosed(false);
+    expect(knownWay(url(50))).toBe(RP(50));
+    setTubeClosed(true);
     expect(pictureWays(url(52))).toEqual([url(52)]);
   });
 });

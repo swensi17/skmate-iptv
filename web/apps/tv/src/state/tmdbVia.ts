@@ -174,6 +174,13 @@ export function knownWay(url: string): string | undefined {
   return ways.length > 1 ? cameBy.get(url) : ways[0];
 }
 
+/** The picture [url] is drawn from [way]. */
+export function cameAs(url: string, way: string): void {
+  if (way === url || cameBy.has(url)) return;
+  if (cameBy.size >= KEPT) cameBy.clear();
+  cameBy.set(url, way);
+}
+
 /** Loads the picture [url] by the way that answers first; null when neither does. */
 export function loadPicture(url: string, now: number = Date.now()): Promise<string | null> {
   const known = cameBy.get(url);

@@ -1,6 +1,6 @@
 import { logoGate } from "@skmate/ui";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { knownWay, loadPicture } from "../state/tmdbVia";
+import { cameAs, knownWay, loadPicture } from "../state/tmdbVia";
 
 /**
  * A picture of a list that waits its turn: it starts loading once the list has stood still, a few at a time (logoGate).
@@ -36,6 +36,8 @@ export function useGatedImage(src: string | undefined, patient = false): { ready
     if (!src) return;
     if (loading.current === src) loading.current = null;
     logoGate.done(src, ok);
+    // Drawn already, it stays when another way comes to be the first.
+    if (ok && from) cameAs(src, from);
     if (!ok) setBroken(src);
   };
   const from = src ? knownWay(src) : undefined;
