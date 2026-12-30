@@ -410,8 +410,9 @@ def logo_android(res):
     cut the app shows at the top of its menu."""
     for dens, k in DENSITIES.items():
         px = round(108 * k)
-        # 0.56 of the canvas keeps the wordmark inside the adaptive icon's 66-unit safe circle.
-        logo_on(px, px, 0.56).save(os.path.join(res, f'mipmap-{dens}', f'owntv_icon_{LOGO_KEY}_foreground.webp'), lossless=True, quality=100, method=6)
+        # Well inside the 66-unit safe circle: some TV launchers show less of the icon than Android promises, and at
+        # 0.56 of the canvas the first and the last letter were cut.
+        logo_on(px, px, 0.46).save(os.path.join(res, f'mipmap-{dens}', f'owntv_icon_{LOGO_KEY}_foreground.webp'), lossless=True, quality=100, method=6)
     banner = Image.new('RGBA', (320, 180), rgb(LOGO_FIELD))
     banner.alpha_composite(logo_on(320, 180, 0.72))
     banner.convert('RGB').save(os.path.join(res, 'drawable-xhdpi', f'owntv_banner_{LOGO_KEY}.webp'), lossless=True, quality=100, method=6)
