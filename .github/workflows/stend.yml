@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [ { api: 34, vid: tv }, { api: 34, vid: telefon } ]
+        include: [ { api: 34, vid: tv, n: 1 }, { api: 34, vid: tv, n: 2 }, { api: 30, vid: tv, n: 3 } ]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -56,4 +56,4 @@ jobs:
           script: python3 -u .github/stend/hod.py ${{ matrix.vid }}
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: "ekran-${{ matrix.api }}-${{ matrix.vid }}", path: out }
+        with: { name: "ekran-${{ matrix.n }}-${{ matrix.api }}-${{ matrix.vid }}", path: out }

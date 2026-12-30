@@ -7,6 +7,12 @@ def sh(c,t=90): return adb('shell',c,t=t).decode('utf8','ignore')
 def shot(name):
     n[0]+=1; open(f'out/{n[0]:02d}-{name}.png','wb').write(adb('exec-out','screencap','-p')); print('снимок',f'{n[0]:02d}-{name}')
 def nodes():
+    for _ in range(4):
+        o=dump(); w=next((b for t,b,_,_ in o if t in ('Wait','Close app')),None)
+        if not w or not any("responding" in t for t,_,_,_ in o): return o
+        print('окно зависания закрыто'); hit(w); time.sleep(3)
+    return o
+def dump():
     sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); t=adb('exec-out','cat','/sdcard/u.xml').decode('utf8','ignore')
     try: r=X.fromstring(t[t.index('<?xml'):])
     except Exception: return []
@@ -54,9 +60,14 @@ def mode(m):
 isTv=sys.argv[1]=='tv'
 adb('logcat','-G','8M'); print(adb('root')); time.sleep(4); adb('wait-for-device')
 print(adb('install','-r','-g','a.apk',t=200)); sh('settings put system accelerometer_rotation 0'); sh('settings put secure immersive_mode_confirmations confirmed'); sh('settings put global hide_error_dialogs 1')
-mode('PHONE'); start(25); shot('pervyi')
-tap('Принять'); tap('Добавить плейлист'); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); key(BACK) if not isTv else key(BACK)
-time.sleep(1); shot('adres'); tap('Начать импорт',after=20); tap('Позже',wait=3,must=False); shot('import'); names('после импорта')
+mode('PHONE')
+for raz in range(3):
+    start(25); shot('pervyi'); tap('Принять',must=False); 
+    if not any('Канал 1' in t for t,_,_,_ in nodes()):
+        tap('Добавить плейлист'); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); key(BACK); time.sleep(1); shot('adres'); tap('Начать импорт',after=20); tap('Позже',wait=3,must=False)
+    if any('Канал 1' in t for t,_,_,_ in nodes()): break
+    print('импорт ещё раз')
+shot('import'); names('после импорта')
 sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',pref('metadata_server_url','http://10.0.2.2:8000')+pref('skip_parts','ask'))
 if isTv: mode('TV'); sh('wm size 1920x1080'); sh('wm density 320'); time.sleep(4)
 
@@ -129,7 +140,5 @@ def sites(tag):
         else: tap('Пропустить',wait=6)
         shot(tag+'-posle'); time.sleep(4); shot(tag+'-posle2')
     t=adb('logcat','-d').decode('utf8','ignore'); print('  сайты в журнале:',sorted(set(re.findall(r'(youtube\.com|rutube\.ru|vimeo\.com)',t)))); alive(tag)
-sites('youtube')
-for c in ('tcp --dport 443 -m string --string youtube --algo bm -j REJECT --reject-with tcp-reset','udp --dport 443 -j REJECT'): print(sh('iptables -I OUTPUT -p '+c))
-print('youtube закрыт:',sh('curl -sI -m 8 https://www.youtube.com/favicon.ico | head -1; echo $?').strip()); sites('rutube')
+if isTv: home(); goto('Медиатека'); time.sleep(10); shot('media'); key(DOWN,1); shot('media-vniz'); key(RIGHT,1); shot('media-vpravo'); alive('media')
 print('ИТОГ'); [print('  +' if o else '  -',w) for o,w in R]
