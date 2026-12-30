@@ -84,11 +84,11 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.metadata.HeadlineTitle
 import tv.own.owntv.features.live.ArchiveCornerTag
+import tv.own.owntv.features.live.ChannelGuide
 import tv.own.owntv.features.live.LivePlate
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.features.live.LiveStagePane
-import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.movies.movieTitleInfo
@@ -177,7 +177,7 @@ fun SearchScreen(
     onOpenSeries: (SeriesEntity) -> Unit,
     onChildFocused: () -> Unit,
     /** The channel panel is Live TV's own: its preview engine, guide data and Preview setting. */
-    liveVm: LiveViewModel,
+    liveVm: ChannelGuide,
     /** False while the fullscreen or mini player owns the picture. */
     previewEnabled: Boolean,
     vm: SearchViewModel = koinViewModel(),

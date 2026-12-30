@@ -724,8 +724,9 @@ fun EpgScreen(
                     // The row the cursor rests on is the chosen channel, and the preview, when on, plays it: the first
                     // one at once. Over the full-screen player the picture is the channel being watched: moving
                     // through the rows must not change it — only OK does.
-                    LaunchedEffect(focusedRow, effectivePreview, gridHasFocus, state.channels) {
-                        if (overlay || !gridHasFocus) return@LaunchedEffect
+                    LaunchedEffect(focusedRow, effectivePreview, previewEnabled, gridHasFocus, state.channels) {
+                        val chosen = tv.own.owntv.features.live.guideRowIsChosen(overlay, !previewEnabled, gridHasFocus)
+                        if (!chosen) return@LaunchedEffect
                         val ch = state.channels.getOrNull(focusedRow) ?: return@LaunchedEffect
                         if (previewArmed && previewChannel?.id == ch.id) return@LaunchedEffect
                         val rest = if (effectivePreview) PREVIEW_DWELL_MS else CHANNEL_REST_MS

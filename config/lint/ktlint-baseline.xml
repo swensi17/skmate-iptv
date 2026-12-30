@@ -75,8 +75,8 @@
         <error line="288" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="383" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="600" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="818" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="1048" column="29" source="standard:keyword-spacing" />
+        <error line="819" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="1049" column="29" source="standard:keyword-spacing" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
