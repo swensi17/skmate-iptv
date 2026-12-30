@@ -38,9 +38,9 @@ async function run(mode, ids, rut) {
       const byText = (s, t) => q(`(()=>{const e=Array.from(document.querySelectorAll(${JSON.stringify(s)})).find(x=>x.textContent.indexOf(${JSON.stringify(t)})>=0);if(e){e.focus();e.click()}return !!e})()`);
       await q(`document.querySelector('[data-focus="nav-settings"]').click()`); await sleep(1200); await byText("[data-focus]", "Плейлисты"); await sleep(900); if (!(await has('[data-focus="pl-1"]'))) { await byText(".st-sheet [data-focus]", "Плейлисты"); await sleep(900); }
 const press = async (sel, t) => { await q(`(()=>{const e=Array.from(document.querySelectorAll(${JSON.stringify(sel)})).find(x=>x.textContent.indexOf(${JSON.stringify(t)})>=0);if(e)e.focus()})()`); await L.key("Enter", 1000); };
-      await press('[data-focus="pl-1"]', ""); await press("[data-modal] [data-focus]", "Изменить"); await until('[data-focus="pe-url"]', 3000);
+for (let i = 0; i < 4 && !(await has(".pe-dialog")); i++) { if (await q(`Array.from(document.querySelectorAll("[data-focus]")).some(x=>x.textContent.trim()==="Изменить")`)) await press("[data-focus]", "Изменить"); else await press('[data-focus="pl-1"]', ""); }
       for (const f of ["pe-name", "pe-url"]) {
-        const box = () => q(`(()=>{const r=document.querySelector('[data-focus="${f}"]')?.closest('.in-field')?.getBoundingClientRect();return r?[Math.round(r.top),Math.round(r.bottom)]:null})()`);
+        const box = () => q(`(()=>{const r=document.querySelector('[data-focus="${f}"]')?.closest('.in-field, .entry-row, button')?.getBoundingClientRect();return r?[Math.round(r.top),Math.round(r.bottom)]:null})()`);
         await q(`document.querySelector('[data-focus="${f}"]')?.focus()`); const was = await box(); await L.key("Enter", 700); const up = await box(); await L.shot(`${tag}-${f}.jpg`);
         ok(`поле ${f} над клавиатурой`, !!up && up[1] <= 433 && up[0] >= 0, JSON.stringify([was, up])); await L.key("Escape", 700); const back = await box(); ok(`поле ${f} вернулось`, JSON.stringify(back) === JSON.stringify(was), JSON.stringify(back));
       }
