@@ -22,11 +22,51 @@ internal class GuideScan(private val candidates: List<EpgMatcher.Prepared>) {
         val letters = text.fold(0L) { mask, c -> mask or letterBit(c) }
         val words = tokens.fold(0L) { mask, word -> mask or (1L shl (word.hashCode() and BITS)) }
 
+        val hash = text.hashCode()
+        val tightHash = tight.hashCode()
+
+        /** 0 when the name has no digits. */
+        val digitHash = digitKey.hashCode()
+
         constructor(text: String) : this(text, EpgMatcher.digitRuns(text), EpgMatcher.tokens(text))
     }
 
-    private val names = Array(candidates.size) { i -> candidates[i].let { Name(it.normName, it.normNameDigits, it.normNameTokens) } }
-    private val ids = Array(candidates.size) { i -> candidates[i].let { Name(it.normId, it.normIdDigits, it.normIdTokens) } }
+    /** The guide's names as plain numbers side by side: most pairs are settled without opening either string. */
+    private class Names(private val all: List<Name>) {
+        private val length = IntArray(all.size) { all[it].text.length }
+        private val hash = IntArray(all.size) { all[it].text.hashCode() }
+        private val tight = IntArray(all.size) { all[it].tight.hashCode() }
+        private val digits = IntArray(all.size) { all[it].digitKey.hashCode() }
+        private val first = CharArray(all.size) { all[it].text.firstOrNull() ?: ' ' }
+        private val letters = LongArray(all.size) { all[it].letters }
+        private val words = LongArray(all.size) { all[it].words }
+
+        /** The score of [a] with name [i], or some value below [need] when it cannot reach that. */
+        fun score(a: Name, i: Int, need: Double): Double {
+            if (length[i] == 0) return 0.0
+            val named = hash[i] == a.hash || tight[i] == a.tightHash
+            if (!named) {
+                val sameDigits = digits[i] == a.digitHash
+                if (!sameDigits && a.digitHash != 0 && digits[i] != 0 && EpgMatcher.DIGIT_MISMATCH_CAP < need) return 0.0
+                if (words[i] and a.words == 0L && atMost(a, i) < need) return 0.0
+            }
+            return score(a, all[i], need, letters = atMost(a, i) >= need)
+        }
+
+        /** The most [EpgMatcher.jaroWinkler] can give: letters only one of the names has never match. */
+        private fun atMost(a: Name, i: Int): Double {
+            val la = a.text.length
+            val lb = length[i]
+            val matches = minOf(la - (a.letters and letters[i].inv()).countOneBits(), lb - (letters[i] and a.letters.inv()).countOneBits())
+            if (matches <= 0) return 0.0
+            val jaro = (matches.toDouble() / la + matches.toDouble() / lb + 1.0) / 3.0
+            return if (a.text[0] == first[i]) jaro + PREFIX_MOST * (1 - jaro) else jaro
+        }
+    }
+
+    private val names = Names(candidates.map { Name(it.normName, it.normNameDigits, it.normNameTokens) })
+    private val ids = Names(candidates.map { Name(it.normId, it.normIdDigits, it.normIdTokens) })
+    private val shifts = IntArray(candidates.size) { candidates[it].shift }
 
     fun best(channelName: String, minScore: Double): EpgMatcher.Result? = best(key(channelName), minScore)
 
@@ -36,9 +76,9 @@ internal class GuideScan(private val candidates: List<EpgMatcher.Prepared>) {
         var found = -1
         var foundScore = 0.0
         for (i in candidates.indices) {
-            val penalty = if (candidates[i].shift != key.shift) EpgMatcher.TZ_MISMATCH_PENALTY else 0.0
+            val penalty = if (shifts[i] != key.shift) EpgMatcher.TZ_MISMATCH_PENALTY else 0.0
             val need = maxOf(minScore, foundScore) + penalty - ROUNDING
-            val score = maxOf(score(target, names[i], need), score(target, ids[i], need)) - penalty
+            val score = maxOf(names.score(target, i, need), ids.score(target, i, need)) - penalty
             if (score >= minScore && (found < 0 || score > foundScore)) {
                 found = i
                 foundScore = score
@@ -46,32 +86,6 @@ internal class GuideScan(private val candidates: List<EpgMatcher.Prepared>) {
             }
         }
         return candidates.getOrNull(found)?.let { EpgMatcher.Result(it.epgChannelId, it.displayName, foundScore) }
-    }
-
-    /** The score of the pair, or some value below [need] when it cannot reach that. */
-    private fun score(a: Name, b: Name, need: Double): Double {
-        if (a.text.isEmpty() || b.text.isEmpty()) return 0.0
-        if (a.text == b.text) return 1.0
-        if (a.text.length > SPACED_FROM && a.tight == b.tight) return EpgMatcher.SPACING_ONLY
-        val cap = when {
-            a.digitKey == b.digitKey -> 1.0
-            a.digitKey.isNotEmpty() && b.digitKey.isNotEmpty() -> EpgMatcher.DIGIT_MISMATCH_CAP
-            else -> EpgMatcher.DIGIT_MISSING_CAP
-        }
-        if (cap < need) return 0.0
-        val letters = if (atMost(a, b) < need) 0.0 else jaroWinkler(a.text, b.text)
-        val words = if (a.words and b.words == 0L) 0.0 else 2.0 * a.tokens.count { it in b.tokens } / (a.tokens.size + b.tokens.size)
-        return minOf(maxOf(letters, words), cap)
-    }
-
-    /** The most [EpgMatcher.jaroWinkler] can give: letters only one of the names has never match. */
-    private fun atMost(a: Name, b: Name): Double {
-        val la = a.text.length
-        val lb = b.text.length
-        val matches = minOf(la - (a.letters and b.letters.inv()).countOneBits(), lb - (b.letters and a.letters.inv()).countOneBits())
-        if (matches <= 0) return 0.0
-        val jaro = (matches.toDouble() / la + matches.toDouble() / lb + 1.0) / 3.0
-        return if (a.text[0] == b.text[0]) jaro + PREFIX_MOST * (1 - jaro) else jaro
     }
 
     private companion object {
@@ -82,6 +96,21 @@ internal class GuideScan(private val candidates: List<EpgMatcher.Prepared>) {
         /** Room for the last digit of a sum of fractions, so a pair on the very edge is scored in full. */
         const val ROUNDING = 1e-9
         const val DIGITS_AT = 20
+
+        /** The pair in full; [letters] is false when their spelling alone cannot bring it to [need]. */
+        fun score(a: Name, b: Name, need: Double, letters: Boolean): Double {
+            if (a.text == b.text) return 1.0
+            if (a.text.length > SPACED_FROM && a.tight == b.tight) return EpgMatcher.SPACING_ONLY
+            val cap = when {
+                a.digitKey == b.digitKey -> 1.0
+                a.digitKey.isNotEmpty() && b.digitKey.isNotEmpty() -> EpgMatcher.DIGIT_MISMATCH_CAP
+                else -> EpgMatcher.DIGIT_MISSING_CAP
+            }
+            if (cap < need) return 0.0
+            val spelling = if (letters) jaroWinkler(a.text, b.text) else 0.0
+            val common = 2.0 * a.tokens.count { it in b.tokens } / (a.tokens.size + b.tokens.size)
+            return minOf(maxOf(spelling, common), cap)
+        }
 
         /** Latin and Cyrillic letters and the digits each have a bit of their own; other scripts share them. */
         fun letterBit(c: Char): Long = 1L shl (if (c in '0'..'9') DIGITS_AT + (c - '0') else c.code and BITS)
