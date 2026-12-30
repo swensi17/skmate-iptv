@@ -80,7 +80,7 @@ class GuideAutoLink(
             return 0
         }
         val outcome = EpgAutoMatcher(channelDao, guideCandidates())
-            .run(cust, playlistIds, applyWithoutProgrammes = true)
+            .run(cust, playlistIds, applyWithoutProgrammes = true, minScore = EpgMatcher.AUTO_THRESHOLD)
         val matches = outcome.applied.mapNotNull { (key, epgId) ->
             epgId.trim().lowercase().takeIf { it.isNotEmpty() }?.let { key to it }
         }.toMap()
@@ -95,7 +95,7 @@ class GuideAutoLink(
         // Counted with the links just made: without them the next launch saw a change and scanned it all again.
         val links = customize.observe(pid, MediaType.LIVE).first().epgMatches.size
         settings.setGuideAutoLinkKey("$scanned|$links")
-        Log.i(TAG, "linked ${matches.size} channels by name, $moved off empty guide entries (review left: ${outcome.review.size})")
+        Log.i(TAG, "linked ${matches.size} channels by name, $moved off empty guide entries")
         askSpare(pid, playlistIds)
         matches.size + moved
     }.getOrElse {

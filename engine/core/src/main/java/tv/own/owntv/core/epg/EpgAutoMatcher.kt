@@ -71,6 +71,8 @@ class EpgAutoMatcher(
          * [GuideAutoLink] passes true and fills the programmes itself; the user's "Match EPG" keeps false.
          */
         applyWithoutProgrammes: Boolean = false,
+        /** Matches below this are not looked for: a run nobody is shown the doubtful ones of asks for the sure ones only. */
+        minScore: Double = EpgMatcher.REVIEW_THRESHOLD,
     ): AutoMatchOutcome {
         val startedAt = SystemClock.elapsedRealtime()
         val candidates = guideCandidates.all()
@@ -90,8 +92,11 @@ class EpgAutoMatcher(
             // comparisons on a full lineup and minutes of spinner on TV silicon if it runs unfiltered.
             val unmatched = channels.filter { needsMatch(it, cust, idsWithProgrammes) }
             val exact = GuideCandidates.exactIndex(candidates)
-            val scored = EpgMatcher.bestEpgMatchBulk(unmatched.map { it.matchName }, prepared)
-            val best = unmatched.mapIndexed { i, ch -> exactResult(exact, ch.matchName) ?: scored[i] }
+            val sure = unmatched.map { exactResult(exact, it.matchName) }
+            // Only the channels no guide names to the letter are compared with every name in it.
+            val rest = unmatched.filterIndexed { i, _ -> sure[i] == null }
+            val scored = EpgMatcher.bestEpgMatchBulk(rest.map { it.matchName }, prepared, minScore).iterator()
+            val best = sure.map { it ?: scored.next() }
 
             val applied = mutableListOf<Pair<String, String>>()
             val review = mutableListOf<AutoMatchSuggestion>()

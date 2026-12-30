@@ -4,6 +4,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 
 /**
  * Smart EPG matching: pairs a channel with a guide channel by *name* when the provider's
@@ -109,7 +110,7 @@ object EpgMatcher {
     private const val MAX_TZ_SHIFT = 12
 
     /** Taken off a score when the two time-zone shifts differ, so the same shift is preferred. */
-    private const val TZ_MISMATCH_PENALTY = 0.03
+    internal const val TZ_MISMATCH_PENALTY = 0.03
 
     private val BRACKETS = Regex("[\\[(\\{][^\\])}]*[\\])}]")
     private val SEPARATORS = Regex("[._\\-:|/+]")
@@ -177,13 +178,13 @@ object EpgMatcher {
     private val DIGIT_RUN = Regex("\\p{N}+")
 
     /** Two names that differ only in spacing: sure enough to link on its own. */
-    private const val SPACING_ONLY = 0.97
+    internal const val SPACING_ONLY = 0.97
 
     /** Different channel numbers ("MTV 2" vs "MTV 3") can never even reach review. */
-    private const val DIGIT_MISMATCH_CAP = 0.60
+    internal const val DIGIT_MISMATCH_CAP = 0.60
 
     /** A number on only one side ("MTV" vs "MTV 2") stays below auto-apply — review at best. */
-    private const val DIGIT_MISSING_CAP = 0.90
+    internal const val DIGIT_MISSING_CAP = 0.90
 
     /**
      * Similarity of two already-normalized names (0..1): the better of Jaro-Winkler (typos,
@@ -343,24 +344,7 @@ object EpgMatcher {
         channelName: String,
         candidates: List<Prepared>,
         minScore: Double = REVIEW_THRESHOLD,
-    ): Result? {
-        val target = normalizeForEpg(channelName)
-        if (target.isEmpty()) return null
-        val targetDigits = digitRuns(target)
-        val targetTokens = tokens(target)
-        val targetShift = tzShift(channelName)
-        var best: Result? = null
-        for (c in candidates) {
-            val byName = scoreNormalized(target, c.normName, targetDigits, c.normNameDigits, targetTokens, c.normNameTokens)
-            val byId = scoreNormalized(target, c.normId, targetDigits, c.normIdDigits, targetTokens, c.normIdTokens)
-            val score = maxOf(byName, byId) - if (c.shift != targetShift) TZ_MISMATCH_PENALTY else 0.0
-            if (score >= minScore && (best == null || score > best.score)) {
-                best = Result(c.epgChannelId, c.displayName, score)
-                if (score == 1.0) break // perfect match — can't beat it
-            }
-        }
-        return best
-    }
+    ): Result? = GuideScan(candidates).best(channelName, minScore)
 
     /**
      * [bestEpgMatchPrepared] for a whole catalogue at once, scored across all cores.
@@ -383,22 +367,24 @@ object EpgMatcher {
         minScore: Double = REVIEW_THRESHOLD,
     ): List<Result?> {
         if (channelNames.isEmpty() || candidates.isEmpty()) return List(channelNames.size) { null }
-        if (channelNames.size < PARALLEL_MIN_ITEMS) {
-            return channelNames.map { bestEpgMatchPrepared(it, candidates, minScore) }
-        }
+        val scan = GuideScan(candidates)
+        // "X HD", "X FHD" and "X 4K" are one name to the matcher: it is looked up once.
+        val asked = channelNames.map(scan::key)
+        val distinct = asked.toSet().toList()
         // Half the cores: the scan runs in the background (often right at start-up), and taking every core left
         // a weak TV's interface without one, which froze it until the system closed the app.
-        val workers = kotlin.math.max(1, Runtime.getRuntime().availableProcessors() / 2)
-        val chunkSize = (channelNames.size + workers - 1) / workers
-        return coroutineScope {
-            channelNames.chunked(chunkSize)
+        val workers = if (distinct.size < PARALLEL_MIN_ITEMS) 1 else maxOf(1, Runtime.getRuntime().availableProcessors() / 2)
+        val found = coroutineScope {
+            distinct.chunked((distinct.size + workers - 1) / workers)
                 .map { chunk ->
                     async(Dispatchers.Default) {
-                        chunk.map { bestEpgMatchPrepared(it, candidates, minScore) }
+                        chunk.map { ensureActive(); scan.best(it, minScore) }
                     }
                 }
                 .flatMap { it.await() }
         }
+        val byKey = distinct.zip(found).toMap()
+        return asked.map(byKey::get)
     }
 
     /**

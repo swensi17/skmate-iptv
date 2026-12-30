@@ -2473,7 +2473,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${over.size} old guide links over the playlist's own id removed
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	GuideAutoLink
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	auto-link failed
-1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	linked ${matches.size} channels by name, $moved off empty guide entries (review left: ${outcome.review.size})
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	linked ${matches.size} channels by name, $moved off empty guide entries
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	|
 3	empty	core/src/main/java/tv/own/owntv/core/epg/GuideCandidates.kt	\0
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideCandidates.kt	Guide candidate limit $limit reached (named=${named.size} withProgrammes=${withProgrammes.size}) — list truncated
@@ -2512,6 +2512,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	yu
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	zh
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuidePick.kt	абвгдезийклмнопрстуфхыэіїєґў
+3	empty	core/src/main/java/tv/own/owntv/core/epg/GuideScan.kt	\0
 1	empty	core/src/main/java/tv/own/owntv/core/epg/LogoFiles.kt	\0
 1	uri	core/src/main/java/tv/own/owntv/core/epg/LogoFiles.kt	$base/${Uri.encode(it)}
 1	file-path	core/src/main/java/tv/own/owntv/core/epg/LogoFiles.kt	$name.part
