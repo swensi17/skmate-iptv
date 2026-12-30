@@ -1520,7 +1520,7 @@ def kino30():
         was=f
     say('down',seen); ok('the cursor goes down the rows',len(set(seen))>10,len(set(seen))); memory('kn-foot')
     for i in range(len(seen)+2): key(19,wait=.35)
-    snap('kn-up'); ok('and up again to the head',re.search('Поиск|Источник|Фильмы и сериалы',focused()) is not None,focused()[:80])
+    snap('kn-up'); ok('and up again to the head',(lambda t:'Топ-10' in t and 'Студии' in t)(texts(still_dump())),focused()[:80])
     # the source: world classics, the first film plays
     n=find(still_dump(),'^Источник'); ok('the filter of sources',n is not None)
     if n is not None: tap(n); snap('kn-from'); ok('world classics are a source',press('^Мировая классика',10)); time.sleep(4); snap('kn-world')
