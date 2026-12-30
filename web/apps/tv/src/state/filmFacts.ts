@@ -239,8 +239,10 @@ export function lookupFacts(item: Movie | Show, type: ArtKind, s: FactsSettings,
   return work;
 }
 
-/** The still behind the page: no wider than the screen it is drawn on, and the smaller one on the oldest TVs. */
-export const stillUrl = (path: string, compact: boolean): string => `${IMAGE_BASE}/${compact || OLD_TV ? "w780" : "w1280"}${path}`;
+/** The light look (Settings), as platform/look.ts writes it on the root before the first frame. */
+export const liteLook = (): boolean => typeof document !== "undefined" && document.documentElement?.getAttribute?.("data-look") === "lite";
+/** The still behind the page: no wider than the screen it is drawn on, and the smaller one on the oldest TVs and in the light look, where it stands 640 wide. */
+export const stillUrl = (path: string, compact: boolean): string => `${IMAGE_BASE}/${compact || OLD_TV || liteLook() ? "w780" : "w1280"}${path}`;
 /** TMDB draws its SVG names as PNG too, and every TV shows that. */
 export const logoUrl = (path: string): string => `${IMAGE_BASE}/w500${path.replace(/\.svg$/, ".png")}`;
 export const photoUrl = (path: string): string => `${IMAGE_BASE}/w185${path}`;

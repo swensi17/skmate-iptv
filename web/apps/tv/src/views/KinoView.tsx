@@ -2,12 +2,13 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, isBack, Menu, MenuItem, runGate, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
-import { countryName, lookedAt } from "../state/filmFacts";
+import { countryName, liteLook, lookedAt } from "../state/filmFacts";
 import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, bigStill, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
 import { lookTube } from "../state/rutube";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
+import { OLD_TV } from "../platform/oldTv";
 import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
@@ -22,7 +23,7 @@ const LOOK = { poster: "kn-v", wide: "kn-w", top: "kn-t", big: "kn-b", studio: "
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type Asked = "from" | "cat" | "type" | "genre" | "decade" | "country" | "order";
 /** Where the hall was left: a film opened from it returns there. */
-const stood: { pick: KinoPick; query: string; focus: string | null; top: number; left: Record<string, number>; /** The rows that stood in the window as the library was left. */ rows: string[]; /** The tile the open studio, collection or channel was entered by. */ from: { focus: string; top: number } | null } = { pick: NO_PICK, query: "", focus: null, top: 0, left: {}, rows: [], from: null };
+const stood: { pick: KinoPick; query: string; focus: string | null; top: number; left: Record<string, number>; /** The rows that stood in the window as the library was left. */ rows: string[]; /** The tile the open studio, collection or channel was entered by. */ from: { focus: string; top: number } | null; /** The row a phone shows in the light look. */ shelf: string | null } = { pick: NO_PICK, query: "", focus: null, top: 0, left: {}, rows: [], from: null, shelf: null };
 
 /** "52:46", "1:03:10". */
 /** "2026-12" as "декабрь 2026"; of an old video only the year is known. */
@@ -109,10 +110,15 @@ function Strip(p: { id: string; name: string; full: boolean; children: Component
 /** The category holds more than its row shows. */
 const moreInside = (row: KinoRow): boolean => { const x = row.tube; if (!x) return false; const own = new Set((x.films ?? []).map((it) => it.id)); return x.count + own.size > row.items.filter((it) => isClip(it) || own.has(it.id)).length; };
 
-/** A row is made so far before the window comes to it, and emptied so far behind: about two screens. */
+/** A row is made so far before the window comes to it, and emptied so far behind: about two screens, less in the light look. */
 const NEAR = 700, FAR = 1600;
+export const farOf = (lite: boolean): number => (lite ? NEAR : FAR);
 /** As a row comes near it gets the cards the window shows of it; the rest once ▲ ▼ are let go. */
 const SHOWN = 9;
+/** A row by its name alone; [of] is null for what was not watched to the end. */
+interface Shelf { id: string; name: string; of: KinoRow | KinoTiles | null }
+/** The shelf chosen before, or the first one when that row is empty now. */
+export const shelfOf = <T extends { id: string }>(all: readonly T[], id: string | null): T | null => all.find((x) => x.id === id) ?? all[0] ?? null;
 /** One row: its cards are made once it is near the window, and go when it is left far behind; its place stays as high as it was. */
 function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -126,7 +132,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
     if (!el) return;
     const page = el.closest(".kn-page");
     if (!near) return whenNear(el, page, NEAR, () => { setWhole(!!stood.left[p.row.id]); setNear(true); });
-    return whenFar(el, page, FAR, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return; high.current = el.offsetHeight; setNear(false); });
+    return whenFar(el, page, farOf(OLD_TV || liteLook()), () => { if (el.contains(document.activeElement) || !el.offsetHeight) return; high.current = el.offsetHeight; setNear(false); });
   }, [near]);
   return (
     <section class={`kn-row ${LOOK[p.row.look]}`} data-row={p.row.id} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>
@@ -137,7 +143,6 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
         {near && whole && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
           <button class="kn-card kn-w kn-all" data-focus={`kn-${p.row.id}-all`} onClick={() => p.onTube((p.row as KinoRow).tube as KinoTube)}>
             <span class="kn-pic">
-              {p.row.items.slice(0, 1).map((it) => <Pic key={it.id} src={it.poster} />)}
               <span class="kn-veil"><b>{p.row.tube.count > 0 ? kinoWords().clips : kinoWords().all}</b><span>{p.row.tube.count + (p.row.tube.films?.length ?? 0)}</span></span>
             </span>
           </button>
@@ -175,6 +180,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const [pick, setPickState] = useState<KinoPick>(stood.pick);
   const [asked, setAsked] = useState<Asked | null>(null);
   const [query, setQueryState] = useState(stood.query);
+  const [, setShelf] = useState(stood.shelf);
   const setQuery = (v: string) => { if (v === stood.query) return; stood.query = v; setQueryState(v); if (root.current) root.current.scrollTop = 0; stood.top = 0; };
   /** The channel opened whole, and a mark that changes with every page of it. */
   const [tubeRound, setTubeRound] = useState(0), [tubeFailed, setTubeFailed] = useState(false);
@@ -372,6 +378,15 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
       </div>
     </>
   );
+  const contCard = (r: Progress) => (
+    <button class="kn-card kn-w" key={r.itemId} data-focus={`kn-cont-${r.itemId}`} onClick={() => p.onContinue(r)}>
+      <span class="kn-pic"><Poster src={stillOf(r.item as KinoItem, "w500") ?? r.poster} name={r.name} /><span class="kn-bar"><i style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span></span>
+      <RunName class="kn-name" text={r.name} />
+    </button>
+  );
+  /** A phone in the light look: the names of the rows in one line, under it the chosen row as a grid. */
+  const shelves = compact && liteLook() ? (p.continued.length > 0 ? [{ id: "cont", name: t("vodContinue"), of: null }] : [] as Shelf[]).concat((favs ? [favs, ...rows] : rows).map((r) => ({ id: r.id, name: r.name, of: r }))) : null;
+  const shelf = shelves ? shelfOf(shelves, stood.shelf) : null;
   return (
     <div class="screen kino" onKeyDownCapture={keys.onKeyDown} onWheel={keys.onWheel} onFocusIn={keys.onFocusIn}>
       {compact ? null : head}
@@ -386,18 +401,32 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
             <KinoGrid key={`${pick.tube ?? ""}|${wide}`} items={grid} wide={wide} page={root} top={stood.top} card={(it) => <Card key={it.id} it={it} id={`kn-g-${it.id}`} look={wide ? "wide" : "poster"} onOpen={open} />} />
             {tubeFailed && tube ? <div class="kn-note"><button class="st-focusable kn-chip" data-focus="kn-again" onClick={more}><span>{t("playerRetry")}</span></button></div> : null}
           </>)
+        : shelves && shelf ? (
+          <>
+            <div class="kn-chips kn-shelves" role="tablist">
+              {shelves.map((x) => <button key={x.id} role="tab" aria-selected={x === shelf} class={`st-focusable kn-chip${x === shelf ? " on" : ""}`} data-focus={`kn-sh-${x.id}`} onClick={() => { stood.shelf = x.id; setShelf(x.id); }}><span>{x.name}</span></button>)}
+            </div>
+            <div class="kn-shelf" key={shelf.id} onKeyDown={(e) => {
+              // ▲ from the first line of the grid goes to the chosen name, not to the one that happens to stand over the card.
+              const on = (e.target as HTMLElement).closest<HTMLElement>(".kn-card"), first = on?.parentElement?.querySelector<HTMLElement>(".kn-card");
+              if (e.keyCode !== 38 || !on || !first || on.offsetTop !== first.offsetTop) return;
+              e.preventDefault(); e.stopPropagation();
+              focusFirst(root.current ?? document, `kn-sh-${shelf.id}`);
+            }}>
+              {!shelf.of ? <div class="kn-grid wide">{p.continued.map(contCard)}</div>
+                : "tiles" in shelf.of ? <div class="kn-grid kn-tiles">{shelf.of.tiles.map((x) => <Tile key={x.id} tile={x} id={`kn-${shelf.id}-${x.id}`} look={(shelf.of as KinoTiles).look} onOpen={enter} />)}</div>
+                : <KinoGrid items={shelf.of.items} wide={shelf.of.look === "wide"} page={root} top={stood.top} card={(it) => <Card key={it.id} it={it} id={`kn-${shelf.id}-${it.id}`} look={(shelf.of as KinoRow).look === "wide" ? "wide" : "poster"} onOpen={open} />} />}
+              {shelf.of && "tube" in shelf.of && shelf.of.tube && moreInside(shelf.of) ? <button class="st-focusable kn-chip kn-rest" data-focus={`kn-${shelf.id}-all`} onClick={() => enterTube((shelf.of as KinoRow).tube as KinoTube)}><span>{shelf.of.tube.count > 0 ? W.clips : W.all}</span></button> : null}
+            </div>
+          </>
+        )
         : (
           <>
             {p.continued.length > 0 ? (
               <section class="kn-row kn-w">
                 <h3>{t("vodContinue")}</h3>
                 <Strip id="cont" name={t("vodContinue")} full>
-                  {p.continued.map((r) => (
-                    <button class="kn-card kn-w" key={r.itemId} data-focus={`kn-cont-${r.itemId}`} onClick={() => p.onContinue(r)}>
-                      <span class="kn-pic"><Poster src={stillOf(r.item as KinoItem, "w500") ?? r.poster} name={r.name} /><span class="kn-bar"><i style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span></span>
-                      <RunName class="kn-name" text={r.name} />
-                    </button>
-                  ))}
+                  {p.continued.map(contCard)}
                 </Strip>
               </section>
             ) : null}
