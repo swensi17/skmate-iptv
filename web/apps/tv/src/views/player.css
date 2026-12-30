@@ -135,7 +135,7 @@
 
 /* Paused: one calm mark, 96 dp (173) on #66000000, the 44 dp (79) glyph. */
 /* The controls show the pause themselves. */
-.player:has(.tb-hud:not(.out)) .pv-paused { display: none; }
+.tb-hud:not(.out) ~ .pv-paused { display: none; }
 .pv-paused { position: absolute; left: 50%; top: 50%; z-index: 3; width: 173px; height: 173px; margin: -86px 0 0 -86px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .4); display: flex; align-items: center; justify-content: center; color: #fff; animation: st-fade-in 160ms linear both; }
 
 /* Opening: a quiet white spinner, 48 dp (86). The line after 10 s of a stall. */

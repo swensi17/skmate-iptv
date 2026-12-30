@@ -1302,7 +1302,6 @@ export function PlayerView(p: Props) {
         <CornerClock size={settings.clockSize} weight={settings.clockWeight} bg={settings.clockBg} color={settings.clockColor} alpha={settings.clockAlpha} corner={settings.clockCorner} />
       ) : null}
       {recording ? <RecBadge /> : null}
-      {paused && !failed && !inert ? <PauseMark /> : null}
 
       {/* Top-start: the digits being typed, or what they found. */}
       {digits !== "" || tuneNote ? (
@@ -1358,6 +1357,8 @@ export function PlayerView(p: Props) {
           </div>
         )}
       </Presence>
+      {/* After the controls: they hide it, a paused button of theirs says the same (player.css). */}
+      {paused && !failed && !inert ? <PauseMark /> : null}
 
       {failed ? <PlayerError quiet={panel !== null} frame={dock} onRetry={retry} retryId="pl-retry" reason={reason} /> : null}
 
