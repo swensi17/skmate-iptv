@@ -409,10 +409,9 @@ label.st-field { cursor: text; }
 .st-progress.flat > i { background: rgb(var(--st-ink-rgb)); }
 
 /* ===================================================================================================================
- * Older base classes the current screens still use (.rail, .row, .btn, .seg, the virtual list). Screen agents move
+ * Older base classes the current screens still use (.row, .btn, .seg, the virtual list). Screen agents move
  * their screens to the st-* classes above; these stay until nothing uses them.
  * =================================================================================================================== */
-.rail { position: absolute; left: 0; top: 0; bottom: 0; width: 120px; background: var(--panel); display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 48px; }
 .row:focus, .btn:focus { background: var(--focus-fill); color: var(--focus-text); outline: none; }
 .row, .btn { transition: background-color 120ms linear, color 120ms linear; }
 

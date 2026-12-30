@@ -181,7 +181,6 @@ export function PreviewPane(p: {
           <>
             <span class="hp-logo"><ChannelLogo channel={channel} tile /></span>
             {live && address !== null ? <PreviewVideo key={address} channel={live} settings={settings} stage recording={recorded} onAt={p.onLeftAt} onLost={() => setLost(recorded?.url ?? null)} /> : null}
-            <div class="hp-shade" />
             <div class="hp-facts">{recorded ? <span class="hp-fact" aria-label={t("homeArchive")}><Icon name="history" size={22} /></span>
               : <span class="hp-fact" aria-label={t("homeLive")}><Mark shapes={ON_AIR} size={22} /></span>}</div>
             <div class="hp-chan">
