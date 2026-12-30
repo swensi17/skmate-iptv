@@ -15,6 +15,13 @@ class TouchNavTest {
         assertFalse(isFinger(InputDevice.SOURCE_TOUCHPAD, MotionEvent.TOOL_TYPE_FINGER))
     }
 
+    @Test fun `a mouse and an air remote are the cursor, a finger is not`() {
+        assertTrue(isCursor(InputDevice.SOURCE_MOUSE, MotionEvent.TOOL_TYPE_UNKNOWN))
+        assertTrue(isCursor(InputDevice.SOURCE_TOUCHSCREEN, MotionEvent.TOOL_TYPE_MOUSE))
+        assertFalse(isCursor(InputDevice.SOURCE_TOUCHSCREEN, MotionEvent.TOOL_TYPE_FINGER))
+        assertFalse(isCursor(InputDevice.SOURCE_DPAD, MotionEvent.TOOL_TYPE_UNKNOWN))
+    }
+
     @Test fun `a key of the remote puts the buttons away`() {
         assertTrue(isRemote(KeyEvent.KEYCODE_DPAD_DOWN, 0))
         assertTrue(isRemote(KeyEvent.KEYCODE_BACK, 0))

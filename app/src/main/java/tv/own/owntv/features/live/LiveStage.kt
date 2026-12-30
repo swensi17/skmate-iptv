@@ -91,6 +91,8 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.features.shell.awayFromMenu
 import tv.own.owntv.features.shell.isUpPress
+import tv.own.owntv.features.shell.keepsTaps
+import tv.own.owntv.features.shell.panelEndLine
 import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ChannelSpinner
@@ -421,7 +423,7 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
     }
 }
 
-/** The channel rows stand beside the open categories, where there is little room for a name. */
+/** The channel rows stand in a narrow column, where there is little room for a name. */
 internal val LocalNarrowRows = androidx.compose.runtime.compositionLocalOf { false }
 
 /** What the archive mark says: "Archive 7", or only the days beside the clock. */
@@ -1115,7 +1117,7 @@ internal fun LiveCategories(
                     // TV-box style: a full-height strip of the screen's own grey, not a floating card.
                     sheet && tv.own.owntv.features.shell.TvBoxNav -> Modifier.background(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) tv.own.owntv.features.shell.components.TvBoxPanelLight else tv.own.owntv.ui.theme.DarkGround.fill(androidx.compose.ui.graphics.Color(0xFF232629)))
                         // The page's own colour, set off from the screen by a hairline on its open side.
-                        .drawBehind { drawRect(androidx.compose.ui.graphics.Color(0x14000000), topLeft = androidx.compose.ui.geometry.Offset(drawContext.size.width - 1.mpx.toPx(), 0f), size = androidx.compose.ui.geometry.Size(1.mpx.toPx(), drawContext.size.height)) }.padding(top = 30.mpx)
+                        .panelEndLine(StageColors.Ink).keepsTaps().padding(top = 30.mpx)
                     sheet -> Modifier.stageGlass(StageRadii.Sheet, overContent = true).padding(horizontal = 16.mpx, vertical = 26.mpx)
                     else -> Modifier
                 },

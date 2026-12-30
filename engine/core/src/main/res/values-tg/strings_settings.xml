@@ -1717,7 +1717,6 @@
     <string name="about_disclaimer_title">Рад кардани масъулият</string>
     <string name="about_disclaimer">Барнома канал ва контенти худро надорад: шумо манбаъҳои худро илова мекунед.</string>
     <string name="settings_motion_auto">Ба дастгоҳ мутобиқ шудан</string>
-    <string name="settings_motion_auto_desc">Дар приставкаи суст ё ҳангоми сустӣ аниматсия худаш хомӯш мешавад, дар муқаррарӣ фаъол аст</string>
     <string name="settings_motion_auto_off_now">Дастгоҳ суст аст, аниматсия хомӯш</string>
     <string name="settings_player_clock">Соат болои видео</string>
     <string name="settings_player_clock_description">Вақт дар кунҷи экран</string>

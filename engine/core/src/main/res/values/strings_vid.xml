@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Setting: how much is drawn on the screens. Not the same as the setting "Design". -->
+    <string name="look_title">Interface look</string>
+    <!-- A choice: the light look, for weak devices. -->
+    <string name="look_light">Light</string>
+    <!-- A choice: the full look. -->
+    <string name="look_full">Full</string>
+    <!-- Under the setting when Auto chose the light look. -->
+    <string name="look_now_light">Light now</string>
+    <!-- Under the setting when Auto chose the full look. -->
+    <string name="look_now_full">Full now</string>
+    <!-- Under the setting "Adapt to the device": what happens to the animations. -->
+    <string name="motion_auto_short">Short on a weak box, off when frames drop</string>
+</resources>

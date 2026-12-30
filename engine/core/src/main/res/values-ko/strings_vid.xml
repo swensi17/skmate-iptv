@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">화면 모양</string>
+    <string name="look_light">가볍게</string>
+    <string name="look_full">전체</string>
+    <string name="look_now_light">지금은 가볍게</string>
+    <string name="look_now_full">지금은 전체</string>
+    <string name="motion_auto_short">느린 기기에서는 짧게, 끊기면 끔</string>
+</resources>

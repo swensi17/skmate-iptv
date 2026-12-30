@@ -1717,7 +1717,6 @@
     <string name="about_disclaimer_title">Жауапкершіліктен бас тарту</string>
     <string name="about_disclaimer">Қолданбада өз арнасы мен контенті жоқ: дереккөздеріңізді өзіңіз қосасыз.</string>
     <string name="settings_motion_auto">Құрылғыға бейімделу</string>
-    <string name="settings_motion_auto_desc">Әлсіз приставкада не кідіргенде анимация өзі өшеді, қалыптысында қосулы</string>
     <string name="settings_motion_auto_off_now">Құрылғы әлсіз, анимация өшірулі</string>
     <string name="settings_player_clock">Бейне үстіндегі сағат</string>
     <string name="settings_player_clock_description">Экран бұрышындағы уақыт</string>

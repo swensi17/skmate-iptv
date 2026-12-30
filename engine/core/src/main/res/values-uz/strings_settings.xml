@@ -1717,7 +1717,6 @@
     <string name="about_disclaimer_title">Masʼuliyatni rad etish</string>
     <string name="about_disclaimer">Ilovada oʻz kanallari va kontenti yoʻq: manbalarni oʻzingiz qoʻshasiz.</string>
     <string name="settings_motion_auto">Qurilmaga moslashish</string>
-    <string name="settings_motion_auto_desc">Kuchsiz pristavkada yoki qotganda animatsiya oʻzi oʻchadi, yaxshisida yoqiq</string>
     <string name="settings_motion_auto_off_now">Qurilma kuchsiz, animatsiya oʻchirilgan</string>
     <string name="settings_player_clock">Video ustida soat</string>
     <string name="settings_player_clock_description">Ekran burchagida vaqt</string>

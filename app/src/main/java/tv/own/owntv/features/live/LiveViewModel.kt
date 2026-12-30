@@ -3151,11 +3151,16 @@ class LiveViewModel(
     }
 
     fun stopPreview() {
+        holdPreview()
+        _previewChannel.value = null
+    }
+
+    /** Stops the channel in the pane and keeps it as the pane's: it plays again as soon as the pane may play. */
+    fun holdPreview() {
         hopArmed = false
         dropPendingZap()
         leaveArchive()
         live.stop() // both engines, every watcher and the give-up alarm, and the reconnect link
-        _previewChannel.value = null
     }
 
     /**

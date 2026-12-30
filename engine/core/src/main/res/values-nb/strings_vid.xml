@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Visning</string>
+    <string name="look_light">Lett</string>
+    <string name="look_full">Full</string>
+    <string name="look_now_light">Lett nå</string>
+    <string name="look_now_full">Full nå</string>
+    <string name="motion_auto_short">Korte på en svak boks, av når det hakker</string>
+</resources>

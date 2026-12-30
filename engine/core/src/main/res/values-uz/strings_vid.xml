@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Interfeys koʻrinishi</string>
+    <string name="look_light">Yengil</string>
+    <string name="look_full">Toʻliq</string>
+    <string name="look_now_light">Hozir yengil</string>
+    <string name="look_now_full">Hozir toʻliq</string>
+    <string name="motion_auto_short">Kuchsiz pristavkada qisqa, qotganda oʻchiq</string>
+</resources>

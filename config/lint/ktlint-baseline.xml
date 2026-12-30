@@ -38,7 +38,7 @@
         <error line="60" column="15" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/MainActivity.kt">
-        <error line="220" column="27" source="standard:property-naming" />
+        <error line="225" column="27" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/OwnTVApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -385,8 +385,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
-        <error line="410" column="11" source="standard:property-naming" />
-        <error line="674" column="1" source="standard:kdoc" />
+        <error line="409" column="11" source="standard:property-naming" />
+        <error line="621" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="107" column="5" source="standard:spacing-between-declarations-with-comments" />
@@ -431,11 +431,10 @@
         <error line="316" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
-        <error line="2596" column="35" source="standard:wrapping" />
-        <error line="3144" column="19" source="standard:property-naming" />
-        <error line="3159" column="1" source="standard:kdoc" />
-        <error line="3165" column="19" source="standard:property-naming" />
-        <error line="3166" column="19" source="standard:property-naming" />
+        <error line="2574" column="35" source="standard:wrapping" />
+        <error line="3129" column="1" source="standard:kdoc" />
+        <error line="3135" column="19" source="standard:property-naming" />
+        <error line="3136" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -484,7 +483,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt">
-        <error line="118" column="1" source="standard:kdoc" />
+        <error line="121" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -496,8 +495,8 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="202" column="9" source="standard:property-naming" />
-        <error line="203" column="9" source="standard:property-naming" />
+        <error line="190" column="9" source="standard:property-naming" />
+        <error line="191" column="9" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -815,13 +814,10 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageSidePanel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="144" column="19" source="standard:property-naming" />
+        <error line="147" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/theme/Animations.kt">
         <error line="29" column="36" source="standard:annotation" />
-    </file>
-    <file name="app/src/main/java/tv/own/owntv/ui/theme/DevicePerf.kt">
-        <error line="14" column="23" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/theme/Dimens.kt">
         <error line="7" column="33" source="standard:no-multi-spaces" />
