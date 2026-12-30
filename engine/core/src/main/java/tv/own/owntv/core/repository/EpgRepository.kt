@@ -9,7 +9,6 @@ import androidx.room.useWriterConnection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.CorePerf
 import tv.own.owntv.core.database.BulkInsertHelper
@@ -25,6 +24,9 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.computeContentHash
 import tv.own.owntv.core.database.entity.withDetails
 import tv.own.owntv.core.epg.FeedDedupe
+import tv.own.owntv.core.epg.GuideEdge
+import tv.own.owntv.core.epg.GuideSeen
+import tv.own.owntv.core.epg.GuideSeenNotes
 import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.HttpClient
@@ -305,8 +307,8 @@ class EpgRepository(
      * Per guide id, the earliest stop time a sync accepts — [pruneFinishedProgrammes]' rule, applied
      * before writing instead of after. Unknown catch-up set: the whole window, as retention does.
      */
-    private suspend fun pastCutoff(now: Long, archiveFrom: Long): (String) -> Long {
-        val keep = catchupGuideIds() ?: return { archiveFrom }
+    private fun pastCutoff(now: Long, archiveFrom: Long, keep: Map<String, Int>?): (String) -> Long {
+        if (keep == null) return { archiveFrom }
         val recent = now - RECENT_PAST_MS
         return { key -> keep[key]?.let { maxOf(archiveFrom, archiveCutoff(now, it)) } ?: recent }
     }
@@ -374,6 +376,9 @@ class EpgRepository(
      */
     private val refreshLock = kotlinx.coroutines.sync.Mutex()
 
+    private val seen by lazy { GuideSeenNotes(context) }
+    private val fetch = GuideFetch(http)
+
     private val rest by lazy { tv.own.owntv.core.epg.GuideRest(context) }
 
     /** The last whole download: it is also the answer to whoever asked for the same guide while it ran. */
@@ -415,6 +420,22 @@ class EpgRepository(
             Log.i("EpgRepository", "EPG sync joined sourceId=$storeId written=${it.written}")
             return@withContext it.written
         }
+        val catchup = catchupGuideIds()
+        val wants = catchup?.let { keep -> guidesAbove(storeId)?.let { "${url.hashCode()}|$wanted|${keep.hashCode()}|$it" } }
+        val known = seen.of(storeId)?.takeIf { it.isEnough(wants, now, aheadMs, EpgDescriptionWindow.to(now)) }
+        // Nobody waits for an automatic refresh, so its file is downloaded whole first; anything else is read as it comes.
+        val fetched = if (automatic && !sourceEmpty) {
+            fetch.download(url, userAgent, EPG_DOWNLOAD_ATTEMPTS, known, tempCacheFile(storeId))
+        } else {
+            null
+        }
+        if (known != null && fetched is FetchedGuide.Same) {
+            keepStored(storeId, known, fetched.marks, now)
+            Log.i("EpgRepository", "EPG file unchanged sourceId=$storeId ms=${SystemClock.elapsedRealtime() - startedAt}")
+            return@withContext 0
+        }
+        val marks = fetched?.marks ?: FeedMarks()
+        seen.forget(storeId)
         Log.d("EpgRepository", "EPG channel filter sourceId=$storeId ids=${needed?.size ?: 0} active=${needed != null}")
         val chunkSize = if (freshSource) BulkInsertHelper.CHUNK_FRESH else BulkInsertHelper.CHUNK
         val channels = LinkedHashMap<String, EpgChannelEntity>()
@@ -470,7 +491,8 @@ class EpgRepository(
         // The past is accepted only where retention would keep it: the recent past everywhere, the
         // whole archive window for catch-up channels. Accepting a week of history for every channel
         // and deleting it after the sync meant re-inserting all of it on every sync.
-        val pastCutoffFor = pastCutoff(now, from)
+        val pastCutoffFor = pastCutoff(now, from, catchup)
+        val edge = GuideEdge(programmesTo = to, textsTo = EpgDescriptionWindow.to(now))
         try {
             bulkInsertHelper.withOptimizedBulkInsert(
                 "epg_programmes",
@@ -478,78 +500,84 @@ class EpgRepository(
                 eligible = globallyEmpty,
                 ftsOnly = false,
             ) {
-                GzipCacheStream(tmpFile.outputStream()).use { out ->
-                    http.get(url, userAgent, maxAttempts = EPG_DOWNLOAD_ATTEMPTS) { input ->
-                        XmltvParser.parse(
-                            TeeInputStream(input, out),
-                            onChannel = { id, name, icon ->
-                                // Ids are stored normalized (trim+lowercase) so guide lookups can use the
-                                // (epgChannelId, startMs) index directly — XMLTV ids often differ from the
-                                // panel's epg_channel_id only in case.
-                                val key = id.trim().lowercase()
-                                channels.getOrPut(key) {
-                                    // Normalized here, once per sync, instead of on every keystroke
-                                    // of the "Match EPG" search and every auto-match run.
-                                    EpgChannelEntity(
-                                        sourceId = storeId,
-                                        epgChannelId = key,
-                                        displayName = name,
-                                        iconUrl = icon,
-                                        normName = name?.let(EpgMatcher::normalizeForEpg),
-                                        normId = EpgMatcher.normalizeForEpg(key),
-                                    )
-                                }
-                            },
-                            onProgramme = { channelId, startMs, stopMs, title, desc, details ->
-                                val key = channelId.trim().lowercase()
-                                if (stopMs > pastCutoffFor(key) && startMs < to && (needed == null || key in needed) &&
-                                    elsewhere?.contains(programmeKey(key, startMs)) != true &&
-                                    feedDedupe.accept(key, startMs, stopMs, title)
-                                ) {
-                                    channelsWithProgrammes.add(key)
-                                    val programme = EpgProgrammeEntity(
-                                        sourceId = storeId,
-                                        epgChannelId = key,
-                                        startMs = startMs,
-                                        stopMs = stopMs,
-                                        title = title,
-                                        description = EpgDescriptionWindow.description(desc, startMs, stopMs, now),
-                                    ).withDetails(details)
-                                    val hash = programme.computeContentHash()
-                                    when (val decision = hashTracker.observe(key, startMs, hash)) {
-                                        is ProgrammeDecision.New -> {
-                                            buffer.add(programme.copy(contentHash = hash))
-                                            inserted++
-                                        }
-                                        is ProgrammeDecision.Changed -> {
-                                            buffer.add(programme.copy(id = decision.id, contentHash = hash))
-                                            updated++
-                                        }
-                                        ProgrammeDecision.Unchanged -> skipped++
-                                        // Over the memory cap (or duplicate-in-feed fallback): write through —
-                                        // the unique (sourceId, epgChannelId, startMs) index + REPLACE dedupe.
-                                        ProgrammeDecision.WriteThrough -> {
-                                            buffer.add(programme.copy(contentHash = hash))
-                                            inserted++
-                                        }
+                val parse: suspend (java.io.InputStream) -> Unit = { feed ->
+                    XmltvParser.parse(
+                        feed,
+                        onChannel = { id, name, icon ->
+                            // Ids are stored normalized (trim+lowercase) so guide lookups can use the
+                            // (epgChannelId, startMs) index directly — XMLTV ids often differ from the
+                            // panel's epg_channel_id only in case.
+                            val key = id.trim().lowercase()
+                            channels.getOrPut(key) {
+                                // Normalized here, once per sync, instead of on every keystroke
+                                // of the "Match EPG" search and every auto-match run.
+                                EpgChannelEntity(
+                                    sourceId = storeId,
+                                    epgChannelId = key,
+                                    displayName = name,
+                                    iconUrl = icon,
+                                    normName = name?.let(EpgMatcher::normalizeForEpg),
+                                    normId = EpgMatcher.normalizeForEpg(key),
+                                )
+                            }
+                        },
+                        onProgramme = { channelId, startMs, stopMs, title, desc, details ->
+                            val key = channelId.trim().lowercase()
+                            edge.see(startMs, hasText = !desc.isNullOrEmpty())
+                            if (stopMs > pastCutoffFor(key) && startMs < to && (needed == null || key in needed) &&
+                                elsewhere?.contains(programmeKey(key, startMs)) != true &&
+                                feedDedupe.accept(key, startMs, stopMs, title)
+                            ) {
+                                channelsWithProgrammes.add(key)
+                                val programme = EpgProgrammeEntity(
+                                    sourceId = storeId,
+                                    epgChannelId = key,
+                                    startMs = startMs,
+                                    stopMs = stopMs,
+                                    title = title,
+                                    description = EpgDescriptionWindow.description(desc, startMs, stopMs, now),
+                                ).withDetails(details)
+                                val hash = programme.computeContentHash()
+                                when (val decision = hashTracker.observe(key, startMs, hash)) {
+                                    is ProgrammeDecision.New -> {
+                                        buffer.add(programme.copy(contentHash = hash))
+                                        inserted++
                                     }
-                                    processedCount++
-                                    // Counted by rows read, not written: an unchanged guide costs as much to compare.
-                                    if (processedCount % BulkInsertHelper.CHUNK == 0) yieldToViewer()
-                                    if (buffer.size >= chunkSize) {
-                                        val batchSize = buffer.size
-                                        storeProgrammes(buffer.toList())
-                                        writtenCount += batchSize
-                                        buffer.clear()
-                                        onProgress(channelsWithProgrammes.size, processedCount)
-                                    } else if (processedCount == 1 || processedCount % PROGRESS_PROGRAMME_STEP == 0) {
-                                        onProgress(channelsWithProgrammes.size, processedCount)
+                                    is ProgrammeDecision.Changed -> {
+                                        buffer.add(programme.copy(id = decision.id, contentHash = hash))
+                                        updated++
+                                    }
+                                    ProgrammeDecision.Unchanged -> skipped++
+                                    // Over the memory cap (or duplicate-in-feed fallback): write through —
+                                    // the unique (sourceId, epgChannelId, startMs) index + REPLACE dedupe.
+                                    ProgrammeDecision.WriteThrough -> {
+                                        buffer.add(programme.copy(contentHash = hash))
+                                        inserted++
                                     }
                                 }
-                            },
-                            channelFilter = needed,
-                        )
-                    }
+                                processedCount++
+                                // Counted by rows read, not written: an unchanged guide costs as much to compare.
+                                if (processedCount % BulkInsertHelper.CHUNK == 0) yieldToViewer()
+                                if (buffer.size >= chunkSize) {
+                                    val batchSize = buffer.size
+                                    storeProgrammes(buffer.toList())
+                                    writtenCount += batchSize
+                                    buffer.clear()
+                                    onProgress(channelsWithProgrammes.size, processedCount)
+                                } else if (processedCount == 1 || processedCount % PROGRESS_PROGRAMME_STEP == 0) {
+                                    onProgress(channelsWithProgrammes.size, processedCount)
+                                }
+                            }
+                        },
+                        channelFilter = needed,
+                    )
+                }
+                if (fetched is FetchedGuide.Fresh) {
+                    tmpFile.inputStream().buffered().use { parse(it) }
+                    // Half a file ends like a whole one here, and what it lacks must not be deleted.
+                    fetched.broke?.let { throw it }
+                } else {
+                    parseWhileDownloading(url, userAgent, tmpFile, marks, parse)
                 }
                 // A login page or an empty answer is not a guide: the stored one stays.
                 if (channels.isEmpty() && processedCount == 0) throw NotAGuideException()
@@ -642,6 +670,12 @@ class EpgRepository(
             .onFailure { Log.w("EpgRepository", "Unable to analyze EPG tables", it) }
         trimLog()
         if (parseCompleted) finished = FinishedDownload(storeId, url, wanted, SystemClock.elapsedRealtime(), writtenCount)
+        marks.sum?.takeIf { parseCompleted && wants != null }?.let { sum ->
+            seen.put(
+                storeId,
+                GuideSeen(wants.orEmpty(), marks.etag, marks.lastModified, sum, now, edge.programmesUntil, edge.textsUntil, now),
+            )
+        }
         onProgress(channelsWithProgrammes.size, processedCount)
         Log.i(
             "EpgRepository",
@@ -659,6 +693,55 @@ class EpgRepository(
                 "analyzeMs=${totalMs - (parsedAt - startedAt) - pruneMs} totalMs=$totalMs"
         }
         writtenCount
+    }
+
+    /** The feed parsed as it arrives and copied to [cache] on the way. */
+    private suspend fun parseWhileDownloading(
+        url: String,
+        userAgent: String?,
+        cache: java.io.File,
+        marks: FeedMarks,
+        parse: suspend (java.io.InputStream) -> Unit,
+    ) {
+        GzipCacheStream(cache.outputStream()).use { out ->
+            http.get(url, userAgent, maxAttempts = EPG_DOWNLOAD_ATTEMPTS, onHeaders = marks::read) { input ->
+                val summed = SummedStream(input)
+                val copied = TeeInputStream(summed, out)
+                parse(copied)
+                marks.sum = runCatching { copied.drain(); summed.sum() }.getOrNull()
+            }
+        }
+    }
+
+    /** The file is the one read last time: the stored guide stays, and only finished programmes go once a day. */
+    private suspend fun keepStored(storeId: Long, known: GuideSeen, marks: FeedMarks, now: Long) {
+        val downloaded = tempCacheFile(storeId)
+        if (downloaded.exists() && !downloaded.renameTo(cacheFile(storeId).also { it.delete() })) downloaded.delete()
+        val tidy = known.needsTidying(now)
+        if (tidy) pruneFinishedProgrammes(now, storeId)
+        seen.put(
+            storeId,
+            known.copy(
+                etag = marks.etag.ifEmpty { known.etag },
+                lastModified = marks.lastModified.ifEmpty { known.lastModified },
+                tidiedAt = if (tidy) now else known.tidiedAt,
+            ),
+        )
+    }
+
+    /**
+     * The files of the guides above [storeId]: what they hold is not stored for it, so other files there mean this
+     * one is read again. Null when that cannot be told (a portal's guide is no file).
+     */
+    private suspend fun guidesAbove(storeId: Long): String? {
+        val priority = epgSources.priority()
+        val above = StringBuilder()
+        for (id in storedGuides()) {
+            if (id == storeId || !priority.isAbove(id, storeId)) continue
+            val note = seen.of(id) ?: return null
+            above.append(id).append(':').append(note.sum).append(':').append(note.wants.hashCode()).append(',')
+        }
+        return above.toString()
     }
 
     /**
@@ -882,7 +965,7 @@ class EpgRepository(
         if (keys.isEmpty()) return@withContext true
         val now = System.currentTimeMillis()
         val from = now - WINDOW_BACK_MS; val to = now + guideAheadMs()
-        val pastCutoffFor = pastCutoff(now, from)
+        val pastCutoffFor = pastCutoff(now, from, catchupGuideIds())
         // Only promoted (complete) caches are eligible — an in-flight or abandoned `.xmltv.tmp` is
         // excluded by name, so a truncated download can't be mistaken for the whole feed.
         val files = context.cacheDir.listFiles()
@@ -1092,6 +1175,7 @@ class EpgRepository(
     suspend fun clear(storeId: Long) = withContext(Dispatchers.IO) {
         finished = null
         cacheFile(storeId).delete()
+        seen.forget(storeId)
         epgDao.clearSource(storeId)
         epgDao.clearChannelsForSource(storeId)
     }
