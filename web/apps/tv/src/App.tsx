@@ -375,7 +375,7 @@ export function App() {
     // The side menu: Back closes it, the focus goes back to the screen (OwnTVShell.kt closeMenuToContent).
     if (document.activeElement?.closest(".tb-rail")) { closeMenuToContent(); return true; }
     // Opened from the picture: back to it, the same channel or the recording at its minute (#6501).
-    if (fromAir.current === section) { if (!backToWatched.current()) underAir(); return true; }
+    if (fromAir.current === section) { backToWatched.current(); underAir(); return true; }
     // Live TV shown as the guide: Back turns it into the list and keeps that (EpgScreen.kt TV-box setLiveView(LIST)).
     if (section === "guide" && guideAsLive) { showLiveAs("list"); return true; }
     // The guide goes back to the menu it was opened from; any other place to the channels.
@@ -499,7 +499,8 @@ export function App() {
     setGuideAsLive(asGuide);
     setSection(asGuide ? "guide" : "live");
   };
-  useEffect(() => { if (playing) underAir(); }, [playing !== null]);
+  // A channel found in the search: out of it is back to what was found, as from the menu's search and on Android.
+  useEffect(() => { if (!playing) return; if (fromAir.current === "search") fromAir.current = null; else underAir(); }, [playing !== null]);
   backToWatched.current = () => {
     const w = watched.current;
     // What goes on in the picture beside the list comes first: the recording at its minute, or the channel put there.
