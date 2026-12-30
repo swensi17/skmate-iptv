@@ -135,7 +135,7 @@ class LiveViewModel(
     /** Shared with the Guide: one now/next cache, so an invalidation reaches both screens. */
     private val epgReader: LiveEpgReader,
     val player: OwnTVPlayer,
-    val previewEngine: tv.own.owntv.player.LivePreviewEngine,
+    override val previewEngine: tv.own.owntv.player.LivePreviewEngine,
     private val forceMpvStore: tv.own.owntv.core.player.ForceMpvStore,
     private val contentOrderDao: ContentOrderDao,
     private val customCategoryDao: CustomCategoryDao,
@@ -145,7 +145,7 @@ class LiveViewModel(
     private val recordings: tv.own.owntv.core.recording.RecordingManager,
     private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink,
     private val searchReader: tv.own.owntv.core.content.SearchReader,
-) : ViewModel() {
+) : ViewModel(), ChannelGuide {
 
     /** The "On now" list being shown: which one, and what was found (null items while it is loading). */
     data class PickState(val pick: tv.own.owntv.core.content.SmartPick, val items: List<tv.own.owntv.core.content.ProgrammeSearchResult>?)
@@ -2815,7 +2815,7 @@ class LiveViewModel(
     suspend fun programmeDescription(programmeId: Long): String? = epgReader.programmeDescription(programmeId)
 
     /** [ch]'s guide around now — what was on, what is on, what follows — for the player's channel panel. */
-    suspend fun scheduleFor(ch: ChannelEntity): tv.own.owntv.core.live.EpgNowNext? =
+    override suspend fun scheduleFor(ch: ChannelEntity): tv.own.owntv.core.live.EpgNowNext? =
         runCatching { epgReader.nowNext(ch, customLoaded(), epgOffset.value) }.getOrNull()
 
     /** True while a catch-up **archive programme** is what's on screen, rather than the live stream.
@@ -3189,7 +3189,7 @@ class LiveViewModel(
      * not asked again on every append; that sentinel is filtered out here, so such a row simply has
      * no entry and draws no second line.
      */
-    val nowProgrammes: StateFlow<Map<Long, tv.own.owntv.core.parser.XtEpgEntry>> = programmesOnAir
+    override val nowProgrammes: StateFlow<Map<Long, tv.own.owntv.core.parser.XtEpgEntry>> = programmesOnAir
         .map { found -> buildMap { found.forEach { (id, p) -> if (p != null) put(id, p) } } }
         // Up to [MAX_NOW_PLAYING] channels copied on every page of a scrolling list: not on the interface thread.
         .flowOn(Dispatchers.Default)
@@ -3236,7 +3236,7 @@ class LiveViewModel(
      *
      * [onScreen] is false for the short lists beside the main one: a new guide is asked for the main one's rows.
      */
-    fun ensureNowPlaying(loaded: List<ChannelEntity>, onScreen: Boolean = true) {
+    override fun ensureNowPlaying(loaded: List<ChannelEntity>, onScreen: Boolean) {
         if (loaded.isEmpty()) return
         if (onScreen) lastNowPlayingRows = loaded
         val known = cachedNowPlaying()
