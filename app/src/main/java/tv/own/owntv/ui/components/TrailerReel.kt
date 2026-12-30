@@ -113,6 +113,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
             descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
             val bare = IFramePlayerOptions.Builder(context).controls(0).fullscreen(0).rel(0)
                 .ivLoadPolicy(NO_NOTES).ccLoadPolicy(0).build()
+            hideMiddle()
             initialize(Listener(), bare)
         }
 

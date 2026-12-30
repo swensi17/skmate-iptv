@@ -40,6 +40,7 @@ import tv.own.owntv.core.live.WatchSession
 import tv.own.owntv.core.metadata.TrailerKeys
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.ui.components.hideMiddle
 import tv.own.owntv.ui.theme.MotionPrefs
 
 /**
@@ -134,6 +135,7 @@ internal class FilmTrailer(private val context: Context, private val keys: List<
             view = made
             val bare = IFramePlayerOptions.Builder(context).controls(0).fullscreen(0).rel(0)
                 .ivLoadPolicy(NO_NOTES).build()
+            made.hideMiddle()
             made.initialize(Listener(), bare)
         }.onFailure { failed = true }
     }

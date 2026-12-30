@@ -2431,6 +2431,9 @@
 1	compiler	app/src/main/java/tv/own/owntv/ui/components/TrailerReel.kt	TooManyFunctions
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerReel.kt	TrailerPlayer
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TrailerReel.kt	trailer error key=${keys[at]} error=$error
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TubeFrame.kt	(function () { if (window === window.top) return; var css = '.ytwPlayerMiddleControlsHost, .player-controls-middle { visibility: hidden !important; }'; try { var sheet = new CSSStyleSheet(); sheet.replaceSync(css); document.adoptedStyleSheets = Array.from(document.adoptedStyleSheets).concat(sheet); return; } catch (e) {} function put() { var tag = document.createElement('style'); tag.textContent = css; (document.head || document.documentElement).appendChild(tag); } if (document.documentElement) put(); else document.addEventListener('DOMContentLoaded', put); })();
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TubeFrame.kt	https://*.youtube-nocookie.com
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TubeFrame.kt	https://*.youtube.com
 1	log	app/src/main/java/tv/own/owntv/ui/components/TvImeMetrics.kt	frame=$rect imeBottom=$imeBottom
 1	compiler	app/src/main/java/tv/own/owntv/ui/components/TvNotices.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/ui/format/TimeFormat.kt	Hm
