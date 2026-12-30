@@ -13,8 +13,10 @@ import { trailerButton, trailerHere } from "../state/filmExtras";
 import { FilmTrailer } from "./FilmTrailer";
 import { TransportIcon } from "./TransportIcon";
 import { pointing } from "./pressed";
-import { ActorFilms, FilmMore } from "./FilmMore";
-import { isClip } from "../state/kino";
+import { ActorFilms, FilmMore, FilmRow } from "./FilmMore";
+import { isClip, kindOf } from "../state/kino";
+import { useClipFacts, viewsText } from "../state/clipFacts";
+import { kinoWords } from "./kinoWords";
 import { useGatedImage } from "./gatedImage";
 import { clockOf } from "./VodPlayer";
 import { Poster } from "./VodView";
@@ -23,6 +25,8 @@ import { episodeLabel } from "./episodeLabel";
 import "./screens.css";
 import "./film.css";
 
+/** Longer than this, the text of a video does not fit the first screen and stands below it whole. */
+const BRIEF = 230;
 const seasonName = (s: number): string => (s === 0 ? t("vodSpecials") : t("vodSeason", { n: s }));
 
 /** The first episode not watched to the end; all of them watched: the first one. */
@@ -221,6 +225,9 @@ export function VodDetails(p: {
   const { facts: told, ahead, still, asked } = useFilmFacts(knownHere(p.item), p.kind === "movie" || (p.item as { film?: boolean }).film ? "movie" : "tv", p.settings, compact);
   /** What is known by now: TMDB's word, till then what the list says. [wait]: more is on its way, its places are kept. */
   const facts = told ?? ahead, wait = !told && !asked;
+  /** What its site says of a video: it stands where a film has TMDB's word. */
+  const site = useClipFacts(p.item), said = site.facts;
+  const plot = said?.text || facts?.overview || p.item.plot;
   const trailers = p.onTrailer && !p.watching && trailerButton() ? facts?.trailers ?? [] : [];
   const openTrailer = () => { seenOf = p.item.id; p.onTrailer?.(name, trailers); };
   // The way to YouTube is opened while the page is read: the clip starts sooner.
@@ -282,7 +289,8 @@ export function VodDetails(p: {
   const name = nameOnly(p.item.name, year);
   const country = facts?.countries[0] ? countryName(facts.countries[0], lang) : null;
   // TMDB writes the genres of films in small letters and those of shows in capitals: one way for both.
-  const words = [facts?.minutes ? lengthOf(facts.minutes) : null, facts && facts.genres.length > 0 ? facts.genres.slice(0, 3).join(", ").replace(/[А-ЯЁ](?=[а-яё])/g, (c) => c.toLowerCase()) : null].filter(Boolean).join(", ");
+  const minutes = facts?.minutes ?? (said?.seconds ? Math.max(1, Math.round(said.seconds / 60)) : null);
+  const words = [minutes ? lengthOf(minutes) : null, said ? viewsText(said.views, kinoWords(), lang.slice(0, 2) === "en" ? "." : ",") : null, facts && facts.genres.length > 0 && site.name === null ? facts.genres.slice(0, 3).join(", ").replace(/[А-ЯЁ](?=[а-яё])/g, (c) => c.toLowerCase()) : null].filter(Boolean).join(", ");
   const chips: ComponentChildren[] = [];
   if (facts?.rating) chips.push(<span class="film-chip film-rate" key="r"><b>{facts.rating.toFixed(1)}</b><span>TMDB</span></span>);
   else if (p.item.rating) chips.push(<span class="film-chip film-rate" key="r"><b>{t("vodRating", { r: p.item.rating.toFixed(1) })}</b></span>);
@@ -313,13 +321,14 @@ export function VodDetails(p: {
           <div class="film-poster"><Poster src={p.item.poster ?? (facts?.poster ? posterUrl(facts.poster) : undefined)} name={name} /></div>
           <div class="film-side">
             <div class="film-text">
-              <div class="film-when">{year ? <b>{year}</b> : null}{year && country ? ", " : ""}{country}</div>
+              <div class="film-when">{said && (said.by || said.at) ? <>{said.by ? <b>{said.by}</b> : null}{said.by && said.at ? ", " : ""}{said.at ? longDate(said.at, lang).replace(/\s*г\.$/, "") : ""}</>
+                : <>{year ? <b>{year}</b> : null}{year && country ? ", " : ""}{country}</>}</div>
               <h2 class={`film-name${size}`}>{name}</h2>
               {facts?.tagline ? <div class="film-tagline">{facts.tagline}</div> : null}
               {chips.length > 0 ? <div class="film-chips">{chips}</div> : null}
               {words ? <div class="film-meta">{words}</div> : wait ? <div class="film-meta"><i class="film-bone" /></div> : null}
               {compact ? <Cells facts={facts} top /> : null}
-              {!facts && asked && p.item.plot ? <div class="film-brief">{p.item.plot}</div> : null}
+              {(site.name !== null || (!facts && asked)) && plot ? <div class="film-brief">{plot}</div> : null}
             </div>
             <div class="film-actions">
               {movie || nextUp ? (
@@ -374,7 +383,9 @@ export function VodDetails(p: {
             )}
           </section>
         ) : null}
-        {clip ? null : <About facts={facts} plot={facts?.overview ?? p.item.plot} compact={compact} photos={low} wait={wait}
+        {site.more && p.library ? <FilmRow id="tube" name={(kinoWords().clipsMore as string).replace("{name}", site.more.name)} items={site.more.items.map((item) => ({ item, kind: kindOf(item) }))} onOpen={p.library.onOpen} wide /> : null}
+        {site.name !== null ? (plot && (compact || plot.length > BRIEF) ? <About facts={null} plot={plot} compact={compact} photos={false} wait={false} /> : null)
+          : <About facts={facts} plot={plot} compact={compact} photos={low} wait={wait}
           films={lib && p.settings.metadataOn ? (person) => <ActorFilms person={person} {...lib} /> : undefined} />}
         {lib ? <FilmMore {...lib} tmdb={facts?.id || (asked ? null : undefined)} on={near} /> : null}
       </div>

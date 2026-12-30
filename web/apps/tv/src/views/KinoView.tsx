@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
-import { FAVS, choices, isPicked, kindOf, kinoHall, kinoNews, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
+import { FAVS, choices, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
@@ -19,9 +19,7 @@ type Asked = "from" | "cat" | "type" | "genre" | "decade" | "country" | "order";
 /** Where the hall was left: a film opened from it returns there. */
 const stood: { pick: KinoPick; focus: string | null; top: number; left: Record<string, number> } = { pick: NO_PICK, focus: null, top: 0, left: {} };
 
-const twoOf = (n: number) => (n < 10 ? `0${n}` : String(n));
 /** "52:46", "1:03:10". */
-const lengthOf = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${twoOf(m)}` : m}:${twoOf(s % 60)}`; };
 /** "2026-12" as "декабрь 2026"; of an old video only the year is known. */
 function monthOf(at: string): string {
   if (at.length < 7) return at;
@@ -65,7 +63,7 @@ function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: 
   );
 }
 
-/** The cards of a row, side by side. Those that go on past an end melt into the page there; a mouse turns them by a button. */
+/** The cards of a row, side by side. They run to the edges of the window; a mouse turns them by a button. */
 function Strip(p: { id: string; name: string; full: boolean; children: ComponentChildren }) {
   const strip = useRef<HTMLDivElement>(null);
   const [ends, setEnds] = useState({ left: false, right: false });
@@ -88,8 +86,6 @@ function Strip(p: { id: string; name: string; full: boolean; children: Component
       }}>
         {p.children}
       </div>
-      <i class={`kn-edge left${ends.left ? " on" : ""}`} />
-      <i class={`kn-edge right${ends.right ? " on" : ""}`} />
       {ends.left ? <button type="button" class="kn-turn left" tabIndex={-1} aria-label={p.name} onClick={() => turn(-1)}><Icon name="chevron" size={28} /></button> : null}
       {ends.right ? <button type="button" class="kn-turn right" tabIndex={-1} aria-label={p.name} onClick={() => turn(1)}><Icon name="chevron" size={28} /></button> : null}
     </>

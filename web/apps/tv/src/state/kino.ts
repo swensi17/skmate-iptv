@@ -64,6 +64,11 @@ export function clipItem([key, name, seconds, at]: Clip): KinoItem {
 export const isClip = (it: object): boolean => (it as { kino?: KinoFilm }).kino?.w === TUBE;
 
 const asked = (url: string): Promise<string> => fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); });
+/** One of the hall's files on the server by its name. */
+export const askServer = (name: string): Promise<string> => asked(SERVER + name);
+const twoOf = (n: number): string => (n < 10 ? `0${n}` : String(n));
+/** 3216 seconds as "53:36". */
+export const lengthOf = (s: number): string => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${twoOf(m)}` : m}:${twoOf(s % 60)}`; };
 let kept: Promise<KinoHall> | null = null;
 const read = (text: string): KinoHall => {
   const got = JSON.parse(text) as { films: KinoFilm[]; studios?: string[][]; sets?: string[][]; tubes?: Array<{ id: string; n: string; c: number; v: Clip[] }> };

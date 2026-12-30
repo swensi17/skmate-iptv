@@ -1,8 +1,8 @@
+/* The posters take the whole width: the page's own margin is 36, and the page and its rows run to the edges of the window. */
 /* The page scrolls inside the screen, so that a window over it stands where the viewer is. */
-/* The page cuts its own edges: cut here as well, the frame of the first card would lose its left side. */
 /* Kept after its end, the entrance would hold the shade of a menu inside the page. */
-.screen.kino { display: flex; flex-direction: column; overflow: visible; animation-fill-mode: backwards; }
-.kn-page { flex: 1 1 0%; min-height: 0; margin: 0 -12px; padding: 0 12px 60px; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.screen.kino { display: flex; flex-direction: column; margin: 0 -28px; overflow: visible; animation-fill-mode: backwards; }
+.kn-page { flex: 1 1 0%; min-height: 0; margin: 0 -36px; padding: 0 36px 60px; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
 .kn-page::-webkit-scrollbar { display: none; }
 .kino h2 { margin: 0 0 20px; text-align: left; }
 .kn-tools { display: flex; flex: none; align-items: center; margin-bottom: 18px; }
@@ -21,9 +21,16 @@
 .kn-chip:focus { background: var(--st-focus-fill); color: #121212; }
 .kn-row { position: relative; margin-bottom: 40px; }
 .kn-row h3 { margin: 0 0 16px; font: 700 30px/1.2 var(--st-font); color: var(--st-text); }
-/* Room for the frame of the focused card, which the strip would cut. */
-.kn-strip { display: flex; margin: 0 -8px; padding: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+/* From edge to edge; 8 above and below are for the frame of the focused card, which the strip would cut. */
+.kn-strip { position: relative; display: flex; margin: 0 -36px; padding: 8px 0 8px 36px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .kn-strip::-webkit-scrollbar { display: none; }
+.kn-strip::after { content: ""; flex: none; width: 36px; }
+/* The clock stands over the last filter, at the same margin. */
+:root:not([data-layout="compact"]) #app:has(.screen.kino) .home-status { right: 36px; }
+/* A window wider than the stage: the rows go on to its edges. */
+.stage-wide #app:has(.screen.kino) { overflow: visible; }
+.stage-wide .kn-page { margin: 0 calc(-36px - var(--stage-side, 0px)); padding-left: calc(36px + var(--stage-side, 0px)); padding-right: calc(36px + var(--stage-side, 0px)); }
+.stage-wide .kn-strip { margin: 0 calc(-36px - var(--stage-side, 0px)); padding-left: calc(36px + var(--stage-side, 0px)); }
 .kn-row.kn-v .kn-strip { min-height: 386px; }
 .kn-row.kn-t .kn-strip { min-height: 386px; }
 .kn-row.kn-w .kn-strip { min-height: 300px; }
@@ -106,16 +113,10 @@
   :root:not([data-layout="compact"]) .kn-grid.wide { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
   :root:not([data-layout="compact"]) .kn-grid.wide .kn-pic { padding-top: 56.25%; }
 }
-/* A flat shade of the page's own colour over the cut cards: no mask, nothing is drawn again while the row moves. */
-.kn-edge { position: absolute; top: 52px; bottom: 0; width: 104px; pointer-events: none; opacity: 0; transition: opacity .18s linear; }
-.kn-edge.on { opacity: 1; }
-.kn-edge.left { left: -11px; background: linear-gradient(to right, var(--st-page) 12%, transparent); }
-.kn-edge.right { right: -11px; background: linear-gradient(to left, var(--st-page) 12%, transparent); }
-:root[data-layout="compact"] .kn-edge { display: none; }
 .kn-turn { position: absolute; top: 50%; width: 56px; height: 56px; margin-top: -28px; border: 0; border-radius: 50%; background: var(--st-control-solid); color: var(--st-text); opacity: 0; cursor: pointer; transition: opacity .15s; }
-.kn-turn.left { left: -4px; }
+.kn-turn.left { left: -20px; }
 .kn-turn.left svg { transform: rotate(180deg); }
-.kn-turn.right { right: -4px; }
+.kn-turn.right { right: -20px; }
 .kn-row:hover .kn-turn { opacity: 1; }
 :root:not([data-input="mouse"]) .kn-turn { display: none; }
 .kn-note { padding: 120px 0; text-align: center; font: 600 28px/1.4 var(--st-font); color: var(--st-muted); }
@@ -129,6 +130,8 @@
 :root[data-layout="compact"] .kn-chip > span + svg { width: 14px; height: 14px; margin-left: 8px; }
 :root[data-layout="compact"] .kn-row { margin-bottom: 22px; }
 :root[data-layout="compact"] .kn-row h3 { margin-bottom: 8px; font-size: 19px; }
+:root[data-layout="compact"] .screen.kino { margin: 0; }
+:root[data-layout="compact"] .kn-strip::after { display: none; }
 :root[data-layout="compact"] .kn-strip { margin: 0 calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-x)); padding: 4px var(--pad-r) 4px var(--pad-x); overscroll-behavior-x: contain; }
 :root[data-layout="compact"] .kn-row.kn-v .kn-strip, :root[data-layout="compact"] .kn-row.kn-t .kn-strip { min-height: 212px; }
 :root[data-layout="compact"] .kn-row.kn-w .kn-strip { min-height: 186px; }

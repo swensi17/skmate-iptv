@@ -91,6 +91,7 @@
 .film-poster .poster-img.badge { display: flex; align-items: center; justify-content: center; font-size: 96px; }
 /* A video of a channel has no poster of its own: its wide still is behind the page. */
 .film.clip .film-poster { display: none; }
+.film.clip .film-top { min-height: 470px; }
 .film-side { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .film-when { min-height: 34px; font-size: 26px; line-height: 34px; color: var(--st-item); }
 .film-when b { font-weight: 700; color: var(--st-text); }
@@ -149,7 +150,7 @@
 .film-h { margin: 0; font-size: 36px; font-weight: 700; line-height: 1.25; }
 .film-read, .film-cast { margin: 0 -28px 24px; padding: 12px 28px 16px; border-radius: 18px; outline: none; }
 .film-read:focus, .film-cast:focus { background: var(--st-marked); }
-.film-plot { max-width: 1240px; margin: 0; font-size: 28px; line-height: 1.5; color: var(--st-item); overflow-wrap: break-word; }
+.film-plot { white-space: pre-line; max-width: 1240px; margin: 0; font-size: 28px; line-height: 1.5; color: var(--st-item); overflow-wrap: break-word; }
 .film-cells { display: flex; flex-wrap: wrap; margin: 0; }
 .film-plot + .film-cells { margin-top: 36px; }
 .film-cells > div { max-width: 700px; margin: 0 64px 0 0; }
@@ -173,15 +174,21 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 /* --- Under the cast: an actor's films, the other parts, films like it --- */
 .film-none { margin: 20px 0 0; font-size: 26px; line-height: 1.4; color: var(--st-item); }
 .film-more { scroll-margin-bottom: 60px; position: relative; margin-top: 40px; }
-.film-strip { position: relative; display: flex; margin: 14px -12px 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+/* It runs to both edges of the screen, so that no card is cut in the middle of the page. */
+.film-strip { position: relative; display: flex; margin: 14px -96px 0; padding: 0 0 0 84px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .film-strip::-webkit-scrollbar { display: none; }
+.film-strip::after { content: ""; flex: none; width: 84px; }
 .film-card { flex: none; width: 212px; height: 366px; margin: 0; padding: 12px; box-sizing: border-box; overflow: hidden; border: 0; border-radius: 18px; background: none; color: var(--st-item); font: 600 22px/1.3 var(--st-font); text-align: left; outline: none; cursor: pointer; }
 .film-card .poster-img { display: block; width: 188px; height: 282px; border-radius: 12px; object-fit: cover; }
 .film-card .poster-img.badge { display: flex; align-items: center; justify-content: center; font-size: 52px; }
 .film-card-name { display: block; margin-top: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .film-card:focus { background: var(--st-focus-fill); color: #121212; }
 :root[data-theme="light"] .film-card:focus { background: var(--st-accent); color: var(--st-on-accent); }
+.film-strip.wide .film-card { position: relative; width: 364px; height: 256px; }
+.film-strip.wide .film-card .poster-img { width: 340px; height: 191px; }
+.film-time { position: absolute; right: 22px; top: 166px; padding: 5px 8px; border-radius: 7px; background: rgba(0, 0, 0, .8); color: #fff; font: 600 18px/1 var(--st-font); }
 .film-more .vod-turn { top: 180px; }
+.film-strip.wide ~ .vod-turn { top: 134px; }
 .film-more .vod-turn.left { left: -26px; }
 .film-more .vod-turn.right { right: -26px; }
 .film-more:hover .vod-turn { opacity: 1; }
@@ -263,6 +270,12 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 :root[data-layout="compact"] .film-strip { margin: 8px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-r) 0 var(--pad-x); touch-action: pan-x pan-y; }
 :root[data-layout="compact"] .film-card { width: 112px; height: 192px; margin-right: 10px; padding: 0; border-radius: 10px; font-size: 13px; touch-action: manipulation; }
 :root[data-layout="compact"] .film-card .poster-img { width: 112px; height: 168px; border-radius: 10px; }
+:root[data-layout="compact"] .film-strip.wide .film-card { width: 208px; height: 141px; }
+:root[data-layout="compact"] .film-strip.wide .film-card .poster-img { width: 208px; height: 117px; }
+:root[data-layout="compact"] .film-time { right: 6px; top: 93px; padding: 3px 5px; border-radius: 5px; font-size: 12px; }
+:root[data-layout="compact"] .film.clip .film-top { min-height: 0; grid-template-columns: minmax(0, 1fr); }
+:root[data-layout="compact"] .film-more + .film-about { margin-top: 24px; }
+:root[data-layout="compact"] .film-strip::after { display: none; }
 :root[data-layout="compact"] .film-card .poster-img.badge { font-size: 28px; }
 :root[data-layout="compact"] .film-card-name { margin-top: 6px; }
 :root[data-layout="compact"][data-input="touch"] .film-card:focus { background: none; color: var(--st-item); }
