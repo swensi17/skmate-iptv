@@ -18,10 +18,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** A long name under the cursor goes round twice and stands with its "…", as one that has no cursor. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MarqueeEndTest {
     @get:Rule
     val screen = createAndroidComposeRule<ComponentActivity>()
@@ -47,6 +49,7 @@ class MarqueeEndTest {
     fun `it is whole on its way and cut with dots at the end`() {
         open()
         assertFalse(isCut())
+        assertTrue("the line is longer than its room: ${laid!!.size}", laid!!.size.width > ROOM)
         val whole = marqueeMs(ROOM, laid!!.size.width, 30f, 2)
         screen.mainClock.advanceTimeBy(whole / 2)
         assertFalse("half the way", isCut())
@@ -67,7 +70,11 @@ class MarqueeEndTest {
         screen.mainClock.advanceTimeBy(60_000)
         assertTrue("and stands", isCut())
         screen.runOnIdle { name = "The programme that comes after it has a name still longer" }
-        screen.mainClock.advanceTimeBy(500)
+        // Frame by frame: a line is laid out only as the screen comes to rest, and not while the clock alone runs on.
+        repeat(FRAMES) {
+            screen.mainClock.advanceTimeByFrame()
+            screen.waitForIdle()
+        }
         assertFalse("the second goes", isCut())
         goRound()
         assertTrue("and stops too", isCut())
@@ -82,5 +89,6 @@ class MarqueeEndTest {
 
     private companion object {
         const val ROOM = 60
+        const val FRAMES = 30
     }
 }
