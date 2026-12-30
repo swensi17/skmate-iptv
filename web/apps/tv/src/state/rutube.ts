@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { detectPlatform } from "../platform";
 import { offlineNow } from "../platform/oldTv";
 import { note } from "./journal";
 
@@ -86,9 +87,75 @@ export function lookTube(net: () => Promise<unknown>, now: number = Date.now()):
   return looking;
 }
 
+/*
+ * Rutube goes by the name of the browser: a TV (LG, Samsung, Media Station X on them) is given an old page of its player
+ * that breaks as it opens. So on a TV its videos are shown nowhere, until its player answers there: once a day it is
+ * opened out of sight and listened to. The computer and the phone are not asked about.
+ */
+const PLAYS = "skmate.rutubePlays.v1", DAY_MS = 24 * 3_600_000;
+/** The player says it is ready within a few seconds; a slow TV is given this long. */
+export const READY_MS = 20_000;
+let told: { on: boolean; at: number } | null = null, asking: Promise<void> | null = null;
+const onTv = (): boolean => typeof navigator !== "undefined" && detectPlatform(navigator.userAgent ?? "") !== "browser";
+const answer = (): { on: boolean; at: number } => {
+  if (!told) { try { const m = /^([01]):(\d+)$/.exec(localStorage.getItem(PLAYS) ?? ""); told = { on: m?.[1] === "1", at: Number(m?.[2] ?? 0) }; } catch { told = { on: false, at: 0 }; } }
+  return told;
+};
+export const rutubeHere = (): boolean => !onTv() || answer().on;
+export function setRutubeHere(on: boolean, now: number = Date.now()): void {
+  if (!onTv()) return;
+  const was = rutubeHere();
+  told = { on, at: now };
+  try { localStorage.setItem(PLAYS, `${on ? 1 : 0}:${now}`); } catch { /* holds for this run */ }
+  if (was === on) return;
+  heard.forEach((f) => f());
+  note("tube", on ? "rutube plays on this tv" : "rutube does not play on this tv");
+}
+/** Opens [address] out of sight, without playing it, and waits for the player's own word. */
+const ready = (address: string): Promise<boolean> => new Promise((done) => {
+  const f = document.createElement("iframe"), from = document.activeElement as HTMLElement | null;
+  f.tabIndex = -1;
+  f.setAttribute("aria-hidden", "true");
+  f.style.cssText = "position:fixed;left:-400px;top:0;width:320px;height:180px;border:0;opacity:0;pointer-events:none";
+  // The remote's keys stay with the app whatever that page does.
+  const back = () => { if (document.activeElement === f) { f.blur(); window.focus(); from?.focus?.(); } };
+  const end = (ok: boolean) => { clearTimeout(late); window.removeEventListener("message", hear); window.removeEventListener("blur", away); back(); f.remove(); done(ok); };
+  const away = () => { setTimeout(back, 0); };
+  const hear = (e: MessageEvent) => {
+    if (e.source !== f.contentWindow || typeof e.data !== "string") return;
+    try { if ((JSON.parse(e.data) as { type?: string } | null)?.type === "player:ready") end(true); } catch { /* not the player's */ }
+  };
+  const late = setTimeout(() => end(false), READY_MS);
+  window.addEventListener("message", hear);
+  window.addEventListener("blur", away);
+  f.src = address.split("?")[0] as string;
+  document.body.appendChild(f);
+});
+/** Whether Rutube plays on this TV by now. [sample] gives one of its videos; without the internet ([net] fails) the last answer stays. */
+export function lookRutube(sample: () => Promise<string | null>, net: () => Promise<unknown>, now: number = Date.now()): Promise<void> {
+  if (asking) return asking;
+  if (!onTv() || Math.abs(now - answer().at) < DAY_MS) return Promise.resolve();
+  asking = (async () => {
+    const address = await sample();
+    if (!address) return;
+    const on = await ready(address);
+    if (!on) { if (offlineNow()) return; await net(); }
+    setRutubeHere(on, now);
+  })().then(() => { asking = null; }, () => { asking = null; });
+  return asking;
+}
+/** What of the two sites plays here, in one mark: another one, and what was made for the last is out of date. */
+export const sitesHere = (): string => `${tubeClosed() ? 0 : 1}${rutubeHere() ? 1 : 0}`;
+/** The same for a screen. */
+export function useSitesHere(): string {
+  const [way, set] = useState(sitesHere);
+  useEffect(() => { const f = () => set(sitesHere()); f(); return onTube(f); }, []);
+  return way;
+}
+
 /** What to play a clip with, one after another: the same video on Rutube goes first where YouTube is closed. */
 export function playersOf(clip: string, now: number = Date.now()): string[] {
-  const other = /^https?:/.test(clip) ? null : rutubeOf(clip);
+  const other = /^https?:/.test(clip) || !rutubeHere() ? null : rutubeOf(clip);
   return !other ? [clip] : tubeClosed(now) ? [other, clip] : [clip, other];
 }
 
@@ -113,4 +180,4 @@ export function watchTube(other: boolean, address: string, shut: (closed: boolea
 }
 
 /** For tests: as after a start. */
-export function forgetRutube(): void { until = null; known.clear(); lookedAt = 0; looking = null; }
+export function forgetRutube(): void { until = null; known.clear(); lookedAt = 0; looking = null; told = null; asking = null; }

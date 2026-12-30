@@ -8,7 +8,7 @@ import type { VodSource } from "./library";
 import { scoped } from "./scope";
 import { tenOf, topItems } from "./kinoTop";
 import { askHall, HALL, hallWay } from "./kinoWays";
-import { knowRutube, onTube, rutubeOf, tubeClosed } from "./rutube";
+import { knowRutube, lookRutube, onTube, rutubeHere, rutubeOf, sitesHere, tubeClosed } from "./rutube";
 
 /*
  * The film hall every device has, whatever playlist is open: one list from SkMate's server, kept, and read again when it changed.
@@ -58,11 +58,12 @@ export function toItem(f: KinoFilm): KinoItem {
 }
 /** One kept from an earlier run, to be watched on: where its videos are on Rutube is said again. */
 export const remindRutube = (it: object | undefined): void => { const f = (it as { kino?: KinoFilm } | undefined)?.kino; if (f?.rt) knowRutube(urls(f), f.rt, f.rp); };
-const plays = (url: string): boolean => url.slice(0, 3) !== "yt:" || rutubeOf(url.slice(3)) !== null;
-/** Something of it can be watched here: where YouTube is closed, what stands on YouTube alone is shown nowhere. A film of the viewer's own playlist always can. */
+const ON_RUTUBE = /^web:https:\/\/rutube\.ru\//;
+const plays = (url: string): boolean => (url.slice(0, 3) === "yt:" ? !tubeClosed() || (rutubeHere() && rutubeOf(url.slice(3)) !== null) : rutubeHere() || !ON_RUTUBE.test(url));
+/** Something of it can be watched here: what stands on a site alone that does not play here (rutube.ts) is shown nowhere. A film of the viewer's own playlist always can. */
 export function playsHere(it: object): boolean {
   const f = (it as { kino?: KinoFilm }).kino;
-  if (!f || !tubeClosed()) return true;
+  if (!f || (!tubeClosed() && rutubeHere())) return true;
   const all = urls(f);
   if (all.length === 0 || all.some(plays)) return true;
   remindRutube(it);
@@ -145,12 +146,14 @@ const pages = new Map<string, { of: string; items: KinoItem[]; page: number; ask
 /** Another number of videos, or another one first (the author moved the channels): the pages are read anew. */
 const likeness = (x: KinoTube): string => `${x.count}|${x.items[0]?.id ?? ""}`;
 const allHere = (x: KinoTube): readonly KinoItem[] => { const had = pages.get(x.id); return had && had.of === likeness(x) && had.items.length > 0 ? had.items : x.items; };
-const cut = new WeakMap<readonly KinoItem[], KinoItem[]>();
+const cut = new WeakMap<readonly KinoItem[], { way: string; own: KinoItem[] }>();
 export function tubeHere(x: KinoTube): readonly KinoItem[] {
   if (!x.was) return allHere(x);
   const all = allHere(x.was);
-  let own = cut.get(all);
-  if (!own) cut.set(all, own = all.filter(playsHere));
+  const way = sitesHere();
+  let had = cut.get(all);
+  if (had?.way !== way) cut.set(all, had = { way, own: all.filter(playsHere) });
+  const own = (had as { own: KinoItem[] }).own;
   return own.length >= x.items.length ? own : x.items;
 }
 /** Every video of the channel is here. */
@@ -183,22 +186,32 @@ export async function tubeAll(one: KinoTube, ask: (url: string) => Promise<strin
   if (got.length > 0) pages.set(x.id, { of: likeness(x), items: clipsOf(got, rt, rp, x.genres, x.name), page: Math.ceil(got.length / 60), asking: null });
 }
 /*
- * Where YouTube is closed (rutube.ts), the hall is given out without what stands on YouTube alone, here and nowhere else:
+ * Where YouTube is closed or Rutube does not play (rutube.ts), the hall is given out without what stands on it alone, here and nowhere else:
  * the rows, the tiles, their counts, the search and what plays next are all made of what is given out.
  */
 interface Page { v: Clip[]; rt?: string[]; rp?: string[] }
-const cutHalls = new WeakMap<KinoHall, KinoHall>();
+const cutHalls = new WeakMap<KinoHall, { way: string; hall: KinoHall }>();
 function shown(hall: KinoHall): KinoHall {
-  if (!tubeClosed()) return hall;
-  let now = cutHalls.get(hall);
-  if (!now) cutHalls.set(hall, now = {
-    ...hall, films: (hall.every ?? hall.films).filter(playsHere), top: (hall.top ?? []).filter(playsHere),
-    tubes: (hall.tubes ?? []).map((x): KinoTube => ({ ...x, items: x.ru?.items ?? [], count: x.ru?.count ?? 0, films: (x.films ?? []).filter(playsHere), was: x })).filter((x) => x.items.length + (x.films?.length ?? 0) > 0),
-  });
+  const shut = tubeClosed(), way = sitesHere(), had = cutHalls.get(hall);
+  if (!shut && rutubeHere()) return hall;
+  if (had?.way === way) return had.hall;
+  const videos = (x: KinoTube): Partial<KinoTube> => (!shut ? {} : rutubeHere() ? { items: x.ru?.items ?? [], count: x.ru?.count ?? 0, was: x } : { items: [], count: 0, was: x });
+  const now: KinoHall = {
+    // Any year only where YouTube is closed: there little is left.
+    ...hall, films: (shut ? hall.every ?? hall.films : hall.films).filter(playsHere), top: (hall.top ?? []).filter(playsHere),
+    tubes: (hall.tubes ?? []).map((x): KinoTube => ({ ...x, ...videos(x), films: (x.films ?? []).filter(playsHere) })).filter((x) => x.items.length + (x.films?.length ?? 0) > 0),
+  };
+  cutHalls.set(hall, { way, hall: now });
   return now;
 }
-/** Tells that the hall is to be taken anew: YouTube closed here or opened. */
+/** Tells that the hall is to be taken anew: YouTube closed here or opened, Rutube plays or no longer. */
 export const onHall = onTube;
+/** Once a day on a TV: does Rutube's player open there by now. One of the hall's own films is what it is asked with. */
+export const tryRutube = (): Promise<void> => lookRutube(async () => {
+  await kinoHall();
+  const all = await kept, one = (all?.every ?? []).map((it) => urls(it.kino).concat(it.kino.rt ?? []).find((x) => ON_RUTUBE.test(x))).find((x) => !!x);
+  return one ? one.slice(4) : null;
+}, kinoNews);
 
 /** The same video stands in one of the channels. */
 export const isKnownClip = (hall: Pick<KinoHall, "tubes">, it: KinoItem): boolean => "url" in it && (hall.tubes ?? []).some((x) => tubeHere(x).some((v) => (v as Movie).url === (it as Movie).url));
