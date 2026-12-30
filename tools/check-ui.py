@@ -423,9 +423,13 @@ try:
             a = ask(); print(a); say("skmate" in a.split("SYSTEM")[0].lower(), "пока идёт канал, экран не гаснет"); key("space"); time.sleep(3); say("skmate" not in ask().split("SYSTEM")[0].lower(), "на паузе экран может погаснуть"); key("space")
         else: key("m"); key("m"); time.sleep(1); say(js("skmateMpv.awake()"), "пока идёт канал, экран не гаснет"); key("space"); time.sleep(6); say(not js("skmateMpv.awake()"), "на паузе экран может погаснуть"); key("space")
         leave("BackSpace"); time.sleep(1); key("f"); time.sleep(1.2); say(wide(), "F работает и в списке"); play("Канал 3 "); time.sleep(3)
+        # Панель ещё на экране: первый Esc убирает её, следующий весь экран, последний канал.
+        for _ in range(2):
+            if wide(): key("Escape"); time.sleep(1.5)
+        say(client()[2:] == small[2:] and js("T.player()"), "весь экран со списка: Esc возвращает окно, канал играет", str(client()))
         for _ in range(2):
             if js("T.player()"): key("Escape"); time.sleep(1.5)
-        say(wide() and not js("T.player()"), "весь экран со списка: Esc возвращает к списку", str(client())); key("Escape"); time.sleep(1.5); say(client()[2:] == small[2:], "и только потом окно", str(client()))
+        say(client()[2:] == small[2:] and not js("T.player()"), "и только потом список", str(client()))
         # Плейлист из буфера и из файла.
         clipboard("просто текст"); key("ctrl+v"); time.sleep(1); say(not js("!!T.where('[data-focus=\"entry-field\"]')"), "случайный текст ничего не открывает")
         clipboard(B + "/pl-two.m3u"); key("ctrl+v"); say(bool(until("!!T.where('[data-focus=\"entry-field\"]')", 5)), "Ctrl+V спрашивает название"); whole("vstavka"); key("Escape"); time.sleep(1); say(many() == 0, "Esc ничего не добавляет")
