@@ -15,7 +15,7 @@ def nodes():
         s=' '.join(x for x in (e.get('text'),e.get('content-desc')) if x).strip(); b=list(map(int,re.findall(r'-?\d+',e.get('bounds','0 0 0 0'))))
         if s or 'EditText' in e.get('class','') or e.get('focused')=='true': o.append((s,b,e.get('class',''),e.get('focused')=='true'))
     return o
-def names(tag=''): print('экран',tag,[s+('*' if f else '') for s,_,_,f in nodes()]])
+def names(tag=''): print('экран',tag,[s+('*' if f else '') for s,_,_,f in nodes()])
 def hit(b): sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
 def tap(*words,wait=10,after=2,must=True,exact=False):
     end=time.time()+wait
@@ -87,11 +87,50 @@ def film(tag):
     if not N: names('фильм?'); return
     hit(N[0][1]); time.sleep(10); shot(f'{tag}-film'); names('фильм')
 def size(w,h,d): sh(f'wm size {w}x{h}; wm density {d}'); time.sleep(3)
+def frames(name,act,times=3):
+    """Кадры одного действия: сколько, доля дольше 32 мс, самые долгие. Из framestats, без первого круга."""
+    act(); rows=[]
+    for _ in range(times):
+        sh(f'dumpsys gfxinfo {P} reset'); act(); t=sh(f'dumpsys gfxinfo {P} framestats'); ms=[]
+        for block in t.split('---PROFILEDATA---')[1::2]:
+            L=[l.strip().rstrip(',').split(',') for l in block.strip().splitlines()]
+            if not L or 'IntendedVsync' not in L[0]: continue
+            a,b=L[0].index('IntendedVsync'),L[0].index('FrameCompleted'); q=L[0].index('Flags')
+            ms+=[(int(r[b])-int(r[a]))/1e6 for r in L[1:] if len(r)>b and r[q]=='0' and int(r[b])>int(r[a])]
+        ms.sort(); k=len(ms)
+        if k: rows.append((k,round(100*sum(m>32 for m in ms)/k),round(ms[k//2]),round(ms[int(k*.95)] if k>1 else ms[-1]),round(ms[-1])))
+    print('КАДРЫ',name,'| кадров, % дольше 32 мс, медиана, 95 %, худший:',rows)
+def pace(tag):
+    begin(); N=nodes(); m=[b for s,b,_,_ in N if s=='Меню'][:1]; cat=[b for s,b,_,_ in N if 'Категории' in s][:1]
+    def again(b):
+        def f(): hit(b[0]); time.sleep(1); key(BACK,1)
+        return f
+    if m: frames(tag+' лист',again(m))
+    if cat: frames(tag+' страница',again(cat))
+    def roll(): sh('input swipe 540 1600 540 700 250'); time.sleep(.8); sh('input swipe 540 700 540 1600 250'); time.sleep(.8)
+    frames(tag+' список',roll)
+    if m:
+        hit(m[0]); time.sleep(1.2)
+        frames(tag+' лист под пальцем',lambda:(sh('input swipe 540 1300 540 1450 500'),time.sleep(.8))); key(BACK,1)
+    if cat:
+        hit(cat[0]); time.sleep(1.2)
+        frames(tag+' страница под пальцем',lambda:(sh('input swipe 200 1500 420 1500 700'),time.sleep(.8))); key(BACK,1)
+    tap('Первый',after=6)
+    def away(): key(BACK,1.2); N=[b for s,b,_,_ in nodes() if s.startswith('Первый')]; N and hit(N[-1]); time.sleep(1.2)
+    frames(tag+' плеер вниз и обратно',away,2)
+def level(a): sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',pref('animation_level',a))
+part(pace,'движение'); level('OFF'); part(pace,'без движения'); level('FULL')
 part(channels,'tema'); part(sheet); part(player); part(hall,'tema'); part(film,'tema'); part(hall,'snova'); part(grid)
 for t in ('LIGHT','OLED'):
     theme(t); part(channels,t); part(hall,t); part(film,t)
 theme('DARK'); sh('settings put system font_scale 1.3'); part(channels,'krupno'); part(hall,'krupno'); part(film,'krupno'); sh('settings put system font_scale 1.0')
-sh(f'cmd locale set-app-locales {P} --locales ar'); part(channels,'arab')
-begin(); N=nodes(); names('арабский'); sh(f'cmd locale set-app-locales {P} --locales ru')
+def tongue(t):
+    sh(f'am force-stop {P}; rm -f /data/data/{P}/shared_prefs/owntv_locale.xml')
+    keep('shared_prefs/owntv_locale.xml',f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"ui_language\">{t}</string>\n</map>\n".encode())
+def arab():
+    begin(); shot('arab-kanaly'); m=[b for s,b,c,_ in nodes() if b[2]<200 and 300<b[1]<900 and s]
+    if m: hit(m[0]); time.sleep(1.5); shot('arab-list'); key(BACK,1.5)
+    sh('input tap 756 2090'); time.sleep(16); shot('arab-mediateka'); film('arab')
+tongue('ar'); part(arab); tongue('ru')
 sh('settings put system user_rotation 1'); time.sleep(2); part(hall,'lezha'); part(film,'lezha'); sh('settings put system user_rotation 0')
 size(1600,2560,320); part(channels,'planshet'); part(hall,'planshet'); part(film,'planshet')
