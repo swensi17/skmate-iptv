@@ -1,3 +1,4 @@
+import { detectPlatform } from "./index";
 import { OLD_TV } from "./oldTv";
 
 /**
@@ -37,6 +38,12 @@ export function pickLook(look: Look): void {
 }
 
 export const isLite = (look: Look = chosenLook(), weak: boolean = weakDevice()): boolean => look === "light" || (look === "auto" && weak);
+
+/**
+ * Whether the small picture of the channels screen stops while the settings cover it: a weak device gets its decoder
+ * back, elsewhere the sound goes on. Tizen 2.4 draws the picture through the settings, whatever look is chosen (#3394).
+ */
+export const channelStopsUnder = (lite: boolean = isLite(), seen: boolean = OLD_TV && detectPlatform() === "tizen"): boolean => lite || seen;
 
 export function applyDeviceLook(root: HTMLElement = document.documentElement, lite: boolean = isLite()): void {
   const v = lite ? "lite" : "full";
