@@ -51,4 +51,29 @@ class BackJobTest {
         assertFalse(press(bare = false))
         assertEquals(0, left)
     }
+
+    @Test
+    fun aHoldGivenAJobRunsItOnceAndTakesTheRestOfThePress() {
+        assertFalse(back.holds(down = true, first = true, held = false))
+        back.runs(down = true) { opened++ }
+        back.onHold = { left++ }
+        assertTrue(back.holds(down = true, first = false, held = true))
+        assertTrue(back.holds(down = true, first = false, held = true))
+        assertTrue(back.holds(down = false, first = true, held = false))
+        // Neither the job of a short press nor the way out of the player ran with it.
+        assertFalse(back.runs(down = false, job = null))
+        assertEquals(0 to 1, opened to left)
+    }
+
+    @Test
+    fun aHoldWithNoJobClosesTheAppAndAJobNeverOutlivesItsPress() {
+        assertFalse(back.holds(down = true, first = true, held = false))
+        assertFalse(back.holds(down = true, first = false, held = true))
+        back.onHold = { left++ }
+        assertFalse(back.holds(down = false, first = true, held = false))
+        // The next press begins where there is no channel.
+        assertFalse(back.holds(down = true, first = true, held = false))
+        assertFalse(back.holds(down = true, first = false, held = true))
+        assertEquals(0, left)
+    }
 }

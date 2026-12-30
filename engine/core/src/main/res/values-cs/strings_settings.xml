@@ -1947,6 +1947,8 @@
     <string name="settings_programme_first_desc">Pořad velkým písmem, kanál malým. V obou seznamech kanálů</string>
     <string name="settings_live_key_action_leave">Opustit přehrávač</string>
     <string name="settings_live_key_back_desc">Druhé stisknutí za sebou vždy opustí přehrávač, podržení tlačítka zavře aplikaci.</string>
+    <string name="settings_live_key_action_close">Zavřít aplikaci</string>
+    <string name="settings_live_key_back_hold_desc">Jen na kanálu. Jinde podržení zavře aplikaci.</string>
     <string name="settings_back_in_list">Zpět v seznamu kanálů</string>
     <string name="settings_back_in_list_desc">Zavření aplikace vyžaduje druhé stisknutí</string>
     <string name="settings_back_in_list_return">Vrátit se na kanál</string>

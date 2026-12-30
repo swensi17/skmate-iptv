@@ -738,6 +738,7 @@ fun PlayerHud(
             }
             val liveKeysApply = isLive && error == null && !inert && dialog == HudDialog.NONE && !digitsActive
             if (liveKeysApply) {
+                readyToHoldBack(e, liveKeys) { hudJobs(abilities()) }
                 if (!controlsVisible && backJobRuns(e, liveKeys) { hudJobs(abilities()) }) return@onPreviewKeyEvent true
                 val liveKey = liveKeyOf(e.key)
                 // With the controls up the arrows move through them; OK alone keeps the viewer's job on the

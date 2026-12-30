@@ -2243,6 +2243,8 @@
     <string name="settings_programme_first_desc">Передача крупным шрифтом, канал мелким. В обоих списках каналов</string>
     <string name="settings_live_key_action_leave">Выйти из плеера</string>
     <string name="settings_live_key_back_desc">Второе нажатие подряд всегда выходит из плеера, а удержание закрывает приложение.</string>
+    <string name="settings_live_key_action_close">Закрыть приложение</string>
+    <string name="settings_live_key_back_hold_desc">Только на канале. В других местах удержание закрывает приложение.</string>
     <string name="settings_back_in_list">Назад в списке каналов</string>
     <string name="settings_back_in_list_desc">Приложение закрывается вторым нажатием</string>
     <string name="settings_back_in_list_return">Вернуться в эфир</string>

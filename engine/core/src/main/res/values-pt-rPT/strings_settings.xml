@@ -1763,6 +1763,8 @@
     <string name="settings_programme_first_desc">O programa em letras grandes, o canal em pequenas. Nas duas listas de canais</string>
     <string name="settings_live_key_action_leave">Sair do leitor</string>
     <string name="settings_live_key_back_desc">Premir duas vezes seguidas sai sempre do leitor e manter premido fecha a aplicação.</string>
+    <string name="settings_live_key_action_close">Fechar a aplicação</string>
+    <string name="settings_live_key_back_hold_desc">Só num canal. Noutros locais, manter premido fecha a aplicação.</string>
     <string name="settings_back_in_list">Voltar na lista de canais</string>
     <string name="settings_back_in_list_desc">Fechar a aplicação pede uma segunda pressão</string>
     <string name="settings_back_in_list_return">Regressar ao canal</string>

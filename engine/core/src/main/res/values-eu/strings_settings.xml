@@ -1867,6 +1867,8 @@
     <string name="settings_programme_first_desc">Saioa letra handiz, katea txikiz. Bi kate-zerrendetan</string>
     <string name="settings_live_key_action_leave">Irten erreproduzigailutik</string>
     <string name="settings_live_key_back_desc">Jarraian bigarrenez sakatzeak beti irteten du erreproduzigailutik, eta sakatuta edukitzeak aplikazioa ixten du.</string>
+    <string name="settings_live_key_action_close">Itxi aplikazioa</string>
+    <string name="settings_live_key_back_hold_desc">Kanal batean bakarrik. Beste lekuetan, sakatuta edukitzeak aplikazioa ixten du.</string>
     <string name="settings_back_in_list">Atzera kateen zerrendan</string>
     <string name="settings_back_in_list_desc">Aplikazioa ixteko, sakatu berriro</string>
     <string name="settings_back_in_list_return">Itzuli katera</string>

@@ -65,6 +65,7 @@ import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
 import tv.own.owntv.ui.theme.OwnTVTheme
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.player.BackJob
 import tv.own.owntv.ui.theme.stackBlur
 import kotlin.math.abs
 import kotlin.math.max
@@ -87,10 +88,12 @@ open class MainActivity : ComponentActivity() {
         tv.own.owntv.features.touch.TouchNav.onKey(event)
         // Back held down (about a second of key repeats) closes the app outright, in every layout; onStop then
         // stops every engine, so nothing plays on behind the launcher. The Lite version opens its settings then,
-        // and is closed by a much longer hold.
+        // and is closed by a much longer hold. Over a channel the viewer can give the hold another job.
         val backDown = event.keyCode == android.view.KeyEvent.KEYCODE_BACK &&
             event.action == android.view.KeyEvent.ACTION_DOWN
         val held = heldBackCloses(event.repeatCount, event.isLongPress, lite = keyDoor != null)
+        val back = event.keyCode == android.view.KeyEvent.KEYCODE_BACK
+        if (back && BackJob.shared.holds(backDown, first = event.repeatCount == 0, held = held)) return true
         if (backDown && held) {
             finish()
             return true

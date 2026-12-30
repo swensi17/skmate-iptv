@@ -1867,6 +1867,8 @@
     <string name="settings_programme_first_desc">Programmet med stor skrift, kanalen med lille. I begge kanallister</string>
     <string name="settings_live_key_action_leave">Forlad afspilleren</string>
     <string name="settings_live_key_back_desc">Et tryk mere lige efter forlader altid afspilleren, og holdes knappen nede, lukkes appen.</string>
+    <string name="settings_live_key_action_close">Luk appen</string>
+    <string name="settings_live_key_back_hold_desc">Kun på en kanal. Andre steder lukker et langt tryk appen.</string>
     <string name="settings_back_in_list">Tilbage i kanallisten</string>
     <string name="settings_back_in_list_desc">Appen lukkes ved endnu et tryk</string>
     <string name="settings_back_in_list_return">Gå tilbage til kanalen</string>

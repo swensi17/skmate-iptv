@@ -13,8 +13,10 @@ enum class LiveKey {
     LEFT_LONG,
     RIGHT_LONG,
 
-    /** Has no job for holding: held, it closes the app, whatever a press does. */
     BACK,
+
+    /** Closes the app until the viewer gives it a job; over a channel only, everywhere else it always closes the app. */
+    BACK_LONG,
     ;
 
     /** The same key pressed briefly. */
@@ -25,6 +27,7 @@ enum class LiveKey {
             DOWN_LONG -> DOWN
             LEFT_LONG -> LEFT
             RIGHT_LONG -> RIGHT
+            BACK_LONG -> BACK
             else -> this
         }
 
@@ -90,6 +93,9 @@ enum class LiveKeyAction {
 
     /** Out of the player, back to the screen it was opened from. */
     LEAVE,
+
+    /** Held Back's usual job. */
+    CLOSE_APP,
 }
 
 /**
@@ -124,6 +130,7 @@ data class LiveKeyMap(private val chosen: Map<LiveKey, LiveKeyAction> = emptyMap
             LiveKey.LEFT -> LiveKeyAction.CHANNEL_LIST
             LiveKey.RIGHT -> LiveKeyAction.HISTORY
             LiveKey.BACK -> LiveKeyAction.LEAVE
+            LiveKey.BACK_LONG -> LiveKeyAction.CLOSE_APP
             else -> LiveKeyAction.AS_PRESS
         }
 
@@ -134,7 +141,7 @@ data class LiveKeyMap(private val chosen: Map<LiveKey, LiveKeyAction> = emptyMap
                 val key = LiveKey.entries.firstOrNull { it.name == k.trim() } ?: return@mapNotNull null
                 val action = LiveKeyAction.entries.firstOrNull { it.name == v.trim() } ?: return@mapNotNull null
                 key to action
-            }.filter { (key, action) -> key.isLong || action != LiveKeyAction.AS_PRESS }.toMap(),
+            }.filter { (key, action) -> action != LiveKeyAction.AS_PRESS || (key.isLong && key != LiveKey.BACK_LONG) }.toMap(),
         )
     }
 }

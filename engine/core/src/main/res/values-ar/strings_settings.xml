@@ -2023,6 +2023,8 @@
     <string name="settings_programme_first_desc">البرنامج بخط كبير والقناة بخط صغير، في قائمتي القنوات</string>
     <string name="settings_live_key_action_leave">الخروج من المشغّل</string>
     <string name="settings_live_key_back_desc">الضغط مرة ثانية على التوالي يُخرجك دائمًا من المشغّل، والضغط المطوّل يغلق التطبيق.</string>
+    <string name="settings_live_key_action_close">إغلاق التطبيق</string>
+    <string name="settings_live_key_back_hold_desc">على القناة فقط. في أي مكان آخر يغلق الضغط المطوّل التطبيق.</string>
     <string name="settings_back_in_list">الرجوع في قائمة القنوات</string>
     <string name="settings_back_in_list_desc">إغلاق التطبيق يحتاج إلى ضغطة ثانية</string>
     <string name="settings_back_in_list_return">العودة إلى القناة</string>

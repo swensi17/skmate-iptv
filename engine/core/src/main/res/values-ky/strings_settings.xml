@@ -2165,6 +2165,8 @@
     <string name="settings_programme_first_desc">Берүү чоң шрифтте, канал кичине. Каналдардын эки тизмесинде тең</string>
     <string name="settings_live_key_action_leave">Плеерден чыгуу</string>
     <string name="settings_live_key_back_desc">Катары менен экинчи басуу дайыма плеерден чыгарат, басып туруу колдонмону жабат.</string>
+    <string name="settings_live_key_action_close">Колдонмону жабуу</string>
+    <string name="settings_live_key_back_hold_desc">Каналда гана. Башка жерде басып туруу колдонмону жабат.</string>
     <string name="settings_back_in_list">Каналдар тизмесинде Артка</string>
     <string name="settings_back_in_list_desc">Колдонмону жабуу үчүн дагы бир басуу керек</string>
     <string name="settings_back_in_list_return">Каналга кайтуу</string>

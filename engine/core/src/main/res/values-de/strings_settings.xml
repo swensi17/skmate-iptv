@@ -1868,6 +1868,8 @@
     <string name="settings_programme_first_desc">Sendung in großer Schrift, Sender in kleiner. In beiden Senderlisten</string>
     <string name="settings_live_key_action_leave">Player verlassen</string>
     <string name="settings_live_key_back_desc">Ein zweiter Druck direkt danach verlässt immer den Player, Gedrückthalten schließt die App.</string>
+    <string name="settings_live_key_action_close">App schließen</string>
+    <string name="settings_live_key_back_hold_desc">Nur auf einem Sender. Sonst schließt Gedrückthalten die App.</string>
     <string name="settings_back_in_list">Zurück in der Senderliste</string>
     <string name="settings_back_in_list_desc">Zum Schließen der App noch einmal drücken</string>
     <string name="settings_back_in_list_return">Zum Sender zurückkehren</string>

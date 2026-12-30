@@ -1867,6 +1867,8 @@
     <string name="settings_programme_first_desc">कार्यक्रम बड़े अक्षरों में, चैनल छोटे में। चैनलों की दोनों सूचियों में</string>
     <string name="settings_live_key_action_leave">प्लेयर से बाहर निकलें</string>
     <string name="settings_live_key_back_desc">लगातार दूसरी बार दबाने पर हमेशा प्लेयर से बाहर आते हैं, दबाकर रखने पर ऐप बंद होता है।</string>
+    <string name="settings_live_key_action_close">ऐप बंद करें</string>
+    <string name="settings_live_key_back_hold_desc">केवल चैनल पर। बाकी जगह दबाकर रखने पर ऐप बंद होता है।</string>
     <string name="settings_back_in_list">चैनल सूची में वापस</string>
     <string name="settings_back_in_list_desc">ऐप बंद करने के लिए दूसरी बार दबाना होता है</string>
     <string name="settings_back_in_list_return">चैनल पर लौटें</string>

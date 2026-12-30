@@ -1907,6 +1907,8 @@
     <string name="settings_programme_first_desc">Il programma in caratteri grandi, il canale in piccoli. In entrambi gli elenchi dei canali</string>
     <string name="settings_live_key_action_leave">Esci dal lettore</string>
     <string name="settings_live_key_back_desc">Una seconda pressione di seguito esce sempre dal lettore, tenerlo premuto chiude l’app.</string>
+    <string name="settings_live_key_action_close">Chiudi l’app</string>
+    <string name="settings_live_key_back_hold_desc">Solo su un canale. Altrove tenerlo premuto chiude l’app.</string>
     <string name="settings_back_in_list">Indietro nella lista dei canali</string>
     <string name="settings_back_in_list_desc">Per chiudere l’app serve una seconda pressione</string>
     <string name="settings_back_in_list_return">Torna al canale</string>

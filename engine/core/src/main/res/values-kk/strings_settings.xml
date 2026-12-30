@@ -2165,6 +2165,8 @@
     <string name="settings_programme_first_desc">Хабар ірі, арна ұсақ қаріппен. Екі арналар тізімінде де</string>
     <string name="settings_live_key_action_leave">Плеерден шығу</string>
     <string name="settings_live_key_back_desc">Қатарынан екінші рет басу әрдайым плеерден шығарады, ұстап тұру қолданбаны жабады.</string>
+    <string name="settings_live_key_action_close">Қолданбаны жабу</string>
+    <string name="settings_live_key_back_hold_desc">Тек арнада. Басқа жерде ұстап тұру қолданбаны жабады.</string>
     <string name="settings_back_in_list">Арналар тізіміндегі Артқа</string>
     <string name="settings_back_in_list_desc">Қолданбаны жабу үшін тағы бір рет басу керек</string>
     <string name="settings_back_in_list_return">Арнаға оралу</string>

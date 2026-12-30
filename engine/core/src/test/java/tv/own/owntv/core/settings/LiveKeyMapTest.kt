@@ -50,7 +50,7 @@ class LiveKeyMapTest {
 
     @Test
     fun aHeldKeyDoesWhatAPressDoesUntilChosen() {
-        val held = LiveKey.entries.filter { it.isLong }
+        val held = LiveKey.entries.filter { it.isLong && it != LiveKey.BACK_LONG }
         assertEquals(LiveKey.entries.filterNot { it.isLong || it == LiveKey.BACK }, held.map { it.short })
         assertTrue(held.all { LiveKeyMap.DEFAULT[it] == LiveKeyAction.AS_PRESS })
         assertTrue(held.all { it.short.long == it })
@@ -76,9 +76,14 @@ class LiveKeyMapTest {
     }
 
     @Test
-    fun backLeavesThePlayerUntilChosenAndHasNoJobForHolding() {
+    fun backLeavesThePlayerAndHeldClosesTheAppUntilChosen() {
         assertEquals(LiveKeyAction.LEAVE, LiveKeyMap.DEFAULT[LiveKey.BACK])
-        assertEquals(LiveKey.BACK, LiveKey.BACK.long)
+        assertEquals(LiveKeyAction.CLOSE_APP, LiveKeyMap.DEFAULT[LiveKey.BACK_LONG])
+        assertEquals(LiveKey.BACK_LONG, LiveKey.BACK.long)
+        assertEquals(LiveKeyMap.DEFAULT, LiveKeyMap.decode("BACK_LONG=AS_PRESS"))
+        val held = LiveKeyMap.decode(LiveKeyMap.DEFAULT.with(LiveKey.BACK_LONG, LiveKeyAction.GUIDE).encode())
+        assertEquals(LiveKeyAction.GUIDE, held[LiveKey.BACK_LONG])
+        assertFalse(held.isCustom(LiveKey.BACK))
         val map = LiveKeyMap.DEFAULT.with(LiveKey.BACK, LiveKeyAction.CHANNEL_LIST)
         assertEquals(LiveKeyAction.CHANNEL_LIST, LiveKeyMap.decode(map.encode())[LiveKey.BACK])
     }

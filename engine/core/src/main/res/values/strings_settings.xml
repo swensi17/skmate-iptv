@@ -3656,6 +3656,8 @@
     <string name="settings_programme_first_desc">The programme in large type, the channel in small. In both channel lists</string>
     <string name="settings_live_key_action_leave">Leave the player</string>
     <string name="settings_live_key_back_desc">A second press in a row always leaves the player, and holding the button closes the app.</string>
+    <string name="settings_live_key_action_close">Close the app</string>
+    <string name="settings_live_key_back_hold_desc">On a channel only. Anywhere else holding Back closes the app.</string>
     <string name="settings_back_in_list">Back in the channel list</string>
     <string name="settings_back_in_list_desc">Closing the app takes a second press</string>
     <string name="settings_back_in_list_return">Return to the channel</string>

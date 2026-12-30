@@ -2165,6 +2165,8 @@
     <string name="settings_programme_first_desc">Барнома бо ҳарфи калон, канал бо хурд. Дар ҳарду рӯйхати каналҳо</string>
     <string name="settings_live_key_action_leave">Аз плеер баромадан</string>
     <string name="settings_live_key_back_desc">Пахши дуюми паиҳам ҳамеша аз плеер мебарорад, нигоҳдорӣ барномаро мепӯшад.</string>
+    <string name="settings_live_key_action_close">Пӯшидани барнома</string>
+    <string name="settings_live_key_back_hold_desc">Танҳо дар канал. Дар ҷойҳои дигар нигоҳдорӣ барномаро мепӯшад.</string>
     <string name="settings_back_in_list">Бозгашт дар рӯйхати каналҳо</string>
     <string name="settings_back_in_list_desc">Барои пӯшидани барнома бори дуюм пахш кунед</string>
     <string name="settings_back_in_list_return">Бозгашт ба канал</string>

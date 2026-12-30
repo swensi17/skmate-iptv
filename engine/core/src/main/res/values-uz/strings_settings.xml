@@ -2165,6 +2165,8 @@
     <string name="settings_programme_first_desc">Koʻrsatuv yirik, kanal mayda shriftda. Ikkala kanallar roʻyxatida</string>
     <string name="settings_live_key_action_leave">Pleyerdan chiqish</string>
     <string name="settings_live_key_back_desc">Ketma-ket ikkinchi bosish doim pleyerdan chiqaradi, bosib turish ilovani yopadi.</string>
+    <string name="settings_live_key_action_close">Ilovani yopish</string>
+    <string name="settings_live_key_back_hold_desc">Faqat kanalda. Boshqa joylarda bosib turish ilovani yopadi.</string>
     <string name="settings_back_in_list">Kanallar roʻyxatida orqaga</string>
     <string name="settings_back_in_list_desc">Ilovani yopish uchun yana bir marta bosiladi</string>
     <string name="settings_back_in_list_return">Kanalga qaytish</string>

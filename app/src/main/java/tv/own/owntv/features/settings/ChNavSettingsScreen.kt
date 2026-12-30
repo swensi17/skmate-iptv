@@ -103,7 +103,10 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         // OK and the arrows on a channel: what most viewers come here for, so first.
         StageSettingsHeading(stringResource(R.string.settings_live_keys), LiveKey.entries.size)
         val liveAbout = stringResource(R.string.settings_live_keys_description)
+        // It says what holding does, which is no longer so once held Back has a job of its own.
         val backAbout = stringResource(R.string.settings_live_key_back_desc)
+            .takeUnless { liveKeys.isCustom(LiveKey.BACK_LONG) }.orEmpty()
+        val backHoldAbout = stringResource(R.string.settings_live_key_back_hold_desc)
         LiveKey.entries.forEach { key ->
             val title = liveKeyLabel(key)
             val action = liveKeys[key]
@@ -113,6 +116,11 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 stringResource(R.string.settings_live_key_default, liveKeyActionLabel(action))
             }
             val focus = liveKeyFocus.getValue(key)
+            val keyAbout = when (key) {
+                LiveKey.BACK -> backAbout
+                LiveKey.BACK_LONG -> backHoldAbout
+                else -> liveAbout
+            }
             StageSettingRow(
                 icon = liveKeyIcon(key),
                 title = title,
@@ -120,7 +128,7 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 value = SettingValue.Opens(null),
                 onClick = { dialogReturn = focus; pendingLiveKey = key; dialog = ChNavDialog.LIVE_KEY },
                 modifier = Modifier.focusRequester(focus),
-                help = SettingHelp(title, if (key == LiveKey.BACK) backAbout else liveAbout, hints = pageHints),
+                help = SettingHelp(title, keyAbout, hints = pageHints),
             )
         }
         val inListTitle = stringResource(R.string.settings_back_in_list)

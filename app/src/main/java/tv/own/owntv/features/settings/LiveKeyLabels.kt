@@ -12,7 +12,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 
 /**
  * The key's usual job first, then the rest; rewinding is on the side keys only, volume never takes OK. A held key can
- * also do nothing of its own: the same as pressed. Leaving the player is Back's own job.
+ * also do nothing of its own: the same as pressed. Leaving the player is Back's own job, closing the app held Back's.
  */
 internal fun liveKeyChoices(key: LiveKey): List<LiveKeyAction> {
     val usual = LiveKeyMap.defaultFor(key)
@@ -20,10 +20,11 @@ internal fun liveKeyChoices(key: LiveKey): List<LiveKeyAction> {
     val all = LiveKeyAction.entries.filter {
         when (it) {
             LiveKeyAction.REWIND, LiveKeyAction.FORWARD -> side
-            LiveKeyAction.VOLUME_UP, LiveKeyAction.VOLUME_DOWN -> key.short != LiveKey.OK && key != LiveKey.BACK
+            LiveKeyAction.VOLUME_UP, LiveKeyAction.VOLUME_DOWN -> key.short != LiveKey.OK && key.short != LiveKey.BACK
             LiveKeyAction.NOTHING -> key != LiveKey.BACK
             LiveKeyAction.LEAVE -> key == LiveKey.BACK
-            LiveKeyAction.AS_PRESS -> key.isLong
+            LiveKeyAction.CLOSE_APP -> key == LiveKey.BACK_LONG
+            LiveKeyAction.AS_PRESS -> key.isLong && key != LiveKey.BACK_LONG
             else -> true
         }
     }
@@ -86,6 +87,7 @@ private val ACTION_LOOK: Map<LiveKeyAction, Pair<Int, OwnTVIcon>> = mapOf(
     LiveKeyAction.AS_PRESS to (R.string.settings_live_key_action_as_press to OwnTVIcon.CHECK),
     LiveKeyAction.NOTHING to (R.string.settings_live_key_action_nothing to OwnTVIcon.CLOSE),
     LiveKeyAction.LEAVE to (R.string.settings_live_key_action_leave to OwnTVIcon.BACK),
+    LiveKeyAction.CLOSE_APP to (R.string.settings_live_key_action_close to OwnTVIcon.POWER),
 )
 
 @Composable

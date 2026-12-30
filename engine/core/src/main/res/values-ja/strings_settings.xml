@@ -1829,6 +1829,8 @@
     <string name="settings_programme_first_desc">番組名を大きく、チャンネル名を小さく表示します。両方のチャンネル一覧に適用されます</string>
     <string name="settings_live_key_action_leave">プレーヤーを閉じる</string>
     <string name="settings_live_key_back_desc">続けてもう一度押すと必ずプレーヤーを閉じ、長押しするとアプリを終了します。</string>
+    <string name="settings_live_key_action_close">アプリを終了</string>
+    <string name="settings_live_key_back_hold_desc">チャンネル視聴中のみ。それ以外では長押しでアプリを終了します。</string>
     <string name="settings_back_in_list">チャンネル一覧での戻る</string>
     <string name="settings_back_in_list_desc">アプリの終了にはもう一度押します</string>
     <string name="settings_back_in_list_return">チャンネルに戻る</string>
