@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { desktop } from "./desktop";
 import { spareOf, siteUrl, talkOf } from "../views/clips";
 import { TRAILER_PAGE, trailerDirect } from "./filmExtras";
+import { playersOf, watchTube } from "./rutube";
 import type { PlayState, Tracks } from "./usePlayback";
 
 /*
@@ -44,9 +45,15 @@ export interface Site {
   muted: boolean;
   setMuted: (on: boolean) => void;
   speeds: boolean;
+  /** It did not open because YouTube is closed here. */
+  closed: boolean;
 }
 
-export function useSite(video: RefObject<HTMLVideoElement>, clip: string) {
+export function useSite(video: RefObject<HTMLVideoElement>, address: string) {
+  const [players, setPlayers] = useState(() => playersOf(address));
+  const [turn, setTurn] = useState(0);
+  const [closed, setClosed] = useState(false);
+  const clip = players[turn] ?? address;
   const frame = useRef<HTMLIFrameElement>(null);
   const talk = talkOf(clip)!;
   const [n, setN] = useState(0);
@@ -62,7 +69,7 @@ export function useSite(video: RefObject<HTMLVideoElement>, clip: string) {
   useEffect(() => {
     const el = video.current;
     if (!el) return;
-    setState("loading"); setPaused(false); setCome(.06); setAd(false); showMuted(false); asked.current = false;
+    setState("loading"); setPaused(false); setClosed(false); setCome(.06); setAd(false); showMuted(false); asked.current = false;
     const s = { at: 0, length: 0, paused: false, seeked: 0, rate: 1, said: 0, words: false, loud: false };
     let on = false, heard = false, over = false, hushed = false;
     const tell = (name: string) => { if (!over) el.dispatchEvent(new Event(name)); };
@@ -82,6 +89,7 @@ export function useSite(video: RefObject<HTMLVideoElement>, clip: string) {
       if (on || over) return;
       on = true;
       clearTimeout(late); clearTimeout(mute); clearTimeout(runs);
+      tube?.played();
       setCome(1);
       setState("playing");
       // Slow to begin, it was hushed for nothing: on a computer the sound is never refused.
@@ -89,16 +97,20 @@ export function useSite(video: RefObject<HTMLVideoElement>, clip: string) {
       tell("loadedmetadata"); tell("playing"); tell("timeupdate");
     };
     let runs: ReturnType<typeof setTimeout> | undefined;
-    const late = setTimeout(() => { if (!heard) setState("failed"); }, START_MS);
+    /** The next player takes the film from the place reached; none is left: it did not open. */
+    const fail = (shut = false) => { if (over) return; if (turn + 1 < players.length) setTurn(turn + 1); else { setClosed(shut); setState("failed"); } };
+    const tube = /^https?:/.test(clip) ? null : watchTube(turn + 1 < players.length, `${HOST}/favicon.ico?${Date.now()}`, fail);
+    const late = setTimeout(() => { if (!heard && !tube?.late()) fail(); }, START_MS);
     const mute = setTimeout(() => { if (!heard) { hushed = true; say(talk.hush); say(talk.play); showMuted(true); } }, QUIET_MS);
     const hear = (e: MessageEvent) => {
       if (over || !frame.current || e.source !== frame.current.contentWindow || typeof e.data !== "string") return;
       let d: any;
       try { d = JSON.parse(e.data); } catch { return; }
+      if (d && d.event) tube?.spoke();
       if (d && (d.type === "player:ready" || d.event === "ready")) { for (const x of talk.hello) say(x); say(talk.play); }
       const info = talk.hear(d ?? {});
       if (info.step && !on) nearer(info.step);
-      if (info.state === "error") { clearTimeout(late); clearTimeout(mute); setState("failed"); return; }
+      if (info.state === "error") { clearTimeout(late); clearTimeout(mute); fail(); return; }
       if (info.quiet !== undefined) {
         // It begins silent of its own accord: the sound is asked for once, after that the viewer decides.
         if (info.quiet && !s.loud && !asked.current) { s.loud = true; say(talk.loud); }
@@ -130,7 +142,7 @@ export function useSite(video: RefObject<HTMLVideoElement>, clip: string) {
     document.addEventListener("visibilitychange", look);
     return () => {
       over = true;
-      clearTimeout(late); clearTimeout(mute); clearTimeout(runs);
+      clearTimeout(late); clearTimeout(mute); clearTimeout(runs); tube?.stop();
       window.removeEventListener("message", hear);
       document.removeEventListener("visibilitychange", look);
       for (const k of ["currentTime", "duration", "paused", "ended", "readyState", "videoWidth", "videoHeight", "play", "pause", "playbackRate"]) { try { delete (el as unknown as Record<string, unknown>)[k]; } catch { /* locked */ } }
@@ -138,13 +150,13 @@ export function useSite(video: RefObject<HTMLVideoElement>, clip: string) {
   }, [clip, n]);
 
   const site: Site = {
-    src: frameUrl(clip), spare: spareOf(clip), n, frame, come, ad, muted, speeds: !!talk.rate,
+    src: frameUrl(clip), spare: spareOf(clip), n: n * 2 + turn, frame, come, ad, muted, speeds: !!talk.rate, closed,
     loaded: () => { nearer(.2); for (const x of talk.hello) say(x); },
     setMuted: (off) => { asked.current = true; say(off ? talk.hush : talk.loud); showMuted(off); },
   };
   return {
     state, engine: state === "playing" ? "site" : null, paused, reason: null, tracks: NONE, site,
-    retry: () => setN((x) => x + 1),
+    retry: () => { setPlayers(playersOf(address)); setTurn(0); setN((x) => x + 1); },
     togglePause: () => { const el = video.current; if (!el) return; if (el.paused) { void el.play(); setPaused(false); } else { el.pause(); setPaused(true); } },
     selectAudio: () => undefined, selectSubtitle: () => undefined,
   };

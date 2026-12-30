@@ -10,6 +10,7 @@ import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
+import { useGatedImage } from "./gatedImage";
 import { KinoGrid } from "./KinoGrid";
 import { kinoWords } from "./kinoWords";
 import "./kino.css";
@@ -44,12 +45,19 @@ function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: numb
   );
 }
 
+/** A picture of a tile, by whichever address gives it (tmdbVia.ts); nothing stands in its place meanwhile. */
+function Pic(p: { src: string | undefined; class?: string; onBad?: () => void }) {
+  const pic = useGatedImage(p.src, true);
+  useEffect(() => { if (pic.failed) p.onBad?.(); }, [pic.failed]);
+  return pic.ready && !pic.failed ? <img class={p.class} src={pic.from} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} /> : null;
+}
+
 /** A studio's mark, or a collection's still with its name over it. */
 function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: (x: KinoTile) => void }) {
   const [bad, setBad] = useState(false), none = bad || !p.tile.pic;
   if (p.look === "fan") return (
     <button class="kn-card kn-f" data-focus={p.id} onClick={() => p.onOpen(p.tile)}>
-      <span class="kn-pic">{(p.tile.fan ?? []).map((x, i) => <img key={i} class={`f${i}`} src={x} alt="" loading="lazy" decoding="async" />)}</span>
+      <span class="kn-pic">{(p.tile.fan ?? []).map((x, i) => <Pic key={i} class={`f${i}`} src={x} />)}</span>
       <RunName class="kn-name" text={p.tile.name} />
       <span class="kn-sub">{(kinoWords()[!p.tile.shows ? "count" : p.tile.shows === p.tile.n ? "countShows" : "countAll"] as string).replace("{n}", String(p.tile.n ?? 0))}</span>
     </button>
@@ -57,7 +65,7 @@ function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: 
   return (
     <button class={`kn-card ${LOOK[p.look]}`} data-focus={p.id} aria-label={p.tile.name} onClick={() => p.onOpen(p.tile)}>
       <span class="kn-pic">
-        {none ? null : <img src={p.tile.pic} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} />}
+        {none ? null : <Pic src={p.tile.pic} onBad={() => setBad(true)} />}
         {p.look === "tile" || none ? <span class="kn-over"><RunName class="kn-name" text={p.tile.name} /></span> : null}
       </span>
     </button>
@@ -116,7 +124,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
         {near && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
           <button class="kn-card kn-w kn-all" data-focus={`kn-${p.row.id}-all`} onClick={() => p.onTube((p.row as KinoRow).tube as KinoTube)}>
             <span class="kn-pic">
-              {p.row.items.slice(0, 1).map((it) => <img key={it.id} src={it.poster} alt="" loading="lazy" decoding="async" />)}
+              {p.row.items.slice(0, 1).map((it) => <Pic key={it.id} src={it.poster} />)}
               <span class="kn-veil"><b>{p.row.tube.count > 0 ? kinoWords().clips : kinoWords().all}</b><span>{p.row.tube.count + (p.row.tube.films?.length ?? 0)}</span></span>
             </span>
           </button>

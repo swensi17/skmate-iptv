@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const TMDB = "https://image.tmdb.org/t/p/w185/aaaaaaaa1.jpg";
 const OURS = "https://nutrokstore.xyz/skmate/tmdb/w185/aaaaaaaa1.jpg";
+const COPY = "https://skmate.uz/zal/p/w342/aaaaaaaa1.jpg";
 const shop = () => ({ ok: true, status: 200, headers: { get: () => "text/html" } });
 const json = (status: number, body: unknown = { results: [] }) => ({ ok: status < 300, status, headers: { get: () => "application/json" }, json: () => Promise.resolve(body) });
 
@@ -67,7 +68,44 @@ describe("the way to TMDB", () => {
     expect(serverPicture("https://image.tmdb.org/t/p/w600_and_h900_bestv2/aaaaaaaa1.jpg")).toBe("https://nutrokstore.xyz/skmate/tmdb/w500/aaaaaaaa1.jpg");
     expect(serverPicture("http://provider.tv/image.tmdb.org/t/p/w185/aaaaaaaa1.jpg")).toBe(null);
     expect(pictureWays("http://provider.tv/logo.png")).toEqual(["http://provider.tv/logo.png"]);
-    expect(pictureWays(OURS)).toEqual([TMDB, OURS]);
+    expect(pictureWays(OURS)).toEqual([TMDB, OURS, COPY]);
+  });
+
+  it("takes the library's pictures from skmate.uz where the server is closed too, the next ones at once", async () => {
+    const { loadPicture, pictureWays } = await import("./tmdbVia");
+    pictures((u) => u.indexOf("skmate.uz") > 0);
+    expect(await loadPicture(TMDB, 1000)).toBe(COPY);
+    expect(asked).toEqual([TMDB, OURS, COPY]);
+    expect(pictureWays(TMDB, 2000)).toEqual([COPY, TMDB, OURS]);
+    expect(pictureWays(TMDB, 1000 + 25 * 3_600_000)[0]).toBe(TMDB);
+    pictures((u) => u.indexOf("nutrokstore") > 0); // not in the copy: the others are asked, and the one that has it is remembered
+    const other = TMDB.replace("aaaaaaaa1", "aaaaaaaa5");
+    expect(await loadPicture(other, 3000)).toBe(OURS.replace("aaaaaaaa1", "aaaaaaaa5"));
+    expect(pictureWays(TMDB, 4000)[0]).toBe(OURS);
+  });
+
+  it("a studio's mark has a copy there as well, any other picture of the server has none", async () => {
+    const { knownWay, loadPicture, pictureWays } = await import("./tmdbVia");
+    const mark = "https://nutrokstore.xyz/skmate/tv/logo/kn-mosfilm.png", copy = "https://skmate.uz/zal/logo/kn-mosfilm.png";
+    expect(pictureWays(mark)).toEqual([mark, copy]);
+    expect(pictureWays("https://nutrokstore.xyz/skmate/tv/logo/ab12.png")).toHaveLength(1);
+    pictures((u) => u === copy);
+    expect(knownWay(mark)).toBeUndefined();
+    expect(await loadPicture(mark, 1000)).toBe(copy);
+    expect(knownWay(mark)).toBe(copy);
+    expect(pictureWays(mark, 2000)[0]).toBe(copy);
+    expect(pictureWays(TMDB, 2000)[0]).toBe(TMDB); // TMDB is another matter
+  });
+
+  it("a picture already on the page goes from address to address, each once", async () => {
+    const { otherWay } = await import("./tmdbVia");
+    const attrs = new Map<string, string>(), img = { src: TMDB, getAttribute: (k: string) => attrs.get(k) ?? null, setAttribute: (k: string, v: string) => { attrs.set(k, v); } } as unknown as HTMLImageElement;
+    const been = [img.src];
+    while (otherWay(img)) been.push(img.src);
+    expect(been).toEqual([TMDB, OURS, COPY]);
+    img.src = TMDB.replace("aaaaaaaa1", "aaaaaaaa6");
+    expect(otherWay(img)).toBe(true);
+    expect(img.src).toBe(OURS.replace("aaaaaaaa1", "aaaaaaaa6"));
   });
 
   it("searches through the server where the search is closed, and never takes the shop's page for an answer", async () => {
