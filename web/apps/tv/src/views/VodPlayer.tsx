@@ -13,6 +13,7 @@ import { useSite } from "../state/useSite";
 import { offlineNow } from "../platform/oldTv";
 import { clipOf, isClip, remindRutube } from "../state/kino";
 import { hallId, useSeen } from "../state/kinoSeen";
+import { SKIP, skipPress, WATCH } from "../state/skipKeys";
 import { mayGo, SKIP_WAIT_S, skipAt, useSkips } from "../state/skips";
 import { SiteFrame } from "./SiteFrame";
 import {
@@ -132,6 +133,8 @@ export function VodPlayer(p: Props) {
   const due = useRef(0);
   const report = () => { const el = video.current; if (el && due.current === 0 && Number.isFinite(el.duration)) p.onProgress(el.currentTime * 1000, el.duration * 1000); };
 
+  /** Which of the two buttons over an intro the remote is on. The controls that come by themselves leave it there. */
+  const onSkips = (): string | null => { const on = document.activeElement as HTMLElement | null; return on?.closest(".vod-skips") ? on.dataset.focus ?? null : null; };
   const pausedNow = useRef(paused);
   pausedNow.current = paused;
   const wake = () => {
@@ -142,7 +145,7 @@ export function VodPlayer(p: Props) {
   const show = (focus?: string) => {
     setShown(true);
     wake();
-    if (focus) setTimeout(() => focusFirst(document, focus), 16);
+    if (focus) setTimeout(() => { if (focus !== "vod-play" || !onSkips()) focusFirst(document, focus); }, 16);
   };
   /** A window closed: the controls are here with the remote on the button it came from (it was on nothing, behind hidden controls). */
   const closeDialog = () => {
@@ -224,6 +227,16 @@ export function VodPlayer(p: Props) {
   const skip = part && kept !== part.from && dialog === null && !p.suspended && state !== "failed" ? part : null;
   const waited = skip && met.current?.auto ? Math.max(0, pos / 1000 - met.current.at) : null;
   const skipOn = () => { if (!skip) return; seen.current.push(skip.from); if (met.current) met.current.auto = false; pick(skip.to >= dur / 1000 ? dur - 1000 : skip.to * 1000); };
+  const letPlay = () => { if (skip) setKept(skip.from); };
+  // The remote comes to the buttons as they appear, and again when the controls leave: there is nothing else to press then.
+  const greeted = useRef<number | null>(null);
+  useEffect(() => { if (!part) greeted.current = null; }, [part === null]);
+  useEffect(() => {
+    if (!skip || compactLayout() || (shown && greeted.current === skip.from)) return;
+    greeted.current = skip.from;
+    const id = setTimeout(() => { if (!onSkips()) focusFirst(document, SKIP); }, 30);
+    return () => clearTimeout(id);
+  }, [skip?.from, shown]);
   useEffect(() => { if (waited !== null && waited >= SKIP_WAIT_S && !paused) skipOn(); }, [waited]);
 
   // The speed: told to the element again whenever a player opens on it (a new source starts at 1). A decoder that takes
@@ -303,6 +316,8 @@ export function VodPlayer(p: Props) {
   /** Wound with the controls hidden: how far in this run of presses, said at its side of the picture for a moment. */
   const [wound, setWound] = useState({ by: 0, on: false });
   const windEnd = useRef<ReturnType<typeof setTimeout>>();
+  const winding = useRef(false);
+  winding.current = wound.on;
   const wind = (by: number) => {
     if (!seek(by)) return;
     setWound((w) => ({ by: w.on && (w.by > 0) === (by > 0) ? w.by + by : by, on: true }));
@@ -322,9 +337,16 @@ export function VodPlayer(p: Props) {
       if (dialog) { if (isBack(e)) { swallow(); if (dialog === "about") closeAbout(); else closeDialog(); } return; }
       const onCard = (document.activeElement as HTMLElement | null)?.closest(".ch-next") !== null;
       if (isBack(e) && e.repeat) return; // a held Back is counted by installDpad (about a second closes the app)
-      // The button is lit whenever nothing else is: OK presses it, Back sends it away.
-      if (skip && !shown && k === "ok") { swallow(); if (!e.repeat) skipOn(); return; }
-      if (skip && !shown && isBack(e)) { swallow(); setKept(skip.from); return; }
+      // The buttons over an ad or an intro have the remote first, whatever stands under them.
+      const press = skip ? skipPress(k, isBack(e), onSkips(), shown, e.repeat, winding.current) : null;
+      if (press) {
+        swallow();
+        if (press === "leave") skipOn(); else if (press === "watch") letPlay();
+        else if (press === "to-leave" || press === "to-watch") focusFirst(document, press === "to-leave" ? SKIP : WATCH);
+        else if (press === "controls") { show(); setTimeout(() => focusFirst(document, "vod-play"), 16); }
+        if (shown && (press === "leave" || press === "watch")) show("vod-play");
+        return;
+      }
       // Space stops the film and starts it whatever button is lit, the controls come with it.
       if ((e.key === " " || e.keyCode === 32) && !onCard && state === "playing") { swallow(); if (!e.repeat) { togglePause(); show("vod-play"); } return; }
       if (isBack(e)) { swallow(); if (upNext !== null) leave(); else if (card) dismiss(); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
@@ -387,7 +409,7 @@ export function VodPlayer(p: Props) {
   const free = !failed && !card && dialog === null && !p.suspended && !site?.ad;
   const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (!shown) show("vod-play"); else wake(); } };
   const onPicture = (e: MouseEvent) => {
-    if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, .vod-skip, [data-modal]")) return;
+    if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, .vod-skips, [data-modal]")) return;
     if (shown) { clearTimeout(hide.current); setShown(false); } else show("vod-play");
   };
   return (
@@ -419,10 +441,13 @@ export function VodPlayer(p: Props) {
         )}
       </Presence>
       {skip ? (
-        <button type="button" class={`st-focusable vod-skip${shown ? " up" : " lit"}`} data-focus="vod-skip" aria-label={kinoWords()[`skip-${skip.kind}`]} onClick={() => { skipOn(); if (shown) show("vod-play"); }}>
-          {waited !== null ? <i style={{ transform: `scaleX(${Math.min(1, (waited + 1) / SKIP_WAIT_S)})` }} /> : null}
-          <span>{kinoWords()[phone ? "skipNow" : `skip-${skip.kind}`]}</span>
-        </button>
+        <div class={`vod-skips${shown ? " up" : ""}`}>
+          <button type="button" class="st-focusable vod-skip" data-focus={SKIP} aria-label={kinoWords()[`skip-${skip.kind}`]} onClick={() => { skipOn(); if (shown) show("vod-play"); }}>
+            {waited !== null ? <i style={{ transform: `scaleX(${Math.min(1, (waited + 1) / SKIP_WAIT_S)})` }} /> : null}
+            <span>{kinoWords()[phone ? "skipNow" : `skip-${skip.kind}`]}</span>
+          </button>
+          <button type="button" class="st-focusable vod-skip" data-focus={WATCH} onClick={() => { letPlay(); if (shown) show("vod-play"); }}><span>{t("homeMenuWatch")}</span></button>
+        </div>
       ) : null}
       {upNext !== null && p.next ? (
         <div class="vod-upnext ch-next" role="dialog" aria-label={kinoWords().clipNext}>
