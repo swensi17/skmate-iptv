@@ -473,7 +473,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} 分鐘",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "指南",
+  tbGuide: "指南", tbLibrary: "媒體庫",
   tbChannels: "頻道",
   tbHistory: "觀看記錄",
   tbRecent: "最近觀看",

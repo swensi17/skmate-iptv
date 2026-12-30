@@ -473,7 +473,7 @@ export const hi: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} मिनट",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "गाइड",
+  tbGuide: "गाइड", tbLibrary: "मीडिया लाइब्रेरी",
   tbChannels: "channels",
   tbHistory: "देखने का इतिहास",
   tbRecent: "हाल ही में देखे गए",

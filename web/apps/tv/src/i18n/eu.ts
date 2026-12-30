@@ -473,7 +473,7 @@ export const eu: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} min",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Gida",
+  tbGuide: "Gida", tbLibrary: "Mediateka",
   tbChannels: "Kanalak",
   tbHistory: "Historia",
   tbRecent: "Duela gutxi ikusiak",

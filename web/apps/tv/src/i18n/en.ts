@@ -473,7 +473,7 @@ export const en: Record<keyof typeof ru, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} min",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Guide",
+  tbGuide: "Guide", tbLibrary: "Library",
   tbChannels: "Channels",
   tbHistory: "History",
   tbRecent: "Recently watched",

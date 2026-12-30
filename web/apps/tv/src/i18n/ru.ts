@@ -471,7 +471,7 @@ export const ru = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} мин",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Телегид",
+  tbGuide: "Телегид", tbLibrary: "Медиатека",
   tbChannels: "Каналы",
   tbHistory: "История",
   tbRecent: "Недавно просмотренные",

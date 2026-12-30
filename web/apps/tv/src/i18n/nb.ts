@@ -473,7 +473,7 @@ export const nb: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} min",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Guide",
+  tbGuide: "Guide", tbLibrary: "Mediebibliotek",
   tbChannels: "Kanaler",
   tbHistory: "Seerhistorikk",
   tbRecent: "Nylig sett",

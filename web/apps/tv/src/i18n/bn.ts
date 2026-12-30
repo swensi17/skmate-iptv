@@ -473,7 +473,7 @@ export const bn: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} মিনিট",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "গাইড",
+  tbGuide: "গাইড", tbLibrary: "মিডিয়া লাইব্রেরি",
   tbChannels: "চ্যানেলগুলো",
   tbHistory: "দেখার ইতিহাস",
   tbRecent: "সম্প্রতি দেখা",

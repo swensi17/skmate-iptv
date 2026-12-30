@@ -473,7 +473,7 @@ export const nl: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} min",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Gids",
+  tbGuide: "Gids", tbLibrary: "Mediatheek",
   tbChannels: "Zenders",
   tbHistory: "Kijkgeschiedenis",
   tbRecent: "Onlangs bekeken",

@@ -473,7 +473,7 @@ export const sv: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} min",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Guide",
+  tbGuide: "Guide", tbLibrary: "Mediebibliotek",
   tbChannels: "Kanaler",
   tbHistory: "Visningshistorik",
   tbRecent: "Nyligen sedda",

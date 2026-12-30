@@ -472,7 +472,7 @@ export const tg: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} дақ",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Барномаи ТВ",
+  tbGuide: "Барномаи ТВ", tbLibrary: "Медиатека",
   tbChannels: "Каналҳо",
   tbHistory: "Таърих",
   tbRecent: "Ба наздикӣ дидашуда",

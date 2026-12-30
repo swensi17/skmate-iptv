@@ -29,6 +29,11 @@ describe("live keys (Settings > Remote buttons)", () => {
     expect(Object.values(LIVE_JOB_TILES).filter((id) => !PLAYER_TILES.some((x) => x.id === id))).toEqual([]);
     expect(liveKeyJob({ down: "navSettings" }, "down")).toBe("settings");
   });
+  it("a key can open the film library, and so can a button of the player (#6303)", () => {
+    expect(liveKeyJob({ up: "tbLibrary" }, "up")).toBe("library");
+    expect(LIVE_JOB_TILES.library).toBe("tb-library");
+    expect(PLAYER_TILES.filter((x) => x.id === "tb-library")).toHaveLength(1);
+  });
   it("applies with the controls hidden, and on the info for OK and the sideways arrows only", () => {
     expect(liveKeyFree(false, "info", "up")).toBe(true);
     expect(liveKeyFree(true, "info", "ok")).toBe(true);

@@ -7,11 +7,11 @@ import type { Key } from "../i18n";
 
 export type LiveKeyName = "ok" | "up" | "down" | "left" | "right" | "back";
 export type LiveJob = "info" | "list" | "history" | "next" | "previous" | "last" | "rewind" | "forward" | "pause" | "describe" | "restart" | "archive" | "guide" | "nothing"
-  | "all" | "live" | "settings" | "favorite" | "audio" | "subtitles" | "aspect" | "multiview" | "sleep" | "exit" | "leave";
+  | "all" | "live" | "settings" | "favorite" | "audio" | "subtitles" | "aspect" | "multiview" | "sleep" | "exit" | "library" | "leave";
 
 /** The jobs that press a button of the player (state/playerTiles.ts). */
 export const LIVE_JOB_TILES: Partial<Record<LiveJob, string>> = {
-  settings: "tb-settings", favorite: "tb-fav", audio: "tb-audio", subtitles: "tb-subs", aspect: "tb-aspect", multiview: "tb-mv", sleep: "tb-sleep", exit: "tb-exit",
+  library: "tb-library", settings: "tb-settings", favorite: "tb-fav", audio: "tb-audio", subtitles: "tb-subs", aspect: "tb-aspect", multiview: "tb-mv", sleep: "tb-sleep", exit: "tb-exit",
 };
 
 /** LiveKeyMap.defaultFor: OK info, ▲ next channel, ▼ previous channel, ◀ the list, ▶ the history, Back out to the channels. */
@@ -35,6 +35,7 @@ export const BY_LABEL: Record<string, LiveJob> = {
   allChannels: "all",
   // Named as the buttons they press.
   tbGoLive: "live",
+  tbLibrary: "library",
   navSettings: "settings",
   tbFavorite: "favorite",
   pfAudio: "audio",

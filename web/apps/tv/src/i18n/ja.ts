@@ -473,7 +473,7 @@ export const ja: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n}分",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "番組表",
+  tbGuide: "番組表", tbLibrary: "ライブラリ",
   tbChannels: "チャンネル",
   tbHistory: "視聴履歴",
   tbRecent: "最近視聴",

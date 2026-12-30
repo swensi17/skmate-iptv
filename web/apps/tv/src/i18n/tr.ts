@@ -473,7 +473,7 @@ export const tr: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} dk",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Rehber",
+  tbGuide: "Rehber", tbLibrary: "Medya kitaplığı",
   tbChannels: "Kanallar",
   tbHistory: "İzleme Geçmişi",
   tbRecent: "Son izlenenler",

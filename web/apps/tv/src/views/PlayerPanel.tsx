@@ -47,7 +47,7 @@ import "./player.css";
 /** The two panels over the picture: ◀ the channels of the playing category, ▶ the recently watched. */
 export type PanelTab = "channels" | "history";
 /** Places of the app the side menu over the picture leads to. */
-export type Go = "live" | "guide" | "sport" | "search";
+export type Go = "live" | "kino" | "guide" | "sport" | "search";
 
 /** Stage geometry (1728×972 mpx) of TvBoxDock (TvBoxChannelPanel.kt:76-87) and the columns beside it. */
 const STAGE_W = 1728;

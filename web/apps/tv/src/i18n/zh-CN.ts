@@ -473,7 +473,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} 分钟",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "指南",
+  tbGuide: "指南", tbLibrary: "媒体库",
   tbChannels: "频道",
   tbHistory: "观看记录",
   tbRecent: "最近观看",

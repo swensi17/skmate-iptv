@@ -472,7 +472,7 @@ export const uz: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} daq",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Teledastur",
+  tbGuide: "Teledastur", tbLibrary: "Mediateka",
   tbChannels: "Kanallar",
   tbHistory: "Tarix",
   tbRecent: "Yaqinda koʻrilgan",

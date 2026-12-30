@@ -473,7 +473,7 @@ export const ko: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n}분",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "가이드",
+  tbGuide: "가이드", tbLibrary: "라이브러리",
   tbChannels: "채널",
   tbHistory: "시청 기록",
   tbRecent: "최근 시청",

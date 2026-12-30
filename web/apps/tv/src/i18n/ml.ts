@@ -473,7 +473,7 @@ export const ml: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} മിനിറ്റ്",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "ഗൈഡ്",
+  tbGuide: "ഗൈഡ്", tbLibrary: "മീഡിയ ലൈബ്രറി",
   tbChannels: "ചാനലുകൾ",
   tbHistory: "കണ്ടവയുടെ ചരിത്രം",
   tbRecent: "അടുത്തിടെ കണ്ടത്",

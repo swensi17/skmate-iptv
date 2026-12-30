@@ -473,7 +473,7 @@ export const hu: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} p",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Műsor",
+  tbGuide: "Műsor", tbLibrary: "Médiatár",
   tbChannels: "Csatornák",
   tbHistory: "Előzmények",
   tbRecent: "Nemrég nézett",

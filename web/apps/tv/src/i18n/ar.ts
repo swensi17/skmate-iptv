@@ -473,7 +473,7 @@ export const ar: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} دقيقة",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "الدليل",
+  tbGuide: "الدليل", tbLibrary: "المكتبة",
   tbChannels: "القنوات",
   tbHistory: "سجل المشاهدة",
   tbRecent: "شوهدت مؤخرًا",

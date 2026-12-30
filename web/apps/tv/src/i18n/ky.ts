@@ -472,7 +472,7 @@ export const ky: Record<keyof typeof en, string> = {
   tbRange: "{a} – {b}",
   tbMinutes: "{n} мүн",
   tbSeekCounter: "{d} · {t}",
-  tbGuide: "Телегид",
+  tbGuide: "Телегид", tbLibrary: "Медиатека",
   tbChannels: "Каналдар",
   tbHistory: "Тарых",
   tbRecent: "Жакында көрүлгөндөр",
