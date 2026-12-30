@@ -67,6 +67,7 @@ import tv.own.owntv.core.kino.KinoItem
 import tv.own.owntv.core.kino.KinoLook
 import tv.own.owntv.core.kino.KinoPick
 import tv.own.owntv.core.kino.KinoRow
+import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.shell.TvBoxNav
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
@@ -258,7 +259,7 @@ private fun KinoBody(
             KinoShow.Empty -> KinoNote(vm.place, R.string.kino_empty, R.string.kino_set_up, onSetUp)
             is KinoShow.Ready -> when {
                 view.grid == null -> KinoHallRows(vm, view.rows, edges, onGoing, onFilm)
-                view.grid.isNotEmpty() -> KinoGrid(vm, view, view.grid, edges, onFilm)
+                view.grid.isNotEmpty() -> KinoGrid(vm.place, view, view.grid, edges, vm::askAgain, onFilm)
                 view.clips == null -> KinoNote(vm.place, R.string.kino_none)
                 view.clips.isWaiting -> Box(Modifier.fillMaxSize(), Alignment.Center) { OwnTVSpinner() }
                 view.clips.hasFailed -> KinoNote(vm.place, R.string.kino_offline_clips, R.string.common_retry, vm::askAgain)
@@ -340,15 +341,17 @@ private fun rememberFoot(list: LazyListState): State<Float> {
     }
 }
 
+/** The films of a filter or a search, going by whole rows as those of a playlist do. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun KinoGrid(
-    vm: KinoViewModel,
+internal fun KinoGrid(
+    place: KinoPlace,
     view: KinoView,
     films: List<KinoItem>,
     edges: KinoEdges,
+    onAgain: () -> Unit,
     onFilm: (KinoItem) -> Unit,
 ) = BoxWithConstraints {
-    val place = vm.place
     LaunchedEffect(view.pick, view.query) { place.shows(view.pick to view.query) }
     val scope = rememberCoroutineScope()
     val gap = GAP.mpx
@@ -356,25 +359,27 @@ private fun KinoGrid(
     val look = if (view.isWide) KinoLook.WIDE else KinoLook.POSTER
     val columns = ((room + gap) / ((if (view.isWide) CLIP_LEAST else WIDTH).mpx + gap)).toInt().coerceAtLeast(2)
     val width: Dp = (room - gap * (columns - 1)) / columns
-    ListGrid(
-        GridCells.Fixed(columns), Modifier.fillMaxSize(), place.grid,
-        contentPadding = PaddingValues(edges.start, LIST_TOP.mpx, edges.end, ListFoot),
-        verticalArrangement = Arrangement.spacedBy(30.mpx), horizontalArrangement = Arrangement.spacedBy(gap),
-    ) {
-        itemsIndexed(films, key = { _, film -> film.key }, contentType = { _, _ -> look }) { i, film ->
-            KinoCard(film, look, Modifier.known("$GRID|${film.key}", place, i == 0), width) { onFilm(film) }
-        }
-        if (view.clips?.hasFailed == true) {
-            item(key = AGAIN, span = { GridItemSpan(maxLineSpan) }) {
-                Box(contentAlignment = Alignment.Center) {
-                    StageButton(stringResource(R.string.common_retry), {
-                        // The button goes away from under the cursor: that stays on the last clip.
-                        scope.launch {
-                            place.at = "$GRID|${films.last().key}"
-                            place.land()
-                            vm.askAgain()
-                        }
-                    })
+    CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
+        ListGrid(
+            GridCells.Fixed(columns), Modifier.fillMaxSize(), place.grid,
+            contentPadding = PaddingValues(edges.start, LIST_TOP.mpx, edges.end, ListFoot),
+            verticalArrangement = Arrangement.spacedBy(30.mpx), horizontalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            itemsIndexed(films, key = { _, film -> film.key }, contentType = { _, _ -> look }) { i, film ->
+                KinoCard(film, look, Modifier.known("$GRID|${film.key}", place, i == 0), width) { onFilm(film) }
+            }
+            if (view.clips?.hasFailed == true) {
+                item(key = AGAIN, span = { GridItemSpan(maxLineSpan) }) {
+                    Box(contentAlignment = Alignment.Center) {
+                        StageButton(stringResource(R.string.common_retry), {
+                            // The button goes away from under the cursor: that stays on the last clip.
+                            scope.launch {
+                                place.at = "$GRID|${films.last().key}"
+                                place.land()
+                                onAgain()
+                            }
+                        })
+                    }
                 }
             }
         }

@@ -1,8 +1,10 @@
 package tv.own.owntv.features.movies
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +50,7 @@ import tv.own.owntv.core.content.Cinema
 import tv.own.owntv.core.content.CinemaCard
 import tv.own.owntv.core.content.CinemaGenre
 import tv.own.owntv.core.content.CinemaKind
+import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.shell.components.VOD_SEARCH_W
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
 import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
@@ -83,6 +87,7 @@ private val places = mapOf(CinemaKind.MOVIE to CinemaPlace(), CinemaKind.SERIES 
  * corner picks a genre. The same screen as the LG and Samsung app's.
  */
 @Suppress("FunctionNaming", "LongMethod", "CyclomaticComplexMethod", "LongParameterList")
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CinemaScreen(
     kind: CinemaKind,
@@ -205,29 +210,31 @@ internal fun CinemaScreen(
                 val posterW: Dp = (screenW - fx(EDGE_L) - fx(EDGE_R) - gap * (PER_ROW - 1)) / PER_ROW
                 val posterH: Dp = posterW * POSTER_RATIO
                 Spacer(Modifier.height(14.mpx))
-                ListGrid(
-                    state = gridState,
-                    columns = GridCells.Fixed(PER_ROW),
-                    horizontalArrangement = Arrangement.spacedBy(gap),
-                    verticalArrangement = Arrangement.spacedBy(30.mpx),
-                    contentPadding = PaddingValues(fx(EDGE_L), 14.mpx, fx(EDGE_R), ListFoot),
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                ) {
-                    itemsIndexed(shown, key = { _, c -> c.id }, contentType = { _, _ -> "cinema" }) { index, card ->
-                        StagePoster(
-                            title = nameOver(card.name, card.year),
-                            about = posterAbout(card.year, null),
-                            width = posterW, height = posterH,
-                            onClick = {
-                                place.focusId = card.id
-                                onPlay(card)
-                            },
-                            modifier = when {
-                                index == backIndex -> Modifier.focusRequester(backFocus)
-                                index == 0 -> Modifier.focusRequester(firstFocus)
-                                else -> Modifier
-                            }.onFocusChanged { if (it.isFocused) place.focusId = card.id },
-                        ) { CinemaPosterArt(card, icon, posterW) }
+                CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
+                    ListGrid(
+                        state = gridState,
+                        columns = GridCells.Fixed(PER_ROW),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                        verticalArrangement = Arrangement.spacedBy(30.mpx),
+                        contentPadding = PaddingValues(fx(EDGE_L), 14.mpx, fx(EDGE_R), ListFoot),
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                    ) {
+                        itemsIndexed(shown, key = { _, c -> c.id }, contentType = { _, _ -> "cinema" }) { index, card ->
+                            StagePoster(
+                                title = nameOver(card.name, card.year),
+                                about = posterAbout(card.year, null),
+                                width = posterW, height = posterH,
+                                onClick = {
+                                    place.focusId = card.id
+                                    onPlay(card)
+                                },
+                                modifier = when {
+                                    index == backIndex -> Modifier.focusRequester(backFocus)
+                                    index == 0 -> Modifier.focusRequester(firstFocus)
+                                    else -> Modifier
+                                }.onFocusChanged { if (it.isFocused) place.focusId = card.id },
+                            ) { CinemaPosterArt(card, icon, posterW) }
+                        }
                     }
                 }
             }
