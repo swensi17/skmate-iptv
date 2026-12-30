@@ -4,8 +4,12 @@
 HSPLtv/own/owntv/features/live/**->**(**)**
 HSPLtv/own/owntv/features/shell/**->**(**)**
 HSPLtv/own/owntv/features/epg/**->**(**)**
+HSPLtv/own/owntv/features/kino/**->**(**)**
+HSPLtv/own/owntv/features/title/**->**(**)**
+HSPLtv/own/owntv/features/mobile/**->**(**)**
 HSPLtv/own/owntv/ui/**->**(**)**
 HSPLtv/own/owntv/core/live/**->**(**)**
+HSPLtv/own/owntv/core/kino/**->**(**)**
 HSPLtv/own/owntv/player/**->**(**)**
 HSPLandroidx/compose/foundation/**->**(**)**
 HSPLandroidx/compose/ui/**->**(**)**

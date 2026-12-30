@@ -83,6 +83,7 @@ import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
+import tv.own.owntv.ui.stage.shownByList
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StagePalette
@@ -315,7 +316,7 @@ private fun KinoHallRows(
     val foot by rememberFoot(place.list)
     CompositionLocalProvider(LocalBringIntoViewSpec provides remember(over, pointer) { RowOnTop(over, pointer) }) {
         ListColumn(
-            Modifier.fillMaxSize().pointed(pointer), place.list,
+            Modifier.fillMaxSize().shownByList().pointed(pointer), place.list,
             contentPadding = PaddingValues(top = LIST_TOP.mpx, bottom = with(density) { foot.toDp() }),
             verticalArrangement = Arrangement.spacedBy(ROWS_GAP.mpx), large = true,
         ) { kinoRows(going, rows, keys, edges) }
@@ -361,7 +362,7 @@ internal fun KinoGrid(
     val width: Dp = (room - gap * (columns - 1)) / columns
     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
         ListGrid(
-            GridCells.Fixed(columns), Modifier.fillMaxSize(), place.grid,
+            GridCells.Fixed(columns), Modifier.fillMaxSize().shownByList(), place.grid,
             contentPadding = PaddingValues(edges.start, LIST_TOP.mpx, edges.end, ListFoot),
             verticalArrangement = Arrangement.spacedBy(30.mpx), horizontalArrangement = Arrangement.spacedBy(gap),
         ) {
