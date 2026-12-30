@@ -1543,6 +1543,19 @@ def kinow():
     for i in range(4):
         start(); away(1); time.sleep(16); t=texts(snap(f'kw-{i}')); ok(f'entry {i}: the head is in sight','Топ-10' in t or 'Продолжить' in t,t[:200]); f=focused(); ok(f'entry {i}: the cursor is on the first film','Интерстеллар' in f,f[:80]); key(22,wait=2); g=focused(); ok(f'entry {i}: the right key goes on','Начало' in g,g[:80])
 def kinowb(): kinow()
+def okno30():
+    # a zoom that cuts the picture: the video may not come out of its small window under the pages of the app (6281)
+    def colour(tag):
+        time.sleep(3); i=picture(); cv2.imwrite(OUT+f'/ok-{tag}.jpg',cv2.resize(i,(960,540))); a=i[::3,::3].astype(int); return round(float(((a.max(2)-a.min(2))>90).mean()),4)
+    fresh(U+'pl.m3u'); base={}
+    for z in ('FIT','ORIGINAL','SCALE_135','FILL'):
+        store('default_zoom',z); got={}
+        start(); onrow(); key(23,wait=9); got['window']=colour(z+'-window'); away(-2); got['settings']=colour(z+'-settings')
+        full(); got['full']=colour(z+'-full'); key(23,wait=5); got['panel']=colour(z+'-panel'); key(21,wait=4); got['groups']=colour(z+'-groups')
+        say(z,got); base=base or got
+        for k in got:
+            if k!='full': ok(f'{z} {k}: the video stays in its window',got[k]<=base[k]*1.12+.01,got[k],'whole',base[k])
+    ok('alive',alive())
 def tel30():
     cards(); phone(U+'cards.m3u'); snap('tk-start'); ok('the tab of the library',tab('Кино|Медиатека')); time.sleep(8); r=snap('tk-top'); t=texts(r); ok('the rows are there','Топ-10' in t,t[:400])
     for i in range(5): sh('input swipe 540 1800 540 700 500'); time.sleep(3); snap(f'tk-{i}')
