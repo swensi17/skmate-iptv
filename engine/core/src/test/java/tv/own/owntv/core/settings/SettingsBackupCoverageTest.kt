@@ -37,6 +37,8 @@ class SettingsBackupCoverageTest {
         "last_live_channel", "last_live_watched",
         // Playlists switched off, by this device's playlist ids: another device numbers its playlists anew.
         "playlist_hidden",
+        // Which playlists are libraries of films, by the same ids.
+        "playlist_libraries",
         // This device's acceptance of the terms: a restored device is asked itself.
         "terms_accepted_version",
         // Backed up in their own BackupManager blocks, remapped to this device's playlists / EPG sources.
