@@ -10,8 +10,12 @@ import { historyKey } from "./history";
 
 export interface Tile { title: string; image_ratio: string; image_url: string; action_data: string; is_playable: boolean; position: number }
 export const MAX_TILES = 10;
-/** Without a logo the TV can draw: the first of these that opens here (a provider may close one of them). */
-export const OWN_PICTURES = ["https://skmate.uz/icon.png", "https://raw.githubusercontent.com/swensi17/skmate-tv/gh-pages/icon.png"] as const;
+/**
+ * Without a logo the TV can draw: the first of these that opens here (a provider may close one of them). The first goes
+ * without https: a set of 2017 does not know the authority behind the certificates of today, and a picture that does not
+ * open may take the whole row away.
+ */
+export const OWN_PICTURES = ["http://skmate.uz/icon.png", "https://raw.githubusercontent.com/swensi17/skmate-tv/gh-pages/icon.png"] as const;
 /** Samsung's FAQ: a picture of a tile is at least so high. */
 const LEAST_HEIGHT = 250;
 /** Samsung asks for ten minutes between two rows; leaving the app does not wait. */
@@ -117,8 +121,12 @@ const nameOf = (e: unknown): string => String((e as { name?: string } | null)?.n
 export const homeRowAnswer = (): string => answer;
 export function answerOf(text: string): string {
   const [, at, said] = /^(\d+) (.+)$/.exec(text.trim()) ?? [];
-  return !at || !said ? "" : said === "ok" ? `OK ${clock(Number(at))}` : `${said} ${clock(Number(at))}`;
+  const ok = /^ok(?: (\d+))?$/.exec(said ?? "");
+  // With the number of tiles: a row of none is taken too, and nothing is on the screen.
+  return !at || !said ? "" : ok ? `OK ${clock(Number(at))}${ok[1] ? ` · ${ok[1]}` : ""}` : `${said} ${clock(Number(at))}`;
 }
+/** A row with something in it. */
+export const hasTiles = (json: string): boolean => json.includes('"image_url"');
 /** The service leaves it in the app's own folder. */
 function hear(): void {
   try {
@@ -142,7 +150,7 @@ export function useHomeRow(list: readonly Channel[] | null, busy: boolean, name:
     const first = firstRequest();
     if (first) opens.current(first);
     const again = () => { const m = requested(); if (m) { try { sessionStorage.setItem(TAKEN, m); } catch { /* as above */ } opens.current(m); } };
-    const left = () => { if (document.hidden && now.current !== null && now.current !== sent().json) hand(now.current); };
+    const left = () => { const was = sent().json; if (document.hidden && now.current !== null && now.current !== was && (hasTiles(now.current) || hasTiles(was))) hand(now.current); };
     window.addEventListener("appcontrol", again);
     window.addEventListener("pagehide", left);
     document.addEventListener("visibilitychange", left);
@@ -152,7 +160,7 @@ export function useHomeRow(list: readonly Channel[] | null, busy: boolean, name:
     if (!list || !hasHomeRow()) return;
     let live = true, id: ReturnType<typeof setTimeout> | undefined;
     const some = list.slice(0, MAX_TILES);
-    const row = () => JSON.stringify({ sections: some.length ? [{ title: name, tiles: tilesOf(some, (u) => shapes.get(u) ?? null, OWN_PICTURES.find((u) => shapes.get(u)) ?? OWN_PICTURES[0]) }] : [] });
+    const row = () => JSON.stringify({ sections: some.length ? [{ title: name, position: 1, tiles: tilesOf(some, (u) => shapes.get(u) ?? null, OWN_PICTURES.find((u) => shapes.get(u)) ?? OWN_PICTURES[0]) }] : [] });
     if (!some.length) now.current = row();
     void Promise.all([...OWN_PICTURES.map(measure), ...some.map((c) => (drawable(c.logo) ? measure(c.logo) : undefined))]).then(() => {
       if (!live) return;
@@ -160,6 +168,9 @@ export function useHomeRow(list: readonly Channel[] | null, busy: boolean, name:
       if (busy) return; // nothing is started beside a playing channel: the row goes out on leaving
       const last = sent();
       if (last.json === now.current) return;
+      // Nothing to show and nothing shown before: an empty row at the first start only shut the door on the real one, as
+      // the TV drops whatever comes within ten minutes of the last.
+      if (!some.length && !hasTiles(last.json)) return;
       id = setTimeout(() => { if (now.current) hand(now.current); }, some.length ? Math.max(SETTLE_MS, Math.min(EVERY_MS, last.at + EVERY_MS - Date.now())) : 0);
     });
     return () => { live = false; clearTimeout(id); };

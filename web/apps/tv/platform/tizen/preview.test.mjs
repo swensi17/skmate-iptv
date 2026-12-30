@@ -23,7 +23,7 @@ function start(row, { from = "SkMateIPTV.SkMate", preview, asked = true } = {}) 
   module.exports.onStart();
   const before = set.rows.length + set.exits;
   ready = true;
-  if (asked) module.exports.onRequest();
+  if (asked) { module.exports.onRequest(); vi.advanceTimersByTime(500); }
   return Object.assign(set, { before });
 }
 
@@ -36,13 +36,15 @@ describe("the service of the home screen's row", () => {
     expect(start(ROW).before).toBe(0);
     const set = start(null, { asked: false });
     expect(set.exits).toBe(0);
-    vi.advanceTimersByTime(3_000);
+    vi.advanceTimersByTime(3_500);
     expect(set).toMatchObject({ rows: [ROW], exits: 1 });
   });
   it("leaves the TV's answer for the settings", () => {
     const answer = () => fs.readFileSync(path.join(root, "data/skmate-row-answer.txt"), "utf8");
     start(ROW);
-    expect(answer()).toMatch(/^\d+ ok$/);
+    expect(answer()).toMatch(/^\d+ ok 0$/);
+    start(JSON.stringify({ sections: [{ tiles: [{}, {}] }] }));
+    expect(answer()).toMatch(/^\d+ ok 2$/);
     start(ROW, { preview: { setPreviewData: (_, _ok, no) => no({ name: "NotSupportedError" }) } });
     expect(answer()).toMatch(/^\d+ NotSupportedError$/);
   });

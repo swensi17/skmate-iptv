@@ -41,9 +41,9 @@
 .kn-card.kn-c { width: 334px; }
 .kn-card.kn-s { width: 236px; }
 /* Its place stands on the lower edge of the poster and goes behind it by less than a half; a narrow and a wide number take their own room. */
-.kn-card.kn-t { width: 306px; padding-left: 110px; box-sizing: border-box; }
-.kn-card.kn-t.one { width: 272px; padding-left: 76px; }
-.kn-card.kn-t.ten { width: 408px; padding-left: 212px; }
+.kn-card.kn-t { width: 312px; padding-left: 116px; box-sizing: border-box; }
+.kn-card.kn-t.one { width: 278px; padding-left: 82px; }
+.kn-card.kn-t.ten { width: 418px; padding-left: 222px; }
 .kn-pic { position: relative; display: block; border-radius: 14px; overflow: hidden; background: var(--st-control-solid); }
 .kn-card.kn-v .kn-pic, .kn-card.kn-t .kn-pic { height: 294px; }
 .kn-card.kn-w .kn-pic { height: 223px; }
@@ -71,8 +71,10 @@
 .kn-card:focus .kn-pic { box-shadow: 0 0 0 3px var(--st-page), 0 0 0 7px var(--st-focus-fill); }
 .kn-rate { position: absolute; left: 10px; top: 10px; padding: 5px 9px; border-radius: 8px; background: rgba(0, 0, 0, .78); color: #fff; font: 700 19px/1 var(--st-font); }
 /* In rem: a larger text of the app does not push it into the poster. */
-.kn-place { position: absolute; left: -8px; top: 56px; font: 800 19rem/.753 var(--st-font); white-space: nowrap; color: var(--st-text); opacity: .32; }
+.kn-place { position: absolute; left: 6px; top: 56px; font: 800 19rem/.753 "SkMate Places", var(--st-font); white-space: nowrap; color: var(--st-text); opacity: .95; }
 .ten .kn-place { letter-spacing: -.08em; }
+/* The same number once more behind it, a step up and to the left. */
+.kn-place:before { content: attr(data-n); position: absolute; left: -14px; top: -14px; z-index: -1; opacity: .3; }
 .kn-name, .kn-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kn-name { margin-top: 14px; font: 600 22px/1.25 var(--st-font); }
 .kn-sub { margin-top: 3px; font: 500 19px/1.25 var(--st-font); color: var(--st-muted); }
@@ -110,12 +112,13 @@
 :root[data-layout="compact"] .kn-card + .kn-card { margin-left: 10px; }
 :root[data-layout="compact"] .kn-card.kn-v { width: 110px; }
 :root[data-layout="compact"] .kn-card.kn-w { width: 240px; }
-:root[data-layout="compact"] .kn-card.kn-t { width: 172px; padding-left: 62px; }
-:root[data-layout="compact"] .kn-card.kn-t.one { width: 152px; padding-left: 42px; }
-:root[data-layout="compact"] .kn-card.kn-t.ten { width: 228px; padding-left: 118px; }
+:root[data-layout="compact"] .kn-card.kn-t { width: 178px; padding-left: 68px; }
+:root[data-layout="compact"] .kn-card.kn-t.one { width: 158px; padding-left: 48px; }
+:root[data-layout="compact"] .kn-card.kn-t.ten { width: 234px; padding-left: 124px; }
 :root[data-layout="compact"] .kn-card.kn-v .kn-pic, :root[data-layout="compact"] .kn-card.kn-t .kn-pic { height: 165px; border-radius: 10px; }
 :root[data-layout="compact"] .kn-card.kn-w .kn-pic { height: 135px; border-radius: 10px; }
-:root[data-layout="compact"] .kn-place { left: -4px; top: 31px; font-size: 10.7rem; }
+:root[data-layout="compact"] .kn-place { left: 4px; top: 31px; font-size: 10.7rem; }
+:root[data-layout="compact"] .kn-place:before { left: -8px; top: -8px; }
 :root[data-layout="compact"] .kn-name { margin-top: 7px; font-size: 14px; }
 :root[data-layout="compact"] .kn-sub { font-size: 12px; }
 :root[data-layout="compact"] .kn-rate { left: 6px; top: 6px; padding: 3px 6px; border-radius: 6px; font-size: 12px; }

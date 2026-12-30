@@ -116,7 +116,10 @@ export function indexOf(films: readonly KnownFilm[]): Map<string, KnownFilm[]> {
   for (const f of films) for (const n of f[2] ? [f[1], f[2]] : [f[1]]) { const k = f[0] + plainName(n), l = by.get(k); if (l) l.push(f); else by.set(k, [f]); }
   return by;
 }
-const knownFilms = (): Promise<Map<string, KnownFilm[]>> => (index ??= asked(KNOWN).then((x) => indexOf((JSON.parse(x) as { films: KnownFilm[] }).films)).catch(() => { index = null; return new Map(); }));
+const knownFilms = (): Promise<Map<string, KnownFilm[]>> => (index ??= asked(KNOWN).then((x) => (atHand = indexOf((JSON.parse(x) as { films: KnownFilm[] }).films))).catch(() => { index = null; return new Map(); }));
+let atHand: ReadonlyMap<string, KnownFilm[]> | null = null;
+/** What the list of well-known films says of a playlist's film, once that list is here; it is not asked for by this. */
+export const knownHere = (it: Movie | Show): Movie | Show => ((it as { kino?: KinoFilm }).kino || !atHand ? it : { ...it, kino: ownItem(it, atHand).kino } as KinoItem);
 /** One film of a viewer's library as the hall shows it; its id, link and progress stay its own. */
 export function ownItem(it: Movie | Show, known: ReadonlyMap<string, KnownFilm[]>): KinoItem {
   const k = "url" in it ? "m" : "s", said = askedTitles(it.name, it.year ?? null), y = said.year ?? 0;

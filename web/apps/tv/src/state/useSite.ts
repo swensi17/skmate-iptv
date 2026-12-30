@@ -1,0 +1,151 @@
+import type { RefObject } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { desktop } from "./desktop";
+import { spareOf, siteUrl, talkOf } from "../views/clips";
+import { TRAILER_PAGE, trailerDirect } from "./filmExtras";
+import type { PlayState, Tracks } from "./usePlayback";
+
+/*
+ * A film on YouTube, Rutube or Vimeo as an engine of the film player: the site's own player stands in a frame under our
+ * controls, and the page's (empty) <video> speaks for it, as it does for Samsung's player. So the timeline, the keys,
+ * the sleep timer, the next episode and the place kept are the film player's own.
+ */
+
+const HOST = "https://www.youtube-nocookie.com";
+/** A film that has not begun by then is not coming. */
+const START_MS = 25_000;
+/** Sound refused without a touch on the picture itself: it begins without it. */
+const QUIET_MS = 3_500;
+/** "Playing" is said before the picture is there: the time must run. A site that tells no time is believed after this. */
+const RUNS_MS = 8_000;
+/** The player still says the old place for a moment after a step. */
+const SEEN_MS = 500;
+const NONE: Tracks = { audio: [], subs: [] };
+
+/** The address of YouTube's player for [key]: its own, or our page around it for an installed package. */
+export function tubeUrl(key: string, direct: boolean, origin: string): string {
+  const ask = "autoplay=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1";
+  return direct ? `${HOST}/embed/${key}?${ask}&origin=${encodeURIComponent(origin)}` : `${TRAILER_PAGE}?v=${key}`;
+}
+export const frameUrl = (clip: string): string => (/^https?:/.test(clip) ? siteUrl(clip) : tubeUrl(clip, trailerDirect(), location.origin));
+
+export interface Site {
+  src: string;
+  /** How much taller than the picture the frame is, above and below. */
+  spare: number;
+  /** Counts the openings: a new one is a new frame. */
+  n: number;
+  frame: RefObject<HTMLIFrameElement>;
+  loaded: () => void;
+  /** How far the opening has come, 0 to 1. */
+  come: number;
+  /** The site's advertisement is on: nothing of ours stands over it. */
+  ad: boolean;
+  muted: boolean;
+  setMuted: (on: boolean) => void;
+  speeds: boolean;
+}
+
+export function useSite(video: RefObject<HTMLVideoElement>, clip: string) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const talk = talkOf(clip)!;
+  const [n, setN] = useState(0);
+  const [state, setState] = useState<PlayState>("loading");
+  const [paused, setPaused] = useState(false);
+  const [come, setCome] = useState(.06);
+  const [ad, setAd] = useState(false);
+  const [muted, showMuted] = useState(false);
+  const say = (o: object) => frame.current?.contentWindow?.postMessage(JSON.stringify(o), "*");
+  const nearer = (to: number | "more") => setCome((c) => (to === "more" ? c + (.96 - c) * .15 : Math.max(c, to)));
+  const asked = useRef(false);
+
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    setState("loading"); setPaused(false); setCome(.06); setAd(false); showMuted(false); asked.current = false;
+    const s = { at: 0, length: 0, paused: false, seeked: 0, rate: 1, said: 0, words: false, loud: false };
+    let on = false, heard = false, over = false, hushed = false;
+    const tell = (name: string) => { if (!over) el.dispatchEvent(new Event(name)); };
+    const own = (name: string, d: PropertyDescriptor) => { try { Object.defineProperty(el, name, { configurable: true, ...d }); } catch { /* a locked element */ } };
+    own("currentTime", { get: () => s.at, set: (t: number) => { s.at = Math.max(0, t); s.seeked = Date.now(); say(talk.seek(s.at)); } });
+    own("duration", { get: () => (s.length > 0 ? s.length : Infinity) });
+    own("paused", { get: () => s.paused });
+    own("ended", { get: () => false });
+    own("readyState", { get: () => (on ? 4 : 0) });
+    own("videoWidth", { get: () => 1280 });
+    own("videoHeight", { get: () => 720 });
+    own("play", { value: () => { s.paused = false; say(talk.play); return Promise.resolve(); } });
+    own("pause", { value: () => { s.paused = true; say(talk.pause); } });
+    if (talk.rate) own("playbackRate", { get: () => s.rate, set: (v: number) => { s.rate = v; say(talk.rate!(v)); } });
+
+    const start = () => {
+      if (on || over) return;
+      on = true;
+      clearTimeout(late); clearTimeout(mute); clearTimeout(runs);
+      setCome(1);
+      setState("playing");
+      // Slow to begin, it was hushed for nothing: on a computer the sound is never refused.
+      if (hushed && desktop()) { say(talk.loud); showMuted(false); }
+      tell("loadedmetadata"); tell("playing"); tell("timeupdate");
+    };
+    let runs: ReturnType<typeof setTimeout> | undefined;
+    const late = setTimeout(() => { if (!heard) setState("failed"); }, START_MS);
+    const mute = setTimeout(() => { if (!heard) { hushed = true; say(talk.hush); say(talk.play); showMuted(true); } }, QUIET_MS);
+    const hear = (e: MessageEvent) => {
+      if (over || !frame.current || e.source !== frame.current.contentWindow || typeof e.data !== "string") return;
+      let d: any;
+      try { d = JSON.parse(e.data); } catch { return; }
+      if (d && (d.type === "player:ready" || d.event === "ready")) { for (const x of talk.hello) say(x); say(talk.play); }
+      const info = talk.hear(d ?? {});
+      if (info.step && !on) nearer(info.step);
+      if (info.state === "error") { clearTimeout(late); clearTimeout(mute); setState("failed"); return; }
+      if (info.quiet !== undefined) {
+        // It begins silent of its own accord: the sound is asked for once, after that the viewer decides.
+        if (info.quiet && !s.loud && !asked.current) { s.loud = true; say(talk.loud); }
+        showMuted(info.quiet);
+        return;
+      }
+      if (info.state === "ad" || info.state === "on") { if (info.state === "ad") { heard = true; clearTimeout(late); clearTimeout(mute); } setAd(info.state === "ad"); return; }
+      if (info.length) s.length = info.length;
+      if (info.state === "play") {
+        if (!heard) { heard = true; clearTimeout(late); clearTimeout(mute); runs = setTimeout(start, RUNS_MS); }
+        if (!s.words) { s.words = true; for (const x of talk.begun) say(x); }
+        if (s.paused) { s.paused = false; tell("play"); }
+        setPaused(false);
+      } else if (info.state === "pause") {
+        s.words = false;
+        for (const x of talk.begun) say(x);
+        if (on) { s.paused = true; setPaused(true); tell("pause"); }
+      } else if (info.state === "end") { s.words = false; if (on) tell("ended"); return; }
+      if (typeof info.at === "number" && Date.now() - s.seeked > SEEN_MS) {
+        const ran = info.at > s.at + .02;
+        s.at = info.at;
+        if (heard && ran) start();
+        if (on && Date.now() - s.said > 400) { s.said = Date.now(); tell("timeupdate"); }
+      }
+    };
+    window.addEventListener("message", hear);
+    // Hidden, the film waits.
+    const look = () => { if (document.hidden && on && !s.paused) el.pause(); };
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      over = true;
+      clearTimeout(late); clearTimeout(mute); clearTimeout(runs);
+      window.removeEventListener("message", hear);
+      document.removeEventListener("visibilitychange", look);
+      for (const k of ["currentTime", "duration", "paused", "ended", "readyState", "videoWidth", "videoHeight", "play", "pause", "playbackRate"]) { try { delete (el as unknown as Record<string, unknown>)[k]; } catch { /* locked */ } }
+    };
+  }, [clip, n]);
+
+  const site: Site = {
+    src: frameUrl(clip), spare: spareOf(clip), n, frame, come, ad, muted, speeds: !!talk.rate,
+    loaded: () => { nearer(.2); for (const x of talk.hello) say(x); },
+    setMuted: (off) => { asked.current = true; say(off ? talk.hush : talk.loud); showMuted(off); },
+  };
+  return {
+    state, engine: state === "playing" ? "site" : null, paused, reason: null, tracks: NONE, site,
+    retry: () => setN((x) => x + 1),
+    togglePause: () => { const el = video.current; if (!el) return; if (el.paused) { void el.play(); setPaused(false); } else { el.pause(); setPaused(true); } },
+    selectAudio: () => undefined, selectSubtitle: () => undefined,
+  };
+}

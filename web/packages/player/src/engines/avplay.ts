@@ -212,6 +212,7 @@ export class AvPlayEngine implements PlayerEngine {
           onerror: (e: unknown) => { if (plays) this.fail(String(e)); else reject(new PlayFailure(this.id, "error", String(e))); },
           // Short of data while it plays (it says so while opening too, when the spinner is there anyway).
           onbufferingstart: () => { if (plays) { this.buffering = true; this.tell("waiting"); } },
+          onbufferingprogress: (percent: unknown) => { if (!plays && !this.stopped) { try { this.video?.dispatchEvent(new CustomEvent("skmate-come", { detail: percent })); } catch { /* the oldest TVs: the name stands as it is */ } } },
           onbufferingcomplete: () => { if (this.buffering) { this.buffering = false; this.tell("playing"); } },
           ...(av.setSource ? { ontracks: () => this.listeners.forEach((f) => f()) } : {}),
           onstreamcompleted: () => { if (this.stopped) return; this.over = true; this.tell("ended"); },

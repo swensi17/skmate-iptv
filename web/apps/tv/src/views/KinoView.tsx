@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
-import { countryName } from "../state/filmFacts";
+import { countryName, lookedAt } from "../state/filmFacts";
 import { FAVS, choices, isPicked, kindOf, kinoHall, kinoNews, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
@@ -20,9 +20,10 @@ const stood: { pick: KinoPick; focus: string | null; top: number; left: Record<s
 
 function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: number; onOpen: (it: KinoItem) => void }) {
   const f = p.it.kino, sub = [f.y || "", f.g[0] ?? ""].filter(Boolean).join(", ");
+  const ahead = () => { if (!f.a) lookedAt(p.it, f.k === "m" ? "movie" : "tv"); };
   return (
-    <button class={`kn-card ${LOOK[p.look]}${p.look !== "top" ? "" : p.place === 1 ? " one" : p.place === 10 ? " ten" : ""}`} data-focus={p.id} onClick={() => p.onOpen(p.it)}>
-      {p.look === "top" ? <span class="kn-place" aria-hidden="true">{p.place}</span> : null}
+    <button class={`kn-card ${LOOK[p.look]}${p.look !== "top" ? "" : p.place === 1 ? " one" : p.place === 10 ? " ten" : ""}`} data-focus={p.id} onClick={() => p.onOpen(p.it)} onFocus={ahead} onPointerEnter={ahead}>
+      {p.look === "top" ? <span class="kn-place" data-n={p.place} aria-hidden="true">{p.place}</span> : null}
       <span class="kn-pic">
         <Poster src={p.look === "wide" ? stillOf(p.it) : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
         {f.r ? <span class="kn-rate">{f.r.toFixed(1)}</span> : null}
