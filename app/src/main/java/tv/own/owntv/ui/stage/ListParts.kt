@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.stage
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -301,6 +302,9 @@ internal fun rememberAlongRow(before: Dp, after: Dp): BringIntoViewSpec {
 /** Keeps the card inside the free edges of the row. */
 @OptIn(ExperimentalFoundationApi::class)
 internal class AlongRow(private val before: Float, private val after: Float) : BringIntoViewSpec {
+    @Suppress("OVERRIDE_DEPRECATION")
+    override val scrollAnimationSpec: AnimationSpec<Float> get() = stepMove()
+
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val leading = offset - before
         val trailing = offset + size - (containerSize - after)

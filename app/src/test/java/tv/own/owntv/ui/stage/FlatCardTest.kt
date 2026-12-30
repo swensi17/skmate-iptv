@@ -16,9 +16,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,11 +66,13 @@ class FlatCardTest {
             isAt(left + 1, middle, Art, "the picture")
             for (out in 1..OUT) isAt(left - out, middle, palette.page, "nothing round it")
         }
-        screen.runOnIdle { card.requestFocus() }
+        assertTrue("the cursor comes to it", screen.runOnIdle { card.requestFocus() })
         screen.waitForIdle()
+        screen.onNode(isFocused()).assertExists()
         assertEquals("it does not grow", still, art)
         screen.drawn().run {
             isAt(left + 1, middle, Art, "the picture")
+            println((0..12).joinToString { Integer.toHexString(getPixel(left - it, middle)) })
             for (out in listOf(2, 3)) isAt(left - out, middle, palette.page, "the gap")
             for (out in 5..6) isAt(left - out, middle, Ring, "the frame")
             for (out in FRAME_END..OUT) isAt(left - out, middle, palette.page, "no glow")

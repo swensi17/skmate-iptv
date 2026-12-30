@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.kino
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -64,6 +65,7 @@ import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.rememberAlongRow
+import tv.own.owntv.ui.stage.stepMove
 import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
@@ -184,6 +186,9 @@ internal fun Modifier.known(key: String, place: KinoPlace, isFirst: Boolean): Mo
 /** The row the cursor is in stands at the top with its heading, [over] its cards; still under a pointer. */
 @OptIn(ExperimentalFoundationApi::class)
 internal class RowOnTop(private val over: Float, private val pointer: Pointer) : BringIntoViewSpec {
+    @Suppress("OVERRIDE_DEPRECATION")
+    override val scrollAnimationSpec: AnimationSpec<Float> get() = stepMove()
+
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
         if (pointer.isOn) 0f else offset - over
 }

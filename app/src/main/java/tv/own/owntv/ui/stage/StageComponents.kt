@@ -103,18 +103,28 @@ private fun Modifier.framedFocus(style: StageFocus, radius: Dp, a: StageAccent):
     val palette = LocalStagePalette.current
     val frame = LocalFocusFrame.current
     return when {
+        frame == null && style == StageFocus.POSTER -> posterFrame(radius, a)
         frame == null || style == StageFocus.NONE -> stageFocusDecor(style, radius, a, palette)
         style in BarStyles ->
             background(if (palette.isLight) LightFocusFill else SheetFocusFill, FocusBarShape).chosenFocusRing(true)
         else -> {
             val color = frame.color ?: if (palette.isLight) a.accent else a.focus
-            drawBehind {
-                val width = frame.width.toPx()
-                val r = radius.toPx()
-                if (style == StageFocus.OUTLINE) drawInnerRing(color, width, r) else drawOuterRing(color, width, r)
+            if (style == StageFocus.OUTLINE) {
+                drawBehind { drawInnerRing(color, frame.width.toPx(), radius.toPx()) }
+            } else {
+                cardFrame(color, palette.page, radius, gap = 0.dp, wide = frame.width)
             }
         }
     }
+}
+
+/** The frame round the picture of a card; the gap keeps it apart from a picture of its own colour. */
+@Composable
+private fun Modifier.posterFrame(radius: Dp, a: StageAccent): Modifier {
+    val palette = LocalStagePalette.current
+    return cardFrame(
+        if (palette.isLight) a.accent else a.focus, palette.page, radius, gap = POSTER_GAP.mpx, wide = POSTER_FRAME.mpx,
+    )
 }
 
 /** The bar under a row or a button, the frame round a card: flat, and nothing round them. */
@@ -122,13 +132,9 @@ private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAcce
     val r = radius.toPx()
     val px = 1.mpx.toPx()
     when (style) {
-        StageFocus.NONE -> Unit
+        // The frame of a card is [posterFrame].
+        StageFocus.NONE, StageFocus.POSTER -> Unit
         StageFocus.OUTLINE -> drawInnerRing(if (palette.isLight) a.accent else Color.White, 2.5f * px, r)
-        StageFocus.POSTER -> {
-            // The gap keeps the frame apart from a picture of its own colour.
-            drawOuterRing(palette.page, POSTER_GAP * px, r)
-            drawOuterRing(if (palette.isLight) a.accent else a.focus, POSTER_FRAME * px, r, inset = POSTER_GAP * px)
-        }
         StageFocus.FX, StageFocus.FILLED, StageFocus.PRIMARY -> {
             // One focus on the TV: the same grey bar, corners barely softened, whatever the row or button is made of.
             drawRoundRect(
@@ -1087,7 +1093,7 @@ fun StagePoster(
         Box(
             Modifier
                 .size(width, height)
-                .then(if (focused) Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current) else Modifier)
+                .then(if (focused) Modifier.posterFrame(r, accent) else Modifier)
                 .cardTouch(interaction, r)
                 .clip(RoundedCornerShape(r)),
         ) {
@@ -1155,7 +1161,7 @@ fun StageStill(
         Box(
             Modifier
                 .size(width, height)
-                .then(if (focused) Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current) else Modifier)
+                .then(if (focused) Modifier.posterFrame(r, accent) else Modifier)
                 .cardTouch(interaction, r)
                 .clip(RoundedCornerShape(r)),
         ) {
@@ -1224,7 +1230,7 @@ fun StageEpisode(
         Box(
             Modifier
                 .size(width, height)
-                .then(if (focused) Modifier.stageFocusDecor(StageFocus.POSTER, r, accent, LocalStagePalette.current) else Modifier)
+                .then(if (focused) Modifier.posterFrame(r, accent) else Modifier)
                 .cardTouch(interaction, r)
                 .clip(RoundedCornerShape(r)),
         ) {

@@ -1,12 +1,15 @@
-@file:Suppress("FunctionNaming", "MagicNumber")
+@file:Suppress("FunctionNaming", "LongParameterList", "MagicNumber")
 
 package tv.own.owntv.features.title
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -70,6 +73,43 @@ internal fun TitleBackdrop(
         }
         AsyncImage(url, contentDescription = null, still, contentScale = ContentScale.Crop, alignment = FaceHigh)
     }
+}
+
+/** At the top end of the page, [across] wide, and up with it as it scrolls. */
+@Composable
+internal fun BoxScope.BackdropBehind(
+    url: String?,
+    page: Color,
+    list: LazyListState,
+    across: Dp,
+    shade: Shade = Shade.Wide,
+    clip: FilmTrailer? = null,
+) = TitleBackdrop(
+    url, page, shade,
+    Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).goesWith(list),
+    clip,
+)
+
+/** What a film's page has behind it or, in the light look, in its corner. */
+@Composable
+internal fun BoxScope.PageBehind(
+    ui: TitleUi,
+    page: Color,
+    list: LazyListState,
+    across: Dp,
+    small: SmallPicture?,
+    clip: FilmTrailer?,
+) = if (small != null) {
+    TitlePicture(ui, series = false, small, Modifier.goesWith(list), clip)
+} else {
+    BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
+}
+
+/** Up with the head of the page as it scrolls, and not drawn at all once the head is gone. */
+private fun Modifier.goesWith(list: LazyListState) = graphicsLayer {
+    val isNear = list.firstVisibleItemIndex == 0
+    alpha = if (isNear) 1f else 0f
+    translationY = if (isNear) -list.firstVisibleItemScrollOffset.toFloat() else 0f
 }
 
 /**

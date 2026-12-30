@@ -733,8 +733,8 @@ private fun ratingText(rating: Double): String = String.format(Locale.getDefault
 
 /**
  * The picture behind the hero, at the end of the page and as wide as 1500 of its 1920, under one even veil. It ends
- * over the first row; [folded], the rows go on over it, and the veil is dense enough for their quieter words. The light look
- * has none.
+ * over the first row; [folded], the rows go on over it, and the veil is dense enough for their quieter words. The light
+ * look has none.
  */
 @Composable
 private fun TrendingBackdrop(item: TrendingHomeItem, folded: Boolean, modifier: Modifier = Modifier) {
