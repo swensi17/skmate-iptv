@@ -115,12 +115,12 @@ class HallMoveTest {
         assertTrue(rows.size > 15)
     }
 
-    private companion object {
-        const val MOST_CARDS = 4
-        const val TIMES = 15
-        const val FILMS = 944
-        const val STUDIOS = 64
-        const val SETS = 210
+    internal companion object {
+        private const val MOST_CARDS = 4
+        private const val TIMES = 15
+        private const val FILMS = 944
+        private const val STUDIOS = 64
+        private const val SETS = 210
 
         fun catalogue(): String {
             val genres = "комедия драма боевик фантастика мелодрама детектив семейный военный мультфильм".split(' ')
