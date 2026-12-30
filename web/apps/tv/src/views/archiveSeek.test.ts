@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { approachStep, archiveSeekTarget, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, leftProgramme, liveRewindStepOf, pieceAfter, programmeMarks, seekWindow } from "./archiveSeek";
+import { lagBehind, LIVE_EDGE_S } from "@skmate/core";
+import { approachStep, archiveSeekTarget, arrowsWind, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, leftProgramme, liveRewindStepOf, pieceAfter, programmeMarks, seekWindow } from "./archiveSeek";
 
 describe("the timeline's steps (Android ArchiveSeekStepTest)", () => {
   it("grows the step with the level", () => {
@@ -120,5 +121,23 @@ describe("the end of a piece of the archive (#5718)", () => {
     expect(pieceAfter(stop - 700, stop)).toBe(stop);
     expect(pieceAfter(stop - 60_000, stop)).toBe(stop - 60_000); // cut short by the provider: nothing is jumped over
     expect(pieceAfter(stop + 5_000, stop)).toBe(stop + 5_000);
+  });
+});
+
+describe("стрелки без панели (#6576)", () => {
+  const air = { film: false, on: false, behind: false, canScrub: true, guided: true };
+  it("выключено: прямой эфир не мотается, и отстав по часам после долгой загрузки", () => {
+    // Двадцать секунд буферизации: по часам эфир отстал, но в архив никто не уходил.
+    expect(lagBehind({ wall: 0, media: 0 }, 60, 40)).toBeGreaterThan(LIVE_EDGE_S);
+    expect(arrowsWind(air)).toBe(false);
+  });
+  it("включено: мотается там, где есть архив и программа", () => {
+    expect(arrowsWind({ ...air, on: true })).toBe(true);
+    expect(arrowsWind({ ...air, on: true, canScrub: false })).toBe(false);
+    expect(arrowsWind({ ...air, on: true, guided: false })).toBe(false);
+  });
+  it("уже в архиве и в фильме мотает и без настройки", () => {
+    expect(arrowsWind({ ...air, behind: true })).toBe(true);
+    expect(arrowsWind({ ...air, film: true, canScrub: false })).toBe(true);
   });
 });
