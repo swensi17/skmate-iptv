@@ -35,29 +35,33 @@ def memory(v,k):
     m=sh(f'dumpsys meminfo {P}'); g=lambda p:int((re.search(p,m) or [0,'-1024'])[1])//1024; rec(v,k,{'pss':g(r'TOTAL[: ]+(\d+)'),'java':g(r'Java Heap: +(\d+)'),'native':g(r'Native Heap: +(\d+)'),'graphics':g(r'Graphics: +(\d+)')})
 def round_(v,t):
     c=[cold() for i in range(5)]; rec(v,t+'cold start, ms',[x[0] for x in c]); rec(v,t+'cold start cpu/main, ms',[x[1] for x in c]); rec(v,t+'cold skipped',[x[2] for x in c]); rec(v,t+'cold steps',c[-1][3][:16])
-    time.sleep(6); key(20,20,wait=.5); snap(f'{v}-{t}list'); r=[frames(1,lambda:hold(108 if i%2==0 else 103,5)) for i in range(6)]; rec(v,t+'list first hold',r[0]); mid(v,t+'list held',r[1:])
+    time.sleep(6); key(20,20,wait=.5); snap(f'{v}-{t[:5]}list'); r=[frames(1,lambda:hold(108 if i%2==0 else 103,5)) for i in range(6)]; rec(v,t+'list first hold',r[0]); mid(v,t+'list held',r[1:])
     mid(v,t+'list steps',[frames(1,lambda:key(*[20 if i%2==0 else 19]*8,wait=.25)) for i in range(4)])
     memory(v,t+'memory after list')
     r=[]
     for i in range(6): r.append(frames(1.2,lambda:key(21 if i%2==0 else 22,wait=0)))
-    snap(f'{v}-{t}side'); mid(v,t+'left and right',r); r=[]
+    snap(f'{v}-{t[:5]}side'); mid(v,t+'left and right',r); r=[]
     for i in range(4):
         key(21,wait=2); key(20,wait=.8); r.append(frames(2,lambda:key(23,wait=0)))
-    snap(f'{v}-{t}cat'); mid(v,t+'category opened',r); r=[]
+    snap(f'{v}-{t[:5]}cat'); mid(v,t+'category opened',r); r=[]
     for i in range(4):
         key(21,wait=1.5); r.append(frames(1.2,lambda:key(21,wait=0)));
-        if i==0: snap(f'{v}-{t}menu'); mid(v,t+'menu held',[frames(1,lambda:key(*[20,20,19,19],wait=.25))])
+        if i==0: snap(f'{v}-{t[:5]}menu'); mid(v,t+'menu held',[frames(1,lambda:key(*[20,20,19,19],wait=.25))])
         key(22,wait=1.2); key(22,wait=1.2)
     mid(v,t+'menu opened',r); start(); store('live_keys','OK=GUIDE'); full(); r=[]
     for i in range(4):
         r.append(frames(4,lambda:key(23,wait=0)))
-        if i==0: snap(f'{v}-{t}guide'); rec(v,t+'guide held',frames(1,lambda:hold(108,5))); rec(v,t+'guide sideways',frames(1,lambda:(key(22,wait=.6),key(*[22]*8,wait=.25)))); key(4,wait=3); full()
+        if i==0: snap(f'{v}-{t[:5]}guide'); rec(v,t+'guide held',frames(1,lambda:hold(108,5))); rec(v,t+'guide sideways',frames(1,lambda:(key(22,wait=.6),key(*[22]*8,wait=.25)))); key(4,wait=3); full()
         else: key(4,wait=3)
     mid(v,t+'guide opened',r); store('live_keys',''); start(); r=[]
     for i in range(3): r.append(frames(3,lambda:(key(23,wait=1.5),key(23,wait=3)))); key(4,wait=3)
     mid(v,t+'channel on full screen',r); memory(v,t+'memory at the end')
+def setup(v):
+    if not v.endswith('-dm'): return adb('install',f'a/{v}.apk')
+    import shutil; b=v[:-3]; os.makedirs('dm',exist_ok=True); shutil.copy(f'a/{b}.apk','dm/base.apk'); shutil.copy(f'a/{b}.0.dm','dm/base.dm')
+    return adb('install-multiple','dm/base.apk','dm/base.dm')
 def measure(v,n):
-    adb('uninstall',P); say(v,adb('install',f'a/{v}.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh('logcat -c'); t=time.time(); dec26.WARM=False
+    adb('uninstall',P); say(v,setup(v)); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh('logcat -c'); t=time.time(); dec26.WARM=False
     fresh('http://10.0.2.2:8000/big.m3u'); see('^(Ваши каналы|Все каналы)[|]',240); rec(v,'import: wizard to list, s',round(time.time()-t))
     for i in range(50):
         l=sh("logcat -d | grep -aE 'EPG channel prune|EPG analyze|EPG prune|M3U phase end|parse end|ensureContentIndexes end'")
@@ -65,11 +69,12 @@ def measure(v,n):
         time.sleep(5)
     time.sleep(25); rec(v,'import steps',re.findall(r'(parse end.*|M3U phase end.*|ensureContentIndexes end.*)',l))
     say(sh(f'dumpsys package dexopt | grep -A4 "\\[{P}\\]"'))
-    if n==0: round_(v,'fresh: ')
+    if n!=1: round_(v,'fresh: ')
+    if n==2: return
     sh(f'cmd package compile -m speed-profile -f {P}'); say(sh(f'dumpsys package dexopt | grep -A4 "\\[{P}\\]"')); round_(v,'')
     c=sh('logcat -d -b crash'); P in c and rec(v,'CRASH',c[:1500])
 if __name__=="__main__": still(True); HZ=int(sh("getconf CLK_TCK") or 100)
 if __name__=="__main__":
     for v in sys.argv[1].split(","):
         if os.environ.get("FRESH")=="prof": import skorprof; part(lambda:skorprof.go(v))
-        else: part(lambda:measure(v,0 if os.environ.get("FRESH")=="1" else 1))
+        else: part(lambda:measure(v,{"1":0,"only":2}.get(os.environ.get("FRESH"),1)))

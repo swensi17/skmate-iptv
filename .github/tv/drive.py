@@ -3,7 +3,7 @@ import os
 import re,subprocess,sys,time,xml.etree.ElementTree as ET
 P='uz.skmate.iptv'
 def adb(*a,out=False):
-    try: r=subprocess.run(['adb',*a],capture_output=True,timeout=300 if a[0]=='install' else 60)
+    try: r=subprocess.run(['adb',*a],capture_output=True,timeout=300 if a[0].startswith('install') else 60)
     except subprocess.TimeoutExpired: print('adb late',a,flush=True); return b'' if out else 1
     return r.stdout if out else r.returncode
 def still(on): v=0 if on else 1; sh(f'settings put global animator_duration_scale {v}; settings put global transition_animation_scale {v}; settings put global window_animation_scale {v}')
