@@ -18,6 +18,12 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // Google's copy of Maven Central, for the 150 MB Android of the tests: Central answers CI with 429 at times.
+        maven {
+            name = "CentralCopy"
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+            content { includeGroup("org.robolectric") }
+        }
         mavenCentral()
         // libmpv (mpv + FFmpeg) prebuilt AAR; its source and build scripts are in /libmpv.
         maven {
