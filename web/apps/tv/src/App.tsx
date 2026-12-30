@@ -1119,7 +1119,7 @@ export function App() {
           onProgress={(positionMs, durationMs) => !vodPlay.trailer && saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
           onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={sheet || prompt !== null || asking}
           library={vod ? { source: vod, onOpen: (item, kind) => { setVodPlay(null); setProgressTick((n) => n + 1); openVod(item, kind); } } : undefined}
-          item={vodPlay.meta.item} kind={vodPlay.meta.kind} onOpenSettings={() => openSheet(null, "menu")}
+          item={vodPlay.meta.item} kind={vodPlay.meta.kind} onOpenSettings={() => openSheet(null, "menu")} onSkipParts={(skipParts) => setSettings((cur) => ({ ...cur, skipParts }))}
           favorite={isMarked(filmMarks, placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId)}
           onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId))}
           series={vodPlay.episodes ? { episodes: vodPlay.episodes, current: vodPlay.meta.episodeId ?? "", places: episodePlaces, play: (e) => {

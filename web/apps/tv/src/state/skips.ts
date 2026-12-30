@@ -26,6 +26,14 @@ export function readMarks(text: string): Marks {
   return { length, parts: (got.s ?? []).filter((x) => x[1] > x[0]).map((x) => ({ from: x[0], to: x[1], kind: x[2], sure: length > 0 })) };
 }
 
+/** What the viewer lets be skipped: null, nothing of this kind; else whether it may go by itself. */
+export function mayGo(mode: "auto" | "ads" | "intros" | "ask" | "off", kind: SkipKind): boolean | null {
+  if (mode === "off") return null;
+  if (mode === "ask") return false;
+  const ad = kind === "ad" || kind === "ask";
+  return mode === "auto" || (mode === "ads") === ad ? true : null;
+}
+
 /** The part that plays at [at], both in seconds. One that runs to the very end is never left by itself: it would close the film. */
 export function skipAt(marks: Marks | null, at: number, length: number): Skip | null {
   if (!marks || !(length > 0) || !isFinite(length)) return null;
