@@ -47,6 +47,8 @@ const MARKS = SERVER.replace(/kino\/$/, "logo/kn-");
 /** A programme that TMDB does not know has a picture of its own site. */
 const picture = (size: string, path: string) => /^https?:/.test(path) ? path : `https://image.tmdb.org/t/p/${size}${path}`;
 export const kindOf = (it: KinoItem): "movie" | "series" => ("url" in it ? "movie" : "series");
+/** The still of a large card, 600 px of the design: 780 px are enough for it everywhere but on a screen finer than Full HD, and take a third of the memory. */
+export const bigStill = (wide: number = typeof screen === "undefined" ? 0 : screen.width * (window.devicePixelRatio || 1)): "w780" | "w1280" => (wide > 1920 ? "w1280" : "w780");
 export const stillOf = (it: KinoItem, size = "w780"): string | undefined => (it.kino?.b ? picture(size, it.kino.b) : undefined);
 
 const urls = (f: KinoFilm): string[] => f.l ?? (f.yt ? f.yt.map((k) => `yt:${k}`) : f.u ?? []);
