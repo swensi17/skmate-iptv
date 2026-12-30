@@ -1,6 +1,7 @@
 package tv.own.owntv.features.multiview
 
 import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
@@ -170,11 +171,8 @@ private fun Tile(
         modifier
             .clip(TileShape)
             .background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.04f))
-            .border(
-                width = if (focused) 3.dp else 1.dp,
-                color = if (focused) tv.own.owntv.ui.theme.stageAccent.accent else tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f),
-                shape = TileShape,
-            )
+            .border(1.dp, tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f), TileShape)
+            .chosenFocusRing(focused, TileCorner, plain = tv.own.owntv.ui.theme.stageAccent.accent, usual = 3.dp)
             .focusRequester(focusRequester)
             .onFocusChanged { if (it.isFocused) state.focus(index) }
             .focusable()
@@ -373,7 +371,8 @@ private val TileGap = 6.dp
 
 /** A provider's own words can be long: what fits a small tile, never past its edges. */
 private const val TILE_NOTE_LINES = 5
-private val TileShape = RoundedCornerShape(10.dp)
+private val TileCorner = 10.dp
+private val TileShape = RoundedCornerShape(TileCorner)
 
 /** How long OK must be held for "open the tile menu" rather than "give it the sound". */
 private const val LongPressMs = 500L

@@ -8,6 +8,4 @@ object Dimens {
     val ChannelListWidth = 460.dp  // fixed channel-list column (Live); preview/detail fills the rest.
     // Wide enough for each row to also show the current programme (EPG) on a second line — the
     // preview pane (Modifier.weight(1f)) narrows in step, so no other layout value needs to change.
-
-    val FocusBorderWidth = 2.dp
 }

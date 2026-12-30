@@ -64,6 +64,7 @@ import tv.own.owntv.ui.components.pageTo
 import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
@@ -573,6 +574,7 @@ private fun dayCell(
                 },
                 tv.own.owntv.ui.stage.FocusBarShape,
             )
+            .chosenFocusRing(focused)
             .onFocusChanged { if (it.isFocused) onFocused() }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -642,6 +644,7 @@ private fun sideLine(
             // A hairline under each programme, as between the channels: the guide reads as a table.
             .tableRule(!lastLine)
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
+            .chosenFocusRing(focused)
             .onFocusChanged { if (it.isFocused) onFocused() else heldOk = false }
             .onPreviewKeyEvent { e ->
                 val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter

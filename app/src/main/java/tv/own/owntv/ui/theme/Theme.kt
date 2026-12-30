@@ -6,7 +6,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ColorScheme
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.darkColorScheme
@@ -27,16 +26,6 @@ import tv.own.owntv.core.theme.colours
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
 val LocalThemeMode = staticCompositionLocalOf { ThemeMode.DARK }
-
-/**
- * Width of the focus ring the user picks in Settings, to make the selection prominent.
- * A CompositionLocal rather than a [Dimens] constant because every surface that draws it has to
- * follow the same choice.
- */
-val LocalFocusBorderWidth = staticCompositionLocalOf { Dimens.FocusBorderWidth }
-
-/** The offered ring widths in dp — thin, normal, thick, extra thick. 2 dp is the shipped default. */
-val FocusBorderWidthChoices = listOf(1, 2, 4, 6)
 
 /** The theme's own accent as a hex while the viewer keeps the default one; null leaves the chosen one theirs. */
 internal fun ThemeColours.accentFor(chosen: AccentColor): String? =
@@ -143,7 +132,7 @@ fun OwnTVTheme(
         LocalOwnTVColors provides (ground?.let { colors.copy(background = it) } ?: colors),
         LocalStagePalette provides palette,
         LocalThemeMode provides themeMode,
-        LocalFocusBorderWidth provides focusBorderWidthDp.dp,
+        LocalFocusFrame provides focusFrame(focusHighlight, focusBorderWidthDp),
         LocalAnimationLevel provides animationLevel,
         LocalMainFontFamily provides mainFontFamily.asComposeFamily(),
         LocalPopupFontFamily provides popupFontFamily.asComposeFamily(),

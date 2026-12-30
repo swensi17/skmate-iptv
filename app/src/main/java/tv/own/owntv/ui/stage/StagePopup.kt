@@ -440,6 +440,7 @@ fun StagePopupButton(
             modifier = Modifier
                 .graphicsLayer { val k = if (focused) FOCUSED_SCALE else 1f; scaleX = k; scaleY = k }
                 .background(fill, shape)
+                .chosenFocusRing(focused, radius)
                 .padding(horizontal = if (compact) 13.dp else 22.dp, vertical = if (compact) 6.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),

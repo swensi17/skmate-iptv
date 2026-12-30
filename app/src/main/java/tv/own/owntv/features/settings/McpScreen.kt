@@ -37,6 +37,7 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -194,6 +195,7 @@ private fun McpHowBlock(title: Int, body: Int) {
         Modifier.fillMaxWidth().padding(top = 8.mpx)
             .clip(RoundedCornerShape(HOW_CORNER.mpx))
             .background(if (focused) StageColors.Text.copy(alpha = HOW_FOCUS_ALPHA) else Color.Transparent)
+            .chosenFocusRing(focused, HOW_CORNER.mpx, plain = StageColors.Text)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .padding(horizontal = HOW_PAD.mpx, vertical = HOW_PAD.mpx),

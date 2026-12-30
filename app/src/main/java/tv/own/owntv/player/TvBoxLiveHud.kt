@@ -3,7 +3,6 @@ package tv.own.owntv.player
 import androidx.compose.foundation.background
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -40,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
 import tv.own.owntv.core.uispec.ControlLook
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -102,10 +102,10 @@ internal fun TvBoxActionRow(
                 else -> own ?: ink.copy(alpha = 0.86f)
             }
             val disc = (DISC_DP * scale).mpx
-            val shape = when (bar.shape) {
-                "SQUARE" -> RoundedCornerShape(4.mpx)
-                "ROUNDED" -> RoundedCornerShape((bar.radius ?: ROUNDED_DP).mpx)
-                else -> androidx.compose.foundation.shape.CircleShape
+            val corner = when (bar.shape) {
+                "SQUARE" -> 4.mpx
+                "ROUNDED" -> (bar.radius ?: ROUNDED_DP).mpx
+                else -> disc / 2
             }
             val idle = bar.tileFill.asColor()?.copy(alpha = (bar.tileFillAlpha ?: FULL) / FULL.toFloat()) ?: Color.Transparent
             Column(
@@ -133,7 +133,8 @@ internal fun TvBoxActionRow(
                 verticalArrangement = Arrangement.spacedBy(18.mpx),
             ) {
                 Box(
-                    Modifier.size(disc).background(if (focused) accent else idle, shape),
+                    Modifier.size(disc).background(if (focused) accent else idle, RoundedCornerShape(corner))
+                        .chosenFocusRing(focused, corner),
                     contentAlignment = Alignment.Center,
                 ) {
                     val glyph = look.glyph
@@ -259,7 +260,7 @@ internal fun TvBoxRecentRow(
                         .then(if (i == 0 && lead.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier)
                         .clip(shape)
                         .background((tint ?: RecentMatte).let { if (focused) androidx.compose.ui.graphics.lerp(it, Color.White, RECENT_FOCUS_FILL) else it })
-                        .then(if (focused) Modifier.border(RECENT_RING.mpx, Color.White, shape) else Modifier)
+                        .chosenFocusRing(focused, RECENT_RADIUS.mpx, plain = Color.White, usual = RECENT_RING.mpx)
                         .onKeyEvent { e ->
                             val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                             when {
@@ -337,7 +338,7 @@ private fun recentLeadCard(action: TvBoxAction, first: Boolean, last: Boolean, f
             .then(if (first) Modifier.focusRequester(firstFocus) else Modifier)
             .clip(shape)
             .background(if (focused) androidx.compose.ui.graphics.lerp(RecentMatte, Color.White, RECENT_FOCUS_FILL) else RecentMatte)
-            .then(if (focused) Modifier.border(RECENT_RING.mpx, Color.White, shape) else Modifier)
+            .chosenFocusRing(focused, RECENT_RADIUS.mpx, plain = Color.White, usual = RECENT_RING.mpx)
             .onKeyEvent { e ->
                 val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 when {

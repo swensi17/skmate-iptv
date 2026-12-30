@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.focusRequester
+import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
@@ -676,7 +677,12 @@ fun AddSourceScreen(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.width(440.textColumn()).height(76.mpx).focusRequester(startImportFocus),
             ) { focused ->
-                if (focused) Box(Modifier.matchParentSize().background(tv.own.owntv.ui.theme.liveAccent, submitShape))
+                if (focused) {
+                    Box(
+                        Modifier.matchParentSize().background(tv.own.owntv.ui.theme.liveAccent, submitShape)
+                            .chosenFocusRing(true, plain = androidx.compose.ui.graphics.Color.White),
+                    )
+                }
                 // Over the text-coloured fill the label takes the page colour, so it reads in both themes.
                 val tint = when {
                     focused -> androidx.compose.ui.graphics.Color.White

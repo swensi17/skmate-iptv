@@ -133,8 +133,7 @@ fun StageSearchField(
             .then(if (lit && white) Modifier.shadow(3.mpx, RoundedCornerShape(r), clip = false, ambientColor = WhiteFocusShadow, spotColor = WhiteFocusShadow) else Modifier)
             .background(if (lit && white) Color.White else if (tvBox && lit) SearchLitFill else StageColors.ControlFill, RoundedCornerShape(r))
             .then(if (lit && !tvBox) Modifier.drawBehind { drawOuterRing(focus, 2.mpx.toPx(), r.toPx()) } else Modifier)
-            // TV-box look: the light fill plus a clear ring, so the field reads as chosen on a white page.
-            .then(Modifier)
+            .chosenFocusRing(lit && tvBox, r)
             .focusRequester(pillFocus)
             .clickable(interaction, null) { if (onActivate != null) onActivate() else editing = true },
         contentAlignment = Alignment.CenterStart,

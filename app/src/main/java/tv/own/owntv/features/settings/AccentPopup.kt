@@ -406,9 +406,15 @@ private fun EditBox(
     var editing by remember { mutableStateOf(false) }
     LaunchedEffect(focused) { if (!focused) editing = false }
     val a = stageAccent
+    val frame = tv.own.owntv.ui.theme.LocalFocusFrame.current
     Box(
         modifier
-            .drawBehind { if (focused) drawOuterRing(if (editing) a.accent else a.focus, if (editing) 3.mpx.toPx() else 2.mpx.toPx(), radius.toPx()) }
+            .drawBehind {
+                if (focused) {
+                    val usual = if (editing) 3.mpx else 2.mpx
+                    drawOuterRing(if (editing) a.accent else a.focus, (frame?.width ?: usual).toPx(), radius.toPx())
+                }
+            }
             .onKeyEvent { e -> boxKeys(e, editing, { editing = it }, onY, onX) }
             .focusable(interactionSource = interaction),
     ) { content() }

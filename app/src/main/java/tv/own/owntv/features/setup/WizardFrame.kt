@@ -14,6 +14,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.textIcon
@@ -198,7 +199,8 @@ internal fun WizardFrame(
                             .offset(x = highlightX)
                             .size(width = each, height = roomFor(76.mpx, 24.mpxSp))
                             .graphicsLayer { alpha = highlightAlpha }
-                            .background(WizardFocusFill, WizardButtonShape),
+                            .background(WizardFocusFill, WizardButtonShape)
+                            .chosenFocusRing(true),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
                         buttons.forEachIndexed { i, (action, primary) ->

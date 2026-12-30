@@ -4,6 +4,7 @@ package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.PartText
+import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.legibleOn
 import tv.own.owntv.ui.theme.mpxSp
@@ -773,7 +774,6 @@ private fun panelProgrammeArt(
     onKey: (Key) -> Boolean,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val ring = RoundedCornerShape(ART_RING_RADIUS.mpx)
     val about = listOfNotNull(art.year?.toString(), art.overview).joinToString(stringResource(R.string.content_epg_bits_separator))
     aroundPoster(
         posterW = ART_POSTER_WIDTH + ART_RING * 2,
@@ -786,7 +786,7 @@ private fun panelProgrammeArt(
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
                 .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && onKey(e.key) }
                 .focusable()
-                .then(if (focused) Modifier.border(ART_RING.mpx, Color.White, ring) else Modifier)
+                .chosenFocusRing(focused, ART_RING_RADIUS.mpx, plain = Color.White, usual = ART_RING.mpx)
                 .padding(ART_RING.mpx),
         ) { tv.own.owntv.ui.components.programmePoster(art.posterUrl, ART_POSTER_WIDTH.mpx) }
     }
@@ -1168,6 +1168,7 @@ private fun scheduleLine(
     Column(
         modifier.fillMaxWidth().bringIntoViewRequester(inView)
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
+            .chosenFocusRing(focused)
             .onFocusChanged { if (it.isFocused) onFocused() }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -1282,6 +1283,7 @@ private fun ChannelLine(
             .fillMaxWidth()
             .height(rowHeight ?: tv.own.owntv.ui.stage.fittedRow(channelRowHeight()))
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
+            .chosenFocusRing(focused)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = CHANNEL_LINE_INSET.mpx),

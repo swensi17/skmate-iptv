@@ -68,6 +68,7 @@ import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.BarInk
+import tv.own.owntv.ui.theme.LocalFocusFrame
 import tv.own.owntv.ui.theme.LocalLiveAccent
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
@@ -97,7 +98,28 @@ enum class StageFocus { FX, FILLED, PRIMARY, POSTER, OUTLINE, NONE }
 /** A focus treatment on a custom-built element (the audio card), drawn exactly as [StageSurface] draws it. */
 @Composable
 fun Modifier.stageFocusLook(style: StageFocus, radius: Dp): Modifier =
-    stageFocusDecor(style, radius, stageAccent, LocalStagePalette.current)
+    framedFocus(style, radius, stageAccent)
+
+private val BarStyles = setOf(StageFocus.FX, StageFocus.FILLED, StageFocus.PRIMARY)
+
+/** [stageFocusDecor] with the frame chosen in Appearance in place of its own ring. */
+@Composable
+private fun Modifier.framedFocus(style: StageFocus, radius: Dp, a: StageAccent): Modifier {
+    val palette = LocalStagePalette.current
+    val frame = LocalFocusFrame.current
+    return when {
+        frame == null || style == StageFocus.NONE -> stageFocusDecor(style, radius, a, palette)
+        style in BarStyles ->
+            background(if (palette.isLight) LightFocusFill else SheetFocusFill, FocusBarShape).chosenFocusRing(true)
+        else -> {
+            val color = frame.color ?: if (palette.isLight) a.accent else a.focus
+            drawBehind {
+                val width = frame.width.toPx()
+                if (style == StageFocus.OUTLINE) drawInnerRing(color, width, radius.toPx()) else drawOuterRing(color, width, radius.toPx())
+            }
+        }
+    }
+}
 
 private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette) = drawBehind {
     val r = radius.toPx()
@@ -105,11 +127,9 @@ private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAcce
     // One focus on the TV: the same grey bar, corners barely softened, whatever the row or button is made of.
     if (tv.own.owntv.features.shell.TvBoxNav && (style == StageFocus.FX || style == StageFocus.FILLED || style == StageFocus.PRIMARY)) {
         val plain = if (palette.isLight) LightFocusFill else SheetFocusFill
-        // A focus colour chosen in the settings tints the bar itself, kept light so its dark text still reads.
-        val fill = if (a.focus != a.accent && !a.focus.isGrey()) androidx.compose.ui.graphics.lerp(plain, a.focus, FOCUS_TINT) else plain
-        drawRoundRect(fill, cornerRadius = CornerRadius(4.mpx.toPx()))
-        // A chosen colour shows on the focus too: its ring around the grey bar (the default ink keeps the plain bar).
-        if (!a.accent.isGrey()) drawInnerRing(a.accent, 3 * px, 4.mpx.toPx())
+        drawRoundRect(plain, cornerRadius = CornerRadius(FocusCorner.toPx()))
+        // A coloured accent rings the grey bar (the default ink keeps it plain).
+        if (!a.accent.isGrey()) drawInnerRing(a.accent, 3 * px, FocusCorner.toPx())
         return@drawBehind
     }
     if (palette.isLight) {
@@ -220,10 +240,11 @@ fun StageSurface(
                     // One focus everywhere: a plain grey bar, square, across the whole line. No card, no outline, no shadow.
                     whiteFocus || sheetFocus ->
                         Modifier.background(if (palette.isLight) LightFocusFill else SheetFocusFill, FocusBarShape)
-                    focused -> Modifier.stageFocusDecor(focusStyle, radius, accent, palette)
+                    focused -> Modifier.framedFocus(focusStyle, radius, accent)
                     else -> idle
                 },
             )
+            .chosenFocusRing(inkFocus || whiteFocus || sheetFocus)
             .focusRequester(self)
             .pointerInput(Unit) {
                 awaitPointerEventScope {
@@ -267,13 +288,13 @@ val LocalInkFocus = androidx.compose.runtime.compositionLocalOf { false }
 internal val WhiteFocusRadius = 16.mpx
 
 /** The focus bar's corners: square, barely softened. */
-internal val FocusBarShape = androidx.compose.foundation.shape.RoundedCornerShape(4.mpx)
+internal val FocusCorner = 4.mpx
+internal val FocusBarShape = androidx.compose.foundation.shape.RoundedCornerShape(FocusCorner)
 
 internal val WhiteFocusShadow = Color(0x33000000)
 
 /** The focused row of the settings sheet. */
 internal val SheetFocusFill = Color(0xFFE0E2E4)
-private const val FOCUS_TINT = 0.4f
 
 /** Focus on a light page: a grey a step darker than the page, no ring. */
 internal val LightFocusFill = Color(0xFFE7E8EA)

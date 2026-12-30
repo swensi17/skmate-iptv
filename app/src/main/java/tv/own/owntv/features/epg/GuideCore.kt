@@ -1,6 +1,8 @@
 package tv.own.owntv.features.epg
 
 import tv.own.owntv.ui.theme.LocalStagePalette
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import tv.own.owntv.ui.theme.LocalFocusFrame
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.StageColors
 import androidx.activity.compose.BackHandler
@@ -109,6 +111,7 @@ internal fun ProgrammeStripCanvas(
     val palette = tv.own.owntv.ui.theme.LocalStagePalette.current
     // Clipped at the timeline's left edge only, so a focused cell's glow still spills up and down.
     val liveC = tv.own.owntv.ui.theme.liveAccent
+    val frame = LocalFocusFrame.current
     Canvas(Modifier.fillMaxSize()) {
         val scrollPx = scrollPx()
         clipRect(left = 0f, top = -size.height, right = size.width + 40 * px, bottom = size.height * 2) {
@@ -138,8 +141,10 @@ internal fun ProgrammeStripCanvas(
             val gx1 = (((gapEnd - windowStart) / 60_000f) * pxPerMin - scrollPx - 3 * px).coerceAtMost(viewW)
             if (gx1 > gx0) {
                 val box = androidx.compose.ui.geometry.Rect(gx0, 0f, gx1, h)
-                if (tvBox) drawRoundRect(liveC.copy(alpha = 0.16f), Offset(gx0, 0f), Size(gx1 - gx0, h), r)
-                else {
+                if (tvBox) {
+                    drawRoundRect(liveC.copy(alpha = 0.16f), Offset(gx0, 0f), Size(gx1 - gx0, h), r)
+                    if (frame != null) drawCellFrame(frame.color ?: liveC, frame.width.toPx(), gx0, gx1, r)
+                } else {
                     drawBoxShadow(a.accent.copy(alpha = 0.4f), 34 * px, r.x, dy = 12 * px, bounds = box)
                     drawRoundRect(a.accent, Offset(gx0, 0f), Size(gx1 - gx0, h), r)
                     focusRing(gx0, gx1 - gx0, h, r)
@@ -169,6 +174,7 @@ internal fun ProgrammeStripCanvas(
                     else -> ink.copy(alpha = 0.035f * fade)
                 }
                 drawRoundRect(fill, Offset(x, 0f), Size(w, h), r)
+                if (focused && frame != null) drawCellFrame(frame.color ?: liveC, frame.width.toPx(), x, x + w, r)
             } else if (focused) {
                 drawBoxShadow(a.accent.copy(alpha = 0.4f), 34 * px, r.x, dy = 12 * px, bounds = box)
                 drawRoundRect(a.accent, Offset(x, 0f), Size(w, h), r)
@@ -442,6 +448,7 @@ private fun TileStripCanvas(
     val litFill = if (palette.isLight) LitDark else Color.White
     val litText = if (palette.isLight) Color.White else LitInk
     val recRed = Color(0xFFFF5B5B)
+    val frame = LocalFocusFrame.current
     Canvas(Modifier.fillMaxSize()) {
         val scroll = scrollPx()
         clipRect(left = 0f, top = 0f, right = tilesEnd(size.width, 40 * px, layoutDirection), bottom = size.height) {
@@ -460,6 +467,7 @@ private fun TileStripCanvas(
                 val gx1 = (xOf(gapEnd) - half).coerceAtMost(viewW)
                 if (gx1 > gx0) {
                     drawRoundRect(litFill, Offset(gx0, 0f), Size(gx1 - gx0, h), r)
+                    if (frame != null) drawCellFrame(frame.color ?: litText, frame.width.toPx(), gx0, gx1, r)
                     val label = measurer.measure(emptyText, noneStyle.copy(color = litText), maxLines = 1, softWrap = false)
                     drawText(label, topLeft = Offset(gx0 + 16 * px, (h - label.size.height) / 2f))
                     drawnAny = true
@@ -485,6 +493,7 @@ private fun TileStripCanvas(
                 }
                 val from = tileFrom(x)
                 drawRoundRect(fill, Offset(from, 0f), Size(x + w - from, h), r)
+                if (lit && frame != null) drawCellFrame(frame.color ?: litText, frame.width.toPx(), from, x + w, r)
                 // Text starts at the visible part of a tile that began before the timeline's left edge.
                 val textW = x + w - from - 40 * px
                 if (textW <= 44 * px) {
@@ -536,6 +545,13 @@ private fun TileStripCanvas(
             }
         }
     }
+}
+
+/** The frame chosen in Appearance, inside the programme under the cursor. */
+private fun DrawScope.drawCellFrame(color: Color, width: Float, from: Float, to: Float, corner: CornerRadius) {
+    val room = Size(to - from - width, size.height - width)
+    if (room.width <= 0f) return
+    drawRoundRect(color, Offset(from + width / 2f, width / 2f), room, corner, style = Stroke(width))
 }
 
 private val LitDark = Color(0xFF1D2026)
