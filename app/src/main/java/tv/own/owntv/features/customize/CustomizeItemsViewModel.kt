@@ -4,6 +4,7 @@ package tv.own.owntv.features.customize
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import tv.own.owntv.core.util.BackgroundErrors
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -70,7 +71,7 @@ class CustomizeItemsViewModel(
     private val customCategoryDao: CustomCategoryDao,
     private val customize: CustomizationStore,
     private val userDataWriter: tv.own.owntv.core.backup.UserDataWriter,
-) : ViewModel() {
+) : ViewModel(BackgroundErrors.screenScope()) {
 
     private data class Ctx(val profileId: Long, val sources: List<tv.own.owntv.core.database.entity.SourceEntity>) {
         fun sourceIdsFor(type: MediaType): List<Long> = ActiveProfileSources(profileId, sources).sourceIdsFor(type)

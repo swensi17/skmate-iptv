@@ -45,17 +45,22 @@ object CrashRecorder {
         }
     }
 
+    /** An error the app outlived ([BackgroundErrors]); it does not write over a crash that is waiting to be read. */
+    internal fun keep(context: Context, thread: Thread, error: Throwable) {
+        runCatching { if (!file(context).exists()) write(context, thread, error, "Kept running") }
+    }
+
     /** The recorded crash, or null when the app has never gone down on this device. */
     fun read(context: Context): String? =
         runCatching { file(context).takeIf { it.exists() }?.readText()?.takeIf { it.isNotBlank() } }.getOrNull()
 
-    private fun write(context: Context, thread: Thread, error: Throwable) {
+    private fun write(context: Context, thread: Thread, error: Throwable, what: String = "Crashed") {
         val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
             .format(java.util.Date())
         val text = buildString {
             appendLine("${tv.own.owntv.core.brand.BrandName.NAME} ${CoreBuildInfo.versionName} (${CoreBuildInfo.versionCode})")
             appendLine("${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-            appendLine("Crashed $stamp on thread \"${thread.name}\"")
+            appendLine("$what $stamp on thread \"${thread.name}\"")
             appendLine()
             appendLine(android.util.Log.getStackTraceString(error))
             val live = runCatching { diagnostics?.invoke() }.getOrNull().orEmpty()

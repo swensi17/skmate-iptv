@@ -7770,7 +7770,12 @@
 2	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	url
 2	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	validator
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	wrong package ${info.packageName}
-1	technical	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	Crashed $stamp on thread "${thread.name}"
+1	log	core/src/main/java/tv/own/owntv/core/util/BackgroundErrors.kt	BackgroundErrors
+1	technical	core/src/main/java/tv/own/owntv/core/util/BackgroundErrors.kt	DefaultDispatcher-worker
+1	log	core/src/main/java/tv/own/owntv/core/util/BackgroundErrors.kt	background work failed on ${thread.name}
+1	technical	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	$what $stamp on thread "${thread.name}"
+1	technical	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	Crashed
+1	technical	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	Kept running
 1	file-path	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	diagnostics
 1	file-path	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	last_crash.txt
 1	technical	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	yyyy-MM-dd HH:mm:ss

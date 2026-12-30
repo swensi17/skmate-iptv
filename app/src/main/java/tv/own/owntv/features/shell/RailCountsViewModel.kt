@@ -25,6 +25,7 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.repository.switchedOnSourceIds
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.util.BackgroundErrors
 import tv.own.owntv.core.util.throttleLatest
 
 /** The rail's details lines (Size = Extra wide), as data; the shell turns them into text. */
@@ -53,7 +54,7 @@ class RailCountsViewModel(
     progressDao: ProgressDao,
     profileDao: ProfileDao,
     categoryDao: CategoryDao,
-) : ViewModel() {
+) : ViewModel(BackgroundErrors.screenScope()) {
 
     val counts: StateFlow<Map<MainSection, Int>> = activeProfileSources(settings, sourceDao)
         .flatMapLatest { c ->

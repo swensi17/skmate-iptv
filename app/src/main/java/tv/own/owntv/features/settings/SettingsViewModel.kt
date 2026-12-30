@@ -57,6 +57,7 @@ import tv.own.owntv.core.sync.work.CatalogSyncState
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.core.util.BackgroundErrors
 import tv.own.owntv.core.util.FriendlySyncFailure
 import tv.own.owntv.core.util.classifySyncFailure
 import tv.own.owntv.player.AudioOutputPolicy
@@ -97,7 +98,7 @@ class SettingsViewModel(
     private val enginePool: tv.own.owntv.player.LiveEnginePool,
     // Adding a playlist is core's sequence, not a copy of it — see [importState].
     private val importer: SourceImporter,
-) : ViewModel() {
+) : ViewModel(BackgroundErrors.screenScope()) {
     companion object {
         private const val TAG = "OwnTVHome"
     }

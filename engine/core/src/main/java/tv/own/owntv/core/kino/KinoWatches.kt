@@ -58,7 +58,6 @@ class KinoWatches(
     @Synchronized
     internal fun isTold(key: String): Boolean = key in toldToday()
 
-    @Suppress("TooGenericExceptionCaught")
     @Synchronized
     private fun tell(key: String) {
         val had = toldToday()

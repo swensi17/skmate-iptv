@@ -38,6 +38,7 @@ import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.sync.local.LocalSyncManager
 import tv.own.owntv.core.sync.local.PairedDevice
+import tv.own.owntv.core.util.BackgroundErrors
 
 /** How many channels, films and shows a list holds, one number per type. */
 data class TypeCounts(val live: Int = 0, val movies: Int = 0, val series: Int = 0) {
@@ -103,7 +104,7 @@ class MoreCountsViewModel(
     private val settings: SettingsRepository,
     sourceDao: SourceDao,
     localSync: LocalSyncManager,
-) : ViewModel() {
+) : ViewModel(BackgroundErrors.screenScope()) {
 
     /** Local sync, read-only: the page's own view model owns hosting (see LocalSyncScreen). */
     val sync: StateFlow<SyncSnapshot> = combine(localSync.hostState, localSync.pairedDevices) { host, devices ->

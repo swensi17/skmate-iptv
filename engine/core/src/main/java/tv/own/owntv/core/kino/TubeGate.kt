@@ -90,7 +90,6 @@ class TubeGate(
     private suspend fun isReached(): Boolean = heard(reaches)
 
     /** It is asked at every start, so nothing that goes wrong in a device's own network code may close the app. */
-    @Suppress("TooGenericExceptionCaught")
     private suspend fun heard(ask: suspend () -> Boolean): Boolean = try {
         ask()
     } catch (e: CancellationException) {

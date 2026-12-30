@@ -63,7 +63,6 @@ internal class KinoWays(
         return if (answer.first.text != null) answer.first else answer.second.await()
     }
 
-    @Suppress("TooGenericExceptionCaught")
     private fun asked(server: Int, name: String): Deferred<Answer> = scope.async {
         try {
             val text = get(SERVERS[server] + name)
@@ -73,7 +72,7 @@ internal class KinoWays(
         } catch (e: IOException) {
             Answer(server, null, e)
         } catch (e: RuntimeException) {
-            Answer(server, null, IOException("$name: ${e.message}", e))
+            Answer(server, null, IOException(name, e))
         }
     }
 
