@@ -1,5 +1,8 @@
 package tv.own.owntv.ui.stage
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -165,17 +168,14 @@ internal fun panelLine(): Color = LocalStagePalette.current.ink.copy(alpha = PAN
 
 private const val PANEL_LINE = 0.16f
 
-/**
- * The left wash a backdrop photo fades into the page with, at the dark theme's [darkStops] (position to
- * alpha). Light fades into the paper sooner (`.mine.light .fadeimg`: 0 → 25% at 30% → 100% at 62%), so a
- * dark title never sits on the middle of a photo.
- */
-@Composable
-fun Modifier.backdropLeftWash(vararg darkStops: Pair<Float, Float>): Modifier {
-    val palette = LocalStagePalette.current
-    val stops = if (palette.isLight) arrayOf(0f to 1f, 0.30f to 0.75f, 0.62f to 0f, 1f to 0f) else darkStops
-    return gradientWash(false, *stops.map { (x, alpha) -> x to palette.wash.copy(alpha = alpha) }.toTypedArray())
-}
+/** Words on a video stand on a plate of their own, as large as they are. */
+fun Modifier.wordPlate(): Modifier = background(VideoPlate, FocusBarShape).padding(14.mpx, 8.mpx)
+
+/** What stands over the foot of a picture lies on one even strip along it. */
+fun Modifier.pictureStrip(): Modifier = fillMaxWidth().background(PictureStrip).padding(16.mpx, 12.mpx)
+
+internal val VideoPlate = Color.Black.copy(alpha = 0.6f)
+internal val PictureStrip = Color.Black.copy(alpha = 0.72f)
 
 /** Menus, popups and sheets over content stay solid: what lies behind them never shows through. */
 private const val OPAQUE_OVER_CONTENT = 0.98f

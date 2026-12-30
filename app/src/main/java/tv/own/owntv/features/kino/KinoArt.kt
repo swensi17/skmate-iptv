@@ -21,12 +21,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import tv.own.owntv.core.kino.KinoTile
+import tv.own.owntv.ui.stage.PictureStrip
 
 /** The dark grey the studios' marks and the posters of a genre stand on, in every theme: the marks are light. */
 internal val KinoPlate = Color(0xFF30363B)
 
 /** Under words over a picture: one even strip at its foot. */
-internal val KinoShade = Color.Black.copy(alpha = 0.72f)
+internal val KinoShade = PictureStrip
 
 /** A studio's mark whole on its plate; [name] stands there while there is no mark. */
 @Composable

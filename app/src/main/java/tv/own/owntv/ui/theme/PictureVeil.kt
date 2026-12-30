@@ -27,4 +27,13 @@ internal fun worstUnder(veil: Color, ink: Color): Color =
 internal fun pictureVeil(page: Color, ink: Color, least: Float): Color =
     remember(page, ink, least) { veilOver(page, ink, least) }
 
+/** This colour as it reads on a picture under a [veil]; one that reads is left as it is. */
+@Composable
+internal fun Color.overPicture(veil: Color): Color {
+    val ink = StageColors.Body
+    return remember(this, veil, ink) { legibleOn(worstUnder(veil, ink)) }
+}
+
+/** The veil over the picture of Home, Films and Series is no thinner than this. */
+internal const val LEAST_BACKDROP_VEIL = 0.6f
 private const val PERCENT = 100
