@@ -50,6 +50,13 @@ try {
   await L.key("Escape", 900); await L.key("ArrowDown", 3000); const now = live(); await sleep(5500);
   for (let i = 0; i < 4 && await has(".player"); i++) await L.key("Escape", 1200);
   ok("назад из канала: поиск", await has(".sr")); console.log(tag, "играл", now, "| строка", await L.focus());
+  // the search from under the picture, another channel by OK, and the channels screen after it (#6506)
+  await L.key("Enter", 2500); const from = live(); await sleep(5500); await showTiles(); await press("tb-search", 2000); await click("sr-field", 600);
+  await q(`(()=>{const i=document.querySelector('.sr-field input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'номер 2');i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await sleep(1500);
+  await q(`document.querySelectorAll('[data-focus^="sr-c"]')[3].focus()`); await L.key("Enter", 2500); const found = live(); ok("нижний поиск: другой канал", found !== from, `${from} -> ${found}`);
+  await sleep(5500); await L.key("ArrowLeft", 1500); const p2 = await L.focus(); ok("нижний поиск: список в плеере на играющем", new RegExp(`номер ${found} `).test(p2), p2);
+  for (let i = 0; i < 5 && await has(".player"); i++) await L.key("Escape", 1500);
+  await sleep(800); const l2 = await L.focus(); ok("нижний поиск: список каналов на играющем", /^ch-/.test(l2) && new RegExp(`номер ${found} `).test(l2), l2); await L.shot(tag + "-kanaly.jpg");
   ok("без ошибок страницы", L.errors.length === 0, JSON.stringify(L.errors.slice(0, 3)));
 } catch (e) { bad++; console.log(tag, "ERR", e.stack, await L.focus().catch(() => "")); await L.shot(tag + "-err.jpg").catch(() => 0); } finally { await L.close(); }
 process.exit(bad ? 1 : 0);
