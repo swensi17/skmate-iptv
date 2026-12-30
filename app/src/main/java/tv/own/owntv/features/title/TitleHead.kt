@@ -169,7 +169,7 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
 @Composable
 private fun WaitingButton(name: String) = Box(Modifier.height(roomFor(BUTTON.mpx, 28.mpxSp)).clearAndSetSemantics { }) {
     // The icon, the gap after it and the button's own edges.
-    Text(name, Modifier.padding(horizontal = 50.mpx), style = stageText(28, 700), color = Color.Transparent, maxLines = 1, overflow = TextOverflow.Clip)
+    Text(name, Modifier.padding(horizontal = 50.mpx), style = stageText(28, 700), color = Color.Transparent, maxLines = 1, overflow = TextOverflow.Ellipsis)
     WaitBlock(Modifier.matchParentSize(), RoundedCornerShape(StageRadii.Button))
 }
 

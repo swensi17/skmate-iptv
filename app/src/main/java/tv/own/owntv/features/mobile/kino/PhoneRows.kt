@@ -41,11 +41,12 @@ import tv.own.owntv.core.kino.KinoRow
 import tv.own.owntv.core.kino.KinoTile
 import tv.own.owntv.core.kino.KinoTiles
 import tv.own.owntv.features.kino.KinoPlace
-import tv.own.owntv.features.kino.KinoPlaceNumber
 import tv.own.owntv.features.kino.KinoShade
 import tv.own.owntv.features.kino.KinoViewModel
+import tv.own.owntv.features.kino.PlaceLook
 import tv.own.owntv.features.kino.firstCard
 import tv.own.owntv.features.kino.kinoFanArt
+import tv.own.owntv.features.kino.kinoPlace
 import tv.own.owntv.features.kino.kinoStillArt
 import tv.own.owntv.features.kino.kinoStudioArt
 import tv.own.owntv.features.kino.named
@@ -118,9 +119,8 @@ internal fun PhonePoster(film: KinoItem, modifier: Modifier, onClick: () -> Unit
 
 @Composable
 private fun FilmCard(film: KinoItem, look: KinoLook, number: Int, onClick: () -> Unit) = when (look) {
-    KinoLook.TOP -> Box(Modifier.width(NumberWide + PosterWide)) {
-        KinoPlaceNumber(number, NumberWide, NumberTall, Modifier.height(PosterWide * TALL))
-        PhonePoster(film, Modifier.padding(start = NumberWide).width(PosterWide), onClick)
+    KinoLook.TOP -> Box(Modifier.width(PhonePlace.room(number) + PosterWide).kinoPlace(number, PhonePlace)) {
+        PhonePoster(film, Modifier.padding(start = PhonePlace.room(number)).width(PosterWide), onClick)
     }
     KinoLook.BIG -> Picture(BigWide, BigTall, onClick) {
         kinoStillArt(film.still() ?: film.poster) {
@@ -186,9 +186,7 @@ private fun Quiet(text: String, modifier: Modifier) =
 private val Corner = 12.dp
 private val Round = RoundedCornerShape(Corner)
 private val PosterWide = 110.dp
-private const val TALL = 1.5f
-private val NumberWide = 48.dp
-private val NumberTall = 100.dp
+private val PhonePlace = PlaceLook(171.dp, 4.dp, 31.dp, 8.dp, rooms = listOf(48.dp, 68.dp, 124.dp))
 private val BigWide = 320.dp
 private val BigTall = 180.dp
 private val Wide = 240.dp

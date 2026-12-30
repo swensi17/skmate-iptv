@@ -41,10 +41,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Text
 import tv.own.owntv.R
@@ -258,21 +256,12 @@ private fun BoxScope.Words(name: String, isHeld: Boolean, under: @Composable () 
 
 /** One of the ten: its place stands behind the poster. */
 @Composable
-private fun TopCard(number: Int, film: KinoItem, modifier: Modifier, onClick: () -> Unit) =
-    Box(Modifier.width((NUMBER_WIDE + WIDTH).mpx)) {
-        KinoPlaceNumber(number, NUMBER_WIDE.mpx, NUMBER.mpx, Modifier.height((WIDTH * TALL).mpx))
-        KinoCard(film, KinoLook.TOP, modifier.padding(start = NUMBER_WIDE.mpx), onClick = onClick)
+private fun TopCard(number: Int, film: KinoItem, modifier: Modifier, onClick: () -> Unit) {
+    val look = TvPlace
+    val room = look.room(number)
+    Box(Modifier.width(room + WIDTH.mpx).kinoPlace(number, look)) {
+        KinoCard(film, KinoLook.TOP, modifier.padding(start = room), onClick = onClick)
     }
-
-/** The same size whatever the size of the text is: it is a picture more than a word. */
-@Composable
-internal fun KinoPlaceNumber(number: Int, width: Dp, tall: Dp, modifier: Modifier) = Box(modifier.width(width), Alignment.BottomEnd) {
-    // Two figures share the room of one.
-    val size = with(LocalDensity.current) { (if (number >= TWO_FIGURES) tall * PAIR else tall).toSp() }
-    Text(
-        number.toString(), color = StageColors.Text, maxLines = 1, softWrap = false, textAlign = TextAlign.End,
-        overflow = TextOverflow.Visible, style = stageText(NAME, HEAVY).copy(fontSize = size, lineHeight = 1.em, letterSpacing = (-0.08).em),
-    )
 }
 
 /** A studio's mark, a collection's still with its name, or its three best films. */
@@ -333,10 +322,6 @@ private const val BIG_WIDE = 600
 private const val BIG_TALL = 338
 private const val WIDE = 396
 private const val WIDE_TALL = 223
-private const val NUMBER_WIDE = 108
-private const val NUMBER = 190
-private const val PAIR = 0.62f
-private const val TWO_FIGURES = 10
 private const val STUDIO_WIDE = 236
 private const val STUDIO_TALL = 130
 private const val TILE_WIDE = 334
@@ -352,4 +337,3 @@ private const val SUB = 15
 private const val REGULAR = 400
 private const val MEDIUM = 600
 private const val BOLD = 700
-private const val HEAVY = 800
