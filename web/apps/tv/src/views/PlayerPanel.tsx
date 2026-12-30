@@ -264,6 +264,8 @@ export function PlayerPanel(p: {
   // ▶ on a channel: its programme with the archive's days as a column, the same as on the channels screen (#735).
   const [guideCh, setGuideCh] = useState<Channel | null>(() => (p.archive && !p.columns ? p.playing : null));
   const guideOpen = useRef(false);
+  /** The programme was opened over the picture by its own key: Back from it is Back to the picture, not to a list nobody opened (#6288). */
+  const straight = useRef(!!p.archive);
   const okHold = useRef(createOkHold()).current;
   const [menuCh, setMenuCh] = useState<Channel | null>(null);
   const closeMenuCh = () => { const c = menuCh; setMenuCh(null); setTimeout(() => focusFirst(document, `pc-${c?.id}`), 30); };
@@ -300,8 +302,8 @@ export function PlayerPanel(p: {
   useFocusInside(colActive, ".tp-mid, .tp-under", () => setColActive(false));
   // The line the remote was on in the programme stands in the card only while the programme is open: left with ◀, the
   // card follows the list again (it stayed on the last line, #2223).
-  const leaveCol = () => { setColActive(false); setCardProg(null); setTimeout(() => focusFirst(document, `pc-${focused?.id}`), 0); };
-  const closeGuide = () => { const c = guideCh; setGuideCh(null); setCardProg(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
+  const leaveCol = () => { straight.current = false; setColActive(false); setCardProg(null); setTimeout(() => focusFirst(document, `pc-${focused?.id}`), 0); };
+  const closeGuide = () => { straight.current = false; const c = guideCh; setGuideCh(null); setCardProg(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
   // Each channel's place, once per list: looked up on every step, a walk through thousands of channels was not.
   const places = useMemo(() => { const m = new Map<string, number>(); list.forEach((c, i) => m.set(c.id, i)); return m; }, [list]);
   const mixed = useMemo(() => mixesPlaylists(list), [list]);
@@ -491,7 +493,7 @@ export function PlayerPanel(p: {
     <div class={`tp${p.closing ? " out" : ""}${cols ? " tp-cols" : " tp-home"}${previewClass(size)}${!cols && guideCh ? " tp-home-guide" : ""}${cols && colActive ? " tp-guide-on" : ""}`} role="dialog" aria-label={title}>
       {guideCh ? (
         <div class="tp-guide">
-          <GuideSide channel={guideCh} at={recordedAt(guideCh)} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
+          <GuideSide channel={guideCh} at={recordedAt(guideCh)} art={p.art} active onClose={() => (straight.current ? p.onDismiss(true) : closeGuide())} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
             onWatch={(c) => { setGuideCh(null); watchLive(c); }}
             onArchive={(c, prog) => { setGuideCh(null); p.onArchive(c, prog, list); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, list)} />
@@ -566,7 +568,7 @@ export function PlayerPanel(p: {
           </div>
           {cols && head && !menuOpen && !catsOpen ? (
             <div class="tp-mid tp-shift" style={{ transform: `translateX(${inset}px)` }}>
-              <GuideSide channel={head} at={recordedAt(head)} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
+              <GuideSide channel={head} at={recordedAt(head)} art={p.art} compact active={colActive} onClose={() => (straight.current ? p.onDismiss(true) : leaveCol())} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
                 onWatch={(c) => { setColActive(false); watchLive(c); }}
                 onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }}
                 onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, list)} />

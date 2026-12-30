@@ -1166,7 +1166,8 @@ export function App() {
   }
   drmOn.current = false;
 
-  const exitToast = backAt ? <div class="toast home-exit-toast" role="status"><span>{t("homePressBackAgain")}</span></div> : null;
+  // Not over the picture that this Back led to: the viewer asked for the picture, not for the way out (#6306).
+  const exitToast = backAt && !playing ? <div class="toast home-exit-toast" role="status"><span>{t("homePressBackAgain")}</span></div> : null;
   if (playing) {
     const current = playing.list[playing.index] as Channel;
     return (
