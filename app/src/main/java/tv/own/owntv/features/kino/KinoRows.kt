@@ -240,11 +240,11 @@ internal fun KinoCard(
     }
 }
 
-/** A name over the foot of a picture, on its shade. */
+/** A name over the foot of a picture, on its strip. */
 @Composable
 private fun BoxScope.Words(name: String, isHeld: Boolean, under: @Composable () -> Unit = {}) = Column(
     Modifier.align(Alignment.BottomStart).fillMaxWidth().background(KinoShade)
-        .padding(start = 21.mpx, end = 21.mpx, top = 72.mpx, bottom = 18.mpx),
+        .padding(horizontal = 16.mpx, vertical = 12.mpx),
 ) {
     Text(
         name, Modifier.focusMarquee(isHeld), style = stageText(OVER, BOLD), color = Color.White, maxLines = 1,
@@ -263,7 +263,7 @@ private fun TopCard(number: Int, film: KinoItem, modifier: Modifier, onClick: ()
     }
 }
 
-/** A studio's mark, a collection's still with its name, or its three best films. */
+/** A studio's mark, a collection's still with its name, or its best film. */
 @Composable
 private fun TileCard(tile: KinoTile, look: KinoLook, modifier: Modifier, onClick: () -> Unit) {
     val r = StageRadii.Poster
@@ -328,7 +328,7 @@ private const val TILE_TALL = 188
 private const val FAN_WIDE = 336
 private const val FAN_TALL = 222
 
-/** How far the front poster of a fan stands out over its card. */
+/** The room over the card of a genre: its row stays as tall as it was. */
 private const val FAN_OVER = 16
 private const val OVER = 26
 private const val TIME = 18
