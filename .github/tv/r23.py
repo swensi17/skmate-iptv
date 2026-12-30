@@ -1566,6 +1566,40 @@ def tel30():
     F=hall(); w=[x.get('n') or x.get('t') or '' for x in F if x.get('s')=='world']; r=still_dump(); hit=next((n for n in r.iter('node') if any(x and label(n).split('|')[0].startswith(x) for x in w)),None); ok('a film to open',hit is not None)
     if hit is not None: tap(hit); time.sleep(5); snap('tk-page'); ok('watch',go('мотреть',None,wait=25)); d=moving30('tk-play'); ok('a classic plays on the phone',d>.004,d); key(4,wait=3); snap('tk-after')
     ok('alive',alive())
+def vid():
+    # the light look, before and after: the same steps on both apks, the screen as it is, at its full size
+    tag=os.environ.get('TV','x')
+    def png(n): time.sleep(1.5); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); say('png',n)
+    def lost(): return [l for l in sh('logcat -d -b crash').split('\n') if P in l][:3]
+    def frames(what,n,go):
+        sh(f'dumpsys gfxinfo {P} reset >/dev/null')
+        for i in range(n): go()
+        t=sh(f'dumpsys gfxinfo {P}'); say('FRAMES',tag,what,' '.join(re.sub(r'\s+',' ',x.strip())+';' for x in t.split('\n') if re.search(r'Total frames|Janky frames|50th|90th|95th|99th',x)))
+    fresh(U+'rich.m3u'); time.sleep(30)
+    for th in ('DARK','LIGHT'):
+        t=th.lower(); store('theme_mode',th); store('player_panel_columns',False); start(); key(20,20,wait=2); time.sleep(6); png(f'{t}-01-kanaly')
+        key(21,wait=3); png(f'{t}-02-kategorii'); say('focus in the categories',focused()[:120])
+        key(21,wait=3); png(f'{t}-03-kategorii-menu'); key(4,wait=3); png(f'{t}-04-menu-zakryto'); key(4,wait=3); png(f'{t}-05-spisok'); ok(f'{t}: back closed the menu, then the categories',onlist(),focused()[:120])
+        # Settings (More): the way in, the menu over it, a page of it, and out again
+        away(-2); time.sleep(2); png(f'{t}-06-nastroiki'); a=focused(); ok(f'{t}: a row of Settings has the focus',a not in ('','?'),a[:120])
+        n=sh('date +%s'); m=len(srv()); key(21,wait=3); png(f'{t}-07-nastroiki-menu'); key(4,wait=3); b=focused(); ok(f'{t}: back from the menu onto the same row',a==b,a[:80],'|',b[:80])
+        key(20,20,20,wait=.6); key(23,wait=5); png(f'{t}-08-stranica'); key(20,20,wait=.6); png(f'{t}-09-stranica-stroka'); key(4,wait=4); png(f'{t}-10-nazad'); key(4,wait=6); png(f'{t}-11-kanaly-snova'); ok(f'{t}: back to the channels',onlist(),focused()[:120])
+        x=picture(); time.sleep(3); y=picture(); h,w=x.shape[:2]; d=float((abs(x[:h//2,w//2:].astype(int)-y[:h//2,w//2:].astype(int))>25).mean()); ok(f'{t}: the picture beside the list plays again',d>.002,d); say('opened meanwhile',opens(m))
+        # the player's own list, two columns and three
+        for col in (False,True):
+            c='3k' if col else '2k'; store('player_panel_columns',col); store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=5); png(f'{t}-12-pleer-{c}'); key(21,wait=3); png(f'{t}-13-pleer-{c}-kategorii'); key(21,wait=3); png(f'{t}-14-pleer-{c}-menu'); key(4,wait=2); key(4,wait=2); ok(f'{t} {c}: alive',alive())
+        store('live_keys',''); start(); key(20,20,wait=2); time.sleep(6); png(f'{t}-15-3k-kanaly'); key(21,wait=3); png(f'{t}-16-3k-kategorii'); key(20,20,wait=2.5); png(f'{t}-17-3k-kategorii-vniz'); key(4,wait=3); store('player_panel_columns',False)
+    # a mouse: Back beside the title, a click beside the panels
+    store('theme_mode','DARK'); start(); away(-2); sh('input mouse swipe 1500 700 1500 720 100'); time.sleep(1.5); png('mysh-01-nastroiki'); sh('input mouse tap 94 62'); time.sleep(5); png('mysh-02-posle-strelki')
+    if tag!='do': ok('mouse: the arrow leads back to the channels',onlist(),focused()[:120])
+    start(); key(20,20,wait=2); key(21,wait=3); sh('input mouse tap 1300 900'); time.sleep(3); png('mysh-03-ryadom-s-kategoriyami'); r=texts(dump()); say('after the click',r[:200])
+    # the mini window and the menu, then Settings
+    # Arabic: the menu and the categories come from the right
+    lang('ar'); start(); key(20,20,wait=2); time.sleep(4); key(22,wait=3); png('ar-01-kategorii'); key(22,wait=3); png('ar-02-kategorii-menu'); key(4,4,wait=2); key(22,22,22,wait=1.2); key(*[20]*14,wait=.3); key(19,wait=.5); key(23,wait=6); png('ar-03-nastroiki'); lang('ru')
+    # the frames of the same moves
+    sh('settings put global animator_duration_scale 1'); start(); key(20,20,wait=2); time.sleep(8)
+    frames('categories x20',20,lambda: key(21,22,wait=.7)); key(21,wait=1.5); frames('menu x20',20,lambda: key(21,22,wait=.7)); key(4,4,wait=2); start(); away(-2); frames('menu over settings x20',20,lambda: key(21,22,wait=.7))
+    ok('no crash',not lost(),lost()); ok('alive at the end',alive())
 def part(f):
     # a scenario that did not reach its end is not a passed one
     try: f()

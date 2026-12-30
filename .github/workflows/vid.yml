@@ -1,0 +1,62 @@
+name: Vid
+on:
+  push:
+    branches: [ proverka-32-vid ]
+concurrency: { group: "vid-${{ github.sha }}", cancel-in-progress: false }
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { refs: "${{ steps.p.outputs.refs }}", runs: "${{ steps.p.outputs.runs }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: cat .github/tv/plan >> $GITHUB_OUTPUT
+  apk:
+    needs: plan
+    if: ${{ needs.plan.outputs.refs != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { ref: "${{ fromJSON(needs.plan.outputs.refs) }}" } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ matrix.ref.sha }}" }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - env:
+          VERSION_NAME: 2.9.32
+          VERSION_CODE: 20932
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release -x verifyI18nLiterals; rm -f "$RUNNER_TEMP/r.ks"
+          mkdir keep; cp app/build/outputs/apk/x86_64/release/*.apk keep/new.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: "apk-${{ matrix.ref.name }}", path: keep }
+  tv:
+    needs: [ plan, apk ]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy: { fail-fast: false, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
+    env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", ANDROID_AVD_HOME: /home/runner/avd, TV: "${{ matrix.run.name }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n apk-${{ matrix.run.name }} -D f; ls -l f
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG="system-images;android-28;google_apis;x86_64"
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=4096\nhw.cpu.ncore=4\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -memory 4096 -cores 4 -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
+      - run: bash .github/tv/r23.sh vid
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "snimki-${{ matrix.run.name }}", path: "out/*" }
