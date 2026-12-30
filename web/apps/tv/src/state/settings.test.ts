@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveTheme, systemDark } from "./settings";
 
 describe("resolveTheme", () => {
@@ -117,5 +117,35 @@ describe("one row for looking for updates (#5977)", () => {
     expect(updateCheckOf(DEFAULTS)).toBe("6h");
     for (const v of ["never", "start", "6h", "day"] as const) expect(updateCheckOf(withUpdateCheck(v))).toBe(v);
     expect(pinsNow(["a", "update_startup", "update_every"])).toEqual(["a", "update_every"]);
+  });
+});
+
+describe("the days of guide a slow TV begins with", () => {
+  const TIZEN4 = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 4.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 TV Safari/537.36 Chrome/56.0.2924.0";
+  const WEBOS4 = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/53.0.2785.34 Safari/537.36 WebAppManager";
+  const WEBOS5 = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/68.0.3440.106 Safari/537.36 WebAppManager";
+  const start = (ua: string, days?: number) => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal("navigator", { userAgent: ua, language: "ru" });
+    vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); } });
+    vi.resetModules();
+    // Kept by a version before this one: the whole of the settings, the usual week in them.
+    return async () => { const { load, save, DEFAULTS } = await import("./settings"); if (days !== undefined) { save(DEFAULTS); for (const [k, v] of Array.from(kept)) if (v === "1") kept.delete(k); else if (v.charAt(0) === "{") kept.set(k, JSON.stringify({ ...DEFAULTS, guideDays: days })); } return { load, save, DEFAULTS }; };
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("are two on Tizen 4 and webOS 4, where a week was only the usual, and a week elsewhere", async () => {
+    for (const ua of [TIZEN4, WEBOS4]) for (const days of [undefined, 7]) expect((await start(ua, days)()).load().guideDays).toBe(2);
+    expect((await start(WEBOS5)()).load().guideDays).toBe(7);
+    expect((await start("Mozilla/5.0 (Windows NT 10.0) Chrome/56.0.0.0")()).load().guideDays).toBe(7);
+  });
+  it("are two again after the settings are reset", async () => {
+    expect((await start(TIZEN4)()).DEFAULTS.guideDays).toBe(2);
+  });
+  it("are the viewer's own once he chose, a week too", async () => {
+    expect((await start(TIZEN4, 5)()).load().guideDays).toBe(5);
+    const { load, save } = await start(TIZEN4)();
+    save({ ...load(), guideDays: 7 });
+    expect(load().guideDays).toBe(7);
   });
 });
