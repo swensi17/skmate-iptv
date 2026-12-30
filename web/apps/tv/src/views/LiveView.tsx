@@ -931,7 +931,8 @@ export function LiveView(p: Props) {
     const at = all.indexOf(document.activeElement as HTMLElement);
     if (at + dir >= 0 && at + dir < all.length) { all[at + dir]?.focus(); return; }
     // ▲ over the first one: the search, the order and the guide's button above; held, round to the last. ▼ on the last: the first.
-    const to = pastEnd(at, dir, all.length, { held: e.repeat, wrap: true, above: !compact });
+    // With the looping list chosen a press goes round here too, and the held ▲ leads above, as in the channels (#6340).
+    const to = pastEnd(at, dir, all.length, { held: e.repeat, wrap: true, above: !compact, chosen: p.settings.listWrap });
     if (typeof to === "number") all[to]?.focus();
     else if (to === "leave" && dir < 0 && !compact) { setCatsOpen(false); focusFirst(document, "live-search"); }
   };
