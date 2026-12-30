@@ -165,7 +165,6 @@ internal fun Modifier.known(key: String, place: KinoPlace, isFirst: Boolean): Mo
         else -> Modifier
     }
     return zIndex(if (isHeld) 1f else 0f).then(asked).onFocusChanged {
-        if (isHeld != it.hasFocus) android.util.Log.w("KNLOG", "card $key focus=${it.hasFocus} top=${place.list.firstVisibleItemIndex}", if (it.hasFocus) Throwable() else null)
         isHeld = it.hasFocus
         if (it.hasFocus) {
             place.at = key

@@ -1231,7 +1231,6 @@ fun OwnTVShell(
             MainSection.SPORTS -> sportsEntry
             else -> null
         }
-        android.util.Log.w("KNLOG", "close menu")
         if (entry?.invoke() != true) runCatching { contentAreaFocus.requestFocus() }
     }
     // TV-box look: the screen, not the menu, has focus when the app opens and after a menu item is chosen.
@@ -1254,7 +1253,6 @@ fun OwnTVShell(
         }
         // The settings sheet takes focus itself. Asked for here three seconds later, it was taken from the field the
         // viewer was already typing in, and the keyboard closed.
-        android.util.Log.w("KNLOG", "pending ran out")
         if (selectedSection != MainSection.SETTINGS) runCatching { contentAreaFocus.requestFocus() }
         contentFocusPending = false
     }

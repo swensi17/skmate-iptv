@@ -36,6 +36,7 @@ internal class KinoPlace {
 
     /** The first row as it was drawn last. */
     private var head: String? = null
+    private var headCard: String? = null
 
     /** Whether the viewer has pressed a key on the cards: till then the cursor stands where it was put. */
     var isTouched = false
@@ -62,12 +63,13 @@ internal class KinoPlace {
     fun left() {
         at = from
         from = null
+        // The viewer has been here: the cursor stays on that card whatever the first row is by now.
+        isTouched = true
         sent++
     }
 
     /** The card the cursor was on, else the first one; the search when there is none. */
     suspend fun land() {
-        android.util.Log.w(KinoPlace::class.java.name, listOf<Any?>(3, at, held, isTouched, isHeld).joinToString())
         repeat(TRIES) { i ->
             withFrameNanos { }
             if (at != null && takes(card)) return
@@ -77,31 +79,38 @@ internal class KinoPlace {
     }
 
     /**
-     * The rows begin with [now]. One that comes in over the first row would stay out of sight, for the list holds on to
-     * the row on top: it is shown, and the cursor goes to its [card] when the viewer has not moved it yet.
+     * The rows begin with [now] and its [card]. One that comes in over the first row would stay out of sight, for the
+     * list holds on to the row on top: it is shown. The first card may change under the cursor as well, a film of a
+     * playlist coming in for the same one of the hall: till the viewer has moved the cursor, it goes to the new one.
      */
     suspend fun headed(now: String?, card: String? = null) {
         val was = head
+        val old = headCard
         head = now
-        val isOnTop = list.beginsWith(was)
-        val isChanged = now != null && was != null && now != was
-        android.util.Log.w(KinoPlace::class.java.name, listOf<Any?>(1, was, now, card, isChanged, isOnTop, list.firstVisibleItemIndex, isTouched, isHeld, at, held).joinToString())
-        if (!isChanged || !isOnTop) return
-        // The cursor may be in the menu by now: it comes back to the new first card then.
-        val to = card?.takeIf { !isTouched }?.let { now + DIVIDER + it }
-        if (to != null) at = to
+        headCard = card
+        val isSame = now == was && card == old
+        if (now == null || was == null || isSame) return
+        // The row the cursor fell into may have come to the top already.
+        val to = card?.takeIf { !isTouched && list.firstVisibleItemIndex <= 1 }?.let { now + DIVIDER + it }
+        if (to == null) {
+            if (now != was && list.beginsWith(was)) list.scrollToItem(0)
+            return
+        }
+        at = to
         list.scrollToItem(0)
-        if (to != null && isHeld) move(to)
+        move(to)
     }
 
-    /** The card the cursor leaves answers for the new one till it is drawn anew: asked until the cursor is there. */
+    /**
+     * The card the cursor leaves answers for the new one till it is drawn anew, and a card that is gone gives the
+     * cursor to another row: asked until the cursor is there. In the menu it stays, and comes back to the new card.
+     */
     private suspend fun move(to: String) {
         repeat(TRIES) {
             withFrameNanos { }
-            android.util.Log.w(KinoPlace::class.java.name, listOf<Any?>(2, to, held, at, list.firstVisibleItemIndex, isTouched).joinToString())
             if (held == to || isTouched) return
             at = to
-            takes(card)
+            if (isHeld) takes(card)
         }
     }
 
@@ -120,11 +129,7 @@ internal class KinoPlace {
     private fun LazyListState.beginsWith(was: String?): Boolean =
         firstVisibleItemIndex == 0 || layoutInfo.visibleItemsInfo.firstOrNull { it.offset >= 0 }?.key == was
 
-    private fun takes(target: FocusRequester): Boolean {
-        val was = runCatching { target.requestFocus() }
-        android.util.Log.w("KNLOG", "take " + (if (target === card) "card" else if (target === first) "first" else "search") + " " + was + " at=" + at + " held=" + held + " top=" + list.firstVisibleItemIndex + "/" + list.firstVisibleItemScrollOffset + " rows=" + list.layoutInfo.visibleItemsInfo.map { it.key })
-        return was.getOrDefault(false)
-    }
+    private fun takes(target: FocusRequester) = runCatching { target.requestFocus() }.getOrDefault(false)
 
     private companion object {
         const val DIVIDER = '|'
