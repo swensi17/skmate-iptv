@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
-import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, OURS, ownFilms, picked, rowsOf, shelfHere, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
+import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
+import { lookTube } from "../state/rutube";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
@@ -11,6 +12,7 @@ import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
 import { whenNear } from "../state/whenNear";
+import { useGatedImage } from "./gatedImage";
 import { KinoGrid } from "./KinoGrid";
 import { kinoWords } from "./kinoWords";
 import "./kino.css";
@@ -45,12 +47,19 @@ function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: numb
   );
 }
 
+/** A picture of a tile, by whichever address gives it (tmdbVia.ts); nothing stands in its place meanwhile. */
+function Pic(p: { src: string | undefined; class?: string; onBad?: () => void }) {
+  const pic = useGatedImage(p.src, true);
+  useEffect(() => { if (pic.failed) p.onBad?.(); }, [pic.failed]);
+  return pic.ready && !pic.failed ? <img class={p.class} src={pic.from} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} /> : null;
+}
+
 /** A studio's mark, or a collection's still with its name over it. */
 function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: (x: KinoTile) => void }) {
   const [bad, setBad] = useState(false), none = bad || !p.tile.pic;
   if (p.look === "fan") return (
     <button class="kn-card kn-f" data-focus={p.id} onClick={() => p.onOpen(p.tile)}>
-      <span class="kn-pic">{(p.tile.fan ?? []).map((x, i) => <img key={i} class={`f${i}`} src={x} alt="" loading="lazy" decoding="async" />)}</span>
+      <span class="kn-pic">{(p.tile.fan ?? []).map((x, i) => <Pic key={i} class={`f${i}`} src={x} />)}</span>
       <RunName class="kn-name" text={p.tile.name} />
       <span class="kn-sub">{(kinoWords()[!p.tile.shows ? "count" : p.tile.shows === p.tile.n ? "countShows" : "countAll"] as string).replace("{n}", String(p.tile.n ?? 0))}</span>
     </button>
@@ -58,7 +67,7 @@ function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: 
   return (
     <button class={`kn-card ${LOOK[p.look]}`} data-focus={p.id} aria-label={p.tile.name} onClick={() => p.onOpen(p.tile)}>
       <span class="kn-pic">
-        {none ? null : <img src={p.tile.pic} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} />}
+        {none ? null : <Pic src={p.tile.pic} onBad={() => setBad(true)} />}
         {p.look === "tile" || none ? <span class="kn-over"><RunName class="kn-name" text={p.tile.name} /></span> : null}
       </span>
     </button>
@@ -115,7 +124,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
         {near && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
           <button class="kn-card kn-w kn-all" data-focus={`kn-${p.row.id}-all`} onClick={() => p.onTube((p.row as KinoRow).tube as KinoTube)}>
             <span class="kn-pic">
-              {p.row.items.slice(0, 1).map((it) => <img key={it.id} src={it.poster} alt="" loading="lazy" decoding="async" />)}
+              {p.row.items.slice(0, 1).map((it) => <Pic key={it.id} src={it.poster} />)}
               <span class="kn-veil"><b>{p.row.tube.count > 0 ? kinoWords().clips : kinoWords().all}</b><span>{p.row.tube.count + (p.row.tube.films?.length ?? 0)}</span></span>
             </span>
           </button>
@@ -166,26 +175,38 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   /** The list as it is on the server now: asked on the way in and while the page is looked at. */
   useEffect(() => {
     let live = true;
-    const ask = () => {
-      if (document.hidden) return;
-      kinoNews().then((fresh) => {
+    const take = (fresh: KinoHall | null) => {
         if (!live || !fresh) return;
-        const on = document.activeElement as HTMLElement | null, inRoot = !!on && !!root.current?.contains(on);
+        const on = document.activeElement as HTMLElement | null, inRoot = !!on && !!root.current?.contains(on), was = inRoot ? on.getBoundingClientRect() : null;
         // Under the cursor a film may go: the one beside it takes its place.
         const ids = inRoot ? [on, on?.nextElementSibling, on?.previousElementSibling].map((x) => (x as HTMLElement | null)?.dataset?.focus) : [];
         setFailed(false);
         setHall(fresh);
+        // Rows and cards that came or went before it do not move the one under the cursor.
+        if (inRoot && was) setTimeout(() => {
+          const page = root.current, strip = on.closest<HTMLElement>(".kn-strip"), at = gridNow.current?.findIndex((it) => `kn-g-${it.id}` === ids[0]) ?? -1;
+          if (!live || !page) return;
+          if (page.contains(on)) { const r = on.getBoundingClientRect(); page.scrollTop += r.top - was.top; if (strip) strip.scrollLeft += r.left - was.left; return; }
+          const cards = Array.from(page.querySelectorAll<HTMLElement>(".kn-grid .kn-card")), first = cards[0], cols = first ? cards.filter((x) => x.offsetTop === first.offsetTop).length : 0, under = cards[cols];
+          if (at >= 0 && first && under) page.scrollTop += page.querySelector(".kn-grid")!.previousElementSibling!.getBoundingClientRect().top - was.top + Math.floor(at / cols) * (under.offsetTop - first.offsetTop);
+        }, 0);
         if (inRoot) setTimeout(() => {
           if (!live || (document.activeElement && document.activeElement !== document.body)) return;
           const all = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-focus]") ?? []);
           for (const id of [...ids, "kn-f-from"]) { const to = id && all.find((x) => x.dataset.focus === id); if (to) { to.focus(); return; } }
         }, 80);
-      }, () => { /* asked again */ });
     };
+    const ask = () => {
+      if (document.hidden) return;
+      kinoNews().then(take, () => { /* asked again */ });
+      void lookTube(kinoNews);
+    };
+    // YouTube closed here or opened again: the same list without what cannot be played, or whole.
+    const off = onHall(() => { kinoHall().then(take, () => undefined); });
     ask();
     const timer = setInterval(ask, ASK_MS);
     document.addEventListener("visibilitychange", ask);
-    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", ask); };
+    return () => { live = false; off(); clearInterval(timer); document.removeEventListener("visibilitychange", ask); };
   }, []);
   useEffect(() => {
     const own = p.own;
@@ -204,7 +225,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     return own.length > 0 ? us.concat(own) : us;
   }, [hall, failed, owned, off, p.own]);
   const set = (x: Partial<KinoPick>) => { stood.pick = { ...pick, ...x }; setPickState(stood.pick); stood.top = 0; if (root.current) root.current.scrollTop = 0; };
-  const rows = useMemo(() => (films ? rowsOf(films, W, hall ? (off.indexOf("studios") < 0 ? hall : { ...hall, tubes: [] }) : undefined) : []), [films, hall, off]);
+  const rows = useMemo(() => (films ? rowsOf(films, W, hall ? { ...hall, tubes: off.indexOf("studios") < 0 ? hall.tubes ?? [] : [], top: (hall.top ?? []).filter((it) => off.indexOf(it.kino.s) < 0) } : undefined) : []), [films, hall, off]);
   const favs = useMemo<KinoRow | null>(() => {
     const items = films && p.anyMarked ? films.filter((it) => !it.kino.a && p.marked(it)).slice(0, 20) : [];
     return items.length > 0 ? { id: "favs", name: t("favorites"), look: "poster", items } : null;
@@ -215,6 +236,8 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const pool = useMemo(() => (films && hall?.tubes && off.indexOf("studios") < 0 ? films.filter((it) => !(it.kino.w === "mine" && isKnownClip(hall, it))).concat(...hall.tubes.map((x) => tubeHere(x) as KinoItem[])) : films), [films, hall, off, tubeRound]);
   const q = query.trim().toLowerCase().replace(/ё/g, "е");
   const grid = useMemo(() => (tube ? shelfHere(tube).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : pool && (isPicked({ ...pick, tube: null }) || q) ? picked(pool, pick, p.marked).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [pool, pick, q, pick.cat === FAVS ? p.marked : null, tube, tubeRound]);
+  const gridNow = useRef(grid);
+  gridNow.current = grid;
   /** A page of the channel, read as its end comes near; a search looks through all of it. */
   const more = () => {
     if (!tube) return;

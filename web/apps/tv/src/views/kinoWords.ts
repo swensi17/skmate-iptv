@@ -11,11 +11,11 @@ const RU: Record<string, string> = {
   from: "Источник", everywhere: "Все источники", "from-studios": "Киностудии", "from-world": "Мировая классика", setUp: "Настроить", empty: "Источники выключены",
   libraries: "Медиатеки", add: "Добавить медиатеку", addHint: "Ссылка на фильмы и сериалы", on: "Включить", off: "Выключить",
   "any-country": "Любая", "any-decade": "Любые", "land-SU": "СССР", "land-XG": "ГДР", "land-XC": "Чехословакия", "land-YU": "Югославия", added: "Недавно добавленные", clips: "Все ролики", clipsMore: "Ещё с канала {name}", viewsM: "{n} млн просмотров", viewsK: "{n} тыс. просмотров", views: "Просмотров: {n}", clipsNone: "Таких роликов нет", toTop: "В начало", toMiddle: "В середину", toEnd: "В конец",
-  "type-clips": "Шоу и ролики", clipFailed: "Ролик не открылся", clipNext: "Следующий ролик через {n} с", clipEpisode: "Следующая серия через {n} с", clipPart: "Следующая часть через {n} с", clipOut: "Выйти",
+  "type-clips": "Шоу и ролики", clipFailed: "Ролик не открылся", clipClosed: "YouTube здесь не открывается", clipNext: "Следующий ролик через {n} с", clipEpisode: "Следующая серия через {n} с", clipPart: "Следующая часть через {n} с", clipOut: "Выйти",
 };
 const EN: Record<string, string> = {
   skipSet: "Skip ads and intros", skipTile: "Skipping", skipAuto: "All by itself", skipAds: "Ads only", skipIntros: "Intros only", skipAsk: "By a button", skipNow: "Skip", skipOff: "Never", skipFrom: "Marks by SponsorBlock and TheIntroDB",
-  clipFailed: "The video did not open", clipNext: "Next video in {n} s", clipEpisode: "Next episode in {n} s", clipPart: "Next part in {n} s", clipOut: "Leave",
+  clipFailed: "The video did not open", clipClosed: "YouTube does not open here", clipNext: "Next video in {n} s", clipEpisode: "Next episode in {n} s", clipPart: "Next part in {n} s", clipOut: "Leave",
   "skip-ad": "Skip the ad", "skip-intro": "Skip the intro", "skip-recap": "Skip the recap", "skip-ask": "Skip",
   title: "Library", nav: "Films", all: "All", movies: "Movies", series: "Series", toons: "Cartoons", cat: "Category", every: "All", apart: "Films and series apart", genre: "Genre", decade: "Years", country: "Country", known: "Popular", new: "Newest first", old: "Oldest first", best: "Top rated", az: "A to Z", order: "Order",
   any: "Any", reset: "Reset", none: "No such films", top: "Top 10", comedy: "Comedies", kids: "For the whole family", love: "Romance", crime: "Detective stories", war: "War films", adventure: "Adventure", world: "World classics", drama: "Drama", fresh: "Recent films", offline: "The list of films did not load",
