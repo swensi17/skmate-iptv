@@ -156,7 +156,11 @@ internal fun MobileSheet(
             window?.setDimAmount(0f)
             window?.setWindowAnimations(0)
             // The sheet lies under the system's buttons: they take its colours, not the dimmed page's.
-            window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightNavigationBars = light }
+            window?.let { WindowCompat.getInsetsController(it, view) }?.run {
+                isAppearanceLightNavigationBars = light
+                // Nothing is dimmed: the clock stands on the page's own colour.
+                if (isPlain) isAppearanceLightStatusBars = light
+            }
         }
         BoxWithConstraints(
             Modifier.fillMaxSize().draggable(

@@ -15,7 +15,7 @@ def nodes():
         s=' '.join(x for x in (e.get('text'),e.get('content-desc')) if x).strip(); b=list(map(int,re.findall(r'-?\d+',e.get('bounds','0 0 0 0'))))
         if s or 'EditText' in e.get('class','') or e.get('focused')=='true': o.append((s,b,e.get('class',''),e.get('focused')=='true'))
     return o
-def names(tag=''): print('экран',tag,[s+('*' if f else '') for s,_,_,f in nodes()][:45])
+def names(tag=''): print('экран',tag,[s+('*' if f else '') for s,_,_,f in nodes()]])
 def hit(b): sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
 def tap(*words,wait=10,after=2,must=True,exact=False):
     end=time.time()+wait
@@ -77,7 +77,7 @@ def player():
     if not tap('Полный экран','На весь экран',wait=3,must=False): sh('input tap 540 400'); time.sleep(.5); tap('На весь экран',wait=3)
     time.sleep(2); sh('settings put system user_rotation 1'); time.sleep(4); sh('input tap 1000 500'); time.sleep(.7); shot('pleer-lezha'); sh('settings put system user_rotation 0'); time.sleep(3); key(BACK,1.5)
 def hall(tag):
-    begin(); tap('Медиатека',after=14); shot(f'{tag}-mediateka'); names('медиатека')
+    begin(); tap('Кино',after=16,exact=True); shot(f'{tag}-mediateka'); names('медиатека')
 def grid():
     scroll(2); shot('mediateka-vniz')
     sh('input swipe 540 700 540 1700 200'); time.sleep(1); sh('input swipe 540 700 540 1700 200'); time.sleep(1.5)
