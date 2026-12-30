@@ -70,6 +70,17 @@
 .kn-pic .poster-img.badge { display: flex; align-items: center; justify-content: center; font-size: 52px; }
 .kn-card:focus .kn-pic { box-shadow: 0 0 0 3px var(--st-page), 0 0 0 7px var(--st-focus-fill); }
 .kn-rate { position: absolute; left: 10px; top: 10px; padding: 5px 9px; border-radius: 8px; background: rgba(0, 0, 0, .78); color: #fff; font: 700 19px/1 var(--st-font); }
+.kn-time { position: absolute; right: 10px; bottom: 10px; padding: 5px 8px; border-radius: 7px; background: rgba(0, 0, 0, .8); color: #fff; font: 600 18px/1 var(--st-font); }
+/* The end of a channel's row: the way to all of its videos, over soft clouds of the newest one's own colours. */
+.kn-card.kn-all { align-self: flex-start; }
+.kn-all .kn-pic img { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; object-fit: cover; filter: blur(26px) saturate(1.35); }
+.kn-veil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(12, 14, 16, .3); color: rgba(255, 255, 255, .85); font: 500 22px/1.3 var(--st-font); }
+.kn-veil b { color: #fff; font: 700 28px/1.3 var(--st-font); }
+/* A long choice stands in two columns: more of it is seen at once. */
+.st-menu.kn-choice { max-width: 92%; }
+.kn-choice.two .st-menu-list { display: flex; flex-wrap: wrap; }
+.kn-choice.two .st-menu-list > .st-menu-item { width: 50%; }
+:root[data-layout="compact"] .kn-choice.two .st-menu-list > .st-menu-item { width: 100%; }
 /* In rem: a larger text of the app does not push it into the poster. */
 .kn-place { position: absolute; left: 6px; top: 56px; font: 800 19rem/.753 "SkMate Places", var(--st-font); white-space: nowrap; color: var(--st-text); opacity: .95; }
 .ten .kn-place { letter-spacing: -.08em; }
@@ -88,6 +99,12 @@
   :root:not([data-layout="compact"]) .kn-grid .kn-card { width: auto; min-width: 0; margin: 0; }
   :root:not([data-layout="compact"]) .kn-grid .kn-pic { height: 0; padding-top: 150%; }
   :root:not([data-layout="compact"]) .kn-grid .kn-pic .poster-img { position: absolute; top: 0; left: 0; }
+}
+/* A channel's videos lie across, four in a line of a TV. */
+.kn-grid.wide .kn-card { width: 396px; }
+@supports (display: grid) {
+  :root:not([data-layout="compact"]) .kn-grid.wide { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+  :root:not([data-layout="compact"]) .kn-grid.wide .kn-pic { padding-top: 56.25%; }
 }
 .kn-turn { position: absolute; top: 50%; width: 56px; height: 56px; margin-top: -28px; border: 0; border-radius: 50%; background: var(--st-control-solid); color: var(--st-text); opacity: 0; cursor: pointer; transition: opacity .15s; }
 .kn-turn.left { left: -4px; }
@@ -124,6 +141,12 @@
 :root[data-layout="compact"] .kn-rate { left: 6px; top: 6px; padding: 3px 6px; border-radius: 6px; font-size: 12px; }
 :root[data-layout="compact"] .kn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px 10px; margin: 0; }
 :root[data-layout="compact"] .kn-grid .kn-card { width: auto; margin: 0; }
+:root[data-layout="compact"] .kn-grid.wide { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }
+:root[data-layout="compact"] .kn-grid.wide .kn-pic { height: 0; padding-top: 56.25%; }
+:root[data-layout="compact"] .kn-grid.wide .kn-pic .poster-img { position: absolute; top: 0; left: 0; }
+:root[data-layout="compact"] .kn-time { right: 6px; bottom: 6px; padding: 3px 5px; border-radius: 5px; font-size: 12px; }
+:root[data-layout="compact"] .kn-veil { font-size: 14px; }
+:root[data-layout="compact"] .kn-veil b { font-size: 17px; }
 :root[data-layout="compact"] .kn-row.kn-b .kn-strip { min-height: 188px; }
 :root[data-layout="compact"] .kn-row.kn-c .kn-strip { min-height: 121px; }
 :root[data-layout="compact"] .kn-row.kn-s .kn-strip { min-height: 84px; }

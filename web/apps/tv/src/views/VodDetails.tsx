@@ -14,6 +14,7 @@ import { FilmTrailer } from "./FilmTrailer";
 import { TransportIcon } from "./TransportIcon";
 import { pointing } from "./pressed";
 import { ActorFilms, FilmMore } from "./FilmMore";
+import { isClip } from "../state/kino";
 import { useGatedImage } from "./gatedImage";
 import { clockOf } from "./VodPlayer";
 import { Poster } from "./VodView";
@@ -273,7 +274,9 @@ export function VodDetails(p: {
   };
   const onScroll = () => { const box = scroller.current; if ((compact || clips.length > 0) && box) setLow(box.scrollTop > 80); };
 
-  const lib = p.library ? { item: p.item, kind: p.kind, source: p.library.source, settings: p.settings, onOpen: p.library.onOpen } : null;
+  /** A channel's video: a wide still, and none of what is told of films. */
+  const clip = isClip(p.item);
+  const lib = p.library && !clip ? { item: p.item, kind: p.kind, source: p.library.source, settings: p.settings, onOpen: p.library.onOpen } : null;
   const lang = document.documentElement.lang || "en";
   const year = p.item.year ?? askedTitles(p.item.name).year ?? facts?.year ?? null;
   const name = nameOnly(p.item.name, year);
@@ -300,7 +303,7 @@ export function VodDetails(p: {
     </>
   );
   return (
-    <div class={`film${low ? " low" : ""}`} data-modal={p.covered ? undefined : ""} style={p.covered ? { visibility: "hidden" } : undefined} ref={root} role="dialog" aria-label={name}>
+    <div class={`film${low ? " low" : ""}${clip ? " clip" : ""}`} data-modal={p.covered ? undefined : ""} style={p.covered ? { visibility: "hidden" } : undefined} ref={root} role="dialog" aria-label={name}>
       <div class="film-art" aria-hidden="true">{still ? <img key={still} src={still} alt="" decoding="async" /> : null}
         {clips.length > 0 ? <FilmTrailer key={clips[0]} keys={clips} hold={low} /> : null}
       </div>
@@ -371,8 +374,8 @@ export function VodDetails(p: {
             )}
           </section>
         ) : null}
-        <About facts={facts} plot={facts?.overview ?? p.item.plot} compact={compact} photos={low} wait={wait}
-          films={lib && p.settings.metadataOn ? (person) => <ActorFilms person={person} {...lib} /> : undefined} />
+        {clip ? null : <About facts={facts} plot={facts?.overview ?? p.item.plot} compact={compact} photos={low} wait={wait}
+          films={lib && p.settings.metadataOn ? (person) => <ActorFilms person={person} {...lib} /> : undefined} />}
         {lib ? <FilmMore {...lib} tmdb={facts?.id || (asked ? null : undefined)} on={near} /> : null}
       </div>
     </div>

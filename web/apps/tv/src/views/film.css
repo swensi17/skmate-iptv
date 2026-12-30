@@ -89,6 +89,8 @@
 .film-poster { flex: none; width: 388px; height: 582px; margin-right: 68px; border-radius: 20px; background: rgba(var(--st-ink-rgb), .08); }
 .film-poster .poster-img { width: 388px; height: 582px; border-radius: 20px; }
 .film-poster .poster-img.badge { display: flex; align-items: center; justify-content: center; font-size: 96px; }
+/* A video of a channel has no poster of its own: its wide still is behind the page. */
+.film.clip .film-poster { display: none; }
 .film-side { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .film-when { min-height: 34px; font-size: 26px; line-height: 34px; color: var(--st-item); }
 .film-when b { font-weight: 700; color: var(--st-text); }

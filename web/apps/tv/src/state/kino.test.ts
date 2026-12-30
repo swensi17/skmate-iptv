@@ -124,3 +124,34 @@ describe("the film hall", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("каналы YouTube", () => {
+  const memory = () => { const m = new Map<string, string>(); vi.stubGlobal("localStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } }); };
+  const clip = (n: number) => [`key${String(n).padStart(8, "0")}`, `Ролик ${n}`, 60 * n, "2026-12"];
+  const film = { id: "m1", k: "m", n: "Фильм", y: 2000, g: [], c: [], m: 90, r: null, v: 0, p: "/a.jpg", b: null, d: "", s: "studios", yt: ["abcdefghijk"] };
+  const list = JSON.stringify({ films: [film], tubes: [{ id: "UC1", n: "Топлес", c: 130, v: Array.from({ length: 20 }, (_, i) => clip(i)) }] });
+  it("первый канал стоит рядом широких карточек, без него каталог прежний", async () => {
+    vi.resetModules();
+    memory();
+    const k = await import("./kino"), hall = await k.kinoHall(async () => list), rows = k.rowsOf(hall.films, {}, hall);
+    const row = rows.find((r) => r.id === "tube-UC1") as import("./kino").KinoRow;
+    expect([row.name, row.look, row.items.length, row.tube?.count]).toEqual(["Топлес", "wide", 20, 130]);
+    expect(k.isClip(row.items[0] as object)).toBe(true);
+    expect((row.items[0] as { url?: string }).url).toBe("yt:key00000000");
+    expect(k.rowsOf(hall.films, {}, { studios: [], sets: [] }).some((r) => r.id.indexOf("tube-") === 0)).toBe(false);
+  });
+  it("страницы догружаются по одной, без повторов, и после обрыва просятся снова", async () => {
+    vi.resetModules();
+    memory();
+    const k = await import("./kino"), x = (await k.kinoHall(async () => list)).tubes?.[0] as import("./kino").KinoTube, asked: string[] = [];
+    const ask = async (url: string) => { asked.push(url.replace(/.*tube-/, "")); const n = Number(/-(\d+)\.json/.exec(url)?.[1]); return JSON.stringify({ c: 130, v: Array.from({ length: n === 2 ? 10 : 60 }, (_, i) => clip(n * 60 + i)) }); };
+    await expect(k.tubeMore(x, async () => { throw new Error("нет сети"); })).rejects.toThrow();
+    expect(k.tubeHere(x)).toHaveLength(20);
+    expect(await Promise.all([k.tubeMore(x, ask), k.tubeMore(x, ask)])).toEqual([true, true]);
+    expect(await k.tubeMore(x, ask)).toBe(true);
+    expect(await k.tubeMore(x, ask)).toBe(false);
+    expect(await k.tubeMore(x, ask)).toBe(false);
+    expect(asked).toEqual(["UC1-0.json", "UC1-1.json", "UC1-2.json"]);
+    expect(new Set(k.tubeHere(x).map((it) => it.id)).size).toBe(130);
+  });
+});
