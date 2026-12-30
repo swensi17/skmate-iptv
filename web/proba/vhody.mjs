@@ -56,7 +56,9 @@ try {
   await q(`document.querySelectorAll('[data-focus^="sr-c"]')[3].focus()`); await L.key("Enter", 2500); const found = live(); ok("нижний поиск: другой канал", found !== from, `${from} -> ${found}`);
   await sleep(5500); await L.key("ArrowLeft", 1500); const p2 = await L.focus(); ok("нижний поиск: список в плеере на играющем", new RegExp(`номер ${found} `).test(p2), p2);
   for (let i = 0; i < 5 && await has(".player"); i++) await L.key("Escape", 1500);
-  await sleep(800); const l2 = await L.focus(); ok("нижний поиск: список каналов на играющем", /^ch-/.test(l2) && new RegExp(`номер ${found} `).test(l2), l2); await L.shot(tag + "-kanaly.jpg");
+  await sleep(800); const s2 = await L.focus(); ok("нижний поиск: из канала назад в поиск, на канал", /^sr-c/.test(s2) && new RegExp(`номер ${found} `).test(s2), s2);
+  for (let i = 0; i < 4 && await has(".sr"); i++) await L.key("Escape", 1500);
+  ok("нижний поиск: дальше назад не в плеер", !(await has(".player"))); await sleep(800); const l2 = await L.focus(); ok("нижний поиск: список каналов на играющем", /^ch-/.test(l2) && new RegExp(`номер ${found} `).test(l2), l2); await L.shot(tag + "-kanaly.jpg");
   ok("без ошибок страницы", L.errors.length === 0, JSON.stringify(L.errors.slice(0, 3)));
 } catch (e) { bad++; console.log(tag, "ERR", e.stack, await L.focus().catch(() => "")); await L.shot(tag + "-err.jpg").catch(() => 0); } finally { await L.close(); }
 process.exit(bad ? 1 : 0);
