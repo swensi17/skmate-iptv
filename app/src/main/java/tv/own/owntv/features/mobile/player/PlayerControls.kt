@@ -2,9 +2,6 @@
 
 package tv.own.owntv.features.mobile.player
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +57,6 @@ import tv.own.owntv.ui.components.formatTimestamp
 
 private const val SECOND_MS = 1_000L
 private const val HINT_MS = 700L
-private const val SHADE = 0.45f
 
 /** Everything drawn over the picture: the buttons, the hint of a gesture, an error. */
 @Composable
@@ -81,13 +77,13 @@ internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack
     }
     Box(Modifier.fillMaxSize()) {
         // Under the list of channels they would only show through it.
-        AnimatedVisibility((state.controls && !state.channels) || error != null, enter = fadeIn(), exit = fadeOut()) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SHADE)).windowInsetsPadding(cutout(state.full))) {
-                TopButtons(playback, state, onBack, Modifier.align(Alignment.TopCenter))
-                if (error == null) MiddleButtons(playback, state, Modifier.align(Alignment.Center))
-                BottomButtons(playback, state, onFull, Modifier.align(Alignment.BottomCenter))
-            }
-        }
+        PlayerCover(
+            (state.controls && !state.channels) || error != null, cutout(state.full),
+            top = { TopButtons(playback, state, onBack, it) },
+            middle = { MiddleButtons(playback, state, it) },
+            bottom = { BottomButtons(playback, state, onFull, it) },
+            hasFailed = error != null,
+        )
         PhoneSkip(state.controls, canShow = !state.channels && error == null && state.sheet == null, Modifier.windowInsetsPadding(cutout(state.full)))
         if (error != null) PlayerError(playback, Modifier.align(Alignment.Center))
         state.hint?.let { PlayerHintView(it, Modifier.align(Alignment.Center)) }
@@ -110,7 +106,7 @@ private fun TopButtons(playback: MobilePlayback, state: PlayerState, onBack: () 
             if (state.full) {
                 Text(titles.title, style = MobileType.Row, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 titles.line?.let {
-                    Text(it, style = MobileType.Line, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it, style = MobileType.Line, color = PlayerQuiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -137,20 +133,20 @@ private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, modifier
             if (state.canZap || nav.hasPrev) {
                 MobileIconButton(
                     OwnTVIcon.SKIP_PREVIOUS, stringResource(R.string.player_previous_channel_in_list),
-                    { state.touch(); if (playback.live) playback.models.live.zap(-1) else engine.previous() }, tint = Color.White, filled = true,
+                    { state.touch(); if (playback.live) playback.models.live.zap(-1) else engine.previous() }, RoundShade, tint = Color.White, filled = true,
                 )
             }
             if (winds) {
-                MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { state.touch(); state.step(-1) }, tint = Color.White)
+                MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { state.touch(); state.step(-1) }, RoundShade, tint = Color.White)
             }
             Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), RoundedCornerShape(4.dp)).padding(6.dp)) { PlayButton(playback, onMobileAccent, state::touch) }
             if (winds) {
-                MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { state.touch(); state.step(1) }, tint = Color.White)
+                MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { state.touch(); state.step(1) }, RoundShade, tint = Color.White)
             }
             if (state.canZap || nav.hasNext) {
                 MobileIconButton(
                     OwnTVIcon.SKIP_NEXT, stringResource(R.string.player_next_channel_in_list),
-                    { state.touch(); if (playback.live) playback.models.live.zap(1) else engine.next() }, tint = Color.White, filled = true,
+                    { state.touch(); if (playback.live) playback.models.live.zap(1) else engine.next() }, RoundShade, tint = Color.White, filled = true,
                 )
             }
         }
@@ -198,7 +194,7 @@ internal fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
 @Composable
 private fun PlayerHintView(hint: PlayerHint, modifier: Modifier) {
     Row(
-        modifier.clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 18.dp, vertical = 12.dp),
+        modifier.clip(RoundedCornerShape(4.dp)).background(PlayerShade).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when (hint) {

@@ -3,9 +3,6 @@
 package tv.own.owntv.features.mobile.player
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -55,7 +52,6 @@ import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.components.marqueeOverflow
 
 private const val SECOND_MS = 1_000L
-private const val SHADE = 0.45f
 private const val PALE = 0.35f
 
 /** The phone player's buttons over the clip of a site, which has no [MobilePlayback] of its own. */
@@ -74,13 +70,12 @@ internal fun SiteControls(engine: SiteEngine, onBack: () -> Unit) {
         }
     }
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { isUp = !isUp }) {
-        AnimatedVisibility(isUp, enter = fadeIn(), exit = fadeOut()) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SHADE)).windowInsetsPadding(WindowInsets.safeDrawing)) {
-                TopButtons(engine, onBack, { sheet = PlayerSheet.MORE }, Modifier.align(Alignment.TopCenter))
-                MiddleButtons(engine, touch, Modifier.align(Alignment.Center))
-                ClipLine(engine, touch, Modifier.align(Alignment.BottomCenter))
-            }
-        }
+        PlayerCover(
+            isUp, WindowInsets.safeDrawing,
+            top = { TopButtons(engine, onBack, { sheet = PlayerSheet.MORE }, it) },
+            middle = { MiddleButtons(engine, touch, it) },
+            bottom = { ClipLine(engine, touch, it) },
+        )
         PhoneSkip(isUp, canShow = sheet == null, Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
     }
     val close = { sheet = null }
@@ -102,7 +97,7 @@ private fun TopButtons(engine: SiteEngine, onBack: () -> Unit, onMore: () -> Uni
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(meta.title.orEmpty(), Modifier.endlessMarquee(), style = MobileType.Row, color = Color.White, maxLines = 1, overflow = marqueeOverflow(true))
             meta.subtitle?.let {
-                Text(it, style = MobileType.Line, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MobileType.Line, color = PlayerQuiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.common_nav_more), onMore, tint = Color.White)
@@ -121,7 +116,7 @@ private fun MiddleButtons(engine: SiteEngine, onTouch: () -> Unit, modifier: Mod
             if (isInList) {
                 SideButton(OwnTVIcon.SKIP_PREVIOUS, R.string.settings_remote_button_previous, nav.hasPrev, engine::previous)
             } else {
-                MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { onTouch(); engine.seekBy(-step) }, tint = Color.White)
+                MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { onTouch(); engine.seekBy(-step) }, RoundShade, tint = Color.White)
             }
             Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), RoundedCornerShape(4.dp)).padding(6.dp)) {
                 MobileIconButton(
@@ -133,7 +128,7 @@ private fun MiddleButtons(engine: SiteEngine, onTouch: () -> Unit, modifier: Mod
             if (isInList) {
                 SideButton(OwnTVIcon.SKIP_NEXT, R.string.settings_remote_button_next, nav.hasNext, engine::next)
             } else {
-                MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { onTouch(); engine.seekBy(step) }, tint = Color.White)
+                MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { onTouch(); engine.seekBy(step) }, RoundShade, tint = Color.White)
             }
         }
     }
@@ -142,7 +137,7 @@ private fun MiddleButtons(engine: SiteEngine, onTouch: () -> Unit, modifier: Mod
 /** To the clip beside this one; at the end of the list it is pale and does nothing. */
 @Composable
 private fun SideButton(icon: OwnTVIcon, @StringRes label: Int, isOn: Boolean, onClick: () -> Unit) =
-    MobileIconButton(icon, stringResource(label), { if (isOn) onClick() }, tint = Color.White.copy(alpha = if (isOn) 1f else PALE), filled = true)
+    MobileIconButton(icon, stringResource(label), { if (isOn) onClick() }, RoundShade, tint = Color.White.copy(alpha = if (isOn) 1f else PALE), filled = true)
 
 @Composable
 private fun ClipLine(engine: SiteEngine, onTouch: () -> Unit, modifier: Modifier) {
