@@ -57,7 +57,7 @@ internal fun BoxScope.kinoStudioArt(tile: KinoTile, width: Dp, radius: Dp, name:
     ) {
         if (tile.pic != null && !isBroken) {
             AsyncImage(
-                tile.pic, contentDescription = null, Modifier.size(width * MARK_WIDE, width * MARK_TALL),
+                kinoPicture(tile.pic, width * MARK_WIDE), contentDescription = null, Modifier.size(width * MARK_WIDE, width * MARK_TALL),
                 contentScale = ContentScale.Fit, onError = { isBroken = true },
             )
         } else {
@@ -78,7 +78,7 @@ internal fun BoxScope.kinoFanArt(fan: List<String>, width: Dp, radius: Dp) {
         fan.getOrNull(2)?.let { slanted(it, Modifier.align(Alignment.TopEnd).offset(-unit * SIDE_EDGE, unit * SIDE_TOP), unit, 1) }
         fan.firstOrNull()?.let {
             AsyncImage(
-                it, contentDescription = null,
+                kinoPicture(it, unit * FRONT_WIDE), contentDescription = null,
                 Modifier.align(Alignment.TopCenter).offset(y = unit * FRONT_TOP).size(unit * FRONT_WIDE, unit * FRONT_TALL)
                     .throwsShadow(alpha = 0.55f, unit * 22, unit * 10, unit * SIDE_ROUND)
                     .rounded(unit * SIDE_ROUND),
@@ -90,7 +90,7 @@ internal fun BoxScope.kinoFanArt(fan: List<String>, width: Dp, radius: Dp) {
 
 @Composable
 private fun slanted(url: String, modifier: Modifier, unit: Dp, way: Int) = AsyncImage(
-    url, contentDescription = null,
+    kinoPicture(url, unit * SIDE_WIDE), contentDescription = null,
     modifier.size(unit * SIDE_WIDE, unit * SIDE_TALL).rounded(unit * SIDE_ROUND, way * SLANT, PlateMiddle.copy(alpha = 0.2f)),
     contentScale = ContentScale.Crop,
 )
@@ -112,12 +112,12 @@ private fun Modifier.rounded(radius: Dp, slant: Float = 0f, veil: Color = Color.
     }
 }
 
-/** A still or a poster with a [KinoShade] and words at its foot. */
+/** A still or a poster [width] across, with a [KinoShade] and words at its foot. */
 @Composable
-internal fun BoxScope.kinoStillArt(url: String?, words: @Composable BoxScope.() -> Unit) {
+internal fun BoxScope.kinoStillArt(url: String?, width: Dp, words: @Composable BoxScope.() -> Unit) {
     Box(Modifier.matchParentSize().background(PlateMiddle)) {
         if (url != null) {
-            AsyncImage(url, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            AsyncImage(kinoPicture(url, width), contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
         words()
     }
