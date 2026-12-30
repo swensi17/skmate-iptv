@@ -124,7 +124,8 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             )
         }
         val inListTitle = stringResource(R.string.settings_back_in_list)
-        val inListDesc = stringResource(R.string.settings_back_in_list_desc)
+        // Back in the list closes the app only where it does not lead to the channel.
+        val inListDesc = stringResource(R.string.settings_back_in_list_desc).takeUnless { backToChannel }
         StageSettingRow(
             icon = liveKeyIcon(LiveKey.BACK),
             title = inListTitle,
@@ -132,7 +133,7 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             value = SettingValue.Choice(backInListLabel(backToChannel)),
             onClick = { dialogReturn = backInListFocus; dialog = ChNavDialog.BACK_IN_LIST },
             modifier = Modifier.focusRequester(backInListFocus),
-            help = SettingHelp(inListTitle, inListDesc, hints = pageHints),
+            help = SettingHelp(inListTitle, inListDesc.orEmpty(), hints = pageHints),
         )
         if (LiveKey.entries.any(liveKeys::isCustom)) {
             val liveResetTitle = stringResource(R.string.settings_live_keys_reset)

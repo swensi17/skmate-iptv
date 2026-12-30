@@ -345,8 +345,10 @@ fun EpgScreen(
     }
     // TV-box look: Live TV's guide is a view of the channel list, so Back from the rows goes back to the list.
     // Wherever focus is inside the guide (the grid, a button above it), Back goes back to the list it was opened from.
-    BackHandler(enabled = tv.own.owntv.features.shell.TvBoxNav && liveMode && !inCellMode) { onListView() }
-    BackHandler(enabled = inCellMode && gridHasFocus) { inCellMode = false }
+    // Over the picture it leads to the channel from the programmes too, the aired ones among them.
+    val leavesAtOnce = overlay || !inCellMode
+    BackHandler(enabled = tv.own.owntv.features.shell.TvBoxNav && liveMode && leavesAtOnce) { onListView() }
+    BackHandler(enabled = inCellMode && gridHasFocus && !overlay) { inCellMode = false }
     // The programme the block on top shows and the buttons act on: the one under the cursor.
     var selected by remember { mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity?>?>(null) }
 
@@ -583,7 +585,9 @@ fun EpgScreen(
                 )
             }
             // The key hints at the bottom right of the top area, level with the video's bottom edge.
-            Box(Modifier.align(Alignment.BottomEnd)) { GuideKeyHints(cellMode = inCellMode && gridHasFocus) }
+            Box(Modifier.align(Alignment.BottomEnd)) {
+                GuideKeyHints(cellMode = inCellMode && gridHasFocus, overPicture = overlay)
+            }
             // TV-box look: the way back to the channel list, in sight — not only behind Back.
             if (tv.own.owntv.features.shell.TvBoxNav && liveMode && !overlay) {
                 StageTool(
@@ -1146,12 +1150,15 @@ private fun GuideEmpty(
  * OK Browse · ▲▼ Channels · ◀ Groups · Hold OK Options; inside a row: OK Watch · ◀ ▶ Programs · Back Channels.
  */
 @Composable
-private fun GuideKeyHints(cellMode: Boolean) {
+@Suppress("FunctionNaming")
+private fun GuideKeyHints(cellMode: Boolean, overPicture: Boolean) {
     val hints = if (cellMode) {
-        listOf(
+        listOfNotNull(
             stringResource(R.string.common_ok) to stringResource(R.string.content_key_watch),
             "◀ ▶" to stringResource(R.string.content_key_programmes),
-            stringResource(R.string.common_back) to stringResource(R.string.content_key_channels),
+            // Over the picture Back closes the guide.
+            (stringResource(R.string.common_back) to stringResource(R.string.content_key_channels))
+                .takeUnless { overPicture },
             stringResource(R.string.content_key_hold_ok) to stringResource(R.string.content_key_options),
         )
     } else {
