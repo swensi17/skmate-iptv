@@ -1,6 +1,6 @@
 import fs from "node:fs"; import { lab, sleep } from "./lab.mjs";
 /* node zamer.mjs <dist> <tag> <out.json> [profile] */
-const [dist, tag, out, prof] = process.argv.slice(2);
+const [dist, tag, out, prof] = process.argv.slice(2); const only = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 const early = `(()=>{const m=window.__m={long:[],fr:[],on:false,at:{}};try{new PerformanceObserver(l=>{for(const e of l.getEntries())m.long.push([e.startTime,e.duration])}).observe({entryTypes:["longtask"]})}catch(e){}
 let p=0;const f=t=>{if(m.on&&p)m.fr.push(t-p);p=t;if(m.look&&!m.at[m.look]){if(document.querySelector(m.look))m.at[m.look]=performance.now()}requestAnimationFrame(f)};m.look='[data-focus^="ch-"]';requestAnimationFrame(f)})();`;
 fs.copyFileSync(new URL("./v1.json", import.meta.url), "v1.json"); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
@@ -11,6 +11,7 @@ const until = async (s, ms = 90000) => { const t = Date.now(); while (Date.now()
 const quiet = async (ms = 900, most = 40000) => { const t = Date.now(); let last = await pm(), still = Date.now(); while (Date.now() - t < most) { await sleep(150); const now = await pm(); if (now.TaskDuration - last.TaskDuration > 0.045) still = Date.now(); last = now; if (Date.now() - still > ms) return; } };
 /** What a piece of use costs: tasks, frames, style and layout. */
 const seg = async (name, f) => {
+  if (only && !only.test(name)) { await f(); return; }
   await quiet(); await q(`__m.long=[];__m.fr=[];__m.on=true;0`); const a = await pm(); if (prof) { await L.send("Profiler.start"); } const t = Date.now();
   const extra = await f() ?? {}; await quiet(500);
   if (prof) { const { profile } = await L.send("Profiler.stop"); fs.writeFileSync(`${tag}-${name}.cpuprofile`, JSON.stringify(profile)); }

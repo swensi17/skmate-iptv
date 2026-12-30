@@ -6,7 +6,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { include: [ { run: build, dist: dist }, { run: "build:old", dist: dist-old } ] }
+      matrix: { tag: [ a30, b31 ] }
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
@@ -15,12 +15,11 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
       - run: |
-          cp -r proba /tmp/proba; cat proba/versii.txt
-          while read tag sha; do git checkout -q -f $sha; npm run ${{ matrix.run }} > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r apps/tv/${{ matrix.dist }} /tmp/d-$tag; done < /tmp/proba/versii.txt
+          cp -r proba /tmp/proba; git checkout -q -f $(grep "${{ matrix.tag }}" proba/versii.txt | cut -d' ' -f2)
+          npm run build -- --minify false > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r apps/tv/dist /tmp/d
       - run: |
-          cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4
-          for n in 1 2 3; do while read tag sha; do timeout 420 node proba/zamer.mjs /tmp/d-$tag $tag z-$tag-$n.json < /dev/null || true; done < proba/versii.txt; done
-          node proba/svod.mjs
+          cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4 ONLY='media-(vniz40|shag|otkryt)|kanaly-vniz40'
+          node proba/zamer.mjs /tmp/d ${{ matrix.tag }} z.json prof; node proba/prof.mjs *.cpuprofile
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "zamer-${{ matrix.dist }}", path: /tmp/*.jpg }
+        with: { name: "prof-${{ matrix.tag }}", path: "/tmp/*.jpg" }
