@@ -16,3 +16,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: out, path: out }
+      - run: npm run typecheck
+        if: always()
+        working-directory: web
+      - run: npm test
+        if: always()
+        working-directory: web

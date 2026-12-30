@@ -5,6 +5,8 @@
  * toggled, so a hidden one is clicked through its label. Older iPhones simply stay still.
  */
 
+import { isTextField } from "./layout";
+
 export type HapticKind = "tap" | "select" | "press" | "success" | "warning";
 
 /** Android patterns (ms): a tap barely felt, a choice a little firmer, a long press firm, two beats for done / wrong. */
@@ -55,6 +57,19 @@ export function isHapticHost(el: EventTarget | null): boolean {
   return !!host && el instanceof Node && host.contains(el);
 }
 
+/**
+ * The switch takes the focus with its click: a text field just tapped lost its caret and the keyboard went away. No tick
+ * while something is typed; elsewhere the focus goes back to where it was.
+ */
+function tick(label: HTMLLabelElement): void {
+  const on = document.activeElement as HTMLElement | null;
+  if (isTextField(on)) return;
+  label.click();
+  if (!label.contains(document.activeElement)) return;
+  if (on && on !== document.body && on.isConnected) on.focus({ preventScroll: true });
+  else (document.activeElement as HTMLElement).blur();
+}
+
 /** One touch of vibration of [kind]; nothing where the device cannot. */
 export function haptic(kind: HapticKind = "tap"): void {
   if (!enabled || typeof navigator === "undefined") return;
@@ -69,8 +84,8 @@ export function haptic(kind: HapticKind = "tap"): void {
   if (!isIos()) return;
   const label = iosHost();
   if (!label) return;
-  label.click();
-  for (let i = 1; i < IOS_TICKS[kind]; i++) setTimeout(() => label.click(), IOS_GAP_MS * i);
+  tick(label);
+  for (let i = 1; i < IOS_TICKS[kind]; i++) setTimeout(() => tick(label), IOS_GAP_MS * i);
 }
 
 const TAPPABLE = 'button, a[href], [role="tab"], [role="button"], [role="switch"], input[type="checkbox"], select, [data-focus]';
