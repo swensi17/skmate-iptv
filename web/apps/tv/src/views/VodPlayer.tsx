@@ -409,7 +409,7 @@ export function VodPlayer(p: Props) {
   const free = !failed && !card && dialog === null && !p.suspended && !site?.ad;
   const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (!shown) show("vod-play"); else wake(); } };
   const onPicture = (e: MouseEvent) => {
-    if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, .vod-skips, [data-modal]")) return;
+    if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, .vod-skip, [data-modal]")) return;
     if (shown) { clearTimeout(hide.current); setShown(false); } else show("vod-play");
   };
   return (
