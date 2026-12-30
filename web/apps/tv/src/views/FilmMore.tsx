@@ -5,15 +5,18 @@ import { Icon } from "@skmate/ui";
 import { t } from "../i18n";
 import type { FactsSettings } from "../state/filmFacts";
 import { filmsOfActor, moreOf, type Found, type MoreRow } from "../state/filmMore";
+import { lengthOf, type KinoItem } from "../state/kino";
 import type { VodKind, VodSource } from "../state/library";
 import { foundPoster } from "./FilmPicks";
 import { pointing } from "./pressed";
 import { Poster } from "./VodView";
 
+/** As far as the page's own margin (film.css, .film-strip). */
+const SIDE = 84;
 type Open = (item: Movie | Show, kind: VodKind) => void;
 
 /** One row of posters of a film's page: the remote goes along it, a finger slides it, a mouse has a key at each end. */
-export function FilmRow(p: { id: string; name: string; items: readonly Found[]; onOpen: Open; /** Opened by a press: brought into view whole. */ show?: boolean }) {
+export function FilmRow(p: { id: string; name: string; items: readonly Found[]; onOpen: Open; /** Opened by a press: brought into view whole. */ show?: boolean; /** Videos: lying stills with their length. */ wide?: boolean }) {
   const box = useRef<HTMLElement>(null);
   // The posters of a row far below wait: asked for with the page, they went before the faces the viewer looks at.
   const [near, setNear] = useState(!!p.show || typeof IntersectionObserver !== "function");
@@ -37,7 +40,8 @@ export function FilmRow(p: { id: string; name: string; items: readonly Found[]; 
   const onFocusIn = (e: FocusEvent) => {
     const el = strip.current, on = (e.target as HTMLElement).closest<HTMLElement>(".film-card");
     if (!el || !on || pointing()) return;
-    const from = on.offsetLeft, to = from + on.offsetWidth;
+    // The card in focus stands within the page, not at the edge of the screen the row runs to.
+    const from = on.offsetLeft - SIDE, to = on.offsetLeft + on.offsetWidth + SIDE;
     if (from < el.scrollLeft) el.scrollLeft = from;
     else if (to > el.scrollLeft + el.clientWidth) el.scrollLeft = to - el.clientWidth;
   };
@@ -45,11 +49,12 @@ export function FilmRow(p: { id: string; name: string; items: readonly Found[]; 
   return (
     <section class="film-more" ref={box}>
       <h3 class="film-h">{p.name}</h3>
-      <div class="film-strip" ref={strip} onScroll={look} onFocusIn={onFocusIn}>
+      <div class={`film-strip${p.wide ? " wide" : ""}`} ref={strip} onScroll={look} onFocusIn={onFocusIn}>
         {p.items.map((f) => {
-          const art = f.item.poster ?? foundPoster(f.item);
+          const art = f.item.poster ?? foundPoster(f.item), length = p.wide ? (f.item as Partial<KinoItem>).kino?.t : undefined;
           return (<button type="button" class="film-card" key={`${f.kind}${f.item.id}`} data-focus={`fm-${p.id}-${f.kind}-${f.item.id}`} onClick={() => p.onOpen(art && !f.item.poster ? { ...f.item, poster: art } : f.item, f.kind)}>
             {near ? <Poster src={art} name={f.item.name} /> : <span class="poster-img" />}
+            {length ? <span class="film-time">{lengthOf(length)}</span> : null}
             <RunName class="film-card-name" text={f.item.name} />
           </button>);
         })}
