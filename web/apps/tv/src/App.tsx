@@ -386,6 +386,13 @@ export function App() {
     return true;
   }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive, settings.backToLive]);
 
+  // Whether Back has something to do here besides windows and players: platform/webBack.ts asks, Media Station X closes the
+  // app on a Back nobody waits for. From the menu over the guide it leaves: there Back would only go round.
+  useEffect(() => {
+    const on = unlocked && (multiview !== null || (section === "guide" ? !railOpen : section !== "live" || railOpen));
+    if (on) document.documentElement.setAttribute("data-back", ""); else document.documentElement.removeAttribute("data-back");
+  }, [unlocked, multiview !== null, section, railOpen]);
+
   // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
   useEffect(() => {
     if (!backAt || !playing) return;
