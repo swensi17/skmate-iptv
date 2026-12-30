@@ -54,6 +54,7 @@ import tv.own.owntv.features.title.LateButtons
 import tv.own.owntv.features.title.SeriesBackdrop
 import tv.own.owntv.features.title.SeriesHead
 import tv.own.owntv.features.title.SeriesLateButtons
+import tv.own.owntv.features.title.StillAhead
 import tv.own.owntv.features.title.TitleDetailsPage
 import tv.own.owntv.features.title.favouriteLabel
 import tv.own.owntv.features.title.named
@@ -566,6 +567,7 @@ private fun SeriesGrid(
     val titleInfo = remember(shownSeries, selectedMeta, metadataMode.tmdbWins) {
         shownSeries?.let { seriesTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
     }
+    StillAhead(shownSeries?.backdropUrl, selectedMeta)
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = true)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
 

@@ -214,12 +214,14 @@ internal fun footUnder(rows: List<Float>, gap: Float, lead: Float, window: Float
 internal fun KinoCard(
     film: KinoItem,
     look: KinoLook,
-    modifier: Modifier,
+    at: Modifier,
     width: Dp = WIDTH.mpx,
     progress: Float? = null,
     onClick: () -> Unit,
 ) {
     val about = posterAbout(film.year.takeIf { it > 0 }, film.mark)
+    val onLook = LocalKinoLook.current
+    val modifier = at.onFocusChanged { if (it.hasFocus) onLook(film) }
     when (look) {
         KinoLook.BIG -> StageSurface(
             onClick, StageRadii.Poster, modifier.size(BIG_WIDE.mpx, BIG_TALL.mpx), StageFocus.POSTER,

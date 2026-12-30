@@ -137,7 +137,10 @@ val dataModule = module {
         val quick = tv.own.owntv.core.network.HttpClient(
             get<OkHttpClient>().newBuilder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(7, TimeUnit.SECONDS).build(),
         )
-        tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get(), get(), quick) {
+        val ahead = tv.own.owntv.core.metadata.MetadataBudget(
+            androidContext(), limitMinute = 30, limitHour = 120, limitDay = 300, prefix = "ahead_",
+        )
+        tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get(), get(), quick, ahead) {
             locales.currentTag.value.ifBlank { java.util.Locale.getDefault().language }
         }
     }

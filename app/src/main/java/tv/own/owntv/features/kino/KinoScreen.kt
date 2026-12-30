@@ -160,7 +160,9 @@ internal fun KinoScreen(
             KinoTools(vm, view, edges, onAsk = { asked = it }) {
                 if (view.pick.isInside) leave() else vm.choose(KinoPick.None)
             }
-            KinoBody(vm, view, edges, onSetUp, onGoing = { vm.goOn(it, onPlay, onShow) }) { vm.open(it, onShow, onChannel) }
+            CompositionLocalProvider(LocalKinoLook provides rememberKinoLook(vm)) {
+                KinoBody(vm, view, edges, onSetUp, onGoing = { vm.goOn(it, onPlay, onShow) }) { vm.open(it, onShow, onChannel) }
+            }
         }
     }
     asked?.let { ask ->

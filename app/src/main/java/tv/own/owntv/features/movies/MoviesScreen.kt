@@ -44,6 +44,7 @@ import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.features.shell.components.vodLine
 import tv.own.owntv.features.shell.components.vodSortLabel
+import tv.own.owntv.features.title.StillAhead
 import tv.own.owntv.features.title.nameOver
 import tv.own.owntv.features.title.shownName
 import tv.own.owntv.features.title.shownYear
@@ -527,6 +528,7 @@ fun MoviesScreen(
     val titleInfo = remember(shownMovie, selectedMeta, metadataMode.tmdbWins) {
         shownMovie?.let { movieTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
     }
+    StillAhead(shownMovie?.backdropUrl, selectedMeta)
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = false)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
 

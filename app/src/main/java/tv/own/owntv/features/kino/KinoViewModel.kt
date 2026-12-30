@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,6 +67,7 @@ import tv.own.owntv.core.kino.kinoRows
 import tv.own.owntv.core.kino.picked
 import tv.own.owntv.core.kino.playId
 import tv.own.owntv.core.kino.tmdbId
+import tv.own.owntv.core.metadata.AheadOfPage
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.MetadataType
 import tv.own.owntv.core.model.MediaType
@@ -73,6 +75,8 @@ import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.movies.CinemaCatalog
 import tv.own.owntv.features.title.MorePlace
+import tv.own.owntv.features.title.titleBackdropSize
+import tv.own.owntv.ui.theme.DevicePerf
 
 /** A playlist or a library of the viewer that is on. */
 internal data class KinoList(val id: Long, val name: String, val isLibrary: Boolean)
@@ -389,6 +393,22 @@ internal class KinoViewModel(
         return runCatching {
             metadata.cachedDetails(id, if (item.isSeries) MetadataType.TV else MetadataType.MOVIE, allowNetwork = true)
         }.getOrNull()
+    }
+
+    private var looking: Job? = null
+
+    /**
+     * The cursor stands on [film]: rested on, it is likely to be opened. Its still, given to [onStill], and TMDB's word
+     * come meanwhile. What has been asked for is not stopped by the next film.
+     */
+    fun lookAt(film: KinoItem, onStill: (String) -> Unit) {
+        looking?.cancel()
+        if (DevicePerf.lite || film.tmdbId == null) return
+        looking = viewModelScope.launch {
+            delay(MetadataRepository.LOOK_MS)
+            film.still(titleBackdropSize)?.let(onStill)
+            viewModelScope.launch(AheadOfPage) { details(film) }
+        }
     }
 
     /** A part of a film from [atMs]: a clip here, a file in the app's own player by [onFile]. */

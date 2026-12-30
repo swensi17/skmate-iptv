@@ -263,10 +263,13 @@ class MetadataRepository(
             if (System.currentTimeMillis() - it.updatedAt < POSITIVE_TTL_MS && it.isUsable()) return it
         }
         if (!allowNetwork) return null
-        return when (type) {
-            MetadataType.MOVIE -> fetchAndCache(tmdbId, lang)
-            MetadataType.TV -> fetchAndCacheTv(tmdbId, lang, fallback = null)
-            MetadataType.EPISODE -> null
+        // A page opened while its title is already asked for waits for that answer; both look into the cache first.
+        return oneAtATime(key) {
+            when (type) {
+                MetadataType.MOVIE -> fetchAndCache(tmdbId, lang)
+                MetadataType.TV -> fetchAndCacheTv(tmdbId, lang, fallback = null)
+                MetadataType.EPISODE -> null
+            }
         }
     }
 
@@ -725,7 +728,7 @@ class MetadataRepository(
         private const val MATCH_HEURISTICS_VERSION = 3
 
         /**
-         * Focus debounce for on-demand metadata resolves, shared by the movie / series / episode panes.
+         * Focus debounce for on-demand metadata resolves of the search and the episode panes.
          *
          * 700 ms rather than the original 350: at 350 ms a sustained D-pad scroll fired a lookup for
          * almost every card it passed over, which made browsing the single largest source of metadata
@@ -734,9 +737,12 @@ class MetadataRepository(
         const val FOCUS_DEBOUNCE_MS = 700L
 
         /** The rest before the details of an opened page are asked for: one closed at once costs nothing. */
-        const val PAGE_REST_MS = 300L
+        private const val PAGE_REST_MS = 60L
 
-        fun restMs(page: Boolean): Long = if (page) PAGE_REST_MS else FOCUS_DEBOUNCE_MS
+        /** A poster looked at for so long is likely to be opened: its details come meanwhile, see [AheadOfPage]. */
+        const val LOOK_MS = 450L
+
+        fun restMs(page: Boolean): Long = if (page) PAGE_REST_MS else LOOK_MS
 
         // 180 days, not 60: TMDB details for a released title barely change, and a shorter TTL just buys
         // a re-download of identical JSON. Negative stays at 7 days — a miss is worth retrying sooner.
