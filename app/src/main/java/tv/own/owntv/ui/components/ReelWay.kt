@@ -34,15 +34,45 @@ internal class ReelWay(main: String, spare: String?, from: Float, private val ga
         private set
     val canTurn: Boolean get() = at < ways.lastIndex
 
-    /** Neither [reel] played nor is another way left. */
-    fun isOver(reel: TrailerReel): Boolean = isShut || (reel.failed && !canTurn)
+    /** Grows with every opening: each has a player of its own. */
+    var turns by mutableIntStateOf(0)
+        private set
 
-    /** [reel] did not play: the other way, from the place it had come to. A site that said nothing at all is closed. */
+    /** This way has been opened a second time already. */
+    private var isAnew = false
+    private var hasBroken = false
+
+    /** Neither [reel] played nor is another way left. */
+    fun isOver(reel: TrailerReel): Boolean = isShut || (reel.failed && !canTurn && !canOpenAnew(reel))
+
+    /** The clip had been playing, by this way or another: it is not one that cannot be seen, and the list waits. */
+    fun hasPlayed(reel: TrailerReel): Boolean = hasBroken || reel.isBroken
+
+    private fun canOpenAnew(reel: TrailerReel) = reel.isBroken && !isAnew
+
+    /**
+     * [reel] did not play: the other way, from the place it had come to. One cut short is first opened once more by the
+     * same way. A site that said nothing at all is closed.
+     */
     fun turn(reel: TrailerReel) {
         if (reel.isClosed) gate.silent()
-        if (!canTurn) return
+        if (reel.isBroken) hasBroken = true
+        val isSame = canOpenAnew(reel)
+        if (!isSame && !canTurn) return
+        if (!isSame) at++
+        open(reel, isSame)
+    }
+
+    /** From the beginning of the ways, by the viewer's word. */
+    fun retry(reel: TrailerReel) {
+        at = 0
+        open(reel, isSame = false)
+    }
+
+    private fun open(reel: TrailerReel, isSame: Boolean) {
+        isAnew = isSame
         from = reel.reached
-        at++
+        turns++
     }
 
     fun begun() {
