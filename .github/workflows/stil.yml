@@ -1,0 +1,20 @@
+name: стиль
+on: { push: { branches: [ proverka-31-svod ] } }
+permissions: { contents: read }
+jobs:
+  stil:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: |
+          mkdir -p ~/tools/lint; cd ~/tools/lint
+          curl -sSL -o ktlint https://github.com/pinterest/ktlint/releases/download/1.8.0/ktlint
+          curl -sSL -o detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar
+          echo "a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75  ktlint" | sha256sum -c
+          echo "2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1  detekt.jar" | sha256sum -c
+      - run: python3 -X utf8 tmpci/stil.py . origin/main --fix | tee stil.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: stil, path: "stil.txt\nconfig/lint/ktlint-baseline.xml" }
