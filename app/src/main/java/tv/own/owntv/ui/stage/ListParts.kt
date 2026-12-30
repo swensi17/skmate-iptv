@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.floor
@@ -171,13 +172,12 @@ private fun rememberGridSteps(
     val steps = with(density) {
         val lead = edges.calculateTopPadding().roundToPx()
         val gap = arrangement.spacing.roundToPx()
-        remember(state, lead, gap) { GridScroll(lead.toFloat(), gap.toFloat()) { state.unevenRows() } }
+        remember(state, lead, gap) { GridScroll(lead.toFloat(), gap.toFloat(), state::tallest) { state.unevenRows() } }
     }
     val free by remember(state, steps) {
         derivedStateOf {
             val info = state.layoutInfo
-            val row = info.visibleItemsInfo.maxOfOrNull { it.size.height } ?: 0
-            steps.foot(row.toFloat(), info.viewportSize.height.toFloat()).roundToInt()
+            steps.foot(state.tallest(), info.viewportSize.height.toFloat()).roundToInt()
         }
     }
     val direction = LocalLayoutDirection.current
@@ -187,6 +187,10 @@ private fun rememberGridSteps(
     )
     return steps to padding
 }
+
+/** A row is as high as the highest card in it: one with no line under its name is lower than its neighbours. */
+private fun LazyGridState.tallest(): Float =
+    layoutInfo.visibleItemsInfo.maxOfOrNull { it.size.height }?.toFloat() ?: 0f
 
 /** The rows in sight when one of them takes the whole width of a grid of several columns; else none. */
 private fun LazyGridState.unevenRows(): List<Strip> {
@@ -202,12 +206,13 @@ private fun LazyGridState.unevenRows(): List<Strip> {
 /**
  * Scrolls a grid by whole rows. Its cards are half the screen high: moved only as far as the focused one needs, a row
  * was left cut by the top edge, and since a cut row is not drawn ([restWhole]) a big hole stood in its place. [lead]
- * is the padding over the first row, [gap] what stands between two. [uneven]: the rows in sight where they are not all
- * of one height, as a row of posters with its heading over the cards of the grid.
+ * is the padding over the first row, [gap] what stands between two, [tall] how high a row is. [uneven]: the rows in
+ * sight where they are not all of one height, as a row of posters with its heading over the cards of the grid.
  */
 internal class GridScroll(
     private val lead: Float,
     private val gap: Float,
+    private val tall: () -> Float = { 0f },
     private val uneven: () -> List<Strip> = { emptyList() },
 ) : BringIntoViewSpec {
     /** How many whole rows of [size] the window holds. */
@@ -237,8 +242,9 @@ internal class GridScroll(
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val shelves = uneven()
         if (shelves.isNotEmpty()) return toRow(shelves, offset, size, containerSize).takeIf { abs(it) > 1f } ?: 0f
-        val step = size + gap
-        val rows = whole(size, containerSize)
+        val high = maxOf(size, tall())
+        val step = high + gap
+        val rows = whole(high, containerSize)
         // With three rows or more one is kept ahead of the cursor: a held key outran the list at its edge.
         val ahead = if (rows > 2) 1 else 0
         val row = floor((offset - lead) / step + ON_STEP).toInt().coerceIn(ahead, rows - 1 - ahead)
@@ -276,6 +282,31 @@ internal class EdgeScroll(private val gap: Float = 0f, private val even: Boolean
         return when {
             lead >= 0f && trailing <= 0f -> 0f
             lead < 0f || size > containerSize -> lead
+            else -> trailing
+        }
+    }
+}
+
+/**
+ * Along a row of cards: only as far as the focused one needs to stand inside the free edges, [before] and [after]. A
+ * row takes the rule of the list it stands in otherwise, and that of a list going down moves it by jumps.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun rememberAlongRow(before: Dp, after: Dp): BringIntoViewSpec {
+    val density = LocalDensity.current
+    return remember(before, after, density) { with(density) { AlongRow(before.toPx(), after.toPx()) } }
+}
+
+/** Keeps the card inside the free edges of the row. */
+@OptIn(ExperimentalFoundationApi::class)
+internal class AlongRow(private val before: Float, private val after: Float) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val leading = offset - before
+        val trailing = offset + size - (containerSize - after)
+        return when {
+            leading >= 0f && trailing <= 0f -> 0f
+            leading < 0f || size > containerSize - before - after -> leading
             else -> trailing
         }
     }
