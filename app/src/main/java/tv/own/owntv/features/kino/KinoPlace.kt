@@ -34,6 +34,10 @@ internal class KinoPlace {
     /** The first row as it was drawn last, and the card the cursor was put on by itself. */
     private var head: String? = null
     private var landed: String? = null
+    private var isLanding = false
+
+    /** The first card of each row as it was drawn last. */
+    private val heads = HashMap<String, String>()
     private val strips = HashMap<String, LazyListState>()
 
     fun strip(row: String): LazyListState = strips.getOrPut(row) { LazyListState() }
@@ -61,10 +65,16 @@ internal class KinoPlace {
         repeat(TRIES) { i ->
             withFrameNanos { }
             if (at != null && takes(card)) return
-            if ((at == null || i >= PATIENCE) && takes(first)) {
-                withFrameNanos { }
-                landed = at
-                return
+            if (at == null || i >= PATIENCE) {
+                isLanding = true
+                try {
+                    if (takes(first)) {
+                        withFrameNanos { }
+                        return
+                    }
+                } finally {
+                    isLanding = false
+                }
             }
         }
         takes(search)
@@ -80,12 +90,33 @@ internal class KinoPlace {
         val isOnTop = list.firstVisibleItemIndex == 0 || list.layoutInfo.visibleItemsInfo.firstOrNull()?.key == was
         val isChanged = now != null && was != null && now != was
         if (!isChanged || !isOnTop) return
-        val isUntouched = isHeld && at != null && at == landed
+        // The cursor may be in the menu by now: it comes back to the new first card then.
+        val isUntouched = at != null && at == landed
+        if (isUntouched) at = null
         list.scrollToItem(0)
-        if (isUntouched) {
-            at = null
-            land()
-        }
+        if (isUntouched && isHeld) land()
+    }
+
+    /** The same along a row that begins with [now], unless the cursor is in it. */
+    suspend fun begun(row: String, now: String?) {
+        val was = heads[row]
+        if (now != null) heads[row] = now
+        val strip = strip(row)
+        val isAtStart = strip.firstVisibleItemIndex == 0 || strip.layoutInfo.visibleItemsInfo.firstOrNull()?.key == was
+        val isHere = at?.startsWith("$row|") == true
+        val isMoved = was != null && was != now && isAtStart
+        if (isMoved && !isHere) strip.scrollToItem(0)
+    }
+
+    /** The card is opened: the viewer comes back to it. */
+    fun opened() {
+        landed = null
+    }
+
+    /** The cursor is on the card [key]. */
+    fun came(key: String) {
+        at = key
+        landed = key.takeIf { isLanding || it == landed }
     }
 
     private fun takes(target: FocusRequester) = runCatching { target.requestFocus() }.getOrDefault(false)

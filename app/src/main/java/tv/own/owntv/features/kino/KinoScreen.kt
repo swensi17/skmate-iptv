@@ -282,7 +282,11 @@ private fun KinoHallRows(
     val place = vm.place
     val keys = remember(vm, onFilm, onGoing) {
         KinoKeys(
-            place, onFilm,
+            place,
+            onFilm = {
+                place.opened()
+                onFilm(it)
+            },
             onTile = { tile, key ->
                 vm.choose(if (tile.isStudio) KinoPick(studio = tile.id) else KinoPick(set = tile.id))
                 place.entered(key)
