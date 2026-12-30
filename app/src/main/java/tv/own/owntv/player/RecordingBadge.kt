@@ -1,7 +1,6 @@
 package tv.own.owntv.player
 
 import tv.own.owntv.ui.theme.hudShade
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.hudInk
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -76,7 +76,7 @@ fun RecordingBadge(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .padding(top = 18.dp, end = 22.dp)
-            .clip(StageCornerShape)
+            .clip(RoundedCornerShape(6.dp))
             .background(hudShade(0.55f))
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

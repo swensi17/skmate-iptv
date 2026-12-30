@@ -13,6 +13,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,7 +32,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.metadata.ProgrammeArt
 import tv.own.owntv.core.metadata.ProgrammeArtLookup
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 
 /**
@@ -101,7 +101,7 @@ fun programmePoster(url: String?, width: Dp, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(width, width * POSTER_RATIO)
             .graphicsLayer { alpha = shown.value }
-            .clip(StageCornerShape)
+            .clip(RoundedCornerShape(POSTER_RADIUS.mpx))
             .background(Color.White.copy(alpha = POSTER_BACK_ALPHA)),
     )
 }
@@ -115,6 +115,7 @@ private const val ART_SETTLE_MS = 450L
 private const val POSTER_WAIT_MS = 1_500L
 private const val POSTER_FADE_MS = 220
 private const val POSTER_RATIO = 1.5f
+private const val POSTER_RADIUS = 10
 private const val POSTER_BACK_ALPHA = 0.06f
 
 /**
@@ -151,7 +152,7 @@ fun programmePosterViewer(art: ProgrammeArt, onClose: () -> Unit) {
     ) {
         tv.own.owntv.features.shell.MiniPlayerKeepsClear(true, maxWidth)
         val height = maxHeight * VIEWER_HEIGHT
-        val shape = StageCornerShape
+        val shape = RoundedCornerShape(VIEWER_RADIUS.mpx)
         Box(
             Modifier.size(height / POSTER_RATIO, height)
                 .graphicsLayer { val k = VIEWER_FROM + (1f - VIEWER_FROM) * shown.value; scaleX = k; scaleY = k }
@@ -174,5 +175,6 @@ private val CLOSE_KEYS = setOf(Key.Back, Key.DirectionCenter, Key.Enter, Key.Num
 private val VIEWER_SCRIM = Color(VIEWER_SCRIM_ARGB)
 private const val VIEWER_SCRIM_ARGB = 0xE6000000
 private const val VIEWER_HEIGHT = 0.86f
+private const val VIEWER_RADIUS = 18
 private const val VIEWER_FROM = 0.94f
 private const val VIEWER_MS = 180

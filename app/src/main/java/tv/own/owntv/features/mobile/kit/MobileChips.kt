@@ -66,7 +66,7 @@ internal enum class ChipSize { SMALL, NORMAL, LARGE }
 @Immutable
 internal data class ChipLook(
     val size: ChipSize = ChipSize.NORMAL,
-    val round: Boolean = false,
+    val round: Boolean = true,
     val filled: Boolean = true,
     /** The ground of the chosen one, or null for the app's accent. */
     val chosen: Color? = null,
@@ -105,7 +105,7 @@ internal fun MobileChip(
         ChipSize.LARGE -> 48.dp to 18.dp
     }
     val style = if (look.size == ChipSize.LARGE) MobileType.Body else MobileType.Line
-    val shape = RoundedCornerShape(if (look.round) height / 2 else MobileCorner)
+    val shape = RoundedCornerShape(if (look.round) height / 2 else 10.dp)
     Row(
         modifier.heightIn(min = height).widthIn(max = if (look.size == ChipSize.LARGE) 240.dp else 200.dp).clip(shape).background(fill)
             .then(if (paint.line == null) Modifier else Modifier.border(1.5.dp, paint.line, shape))

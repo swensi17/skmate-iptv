@@ -18,8 +18,6 @@ import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.textIcon
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import androidx.compose.runtime.getValue
@@ -53,6 +51,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -238,7 +237,7 @@ private fun WizardButton(action: WizardAction, width: Dp, primary: Boolean, modi
     val fill = StageColors.Ink.copy(alpha = if (primary && !action.enabled) 0.03f else 0.07f)
     StageSurface(
         onClick = action.onClick,
-        radius = StageRadii.Corner,
+        radius = 4.mpx,
         // Focus = the grey highlight behind the row slides under this button; no decor of its own.
         focusStyle = StageFocus.NONE,
         enabled = action.enabled,
@@ -317,7 +316,7 @@ private const val StepAnimMs = 320
 private const val HighlightMs = 200
 
 /** The same softly squared corners as every focus bar on the TV. */
-private val WizardButtonShape = StageCornerShape
+private val WizardButtonShape = RoundedCornerShape(4.mpx)
 
 /** The light grey bar that slides under the focused button. */
 private val WizardFocusFill = Color(0xFFDADCDF)
@@ -353,9 +352,9 @@ internal fun WizardCards(cards: List<WizardCard>, firstFocus: FocusRequester? = 
         cards.forEachIndexed { i, card ->
             StageSurface(
                 onClick = card.onClick,
-                radius = StageRadii.Corner,
+                radius = 16.mpx,
                 focusStyle = StageFocus.FX,
-                idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), StageCornerShape),
+                idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(16.mpx)),
                 contentAlignment = Alignment.TopStart,
                 modifier = Modifier
                     .weight(1f)

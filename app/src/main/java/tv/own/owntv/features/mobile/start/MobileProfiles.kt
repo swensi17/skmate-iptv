@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +36,6 @@ import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ProfileEntity
-import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
@@ -91,7 +91,7 @@ internal fun MobileProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit
 @Composable
 private fun Tile(name: String, line: String?, onClick: () -> Unit, picture: @Composable () -> Unit) {
     Column(
-        Modifier.clip(MobileCornerShape).clickable(onClick = felt(action = onClick)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = felt(action = onClick)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.clip(CircleShape)) { picture() }
         Text(

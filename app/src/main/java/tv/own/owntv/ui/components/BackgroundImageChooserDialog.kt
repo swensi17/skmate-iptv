@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Text
 import tv.own.owntv.R
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 import java.io.File
 
@@ -154,7 +154,7 @@ internal fun QrBeside(qr: android.graphics.Bitmap?, lines: @Composable () -> Uni
     // Read from the sofa, so it is as big as the popup lets it be; a phone's narrow popup keeps it small.
     val size = (maxWidth * QR_SHARE).coerceIn(200.mpx, 340.mpx)
     val card = @Composable {
-        Box(Modifier.size(size).clip(StageCornerShape).background(Color.White).padding(12.mpx)) {
+        Box(Modifier.size(size).clip(RoundedCornerShape(16.mpx)).background(Color.White).padding(12.mpx)) {
             qr?.let {
                 androidx.compose.foundation.Image(
                     bitmap = it.asImageBitmap(),

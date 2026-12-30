@@ -3,7 +3,7 @@ package tv.own.owntv.features.shell.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.border
 import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.StageCorner
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.StageColors
@@ -103,7 +103,7 @@ private fun AvatarTile(selected: Boolean, onClick: () -> Unit, focus: FocusReque
     val accent = stageAccent.accent
     tv.own.owntv.ui.stage.StageSurface(
         onClick = onClick,
-        radius = StageRadii.Corner,
+        radius = StageCorner,
         modifier = (focus?.let { Modifier.focusRequester(it) } ?: Modifier).size(120.mpx),
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
         idle = Modifier

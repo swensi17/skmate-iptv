@@ -47,7 +47,7 @@ internal val FixedTags: List<LiveKey> = listOf(LiveKey.Favorites, LiveKey.Histor
 @Immutable
 internal data class TagLook(
     val size: ChipSize = ChipSize.NORMAL,
-    val round: Boolean = false,
+    val round: Boolean = true,
     val filled: Boolean = true,
     /** The colour of the chosen tag, or null for the app's accent. */
     val chosen: String? = null,
@@ -82,7 +82,7 @@ internal data class TagLook(
 internal object TagPrefs {
     private const val FILE = "phone_tags"
     private const val SIZE = "size"
-    private const val ROUND = "round"
+    private const val SOFT = "soft"
     private const val OUTLINE = "outline"
     private const val CHOSEN = "chosen"
     private const val ICONS = "icons"
@@ -108,7 +108,7 @@ internal object TagPrefs {
         val order = keys(file.getString(ORDER, null))
         return TagLook(
             size = ChipSize.entries.firstOrNull { it.name == file.getString(SIZE, null) } ?: ChipSize.NORMAL,
-            round = file.getBoolean(ROUND, false), filled = !file.getBoolean(OUTLINE, false),
+            round = !file.getBoolean(SOFT, false), filled = !file.getBoolean(OUTLINE, false),
             chosen = file.getString(CHOSEN, null), icons = file.getBoolean(ICONS, false),
             order = (order + FixedTags).distinct(), hidden = keys(file.getString(HIDDEN, null)).toSet(),
             colors = file.getString(COLORS, null).orEmpty().split(',').mapNotNull { pair ->
@@ -125,7 +125,7 @@ internal object TagPrefs {
         val usual = TagLook()
         val edit = prefs?.edit()?.clear() ?: return
         if (next.size != usual.size) edit.putString(SIZE, next.size.name)
-        if (next.round) edit.putBoolean(ROUND, true)
+        if (!next.round) edit.putBoolean(SOFT, true)
         if (!next.filled) edit.putBoolean(OUTLINE, true)
         if (next.chosen != null) edit.putString(CHOSEN, next.chosen)
         if (next.icons) edit.putBoolean(ICONS, true)

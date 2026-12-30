@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -55,8 +56,6 @@ import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
@@ -187,7 +186,7 @@ fun BackupScreen(
                 runCatching { SavedCopies.beside(last?.path.orEmpty(), context.cacheDir) }.getOrDefault(emptyList())
             }
         }
-        val cardShape = StageCornerShape
+        val cardShape = RoundedCornerShape(26.mpx)
         Row(
             Modifier
                 .padding(top = 26.mpx)
@@ -709,8 +708,8 @@ private fun CheckRow(
 @Composable
 private fun BackupTool(text: String, icon: OwnTVIcon, modifier: Modifier = Modifier, onClick: () -> Unit) {
     StageSurface(
-        onClick = onClick, radius = StageRadii.Corner, modifier = modifier.height(roomFor(42.mpx, 16.mpxSp)),
-        idle = Modifier.background(StageColors.ControlFill, StageCornerShape),
+        onClick = onClick, radius = 15.mpx, modifier = modifier.height(roomFor(42.mpx, 16.mpxSp)),
+        idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
     ) { focused ->
         val c = if (focused) stageAccent.onAccent else StageColors.Text
         Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {

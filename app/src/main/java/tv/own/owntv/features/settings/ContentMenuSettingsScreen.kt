@@ -39,7 +39,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.pluralStringResource
 import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.StageCorner
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.core.menu.applyMenuOrder
@@ -250,7 +250,7 @@ private fun ArrangeMenuRow(
     tv.own.owntv.ui.stage.StageSurface(
         onClick = { if (android.os.SystemClock.uptimeMillis() - longAt > 800) onPick() },
         onLongClick = { longAt = android.os.SystemClock.uptimeMillis(); onPick() },
-        radius = StageRadii.Corner,
+        radius = StageCorner,
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
         // The action being carried stays lit, focused or not.
         idle = if (picked) Modifier.background(a.accent.copy(alpha = 0.22f), StageCornerShape) else Modifier,

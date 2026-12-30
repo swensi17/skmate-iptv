@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,8 +44,6 @@ import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
@@ -109,7 +108,7 @@ internal fun StageFileRow(
             .fillMaxWidth()
             .heightIn(min = fittedRow(138.mpx) - 14.mpx)
             .onFocusChanged { hasFocus = it.hasFocus; if (it.hasFocus) onFocused() }
-            .then(if (hasFocus) Modifier.stageFocusLook(StageFocus.FX, StageRadii.Corner) else Modifier)
+            .then(if (hasFocus) Modifier.stageFocusLook(StageFocus.FX, 24.mpx) else Modifier)
             .focusGroup()
             .padding(horizontal = 22.mpx, vertical = 8.mpx),
         contentAlignment = Alignment.CenterStart,
@@ -125,7 +124,7 @@ internal fun StageFileRow(
                 horizontalArrangement = Arrangement.spacedBy(24.mpx),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(190.mpx, 107.mpx).clip(StageCornerShape)) { art() }
+                Box(Modifier.size(190.mpx, 107.mpx).clip(RoundedCornerShape(14.mpx))) { art() }
                 Column(Modifier.weight(1f)) {
                     Text(title, style = stageText(24, 700), color = if (hasFocus) StageColors.FxText else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(line, style = stageText(17, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
@@ -160,8 +159,8 @@ internal fun StageFileRow(
 @Suppress("FunctionNaming")
 @Composable
 private fun RowAction(action: StageAction, modifier: Modifier) = StageSurface(
-    onClick = action.onClick, radius = StageRadii.Corner, modifier = modifier.height(40.mpx),
-    idle = Modifier.background(StageColors.ControlFill, StageCornerShape),
+    onClick = action.onClick, radius = 15.mpx, modifier = modifier.height(40.mpx),
+    idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
 ) { focused ->
     val color = if (focused) stageAccent.onAccent else StageColors.Text
     Row(

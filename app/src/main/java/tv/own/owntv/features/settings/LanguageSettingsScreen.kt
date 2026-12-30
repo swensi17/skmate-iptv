@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,8 +30,6 @@ import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,10 +88,10 @@ fun FirstRunLanguageGlobe(modifier: Modifier = Modifier) {
     var showPicker by remember { mutableStateOf(false) }
     tv.own.owntv.ui.stage.StageSurface(
         onClick = { showPicker = true },
-        radius = StageRadii.Corner,
+        radius = 16.mpx,
         // Focus: the same grey bar as every button on the TV.
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-        idle = Modifier.border(2.mpx, StageColors.Text.copy(alpha = 0.14f), StageCornerShape),
+        idle = Modifier.border(2.mpx, StageColors.Text.copy(alpha = 0.14f), RoundedCornerShape(16.mpx)),
         contentAlignment = Alignment.Center,
         modifier = modifier.size(76.mpx),
     ) { focused ->

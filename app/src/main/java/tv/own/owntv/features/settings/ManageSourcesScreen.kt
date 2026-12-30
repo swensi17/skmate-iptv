@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.solidCard
-import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.StageCorner
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.StageColors
@@ -623,7 +623,7 @@ private fun CenterStatus(content: @Composable androidx.compose.foundation.layout
         ) {
             Column(
                 Modifier.widthIn(min = 640.mpx, max = 1000.mpx)
-                    .solidCard(StageRadii.Corner)
+                    .solidCard(StageCorner)
                     .padding(horizontal = 60.mpx, vertical = 48.mpx),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content,

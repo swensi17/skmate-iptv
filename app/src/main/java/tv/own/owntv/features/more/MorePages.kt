@@ -11,8 +11,6 @@ import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.live.tableRule
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.stageTone
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -41,6 +39,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -165,7 +164,7 @@ internal fun StageActionRow(
             .fillMaxWidth()
             .heightIn(min = height)
             .onFocusChanged { hasFocus = it.hasFocus }
-            .then(if (hasFocus) Modifier.stageFocusLook(StageFocus.FX, StageRadii.Corner) else Modifier)
+            .then(if (hasFocus) Modifier.stageFocusLook(StageFocus.FX, 24.mpx) else Modifier)
             .focusGroup()
             .padding(horizontal = 22.mpx, vertical = 10.mpx),
         contentAlignment = Alignment.CenterStart,
@@ -189,8 +188,8 @@ internal fun StageActionRow(
             }
             if (hasFocus) actions.forEach { a ->
                 StageSurface(
-                    onClick = a.onClick, radius = StageRadii.Corner, modifier = Modifier.height(44.mpx),
-                    idle = Modifier.background(StageColors.ControlFill, StageCornerShape),
+                    onClick = a.onClick, radius = 15.mpx, modifier = Modifier.height(44.mpx),
+                    idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
                 ) { focused ->
                     val c = if (focused) stageAccent.onAccent else StageColors.Text
                     Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {
@@ -275,10 +274,10 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
             Text(stringResource(R.string.more_settings_pin_hint), style = stageText(17, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         StageSurface(
-            onClick = { lastOpenedCard = null; onSearch() }, radius = StageRadii.Corner,
+            onClick = { lastOpenedCard = null; onSearch() }, radius = 18.mpx,
             modifier = Modifier.padding(top = 26.mpx).fillMaxWidth().height(60.mpx).then(if (back == null) Modifier.focusRequester(entry) else Modifier),
             focusStyle = StageFocus.FX,
-            idle = Modifier.background(StageColors.ControlFill, StageCornerShape),
+            idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(18.mpx)),
         ) { focused ->
             Row(Modifier.padding(horizontal = 20.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
                 OwnTVIcon(OwnTVIcon.SEARCH, if (focused) StageColors.Text else StageColors.Dim, Modifier.size(19.mpx))
@@ -598,7 +597,7 @@ internal fun HistoryPage(
                     focus = focusOf(e.id),
                     onClick = { play(e) },
                     leading = {
-                        Box(Modifier.size(176.mpx, 99.mpx).clip(StageCornerShape).background(tv.own.owntv.ui.stage.stageStillBack), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(176.mpx, 99.mpx).clip(RoundedCornerShape(14.mpx)).background(tv.own.owntv.ui.stage.stageStillBack), contentAlignment = Alignment.Center) {
                             when {
                                 e.channel != null -> ChannelPlate(e.channel, Modifier.size(110.mpx, 70.mpx))
                                 !e.art.isNullOrBlank() -> AsyncImage(model = e.art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -702,7 +701,7 @@ private fun SocialQrDialog(name: String, address: String, onDismiss: () -> Unit)
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (qr != null) {
-                Box(Modifier.size(300.mpx).clip(StageCornerShape).background(androidx.compose.ui.graphics.Color.White).padding(12.mpx)) {
+                Box(Modifier.size(300.mpx).clip(RoundedCornerShape(16.mpx)).background(androidx.compose.ui.graphics.Color.White).padding(12.mpx)) {
                     androidx.compose.foundation.Image(qr.asImageBitmap(), contentDescription = address, modifier = Modifier.fillMaxSize())
                 }
             }

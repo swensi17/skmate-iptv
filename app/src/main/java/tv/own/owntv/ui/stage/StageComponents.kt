@@ -1,7 +1,6 @@
 package tv.own.owntv.ui.stage
 
 import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.textColumn
 import androidx.compose.foundation.gestures.detectTapGestures
 import tv.own.owntv.ui.theme.isGrey
@@ -290,7 +289,7 @@ val LocalInkFocus = androidx.compose.runtime.compositionLocalOf { false }
 internal val WhiteFocusRadius = 16.mpx
 
 /** The focus bar's corners: square, barely softened. */
-internal val FocusCorner = StageRadii.Corner
+internal val FocusCorner = 4.mpx
 internal val FocusBarShape = androidx.compose.foundation.shape.RoundedCornerShape(FocusCorner)
 
 internal val WhiteFocusShadow = Color(0x33000000)
@@ -547,7 +546,7 @@ fun StageTab(
     large: Boolean = false,
 ) {
     val a = stageAccent
-    StageSurface(onClick = onClick, radius = StageRadii.Corner, modifier = modifier) { focused ->
+    StageSurface(onClick = onClick, radius = 12.mpx, modifier = modifier) { focused ->
         Row(
             Modifier
                 .then(if (centered) Modifier.fillMaxWidth() else Modifier)
@@ -614,7 +613,7 @@ fun StageSegmented(
             // Coming in from above or below lands on the chosen option, not the nearest one.
             .focusProperties { onEnter = { optionFocus.getOrNull(selected)?.let { runCatching { it.requestFocus() } } } }
             .focusGroup()
-            .background(StageColors.ControlFill, StageCornerShape)
+            .background(StageColors.ControlFill, segShape(15))
             .padding(4.mpx),
         horizontalArrangement = Arrangement.spacedBy(2.mpx),
     ) {
@@ -622,9 +621,9 @@ fun StageSegmented(
             val on = i == selected
             StageSurface(
                 onClick = { onSelect(i) },
-                radius = StageRadii.Corner,
+                radius = if (tv.own.owntv.features.shell.TvBoxNav) 4.mpx else 11.mpx,
                 modifier = Modifier.height(roomFor(40.mpx, 17.mpxSp)).focusRequester(optionFocus[i]),
-                idle = if (on) Modifier.background(LocalStagePalette.current.segmentOn, StageCornerShape) else Modifier,
+                idle = if (on) Modifier.background(LocalStagePalette.current.segmentOn, segShape(11)) else Modifier,
             ) { focused ->
                 val color = when {
                     // Read here, not above: the grey focus bar swaps the accent for dark ink.
@@ -679,13 +678,13 @@ fun StageTag(text: String, onAccent: Color? = null, tint: Color? = null) {
 /** `.pm`: which playlist a row comes from, outlined in that playlist's colour (see [PlaylistMark]). */
 @Composable
 fun StagePlaylistMark(mark: PlaylistMark) {
-    val shape = StageCornerShape
+    val shape = RoundedCornerShape(7.mpx)
     val color = mark.shownColor
     Box(
         Modifier
             .height(roomFor(22.mpx, 12.mpxSp))
             .defaultMinSize(minWidth = 30.mpx)
-            .drawBehind { drawInnerRing(color, 1.5f * 1.mpx.toPx(), StageRadii.Corner.toPx()) }
+            .drawBehind { drawInnerRing(color, 1.5f * 1.mpx.toPx(), 7.mpx.toPx()) }
             .clip(shape)
             .padding(horizontal = 6.mpx),
         contentAlignment = Alignment.Center,
@@ -705,8 +704,8 @@ fun StagePlaylistName(mark: PlaylistMark, modifier: Modifier = Modifier, width: 
         modifier
             .width(width)
             .height(roomFor(22.mpx, 12.mpxSp))
-            .drawBehind { drawInnerRing(color, 1.5f * 1.mpx.toPx(), StageRadii.Corner.toPx()) }
-            .clip(StageCornerShape)
+            .drawBehind { drawInnerRing(color, 1.5f * 1.mpx.toPx(), 7.mpx.toPx()) }
+            .clip(RoundedCornerShape(7.mpx))
             .padding(horizontal = 7.mpx),
         contentAlignment = Alignment.Center,
     ) {
@@ -1059,7 +1058,7 @@ fun StageGroupItem(
     val a = stageAccent
     StageSurface(
         onClick = onClick,
-        radius = StageRadii.Corner,
+        radius = 18.mpx,
         modifier = modifier.fillMaxWidth().height(roomFor(64.mpx, 20.mpxSp)),
         idle = if (selected) Modifier.stageSelectedBar(a.accent, 18.mpx) else Modifier,
     ) { focused ->
@@ -1097,7 +1096,7 @@ fun StageTile(
     padding: Dp = 24.mpx,
     content: @Composable ColumnScope.(focused: Boolean) -> Unit,
 ) {
-    val r = StageRadii.Corner
+    val r = 26.mpx
     val idle = Modifier.background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(r))
     if (onClick == null) {
         Column(
@@ -1171,7 +1170,7 @@ fun StagePoster(
             if (watched) {
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(8.mpx).size(textIcon(if (compact) 26.mpx else 30.mpx))
-                        .background(badge.copy(alpha = 0.9f), StageCornerShape),
+                        .background(badge.copy(alpha = 0.9f), RoundedCornerShape(8.mpx)),
                     contentAlignment = Alignment.Center,
                 ) { StageIcon(OwnTVIcon.CHECK, accent.accent, if (compact) 16.mpx else 18.mpx) }
             } else if (progress != null && progress > 0f) {
@@ -1334,14 +1333,14 @@ fun StageEpisode(
                     .padding(10.mpx)
                     .height(roomFor(30.mpx, 15.mpxSp))
                     .defaultMinSize(minWidth = 30.mpx)
-                    .background(badge.copy(alpha = 0.92f), StageCornerShape)
+                    .background(badge.copy(alpha = 0.92f), RoundedCornerShape(9.mpx))
                     .padding(horizontal = 9.mpx)
                     .wrapContentHeight(Alignment.CenterVertically),
             )
             if (watched) {
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(10.mpx)
-                        .size(textIcon(30.mpx)).background(badge.copy(alpha = 0.9f), StageCornerShape),
+                        .size(textIcon(30.mpx)).background(badge.copy(alpha = 0.9f), RoundedCornerShape(8.mpx)),
                     contentAlignment = Alignment.Center,
                 ) { StageIcon(OwnTVIcon.CHECK, accent.accent, 18.mpx) }
             }
@@ -1384,7 +1383,7 @@ fun StageMenuChoice(
     ) {
         options.forEachIndexed { i, label ->
             val on = i == selected
-            val r = StageRadii.Corner
+            val r = 13.mpx
             StageSurface(
                 onClick = { onSelect(i) },
                 radius = r,
@@ -1418,7 +1417,7 @@ fun StageMenuChoice(
 fun StageStepper(value: String, onStep: ((Int) -> Unit)? = null) {
     Row(
         Modifier
-            .background(StageColors.ControlFill, StageCornerShape)
+            .background(StageColors.ControlFill, RoundedCornerShape(13.mpx))
             .padding(4.mpx),
         horizontalArrangement = Arrangement.spacedBy(4.mpx),
         verticalAlignment = Alignment.CenterVertically,
@@ -1503,7 +1502,7 @@ private fun focusCornerPx(height: Float, ownRadius: Float, pillMaxHeight: Float)
 }
 
 /** A TV-box button's corner: the focus bar's ([FocusBarShape]), square as in Settings. */
-internal val TV_BUTTON_RADIUS = StageRadii.Corner
+internal val TV_BUTTON_RADIUS = 4.mpx
 
 /** 4 of the 100 px [PillMaxHeight]: the focus bar's corner ([FocusBarShape]). */
 private const val TV_CORNER_SHARE = 0.04f
@@ -1514,6 +1513,10 @@ private fun focusShape(radius: Dp) = object : androidx.compose.ui.graphics.Shape
         return androidx.compose.ui.graphics.Outline.Rounded(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, CornerRadius(r)))
     }
 }
+
+/** Segment corners: barely rounded on the TV, like every focus bar. */
+@androidx.compose.runtime.Composable
+private fun segShape(r: Int) = androidx.compose.foundation.shape.RoundedCornerShape(if (tv.own.owntv.features.shell.TvBoxNav) 4.mpx else r.mpx)
 
 /** A menu row on a TV box is as tall, and its text as large, as a popup row. */
 private const val MENU_ROW_TV_BOX = 76

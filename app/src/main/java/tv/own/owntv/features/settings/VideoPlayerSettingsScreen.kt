@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,8 +50,6 @@ import tv.own.owntv.core.player.TrackLanguages
 import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListColumn
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.ui.findActivity
@@ -2712,7 +2711,7 @@ internal fun PickerDialog(
                     if (query.isBlank() && list.firstVisibleItemIndex == rowAbove(selIndex)) down = fr
                 },
                 height = 56.mpx,
-                radius = StageRadii.Corner,
+                radius = 18.mpx,
             )
             Spacer(Modifier.height(14.mpx))
         }
@@ -3062,7 +3061,7 @@ private fun SubtitlePreview(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(StageCornerShape)
+            .clip(RoundedCornerShape(12.dp))
             .background(SUB_PREVIEW_BRUSH),
         contentAlignment = anchor.alignment(),
     ) {
@@ -3076,7 +3075,7 @@ private fun SubtitlePreview(
             color = textColor,
             modifier = Modifier
                 .padding(10.dp)
-                .clip(StageCornerShape)
+                .clip(RoundedCornerShape(6.dp))
                 .background(boxColor)
                 .padding(horizontal = 10.dp, vertical = 3.dp),
         )

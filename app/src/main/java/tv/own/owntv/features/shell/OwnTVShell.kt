@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -113,7 +114,6 @@ import tv.own.owntv.ui.stage.shellFill
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.stage.stagePage
 import tv.own.owntv.ui.theme.LocalGlass
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 
 /** Which layer currently holds focus (drives Back navigation). */
@@ -2331,7 +2331,7 @@ fun OwnTVShell(
                 // It is drawn over everything, so it steps aside from the settings sheet, the menu and the lists.
                 val sheet = selectedSection == MainSection.SETTINGS || selectedSection == MainSection.MORE
                 Modifier.miniPlayerWindow(miniSizePct, miniPos, sheet)
-                    .clip(StageCornerShape).background(Color.Black)
+                    .clip(RoundedCornerShape(4.mpx)).background(Color.Black)
             }
             ).then(if (isFull) Modifier.focusRequester(playerFocus).onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }.focusGroup() else Modifier),
         ) {

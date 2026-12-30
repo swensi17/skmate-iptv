@@ -1,8 +1,6 @@
 package tv.own.owntv.player
 
 import androidx.compose.ui.layout.onSizeChanged
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
@@ -18,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -1251,7 +1250,7 @@ fun PlayerHud(
                     color = hudInk,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
-                        .clip(StageCornerShape)
+                        .clip(RoundedCornerShape(2.dp))
                         .background(hudShade(0.55f))
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
@@ -1570,7 +1569,7 @@ private fun wakesPanel(key: Key) = key !in setOf(Key.Back, Key.VolumeUp, Key.Vol
 
 /** The TV-box info's glass: a dark see-through fill, a faint light from above and a thin rim. */
 internal fun Modifier.tvBoxGlass(): Modifier = drawWithCache {
-    val r = androidx.compose.ui.geometry.CornerRadius(StageRadii.Corner.toPx())
+    val r = androidx.compose.ui.geometry.CornerRadius(TV_GLASS_RADIUS.dp.toPx())
     val light = androidx.compose.ui.graphics.Brush.verticalGradient(
         0f to Color.White.copy(alpha = 0.10f),
         TV_GLASS_LIGHT_END to Color.White.copy(alpha = 0.03f),
@@ -1589,6 +1588,7 @@ internal fun Modifier.tvBoxGlass(): Modifier = drawWithCache {
 
 private val TvGlassFill = Color(TV_GLASS_RGB).copy(alpha = 0.55f)
 private const val TV_GLASS_RGB = 0xFF101318L
+private const val TV_GLASS_RADIUS = 2
 private const val TV_GLASS_PAD_X = 30
 private const val TV_GLASS_PAD_Y = 24
 private const val TV_GLASS_LIGHT_END = 0.35f

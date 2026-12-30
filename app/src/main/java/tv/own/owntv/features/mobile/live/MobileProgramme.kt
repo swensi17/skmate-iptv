@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,7 +43,6 @@ import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileChipStrip
-import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
@@ -171,7 +171,7 @@ private fun ProgrammeRow(
         else -> StageColors.Text
     }
     Row(
-        Modifier.heightIn(min = 52.dp).clip(MobileCornerShape)
+        Modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
             .then(if (onAir) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
             .clickable(onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

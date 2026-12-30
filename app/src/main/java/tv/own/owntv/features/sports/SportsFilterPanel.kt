@@ -38,7 +38,7 @@ import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.StageCorner
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
@@ -65,7 +65,7 @@ fun SportsFilterPanel(state: MatchPageState, onFilter: (WatchFilter) -> Unit, on
             Column(
                 Modifier
                     .width(1020.mpx)
-                    .stageGlass(StageRadii.Corner, overContent = true)
+                    .stageGlass(StageCorner, overContent = true)
                     .trapAllFocusExit()
                     .focusGroup()
                     .listScroll(rememberScrollState())

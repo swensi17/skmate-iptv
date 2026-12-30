@@ -1,7 +1,6 @@
 package tv.own.owntv.features.settings
 
 import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.StageRadii
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +67,7 @@ fun MiniPlayerSettingsDialog(onDismiss: () -> Unit) {
             // ◀ ▶ step the size, clamped at the ends.
             tv.own.owntv.ui.stage.StageSurface(
                 onClick = {},
-                radius = StageRadii.Corner,
+                radius = 18.mpx,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
                 modifier = Modifier.fillMaxWidth()
                     .height(roomFor(72.mpx, 30.mpxSp)).onPreviewKeyEvent { e ->

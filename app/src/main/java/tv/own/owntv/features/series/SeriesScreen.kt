@@ -68,8 +68,6 @@ import tv.own.owntv.ui.stage.StageMenuItem
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageRow
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageSegmented
@@ -99,6 +97,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
 // Aliased: the grid and list versions share a name, and both are used in this file.
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -1814,10 +1813,10 @@ private fun EpisodeView(
                                 onClick = { startEpisode(ep) },
                                 onLongClick = { openMenu(ep) },
                                 height = fittedRow(roomFor(138.mpx, 24.mpxSp, 17.mpxSp, 16.mpxSp)),
-                                horizontalPadding = 22.mpx, gap = 24.mpx, radius = StageRadii.Corner,
+                                horizontalPadding = 22.mpx, gap = 24.mpx, radius = 24.mpx,
                                 modifier = epModifierFor(index, ep).fillMaxWidth(),
                             ) { focused ->
-                                Box(Modifier.size(224.mpx, 126.mpx).clip(StageCornerShape)) {
+                                Box(Modifier.size(224.mpx, 126.mpx).clip(RoundedCornerShape(14.mpx))) {
                                     EpisodeStill(episodeStillUrl(meta, series, "w300"), null)
                                 }
                                 Column(Modifier.weight(1f)) {

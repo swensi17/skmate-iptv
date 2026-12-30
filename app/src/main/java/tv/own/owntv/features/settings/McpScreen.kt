@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,8 +39,6 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -194,9 +193,9 @@ private fun McpHowBlock(title: Int, body: Int) {
     var focused by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().padding(top = 8.mpx)
-            .clip(StageCornerShape)
+            .clip(RoundedCornerShape(HOW_CORNER.mpx))
             .background(if (focused) StageColors.Text.copy(alpha = HOW_FOCUS_ALPHA) else Color.Transparent)
-            .chosenFocusRing(focused, StageRadii.Corner, plain = StageColors.Text)
+            .chosenFocusRing(focused, HOW_CORNER.mpx, plain = StageColors.Text)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .padding(horizontal = HOW_PAD.mpx, vertical = HOW_PAD.mpx),
@@ -225,7 +224,7 @@ private fun McpCard(state: McpController.State) {
                 }
                 if (qr != null) {
                     Box(
-                        Modifier.size(QR_DP.mpx).clip(StageCornerShape).background(Color.White)
+                        Modifier.size(QR_DP.mpx).clip(RoundedCornerShape(QR_CORNER.mpx)).background(Color.White)
                             .padding(QR_PAD.mpx),
                     ) {
                         Image(qr.asImageBitmap(), contentDescription = null, modifier = Modifier.size(QR_DP.mpx))
@@ -269,8 +268,10 @@ private fun McpCard(state: McpController.State) {
 
 private const val PAGE = "https://skmate.uz/mcp/"
 private const val QR_DP = 200
+private const val HOW_CORNER = 12
 private const val HOW_PAD = 10
 private const val HOW_FOCUS_ALPHA = 0.12f
+private const val QR_CORNER = 20
 private const val QR_PAD = 16
 private const val GAP = 14
 private const val SIDE = 24

@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -27,8 +28,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,17 +54,13 @@ fun AppIconPicker(
                 icons.forEach { icon ->
                     tv.own.owntv.ui.stage.StageSurface(
                         onClick = { onPick(icon) },
-                        radius = StageRadii.Corner,
+                        radius = 20.dp,
                         modifier = Modifier
                             .size(84.dp)
                             .then(if (icon == selected && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier),
                         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
                         // The chosen icon keeps an accent ring while focus is elsewhere.
-                        idle = if (icon == selected) {
-                            Modifier.border(3.mpx, tv.own.owntv.ui.theme.stageAccent.accent, StageCornerShape)
-                        } else {
-                            Modifier
-                        },
+                        idle = if (icon == selected) Modifier.border(3.mpx, tv.own.owntv.ui.theme.stageAccent.accent, RoundedCornerShape(20.dp)) else Modifier,
                         contentAlignment = Alignment.Center,
                     ) { focused ->
                         LaunchedEffect(focused) { if (focused) focusedIcon = icon }

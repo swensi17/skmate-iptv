@@ -1,8 +1,6 @@
 package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.ui.stage.ListColumn
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
@@ -39,6 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -1863,7 +1862,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
             } == true
             tv.own.owntv.ui.stage.StageSurface(
                 onClick = { onSelect(channel) },
-                radius = StageRadii.Corner,
+                radius = 14.mpx,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
                 modifier = Modifier.fillMaxWidth().height(roomFor(52.mpx, 18.mpxSp)),
             ) { focused ->
@@ -2471,7 +2470,7 @@ private fun vodLayoutLabelRes(layout: tv.own.owntv.core.settings.SettingsReposit
 @Composable
 private fun VodLayoutPreviewBars(layout: tv.own.owntv.core.settings.SettingsRepository.VodLayout) {
     val bar = tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.13f)
-    val shape = StageCornerShape
+    val shape = RoundedCornerShape(4.dp)
     Row(
         modifier = Modifier.fillMaxWidth().height(30.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -2576,8 +2575,8 @@ private fun FocusHighlightDialog(
         Column {
             Box(
                 Modifier.fillMaxWidth().height(roomFor(64.mpx, 19.mpxSp))
-                    .background(StageColors.Ink.copy(alpha = 0.04f), StageCornerShape)
-                    .border(widthDp.dp, ring, StageCornerShape),
+                    .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(18.mpx))
+                    .border(widthDp.dp, ring, RoundedCornerShape(18.mpx)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(R.string.settings_focus_highlight_sample), style = tv.own.owntv.ui.theme.stageText(19, 700), color = tv.own.owntv.ui.theme.StageColors.Text)
@@ -3010,7 +3009,7 @@ private fun CatchupTimeDialog(
                 // ◀ ▶ move the offset by a quarter hour; clamped at the ends.
                 tv.own.owntv.ui.stage.StageSurface(
                     onClick = {},
-                    radius = StageRadii.Corner,
+                    radius = 18.mpx,
                     focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
                     modifier = Modifier.fillMaxWidth()
                         .padding(top = 8.mpx).height(roomFor(72.mpx, 30.mpxSp)).onPreviewKeyEvent { e ->

@@ -2,8 +2,6 @@ package tv.own.owntv.features.sports
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.stage.roomFor
@@ -357,7 +355,7 @@ private fun Form(m: Match, summary: MatchSummary?) {
                             "L" -> stringResource(R.string.sports_table_lost) to SportsLive
                             else -> stringResource(R.string.sports_table_drawn) to StageColors.Muted
                         }
-                        Box(Modifier.size(roomFor(30.mpx, 16.mpxSp)).background(color.copy(alpha = 0.22f), StageCornerShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(roomFor(30.mpx, 16.mpxSp)).background(color.copy(alpha = 0.22f), RoundedCornerShape(8.mpx)), contentAlignment = Alignment.Center) {
                             Text(letter, style = stageText(16, 800), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         if (g.home) OwnTVIcon(OwnTVIcon.HOME, StageColors.Muted, Modifier.size(18.mpx)) else Spacer(Modifier.size(18.mpx))
@@ -383,7 +381,7 @@ internal fun languageName(code: String): String {
  */
 @Composable
 private fun ScoreHeader(m: Match, summary: MatchSummary?, hidden: Boolean, onReveal: () -> Unit) {
-    val r = StageRadii.Corner
+    val r = 24.mpx
     StageSurface(
         onClick = onReveal,
         enabled = hidden,
@@ -544,7 +542,7 @@ private fun Lineups(m: Match, summary: MatchSummary?) {
 @Composable
 private fun TablePreview(table: StandingsTable?, m: Match, onOpenLeague: (Match) -> Unit) {
     val group = table?.groups?.firstOrNull { g -> g.rows.any { r -> m.competitors.any { it.team.id == r.team.id } } } ?: table?.groups?.firstOrNull() ?: return
-    StageSurface(onClick = { onOpenLeague(m) }, radius = StageRadii.Corner, focusStyle = StageFocus.FX, modifier = Modifier.fillMaxWidth().padding(top = 9.mpx)) { _ ->
+    StageSurface(onClick = { onOpenLeague(m) }, radius = 20.mpx, focusStyle = StageFocus.FX, modifier = Modifier.fillMaxWidth().padding(top = 9.mpx)) { _ ->
         Column(Modifier.fillMaxWidth().padding(18.mpx)) {
             StandingsHeader()
             group.rows.forEach { row -> StandingsLine(row, highlight = m.competitors.any { it.team.id == row.team.id }) }
@@ -593,7 +591,7 @@ internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (
     StageRow(onClick = onClick, onLongClick = onHold, height = roomFor(90.mpx, 20.mpxSp, 17.mpxSp), modifier = modifier.fillMaxWidth(), horizontalPadding = 18.mpx) { _ ->
         ChannelLogoTile(
             logoUrl = o.channel.logoUrl,
-            modifier = Modifier.size(69.mpx, 42.mpx).background(stageStillBack, StageCornerShape),
+            modifier = Modifier.size(69.mpx, 42.mpx).background(stageStillBack, RoundedCornerShape(10.mpx)),
             fill = Color.Transparent,
         ) {}
         Column(Modifier.weight(1f)) {
@@ -656,7 +654,7 @@ private fun ClosedNote(window: tv.own.owntv.core.sports.WatchWindow) {
 @Composable
 private fun NoPlaylistNote(onAddPlaylist: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f), StageCornerShape).padding(30.mpx),
+        Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(24.mpx)).padding(30.mpx),
         verticalArrangement = Arrangement.spacedBy(12.mpx),
     ) {
         Text(stringResource(R.string.sports_no_playlist_title), style = stageText(24, 800), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)

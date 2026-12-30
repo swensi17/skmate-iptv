@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -65,8 +66,6 @@ import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
@@ -189,7 +188,7 @@ fun MoreScreen(
                 .padding(start = 24.mpx, top = 24.mpx, bottom = 24.mpx)
                 .width(440.mpx)
                 .fillMaxHeight()
-                .stageGlass(StageRadii.Corner, overContent = true)
+                .stageGlass(4.mpx, overContent = true)
                 .padding(horizontal = 16.mpx, vertical = 26.mpx)
                 // ◀ back from the page lands on the item that page belongs to.
                 .focusProperties { onEnter = { runCatching { itemFocus.getValue(selected).requestFocus() } } }
@@ -330,8 +329,8 @@ private fun ProfileRow(name: String, playlistLabel: String, playlists: Int, avat
             )
         }
         StageSurface(
-            onClick = onSwitch, radius = StageRadii.Corner, modifier = Modifier.height(40.mpx),
-            idle = Modifier.background(StageColors.ControlFill, StageCornerShape),
+            onClick = onSwitch, radius = 15.mpx, modifier = Modifier.height(40.mpx),
+            idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
             contentAlignment = Alignment.Center,
         ) { focused ->
             Text(

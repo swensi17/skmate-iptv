@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,7 +27,6 @@ import org.koin.compose.koinInject
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
 import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.asComposeFamily
 
 /**
@@ -92,7 +92,7 @@ fun SubtitleOverlay(
             ),
             modifier = Modifier
                 .widthIn(max = 1100.dp * sizeScale)
-                .clip(StageCornerShape)
+                .clip(RoundedCornerShape(8.dp))
                 .background(boxColor)
                 .padding(horizontal = 16.dp * sizeScale, vertical = 6.dp * sizeScale),
         )

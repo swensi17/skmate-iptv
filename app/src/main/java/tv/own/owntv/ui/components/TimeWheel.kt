@@ -1,13 +1,12 @@
 package tv.own.owntv.ui.components
 
 import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,11 +53,9 @@ internal fun TimeWheel(
     // (◀ ▶ to a neighbour) must not leave it armed behind the user's back.
     tv.own.owntv.ui.stage.StageSurface(
         onClick = { editing = !editing },
-        radius = StageRadii.Corner,
+        radius = 16.mpx,
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-        idle = Modifier.background(
-            if (editing) a.accent.copy(alpha = 0.18f) else StageColors.Ink.copy(alpha = 0.06f), StageCornerShape,
-        ),
+        idle = if (editing) Modifier.background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(16.mpx)) else Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(16.mpx)),
         modifier = modifier
             .height(roomFor(120.mpx, 14.mpxSp, 28.mpxSp, 14.mpxSp))
             .onFocusChanged { if (!it.isFocused) editing = false }

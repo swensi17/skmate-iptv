@@ -41,7 +41,6 @@ import tv.own.owntv.R
 import tv.own.owntv.core.settings.ClockColors
 import tv.own.owntv.core.weather.WeatherInfo
 import androidx.compose.runtime.staticCompositionLocalOf
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.parseAccentHex
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -166,7 +165,7 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
             if (light) {
                 val dx = 16.mpx.toPx()
                 val dy = 10.mpx.toPx()
-                val cr = androidx.compose.ui.geometry.CornerRadius(StageRadii.Corner.toPx())
+                val cr = androidx.compose.ui.geometry.CornerRadius(18.mpx.toPx())
                 val tl = Offset(-dx, -dy)
                 val sz = androidx.compose.ui.geometry.Size(size.width + 2 * dx, size.height + 2 * dy)
                 drawRoundRect(Color.White.copy(alpha = 0.74f), tl, sz, cr)

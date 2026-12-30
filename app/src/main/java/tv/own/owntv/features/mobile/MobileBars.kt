@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -63,7 +64,6 @@ import androidx.compose.ui.unit.toSize
 import androidx.tv.material3.Text
 import kotlin.math.roundToInt
 import tv.own.owntv.R
-import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileFitText
 import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
@@ -79,7 +79,7 @@ import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 
-private val PanelShape = MobileCornerShape
+private val PanelShape = RoundedCornerShape(26.dp)
 
 /** The colour of the plate, also what rounds off the picture lying on it. */
 @Composable
@@ -191,7 +191,7 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
         Box(
             // Its whole place, also where it hangs over the edge: cut there, the picture would be squeezed.
             Modifier.padding(horizontal = 12.dp, vertical = if (low) 4.dp else 8.dp).height(if (low) 44.dp else 56.dp).aspectRatio(PICTURE_RATIO)
-                .clip(MobileCornerShape).onGloballyPositioned {
+                .clip(RoundedCornerShape(8.dp)).onGloballyPositioned {
                     // Going down the picture grows smaller with its place: a video is not clipped, it would lie over the sections.
                     val size = it.size.toSize()
                     onSlot(Rect(it.positionInRoot(), size.copy(height = size.height * (1f - motion.sunk))))

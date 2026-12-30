@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -43,7 +44,6 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.mobile.kit.FavouriteBurst
 import tv.own.owntv.features.mobile.kit.FavouriteMark
-import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
@@ -93,7 +93,7 @@ internal fun MobileChannelRow(
     // Large type leaves half a name on one line.
     val nameLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1
     Row(
-        modifier.fillMaxWidth().heightIn(min = ChannelRowHeight).clip(MobileCornerShape)
+        modifier.fillMaxWidth().heightIn(min = ChannelRowHeight).clip(RoundedCornerShape(16.dp))
             .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
             .combinedClickable(onLongClick = onMenu, onDoubleClick = if (ListPrefs.doubleTap) twice else null, onClick = felt(action = onOpen))
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
@@ -101,7 +101,7 @@ internal fun MobileChannelRow(
     ) {
         Box {
             MobileChannelLogo(channel, Modifier.size(ListPrefs.size.logoWidth, ListPrefs.size.logoHeight))
-            FavouriteBurst(taps, lit, Modifier.matchParentSize().clip(MobileCornerShape))
+            FavouriteBurst(taps, lit, Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)))
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +132,7 @@ private fun channelTitle(channel: ChannelEntity, number: Boolean, playing: Boole
 
 @Composable
 internal fun MobileChannelLogo(channel: ChannelEntity, modifier: Modifier = Modifier) {
-    ChannelLogoTile(channel.displayLogoUrl, modifier.clip(MobileCornerShape), Modifier.fillMaxWidth().fillMaxHeight().padding(4.dp)) {
+    ChannelLogoTile(channel.displayLogoUrl, modifier.clip(RoundedCornerShape(10.dp)), Modifier.fillMaxWidth().fillMaxHeight().padding(4.dp)) {
         Text(channel.name.take(2).uppercase(), style = MobileType.Button, color = StageColors.Dim)
     }
 }

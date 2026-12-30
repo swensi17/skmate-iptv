@@ -3,6 +3,7 @@ package tv.own.owntv.features.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -12,7 +13,6 @@ import tv.own.owntv.core.settings.ChNavLimits
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -49,11 +49,12 @@ private fun largeSkipWarning() = Text(
     style = stageText(WARN_TEXT, WARN_WEIGHT),
     color = StageColors.Warn,
     modifier = Modifier.fillMaxWidth()
-        .background(StageColors.Warn.copy(alpha = WARN_FILL), StageCornerShape)
+        .background(StageColors.Warn.copy(alpha = WARN_FILL), RoundedCornerShape(WARN_RADIUS.mpx))
         .padding(horizontal = 16.mpx, vertical = 10.mpx),
 )
 
 private const val SKIP_STEP = 5
 private const val WARN_TEXT = 15
 private const val WARN_WEIGHT = 600
+private const val WARN_RADIUS = 14
 private const val WARN_FILL = 0.12f

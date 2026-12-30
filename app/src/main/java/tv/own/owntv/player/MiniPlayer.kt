@@ -1,8 +1,6 @@
 package tv.own.owntv.player
 
 import tv.own.owntv.ui.theme.hudOnAccent
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.hudAccent
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
@@ -23,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,7 +95,7 @@ fun MiniPlayer(
 
         // The window itself is the focus indicator: an accent rim the moment it holds focus.
         if (focused) {
-            Box(Modifier.matchParentSize().border(2.dp, accent, StageCornerShape))
+            Box(Modifier.matchParentSize().border(2.dp, accent, RoundedCornerShape(14.dp)))
         }
 
         // Progress along the TOP edge — the bottom belongs to the pill and its shadow. Live streams
@@ -205,13 +204,13 @@ private fun MiniBtn(
     val size = if (lead) 38.dp else 30.dp
     StageSurface(
         onClick = onClick,
-        radius = StageRadii.Corner,
+        radius = 8.dp,
         modifier = modifier.size(size),
         // The dark tiles take focus as light. Play is already the accent circle, so washing it in
         // more accent would say nothing — it fills and takes a white ring instead.
         focusStyle = if (lead) StageFocus.FILLED else StageFocus.FX,
         // Play is the one accent tile; everything else is a small dark tile. Softly squared, as every focus on the TV.
-        idle = Modifier.background(if (lead) accent else hudInk.copy(alpha = 0.10f), StageCornerShape),
+        idle = Modifier.background(if (lead) accent else hudInk.copy(alpha = 0.10f), RoundedCornerShape(8.dp)),
         accent = hudFocus(ring = if (lead) hudInk else accent),
         contentAlignment = Alignment.Center,
     ) { focusedTile ->

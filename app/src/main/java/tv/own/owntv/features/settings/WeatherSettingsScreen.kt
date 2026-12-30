@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +36,6 @@ import tv.own.owntv.features.shell.components.clockColor
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.labelRes
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.primary
@@ -134,7 +134,7 @@ fun WeatherSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 desc = stringResource(part.lineRes),
                 value = SettingValue.Custom {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(30.mpx).background(swatch, StageCornerShape))
+                        Box(Modifier.size(30.mpx).background(swatch, RoundedCornerShape(4.mpx)))
                         Text(label, style = stageText(18, 700), color = stageAccent.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         OwnTVIcon(OwnTVIcon.CHEVRON, StageColors.Muted, Modifier.size(20.mpx))
                     }
@@ -194,7 +194,7 @@ private fun ClockPreview(colors: ClockColors) {
         Modifier
             .padding(top = 20.mpx)
             .fillMaxWidth()
-            .background(StageColors.Ink.copy(alpha = 0.04f), StageCornerShape)
+            .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(18.mpx))
             .padding(20.mpx),
         contentAlignment = Alignment.CenterEnd,
     ) { StageClock(weather, fahrenheit, colors) }

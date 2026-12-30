@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -40,7 +41,6 @@ import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.mobile.kit.ChipMark
 import tv.own.owntv.features.mobile.kit.LocalSwipeEdges
 import tv.own.owntv.features.mobile.kit.MobileChipStrip
-import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileRisingWindow
@@ -195,7 +195,7 @@ internal fun MobileCategoryList(
 private fun CategoryRow(label: String, provider: String?, count: Int?, selected: Boolean, color: String?, onHold: () -> Unit, onClick: () -> Unit) {
     val accent = mobileAccent
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(MobileCornerShape)
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .then(if (selected) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
             .combinedClickable(onLongClick = onHold, onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
@@ -37,10 +36,7 @@ private const val LIGHT = 0.08f
 private const val RESTING = 0.6f
 private const val COMES_MS = 70
 private const val GOES_MS = 220
-
-/** The phone's one corner, for everything with a straight side; what is round there is a circle. */
-internal val MobileCorner = 4.dp
-internal val MobileCornerShape = RoundedCornerShape(MobileCorner)
+private val Corner = 14.dp
 
 private class PressNode(private val source: InteractionSource) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
     private val light = Animatable(0f)
@@ -82,7 +78,7 @@ private class PressNode(private val source: InteractionSource) : Modifier.Node()
     override fun ContentDrawScope.draw() {
         drawContent()
         if (light.value > 0f) {
-            drawRoundRect(currentValueOf(LocalStagePalette).ink, alpha = LIGHT * light.value, cornerRadius = CornerRadius(MobileCorner.toPx()))
+            drawRoundRect(currentValueOf(LocalStagePalette).ink, alpha = LIGHT * light.value, cornerRadius = CornerRadius(Corner.toPx()))
         }
     }
 }

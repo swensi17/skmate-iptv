@@ -6,8 +6,6 @@ import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.PartText
 import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.listScroll
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.legibleOn
 import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.runtime.derivedStateOf
@@ -36,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -787,7 +786,7 @@ private fun panelProgrammeArt(
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
                 .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && onKey(e.key) }
                 .focusable()
-                .chosenFocusRing(focused, StageRadii.Corner, plain = Color.White, usual = ART_RING.mpx)
+                .chosenFocusRing(focused, ART_RING_RADIUS.mpx, plain = Color.White, usual = ART_RING.mpx)
                 .padding(ART_RING.mpx),
         ) { tv.own.owntv.ui.components.programmePoster(art.posterUrl, ART_POSTER_WIDTH.mpx) }
     }
@@ -940,7 +939,7 @@ internal fun Modifier.cardStop(cf: CardFocus?, first: Boolean = false, onOk: (()
             }
         }
         .focusable()
-        .background(if (on) Color.White.copy(alpha = CARD_STOP_TINT) else Color.Transparent, StageCornerShape)
+        .background(if (on) Color.White.copy(alpha = CARD_STOP_TINT) else Color.Transparent, RoundedCornerShape(8.mpx))
 }
 
 private const val CARD_STOP_TINT = 0.12f
@@ -990,6 +989,7 @@ private fun splitRoles(text: String): Pair<String, List<Pair<String, String>>> {
 private const val ART_POSTER_WIDTH = 96
 private const val ART_POSTER_RATIO = 1.5f
 private const val ART_RING = 3
+private const val ART_RING_RADIUS = 13
 private const val ART_TITLE_TEXT = 22
 private const val ART_TEXT = 20
 private const val ART_GAP = 16
@@ -1077,7 +1077,7 @@ private fun programmeCard(p: XtEpgEntry?, now: Long, formatTime: (Long) -> Strin
     val about = p.description?.takeIf { it.isNotBlank() } ?: art?.overview
     Column(
         Modifier.fillMaxWidth()
-            .background(Color.White.copy(alpha = CARD_TINT), StageCornerShape)
+            .background(Color.White.copy(alpha = CARD_TINT), RoundedCornerShape(CARD_RADIUS.mpx))
             .padding(horizontal = 26.mpx, vertical = 22.mpx),
         verticalArrangement = Arrangement.spacedBy(12.mpx),
     ) {
@@ -1105,6 +1105,7 @@ private fun programmeCard(p: XtEpgEntry?, now: Long, formatTime: (Long) -> Strin
 }
 
 private const val CARD_TINT = 0.06f
+private const val CARD_RADIUS = 18
 private const val CARD_TITLE = 26
 internal const val ROW_LOGO_W = 100
 internal const val ROW_LOGO_H = 66
@@ -1293,8 +1294,8 @@ private fun ChannelLine(
             val mark = lit && !focused
             androidx.compose.foundation.layout.Box(
                 Modifier.weight(1f).fillMaxHeight()
-                    .background(if (mark) tv.own.owntv.features.live.litFill() else Color.Transparent, StageCornerShape)
-                    .then(if (mark) Modifier.border(2.mpx, tv.own.owntv.ui.theme.liveAccent, StageCornerShape) else Modifier),
+                    .background(if (mark) tv.own.owntv.features.live.litFill() else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(10.mpx))
+                    .then(if (mark) Modifier.border(2.mpx, tv.own.owntv.ui.theme.liveAccent, androidx.compose.foundation.shape.RoundedCornerShape(10.mpx)) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 val progress = now?.let { ((nowMs - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f) }

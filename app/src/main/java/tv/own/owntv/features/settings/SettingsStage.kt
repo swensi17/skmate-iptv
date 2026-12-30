@@ -94,7 +94,6 @@ import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageCornerShape
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
@@ -307,7 +306,7 @@ fun StageSettingsPage(
                         placeholder = stringResource(R.string.more_settings_search),
                         modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
                         height = 52.mpx,
-                        radius = StageRadii.Corner,
+                        radius = 18.mpx,
                         horizontalPadding = 20.mpx,
                         autoEdit = searchAutoEdit,
                         onActivate = onSearchActivate,
@@ -350,7 +349,7 @@ fun StageSettingsPage(
                     placeholder = stringResource(R.string.more_settings_search),
                     modifier = Modifier.widthIn(max = if (tools != null) 360.mpx else 520.mpx).focusRequester(searchFocus),
                     height = 52.mpx,
-                    radius = StageRadii.Corner,
+                    radius = 18.mpx,
                     horizontalPadding = 20.mpx,
                     autoEdit = searchAutoEdit,
                     onActivate = onSearchActivate,
@@ -388,7 +387,7 @@ fun StageSettingsPage(
                         .padding(start = w * 1160, top = 240.mpx)
                         .width(w * 696)
                         .heightIn(max = maxHeight - 280.mpx)
-                        .stageGlass(StageRadii.Corner)
+                        .stageGlass(4.mpx)
                         .padding(26.mpx),
                 ) {
                     if (editor != null) SettingPanelEditor(editor, help, onClosed = panel::backToOpener)
@@ -577,7 +576,7 @@ fun SettingsSheet(
                 Modifier
                     .width(sheetW)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(topStart = StageRadii.Corner, bottomStart = StageRadii.Corner))
+                    .clip(RoundedCornerShape(topStart = 20.mpx, bottomStart = 20.mpx))
                     .background(sheetFill()),
             ) {
                 // The panel stays put; what is inside it slides in — from the right into a group, from
@@ -637,7 +636,7 @@ private fun Modifier.sheetEdge(): Modifier = drawWithCache {
         val beside = layoutDirection.leftOf(-reach, reach, size.width)
         drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(beside, 0f), size = area)
         drawContent()
-        val inset = StageRadii.Corner.toPx()
+        val inset = SHEET_RADIUS.mpx.toPx()
         drawRect(
             Color.White.copy(alpha = SHEET_LINE_ALPHA),
             topLeft = androidx.compose.ui.geometry.Offset(layoutDirection.leftOf(0f, line, size.width), inset),
@@ -648,6 +647,7 @@ private fun Modifier.sheetEdge(): Modifier = drawWithCache {
 
 private const val SHEET_SHADOW = 36
 private const val SHEET_SHADE = 0x59000000
+private const val SHEET_RADIUS = 20
 private const val SHEET_LINE_ALPHA = 0.12f
 
 /** When the last settings sheet left the screen (uptime ms): a new one right after it is the next page, not a new opening. */
@@ -858,7 +858,7 @@ internal fun PanelChoiceRow(
     val sheet = tv.own.owntv.ui.theme.LocalInSettingsSheet.current
     StageSurface(
         onClick = onClick,
-        radius = StageRadii.Corner,
+        radius = 14.mpx,
         focusStyle = StageFocus.FX,
         modifier = Modifier.sheetBleed().fillMaxWidth()
             .heightIn(min = fittedRow(choiceRowHeight(sheet))).then(modifier),
@@ -903,7 +903,7 @@ fun PanelStepper(
     Column(Modifier.trapAllFocusExit().focusGroup()) {
         StageSurface(
             onClick = onDone,
-            radius = StageRadii.Corner,
+            radius = 18.mpx,
             focusStyle = StageFocus.FX,
             modifier = Modifier.fillMaxWidth()
                 .height(roomFor(84.mpx, 36.mpxSp)).focusRequester(first).onPreviewKeyEvent { e ->
@@ -969,7 +969,7 @@ fun PopupSizeSample(sizePercent: Int) {
     )
     val a = stageAccent
     CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides sized) {
-        Column(Modifier.width(560.mpx).stageGlass(StageRadii.Corner, overContent = true).padding(30.mpx)) {
+        Column(Modifier.width(560.mpx).stageGlass(4.mpx, overContent = true).padding(30.mpx)) {
             Text(stringResource(R.string.content_exit_owntv), style = stageText(38, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.content_exit_confirmation), style = stageText(18, 400), color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
             Row(Modifier.fillMaxWidth().padding(top = 46.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx, Alignment.End)) {
@@ -1214,14 +1214,14 @@ private fun SegmentedDisplay(options: List<String>, selected: Int, onPick: ((Int
     val pillX by androidx.compose.animation.core.animateDpAsState(target.first, androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(160)), label = "segmentX")
     val pillW by androidx.compose.animation.core.animateDpAsState(target.second, androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(160)), label = "segmentW")
     val optionH = roomFor(40.mpx, 17.mpxSp)
-    Box(Modifier.background(StageColors.ControlFill, StageCornerShape).padding(4.mpx)) {
+    Box(Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)).padding(4.mpx)) {
         if (pillW > 0.mpx) {
             Box(
                 Modifier
                     .offset(x = pillX)
                     .width(pillW)
                     .height(optionH)
-                    .background(LocalStagePalette.current.segmentOn, StageCornerShape),
+                    .background(LocalStagePalette.current.segmentOn, RoundedCornerShape(11.mpx)),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(2.mpx)) {
@@ -1507,7 +1507,7 @@ fun CenterWindow(onDismiss: () -> Unit, modifier: Modifier = Modifier, width: an
                     .align(Alignment.Center)
                     .width(width.coerceAtMost(maxWidth - 128.mpx))
                     .heightIn(max = maxHeight * 0.92f)
-                    .clip(StageCornerShape)
+                    .clip(RoundedCornerShape(26.mpx))
                     .background(sheetFill())
                     .pointerInput(Unit) { detectTapGestures { } }
                     .padding(horizontal = 40.mpx, vertical = 34.mpx),

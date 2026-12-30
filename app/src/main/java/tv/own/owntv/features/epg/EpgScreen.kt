@@ -3,7 +3,7 @@ package tv.own.owntv.features.epg
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.StageCorner
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.roomFor
@@ -1070,7 +1070,7 @@ private fun GuideRow(
                     onHold = { at -> focusRequester.requestFocus(); onCursor(at); onMenu(programmeAt(programmes, at)) },
                 )
                 // TV-box look: no bar over the row, the lit programme tile says where the cursor is.
-                .then(if (rowSelected && !tvBox) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, StageRadii.Corner) else Modifier),
+                .then(if (rowSelected && !tvBox) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, StageCorner) else Modifier),
         ) {
             // While the row is read, a quiet bar where its programmes go, so the grid never opens on empty rows.
             if (programmes == null) {

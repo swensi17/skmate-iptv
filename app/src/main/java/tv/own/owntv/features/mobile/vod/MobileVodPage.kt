@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -49,7 +50,6 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileChip
-import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
@@ -230,7 +230,7 @@ private fun Words(ui: TitleUi, seasons: String?, modifier: Modifier = Modifier) 
                 marks.forEach {
                     Text(
                         it, style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.heightIn(min = 26.dp).border(1.dp, StageColors.Dim, MobileCornerShape).padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.heightIn(min = 26.dp).border(1.dp, StageColors.Dim, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
             }
@@ -299,7 +299,7 @@ private fun Lists(lists: List<Pair<Int, List<String>>>) {
             all.forEach {
                 Text(
                     it, style = MobileType.Line, color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.background(StageColors.Ink.copy(alpha = 0.08f), MobileCornerShape).padding(horizontal = 10.dp, vertical = 5.dp),
+                    modifier = Modifier.background(StageColors.Ink.copy(alpha = 0.08f), RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
                 )
             }
         }
@@ -313,7 +313,7 @@ private fun Cast(cast: List<CastMember>, more: MoreUi?) {
         MobileStrip(contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(cast, key = { i, _ -> i }) { _, member ->
                 val isOn = more?.place?.who == member
-                val press = if (more == null) Modifier else Modifier.clip(MobileCornerShape).clickable(onClick = felt { more.place.press(member) })
+                val press = if (more == null) Modifier else Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = felt { more.place.press(member) })
                 Column(press.width(84.dp).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PersonPhoto(member.name, MetadataImages.profile(member.profilePath), 72.dp, MobileType.Heading)
                     Text(member.name, style = MobileType.Line, color = if (isOn) mobileAccent else StageColors.Body, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)

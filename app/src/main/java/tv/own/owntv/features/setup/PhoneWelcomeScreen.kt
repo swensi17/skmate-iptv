@@ -77,8 +77,6 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
-import tv.own.owntv.features.mobile.kit.MobileCorner
-import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
@@ -215,7 +213,7 @@ private fun PhoneLanguageSheet(onDismiss: () -> Unit) {
                         alpha = if (sheetHeight == 0) 0f else 1f
                         translationY = (1f - shown.value) * sheetHeight + dragPx
                     }
-                    .clip(RoundedCornerShape(topStart = MobileCorner, topEnd = MobileCorner))
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(SetupBackdrop.copy(alpha = 1f))
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
                     .navigationBarsPadding(),
@@ -317,8 +315,8 @@ private fun PillButton(label: String, filled: Boolean, onClick: () -> Unit, modi
         modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .clip(MobileCornerShape)
-            .then(if (filled) Modifier.background(accent) else Modifier.border(2.dp, accent, MobileCornerShape))
+            .clip(CircleShape)
+            .then(if (filled) Modifier.background(accent) else Modifier.border(2.dp, accent, CircleShape))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

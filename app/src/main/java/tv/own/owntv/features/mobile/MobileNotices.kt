@@ -65,8 +65,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tv.own.owntv.MainActivity
 import tv.own.owntv.features.mobile.kit.MobileArt
-import tv.own.owntv.features.mobile.kit.MobileCorner
-import tv.own.owntv.features.mobile.kit.MobileCornerShape
 import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileProblem
 import tv.own.owntv.features.mobile.kit.MobileType
@@ -81,7 +79,7 @@ import tv.own.owntv.ui.theme.StagePalette
 
 @Suppress("MagicNumber")
 private val Done = Color(0xFF34C759)
-private val SheetShape = RoundedCornerShape(bottomStart = MobileCorner, bottomEnd = MobileCorner)
+private val SheetShape = RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
 
 /** What a swipe over the sheet comes to, kept apart from the drawing so it can be tested. */
 internal object NoticeRules {
@@ -263,7 +261,7 @@ private fun NoticeAction(action: TvNotices.Action, onUsed: () -> Unit) {
         action.run()
     }
     Box(
-        Modifier.heightIn(min = 48.dp).clip(MobileCornerShape).clickable(role = Role.Button, onClick = use).padding(horizontal = 14.dp),
+        Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = use).padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(action.label, style = MobileType.Button, color = mobileAccent)

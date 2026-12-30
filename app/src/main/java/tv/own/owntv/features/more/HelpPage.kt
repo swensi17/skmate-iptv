@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,7 +61,6 @@ import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.rememberListEnd
 import tv.own.owntv.ui.stage.solidCard
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
@@ -237,7 +237,7 @@ private fun helpCard(question: String, about: String, answer: String, onClose: (
                         scaleX = s
                         scaleY = s
                     }
-                    .solidCard(StageRadii.Corner)
+                    .solidCard(CARD_RADIUS.mpx)
                     .pointerInput(Unit) { detectTapGestures { } }
                     .padding(CARD_PADDING.mpx),
             ) {
@@ -463,6 +463,7 @@ private const val OPEN_MS = 220
 private const val START_SCALE = 0.94f
 private const val EDGE = 40
 private const val CARD_WIDTH = 1180
+private const val CARD_RADIUS = 30
 private const val CARD_PADDING = 40
 private const val TITLE_TEXT = 34
 private const val STEP_DOT = 32
