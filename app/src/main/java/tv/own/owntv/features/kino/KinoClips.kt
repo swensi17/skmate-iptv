@@ -116,7 +116,7 @@ internal fun BoxScope.kinoClipsArt(tube: KinoTube, blur: Dp, name: TextStyle, nu
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             ArtLine(stringResource(if (tube.count > 0) R.string.kino_clips else R.string.kino_all), name, Color.White)
-            ArtLine(tube.size.toString(), number, Color.White.copy(alpha = 0.85f))
+            if (tube.isCounted) ArtLine(tube.size.toString(), number, Color.White.copy(alpha = 0.85f))
         }
     }
 }

@@ -10,7 +10,8 @@ private const val CLIP = "yt:"
 private const val SITE = "web:"
 private const val SPARE = "web:https://"
 private const val CARD_POSTER = "w342"
-private const val CLIP_STILLS = "https://i.ytimg.com/vi/"
+private const val TUBE_PICTURES = "https://i.ytimg.com/"
+private const val CLIP_STILLS = "${TUBE_PICTURES}vi/"
 private const val YEAR = 4
 private const val OWN_GENRES = 4
 
@@ -61,7 +62,16 @@ class KinoItem(
     private val raw: String = "",
     /** Beside each of [links] the same film on Rutube, or nothing: for those YouTube is closed to. */
     private val spares: List<String> = emptyList(),
+    /** The pictures of [spares], in step with them. */
+    private val sparePics: List<String> = emptyList(),
 ) {
+    /** The same where YouTube is closed: with pictures that load there; null when nothing of it plays. */
+    internal val whereClosed: KinoItem? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val plays = links.isEmpty() || links.indices.any { !links[it].startsWith(CLIP) || spareOf(it) != null }
+        val isOnTube = poster.isOnTube || stillPath.isOnTube
+        if (!plays) null else if (isOnTube) redrawn(sparePics.firstOrNull { it.startsWith("https://") }) else this
+    }
+
     /** What is loved: the mark weighs as much as those who gave it. */
     val worth: Double = (mark ?: 0.0) * ln(2.0 + votes)
     val hasStill: Boolean get() = stillPath != null
@@ -85,6 +95,16 @@ class KinoItem(
     /** One film in several qualities, or in two libraries, stands in a row once. */
     val twin: String get() = "${name.lowercase()}|$year"
 
+    private val String?.isOnTube: Boolean get() = this?.startsWith(TUBE_PICTURES) == true
+
+    /** With [pic] in place of the pictures of YouTube. */
+    private fun redrawn(pic: String?) = KinoItem(
+        key, isSeries, name, year, genres, countries, minutes, mark, votes, heat,
+        poster = if (poster.isOnTube) pic else poster,
+        stillPath = if (stillPath.isOnTube) pic else stillPath,
+        plot, from, studios, sets, links, own, sourceId, folder, isAdult, channelId, isMine, seconds, cameOut, raw, spares, sparePics,
+    )
+
     companion object {
         const val TOON = "мультфильм"
         internal const val CLIP_KEY = "tube-"
@@ -107,6 +127,10 @@ class KinoHall(
 ) {
     /** The channels go with the studios they stand beside. */
     fun withoutTubes(): KinoHall = if (tubes.isEmpty()) this else KinoHall(films, studios, sets, plan = plan)
+
+    /** Where YouTube is closed: only what plays there. The rows, the counts and the search are all made of this. */
+    internal fun whereClosed(): KinoHall =
+        KinoHall(films.mapNotNull { it.whereClosed }, studios, sets, tubes.mapNotNull(KinoTube::whereClosed), plan)
 
     companion object {
         val None = KinoHall(emptyList(), emptyList(), emptyList())
@@ -163,22 +187,26 @@ object KinoReader {
     /** In a category of several channels each clip says by its fifth word what its channel is about. */
     private fun clipsOf(o: JSONObject, genres: List<String>, channel: String): List<KinoItem> {
         val rows = o.optJSONArray("v")
-        val spares = sparesOf(o, rows?.length() ?: 0)
+        val spares = besides(o, "rt", rows?.length() ?: 0)
+        val pics = besides(o, "rp", rows?.length() ?: 0)
         // By the place in the list as it came: a row that is no clip still has its own copy beside it.
-        return rows.each { at -> optJSONArray(at)?.let { it to spares.getOrNull(at) } }.mapNotNull { (row, spare) ->
+        return rows.each { at ->
+            optJSONArray(at)?.let { Triple(it, listOfNotNull(spares.getOrNull(at)), listOfNotNull(pics.getOrNull(at))) }
+        }.mapNotNull { (row, spare, pic) ->
             val key = row.optString(0)
             val name = row.optString(1)
-            if (key.isEmpty() || name.isEmpty()) null else clipOf(row, channel, genresOf(row) ?: genres, spare)
+            if (key.isEmpty() || name.isEmpty()) null else clipOf(row, channel to (genresOf(row) ?: genres), spare, pic)
         }
     }
 
-    /** The copies on Rutube of [count] videos; a list of another length says nothing of which is which. */
-    private fun sparesOf(o: JSONObject, count: Int): List<String> =
-        o.optJSONArray("rt").each { opt(it) as? String ?: "" }.takeIf { it.size == count }.orEmpty()
+    /** What stands under [name] beside [count] videos; a list of another length says nothing of which is which. */
+    private fun besides(o: JSONObject, name: String, count: Int): List<String> =
+        o.optJSONArray(name).each { opt(it) as? String ?: "" }.takeIf { it.size == count }.orEmpty()
 
     private fun genresOf(row: JSONArray): List<String>? = (row.opt(OWN_GENRES) as? String)?.split(',')?.filter { it.isNotEmpty() }
 
-    private fun clipOf(row: JSONArray, channel: String, genres: List<String>, spare: String?): KinoItem {
+    private fun clipOf(row: JSONArray, of: Pair<String, List<String>>, spares: List<String>, pics: List<String>): KinoItem {
+        val (channel, genres) = of
         val key = row.optString(0)
         val name = row.optString(1)
         val cameOut = row.opt(3) as? String ?: ""
@@ -203,7 +231,8 @@ object KinoReader {
             seconds = row.optInt(2),
             cameOut = cameOut,
             raw = name,
-            spares = listOfNotNull(spare),
+            spares = spares,
+            sparePics = pics,
         )
     }
 
@@ -232,7 +261,8 @@ object KinoReader {
             sets = o.optJSONArray("x").strings(),
             links = links,
             isMine = o.optString("w") == "mine",
-            spares = sparesOf(o, links.size),
+            spares = besides(o, "rt", links.size),
+            sparePics = besides(o, "rp", links.size),
         )
     }
 

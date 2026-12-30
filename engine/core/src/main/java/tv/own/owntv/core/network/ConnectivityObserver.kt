@@ -65,6 +65,17 @@ class ConnectivityObserver(private val context: Context) {
         awaitClose { runCatching { manager?.unregisterNetworkCallback(callback) } }
     }.distinctUntilChanged()
 
+    /** The network carrying traffic, by a name of its own; null without one. A VPN is another network. */
+    val network: Flow<String?> = callbackFlow {
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) { trySend(network.toString()) }
+            override fun onLost(network: Network) { trySend(null) }
+        }
+        val manager = cm
+        manager?.registerDefaultNetworkCallback(callback)
+        awaitClose { runCatching { manager?.unregisterNetworkCallback(callback) } }
+    }.distinctUntilChanged()
+
     private fun NetworkCapabilities.hasInternet(): Boolean =
         hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)

@@ -194,7 +194,10 @@ internal class KinoViewModel(
     private data class Shelf(val profile: Long, val ids: KinoLists, val lists: List<KinoList>)
     private class Own(val of: Pair<Long, KinoLists>, val films: List<KinoItem>)
 
-    private val hall = MutableStateFlow<Hall>(Hall.Loading)
+    private val isMissed = MutableStateFlow(false)
+    private val hall: Flow<Hall> = combine(store.hall, isMissed) { came, isMissed ->
+        came?.let(Hall::Came) ?: if (isMissed) Hall.Failed else Hall.Loading
+    }
     private val profile: Flow<Long> = settings.activeProfileId.distinctUntilChanged()
 
     private val shelf: StateFlow<Shelf?> = activeProfileSources(settings, sourceDao).map { on ->
@@ -372,21 +375,15 @@ internal class KinoViewModel(
     /** The kept catalogue at once; without one, the server's. */
     fun load() {
         viewModelScope.launch {
-            if (hall.value == Hall.Failed) hall.value = Hall.Loading
-            val came = store.hall()
-            val had = (hall.value as? Hall.Came)?.hall
-            if (came == null) {
-                if (had == null) hall.value = Hall.Failed
-            } else if (came !== had) {
-                hall.value = Hall.Came(came)
-            }
+            isMissed.value = false
+            isMissed.value = !store.load()
         }
     }
 
     /** Asks whether the author changed the catalogue, for as long as it is looked at. */
     suspend fun watch() {
         while (true) {
-            store.news()?.let { hall.value = Hall.Came(it) }
+            store.look()
             delay(ASK_MS)
         }
     }

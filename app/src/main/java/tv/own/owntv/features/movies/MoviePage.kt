@@ -12,6 +12,7 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.picks.LibraryTitle
 import tv.own.owntv.core.picks.PageOf
+import tv.own.owntv.features.kino.openTrailer
 import tv.own.owntv.features.title.LocalTitleDoor
 import tv.own.owntv.features.title.MorePlace
 import tv.own.owntv.features.title.TitleActions
@@ -48,7 +49,7 @@ internal fun MoviePage(
     TitlePage(
         ui = rememberMovieUi(movie, meta, vm, titleBackdropSize),
         actions = rememberMovieActions(movie, vm, goOn, onPlay),
-        trailerKey = meta?.trailerKey?.takeIf { mode.enrich && goOn == null && !isCovered },
+        trailerKey = openTrailer(meta?.trailerKey)?.takeIf { mode.enrich && goOn == null && !isCovered },
         onExit = onExit,
         more = rememberMore(PageOf(movie, null, meta?.tmdbId), mode.enrich, place) { title ->
             if (onOpen != null) onOpen(title) else door?.open?.invoke(title)

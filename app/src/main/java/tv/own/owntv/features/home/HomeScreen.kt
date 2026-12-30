@@ -1,10 +1,5 @@
 package tv.own.owntv.features.home
 
-import tv.own.owntv.ui.stage.ListColumn
-import tv.own.owntv.ui.stage.ListFoot
-import tv.own.owntv.ui.theme.stageTone
-import tv.own.owntv.core.epg.displayLogoUrl
-import tv.own.owntv.ui.stage.backdropLeftWash
 import android.graphics.SurfaceTexture
 import android.view.Surface
 import android.view.TextureView
@@ -49,12 +44,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -76,14 +71,16 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import java.util.Locale
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.dao.TrendingDao
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
-import tv.own.owntv.core.database.entity.MetadataCacheEntity
+import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.home.HeroItem
 import tv.own.owntv.core.home.TrendingHomeItem
 import tv.own.owntv.core.launcher.LauncherContinuationItem
@@ -92,8 +89,13 @@ import tv.own.owntv.core.model.HomeLiveRowMode
 import tv.own.owntv.core.model.HomeRow
 import tv.own.owntv.core.model.HomeTrendingStyle
 import tv.own.owntv.core.trending.ProviderVariantParser
+import tv.own.owntv.features.kino.openTrailer
 import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.features.shell.components.MediaDetailsUi
+import tv.own.owntv.features.shell.components.posterAbout
+import tv.own.owntv.features.title.nameOver
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.player.HeroPreviewEngine
 import tv.own.owntv.ui.components.BrandLockup
 import tv.own.owntv.ui.components.FilmFace
@@ -101,23 +103,22 @@ import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageStill
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTag
+import tv.own.owntv.ui.stage.backdropLeftWash
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.dissolveEdges
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
-import java.util.Locale
-import tv.own.owntv.features.shell.components.posterAbout
-import tv.own.owntv.features.title.nameOver
-import tv.own.owntv.features.title.shownName
-import tv.own.owntv.features.title.shownYear
+import tv.own.owntv.ui.theme.stageTone
 
 /*
  * Home, Stage (hero, rows, pager). With Trending drawn full-bleed, the top of the screen
@@ -948,7 +949,7 @@ private fun TrendingHero(
                         iconFilled = isMovie,
                         modifier = Modifier.focusRequester(primaryFocusRequester).tracked(primaryFocusRequester, track),
                     )
-                    if (!snapshot.trailerKey.isNullOrBlank()) {
+                    if (!openTrailer(snapshot.trailerKey).isNullOrBlank()) {
                         StageButton(
                             text = stringResource(R.string.home_trending_trailer),
                             onClick = { onTrailer(item) },

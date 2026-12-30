@@ -1,36 +1,45 @@
 package tv.own.owntv.ui.components
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import tv.own.owntv.core.metadata.TmdbWay
+import tv.own.owntv.core.kino.TubeGate
 
 /** A film of YouTube where YouTube is closed. */
 class ReelWayTest {
     private val rutube = "https://rutube.ru/play/embed/1"
-    private var clock = 1_000L
-    private val tube = TmdbWay({ clock })
+    private var isOnline = true
+    private val gate = TubeGate({ true }, { isOnline }, scope = CoroutineScope(Dispatchers.Unconfined))
 
-    private fun way(main: String = "a", spare: String? = rutube, from: Float = 90f) = ReelWay(main, spare, from, tube)
+    private fun way(main: String = "a", spare: String? = rutube, from: Float = 90f) = ReelWay(main, spare, from, gate)
 
     /** The site did not come in time. */
     private fun silent(key: String = "a", from: Float = 90f) = TrailerReel(listOf(key), from).also { it.late() }
 
     @Test
-    fun `where YouTube is silent the copy goes on from the same place, first for a day`() {
+    fun `where YouTube is silent the copy goes on from the same place, and is first from then on`() {
         val way = way()
         assertEquals("a", way.key)
-        assertTrue(way.canTurn)
-        way.turn(silent())
+        val reel = silent()
+        assertFalse(way.isOver(reel))
+        way.turn(reel)
         assertEquals(rutube, way.key)
         assertEquals(90f, way.from)
         assertFalse(way.canTurn)
-        assertFalse("not till the copy plays", tube.serverFirst)
-        way.begun()
-        assertEquals(rutube, way().key)
-        clock += 25 * 3_600_000L
+        assertTrue(gate.isClosed.value)
+        assertEquals("no waiting for YouTube", rutube, way().key)
+        gate.played()
         assertEquals("a", way().key)
+    }
+
+    @Test
+    fun `without the network YouTube is not taken for closed`() {
+        isOnline = false
+        way().turn(silent())
+        assertFalse(gate.isClosed.value)
     }
 
     @Test
@@ -45,22 +54,27 @@ class ReelWayTest {
 
     @Test
     fun `the copy that does not play gives way to YouTube, and then YouTube is open`() {
-        tube.came(server = true)
+        gate.silent()
         val way = way()
         assertEquals(rutube, way.key)
         way.turn(silent(rutube))
         assertEquals("a", way.key)
         way.begun()
-        assertFalse(tube.serverFirst)
+        assertFalse(gate.isClosed.value)
     }
 
     @Test
-    fun `without a copy there is one way`() {
-        tube.came(server = true)
-        assertEquals("a", way(spare = null).key)
-        assertFalse(way(spare = null).canTurn)
-        val site = "https://player.vimeo.com/video/1"
-        assertEquals("not a film of YouTube", site, way(main = site).key)
+    fun `a part without a copy is over at once where YouTube is closed`() {
+        assertFalse(way(spare = null).isShut)
+        gate.silent()
+        val way = way(spare = null)
+        assertTrue(way.isShut)
+        assertTrue(way.isOver(TrailerReel(listOf("a"))))
+        assertFalse(way().isShut)
+        val site = way(main = "https://player.vimeo.com/video/1", spare = null)
+        assertFalse("not a film of YouTube", site.isShut)
+        site.begun()
+        assertTrue("another site says nothing of it", gate.isClosed.value)
     }
 
     @Test
