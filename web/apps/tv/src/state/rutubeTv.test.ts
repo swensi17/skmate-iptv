@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CALM_MS, forgetRutube, lookRutube, pictureOn, playersOf, READY_MS, rutubeHere, setRutubeHere, setTubeClosed, whenCalm } from "./rutube";
+import { CALM_MS, forgetRutube, LATE_QUIET_MS, lookRutube, pictureOn, playersOf, READY_MS, rutubeHere, setRutubeHere, setTubeClosed, whenCalm } from "./rutube";
 import { kinoHall, kinoSource, onHall, playsHere, remindRutube, rowsOf, tryRutube, type KinoFilm } from "./kino";
 
 const DAY = 24 * 3_600_000, LG = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/79.0.3945.79 Safari/537.36 WebAppManager", SAMSUNG = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.0) AppleWebKit/537.36 Chrome/76.0.3809.146 TV Safari/537.36", PC = "Mozilla/5.0 (Windows NT 10.0) Chrome/140.0.0.0 Safari/537.36";
@@ -98,7 +98,7 @@ describe("Rutube на телевизоре", () => {
 });
 
 describe("проверка Rutube не мешает зрителю", () => {
-  let on: Map<string, Set<(e: any) => void>>, videos: any[], frame: any, stop: () => void, playing: boolean;
+  let on: Map<string, Set<(e: any) => void>>, videos: any[], frame: any, stop: () => void, playing: boolean, asked: string;
   const press = () => on.get("keydown")?.forEach((f) => f({}));
   const word = (f: any) => on.get("message")?.forEach((x) => x({ source: f.contentWindow, data: JSON.stringify({ type: "player:ready" }) }));
   beforeEach(() => {
@@ -108,6 +108,8 @@ describe("проверка Rutube не мешает зрителю", () => {
       removeEventListener: (k: string, f: any) => { on.get(k)?.delete(f); }, focus: () => undefined,
     });
     Object.assign(document, { querySelector: () => frame, querySelectorAll: () => videos });
+    asked = `0:${Date.now() - DAY}`; // yesterday: due, not late
+    kept.set("skmate.rutubePlays.v1", asked);
     stop = whenCalm((calm) => lookRutube(async () => RT(1), async () => null, Date.now(), calm), () => playing || pictureOn());
   });
   afterEach(() => stop());
@@ -128,7 +130,7 @@ describe("проверка Rutube не мешает зрителю", () => {
     press();
     expect(live()).toBe(0);
     await vi.advanceTimersByTimeAsync(0);
-    expect(kept.has("skmate.rutubePlays.v1")).toBe(false);
+    expect(kept.get("skmate.rutubePlays.v1")).toBe(asked);
     await vi.advanceTimersByTimeAsync(30_000);
     expect(frames).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(CALM_MS - 25_000);
@@ -150,6 +152,29 @@ describe("проверка Rutube не мешает зрителю", () => {
     expect(live()).toBe(1);
     playing = true;
     await vi.advanceTimersByTimeAsync(500);
-    expect([live(), kept.has("skmate.rutubePlays.v1")]).toEqual([0, false]);
+    expect([live(), kept.get("skmate.rutubePlays.v1")]).toEqual([0, asked]);
+  });
+  it("двое суток без ответа: спросит сразу после закрытия плеера, нажатия не мешают, показ мешает", async () => {
+    forgetRutube();
+    kept.set("skmate.rutubePlays.v1", `0:${Date.now() - 2 * DAY}`);
+    playing = true;
+    for (let i = 0; i < 30; i++) { press(); await vi.advanceTimersByTimeAsync(20_000); }
+    expect(frames).toHaveLength(0);
+    playing = false; press();
+    await vi.advanceTimersByTimeAsync(LATE_QUIET_MS + 5_000);
+    expect(live()).toBe(1);
+    press();
+    expect(live()).toBe(1);
+    playing = true;
+    await vi.advanceTimersByTimeAsync(500);
+    expect(live()).toBe(0);
+    playing = false;
+    for (let i = 0; i < 100; i++) { press(); await vi.advanceTimersByTimeAsync(20_000); }
+    expect(frames).toHaveLength(1); // not oftener than once an hour
+    for (let i = 0; i < 85; i++) { press(); await vi.advanceTimersByTimeAsync(20_000); if (live()) break; }
+    expect(frames).toHaveLength(2);
+    word(frames[1]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(rutubeHere()).toBe(true);
   });
 });

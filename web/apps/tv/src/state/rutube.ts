@@ -155,20 +155,30 @@ export function lookRutube(sample: () => Promise<string | null>, net: () => Prom
 export const CALM_MS = 60_000;
 /** An answer that did not come (no internet) is asked for again after this. */
 const ASK_AGAIN_MS = 3_600_000;
+/** No answer for so long, and the quiet minute is waited for no more: there may never be one. */
+const LATE_MS = 2 * DAY_MS;
+/** Then this long after the last press will do: the player was just closed, the screen behind it is drawn. */
+export const LATE_QUIET_MS = 3_000;
 /**
  * Has [ask] look at Rutube while the TV is left alone: nothing plays ([busy]) and nobody presses anything. One given up
- * for a press or a picture is asked for again as soon as it is quiet, any other within an hour.
+ * for a press or a picture is asked for again as soon as it is quiet, any other within an hour. Two days without an
+ * answer, and it is asked for as soon as no picture is on, right after the player is closed; presses do not stop it.
  */
 export function whenCalm(ask: (calm: () => boolean) => Promise<void>, busy: () => boolean): () => void {
-  let touched = Date.now(), next = 0;
+  const began = Date.now();
+  let touched = began, next = 0;
   const touch = () => { touched = Date.now(); };
-  const calm = () => !busy() && Math.abs(Date.now() - touched) >= CALM_MS;
+  const quiet = (ms: number) => Math.abs(Date.now() - touched) >= ms;
+  const calm = () => !busy() && quiet(CALM_MS);
+  const late = () => Math.abs(Date.now() - answer().at) >= LATE_MS && Math.abs(Date.now() - began) >= CALM_MS && quiet(LATE_QUIET_MS) && !busy();
   TOUCHES.forEach((k) => window.addEventListener(k, touch, true));
   const timer = setInterval(() => {
-    if (Date.now() < next || !calm()) return;
+    if (Date.now() < next) return;
+    const still = calm();
+    if (!still && !late()) return;
     next = Date.now() + ASK_AGAIN_MS;
-    void ask(calm).then(() => { if (!calm()) next = 0; });
-  }, 15_000);
+    void ask(still ? calm : () => !busy()).then(() => { if (still && !calm()) next = 0; });
+  }, 5_000);
   return () => { clearInterval(timer); TOUCHES.forEach((k) => window.removeEventListener(k, touch, true)); };
 }
 /** A picture is on: a channel or a film, the small window of the channels screen too, whichever player draws it. */
