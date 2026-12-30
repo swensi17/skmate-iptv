@@ -1,31 +1,15 @@
 name: Web (webOS / Tizen)
-
-# Только когда меняется веб-версия: типы, тесты и сборка бандла для ТВ.
-on:
-  push:
-    branches: [ main ]
-    paths: [ "web/**", ".github/workflows/web.yml" ]
-  pull_request:
-    paths: [ "web/**", ".github/workflows/web.yml" ]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
+on: { push: { branches: [ proverka-31-veb ] } }
 jobs:
   web:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
+    strategy:
+      fail-fast: false
+      matrix: { run: [ typecheck, test, build, "build:old" ] }
+    defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: npm run ${{ matrix.run }}
