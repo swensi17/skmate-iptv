@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { focusLost, settingsRow } from "./giveBack";
+import { focusLost, leftOfCats, settingsRow } from "./giveBack";
 
 type Doc = Document;
 const node = (name: string): HTMLElement => ({ name }) as unknown as HTMLElement;
@@ -21,5 +21,20 @@ describe("the focus after the menu and the settings", () => {
   it("is lost when what had it was taken off the screen", () => {
     const body = node("body"), on = (activeElement: unknown): Doc => ({ body, activeElement, contains: (n: unknown) => n !== gone }) as unknown as Doc;
     expect([on(null), on(body), on(gone), on(row)].map((d) => focusLost(d))).toEqual([true, true, true, false]);
+  });
+});
+
+describe("left from the categories", () => {
+  const menu = { name: "menu" }, field = { name: "field" }, clear = { name: "clear" };
+  const doc = { querySelector: (s: string) => (s === ".tb-rail [data-focus]" ? menu : null) } as unknown as Document;
+  const line = { querySelectorAll: () => [field, clear] };
+  const on = (what: object, inLine: boolean) => Object.assign(what, { closest: () => (inLine ? line : null) }) as unknown as Element;
+  it("is the menu, never a row of the list that lies under them", () => {
+    expect(leftOfCats(on({}, false), doc)).toBe(menu);
+    expect(leftOfCats(null, doc)).toBe(menu);
+  });
+  it("is the search from the button beside it, and the menu from the search", () => {
+    expect(leftOfCats(on(clear, true), doc)).toBe(field);
+    expect(leftOfCats(on(field, true), doc)).toBe(menu);
   });
 });

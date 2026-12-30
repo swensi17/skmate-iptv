@@ -12,3 +12,10 @@ export function focusLost(doc: Document = document): boolean {
   const on = doc.activeElement;
   return !on || on === doc.body || !doc.contains(on);
 }
+
+/** ◀ in the categories: what stands before [on] in its own line (the search beside its ✕), else the side menu, which puts the focus on the open place. */
+export function leftOfCats(on: Element | null, doc: Document = document): HTMLElement | null {
+  const line = on?.closest(".search-entry");
+  const all = line ? Array.from(line.querySelectorAll<HTMLElement>("[data-focus]")) : [];
+  return all[all.indexOf(on as HTMLElement) - 1] ?? doc.querySelector<HTMLElement>(".tb-rail [data-focus]");
+}
