@@ -16,6 +16,7 @@ import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
 } from "./PlayerChrome";
 import { FilmHud, type FilmTile } from "./FilmHud";
+import { TransportIcon } from "./TransportIcon";
 import { pcWords } from "../i18n/pcWords";
 import { VodDetails } from "./VodDetails";
 import { FilmWait, useCome, useFilmLogo } from "./FilmWait";
@@ -36,6 +37,8 @@ function nearestKey(tile: HTMLElement): HTMLElement | null {
 }
 
 const SAVE_EVERY_MS = 10_000;
+/** The mark of winding stays this long after the last press. */
+const WOUND_MS = 900;
 
 interface Props {
   title: string;
@@ -73,8 +76,8 @@ interface Props {
 }
 
 /**
- * A film or an episode full screen, with the channels' own controls (FilmHud). Hidden: ◀ ▶ wind by the seek step and
- * show them on the timeline, any other key shows them with Play focused. Shown: the arrows walk the buttons, ◀ ▶ on the
+ * A film or an episode full screen, with the channels' own controls (FilmHud). Hidden: ◀ ▶ wind by the seek step with
+ * only a mark at that side of the picture, any other key shows them with Play focused. Shown: the arrows walk the buttons, ◀ ▶ on the
  * timeline wind, Back hides them; Back again leaves. The place is kept, and a restarted stream (a stall) goes back to it.
  */
 export function VodPlayer(p: Props) {
@@ -246,12 +249,22 @@ export function VodPlayer(p: Props) {
 
   /** Settings > seek step (default 10 s): the arrows and the media keys wind by it (PlayerHud, PlaybackSession onFastForward). */
   const stepS = Math.max(1, p.settings.seekStep || 10);
-  const seek = (by: number) => {
+  const seek = (by: number): boolean => {
     const el = video.current;
-    if (!el || !Number.isFinite(el.duration)) return;
+    if (!el || !Number.isFinite(el.duration)) return false;
     due.current = 0;
     el.currentTime = Math.max(0, Math.min(el.duration - 1, el.currentTime + by));
     setPos(el.currentTime * 1000);
+    return true;
+  };
+  /** Wound with the controls hidden: how far in this run of presses, said at its side of the picture for a moment. */
+  const [wound, setWound] = useState({ by: 0, on: false });
+  const windEnd = useRef<ReturnType<typeof setTimeout>>();
+  const wind = (by: number) => {
+    if (!seek(by)) return;
+    setWound((w) => ({ by: w.on && (w.by > 0) === (by > 0) ? w.by + by : by, on: true }));
+    clearTimeout(windEnd.current);
+    windEnd.current = setTimeout(() => setWound((w) => ({ ...w, on: false })), WOUND_MS);
   };
   /** "Cancel" on the next episode's card: the controls that stood under it take the remote again. */
   const dismiss = () => { setDismissed(true); if (shown) show("vod-play"); };
@@ -268,7 +281,6 @@ export function VodPlayer(p: Props) {
       if (isBack(e) && e.repeat) return; // a held Back is counted by installDpad (about a second closes the app)
       if (isBack(e)) { swallow(); if (card) dismiss(); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
       if (state === "failed" || onCard) return; // the error screen and the card have their own buttons
-      // With the HUD hidden any key only brings it back (Android catch box); shown, Rewind / Forward wind by the seek step.
       if (shown && (k === "rewind" || k === "forward")) { swallow(); seek(k === "rewind" ? -stepS : stepS); wake(); return; }
       // Media Next / Previous: the next / previous episode of the queue; Stop pauses, as the media session does (not with the HUD hidden:
       // there any key only brings the HUD, Android's catch box takes it first).
@@ -276,7 +288,8 @@ export function VodPlayer(p: Props) {
       if (shown && k === "stop") { swallow(); if (!e.repeat && !paused) togglePause(); wake(); return; }
       if (!shown) {
         swallow();
-        if (k === "left" || k === "right") { seek(k === "left" ? -stepS : stepS); show("tp-bar"); return; }
+        // Winding leaves the picture clear; any other key only brings the controls back (Android catch box).
+        if (k === "left" || k === "right" || k === "rewind" || k === "forward") { wind(k === "left" || k === "rewind" ? -stepS : stepS); return; }
         if (!e.repeat) show("vod-play");
         return;
       }
@@ -296,7 +309,7 @@ export function VodPlayer(p: Props) {
     return () => document.removeEventListener("keydown", onKey, true);
   }, [state, card, shown, dialog, p.url, p.next, p.prev, paused, stepS, p.suspended]);
   useEffect(() => { if (state === "failed") { const id = setTimeout(() => focusFirst(document, "vod-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state]);
-  useEffect(() => () => { clearTimeout(hide.current); report(); }, []);
+  useEffect(() => () => { clearTimeout(hide.current); clearTimeout(windEnd.current); report(); }, []);
 
   const look = useZoomStyle(video, aspect);
   const words = pcWords();
@@ -336,6 +349,15 @@ export function VodPlayer(p: Props) {
       <Loading on={state === "loading" && (begun || !p.item)} />
       {/* A phone lying down has no room for the mark over the keys, which show the pause themselves. */}
       {paused && !failed && dialog === null && !(shown && compactLayout()) ? <PauseMark /> : null}
+      <Presence show={wound.on && !shown && !failed && dialog === null}>
+        {(out) => (
+          <div class={`vod-wound ${wound.by < 0 ? "left" : "right"}${out ? " out" : ""}`}>
+            <TransportIcon name={wound.by < 0 ? "back" : "fwd"} />
+            <b>{t("seconds", { n: Math.abs(wound.by) })}</b>
+            <span>{hms(pos)}</span>
+          </div>
+        )}
+      </Presence>
       <Presence show={shown && !failed && !card && dialog === null && !site?.ad && (!site || begun)}>
         {(out) => (
           <FilmHud out={out}

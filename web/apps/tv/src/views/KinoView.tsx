@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
@@ -64,11 +65,41 @@ function Tile(p: { tile: KinoTile; id: string; look: KinoTiles["look"]; onOpen: 
   );
 }
 
+/** The cards of a row, side by side. Those that go on past an end melt into the page there; a mouse turns them by a button. */
+function Strip(p: { id: string; name: string; full: boolean; children: ComponentChildren }) {
+  const strip = useRef<HTMLDivElement>(null);
+  const [ends, setEnds] = useState({ left: false, right: false });
+  const look = () => {
+    const el = strip.current;
+    if (!el) return;
+    stood.left[p.id] = el.scrollLeft;
+    const left = el.scrollLeft > 4, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setEnds((e) => (e.left === left && e.right === right ? e : { left, right }));
+  };
+  useLayoutEffect(() => { if (strip.current) strip.current.scrollLeft = stood.left[p.id] ?? 0; look(); }, [p.full]);
+  const turn = (by: number) => strip.current?.scrollBy({ left: by * strip.current.clientWidth * 0.9, behavior: "smooth" });
+  return (
+    <>
+      <div class="kn-strip" ref={strip} onScroll={look} onFocusIn={(e) => {
+        const el = strip.current, on = (e.target as HTMLElement).closest<HTMLElement>(".kn-card");
+        if (!el || !on) return;
+        const l = on.offsetLeft - 80, r = on.offsetLeft + on.offsetWidth + 80;
+        if (l < el.scrollLeft) el.scrollLeft = l; else if (r > el.scrollLeft + el.clientWidth) el.scrollLeft = r - el.clientWidth;
+      }}>
+        {p.children}
+      </div>
+      <i class={`kn-edge left${ends.left ? " on" : ""}`} />
+      <i class={`kn-edge right${ends.right ? " on" : ""}`} />
+      {ends.left ? <button type="button" class="kn-turn left" tabIndex={-1} aria-label={p.name} onClick={() => turn(-1)}><Icon name="chevron" size={28} /></button> : null}
+      {ends.right ? <button type="button" class="kn-turn right" tabIndex={-1} aria-label={p.name} onClick={() => turn(1)}><Icon name="chevron" size={28} /></button> : null}
+    </>
+  );
+}
+
 /** One row: its cards are made once it is near the window, and go with it. */
 function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
-  const box = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
-  const [ends, setEnds] = useState({ left: false, right: false });
   useEffect(() => {
     const el = box.current;
     if (!el || near) return;
@@ -76,24 +107,10 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
     seen.observe(el);
     return () => seen.disconnect();
   }, [near]);
-  const look = () => {
-    const el = strip.current;
-    if (!el) return;
-    stood.left[p.row.id] = el.scrollLeft;
-    const left = el.scrollLeft > 4, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
-    setEnds((e) => (e.left === left && e.right === right ? e : { left, right }));
-  };
-  useLayoutEffect(() => { if (strip.current) strip.current.scrollLeft = stood.left[p.row.id] ?? 0; look(); }, [near]);
-  const turn = (by: number) => strip.current?.scrollBy({ left: by * strip.current.clientWidth * 0.9, behavior: "smooth" });
   return (
     <section class={`kn-row ${LOOK[p.row.look]}`} ref={box}>
       <h3>{p.row.name}</h3>
-      <div class="kn-strip" ref={strip} onScroll={look} onFocusIn={(e) => {
-        const el = strip.current, on = (e.target as HTMLElement).closest<HTMLElement>(".kn-card");
-        if (!el || !on) return;
-        const l = on.offsetLeft - 80, r = on.offsetLeft + on.offsetWidth + 80;
-        if (l < el.scrollLeft) el.scrollLeft = l; else if (r > el.scrollLeft + el.clientWidth) el.scrollLeft = r - el.clientWidth;
-      }}>
+      <Strip id={p.row.id} name={p.row.name} full={near}>
         {!near ? null : "tiles" in p.row ? p.row.tiles.map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
           : p.row.items.map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
         {near && "tube" in p.row && p.row.tube && p.row.tube.count > p.row.items.length ? (
@@ -104,9 +121,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
             </span>
           </button>
         ) : null}
-      </div>
-      {ends.left ? <button type="button" class="kn-turn left" tabIndex={-1} aria-label={p.row.name} onClick={() => turn(-1)}><Icon name="chevron" size={28} /></button> : null}
-      {ends.right ? <button type="button" class="kn-turn right" tabIndex={-1} aria-label={p.row.name} onClick={() => turn(1)}><Icon name="chevron" size={28} /></button> : null}
+      </Strip>
     </section>
   );
 }
@@ -288,14 +303,14 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
             {p.continued.length > 0 ? (
               <section class="kn-row kn-w">
                 <h3>{t("vodContinue")}</h3>
-                <div class="kn-strip">
+                <Strip id="cont" name={t("vodContinue")} full>
                   {p.continued.map((r) => (
                     <button class="kn-card kn-w" key={r.itemId} data-focus={`kn-cont-${r.itemId}`} onClick={() => p.onContinue(r)}>
                       <span class="kn-pic"><Poster src={stillOf(r.item as KinoItem) ?? r.poster} name={r.name} /><span class="kn-bar"><i style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span></span>
                       <RunName class="kn-name" text={r.name} />
                     </button>
                   ))}
-                </div>
+                </Strip>
               </section>
             ) : null}
             {favs ? <Row row={favs} near onOpen={open} onTile={enter} onTube={enterTube} /> : null}

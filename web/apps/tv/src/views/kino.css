@@ -106,6 +106,12 @@
   :root:not([data-layout="compact"]) .kn-grid.wide { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
   :root:not([data-layout="compact"]) .kn-grid.wide .kn-pic { padding-top: 56.25%; }
 }
+/* A flat shade of the page's own colour over the cut cards: no mask, nothing is drawn again while the row moves. */
+.kn-edge { position: absolute; top: 52px; bottom: 0; width: 104px; pointer-events: none; opacity: 0; transition: opacity .18s linear; }
+.kn-edge.on { opacity: 1; }
+.kn-edge.left { left: -11px; background: linear-gradient(to right, var(--st-page) 12%, transparent); }
+.kn-edge.right { right: -11px; background: linear-gradient(to left, var(--st-page) 12%, transparent); }
+:root[data-layout="compact"] .kn-edge { display: none; }
 .kn-turn { position: absolute; top: 50%; width: 56px; height: 56px; margin-top: -28px; border: 0; border-radius: 50%; background: var(--st-control-solid); color: var(--st-text); opacity: 0; cursor: pointer; transition: opacity .15s; }
 .kn-turn.left { left: -4px; }
 .kn-turn.left svg { transform: rotate(180deg); }
