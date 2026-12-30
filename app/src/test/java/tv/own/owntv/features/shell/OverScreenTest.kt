@@ -47,7 +47,8 @@ class OverScreenTest {
             )
             TapBeside { closed++ }
             Box(
-                Modifier.besideMenu().width(100.dp).fillMaxHeight().testTag(PANEL).panelEndLine(Color.White).keepsTaps(),
+                Modifier.besideMenu().width(100.dp).fillMaxHeight().testTag(PANEL)
+                    .panelEndLine(Color.White).keepsTaps(),
             )
         }
     }

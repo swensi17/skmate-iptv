@@ -386,7 +386,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
         <error line="409" column="11" source="standard:property-naming" />
-        <error line="620" column="1" source="standard:kdoc" />
+        <error line="621" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="107" column="5" source="standard:spacing-between-declarations-with-comments" />

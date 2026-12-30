@@ -284,7 +284,8 @@ fun StageRail(
                 .then(
                     when {
                         // Square and opaque, flush with the edge: what is under it neither shows nor takes a tap.
-                        tvBox -> Modifier
+                        tvBox ->
+                            Modifier
                             .background(if (LocalStagePalette.current.isLight) TvBoxPanelLight else TvBoxMenuFill)
                             .panelEndLine(StageColors.Ink)
                             .keepsTaps()

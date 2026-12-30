@@ -37,7 +37,9 @@ class SettingsTextTest {
         val stage = source("settings/SettingsStage.kt")
         assertFalse("a popup opened from a page is labelled with its path", "LocalPopupEyebrow" in stage)
         val sheet = stage.substringAfter("fun SettingsSheet(").substringBefore(") { content() }")
-        assertEquals("texts above the rows", 1, Regex("""\bText\(|SheetTitle\(""").findAll(sheet).count())
+        assertEquals("texts above the rows", 1, Regex("""\bText\(|pageHead\(""").findAll(sheet).count())
+        val head = stage.substringAfter("private fun pageHead(").substringBefore("\n}\n")
+        assertEquals("the page's name", 1, Regex("""\bText\(""").findAll(head).count())
         assertFalse("the section above the title", "SheetTitle" in stage)
     }
 

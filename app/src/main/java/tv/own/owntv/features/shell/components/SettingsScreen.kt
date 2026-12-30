@@ -1479,12 +1479,13 @@ fun SettingsScreen(
         val recentsEntry = recentsSearchEntry(stringResource(R.string.content_category_recently_watched)) {
             saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.RECENTS
         }
+        val lookEntry = lookSearchEntry()
         // A setting is found by its own name only: "play" lists every setting with "play" in its name.
         val needle = searchQuery.trim().lowercase()
         // Few rows answer to other names too: "Recently watched" is looked for as "history", the channel playing
         // beside the list as "mini" or "window".
         val recentsNamed = searchWordStarts(stringResource(R.string.settings_search_keywords_recent), needle)
-        (entries + recentsEntry + lookSearchEntry() + filmSearchEntries(settingsVm) + videoEntries + screenRowEntries)
+        (entries + recentsEntry + lookEntry + filmSearchEntries(settingsVm) + videoEntries + screenRowEntries)
             .filter { e ->
                 val named = (recentsNamed && e === recentsEntry) || searchWordStarts(e.otherNames, needle)
                 named || e.title.lowercase().contains(needle)
@@ -2322,7 +2323,10 @@ private fun lookSearchEntry(): SettingsSearchEntry {
 @Composable
 private fun motionRootRows(): List<RootRow> {
     val isAuto = MotionPrefs.auto
-    val held = if (MotionPrefs.throttled && isAuto) R.string.settings_motion_auto_off_now else R.string.settings_motion_auto_desc
+    val held = when {
+        MotionPrefs.throttled && isAuto -> R.string.settings_motion_auto_off_now
+        else -> R.string.settings_motion_auto_desc
+    }
     val speed = when (MotionPrefs.speed) {
         MotionPrefs.Speed.FAST -> R.string.motion_speed_fast
         MotionPrefs.Speed.NORMAL -> R.string.motion_speed_normal

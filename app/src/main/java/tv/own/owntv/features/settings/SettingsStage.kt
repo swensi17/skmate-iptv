@@ -63,9 +63,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.shell.keepsTaps
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.features.shell.sideKey
-import tv.own.owntv.features.shell.keepsTaps
 import tv.own.owntv.features.touch.CursorBack
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
@@ -544,12 +544,13 @@ fun SettingsSheet(
             tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
             tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
         ) {
-            Column(Modifier.padding(start = SettingsPageStart).width(settingsPageWidth(screenW, wide)).fillMaxHeight()) {
+            val pageW = settingsPageWidth(screenW, wide)
+            Column(Modifier.padding(start = SettingsPageStart).width(pageW).fillMaxHeight()) {
                 // A sheet with no title starts with its rows.
                 if (title.isEmpty() && headerTools == null) {
                     androidx.compose.foundation.layout.Spacer(Modifier.height(UNTITLED_TOP.mpx))
                 } else {
-                    SheetTitle(title, headerTools)
+                    pageHead(title, headerTools)
                 }
                 // A focus group of its own: if focus is lost inside the sheet (a page closed under it) it
                 // comes back to the first line instead of leaving the sheet with no highlight at all.
@@ -567,7 +568,7 @@ fun SettingsSheet(
 
 /** The title on the page itself, no band behind it, and what stands on its line. */
 @Composable
-private fun SheetTitle(title: String, tools: (@Composable RowScope.() -> Unit)?) {
+private fun pageHead(title: String, tools: (@Composable RowScope.() -> Unit)?) {
     Row(
         Modifier.fillMaxWidth().padding(start = 30.mpx, end = 24.mpx, top = 36.mpx, bottom = 14.mpx),
         verticalAlignment = Alignment.CenterVertically,

@@ -2055,7 +2055,7 @@ fun OwnTVShell(
                 }
             }
           }
-            // Settings (and More, which opens it) takes the whole screen: the clock and the playlist pill would sit on its title.
+            // Settings, and More which opens it, take the whole screen: the clock would lie over their rows.
             if ((selectedSection != MainSection.SETTINGS && selectedSection != MainSection.MORE) || !tv.own.owntv.features.settings.SettingsAsSidePanel) {
             tv.own.owntv.features.shell.components.StageStatusCluster(
                 continuePill = continueTarget?.let { target ->
