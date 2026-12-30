@@ -108,6 +108,9 @@ describe("the library's plates", () => {
     expect(alpha(of("./kino.css", ".kn-over", "background"))).toBe(0.72);
     expect([".kn-card.kn-v", ".kn-card.kn-b", ".kn-card.kn-w", ".kn-card.kn-s", ".kn-card.kn-c"].map((x) => px(x, "width"))).toEqual([196, 600, 396, 236, 334]);
   });
+  it("have a frame that is seen on the light page: the page's own dark colour, not the grey plate", () => {
+    expect(of("./kino.css", ':root[data-theme="light"] .kn-card:focus .kn-pic', "box-shadow")).toBe("0 0 0 3px var(--st-page), 0 0 0 7px var(--st-accent)");
+  });
   it("take the width of their column in a phone's grid of the light look", () => {
     expect(of("./kino.css", ':root[data-layout="compact"] .kn-grid.kn-tiles .kn-card', "width")).toBe("auto");
   });
