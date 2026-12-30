@@ -170,6 +170,17 @@
 .pv-error-frame.framed { overflow: hidden; padding: 0 16px; box-sizing: border-box; }
 .pv-error-quiet-title { margin-top: 0.55em; max-width: 90%; font-size: var(--err-title, 47px); font-weight: 700; line-height: 1.25; color: #fff; }
 
+/* Skip the ad or the intro: dark over any picture; its line fills until it goes by itself. Lit while the controls are hidden, as OK presses it then. */
+.vod-skip { position: absolute; right: 50px; bottom: 64px; z-index: 6; height: 76px; padding: 0 34px; border: 0; border-radius: 18px; overflow: hidden; background: rgba(24, 26, 29, .9); color: #fff; font: 600 26px/1 var(--st-font); cursor: pointer; animation: fade var(--enter-ms) linear both; }
+.vod-skip.up { right: 80px; bottom: 330px; }
+.vod-skip.lit, .vod-skip:focus { background: #e9eaec; color: #121212; box-shadow: none; }
+.vod-skip > span { position: relative; }
+.vod-skip > i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .16); transform-origin: left center; transition: transform 1s linear; }
+.vod-skip.lit > i, .vod-skip:focus > i { background: rgba(0, 0, 0, .14); }
+:root[data-layout="compact"] .vod-skip { right: calc(16px + var(--safe-right, 0px)); bottom: calc(24px + var(--safe-bottom, 0px)); height: 48px; padding: 0 20px; border-radius: 14px; font-size: 16px; }
+:root[data-layout="compact"] .vod-skip.up { right: calc(16px + var(--safe-right, 0px)); bottom: calc(300px + var(--safe-bottom, 0px)); }
+@media (orientation: landscape) { :root[data-layout="compact"] .vod-skip.up { bottom: calc(222px + var(--safe-bottom, 0px)); } }
+
 /* Next episode (NextEpisodeCard): bottom-end 28 dp / 120 dp, max 360 dp, radius 16 dp, padding 18 × 14 dp. */
 .ch-next { position: absolute; right: 50px; bottom: 216px; z-index: 6; max-width: 648px; padding: 25px 32px; border-radius: 29px; background: rgba(0, 0, 0, .55); color: #fff; }
 .ch-next-title { font-size: 25px; font-weight: 600; }

@@ -13,6 +13,7 @@ import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
 import { useSite } from "../state/useSite";
 import { clipOf } from "../state/kino";
+import { SKIP_WAIT_S, skipAt, useSkips } from "../state/skips";
 import { SiteFrame } from "./SiteFrame";
 import {
   AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
@@ -21,6 +22,7 @@ import { FilmHud, type FilmTile } from "./FilmHud";
 import { TransportIcon } from "./TransportIcon";
 import { pcWords } from "../i18n/pcWords";
 import { VodDetails } from "./VodDetails";
+import { kinoWords } from "./kinoWords";
 import { FilmWait, useCome, useFilmLogo } from "./FilmWait";
 import type { VodSource } from "../state/library";
 import { EpisodesDialog, SpeedDialog, speedText } from "./FilmWindows";
@@ -185,6 +187,23 @@ export function VodPlayer(p: Props) {
   // Not from under an open window: the card takes the remote once that is closed.
   useEffect(() => { if (card && !dialog) focusFirst(document, "vod-next-now"); }, [card, dialog === null]);
 
+  // The ads and the intro: a button over the picture that goes by itself once its line has filled. Back leaves the part to
+  // play, and so does winding back into one that was already left.
+  const playing = p.series?.episodes.find((e) => e.id === p.series?.current) ?? null;
+  const marks = useSkips(p.settings.skipParts !== "off" && !p.trailer, p.url, p.item, p.kind, playing, p.settings);
+  const part = begun && !card && !site?.ad ? skipAt(marks, pos / 1000, dur / 1000) : null;
+  const met = useRef<{ from: number; at: number; auto: boolean } | null>(null);
+  const seen = useRef<number[]>([]);
+  const [kept, setKept] = useState<number | null>(null);
+  if (!part) met.current = null;
+  else if (met.current?.from !== part.from) met.current = { from: part.from, at: pos / 1000, auto: part.sure && p.settings.skipParts === "auto" && seen.current.indexOf(part.from) < 0 };
+  useEffect(() => { if (!part) setKept(null); }, [part === null]);
+  useEffect(() => { seen.current = []; }, [p.url]);
+  const skip = part && kept !== part.from && dialog === null && !p.suspended && state !== "failed" ? part : null;
+  const waited = skip && met.current?.auto ? Math.max(0, pos / 1000 - met.current.at) : null;
+  const skipOn = () => { if (!skip) return; seen.current.push(skip.from); if (met.current) met.current.auto = false; pick(skip.to >= dur / 1000 ? dur - 1000 : skip.to * 1000); };
+  useEffect(() => { if (waited !== null && waited >= SKIP_WAIT_S && !paused) skipOn(); }, [waited]);
+
   // The speed: told to the element again whenever a player opens on it (a new source starts at 1). A decoder that takes
   // the number and plays on at its own is found by the clock, and the button leaves.
   const [rate, setRateState] = useState(() => vodSpeed(itemKey));
@@ -286,6 +305,9 @@ export function VodPlayer(p: Props) {
       if (dialog) { if (isBack(e)) { swallow(); if (dialog === "about") closeAbout(); else closeDialog(); } return; }
       const onCard = (document.activeElement as HTMLElement | null)?.closest(".ch-next") !== null;
       if (isBack(e) && e.repeat) return; // a held Back is counted by installDpad (about a second closes the app)
+      // The button is lit whenever nothing else is: OK presses it, Back sends it away.
+      if (skip && !shown && k === "ok") { swallow(); if (!e.repeat) skipOn(); return; }
+      if (skip && !shown && isBack(e)) { swallow(); setKept(skip.from); return; }
       if (isBack(e)) { swallow(); if (card) dismiss(); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
       if (state === "failed" || onCard) return; // the error screen and the card have their own buttons
       if (shown && (k === "rewind" || k === "forward")) { swallow(); seek(k === "rewind" ? -stepS : stepS); wake(); return; }
@@ -314,7 +336,7 @@ export function VodPlayer(p: Props) {
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [state, card, shown, dialog, p.url, p.next, p.prev, paused, stepS, p.suspended]);
+  }, [state, card, shown, dialog, p.url, p.next, p.prev, paused, stepS, p.suspended, skip?.from]);
   useEffect(() => { if (state === "failed") { const id = setTimeout(() => focusFirst(document, "vod-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state]);
   useEffect(() => () => { clearTimeout(hide.current); clearTimeout(windEnd.current); report(); }, []);
 
@@ -346,7 +368,7 @@ export function VodPlayer(p: Props) {
   const free = !failed && !card && dialog === null && !p.suspended && !site?.ad;
   const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (desktop() && !mouse.current.moved() && !shown) return; if (!shown) show("vod-play"); else wake(); } };
   const onPicture = (e: MouseEvent) => {
-    if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, [data-modal]")) return;
+    if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, .vod-skip, [data-modal]")) return;
     mouse.current.clicked(shown);
     if (shown) { clearTimeout(hide.current); setShown(false); } else show("vod-play");
   };
@@ -380,6 +402,12 @@ export function VodPlayer(p: Props) {
             prev={go(p.prev)} next={go(p.next)} onStartOver={() => pick(0)} />
         )}
       </Presence>
+      {skip ? (
+        <button type="button" class={`st-focusable vod-skip${shown ? " up" : " lit"}`} data-focus="vod-skip" onClick={() => { skipOn(); if (shown) show("vod-play"); }}>
+          {waited !== null ? <i style={{ transform: `scaleX(${Math.min(1, (waited + 1) / SKIP_WAIT_S)})` }} /> : null}
+          <span>{kinoWords()[`skip-${skip.kind}`]}</span>
+        </button>
+      ) : null}
       {card && p.next ? (
         <div class="ch-next" role="dialog" aria-label={t("vodNextIn", { n: Math.ceil((left - NEXT_EPISODE_AT_END_MS) / 1000) })}>
           <div class="ch-next-title">{t("vodNextIn", { n: Math.max(0, Math.ceil((left - NEXT_EPISODE_AT_END_MS) / 1000)) })}</div>
