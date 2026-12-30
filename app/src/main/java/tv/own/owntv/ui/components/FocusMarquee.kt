@@ -8,12 +8,13 @@ import tv.own.owntv.ui.theme.mpx
 
 /**
  * A line cut short scrolls to its end while its row has focus, so a long name is read on the TV
- * without opening anything. Idle rows keep their "…"; a line that fits does not move.
+ * without opening anything. Idle rows keep their "…"; a line that fits does not move. It goes round [PASSES] times and
+ * stands: without an end it kept the screen redrawn for as long as the remote lay still.
  */
 fun Modifier.focusMarquee(focused: Boolean): Modifier =
     if (focused) {
         basicMarquee(
-            iterations = Int.MAX_VALUE,
+            iterations = PASSES,
             initialDelayMillis = MARQUEE_DELAY_MS,
             repeatDelayMillis = MARQUEE_DELAY_MS,
         )
@@ -33,5 +34,6 @@ fun Modifier.endlessMarquee(): Modifier = basicMarquee(
 )
 
 private const val ENDLESS_GAP = 72
+private const val PASSES = 2
 private const val MARQUEE_DELAY_MS = 900
 
