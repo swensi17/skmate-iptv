@@ -20,9 +20,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: novoe, run: build, dist: dist, base: "", files: "podg.mjs nazad.mjs rolik.mjs nastoy.mjs molchit.mjs plain.mjs ekrany.mjs tel.mjs ekrany.mjs+tel" }
-          - { name: bylo, run: build, dist: dist, base: e4b65c44, files: "podg.mjs nazad.mjs rolik.mjs molchit.mjs plain.mjs" }
-          - { name: staroe, run: "build:old", dist: dist-old, base: "", files: "podg.mjs nazad.mjs rolik.mjs molchit.mjs ekrany.mjs" }
+          - { name: novoe, run: build, dist: dist, base: "", files: "podg.mjs nazad.mjs molchit.mjs plain.mjs propusk.mjs propusk.mjs+tel" }
+          - { name: bylo, run: build, dist: dist, base: e4b65c44, files: "podg.mjs plain.mjs" }
+          - { name: staroe, run: "build:old", dist: dist-old, base: "", files: "podg.mjs molchit.mjs propusk.mjs" }
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
