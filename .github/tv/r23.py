@@ -1548,13 +1548,16 @@ def okno30():
     def colour(tag):
         time.sleep(3); i=picture(); cv2.imwrite(OUT+f'/ok-{tag}.jpg',cv2.resize(i,(960,540))); a=i[::3,::3].astype(int); return round(float(((a.max(2)-a.min(2))>90).mean()),4)
     fresh(U+'pl.m3u'); base={}
+    def window():
+        # the last channel may be on by itself, and one more OK would open the full screen
+        start(); onrow(); time.sleep(8); c=colour('try')
+        if c<.05: key(23,wait=9)
     for z in ('FIT','ORIGINAL','SCALE_135','FILL'):
         store('default_zoom',z); got={}
-        start(); onrow(); key(23,wait=9); got['window']=colour(z+'-window'); away(-2); got['settings']=colour(z+'-settings')
-        full(); got['full']=colour(z+'-full'); key(23,wait=5); got['panel']=colour(z+'-panel'); key(21,wait=4); got['groups']=colour(z+'-groups')
+        window(); got['window']=colour(z+'-window'); say('list',onlist()); away(-2); got['settings']=colour(z+'-settings'); key(20,23,wait=3); got['deeper']=colour(z+'-deeper')
+        window(); key(21,wait=4); got['groups']=colour(z+'-groups')
         say(z,got); base=base or got
-        for k in got:
-            if k!='full': ok(f'{z} {k}: the video stays in its window',got[k]<=base[k]*1.12+.01,got[k],'whole',base[k])
+        for k in got: ok(f'{z} {k}: the video stays in its window',.02<got[k]<=base[k]*1.12+.01,got[k],'whole',base[k])
     ok('alive',alive())
 def tel30():
     cards(); phone(U+'cards.m3u'); snap('tk-start'); ok('the tab of the library',tab('Кино|Медиатека')); time.sleep(8); r=snap('tk-top'); t=texts(r); ok('the rows are there','Топ-10' in t,t[:400])
