@@ -175,7 +175,7 @@ internal class KinoViewModel(
         var isFirst = true
         return library.changes(of.first, of.second).mapLatest {
             // A playlist being loaded counts anew all the time.
-            if (!isFirst) delay(SETTLE_MS)
+            delay(8_000L)
             isFirst = false
             Own(of, library.films(of.first, of.second, store.known()))
         }

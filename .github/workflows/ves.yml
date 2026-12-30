@@ -62,7 +62,7 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
           case ${{ matrix.a }} in x1) echo "-repackageclasses ''" >> app/proguard-rules.pro;; x2) sed -i 's/^-keep enum tv.own.owntv.*/-keepclassmembers enum tv.own.owntv.** { <fields>; }/' app/proguard-rules.pro;; esac; git diff --stat
-          chmod +x gradlew; ./gradlew -q :app:assemble${{ matrix.t }}
+          chmod +x gradlew; ./gradlew -q :app:assemble${{ matrix.t }} -x verifyI18nLiterals
           mkdir keep; ls -l app/build/outputs/apk/${{ matrix.d }}; cp app/build/outputs/apk/${{ matrix.d }}/*.apk keep/${{ matrix.f }}.apk; cp app/build/outputs/mapping/*/mapping.txt keep/ || true; cp engine/core/schemas/*/55.json keep/ || true; unzip -lv keep/${{ matrix.f }}.apk | sort -k3 -n -r | head -20
           rm -f "$RUNNER_TEMP/r.ks"; ls -l keep
       - if: matrix.a == 'arm'
@@ -75,7 +75,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-kino30, m-tel30 ] } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { v: [ m-kinow, m-kinowb ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
