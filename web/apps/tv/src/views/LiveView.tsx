@@ -113,6 +113,8 @@ export interface LiveEntry {
   enter: () => boolean;
   /** The categories beside the menu close and the channel row gets the focus; false when they were not open. */
   closeBeside: () => boolean;
+  /** The pointer brought the menu out: the categories come too, to be pressed, and go when it leaves them. */
+  showBeside: () => void;
   /** Full screen again with what goes on in the picture; false when it follows the cursor and says nothing of what was watched. */
   back: () => boolean;
 }
@@ -719,10 +721,18 @@ export function LiveView(p: Props) {
   };
   const catsRef = useRef(catsOpen);
   catsRef.current = catsOpen;
+  /** The categories came out for a pointer passing the edge: they go when it is past them, a focus on the list stays there. */
+  const byPointer = useRef(false);
+  if (!catsOpen) byPointer.current = false;
+  const pointerPast = () => {
+    if (!byPointer.current) return;
+    if (document.activeElement?.closest(".home-cats")) closeCats(); else setCatsOpen(false);
+  };
   if (p.entry) {
     p.entry.current = {
       enter: () => (catsRef.current ? focusSelectedCategory() : focusCurrentRow()),
       closeBeside: () => { if (!catsRef.current) return false; closeCats(); return true; },
+      showBeside: () => { if (compact || catsRef.current) return; byPointer.current = true; setCatsOpen(true); },
       back: () => {
         if (p.left && p.onOpenLeft) { p.onOpenLeft(shown, leftAt.current ?? p.left.at); return true; }
         if (!manual || !preview) return false;
@@ -1067,10 +1077,10 @@ export function LiveView(p: Props) {
       </div>
 
       {/* A press outside the categories closes them and does nothing else. */}
-      <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} aria-hidden="true" />
+      <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} onMouseMove={pointerPast} aria-hidden="true" />
       {/* Built once and only shown and hidden (2.6.3), over the list: no long first frame on ◀. */}
       {(
-          <aside class={`home-cats${catsOpen ? " open" : ""}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void} onKeyUp={onCatsKeyUp as unknown as (e: Event) => void}
+          <aside class={`home-cats${catsOpen ? " open" : ""}${compact ? "" : `${cols ? " cols" : ""}${pvClass}`}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void} onKeyUp={onCatsKeyUp as unknown as (e: Event) => void}
             onFocusIn={onCatsFocus as unknown as (e: Event) => void} onFocusOut={() => setCatFocus(null)}>
             <div class="home-cats-title">
               {t("homeCategories")}
