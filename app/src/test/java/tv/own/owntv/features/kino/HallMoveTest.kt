@@ -16,6 +16,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -107,6 +108,9 @@ class HallMoveTest {
             (System.nanoTime() - from) / 1_000
         }.sorted()[TIMES / 2]
         println("read, mcs: ${spent { KinoReader.hallOf(text) }}; rows, mcs: ${spent { kinoRows(hall.films, hall) }}")
+        val last = LastMade<List<KinoRow>>()
+        val first = last.of(hall) { kinoRows(hall.films, hall) }
+        println("rows of a hall opened again, mcs: ${spent { assertSame(first, last.of(hall) { kinoRows(hall.films, hall) }) }}")
         assertTrue(rows.size > 15)
     }
 
@@ -122,7 +126,8 @@ class HallMoveTest {
             val films = List(FILMS) { n ->
                 JSONObject(
                     mapOf(
-                        "id" to "m$n", "n" to "Фильм $n", "p" to "/poster$n.jpg", "b" to "/still$n.jpg", "y" to 1990 + n % 36,
+                        "id" to "m$n", "n" to "Фильм $n",
+                        "p" to "/poster$n.jpg", "b" to "/still$n.jpg", "y" to 1990 + n % 36,
                         "s" to "studios", "r" to 5 + n % 5, "v" to 100 + n * 7, "h" to n % 300, "yt" to listOf("key$n"),
                         "g" to listOf(genres[n % genres.size], genres[n / 9 % genres.size]),
                         "o" to listOf("s${n % STUDIOS}"), "x" to listOf("k${n % SETS}", "k${n / 5 % SETS}"),

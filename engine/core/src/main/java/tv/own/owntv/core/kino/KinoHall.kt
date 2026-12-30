@@ -139,11 +139,13 @@ class KinoHall(
     }
 
     /** Where YouTube is closed: what plays there, of any year. The rows, the counts and the search are all made of this. */
-    internal fun whereClosed(): KinoHall =
+    internal fun whereClosed(): KinoHall = closed
+    private val closed: KinoHall by lazy {
         KinoHall(
             ofAnyYear.mapNotNull { it.whereClosed }, studios, sets, tubes.mapNotNull(KinoTube::whereClosed), plan,
             top.mapNotNull { it.whereClosed },
         )
+    }
 
     companion object {
         val None = KinoHall(emptyList(), emptyList(), emptyList())
