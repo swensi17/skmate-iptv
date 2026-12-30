@@ -124,3 +124,64 @@ describe("the film hall", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("каналы YouTube", () => {
+  const memory = () => { const m = new Map<string, string>(); vi.stubGlobal("localStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } }); };
+  const clip = (n: number) => [`key${String(n).padStart(8, "0")}`, `Ролик ${n}`, 60 * n, "2026-12"];
+  const film = { id: "m1", k: "m", n: "Фильм", y: 2000, g: [], c: [], m: 90, r: null, v: 0, p: "/a.jpg", b: null, d: "", s: "studios", yt: ["abcdefghijk"] };
+  const list = JSON.stringify({ films: [film], tubes: [{ id: "UC1", n: "Топлес", c: 130, v: Array.from({ length: 20 }, (_, i) => clip(i)) }] });
+  it("первый канал стоит рядом широких карточек, без него каталог прежний", async () => {
+    vi.resetModules();
+    memory();
+    const k = await import("./kino"), hall = await k.kinoHall(async () => list), rows = k.rowsOf(hall.films, {}, hall);
+    const row = rows.find((r) => r.id === "tube-UC1") as import("./kino").KinoRow;
+    expect([row.name, row.look, row.items.length, row.tube?.count]).toEqual(["Топлес", "wide", 20, 130]);
+    expect(k.isClip(row.items[0] as object)).toBe(true);
+    expect((row.items[0] as { url?: string }).url).toBe("yt:key00000000");
+    expect(k.rowsOf(hall.films, {}, { studios: [], sets: [] }).some((r) => r.id.indexOf("tube-") === 0)).toBe(false);
+  });
+  it("страницы догружаются по одной, без повторов, и после обрыва просятся снова", async () => {
+    vi.resetModules();
+    memory();
+    const k = await import("./kino"), x = (await k.kinoHall(async () => list)).tubes?.[0] as import("./kino").KinoTube, asked: string[] = [];
+    const ask = async (url: string) => { asked.push(url.replace(/.*tube-/, "")); const n = Number(/-(\d+)\.json/.exec(url)?.[1]); return JSON.stringify({ c: 130, v: Array.from({ length: n === 2 ? 10 : 60 }, (_, i) => clip(n * 60 + i)) }); };
+    await expect(k.tubeMore(x, async () => { throw new Error("нет сети"); })).rejects.toThrow();
+    expect(k.tubeHere(x)).toHaveLength(20);
+    expect(await Promise.all([k.tubeMore(x, ask), k.tubeMore(x, ask)])).toEqual([true, true]);
+    expect(await k.tubeMore(x, ask)).toBe(true);
+    expect(await k.tubeMore(x, ask)).toBe(false);
+    expect(await k.tubeMore(x, ask)).toBe(false);
+    expect(asked).toEqual(["UC1-0.json", "UC1-1.json", "UC1-2.json"]);
+    expect(new Set(k.tubeHere(x).map((it) => it.id)).size).toBe(130);
+  });
+  it("категории стоят так, как их расставил автор", async () => {
+    vi.resetModules();
+    memory();
+    const films = Array.from({ length: 30 }, (_, i) => ({ ...film, id: `m${i}`, n: `Фильм ${i}`, y: i === 0 ? 1927 : 2000 + (i % 20), g: [i % 2 ? "комедия" : "драма"], b: "/b.jpg", v: 100 - i, r: 5 }));
+    const text = JSON.stringify({ since: 1990, films, tubes: [
+      { id: "UC1", n: "Топлес", c: 2, v: [clip(1), clip(2)] },
+      { id: "c-0000aaaa", n: "Вечер", c: 1, f: ["m0", "m1"], v: [[...clip(3), "юмор"]] },
+      { id: "c-0000bbbb", n: "Только фильмы", c: 0, f: ["m3"], v: [] },
+      { id: "comedy", n: "Смешное", c: 2, f: [], v: [clip(4), clip(5)] },
+    ], rows: ["c-0000bbbb", "drama", "comedy", "c-0000aaaa", "UC1", "rest"], hid: ["rest"], names: { drama: "Драма" } });
+    const k = await import("./kino"), hall = await k.kinoHall(async () => text), rows = k.rowsOf(hall.films, {}, hall) as Array<import("./kino").KinoRow>;
+    expect(rows.map((r) => [r.id, r.name, r.look])).toEqual([["tube-c-0000bbbb", "Только фильмы", "poster"], ["drama", "Драма", "poster"], ["comedy", "comedy", "wide"], ["tube-c-0000aaaa", "Вечер", "wide"], ["tube-UC1", "Топлес", "wide"]]);
+    const names = (id: string) => rows.find((r) => r.id === id)?.items.map((it) => it.name) ?? [];
+    expect(names("tube-c-0000aaaa")).toEqual(["Фильм 0", "Фильм 1", "Ролик 3"]); // 1927: выбран автором, год не мешает
+    expect(names("comedy").slice(0, 2)).toEqual(["Ролик 4", "Ролик 5"]);
+    expect(names("comedy")).not.toContain("Фильм 1"); // уже стоит в своей категории
+    const own = hall.tubes?.[1] as import("./kino").KinoTube;
+    expect(own.items[0]?.kino.g).toEqual(["юмор"]);
+    expect(k.shelfHere(own)).toHaveLength(3);
+  });
+  it("reads a channel whole for its end, and shows one video begun twice once", async () => {
+    const k = await import("./kino");
+    const x = { id: "UCall", name: "Канал", count: 3, items: [], genres: ["наука"] };
+    await k.tubeAll(x, async () => JSON.stringify({ c: 3, v: [1, 2, 3].map((n) => [`keyall0000${n}`, `Ролик ${n}`, 60, "2026-12"]) }));
+    expect(k.tubeHere(x).length).toBe(3);
+    expect(k.tubeHere(x)[0]?.kino.g).toEqual(["наука"]);
+    expect(await k.tubeMore(x, async () => { throw new Error("не спрашивается"); })).toBe(false);
+    const one = { item: { url: "yt:a" }, n: 1 }, same = { item: { url: "yt:a" }, n: 2 }, show = { item: {}, n: 3 };
+    expect(k.begunOnce([one, same, show, show]).map((r) => r.n)).toEqual([1, 3, 3]);
+  });
+});

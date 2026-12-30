@@ -261,7 +261,8 @@ export function PlaylistCorner(p: { mark: { name: string; color: string }; on: b
   );
 }
 
-export function Marquee(p: { class: string; text: string; tail?: string; on: boolean }) {
+/** [endless]: the line goes round without a stop, as the player's title does. */
+export function Marquee(p: { class: string; text: string; tail?: string; on: boolean; endless?: boolean }) {
   // A live broadcast's title (#950): its invisible mark drawn as a red dot before the text.
   const live = liveTitle(p.text);
   const box = useRef<HTMLSpanElement>(null);
@@ -271,7 +272,7 @@ export function Marquee(p: { class: string; text: string; tail?: string; on: boo
     if (!p.on) return;
     const id = setTimeout(() => {
       const el = box.current;
-      if (el && el.scrollWidth > el.clientWidth + 1) setRun(Math.round(el.clientWidth / 3));
+      if (el && el.scrollWidth > el.clientWidth + 1) setRun(p.endless ? 72 : Math.round(el.clientWidth / 3));
     }, MARQUEE_DELAY_MS);
     return () => clearTimeout(id);
   }, [p.on, p.text, p.tail]);
@@ -283,7 +284,7 @@ export function Marquee(p: { class: string; text: string; tail?: string; on: boo
     const d = (first?.offsetWidth ?? 0) + run;
     const move = (d / MARQUEE_PX_S) * 1000;
     const total = move + MARQUEE_DELAY_MS;
-    const anim = el.animate(
+    const anim = p.endless ? el.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-d}px)` }], { duration: move, iterations: Infinity, easing: "linear" }) : el.animate(
       [{ transform: "translateX(0)" }, { transform: `translateX(${-d}px)`, offset: move / total }, { transform: `translateX(${-d}px)` }],
       { duration: total, iterations: Infinity, easing: "linear" },
     );

@@ -3,6 +3,9 @@ import { isWatched, seasonsOf, type Episode } from "@skmate/core";
 import { focusFirst, Icon, Option, Popup, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
 import { SPEEDS } from "../state/speed";
+import type { Settings } from "../state/settings";
+import { kinoWords } from "./kinoWords";
+import { skipChoices } from "./skipChoices";
 import { compactLayout } from "./PlayerChrome";
 import { episodeLabel } from "./episodeLabel";
 
@@ -16,6 +19,15 @@ export function SpeedDialog(p: { value: number; onPick: (rate: number) => void; 
   return (
     <Popup title={t("vodSpeed")} width={640} onClose={p.onClose}>
       {SPEEDS.map((v) => <Option key={v} id={`sp-${v}`} title={speedText(v)} checked={v === p.value} onClick={() => p.onPick(v)} />)}
+    </Popup>
+  );
+}
+
+export function SkipDialog(p: { value: Settings["skipParts"]; onPick: (v: Settings["skipParts"]) => void; onClose: () => void }) {
+  useEffect(() => { setTimeout(() => focusFirst(document, `sk-${p.value}`), 30); }, []);
+  return (
+    <Popup title={kinoWords().skipSet as string} width={640} onClose={p.onClose}>
+      {skipChoices().map((x) => <Option key={x.v} id={`sk-${x.v}`} title={x.name} checked={x.v === p.value} onClick={() => p.onPick(x.v)} />)}
     </Popup>
   );
 }

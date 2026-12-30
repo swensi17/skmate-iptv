@@ -115,7 +115,7 @@ export const REASON_TEXT: Record<FailureReason, Key> = {
   mixed: "plReasonMixed", http400: "plReason400", ssl: "plReasonSsl", format: "plReasonFormat", network: "plReasonNetwork",
 };
 
-export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: string; reason?: FailureReason | null; frame?: { x: number; y: number; w: number; h: number } | null }) {
+export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: string; reason?: FailureReason | null; /** Its own words, when it is no channel. */ title?: string; frame?: { x: number; y: number; w: number; h: number } | null }) {
   const offline = offlineNow();
   const kind = offline ? "internet" : "signal";
   // 2.5.8: behind the channel panel the failure stands in the middle of the picture's window, its mark and headline.
@@ -141,7 +141,7 @@ export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: 
       <div class="pv-error-col">
         <ErrorArt kind={kind} />
         {/* One line: the reason once it is known (a 404, a 403, no answer), else that the channel is silent. */}
-        <div class="pv-error-title">{t(offline ? "tbErrInternet" : p.reason ? REASON_TEXT[p.reason] : "tbErrSignal")}</div>
+        <div class="pv-error-title">{!offline && p.title ? p.title : t(offline ? "tbErrInternet" : p.reason ? REASON_TEXT[p.reason] : "tbErrSignal")}</div>
         <button class="pv-error-btn" data-focus={p.retryId} onClick={p.onRetry}>{t("tbRetry")}</button>
       </div>
     </div>

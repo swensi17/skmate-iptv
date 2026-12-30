@@ -129,7 +129,7 @@
 .set-label { padding: 18px 8px 6px; font-size: 19px; font-weight: 700; color: var(--st-dim); }
 .set-mini > .set-label:first-child { padding-top: 0; }
 .set-pills { display: flex; flex-wrap: wrap; padding-top: 2px; }
-.set-pill { flex: none; height: 46px; padding: 0 18px; margin: 0 8px 8px 0; border-radius: 13px; background: var(--st-control); color: var(--st-muted);
+.set-pill { flex: none; height: 46px; padding: 0 18px; margin: 0 8px 8px 0; border-radius: var(--st-r-focus); background: var(--st-control); color: var(--st-muted);
   font-size: 18px; font-weight: 700; white-space: nowrap; }
 .set-pill.on:not(:focus) { background: rgba(var(--st-blue-rgb), 0.18); box-shadow: inset 0 0 0 1.5px rgba(var(--st-blue-rgb), 0.6); color: var(--st-blue); }
 
@@ -143,7 +143,7 @@
 /* Info cards (StageInfoCard): radius 16, 24/20 inside, icon 34, title 26/800, label 15/700, body 20/500. */
 .set-pad { padding: 0 18px; }
 .set-cards { margin-top: 22px; }
-.set-card { display: flex; align-items: center; width: 100%; padding: 20px 24px; margin-bottom: 10px; border-radius: 16px; background: var(--st-control); color: var(--st-text); text-align: left; }
+.set-card { display: flex; align-items: center; width: 100%; padding: 20px 24px; margin-bottom: 10px; border-radius: var(--st-r-focus); background: var(--st-control); color: var(--st-text); text-align: left; }
 .set-card.plain { margin-bottom: 0; }
 .set-card.plain:not(:focus) { background: none; }
 .set-card-icon { flex: none; display: flex; margin-right: 20px; color: var(--st-text); }
@@ -181,13 +181,13 @@
 /* 1240 wide, radius 30, 40 inside, never closer than 40 to the screen's edge; grows from 0.94 as it fades in. Popup size and popup text size apply. */
 /* 2.5.7: the answer's window in the middle of the screen: the question with ✕, then the text, 26 px, scrolled by ▲ ▼. */
 .hlp-card { --fs: var(--fs-popup, 1); --tl: var(--tl-popup, 1); --ic: var(--ic-popup, 1); zoom: var(--popup-zoom, 1); display: flex; flex-direction: column; width: 1180px; max-width: calc(100% - 80px);
-  max-height: calc(100% - 120px); padding: 40px 44px 44px; border-radius: 28px; background: var(--st-page);
+  max-height: calc(100% - 120px); padding: 40px 44px 44px; border-radius: var(--st-r-focus); background: var(--st-page);
   box-shadow: var(--st-card-shadow); font-family: var(--st-font); animation: hlp-grow 220ms var(--st-ease) both; }
 @keyframes hlp-grow { from { transform: scale(0.94); } to { transform: none; } }
 .hlp-head { flex: none; display: flex; align-items: flex-start; margin-bottom: 26px; }
 .hlp-title { flex: 1 1 0%; min-width: 0; font-size: 34px; font-weight: 800; line-height: 1.25; color: var(--st-text); }
 button.hlp-close { flex: none; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: -6px -8px 0 24px;
-  border: 0; border-radius: 14px; background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-text); font: 700 26px var(--st-font); cursor: pointer; }
+  border: 0; border-radius: var(--st-r-focus); background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-text); font: 700 26px var(--st-font); cursor: pointer; }
 button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .hlp-text { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .hlp-text::-webkit-scrollbar { display: none; }
@@ -196,7 +196,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .hlp-line.path { font-weight: 700; }
 .hlp-line.step { display: flex; align-items: flex-start; }
 .hlp-line-text { flex: 1 1 0%; min-width: 0; }
-.hlp-step { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -1px 16px 0 0; border-radius: 50%;
+.hlp-step { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -1px 16px 0 0; border-radius: var(--st-r-focus);
   background: var(--st-accent); color: #fff; font-size: 22px; font-weight: 800; }
 .hlp-k, .hlp-i { font-weight: 700; }
 /* The path sketch: the first screen's name, then a row per step (each 10 further in), the last lit white with OK. */
@@ -218,7 +218,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 
 /* Popups opened from the sheet. */
 .set-qr { display: flex; flex-direction: column; align-items: center; padding: 0 18px; }
-.set-qr-box { padding: 12px; border-radius: 16px; background: #ffffff; line-height: 0; }
+.set-qr-box { padding: 12px; border-radius: var(--st-r-focus); background: #ffffff; line-height: 0; }
 .set-qr-addr { margin-top: 16px; font-size: 22px; font-weight: 700; color: var(--st-text); }
 .set-danger { color: var(--st-danger); }
 .st-focusable:focus .set-danger { color: var(--st-danger); }
@@ -281,12 +281,12 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 /* One colour window for the accent and the focus highlight (ColorWindow.tsx, Android ColorPickerPopup): solid. */
 .cw-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
   background: var(--st-scrim); animation: st-fade-in var(--st-popup-ms) linear both; }
-.cw { width: 1120px; padding: 32px 36px 30px; box-sizing: border-box; border-radius: var(--st-r-popup); background: var(--st-card-fill);
+.cw { width: 1120px; padding: 32px 36px 30px; box-sizing: border-box; border-radius: var(--st-r-focus); background: var(--st-card-fill);
   color: var(--st-text); font-family: var(--st-font); box-shadow: var(--st-card-shadow); }
 .cw-title { font-size: 36px; font-weight: 800; letter-spacing: -.5px; margin-bottom: 24px; }
 .cw-main { display: flex; align-items: flex-start; }
 .cw-grid { flex: none; width: 590px; display: flex; flex-wrap: wrap; justify-content: flex-start; }
-.cw-cell { flex: none; width: 110px; height: 112px; margin: 0 10px 10px 0; padding: 8px 4px; box-sizing: border-box; border: 0; border-radius: 14px;
+.cw-cell { flex: none; width: 110px; height: 112px; margin: 0 10px 10px 0; padding: 8px 4px; box-sizing: border-box; border: 0; border-radius: var(--st-r-focus);
   background: rgba(255, 255, 255, .05); color: var(--st-muted); display: flex; flex-direction: column; align-items: center; font-family: inherit; outline: none; }
 .cw-cell:nth-child(5n) { margin-right: 0; }
 .cw-cell.on { box-shadow: inset 0 0 0 2px var(--st-text); }
@@ -297,8 +297,8 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .cw-label { display: block; width: 100%; max-height: 2.44em; margin-top: 6px; overflow: hidden; text-align: center;
   font-size: 14px; font-weight: 600; line-height: 1.22; word-wrap: break-word; overflow-wrap: break-word; }
 .cw-pick { flex: 1 1 0%; margin-left: 28px; min-width: 0; }
-.cw-sv { position: relative; display: block; width: 100%; height: 250px; padding: 0; border: 0; border-radius: 14px; overflow: visible; outline: none; }
-.cw-sv-white, .cw-sv-black { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 14px; pointer-events: none; }
+.cw-sv { position: relative; display: block; width: 100%; height: 250px; padding: 0; border: 0; border-radius: var(--st-r-focus); overflow: visible; outline: none; }
+.cw-sv-white, .cw-sv-black { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: var(--st-r-focus); pointer-events: none; }
 .cw-sv-white { background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0)); }
 .cw-sv-black { background: linear-gradient(to top, #000, rgba(0, 0, 0, 0)); }
 .cw-hue { position: relative; display: block; width: 100%; height: 30px; margin-top: 18px; padding: 0; border: 0; border-radius: 15px; outline: none;
@@ -310,12 +310,12 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .cw-hint { margin-top: 18px; font-size: 18px; line-height: 1.4; color: var(--st-muted); }
 .cw-bottom { display: flex; align-items: center; margin-top: 28px; }
 .cw-code { position: relative; display: flex; align-items: center; width: 520px; height: 72px; padding: 0 20px; box-sizing: border-box;
-  border-radius: 14px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }
+  border-radius: var(--st-r-focus); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }
 .cw-code:focus-within { box-shadow: inset 0 0 0 3px var(--st-blue); }
 .cw-code-label { flex: none; font-size: 18px; color: var(--st-muted); margin-right: 14px; }
 .cw-code-input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: var(--st-text); font: 700 24px var(--st-font); letter-spacing: 1px; }
 .cw-code-dot { flex: none; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
-.cw-btn { height: 72px; margin-left: 16px; padding: 0 30px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .08); color: var(--st-text);
+.cw-btn { height: 72px; margin-left: 16px; padding: 0 30px; border: 0; border-radius: var(--st-r-focus); background: rgba(255, 255, 255, .08); color: var(--st-text);
   font: 700 21px var(--st-font); outline: none; white-space: nowrap; }
 .cw-btn.primary { flex: 1 1 auto; }
 .cw-btn:focus { background: var(--st-focus-plate, #fff); color: #121212; }
@@ -333,13 +333,13 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .tgw-addr { margin: 2px 0 20px; font-size: 18px; font-weight: 600; color: var(--st-text); }
 .tgw > .st-pbutton { width: 320px; }
 .tgw-qr { position: relative; }
-.tgw-mark { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -32px 0 0 -32px; padding: 6px; border-radius: 50%; background: #fff; }
+.tgw-mark { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -32px 0 0 -32px; padding: 6px; border-radius: var(--st-r-focus); background: #fff; }
 .tgw-mark > .social-mark { display: block; width: 52px; height: 52px; margin: 0; }
 /* Choices: a thin line between them (none next to the focused one), the "recommended" tag readable at a distance. */
 .set-choice { position: relative; margin-bottom: 0; }
 .set-choice + .set-choice::before { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 1px; background: var(--st-divider, rgba(255, 255, 255, .1)); }
 .set-choice:focus::before, .set-choice:focus + .set-choice::before { display: none; }
-.set-choice .set-rec { flex: none; margin-left: 14px; padding: 5px 12px; border-radius: var(--st-r-tag, 6px); font-size: 18px; font-weight: 800; letter-spacing: 0.04em; }
+.set-choice .set-rec { flex: none; margin-left: 14px; padding: 5px 12px; border-radius: var(--st-r-focus); font-size: 18px; font-weight: 800; letter-spacing: 0.04em; }
 
 /* The Settings list's new marks (DuoMark): thin outlines, so a little larger than a plain mark, in the same 32 px
    column so the names stay on their line. */
@@ -375,7 +375,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 /* «Кнопки плеера»: the row's plate spans the sheet edge to edge, like every plate of the editor; the small move arrows sit on it, at its end. */
 .set-trow { position: relative; width: calc(100% + 48px); margin: 0 -24px; }
 .set-editor .set-trow > .set-choice { width: 100%; margin: 0; padding-right: 146px; }
-.set-tarrow { position: absolute; top: 50%; margin-top: -26px; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; background: none; color: var(--st-muted); border-radius: 12px; }
+.set-tarrow { position: absolute; top: 50%; margin-top: -26px; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; background: none; color: var(--st-muted); border-radius: var(--st-r-focus); }
 .set-tarrow.d { right: 24px; }
 .set-tarrow.u { right: 82px; }
 .set-choice:focus ~ .set-tarrow { color: #121212; }

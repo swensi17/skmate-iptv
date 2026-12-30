@@ -80,7 +80,8 @@ import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
 import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
-import { clipOf, HERE, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+import { isClip, clipOf, HERE, begunOnce, isKino, kinoSource, stillOf, useKinoOff, type KinoItem } from "./state/kino";
+import { clipQueue } from "./state/clipQueue";
 import { FilmClip } from "./views/TrailerPlayer";
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
@@ -147,7 +148,7 @@ export function App() {
   // A film or an episode full screen, and the card it was opened from.
   const [vodPlay, setVodPlay] = useState<{
     key: string; title: string; subtitle?: string; url: string; headers?: Record<string, string>; startMs: number;
-    meta: Omit<Progress, "positionMs" | "durationMs" | "at">; next?: { label: string; play: () => void } | null; prev?: { label: string; play: () => void } | null;
+    meta: Omit<Progress, "positionMs" | "durationMs" | "at">; next?: { label: string; pic?: string | undefined; as?: "episode" | "part" | "show" | "list" | undefined; play: () => void } | null; prev?: { label: string; pic?: string | undefined; play: () => void } | null;
     episodes?: Episode[];
     /** A trailer over its film's page: it keeps no place, and one that does not open gives way to the next of [rest]. */
     trailer?: { rest: readonly string[] };
@@ -658,6 +659,17 @@ export function App() {
       meta: { kind: "movie", itemId: m.id, name: m.name, poster: m.poster, item: m },
     });
   };
+  // A channel's video has the videos beside it in its list: the next one plays by itself, the keys go to both.
+  useEffect(() => {
+    const it = vodPlay?.meta.item, url = vodPlay?.url;
+    if (!it || !url || vodPlay?.trailer || !isClip(it)) return;
+    let live = true;
+    void clipQueue(it as Movie).then(({ prev, next, as }) => {
+      const to = (m: Movie | null) => (m ? { label: m.name, pic: m.poster, play: () => playMovie(m, 0) } : null);
+      if (live) setVodPlay((cur) => (cur && cur.url === url ? { ...cur, next: next ? { ...to(next)!, as } : null, prev: to(prev) } : cur));
+    }, () => undefined);
+    return () => { live = false; };
+  }, [vodPlay?.url]);
   const playTrailer = (item: Movie | Show, kind: "movie" | "series", name: string, keys: readonly string[]) => {
     if (keys.length === 0) return;
     setVodPlay({
@@ -1116,7 +1128,7 @@ export function App() {
           onProgress={(positionMs, durationMs) => !vodPlay.trailer && saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
           onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={sheet || prompt !== null || asking}
           library={vod ? { source: vod, onOpen: (item, kind) => { setVodPlay(null); setProgressTick((n) => n + 1); openVod(item, kind); } } : undefined}
-          item={vodPlay.meta.item} kind={vodPlay.meta.kind} onOpenSettings={() => openSheet(null, "menu")}
+          item={vodPlay.meta.item} kind={vodPlay.meta.kind} onOpenSettings={() => openSheet(null, "menu")} onSkipParts={(skipParts) => setSettings((cur) => ({ ...cur, skipParts }))}
           favorite={isMarked(filmMarks, placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId)}
           onFavorite={() => setFilmMarks(toggleFilmMark(placeOf(vodPlay.meta.itemId), vodPlay.meta.kind, vodPlay.meta.itemId))}
           series={vodPlay.episodes ? { episodes: vodPlay.episodes, current: vodPlay.meta.episodeId ?? "", places: episodePlaces, play: (e) => {
@@ -1232,7 +1244,7 @@ export function App() {
         {section === "kino" ? (
           <KinoView own={hallOwn} lists={hallLists} onSources={() => openSheet("playlists", "screen")}
             marked={hallMarked} anyMarked={filmMarks.length > 0}
-            continued={continueWatching(FILMS).filter((r) => isKino(r.itemId)).concat(continueRow).sort((x, y) => y.at - x.at)}
+            continued={begunOnce(continueWatching(FILMS).filter((r) => isKino(r.itemId)).concat(continueRow).sort((x, y) => y.at - x.at))}
             onOpen={(item, kind) => openVod(item, kind)} onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
         {vod || details ? filmsOpened(details).map((d, i, all) => (
