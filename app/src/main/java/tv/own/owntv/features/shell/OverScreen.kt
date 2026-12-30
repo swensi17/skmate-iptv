@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import tv.own.owntv.features.shell.components.TvBoxPanels
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.mpx
 
 /**
@@ -54,14 +55,10 @@ internal fun railAlpha(hidden: Boolean, at: Float, fades: Boolean): Float = when
 }
 
 /**
- * The channel goes on playing, heard and not seen, while Settings are open over the channels screen. Set to false, it
- * stops there and starts again on the way back: this line is all there is to change.
+ * Whether the channels screen may play its channel. When it is [here], on top, always. Under Settings the channel is
+ * heard and not seen, and with the [light] look it stops, to start again on the way back: this line is the whole rule.
  */
-private const val CHANNEL_PLAYS_UNDER_SETTINGS = true
-
-/** Whether the channels screen may play its channel: always when it is [here], on top, and under Settings if so set. */
-internal fun channelPlays(here: Boolean, underSettings: Boolean = CHANNEL_PLAYS_UNDER_SETTINGS): Boolean =
-    here || underSettings
+internal fun channelPlays(here: Boolean, light: Boolean = DevicePerf.lite): Boolean = here || !light
 
 /** Laid out all the time, but drawn only while [seen]: under a page over the whole screen it is work for nothing. */
 internal fun Modifier.drawnWhile(seen: Boolean): Modifier = drawWithContent { if (seen) drawContent() }

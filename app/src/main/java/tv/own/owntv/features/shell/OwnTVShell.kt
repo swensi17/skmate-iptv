@@ -1193,6 +1193,10 @@ fun OwnTVShell(
         }
         if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE) homeVm.stopPreview()
     }
+    // Under Settings the channel may have to stop, and starts again by itself when the channels are back on top.
+    val underSettings = TvBoxNav && (selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS)
+    val isChannelHeld = underSettings && playerMode == PlayerMode.NONE && !channelPlays(here = false)
+    LaunchedEffect(isChannelHeld) { if (isChannelHeld) liveVm.holdPreview() }
 
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
         if (selectedSection == MainSection.HOME && playerMode == PlayerMode.NONE && (activeProfileId?.let { it >= 0 } == true)) {

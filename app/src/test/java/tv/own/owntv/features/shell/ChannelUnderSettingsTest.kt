@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,8 +26,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import tv.own.owntv.ui.theme.DevicePerf
 
-/** The channel under Settings: whether it plays is one setting in the code, and it is never drawn. */
+/** The channel under Settings: it plays or stops by the look, and it is never drawn. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -34,16 +36,21 @@ class ChannelUnderSettingsTest {
     @get:Rule
     val screen = createAndroidComposeRule<ComponentActivity>()
 
+    @After
+    fun back() = DevicePerf.pick(DevicePerf.Look.AUTO)
+
     @Test
     fun `on its own screen the channel always plays`() {
-        assertTrue(channelPlays(here = true, underSettings = false))
-        assertTrue(channelPlays(here = true, underSettings = true))
+        assertTrue(channelPlays(here = true, light = false))
+        assertTrue(channelPlays(here = true, light = true))
     }
 
     @Test
-    fun `under Settings the one constant decides, and today it plays`() {
-        assertFalse(channelPlays(here = false, underSettings = false))
+    fun `under Settings it is heard with the full look and stops with the light one`() {
+        DevicePerf.pick(DevicePerf.Look.FULL)
         assertTrue(channelPlays(here = false))
+        DevicePerf.pick(DevicePerf.Look.LIGHT)
+        assertFalse(channelPlays(here = false))
     }
 
     @Test
