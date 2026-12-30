@@ -83,7 +83,7 @@ import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
 import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { clipQueue } from "./state/clipQueue";
-import { lookTube, useSitesHere } from "./state/rutube";
+import { lookTube, pictureOn, useSitesHere, whenCalm } from "./state/rutube";
 import { tryRutube } from "./state/kino";
 import { FilmClip } from "./views/TrailerPlayer";
 import { talkOf } from "./views/clips";
@@ -620,11 +620,10 @@ export function App() {
   // Whether YouTube opens here is known before the hall is entered.
   useSitesHere();
   useEffect(() => { const id = setTimeout(() => { void lookTube(kinoNews); }, 3_000); return () => clearTimeout(id); }, []);
-  // Long after the start, and so again: it asks once a day and only on a TV.
-  useEffect(() => {
-    const first = setTimeout(() => { void tryRutube(); }, 60_000), id = setInterval(() => { void tryRutube(); }, 3_600_000);
-    return () => { clearTimeout(first); clearInterval(id); };
-  }, []);
+  // Once a day, on a TV alone, and only while nothing plays and nobody presses anything.
+  const watchingNow = useRef(false);
+  watchingNow.current = !!(playing || vodPlay || multiview);
+  useEffect(() => whenCalm(tryRutube, () => watchingNow.current || pictureOn()), []);
   const filmShare = useMemo(() => (sheet && pl.channels.length > 0 ? pl.channels.filter((c) => c.media !== undefined).length / pl.channels.length : 0), [sheet, pl.channels]);
   const libraries = useMemo(() => pl.store.list.filter((x) => isLibrary(x) && kinoAway.indexOf(x.id) < 0), [pl.store.list, kinoAway]);
   const films = useFilms(libraries, settings.plEvery, pl.renewed, hideAdult);

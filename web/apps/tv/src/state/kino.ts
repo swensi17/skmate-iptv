@@ -209,11 +209,11 @@ function shown(hall: KinoHall): KinoHall {
 /** Tells that the hall is to be taken anew: YouTube closed here or opened, Rutube plays or no longer. */
 export const onHall = onTube;
 /** Once a day on a TV: does Rutube's player open there by now. One of the hall's own films is what it is asked with. */
-export const tryRutube = (): Promise<void> => lookRutube(async () => {
+export const tryRutube = (calm?: () => boolean): Promise<void> => lookRutube(async () => {
   await kinoHall();
   const all = await kept, one = (all?.every ?? []).map((it) => urls(it.kino).concat(it.kino.rt ?? []).find((x) => ON_RUTUBE.test(x))).find((x) => !!x);
   return one ? one.slice(4) : null;
-}, kinoNews);
+}, kinoNews, Date.now(), calm);
 
 /** The same video stands in one of the channels. */
 export const isKnownClip = (hall: Pick<KinoHall, "tubes">, it: KinoItem): boolean => "url" in it && (hall.tubes ?? []).some((x) => tubeHere(x).some((v) => (v as Movie).url === (it as Movie).url));
