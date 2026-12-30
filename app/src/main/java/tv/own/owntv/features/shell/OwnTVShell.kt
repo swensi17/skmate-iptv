@@ -353,7 +353,6 @@ fun OwnTVShell(
     // TV-box look: the guide over the full-screen picture, opened from the player's tiles.
     var showGuideOverlay by remember { mutableStateOf(false) }
     // How far the categories column has pushed the channel panel and the picture right.
-    val panelInset = remember { androidx.compose.animation.core.Animatable(0.dp, androidx.compose.ui.unit.Dp.VectorConverter) }
     // How far the full-screen picture has moved into the channel panel's corner — read by the picture's
     // layout and by the panel's window, so both move in the same frame without recomposing anything.
     val playerDock = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -981,17 +980,15 @@ fun OwnTVShell(
         railIdleHidden -> tv.own.owntv.features.shell.components.RailState.HIDDEN
         else -> tv.own.owntv.features.shell.components.RailState.CAPSULE
     }
-    // The open TV-box menu's width, by which the screen moves right while it is open.
-    val menuPushTarget = if (TvBoxNav && railState == tv.own.owntv.features.shell.components.RailState.OPEN) {
+    // The open TV-box menu lies over the screen's start: this much of it.
+    val menuWidth = if (TvBoxNav && railState == tv.own.owntv.features.shell.components.RailState.OPEN) {
         tv.own.owntv.features.shell.components.tvBoxMenuWidth(navSize)
     } else {
         0.dp
     }
     androidx.compose.runtime.SideEffect {
-        tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth = menuPushTarget
+        tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth = menuWidth
     }
-    // A function: read here, its value made the whole shell anew on every frame of the menu's way.
-    val menuPush = rememberMenuPush(menuPushTarget)
     // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
     // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
     val playlistLabel = when {
@@ -1612,8 +1609,8 @@ fun OwnTVShell(
               // TV-box look: OK on a menu item opens that screen and the menu closes, focus in the screen —
               // also on the screen already open, which before only re-selected it and left the menu up.
               if (TvBoxNav && section != MainSection.SEARCH) {
-                  // Settings over the channels: the categories beside the list close with it, or the whole screen stays
-                  // pushed to the right and the clock and weather go off its edge.
+                  // Settings over the channels: the categories over the list close with it, or they are still
+                  // there on the way back.
                   if (section == MainSection.MORE || section == MainSection.SETTINGS) {
                       if (tv.own.owntv.features.shell.components.TvBoxPanels.besideOpen) tv.own.owntv.features.shell.components.TvBoxPanels.closeBeside++
                   }
@@ -1704,8 +1701,6 @@ fun OwnTVShell(
                                         tv.own.owntv.features.shell.components.railDockedReserve(navSize)
                                     } else 0.dp,
                                 )
-                                // TV-box style the open menu pushes the screen to the right, as one strip.
-                                .pushedFromStart(menuPush)
                                 // ◀ with nothing further left in the content goes back to the rail, however the
                                 // content was entered. The D-pad search alone missed it whenever the open rail
                                 // overlapped the content's left edge, which left Back as the only way out.
@@ -2130,9 +2125,7 @@ fun OwnTVShell(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        // Read at layout time: a padding here recomposed the whole screen on every
-                        // frame of the menu's slide, which is what made it stutter on slower TVs.
-                        .offset { androidx.compose.ui.unit.IntOffset(menuPush().roundToPx(), 0) }
+                        .offset(x = menuWidth)
                         .pointerInput(entry) {
                             detectTapGestures {
                                 menuTappedAway = true
@@ -2355,7 +2348,7 @@ fun OwnTVShell(
             // laid out at that size (a SurfaceView ignores layer scaling), and comes back when it closes.
             val docked = TvBoxNav && isFull && zapSource == MainSection.LIVE_TV && (showChannelList || showHistoryList)
             val videoDock = rememberVideoDock(
-                docked, docked && showCategoryBrowser, playerDock, panelInset, menuPush,
+                docked, playerDock,
             )
             val pictureAt = if (drmHere) tv.own.owntv.features.drm.rememberDrmPicture { drmBox } else videoDock
             // "Promote Preview": a Live channel playing on ExoPlayer renders the ExoPlayer surface — in BOTH
@@ -2743,7 +2736,6 @@ fun OwnTVShell(
                 // Left — the playing channel's own provider category.
                 if (showChannelList && isLiveChannel) {
                     if (TvBoxNav) {
-                      Box(Modifier.pushedFromStart(menuPush)) {
                       PanelEnter(fromX = -48f) {
                         TvBoxPlayerPanels(
                             liveVm = liveVm,
@@ -2755,20 +2747,16 @@ fun OwnTVShell(
                             railItems = browserRailItems,
                             railCounts = browserRailCounts,
                             categoriesOpen = showCategoryBrowser,
-                            inset = panelInset.value,
-                            // Read inside the panel: its window narrows with the menu, the shell stays as it is.
-                            menuShift = menuPush(),
                             categoriesWidth = CategoriesColumnWidth,
                             dockProgress = { playerDock.value },
                             onClose = { showChannelList = false },
                             // The picture first comes back from its corner, then shrinks into the preview:
                             // both at once resized the video surface faster than some decoders follow.
                             // The menu opens where the viewer is: over the picture, which stays playing.
-                            // The same side menu as on the home screen: it slides in from the left and moves
-                            // the channels, the categories and the picture aside; nothing closes under it.
+                            // The same side menu as on the home screen: it slides in from the left over the
+                            // channels, the categories step out from under it; nothing closes or moves besides.
                             onOpenMenu = openPlayerMenu,
                         )
-                      }
                       }
                     } else if (showCategoryBrowser) {
                         // Second Left — every Live TV category (dark glass over the picture in the TV-box look).

@@ -431,11 +431,11 @@
         <error line="316" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
-        <error line="2596" column="35" source="standard:wrapping" />
-        <error line="3144" column="19" source="standard:property-naming" />
-        <error line="3159" column="1" source="standard:kdoc" />
-        <error line="3165" column="19" source="standard:property-naming" />
-        <error line="3166" column="19" source="standard:property-naming" />
+        <error line="2589" column="35" source="standard:wrapping" />
+        <error line="3132" column="19" source="standard:property-naming" />
+        <error line="3147" column="1" source="standard:kdoc" />
+        <error line="3153" column="19" source="standard:property-naming" />
+        <error line="3154" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -484,7 +484,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt">
-        <error line="118" column="1" source="standard:kdoc" />
+        <error line="121" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -496,8 +496,8 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="202" column="9" source="standard:property-naming" />
-        <error line="203" column="9" source="standard:property-naming" />
+        <error line="190" column="9" source="standard:property-naming" />
+        <error line="191" column="9" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />

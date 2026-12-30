@@ -128,9 +128,6 @@ internal fun TvBoxPlayerPanels(
     railItems: List<LiveRailItem>,
     railCounts: Map<LiveKey, Int>,
     categoriesOpen: Boolean,
-    inset: Dp,
-    /** The open side menu's push: the panels move by it, and the picture's window narrows by it. */
-    menuShift: Dp,
     categoriesWidth: Dp,
     dockProgress: () -> Float,
     onClose: () -> Unit,
@@ -177,7 +174,6 @@ internal fun TvBoxPlayerPanels(
                 if (startChannel == null) startChannel = previewChannel
                 liveVm.ensurePlaying(ch)
             }.takeIf { previewOn && dwellOn && watched == null }, // resting on a row does not end the archive
-            inset = inset, menuShift = menuShift, categoriesOpen = categoriesOpen,
             onChannelMenu = { channelMenu = it },
             // The channel's archive under the picture: OK on an aired programme plays it.
             archiveFor = liveVm::catchupProgrammes,
@@ -216,8 +212,9 @@ internal fun TvBoxPlayerPanels(
         }
     }
     if (categoriesOpen) {
+        TapBeside { liveVm.hideCategoryBrowser() }
         TvBoxCategoryColumn(
-            modifier = Modifier.slideInFromLeft(categoriesOpen),
+            modifier = Modifier.besideMenu().slideInFromLeft(categoriesOpen, fades = false),
             railItems = railItems,
             railCounts = railCounts,
             currentKey = categoryKey,
@@ -336,26 +333,15 @@ private val GuideScrim = Color(0xC7000000)
 
 /**
  * The full-screen picture's layout while the channel panel is open: laid out at the in-between size from
- * the whole screen to the panel's corner ([progress] 0 → 1), moved right by the categories column when
- * [besideCategories] (animated in [inset], which the panel reads for its own window). A SurfaceView
- * ignores layer scaling, so the size itself is animated.
+ * the whole screen to the panel's corner ([progress] 0 → 1). The categories and the menu open over the panel, and
+ * the picture stays as it is. A SurfaceView ignores layer scaling, so the size itself is animated.
  */
 @Composable
 internal fun rememberVideoDock(
     docked: Boolean,
-    besideCategories: Boolean,
     progress: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
-    inset: androidx.compose.animation.core.Animatable<Dp, androidx.compose.animation.core.AnimationVector1D>,
-    /** The side menu's push (eased): the docked picture moves aside with the panels and narrows. */
-    menuShift: () -> Dp = { Dp(0f) },
 ): Modifier {
     val spec = androidx.compose.animation.core.tween<Float>(DockAnimMs, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-    androidx.compose.runtime.LaunchedEffect(besideCategories) {
-        inset.animateTo(
-            if (besideCategories) CategoriesColumnWidth else Dp(0f),
-            androidx.compose.animation.core.tween(DockAnimMs, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        )
-    }
     androidx.compose.runtime.LaunchedEffect(docked) { progress.animateTo(if (docked) 1f else 0f, spec) }
     // The panel's guide open over the list: the picture steps right and narrows with it, in the guide's own time.
     val guideShift by androidx.compose.animation.core.animateDpAsState(
@@ -377,14 +363,11 @@ internal fun rememberVideoDock(
         } else {
             fun lerp(a: Float, b: Float) = a + (b - a) * t
             val dock = tv.own.owntv.features.shell.components.TvBoxDock
-            // The menu pushes the panels aside: the picture narrows to stay on screen, and the panel's window
-            // narrows with it (TvBoxChannelPanel's menuShift), so the two never part.
-            // The categories' width is left out: they take their room from the list, the picture stays as it is.
-            val dockW = dock.width(w.toDp(), menuShift() + guideShift)
+            val dockW = dock.width(w.toDp(), guideShift)
             val dw = lerp(w.toFloat(), dockW.toPx()).roundToInt().coerceAtLeast(1)
             val dh = lerp(h.toFloat(), (dockW * 9f / 16f).toPx()).roundToInt().coerceAtLeast(1)
             val p = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(dw, dh))
-            val x = lerp(0f, (dock.Left + menuShift() + guideShift).toPx()).roundToInt()
+            val x = lerp(0f, (dock.Left + guideShift).toPx()).roundToInt()
             // The corner is at the end of the line, beside the list: in Arabic on the left.
             layout(w, h) { p.placeRelative(x, lerp(0f, dock.Top.toPx()).roundToInt()) }
         }
@@ -399,7 +382,7 @@ private val DockAnimMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smooth
  * motion setting the side menu and a channel opening use; at once when that setting is off.
  */
 @Composable
-private fun Modifier.slideInFromLeft(key: Any): Modifier {
+private fun Modifier.slideInFromLeft(key: Any, fades: Boolean = true): Modifier {
     val time = tv.own.owntv.ui.theme.MotionPrefs.layerMs(PANEL_SLIDE_MS)
     val shift = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(if (time > 0) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(shift) {
@@ -411,7 +394,7 @@ private fun Modifier.slideInFromLeft(key: Any): Modifier {
             ),
         )
     }
-    return slidOverEnd { -shift.value * 0.25f }.graphicsLayer { alpha = 1f - shift.value }
+    return slidOverEnd { -shift.value * 0.25f }.graphicsLayer { alpha = if (fades) 1f - shift.value else 1f }
 }
 
 private const val PANEL_SLIDE_MS = 240

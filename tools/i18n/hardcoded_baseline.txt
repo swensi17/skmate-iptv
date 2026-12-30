@@ -189,6 +189,7 @@
 2	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	#FFFFFF
 1	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	MagicNumber
 4	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_vout
+1	app/src/main/java/tv/own/owntv/features/shell/OverScreen.kt	FunctionNaming
 2	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	ktlint:standard:property-naming
 1	app/src/main/java/tv/own/owntv/features/shell/components/MediaDetailsScreen.kt	\0
 2	app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt	menu

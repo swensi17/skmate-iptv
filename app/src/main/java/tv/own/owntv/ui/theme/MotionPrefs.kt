@@ -40,8 +40,6 @@ object MotionPrefs {
     /** One switch for everything that moves: the side menu, a channel opening, the panels over the picture. */
     val smooth: Boolean get() = active
 
-    /** One rule for the menu and every panel: they slide where the device keeps up, appear at once where not. */
-    val smoothMenu: Boolean get() = smooth
     val smoothPlayer: Boolean get() = smooth
     var speed by mutableStateOf(Speed.NORMAL)
         private set
