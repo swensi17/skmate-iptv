@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.kino.KinoFilms
 import tv.own.owntv.core.kino.KinoGoing
+import tv.own.owntv.core.kino.KinoRow
 import tv.own.owntv.core.kino.KinoTiles
 
 /** The kept catalogue at once, then what the author changes while it is looked at ([isSeen]), not in the background. */
