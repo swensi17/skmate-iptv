@@ -2,7 +2,7 @@ import fs from "node:fs"; import { lab, sleep } from "./lab.mjs";
 /* node zamer.mjs <dist> <tag> <out.json> [profile] */
 const [dist, tag, out, prof] = process.argv.slice(2); const only = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 const early = `(()=>{const m=window.__m={long:[],fr:[],on:false,at:{}};try{new PerformanceObserver(l=>{for(const e of l.getEntries())m.long.push([e.startTime,e.duration])}).observe({entryTypes:["longtask"]})}catch(e){}
-let p=0;const f=t=>{if(m.on&&p)m.fr.push(t-p);p=t;if(m.look&&!m.at[m.look]){if(document.querySelector(m.look))m.at[m.look]=performance.now()}requestAnimationFrame(f)};m.look='[data-focus^="ch-"]';requestAnimationFrame(f)})();`;
+let p=0;const f=t=>{if(m.on&&p)m.fr.push(t-p);p=t;if(m.look&&!m.at[m.look]){if(m.look==="@"?((document.elementFromPoint(960,620)||document.body).closest(".kn-card")):document.querySelector(m.look))m.at[m.look]=performance.now()}requestAnimationFrame(f)};m.look='[data-focus^="ch-"]';requestAnimationFrame(f)})();`;
 fs.copyFileSync(new URL("./v1.json", import.meta.url), "v1.json"); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
 const L = await lab({ dist, N: 20000, G: 1500, port: 8951, boot: 100, first: 6, early, set: { preview: false } });
 const R = {}; const q = L.ev;
@@ -23,7 +23,7 @@ const seg = async (name, f) => {
 const hold = async (k, n, step = 100) => { const t = Date.now(), all = []; for (let i = 0; i < n; i++) { all.push(L.down(k, i > 0)); await sleep(step); } await Promise.all(all); await L.up(k); return { ms: Date.now() - t - n * step }; };
 /** Separate presses, each to its frame. */
 const steps = async (k, n) => { let sum = 0, most = 0; for (let i = 0; i < n; i++) { const t = Date.now(); await L.down(k); await q(`new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))`); const d = Date.now() - t; sum += d; most = Math.max(most, d); await L.up(k); await sleep(60); } return { step: Math.round(sum / n), stepMax: most }; };
-const open = (nav, sel) => async () => { await q(`__m.at={};__m.look=${JSON.stringify(sel)};__m.t0=performance.now();document.querySelector('[data-focus="nav-${nav}"]').click()`); await until(sel); return { open: Math.round(await q(`__m.at[__m.look]-__m.t0`)) }; };
+const open = (nav, sel) => async () => { await q(`__m.at={};__m.look=${JSON.stringify(sel)};__m.t0=performance.now();document.querySelector('[data-focus="nav-${nav}"]').click()`); await until(sel === "@" ? ".kn-row .kn-card" : sel); await sleep(sel === "@" ? 1500 : 0); return { open: Math.round(await q(`__m.at[__m.look]-__m.t0`)) }; };
 try {
   await until('[data-focus^="ch-"]'); await L.send("Performance.enable");
   R.first = { ms: Math.round(await q(`__m.at[__m.look]`)) }; await quiet(3000, 90000);
@@ -38,7 +38,7 @@ try {
   await seg("media-vpravo-niz", () => hold("ArrowRight", 10)); await seg("media-shag", () => steps("ArrowUp", 15));
   await seg("epg-otkryt", open("guide", '[data-focus="guide-grid"]')); await L.shot(`${tag}-epg.jpg`);
   await q(`document.querySelector('[data-focus="guide-grid"]').focus()`); await seg("epg-vpravo20", () => hold("ArrowRight", 20)); await seg("epg-vniz40", () => hold("ArrowDown", 40));
-  await seg("kanaly-otkryt", open("live", '[data-focus^="ch-"]')); await seg("media-snova", open("kino", '.kn-row .kn-card')); await seg("kanaly-snova", open("live", '[data-focus^="ch-"]'));
+  await seg("kanaly-otkryt", open("live", '[data-focus^="ch-"]')); await seg("media-snova", open("kino", "@")); await seg("kanaly-snova", open("live", '[data-focus^="ch-"]'));
   await q(`document.querySelector('[data-focus="nav-kino"]').click()`); await sleep(1500); await L.shot(`${tag}-snova.jpg`);
   const look = () => q(`JSON.stringify({f:document.activeElement?.dataset?.focus??null,top:document.querySelector(".kn-page").scrollTop,h:document.querySelector(".kn-page").scrollHeight,left:document.activeElement?.closest?.(".kn-strip")?.scrollLeft,rows:Array.from(document.querySelectorAll(".kn-row")).filter(r=>r.querySelector(".kn-card")).length,cards:document.querySelectorAll(".kn-card").length})`);
   await q(`(()=>{const p=document.querySelector(".kn-page").getBoundingClientRect();Array.from(document.querySelectorAll(".kn-card")).find(x=>x.getBoundingClientRect().top>p.top+100)?.focus()})()`); await hold("ArrowRight", 14, 120); await sleep(600); const x1 = await look();
