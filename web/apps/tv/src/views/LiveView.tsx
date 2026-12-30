@@ -35,6 +35,7 @@ import { GroupIcon, StageIcon } from "./GroupIcon";
 import { ChannelRow } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
 import { previewClass, previewSizeOf, tilesAcross } from "./previewSize";
+import { leftOfCats } from "../platform/giveBack";
 import { canTake } from "../state/handOver";
 import type { LeftArchive } from "../state/leftArchive";
 import { SearchEntry } from "./EntryRow";
@@ -113,6 +114,8 @@ export interface LiveEntry {
   enter: () => boolean;
   /** The categories beside the menu close and the channel row gets the focus; false when they were not open. */
   closeBeside: () => boolean;
+  /** The pointer brought the menu out: the categories come too, to be pressed, and go when it leaves them. */
+  showBeside: () => void;
   /** Full screen again with what goes on in the picture; false when it follows the cursor and says nothing of what was watched. */
   back: () => boolean;
 }
@@ -719,10 +722,18 @@ export function LiveView(p: Props) {
   };
   const catsRef = useRef(catsOpen);
   catsRef.current = catsOpen;
+  /** The categories came out for a pointer passing the edge: they go when it is past them, a focus on the list stays there. */
+  const byPointer = useRef(false);
+  if (!catsOpen) byPointer.current = false;
+  const pointerPast = () => {
+    if (!byPointer.current) return;
+    if (document.activeElement?.closest(".home-cats")) closeCats(); else setCatsOpen(false);
+  };
   if (p.entry) {
     p.entry.current = {
       enter: () => (catsRef.current ? focusSelectedCategory() : focusCurrentRow()),
       closeBeside: () => { if (!catsRef.current) return false; closeCats(); return true; },
+      showBeside: () => { if (compact || catsRef.current) return; byPointer.current = true; setCatsOpen(true); },
       back: () => {
         if (p.left && p.onOpenLeft) { p.onOpenLeft(shown, leftAt.current ?? p.left.at); return true; }
         if (!manual || !preview) return false;
@@ -803,7 +814,8 @@ export function LiveView(p: Props) {
     catStop.current?.();
     catStop.current = null;
     const catFocus = catRest.current;
-    if (!catsOpen || catFocus === null || catFocus === group || menu !== null || catLayer !== null) return;
+    // Nor under a pointer the categories came out for: it may only be on its way over them, a press picks one.
+    if (!catsOpen || byPointer.current || catFocus === null || catFocus === group || menu !== null || catLayer !== null) return;
     // Not under a held ▲ ▼: the pause before a remote's first repeat is as long as this rest.
     let off: (() => void) | undefined;
     const id = setTimeout(() => { off = runGate.wait(() => { memory.channel = preview?.id ?? null; setGroup(catFocus); }); }, CATEGORY_FOLLOW_MS);
@@ -912,6 +924,7 @@ export function LiveView(p: Props) {
     if (r.to !== null) all[r.to]?.focus();
   };
   const onCatsKey = (e: KeyboardEvent) => {
+    byPointer.current = false; // the remote has taken over
     const k = catKeyOf(catEl());
     if (hasCatMenu(k)) {
       // OK held (or the Menu key) opens the category menu; a short OK picks it on the release.
@@ -924,6 +937,8 @@ export function LiveView(p: Props) {
     }
     if (pagingDirection(e) !== 0 && catPager.current.down(e)) { stop(e); return; }
     if (key(e, "ArrowRight", 39)) { stop(e); closeCats(); return; }
+    // The list lies under them, a little further to the left: ◀ would find its rows before the menu.
+    if (key(e, "ArrowLeft", 37) && !compact && !(document.activeElement instanceof HTMLInputElement)) { stop(e); leftOfCats(document.activeElement)?.focus(); return; }
     const dir = key(e, "ArrowUp", 38) ? -1 : key(e, "ArrowDown", 40) ? 1 : 0;
     if (dir === 0) return;
     stop(e);
@@ -1067,10 +1082,10 @@ export function LiveView(p: Props) {
       </div>
 
       {/* A press outside the categories closes them and does nothing else. */}
-      <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} aria-hidden="true" />
+      <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} onMouseMove={pointerPast} aria-hidden="true" />
       {/* Built once and only shown and hidden (2.6.3), over the list: no long first frame on ◀. */}
       {(
-          <aside class={`home-cats${catsOpen ? " open" : ""}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void} onKeyUp={onCatsKeyUp as unknown as (e: Event) => void}
+          <aside class={`home-cats${catsOpen ? " open" : ""}${compact ? "" : `${cols ? " cols" : ""}${pvClass}`}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void} onKeyUp={onCatsKeyUp as unknown as (e: Event) => void}
             onFocusIn={onCatsFocus as unknown as (e: Event) => void} onFocusOut={() => setCatFocus(null)}>
             <div class="home-cats-title">
               {t("homeCategories")}

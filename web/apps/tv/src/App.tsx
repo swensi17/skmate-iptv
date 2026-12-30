@@ -316,6 +316,10 @@ export function App() {
     document.addEventListener("mousemove", onMove, { passive: true });
     return () => document.removeEventListener("mousemove", onMove);
   }, []);
+  // Out for a pointer, the menu brings the categories to be pressed; the remote comes to it from them.
+  useEffect(() => {
+    if (railOpen && !document.activeElement?.closest(".tb-rail") && document.querySelector("main.content.home-on:not(.sheet-open)")) liveEntry.current?.showBeside();
+  }, [railOpen]);
   useEffect(() => { saveFavorites(favorites); }, [favorites]);
   // Favourites saved by the tvg-id alone move to the channel they stood for (2.6.2), once the playlist is in.
   // Once the whole list is in (not again for each part of it shown while a stored copy is read).
@@ -1333,7 +1337,8 @@ export function App() {
       {section === "live" && settings.festive && festiveSeason() && !OLD_TV && settings.motion !== "off" ? <Festive snow /> : null}
       {/* After the page in the document, so a plain "first control" is never in the menu. The side menu (StageRail.kt, TV-box): out of sight until ◀ brings the focus to it; then an 84-wide strip at the
           left edge, over the screen, which stays where it is. "sk" on top, the places in the middle, the profile at the bottom. */}
-      {railOpen && !compact ? <div class="tb-rail-away" aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onClick={pressBeside} /> : null}
+      {railOpen && !compact ? <div class="tb-rail-away" aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onClick={pressBeside}
+        onMouseMove={() => { if (document.querySelector(".home-cats.open") && !document.activeElement?.closest(".tb-rail")) setRailOpen(false, true); /* at once, or a quick press on a category would land here */ }} /> : null}
       <nav
         class={`tb-rail${railOpen ? " open" : ""}`} data-collapsed={railOpen || compact ? undefined : ""}
         onFocusIn={(e) => {

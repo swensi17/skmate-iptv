@@ -254,17 +254,22 @@ button.hp-sched-item:focus, button.hp-sched-item:focus > b { color: #121212; }
 .hp-skel.none i { background: rgba(241, 242, 243, 0.06); }
 .hp-noguide { font-size: 22px; font-weight: 700; color: var(--st-muted); }
 
-/* --- The categories (LiveStage.kt LiveCategories, sheet, TV-box): 405 wide, full height, the page's grey. Android 2.5.2
-   (a90e933): the rows span the strip from edge to edge, their text 30 in as the settings rows; the search keeps 28 each side. --- */
-.home-cats { position: absolute; left: 0; top: 0; bottom: 0; z-index: 3; width: 405px; display: flex; flex-direction: column; padding: 30px 0;
+/* --- The categories (LiveStage.kt LiveCategories, sheet, TV-box): full height, the page's grey, over the whole list column to
+   its right edge, so no end of a row is left showing beside them. What is on them begins at 84, clear of the menu, which
+   comes over the empty edge: nothing of theirs moves for it. The rows' text is 30 in; the search keeps 28 each side. --- */
+.home-cats { position: absolute; left: 0; top: 0; bottom: 0; z-index: 3; width: 852px; display: flex; flex-direction: column; padding: 30px 0 30px 84px; box-sizing: border-box;
   background: var(--st-page); box-shadow: inset -1px 0 0 rgba(var(--st-ink-rgb), 0.16);
   /* Always there, out of sight; it slides over the list, and is there for the focus from the first frame. Hidden, it takes none. */
   transform: translateX(-100%); visibility: hidden; transition: transform 160ms var(--st-ease), visibility 0s linear 160ms; }
 .home-cats.open { transform: none; visibility: visible; transition: transform 160ms var(--st-ease), visibility 0s; }
 :root[data-motion="off"] .home-cats { transition: none; }
-/* The menu over the same edge: the categories slide aside with it, or it would cover the beginnings of their names. */
-/* One pixel under the menu: on a stage scaled by a fraction the list showed through between the two. */
-:root:not([data-layout="compact"]) main.content.menu-pushed .home-cats.open { transform: translateX(83px); }
+/* The list column is narrower beside a larger picture and with three columns. */
+.home-cats.pv-1 { width: 637px; }
+.home-cats.pv-2 { width: 463px; }
+.home-cats.cols { width: 496px; }
+.home-cats.cols.pv-1, .home-cats.cols.pv-2 { width: 456px; }
+/* The menu alone would cut the names of the channels at its edge: it brings the categories out with it. */
+:root:not([data-layout="compact"]) main.content.menu-pushed .home-cats { transform: none; visibility: visible; transition: transform 160ms var(--st-ease), visibility 0s; }
 /* The rest of the screen while they are open: a press there closes them and turns nothing on. */
 .home-cats-scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 3; display: none; }
 .home-cats-scrim.open { display: block; }
@@ -580,7 +585,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .home-skel-row > * + * { margin-left: 12px; }
 /* The categories: a full sheet that rises from the bottom (portrait) or slides in from the left (landscape), under the heading row. */
 :root[data-layout="compact"] .home-cats {
-  left: 0; right: 0; top: var(--hd); bottom: 0; z-index: 8; width: auto; padding: 0 0 var(--u);
+  left: 0; right: 0; top: var(--hd); bottom: 0; z-index: 8; width: auto; padding: 0 0 var(--u); box-sizing: content-box;
   transform: translateY(100%); transition: transform 180ms var(--st-ease), visibility 0s linear 180ms;
 }
 :root[data-layout="compact"] .home-cats.open { transform: none; transition: transform 180ms var(--st-ease), visibility 0s; }
