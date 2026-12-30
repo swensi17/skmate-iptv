@@ -9,6 +9,8 @@ private const val MARKS = "https://nutrokstore.xyz/skmate/tv/logo/kn-"
 private const val CLIP = "yt:"
 private const val SITE = "web:"
 private const val CARD_POSTER = "w342"
+private const val CLIP_STILLS = "https://i.ytimg.com/vi/"
+private const val YEAR = 4
 
 /** The places the hall's own films come from; a viewer's playlist goes by its number. */
 const val KINO_STUDIOS = "studios"
@@ -50,12 +52,21 @@ class KinoItem(
     val channelId: Long? = null,
     /** Put into the catalogue by its author by hand. */
     val isMine: Boolean = false,
+    /** Of a channel's clip: how long it is, and when it came out, "2026-12" or the year alone. */
+    val seconds: Int = 0,
+    val cameOut: String = "",
 ) {
     /** What is loved: the mark weighs as much as those who gave it. */
     val worth: Double = (mark ?: 0.0) * ln(2.0 + votes)
     val hasStill: Boolean get() = stillPath != null
     val isToon: Boolean get() = TOON in genres
     val isParted: Boolean get() = links.size > 1
+
+    /** A clip of a channel ([KinoTube]): no film, and nothing is looked for about it. */
+    val isClip: Boolean get() = key.startsWith(CLIP_KEY)
+
+    /** What a wide card shows; the still of a clip is far larger than its card. */
+    val wide: String? get() = if (isClip) poster else still() ?: poster
 
     fun still(size: String = "w780"): String? = stillPath?.let { picture(size, it) }
 
@@ -64,12 +75,21 @@ class KinoItem(
 
     companion object {
         const val TOON = "мультфильм"
+        internal const val CLIP_KEY = "tube-"
     }
 }
 
 class KinoStudio(val id: String, val name: String, val pic: String?, val group: String = "")
 class KinoSet(val id: String, val name: String, val look: String)
-class KinoHall(val films: List<KinoItem>, val studios: List<KinoStudio>, val sets: List<KinoSet>) {
+class KinoHall(
+    val films: List<KinoItem>,
+    val studios: List<KinoStudio>,
+    val sets: List<KinoSet>,
+    val tubes: List<KinoTube> = emptyList(),
+) {
+    /** The channels go with the studios they stand beside. */
+    fun withoutTubes(): KinoHall = if (tubes.isEmpty()) this else KinoHall(films, studios, sets)
+
     companion object {
         val None = KinoHall(emptyList(), emptyList(), emptyList())
     }
@@ -96,8 +116,46 @@ object KinoReader {
                 KinoStudio(id, row.getString(1), "$MARKS$id.png".takeIf { row.optString(2).isNotEmpty() }, row.optString(3))
             },
             sets = root.optJSONArray("sets").rows().map { KinoSet(it.getString(0), it.getString(1), it.optString(2)) },
+            tubes = root.optJSONArray("tubes").each(JSONArray::optJSONObject).mapNotNull(::tubeOf),
         )
     }
+
+    /** A page of a channel's clips. */
+    fun clipsOf(text: String): List<KinoItem> = clipsOf(JSONObject(text).optJSONArray("v"))
+
+    private fun tubeOf(o: JSONObject): KinoTube? {
+        val clips = clipsOf(o.optJSONArray("v"))
+        val id = o.optString("id")
+        return if (id.isEmpty() || clips.isEmpty()) null else KinoTube(id, o.optString("n"), o.optInt("c"), clips)
+    }
+
+    private fun clipsOf(rows: JSONArray?): List<KinoItem> = rows.each(JSONArray::optJSONArray).mapNotNull { row ->
+        val key = row.optString(0)
+        val name = row.optString(1)
+        if (key.isEmpty() || name.isEmpty()) null else clipOf(key, name, row.optInt(2), row.opt(3) as? String ?: "")
+    }
+
+    private fun clipOf(key: String, name: String, seconds: Int, cameOut: String) = KinoItem(
+        key = KinoItem.CLIP_KEY + key,
+        isSeries = false,
+        name = name,
+        year = cameOut.take(YEAR).toIntOrNull() ?: 0,
+        genres = emptyList(),
+        countries = emptyList(),
+        minutes = null,
+        mark = null,
+        votes = 0,
+        heat = 0,
+        poster = "$CLIP_STILLS$key/hqdefault.jpg",
+        stillPath = "$CLIP_STILLS$key/maxresdefault.jpg",
+        plot = "",
+        from = KINO_STUDIOS,
+        studios = emptyList(),
+        sets = emptyList(),
+        links = listOf(CLIP + key),
+        seconds = seconds,
+        cameOut = cameOut,
+    )
 
     private fun filmOf(o: JSONObject): KinoItem? {
         val links = linksOf(o)
@@ -156,6 +214,9 @@ object KinoReader {
     private fun JSONObject.path(name: String): String? = (opt(name) as? String)?.takeIf { it.startsWith("/") || it.startsWith("https://") }
     private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else List(length(), ::getString)
     private fun JSONArray?.rows(): List<JSONArray> = if (this == null) emptyList() else List(length(), ::getJSONArray)
+    private fun <T : Any> JSONArray?.each(at: JSONArray.(Int) -> T?): List<T> =
+        if (this == null) emptyList() else (0 until length()).mapNotNull { at(it) }
+
     private fun JSONArray.objects(): List<JSONObject> = List(length(), ::getJSONObject)
 }
 

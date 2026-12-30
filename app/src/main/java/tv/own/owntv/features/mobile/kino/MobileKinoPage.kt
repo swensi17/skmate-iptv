@@ -63,7 +63,7 @@ internal fun MobileKinoPage(film: KinoItem, playback: MobilePlayback, onBack: ()
         ui, picture = ui.backdrop != null, actions = rememberKinoActions(film, vm, playback::movie),
         favourite = false, onFavourite = null, onBack = onBack,
         clip = clip, clipKey = meta.trailerToWatch(mode.enrich),
-        more = phoneMore(rememberPageOf(film), mode.enrich, place),
+        more = if (film.isClip) null else phoneMore(rememberPageOf(film), mode.enrich, place),
         rows = { if (film.isParted) item(key = "parts") { Parts(film, vm, playback, clip) } },
     )
 }

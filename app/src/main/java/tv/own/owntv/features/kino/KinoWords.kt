@@ -4,6 +4,7 @@ package tv.own.owntv.features.kino
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.kino.KINO_FAVOURITES
@@ -21,9 +22,8 @@ import tv.own.owntv.core.kino.choices
 import tv.own.owntv.core.kino.cinemaOf
 import tv.own.owntv.core.kino.decadeOf
 import tv.own.owntv.features.movies.title
-import tv.own.owntv.features.title.countryName
+import tv.own.owntv.features.title.countryOf
 
-private const val USSR = "SU"
 private const val GENRE_LEAST = 5
 
 internal val KinoRowId.title: Int
@@ -59,11 +59,13 @@ internal val KinoRowId.title: Int
         KinoRowId.SERIES -> R.string.kino_series
         KinoRowId.WORLD -> R.string.kino_from_world
         KinoRowId.TOONS -> R.string.kino_toons
+        KinoRowId.TUBE -> R.string.kino_clips
     }
 
-/** A row of a playlist's category is called as the category is. */
+/** A row of a playlist's category is called as the category is, a channel's as the channel. */
 @Composable
-internal fun KinoRow.named(): String = (this as? KinoFilms)?.folder?.let { folderName(it) } ?: stringResource(id.title)
+internal fun KinoRow.named(): String = (this as? KinoFilms)?.let { row -> row.tube?.name ?: row.folder?.let { folderName(it) } }
+    ?: stringResource(id.title)
 
 @Composable
 private fun folderName(folder: String): String = when {
@@ -103,8 +105,7 @@ internal fun KinoTile.said(): String {
 }
 
 @Composable
-internal fun kinoCountry(code: String): String =
-    if (code == USSR) stringResource(R.string.kino_ussr) else countryName(code, LocalConfiguration.current.locales[0])
+internal fun kinoCountry(code: String): String = LocalResources.current.countryOf(code, LocalConfiguration.current.locales[0])
 
 /** The filters over the hall, as they stand in their row. */
 internal enum class KinoAsk(val title: Int) {
@@ -123,10 +124,11 @@ internal class KinoChip(val ask: KinoAsk, val text: String, val isOn: Boolean)
 /** One line of a filter's list; [pick] null leads to the settings of the libraries. */
 internal class KinoOption(val text: String, val isChosen: Boolean, val pick: KinoPick?)
 
-/** Inside a studio or a collection the films are of it, whichever source they come from. */
+/** Inside a studio or a collection the films are of it, whichever source they come from; clips have no filters. */
 @Composable
 internal fun kinoChips(view: KinoView, lists: List<KinoList>): List<KinoChip> {
     val pick = view.pick
+    if (pick.tube != null) return emptyList()
     val asks = KinoAsk.entries.filter {
         when (it) {
             KinoAsk.FROM -> !pick.isInside
@@ -188,7 +190,6 @@ internal fun kinoOptions(
     off: Set<String>,
 ): List<KinoOption> {
     val pick = view.pick
-    val any = stringResource(R.string.kino_any)
     return when (ask) {
         KinoAsk.FROM -> {
             val ours = KinoPlaces.filter { it !in off }.map { it to stringResource(placeTitle(it)) }
@@ -203,11 +204,11 @@ internal fun kinoOptions(
         }
         KinoAsk.TYPE -> KinoType.entries.map { KinoOption(stringResource(it.title), it == pick.type, pick.copy(type = it)) }
         KinoAsk.ORDER -> KinoOrder.entries.map { KinoOption(stringResource(it.title), it == pick.order, pick.copy(order = it)) }
-        KinoAsk.GENRE -> listOf(KinoOption(any, pick.genre == null, pick.copy(genre = null))) +
+        KinoAsk.GENRE -> listOf(KinoOption(stringResource(R.string.kino_any), pick.genre == null, pick.copy(genre = null))) +
             values.filterIsInstance<String>().map { KinoOption(capital(it), it == pick.genre, pick.copy(genre = it)) }
-        KinoAsk.DECADE -> listOf(KinoOption(any, pick.decade == null, pick.copy(decade = null))) +
+        KinoAsk.DECADE -> listOf(KinoOption(stringResource(R.string.kino_any_years), pick.decade == null, pick.copy(decade = null))) +
             values.filterIsInstance<Int>().map { KinoOption(decade(it), it == pick.decade, pick.copy(decade = it)) }
-        KinoAsk.COUNTRY -> listOf(KinoOption(any, pick.country == null, pick.copy(country = null))) +
+        KinoAsk.COUNTRY -> listOf(KinoOption(stringResource(R.string.kino_any_country), pick.country == null, pick.copy(country = null))) +
             values.filterIsInstance<String>().map { KinoOption(kinoCountry(it), it == pick.country, pick.copy(country = it)) }
     }
 }

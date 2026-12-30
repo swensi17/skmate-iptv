@@ -15,6 +15,7 @@ private const val UNKNOWN = "x"
 private const val UNKNOWN_FROM = 1L shl 40
 private const val HEX = 16
 private const val DIGITS = 10
+private const val CLIP_BASE = 131
 
 /** A film's number at TMDB; null for one that has none. */
 val KinoItem.tmdbId: Int? get() = if (own == null && !key.startsWith(UNKNOWN)) key.drop(1).toIntOrNull() else null
@@ -27,7 +28,11 @@ fun KinoItem.playId(part: Int): Long = -(playNumber * PARTS + part)
 
 private val KinoItem.playNumber: Long
     get() = tmdbId?.let { it.toLong() * KINDS + (if (isSeries) 1 else 0) }
+        ?: clipNumber.takeIf { isClip }
         ?: (UNKNOWN_FROM + (key.drop(1).toLongOrNull(HEX) ?: key.hashCode().toLong()).mod(UNKNOWN_FROM))
+
+/** A clip has a key of letters: it cannot be read back from the number. */
+private val KinoItem.clipNumber: Long get() = UNKNOWN_FROM + key.fold(0L) { sum, c -> sum * CLIP_BASE + c.code }.mod(UNKNOWN_FROM)
 
 /** Whose [playId] a kept place is, back again: the film's key and the part. */
 fun playedOf(id: Long): Pair<String, Int>? {
@@ -50,7 +55,7 @@ fun KinoItem.asMovie(part: Int = 0): MovieEntity = MovieEntity(
     backdropUrl = still("w1280"),
     year = year.takeIf { it > 0 },
     rating = mark,
-    durationSecs = minutes?.takeIf { !isSeries && !isParted }?.let { it * SECONDS_IN_MINUTE },
+    durationSecs = seconds.takeIf { it > 0 } ?: minutes?.takeIf { !isSeries && !isParted }?.let { it * SECONDS_IN_MINUTE },
     plot = plot.ifBlank { null },
     streamUrl = links.getOrElse(part) { links.firstOrNull().orEmpty() },
     remoteId = "$key:$part",
@@ -91,10 +96,15 @@ fun goingOn(
     val begun = places.filter { it.positionMs > 0 && !it.isSeen }
     if (begun.isEmpty() && shows.isEmpty()) return emptyList()
     val byKey = HashMap<String, KinoItem>()
-    for (film in films) if (!film.isAdult) byKey[film.key] = film
+    val clips = HashMap<Long, KinoItem>()
+    for (film in films) {
+        if (!film.isAdult) byKey[film.key] = film
+        if (film.isClip) clips[film.playId(0)] = film
+    }
     val out = ArrayList<KinoGoing>()
     for (place in begun) {
-        val (key, part) = playedOf(place.itemId) ?: (ownKey(place.itemId, isSeries = false) to 0)
+        val (key, part) = clips[place.itemId]?.let { it.key to 0 }
+            ?: playedOf(place.itemId) ?: (ownKey(place.itemId, isSeries = false) to 0)
         val item = byKey[key]?.takeIf { it.own != null || part in it.links.indices } ?: continue
         out += KinoGoing(item, part, place.share, place.updatedAt)
     }

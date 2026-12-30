@@ -61,6 +61,7 @@ import tv.own.owntv.ui.theme.stageText
  * that their photos are asked for only when it comes on screen. [onEnter]: the cursor came down here.
  */
 internal fun LazyListScope.titleDetails(ui: TitleUi, edge: Dp, more: MoreUi?, onEnter: () -> Unit) {
+    if (ui.isClip) return
     if (ui.hasDetails || ui.waits) known(ui, edge, more, onEnter)
     if (more != null) moreStrips(more, edge, Modifier.onEnter(onEnter))
 }

@@ -44,6 +44,7 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.kino.KINO_STUDIOS
 import tv.own.owntv.core.kino.KinoFilms
 import tv.own.owntv.core.kino.KinoGoing
 import tv.own.owntv.core.kino.KinoHall
@@ -57,13 +58,17 @@ import tv.own.owntv.core.kino.KinoRow
 import tv.own.owntv.core.kino.KinoRowId
 import tv.own.owntv.core.kino.KinoShowPlace
 import tv.own.owntv.core.kino.KinoStore
+import tv.own.owntv.core.kino.KinoTube
 import tv.own.owntv.core.kino.KnownTitles
 import tv.own.owntv.core.kino.asMovie
 import tv.own.owntv.core.kino.cinemaItem
 import tv.own.owntv.core.kino.clipOf
+import tv.own.owntv.core.kino.clipsOf
 import tv.own.owntv.core.kino.goingOn
 import tv.own.owntv.core.kino.isSeen
 import tv.own.owntv.core.kino.kinoRows
+import tv.own.owntv.core.kino.named
+import tv.own.owntv.core.kino.of
 import tv.own.owntv.core.kino.picked
 import tv.own.owntv.core.kino.playId
 import tv.own.owntv.core.kino.tmdbId
@@ -105,17 +110,25 @@ internal class KinoView(
     /** The rows of the first page, the favourites among them. */
     val rows: List<KinoRow> = emptyList(),
     val hasFavourites: Boolean = false,
+    /** The channel it is inside of. */
+    val clips: KinoClips? = null,
 ) {
     /** Whether there are categories to choose from; a studio is not divided into them. */
     val hasFolders: Boolean
         get() = !pick.isInside && (hasFavourites || pick.folder != null || (show as? KinoShow.Ready)?.hasFolders == true)
 
-    /** The studio or the collection it is inside of. */
+    /** The studio, the collection or the channel it is inside of. */
     val inside: String?
-        get() = (show as? KinoShow.Ready)?.hall?.let { hall ->
+        get() = clips?.tube?.name ?: (show as? KinoShow.Ready)?.hall?.let { hall ->
             pick.studio?.let { id -> hall.studios.firstOrNull { it.id == id }?.name }
                 ?: pick.set?.let { id -> hall.sets.firstOrNull { it.id == id }?.name }
         }
+}
+
+/** A channel opened whole: which [pages] of it are here, and whether the last one asked for did not come. */
+internal class KinoClips(val tube: KinoTube, val pages: Int, val isWhole: Boolean, val hasFailed: Boolean) {
+    /** More clips are on their way. */
+    val isWaiting: Boolean get() = !isWhole && !hasFailed
 }
 
 /** A film's page over the hall: ours, or [own] of a playlist. */
@@ -196,12 +209,12 @@ internal class KinoViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), null)
 
     /** The viewer's own films, or null once they have been waited for long enough: the page is drawn whole, not row by row. */
-    private val read: Flow<Own?> = flow {
+    private val ownRead: Flow<Own?> = flow {
         withTimeoutOrNull(OWN_WAIT_MS) { own.filterNotNull().first() }
         emitAll(own)
     }
 
-    private val show: StateFlow<KinoShow> = combine(hall, read, shelf, off, cinema) { hall, own, shelf, off, cinema ->
+    private val show: StateFlow<KinoShow> = combine(hall, ownRead, shelf, off, cinema) { hall, own, shelf, off, cinema ->
         if (shelf == null || off == null) KinoShow.Loading else shown(hall, own, shelf, off, cinema)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), KinoShow.Loading)
 
@@ -218,7 +231,7 @@ internal class KinoViewModel(
             else -> return if (hall == Hall.Failed && !isWaiting) KinoShow.Offline else KinoShow.Loading
         }
         if (films.isEmpty()) return if (isWaiting) KinoShow.Loading else KinoShow.Empty
-        val names = known ?: KinoHall.None
+        val names = (known ?: KinoHall.None).let { if (KINO_STUDIOS in off) it.withoutTubes() else it }
         return KinoShow.Ready(films, names, kinoRows(films, names))
     }
 
@@ -261,11 +274,22 @@ internal class KinoViewModel(
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
 
-    val view: StateFlow<KinoView> = combine(marked, _pick, _query, ::Triple).mapLatest { (marked, pick, query) ->
+    /** What was read of the channels, and whether the last page asked for did not come. */
+    private val hasFailed = MutableStateFlow(false)
+    private val read = combine(store.clips, hasFailed, ::Pair)
+
+    val view: StateFlow<KinoView> = combine(marked, combine(_pick, _query, ::Pair), read, ::Triple).mapLatest { (marked, asked, read) ->
+        val (pick, query) = asked
         val show = marked.show
+        val tube = pick.tube?.let { id -> (show as? KinoShow.Ready)?.hall?.tubes?.firstOrNull { it.id == id } }
         val isAsked = pick.isPicked || query.isNotBlank()
-        val grid = if (show is KinoShow.Ready && isAsked) picked(show.films, pick, query, marked.marks::has) else null
-        KinoView(show, pick, grid, marked.rows, marked.found.isNotEmpty())
+        val grid = when {
+            show !is KinoShow.Ready || !isAsked -> null
+            pick.tube != null -> named(tube?.let(read.first::clipsOf).orEmpty(), query)
+            else -> picked(show.films, pick, query, marked.marks::has)
+        }
+        val clips = tube?.let { KinoClips(it, read.first.of(it)?.pages ?: 0, read.first.of(it)?.isWhole == true, read.second) }
+        KinoView(show, pick, grid, marked.rows, marked.found.isNotEmpty(), clips)
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), KinoView(KinoShow.Loading, KinoPick.None, null))
 
@@ -294,8 +318,8 @@ internal class KinoViewModel(
             ?.let { KinoShowPlace(last.seriesId, 0f, last.updatedAt) }
     }
 
-    val going: StateFlow<List<KinoGoing>> = combine(show, places, shows) { show, places, shows ->
-        if (show is KinoShow.Ready) goingOn(show.films, places.values, shows) else emptyList()
+    val going: StateFlow<List<KinoGoing>> = combine(show, places, shows, store.clips) { show, places, shows, clips ->
+        if (show is KinoShow.Ready) goingOn(show.films + show.hall.tubes.flatMap(clips::clipsOf), places.values, shows) else emptyList()
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), emptyList())
 
     val place = KinoPlace()
@@ -346,12 +370,25 @@ internal class KinoViewModel(
 
     fun choose(pick: KinoPick) {
         place.turned()
+        hasFailed.value = false
+        // What was looked for in a channel is not looked for in the hall: Back leads to the row it was opened from.
+        if (_pick.value.tube != null) _query.value = ""
         _pick.value = pick
     }
 
     fun search(text: String) {
         if (text.isBlank() != _query.value.isBlank()) place.turned()
         _query.value = text
+    }
+
+    /** The next page of the channel on screen. */
+    suspend fun moreClips(tube: KinoTube) {
+        hasFailed.value = !store.moreOf(tube)
+    }
+
+    /** Asks anew for the page that did not come. */
+    fun askAgain() {
+        hasFailed.value = false
     }
 
     /** What a filter offers now; inside a studio or a collection, of its own films. */

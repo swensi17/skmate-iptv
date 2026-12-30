@@ -206,7 +206,7 @@ private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, buttons: @
         Modifier.fillMaxWidth().padding(start = across * EDGE, end = across * EDGE, top = tall * HEAD_TOP),
         horizontalArrangement = Arrangement.spacedBy(across * GAP),
     ) {
-        TitlePoster(ui.poster, series = false, poster)
+        if (!ui.isClip) TitlePoster(ui.poster, series = false, poster)
         Column(Modifier.weight(1f).widthIn(max = 1160.mpx).heightIn(min = poster * POSTER_TALL), Arrangement.Bottom) {
             TitleOrigin(ui, Modifier.padding(bottom = 8.mpx))
             TitleName(ui.title, NAME)

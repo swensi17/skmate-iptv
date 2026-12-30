@@ -12,6 +12,9 @@ enum class KinoRowId {
     /** A category of the viewer's playlists. */
     FILED, FRESH, REST,
 
+    /** The newest clips of a YouTube channel. */
+    TUBE,
+
     /** What the viewer marked; it stands over the others and is not made with them. */
     FAVOURITES,
 }
@@ -30,8 +33,10 @@ class KinoFilms(
     val items: List<KinoItem>,
     /** The category the row is named by. */
     val folder: String? = null,
+    /** The channel the row is of. */
+    val tube: KinoTube? = null,
 ) : KinoRow {
-    override val key: String get() = if (folder == null) id.name else "${id.name}|$folder"
+    override val key: String get() = (folder ?: tube?.id)?.let { "${id.name}|$it" } ?: id.name
 }
 
 class KinoTiles(override val id: KinoRowId, override val look: KinoLook, val tiles: List<KinoTile>) : KinoRow
@@ -63,8 +68,14 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         val kids = ArrayList<String>()
     }
 
-    /** Added by hand, the newest first: one no list of films knows would otherwise stand last. */
-    private val added = items.filter { it.isMine && !it.isAdult }.take(MOST)
+    private val tubes = hall.tubes.map { KinoFilms(KinoRowId.TUBE, KinoLook.WIDE, it.clips, tube = it) }
+    private val inTubes = hall.tubes.flatMapTo(HashSet()) { tube -> tube.clips.flatMap { it.links } }
+
+    /**
+     * Added by hand, the newest first: one no list of films knows would otherwise stand last. A clip that stands in the
+     * row of its channel is not shown twice.
+     */
+    private val added = items.filter { it.isMine && !it.isAdult && it.links.none(inTubes::contains) }.take(MOST)
     private val all = ordered(items.filter { !it.isAdult }, KinoOrder.KNOWN)
     private val used = HashSet<String>()
     private val rows = ArrayList<KinoRow>()
@@ -179,9 +190,11 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
 
         // What is looked for this week, of what is liked; without that knowledge the order of the liked stays.
         add(KinoRowId.TOP, KinoLook.TOP, main.filter { !it.isSeries && (it.mark ?: 0.0) >= LIKED }.sortedByDescending { it.heat }, TEN)
+        rows += tubes.take(1)
         if (added.isNotEmpty()) rows += KinoFilms(KinoRowId.ADDED, KinoLook.POSTER, added)
         val marks = hall.studios.filter { films(it.id) >= 2 }.sortedByDescending { films(it.id) }
         tiles(KinoRowId.STUDIOS, KinoLook.STUDIO, marks.map { KinoTile(it.id, it.name, true, it.pic) }, least = 3)
+        rows += tubes.drop(1)
         if (isHoliday()) {
             // A snowy evening in the plot does not make a dark film a New Year one.
             val snowy = all.filter { item -> NEW_YEAR in item.sets && Dark.none { it in item.genres } && Warm.any { it in item.genres } }

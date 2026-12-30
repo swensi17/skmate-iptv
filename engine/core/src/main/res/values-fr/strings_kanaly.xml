@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kino_clips">Toutes les vidéos</string>
+    <string name="kino_none_clips">Aucune vidéo de ce type</string>
+    <string name="kino_offline_clips">Les vidéos ne se sont pas chargées</string>
+    <string name="kino_any_country">Tous</string>
+    <string name="kino_any_years">Toutes</string>
+    <string name="kino_east_germany">RDA</string>
+    <string name="kino_czechoslovakia">Tchécoslovaquie</string>
+    <string name="kino_yugoslavia">Yougoslavie</string>
+</resources>

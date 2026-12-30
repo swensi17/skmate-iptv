@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kino_clips">Ҳамаи видеоҳо</string>
+    <string name="kino_none_clips">Чунин видеоҳо нестанд</string>
+    <string name="kino_offline_clips">Видеоҳо бор нашуданд</string>
+    <string name="kino_any_country">Ҳар гуна</string>
+    <string name="kino_any_years">Ҳар гуна</string>
+    <string name="kino_east_germany">ҶДГ</string>
+    <string name="kino_czechoslovakia">Чехословакия</string>
+    <string name="kino_yugoslavia">Югославия</string>
+</resources>

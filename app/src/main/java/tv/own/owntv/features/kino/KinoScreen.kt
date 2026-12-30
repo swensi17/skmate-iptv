@@ -17,14 +17,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -72,20 +72,14 @@ import tv.own.owntv.features.shell.TvBoxNav
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
 import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
 import tv.own.owntv.features.shell.components.VodEmptyState
-import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.features.title.Pointer
 import tv.own.owntv.features.title.pointed
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.OwnTVSpinner
-import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.stage.StageLazyMenu
-import tv.own.owntv.ui.stage.StageMenuHeader
-import tv.own.owntv.ui.stage.StageMenuItem
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -199,7 +193,8 @@ private fun KinoTools(vm: KinoViewModel, view: KinoView, edges: KinoEdges, onAsk
                     }
                 }
                 if (view.pick.isPicked) {
-                    val word = stringResource(R.string.kino_reset)
+                    val isClips = view.pick.tube != null
+                    val word = stringResource(if (isClips) R.string.content_close else R.string.kino_reset)
                     StageTool(
                         null, {
                             onReset()
@@ -209,7 +204,7 @@ private fun KinoTools(vm: KinoViewModel, view: KinoView, edges: KinoEdges, onAsk
                                 runCatching { from.requestFocus() }
                             }
                         },
-                        icon = OwnTVIcon.CLOSE, boxed = true, height = VOD_TOOL_H.mpx, textSize = VOD_TOOL_TEXT,
+                        value = word.takeIf { isClips }, icon = OwnTVIcon.CLOSE, boxed = true, height = VOD_TOOL_H.mpx, textSize = VOD_TOOL_TEXT,
                         modifier = Modifier.semantics { contentDescription = word },
                     )
                 }
@@ -249,6 +244,7 @@ private fun KinoBody(
     onFilm: (KinoItem) -> Unit,
 ) {
     KeepCursor(vm, view)
+    ClipsAhead(vm, view, vm.place.grid)
     val touch = Modifier.onPreviewKeyEvent { e ->
         if (e.type == KeyEventType.KeyDown) vm.place.isTouched = true
         false
@@ -260,8 +256,11 @@ private fun KinoBody(
             KinoShow.Empty -> KinoNote(vm.place, R.string.kino_empty, R.string.kino_set_up, onSetUp)
             is KinoShow.Ready -> when {
                 view.grid == null -> KinoHallRows(vm, view.rows, edges, onGoing, onFilm)
-                view.grid.isEmpty() -> KinoNote(vm.place, R.string.kino_none)
-                else -> KinoGrid(vm.place, view.grid, edges, onFilm)
+                view.grid.isNotEmpty() -> KinoGrid(vm, view.grid, edges, view.clips, onFilm)
+                view.clips == null -> KinoNote(vm.place, R.string.kino_none)
+                view.clips.isWaiting -> Box(Modifier.fillMaxSize(), Alignment.Center) { OwnTVSpinner() }
+                view.clips.hasFailed -> KinoNote(vm.place, R.string.kino_offline_clips, R.string.common_retry, vm::askAgain)
+                else -> KinoNote(vm.place, R.string.kino_none_clips)
             }
         }
     }
@@ -298,6 +297,10 @@ private fun KinoHallRows(
                 place.entered(key)
             },
             onGoing = onGoing,
+            onTube = { tube, key ->
+                vm.choose(KinoPick(tube = tube.id))
+                place.entered(key)
+            },
         )
     }
     val head = if (going.isNotEmpty()) GOING else rows.firstOrNull()?.key
@@ -336,55 +339,39 @@ private fun rememberFoot(list: LazyListState): State<Float> {
 }
 
 @Composable
-private fun KinoGrid(place: KinoPlace, films: List<KinoItem>, edges: KinoEdges, onFilm: (KinoItem) -> Unit) = BoxWithConstraints {
+private fun KinoGrid(
+    vm: KinoViewModel,
+    films: List<KinoItem>,
+    edges: KinoEdges,
+    clips: KinoClips?,
+    onFilm: (KinoItem) -> Unit,
+) = BoxWithConstraints {
+    val place = vm.place
+    val scope = rememberCoroutineScope()
     val gap = GAP.mpx
     val room = maxWidth - edges.start - edges.end
-    val columns = ((room + gap) / (WIDTH.mpx + gap)).toInt().coerceAtLeast(2)
+    val look = if (clips == null) KinoLook.POSTER else KinoLook.WIDE
+    val columns = ((room + gap) / ((if (clips == null) WIDTH else CLIP_LEAST).mpx + gap)).toInt().coerceAtLeast(2)
     val width: Dp = (room - gap * (columns - 1)) / columns
     ListGrid(
         GridCells.Fixed(columns), Modifier.fillMaxSize(), place.grid,
         contentPadding = PaddingValues(edges.start, LIST_TOP.mpx, edges.end, ListFoot),
         verticalArrangement = Arrangement.spacedBy(30.mpx), horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        itemsIndexed(films, key = { _, film -> film.key }, contentType = { _, _ -> KinoLook.POSTER }) { i, film ->
-            KinoCard(film, KinoLook.POSTER, Modifier.known("$GRID|${film.key}", place, i == 0), width) { onFilm(film) }
+        itemsIndexed(films, key = { _, film -> film.key }, contentType = { _, _ -> look }) { i, film ->
+            KinoCard(film, look, Modifier.known("$GRID|${film.key}", place, i == 0), width) { onFilm(film) }
         }
-    }
-}
-
-/** The list of a filter over the page. */
-@Composable
-private fun KinoMenu(vm: KinoViewModel, ask: KinoAsk, view: KinoView, onSetUp: () -> Unit, onClose: () -> Unit) {
-    val lists by vm.lists.collectAsStateWithLifecycle()
-    val off by vm.off.collectAsStateWithLifecycle()
-    var values by remember(ask) { mutableStateOf<List<Any>?>(null) }
-    LaunchedEffect(ask) { values = vm.offered { kinoValues(ask, it, view.pick.from) } }
-    val options = kinoOptions(ask, view, values ?: return, lists, off.orEmpty())
-    val chosen = options.indexOfFirst { it.isChosen }.coerceAtLeast(0)
-    // The heading is the list's first row; a few options stand above the chosen one.
-    val rows = rememberLazyListState((chosen + 1 - MENU_ABOVE).coerceAtLeast(0))
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        // The row is laid out a frame or two after the menu opens, and takes no focus before that.
-        repeat(MENU_TRIES) {
-            withFrameNanos { }
-            if (runCatching { focus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
-        }
-    }
-    OwnTVPopup(onDismissRequest = onClose, stageLayout = true) {
-        BackHandler(onBack = onClose)
-        Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), Alignment.Center) {
-            StageLazyMenu(rows, Modifier.width(MENU_WIDE.mpx).trapAllFocusExit().focusGroup()) {
-                item { StageMenuHeader(title = stringResource(ask.title), subtitle = null) }
-                itemsIndexed(options) { i, option ->
-                    StageMenuItem(
-                        option.text, checked = option.isChosen,
-                        modifier = if (i == chosen) Modifier.focusRequester(focus) else Modifier,
-                        onClick = {
-                            if (option.pick == null) onSetUp() else vm.choose(option.pick)
-                            onClose()
-                        },
-                    )
+        if (clips?.hasFailed == true) {
+            item(key = "again", span = { GridItemSpan(maxLineSpan) }) {
+                Box(contentAlignment = Alignment.Center) {
+                    StageButton(stringResource(R.string.common_retry), {
+                        // The button goes away from under the cursor: that stays on the last clip.
+                        scope.launch {
+                            place.at = "$GRID|${films.last().key}"
+                            place.land()
+                            vm.askAgain()
+                        }
+                    })
                 }
             }
         }
@@ -412,6 +399,4 @@ private const val CHIP_ROUND = 14
 private const val LIST_TOP = 24
 private const val LIST_FOOT = 60
 private const val ROWS_GAP = 40
-private const val MENU_WIDE = 560
-private const val MENU_ABOVE = 3
-private const val MENU_TRIES = 10
+private const val CLIP_LEAST = 360

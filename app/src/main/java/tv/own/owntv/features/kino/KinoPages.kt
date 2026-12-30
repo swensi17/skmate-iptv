@@ -111,7 +111,7 @@ private fun HallPage(
         actions = rememberKinoActions(film, vm, onPlay),
         trailerKey = meta?.trailerKey?.takeIf { mode.enrich && !isCovered },
         onExit = onExit,
-        more = rememberMore(rememberPageOf(film), mode.enrich, page.place, onOpen),
+        more = if (film.isClip) null else rememberMore(rememberPageOf(film), mode.enrich, page.place, onOpen),
         parts = if (film.isParted) {
             { edge, modifier -> PartsStrip(film, vm, edge, modifier, onPlay) }
         } else {
@@ -141,6 +141,8 @@ internal fun rememberKinoUi(film: KinoItem, told: KinoTold, backdropSize: String
         }
     }
     val ui = rememberTitleUi(info, film.still(backdropSize), meta, film.isSeries, backdropSize)
+    // The year in the name of a clip is its own: nothing is cut from it.
+    if (film.isClip) return ui.copy(title = film.name, isClip = true, cameOut = clipDate(film))
     val countries = film.countries.map { kinoCountry(it) }
     return ui.copy(countries = ui.countries.ifEmpty { countries }, waits = told.waits)
 }

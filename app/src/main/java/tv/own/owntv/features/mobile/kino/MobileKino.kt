@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,7 +33,9 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.kino.KinoItem
 import tv.own.owntv.core.kino.KinoPick
+import tv.own.owntv.features.kino.ClipsAhead
 import tv.own.owntv.features.kino.KinoAsk
+import tv.own.owntv.features.kino.KinoClips
 import tv.own.owntv.features.kino.KinoReelScreen
 import tv.own.owntv.features.kino.KinoShow
 import tv.own.owntv.features.kino.KinoView
@@ -45,6 +48,7 @@ import tv.own.owntv.features.mobile.MobileNav
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.MobileRoute
 import tv.own.owntv.features.mobile.kit.MobileArt
+import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileCheckRow
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileEmpty
@@ -95,10 +99,15 @@ internal fun MobileKino(playback: MobilePlayback, nav: MobileNav) {
             KinoShow.Empty -> Note(R.string.kino_empty, R.string.kino_set_up, setUp)
             is KinoShow.Ready -> {
                 val grid = view.grid
+                val clips = view.clips
+                ClipsAhead(vm, view, vm.place.grid)
                 when {
                     grid == null -> PhoneRows(vm, view.rows, open) { vm.goOn(it, playback::movie, openShow) }
-                    grid.isEmpty() -> Note(R.string.kino_none)
-                    else -> Films(vm, grid, open)
+                    grid.isNotEmpty() -> Films(vm, grid, clips, open)
+                    clips == null -> Note(R.string.kino_none)
+                    clips.isWaiting -> MobileLoading()
+                    clips.hasFailed -> Note(R.string.kino_offline_clips, R.string.common_retry, vm::askAgain)
+                    else -> Note(R.string.kino_none_clips)
                 }
             }
         }
@@ -136,6 +145,8 @@ private fun Chips(vm: KinoViewModel, view: KinoView, onAsk: (KinoAsk) -> Unit, o
     val lists by vm.lists.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
     val chips = kinoChips(view, lists)
+    // A channel has none, and the arrow over the page leads out of it.
+    if (chips.isEmpty()) return
     MobileStrip(modifier, contentPadding = PaddingValues(horizontal = Edge), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(chips.size, key = { chips[it].ask }) { i ->
             val chip = chips[i]
@@ -146,11 +157,27 @@ private fun Chips(vm: KinoViewModel, view: KinoView, onAsk: (KinoAsk) -> Unit, o
 }
 
 @Composable
-private fun Films(vm: KinoViewModel, films: List<KinoItem>, onOpen: (KinoItem) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+private fun Films(
+    vm: KinoViewModel,
+    films: List<KinoItem>,
+    clips: KinoClips?,
+    onOpen: (KinoItem) -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val text = with(LocalDensity.current) { (MobileType.Line.lineHeight.toDp() * 2 + MobileType.Label.lineHeight.toDp()).value }
-    val columns = posterColumns(maxWidth.value - Edge.value * 2, maxHeight.value - Edge.value, text + CAPTION, Gap.value)
+    val columns = if (clips != null) {
+        ((maxWidth - Edge * 2 + Gap) / (ClipLeast + Gap)).toInt().coerceAtLeast(1)
+    } else {
+        posterColumns(maxWidth.value - Edge.value * 2, maxHeight.value - Edge.value, text + CAPTION, Gap.value)
+    }
     MobileGrid(columns, Modifier.fillMaxSize(), vm.place.grid, PaddingValues(Edge, 8.dp, Edge, Edge), Gap, Edge) {
-        items(films, key = { it.key }) { film -> PhonePoster(film, Modifier) { onOpen(film) } }
+        items(films, key = { it.key }) { film ->
+            if (clips == null) PhonePoster(film, Modifier) { onOpen(film) } else WideCard(film, Modifier) { onOpen(film) }
+        }
+        if (clips?.hasFailed == true) {
+            item(key = "again", span = { GridItemSpan(maxLineSpan) }) {
+                MobileButton(stringResource(R.string.common_retry), vm::askAgain, filled = false)
+            }
+        }
     }
 }
 
@@ -176,5 +203,8 @@ private fun AskSheet(vm: KinoViewModel, ask: KinoAsk, view: KinoView, onSetUp: (
 /** The free edge of a phone's page, and the room between two cards. */
 internal val Edge = 16.dp
 internal val Gap = 10.dp
+
+/** The narrowest card of a clip in the grid of a channel. */
+private val ClipLeast = 156.dp
 private const val CAPTION = 12f
 private const val SEARCH_SHARE = 0.8f

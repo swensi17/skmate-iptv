@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kino_clips">Барлық бейнелер</string>
+    <string name="kino_none_clips">Мұндай бейнелер жоқ</string>
+    <string name="kino_offline_clips">Бейнелер жүктелмеді</string>
+    <string name="kino_any_country">Кез келген</string>
+    <string name="kino_any_years">Кез келген</string>
+    <string name="kino_east_germany">ГДР</string>
+    <string name="kino_czechoslovakia">Чехословакия</string>
+    <string name="kino_yugoslavia">Югославия</string>
+</resources>

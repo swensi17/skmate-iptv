@@ -85,6 +85,7 @@ import tv.own.owntv.features.title.isScrolled
 import tv.own.owntv.features.title.marks
 import tv.own.owntv.features.title.playLabel
 import tv.own.owntv.features.title.rememberFilmTrailer
+import tv.own.owntv.features.title.waitingMarks
 import tv.own.owntv.features.title.watchedLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TrailerPlayerScreen
@@ -213,8 +214,9 @@ private fun TrailerMark(key: String, ui: TitleUi, clip: FilmTrailer?, modifier: 
 private fun TallHead(ui: TitleUi, buttons: PageButtons, seasons: String?, shape: PageShape) {
     Column(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = shape.top)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            PosterArt(ui.poster, Modifier.width(shape.poster).aspectRatio(POSTER_RATIO))
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+            if (!ui.isClip) PosterArt(ui.poster, Modifier.width(shape.poster).aspectRatio(POSTER_RATIO))
+            // The name keeps its place at the foot of the picture without a poster too.
+            Column(Modifier.weight(1f).padding(start = if (ui.isClip) 0.dp else 16.dp).heightIn(min = shape.poster / POSTER_RATIO), Arrangement.Bottom) {
                 Origin(ui)
                 Name(ui.title, TALL_NAME)
             }
@@ -233,9 +235,9 @@ private fun TallHead(ui: TitleUi, buttons: PageButtons, seasons: String?, shape:
 @Composable
 private fun WideHead(ui: TitleUi, buttons: PageButtons, seasons: String?, shape: PageShape) {
     Row(Modifier.fillMaxWidth().heightIn(min = shape.least).padding(start = Edge, end = Edge, top = shape.top, bottom = 8.dp)) {
-        PosterArt(ui.poster, Modifier.width(shape.poster).aspectRatio(POSTER_RATIO))
+        if (!ui.isClip) PosterArt(ui.poster, Modifier.width(shape.poster).aspectRatio(POSTER_RATIO))
         Column(
-            Modifier.weight(1f).padding(start = 24.dp).heightIn(min = shape.poster / POSTER_RATIO).widthIn(max = 720.dp),
+            Modifier.weight(1f).padding(start = if (ui.isClip) 0.dp else 24.dp).heightIn(min = shape.poster / POSTER_RATIO).widthIn(max = 720.dp),
             verticalArrangement = Arrangement.Bottom,
         ) {
             Origin(ui)
@@ -300,6 +302,7 @@ private fun PlayButton(actions: TitleActions, modifier: Modifier) =
 
 /** [factsAbove]: the dates and the money stand beside the poster already. */
 private fun LazyListScope.details(ui: TitleUi, factsAbove: Boolean, more: MoreUi?) {
+    if (ui.isClip) return
     if (ui.waits) waitingDetails(ui) else known(ui, factsAbove, more)
     if (more != null) phoneStrips(more)
 }

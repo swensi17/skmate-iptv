@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -22,6 +23,7 @@ class KinoStore(context: Context, private val http: HttpClient) {
 
     private val knownFile = File(context.filesDir, "kino_$KNOWN")
     private val keep = KinoKeep(File(context.filesDir, "kino_hall")) { http.getText(SERVER + it) }
+    private val tubes = KinoTubePages { http.getText(SERVER + it) }
     private val knownLock = Mutex()
     private var known: Known? = null
 
@@ -30,6 +32,12 @@ class KinoStore(context: Context, private val http: HttpClient) {
 
     /** The catalogue when it is another one now; null: nothing new, or no network. */
     suspend fun news(): KinoHall? = asked("news") { keep.news() }
+
+    /** The pages read of the channels. */
+    val clips: StateFlow<Map<String, KinoTubePages.Had>> get() = tubes.had
+
+    /** Reads the next page of a channel into [clips]; false when it did not come. */
+    suspend fun moreOf(tube: KinoTube): Boolean = asked("tube") { tubes.more(tube); true } ?: false
 
     /** Without it a viewer's films keep the names and pictures of their own playlist. */
     suspend fun known(): KnownTitles = knownLock.withLock {

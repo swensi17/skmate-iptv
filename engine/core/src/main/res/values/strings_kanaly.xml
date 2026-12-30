@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The last card of the row of a YouTube channel, with their number under it. -->
+    <string name="kino_clips">All videos</string>
+    <!-- Shown when no video of the channel has the searched words in its name. -->
+    <string name="kino_none_clips">No such videos</string>
+    <!-- Shown with a Retry button. -->
+    <string name="kino_offline_clips">The videos did not load</string>
+    <!-- In the list of countries: no filter. -->
+    <string name="kino_any_country">Any</string>
+    <!-- In the list of decades: no filter. -->
+    <string name="kino_any_years">Any</string>
+    <!-- A country of films that is no more. -->
+    <string name="kino_east_germany">East Germany</string>
+    <!-- A country of films that is no more. -->
+    <string name="kino_czechoslovakia">Czechoslovakia</string>
+    <!-- A country of films that is no more. -->
+    <string name="kino_yugoslavia">Yugoslavia</string>
+</resources>

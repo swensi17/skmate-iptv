@@ -2,14 +2,12 @@
 
 package tv.own.owntv.features.title
 
-import android.icu.text.DisplayContext
-import android.icu.text.LocaleDisplayNames
-import android.icu.util.ULocale
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import java.text.NumberFormat
 import java.util.Currency
@@ -53,6 +51,9 @@ internal data class TitleUi(
     val cast: List<CastMember> = emptyList(),
     /** More is being asked for: what is still empty keeps its place. */
     val waits: Boolean = false,
+    /** A channel's clip: no poster and nothing told of it but when it came out. */
+    val isClip: Boolean = false,
+    val cameOut: String? = null,
 ) {
     /** [tmdb]: whose it is; a playlist's own one is shown without a name. */
     data class Rating(val value: String, val tmdb: Boolean)
@@ -61,7 +62,7 @@ internal data class TitleUi(
     val face: FilmFace get() = FilmFace(title, logo, backdrop, isAsked = waits)
 
     /** "2010, США": the line over the name. */
-    val origin: String get() = listOfNotNull(year?.toString(), countries.firstOrNull()).joinToString(", ")
+    val origin: String get() = cameOut ?: listOfNotNull(year?.toString(), countries.firstOrNull()).joinToString(", ")
 
     /** The buttons that unfold a list. */
     val lists: List<Pair<Int, List<String>>>
@@ -91,6 +92,7 @@ internal fun rememberTitleUi(
     backdropSize: String,
 ): TitleUi {
     val locale = LocalConfiguration.current.locales[0]
+    val words = LocalResources.current
     val day = rememberAirDateFormatter()
     return remember(info, backdrop, meta, series, locale, day, backdropSize) {
         val extras = MetadataExtras.parse(meta?.extraJson) ?: MetadataExtras()
@@ -101,7 +103,7 @@ internal fun rememberTitleUi(
             backdrop = backdrop?.takeIf { it.isNotBlank() } ?: MetadataImages.backdrop(meta?.backdropPath, backdropSize),
             logo = info.logoUrl,
             year = info.year,
-            countries = extras.countries.map { countryName(it, locale) },
+            countries = extras.countries.map { words.countryOf(it, locale) },
             tagline = extras.tagline?.let(::unquoted),
             rating = meta?.rating?.takeIf { it > 0 }?.let { TitleUi.Rating(vodRating(it), tmdb = true) }
                 ?: info.rating?.let { TitleUi.Rating(vodRating(it), tmdb = false) },
@@ -129,14 +131,6 @@ internal fun titleStatus(status: String?, series: Boolean, aired: Boolean): Int?
     "Returning Series" -> R.string.title_on_air
     "Planned", "In Production", "Post Production" -> if (series && aired) R.string.title_on_air else R.string.title_soon
     else -> null
-}
-
-/** The short name ("США") where the system has one. */
-internal fun countryName(code: String, locale: Locale): String {
-    val short = runCatching { LocaleDisplayNames.getInstance(ULocale.forLocale(locale), DisplayContext.LENGTH_SHORT).regionDisplayName(code) }.getOrNull()
-    return short?.ifBlank { null }
-        ?: runCatching { Locale.Builder().setRegion(code).build().getDisplayCountry(locale) }.getOrNull()?.ifBlank { null }
-        ?: code
 }
 
 /** "Боевик и Приключения" stands in the middle of a line: no capitals but in "НФ". Other languages keep theirs. */

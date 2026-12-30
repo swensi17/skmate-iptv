@@ -14,14 +14,16 @@ data class KinoPick(
     val country: String? = null,
     val studio: String? = null,
     val set: String? = null,
+    /** A channel opened whole ([KinoTube]): the other filters are not for its clips. */
+    val tube: String? = null,
     val from: String? = null,
     val folder: String? = null,
     val order: KinoOrder = KinoOrder.KNOWN,
 ) {
     val isPicked: Boolean get() = this != None
 
-    /** Inside a studio or a collection, opened from its card. */
-    val isInside: Boolean get() = studio != null || set != null
+    /** Inside a studio, a collection or a channel, opened from its card. */
+    val isInside: Boolean get() = studio != null || set != null || tube != null
 
     fun takes(it: KinoItem, isMarked: Boolean = false): Boolean = takesFolder(it, isMarked) &&
         takesType(it) &&
@@ -73,9 +75,13 @@ fun picked(
     query: String = "",
     isMarked: (KinoItem) -> Boolean = { false },
 ): List<KinoItem> {
+    return ordered(named(items.filter { pick.takes(it, isMarked(it)) }, query), pick.order)
+}
+
+/** Those of [items] whose name has [query] in it, in their own order. */
+fun named(items: List<KinoItem>, query: String): List<KinoItem> {
     val asked = foldName(query.trim())
-    val own = items.filter { pick.takes(it, isMarked(it)) && (asked.isEmpty() || asked in foldName(it.name)) }
-    return ordered(own, pick.order)
+    return if (asked.isEmpty()) items else items.filter { asked in foldName(it.name) }
 }
 
 /** The values a filter offers, the most common first; a value of one or two films is no choice. */
