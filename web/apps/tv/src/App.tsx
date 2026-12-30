@@ -83,7 +83,8 @@ import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
 import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { clipQueue } from "./state/clipQueue";
-import { lookTube, useTubeClosed } from "./state/rutube";
+import { lookTube, useSitesHere } from "./state/rutube";
+import { tryRutube } from "./state/kino";
 import { FilmClip } from "./views/TrailerPlayer";
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
@@ -617,8 +618,13 @@ export function App() {
   // A library switched off is nowhere; the only playlist there is, a library too, is in the hall beside being opened as any other.
   const kinoAway = useKinoOff();
   // Whether YouTube opens here is known before the hall is entered.
-  useTubeClosed();
+  useSitesHere();
   useEffect(() => { const id = setTimeout(() => { void lookTube(kinoNews); }, 3_000); return () => clearTimeout(id); }, []);
+  // Long after the start, and so again: it asks once a day and only on a TV.
+  useEffect(() => {
+    const first = setTimeout(() => { void tryRutube(); }, 60_000), id = setInterval(() => { void tryRutube(); }, 3_600_000);
+    return () => { clearTimeout(first); clearInterval(id); };
+  }, []);
   const filmShare = useMemo(() => (sheet && pl.channels.length > 0 ? pl.channels.filter((c) => c.media !== undefined).length / pl.channels.length : 0), [sheet, pl.channels]);
   const libraries = useMemo(() => pl.store.list.filter((x) => isLibrary(x) && kinoAway.indexOf(x.id) < 0), [pl.store.list, kinoAway]);
   const films = useFilms(libraries, settings.plEvery, pl.renewed, hideAdult);
@@ -1154,6 +1160,7 @@ export function App() {
           settings={settings} next={vodPlay.next} prev={vodPlay.prev}
           // player functions (Android): zoom and audio/subtitle choice are remembered per film or whole series
           trackKey={vodPlay.trailer ? "trailer" : `${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`} trailer={!!vodPlay.trailer}
+          onBegun={vodPlay.trailer && vodPlay.trailer.rest.length > 0 ? () => setVodPlay((cur) => (cur?.trailer ? { ...cur, trailer: { rest: [] } } : cur)) : undefined}
           onFailed={vodPlay.trailer && vodPlay.trailer.rest.length > 0 ? () => playTrailer(vodPlay.meta.item, vodPlay.meta.kind, vodPlay.title, vodPlay.trailer!.rest) : undefined}
           onProgress={(positionMs, durationMs) => !vodPlay.trailer && saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
           onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={sheet || prompt !== null || asking}
@@ -1380,7 +1387,7 @@ export function App() {
         )}
       </Presence>
       {update.dialog ? (
-        <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} onInstall={update.install} onLater={update.later} />
+        <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} failed={update.failed} onInstall={update.press} onLater={update.later} />
       ) : null}
       <TelegramWelcome quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog && section === "live"} />
       <Presence show={pickingAvatar && !!me}>

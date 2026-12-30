@@ -1,7 +1,7 @@
 import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { freshAddress } from "../state/followList";
-import { approachStep, behindAt, freshTick, openedAt, pieceAfter, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, leftProgramme, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { approachStep, arrowsWind, behindAt, freshTick, openedAt, pieceAfter, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, leftProgramme, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, INSIDE_WAIT_MS, insidePiece, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { leftArchive, programmeAt, recordedAt, scrubUrl } from "../state/leftArchive";
 import { SeekTimeline } from "./SeekTimeline";
@@ -1017,7 +1017,7 @@ export function PlayerView(p: Props) {
           // Outside the timeline ◀ ▶ open the lists (Android 7eef6e97); the setting "Left and right rewind live TV"
           // makes them scrub a channel that has an archive and a guide, and so does being in its archive already
           // (Android 2.8.6: the keys move through it at once, without OK and the bar).
-          if (film !== null || (settings.liveLeftRightRewinds || offsetAt(Date.now()) > 1) && canScrub && programmes.length > 0) scrub(k === "left", rep);
+          if (arrowsWind({ film: film !== null, on: settings.liveLeftRightRewinds, behind: !!archive || liveBehind > 0, canScrub, guided: programmes.length > 0 })) scrub(k === "left", rep);
           else openPanel(k === "left" ? "channels" : "history");
           return;
         }

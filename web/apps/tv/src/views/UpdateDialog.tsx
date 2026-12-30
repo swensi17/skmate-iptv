@@ -47,11 +47,11 @@ function Notes({ release }: { release: Release }) {
 /** How far the TV's download is, " 42 %", once it has begun. */
 const percent = (share: number | undefined): string => (share && share > 0 && share < 1 ? ` ${Math.round(share * 100)} %` : "");
 
-export function UpdateDialog(p: { release: Release; installing: boolean; progress?: number; onInstall: () => void; onLater: () => void }) {
+export function UpdateDialog(p: { release: Release; installing: boolean; progress?: number; failed?: Extract<UpdateState, { kind: "failed" }> | null; onInstall: () => void; onLater: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   // Back while it installs hides the dialog: the download goes on, and the new version starts at the next start.
   useOwnBack(root, p.onLater);
-  useEffect(() => { setTimeout(() => focusFirst(document, "update-ok"), 0); }, []);
+  useEffect(() => { setTimeout(() => focusFirst(document, "update-ok"), 0); }, [p.failed]);
   // It comes up by itself over a screen that may still be loading, and that screen then took the focus: the cursor
   // was behind the dialog and "Update now" could not be pressed (#3956). The focus is brought back while it is on top.
   useEffect(() => {
@@ -74,10 +74,10 @@ export function UpdateDialog(p: { release: Release; installing: boolean; progres
           buttons={p.installing ? undefined : (
             <>
               <Button small id="update-later" text={t("sa_update_later")} onClick={p.onLater} />
-              <Button small id="update-ok" text={t("sa_update_now")} onClick={p.onInstall} />
+              <Button small id="update-ok" text={t(p.failed ? "sa_update_try_again" : "sa_update_now")} onClick={p.onInstall} />
             </>
           )}>
-          {p.installing ? <div class="set-update-busy"><Spinner class="on" /><span>{t("updateInstalling")}{percent(p.progress)}</span></div> : <Notes release={p.release} />}
+          {p.installing ? <div class="set-update-busy"><Spinner class="on" /><span>{t("updateInstalling")}{percent(p.progress)}</span></div> : p.failed ? <Failed state={p.failed} /> : <Notes release={p.release} />}
         </Popup>
       </div>
     </OverSheet>

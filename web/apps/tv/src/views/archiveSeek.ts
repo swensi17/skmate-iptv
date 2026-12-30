@@ -43,6 +43,16 @@ export function behindAt(now: number, place: { from: number; position: number; l
 }
 
 /**
+ * With nothing on the picture ◀ ▶ wind it: a film with an end, what is watched behind the air already (an archive, or the
+ * air opened behind its edge), and with "Left and right rewind live TV" on the air too. A live picture that only fell
+ * behind by the clock, as after a slow opening or a stall, is still the air: it went by its seconds, and past twelve of
+ * them the arrows wound with the setting off (#6576).
+ */
+export function arrowsWind(x: { film: boolean; on: boolean; behind: boolean; canScrub: boolean; guided: boolean }): boolean {
+  return x.film || ((x.on || x.behind) && x.canScrub && x.guided);
+}
+
+/**
  * The moment a recording really starts at when asked for [target]: an Xtream panel's address carries the minute only
  * (`start=2021-01-01:00-00`), so what is on screen is the start of that minute, up to 59 s before the moment asked for.
  */

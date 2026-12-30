@@ -62,6 +62,8 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   const [dismissed, setDismissed] = useState(false);
   const running = useRef(false);
   const hidden = useRef(false);
+  /** "Update now" was pressed in the dialog, not in Settings (it has a window of its own). */
+  const pressed = useRef(false);
   const busyNow = useRef(busy);
   busyNow.current = busy;
   useEffect(() => { if (underShell()) watchShellFetches(); }, []);
@@ -216,11 +218,14 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
 
   // Asked when automatic is off, or it is on but this is not the hour to install (Android shows Install / Later then).
   const asking = (!auto || !allowed) && !busy && !dismissed && state.kind === "found" ? state.release : null;
-  const dialog = state.kind === "installing" && !hidden.current ? state.release : asking;
+  // "Update now" in the dialog failed: said there, with one more try; an install by itself fails without a word.
+  const failed = state.kind === "failed" && pressed.current && !hidden.current && !busy ? state : null;
+  const dialog = state.kind === "installing" && !hidden.current ? state.release : failed ? failed.release : asking;
   return {
-    state, asking, dialog,
+    state, asking, dialog, failed,
+    press: () => { pressed.current = true; if (state.kind === "found" || state.kind === "failed") run(state.release); },
     check: () => check(false),
     install: () => { if (state.kind === "found" || state.kind === "failed") run(state.release); },
-    later: () => { if (state.kind === "installing") hidden.current = true; setDismissed(true); },
+    later: () => { pressed.current = false; if (state.kind === "installing") hidden.current = true; setDismissed(true); },
   };
 }

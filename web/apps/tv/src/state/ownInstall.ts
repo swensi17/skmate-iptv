@@ -1,7 +1,7 @@
 import { clearCaches } from "./backup";
 import { isFull, letGo, settle, settleMs, withRoom } from "./room";
 import { askRoom } from "./updateRoom";
-import { forgetBefore, keepBuilds, OLD_LINE, openOta, otaTx, readOta } from "./otaStore";
+import { forgetBefore, keepBuilds, OLD_LINE, openOta, otaTx, readOta, StoreSilent } from "./otaStore";
 import { shellSources, shellStateKey } from "./shellUpdates";
 
 /*
@@ -34,15 +34,38 @@ export const canInstall = (): boolean => shellNow() !== null;
 const SILENT_MS = 20_000;
 /** Rounds over all the addresses for one file. */
 const ROUNDS = 3;
+/** The share has not grown for this long, whatever the reason: given up, so that it can be asked for again. */
+const STALL_MS = 180_000;
+
+/**
+ * The same over XMLHttpRequest, where a fetch cannot be broken off (Chrome before 66: LG webOS 3-4). A silent one there
+ * kept its connection, and six of them to one site leave none for the next try.
+ */
+function xhrBytes(url: string, got: (n: number) => void, silentMs: number): Promise<ArrayBuffer> {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const fail = (why: string) => { clearTimeout(timer); no(new InstallError("net", why)); };
+    const heard = () => { clearTimeout(timer); timer = setTimeout(() => { fail("no answer"); try { x.abort(); } catch { /* ended */ } }, silentMs); };
+    x.open("GET", url, true);
+    x.responseType = "arraybuffer";
+    x.onprogress = (e) => { heard(); got(e.loaded); };
+    x.onload = () => { if (x.status !== 200 || !x.response) { fail(`HTTP ${x.status}`); return; } clearTimeout(timer); ok(x.response as ArrayBuffer); };
+    x.onerror = () => fail("network");
+    heard();
+    x.send();
+  });
+}
 
 /** [url] whole, given up after [silentMs] without a byte; [got] hears how much is in. */
-export async function readBytes(url: string, got: (n: number) => void, silentMs = SILENT_MS, open: typeof fetch = fetch): Promise<ArrayBuffer> {
+export async function readBytes(url: string, got: (n: number) => void, silentMs = SILENT_MS, open?: typeof fetch): Promise<ArrayBuffer> {
+  if (!open && typeof AbortController !== "function" && typeof XMLHttpRequest === "function") return xhrBytes(url, got, silentMs);
   const ctl = typeof AbortController === "function" ? new AbortController() : null;
   const alive = <T,>(job: Promise<T>, ms: number): Promise<T> => new Promise<T>((ok, no) => {
     const timer = setTimeout(() => { try { ctl?.abort(); } catch { /* ended */ } no(new InstallError("net", "no answer")); }, ms);
     job.then((v) => { clearTimeout(timer); ok(v); }, (e: unknown) => { clearTimeout(timer); no(e instanceof InstallError ? e : new InstallError("net", String((e as Error)?.message ?? e))); });
   });
-  const res = await alive(open(url, { cache: "no-store", ...(ctl ? { signal: ctl.signal } : {}) }), silentMs);
+  const res = await alive((open ?? fetch)(url, { cache: "no-store", ...(ctl ? { signal: ctl.signal } : {}) }), silentMs);
   if (!res.ok) throw new InstallError("net", `HTTP ${res.status}`);
   // An engine that hands a file over whole says nothing on the way: longer.
   if (!res.body || typeof res.body.getReader !== "function") return alive(res.arrayBuffer(), silentMs * 6);
@@ -63,7 +86,7 @@ export async function readBytes(url: string, got: (n: number) => void, silentMs 
 /** The addresses from [first] on, then those before it. */
 export const turned = <T,>(list: readonly T[], first: number): T[] => list.slice(first).concat(list.slice(0, first));
 
-const faultOf = (e: unknown): InstallError => (e instanceof InstallError ? e : new InstallError(isFull(e) ? "space" : "start", `${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? e}`.trim()));
+const faultOf = (e: unknown): InstallError => (e instanceof InstallError ? e : new InstallError(isFull(e) ? "space" : e instanceof StoreSilent ? "slow" : "start", `${(e as Error | null)?.name ?? ""} ${(e as Error | null)?.message ?? e}`.trim()));
 
 /**
  * Fetches [build] (or a newer one the sites have), checks it and leaves it for the shell to start. Resolves to the build
@@ -73,11 +96,27 @@ const faultOf = (e: unknown): InstallError => (e instanceof InstallError ? e : n
 let running: Promise<number> | null = null;
 let listener: (share: number) => void = () => undefined;
 
+/** [run] with its share only growing, given up once it stands: the one left behind stops at its next step, and a new try starts anew. */
+function watched(build: number, progress: (share: number) => void, past?: { version: string; sources: string[] }): Promise<number> {
+  return new Promise((ok, no) => {
+    const job: Job = { over: false, last: null };
+    let best = 0, timer: ReturnType<typeof setTimeout> | undefined;
+    const heard = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { job.over = true; no(job.last ? faultOf(job.last) : new InstallError("net", "no progress")); }, STALL_MS);
+    };
+    heard();
+    run(build, (share) => { if (job.over || share <= best) return; best = share; heard(); progress(share); }, job, past)
+      .then((b) => { clearTimeout(timer); ok(b); }, (e: unknown) => { clearTimeout(timer); no(faultOf(e)); });
+  });
+}
+interface Job { over: boolean; last: unknown }
+
 /** Fetches a past release to go back to (pastBuilds.ts), kept but not yet written down as the one to start: rollback.ts does. */
 export async function installPast(version: string, bases: readonly string[], progress: (share: number) => void = () => undefined): Promise<{ build: number; version: string }> {
   if (running) await running.catch(() => undefined);
   const file = `update${OLD_LINE ? "-old" : ""}.json`;
-  const job = run(0, progress, { version, sources: bases.map((b) => b + file) }).catch((e: unknown) => { throw faultOf(e); });
+  const job = watched(0, progress, { version, sources: bases.map((b) => b + file) });
   const end = () => { running = null; };
   running = job; running.then(end, end);
   return { build: await job, version };
@@ -85,11 +124,12 @@ export async function installPast(version: string, bases: readonly string[], pro
 
 export function installBuild(build: number, progress: (share: number) => void = () => undefined): Promise<number> {
   listener = progress;
-  if (!running) { running = run(build, (n) => listener(n)).catch((e: unknown) => { throw faultOf(e); }); const end = () => { running = null; }; running.then(end, end); }
+  if (!running) { running = watched(build, (n) => listener(n)); const end = () => { running = null; }; running.then(end, end); }
   return running;
 }
 
-async function run(build: number, progress: (share: number) => void, past?: { version: string; sources: string[] }): Promise<number> {
+async function run(build: number, progress: (share: number) => void, job: Job, past?: { version: string; sources: string[] }): Promise<number> {
+  const going = () => { if (job.over) throw new InstallError("net", "given up"); };
   const s = shellNow();
   if (!s) throw new InstallError("start", "no shell");
   const sources = past?.sources ?? shellSources(OLD_LINE);
@@ -126,7 +166,7 @@ async function run(build: number, progress: (share: number) => void, past?: { ve
   };
   const anew = (readOta(localStorage).broken as { build?: number } | undefined)?.build === man.build;
   const has = async (name: string): Promise<boolean> => {
-    const b = await otaTx<unknown>(db, "readonly", (st) => st.get(`${man.build}/${name}`)).catch(() => null);
+    const b = await otaTx<unknown>(db, "readonly", (st) => st.get(`${man.build}/${name}`)).catch((e: unknown) => { if (e instanceof StoreSilent) throw e; return null; });
     if (!(b instanceof Blob) || b.size !== man.files[name]?.size) return false;
     // Files the shell could not read back are looked into, not only counted.
     return !anew || new Response(b).arrayBuffer().then((buf) => s.shell.sha256(buf) === man.files[name]?.sha256, () => false);
@@ -136,17 +176,20 @@ async function run(build: number, progress: (share: number) => void, past?: { ve
     for (let look = 0; look < 2; look++) {
       let done = 0;
       for (const name of names) {
+        going();
         const want = man.files[name] as { size: number; sha256: string };
         if (!(await has(name))) {
           let blob: Blob | null = null;
           for (let k = 0; k < ROUNDS * bases.length && !blob; k++) {
+            going();
             const at = turned(bases, from)[0] as string;
             try {
-              const buf = await readBytes(`${at}${man.path}${name}`, (n) => progress(Math.min(0.99, (done + Math.min(n, want.size)) / total)));
+              const buf = await readBytes(`${at}${man.path}${name}${k ? `?r=${Date.now()}` : ""}`, (n) => progress(Math.min(0.99, (done + Math.min(n, want.size)) / total)));
               if (buf.byteLength !== want.size || s.shell.sha256(buf) !== want.sha256) throw new InstallError("check", "broken file");
               blob = new Blob([buf]);
             } catch (e) {
               last = e instanceof InstallError ? new InstallError(e.fault, `${e.message}, ${name}, ${at.slice(0, 5)}`) : e;
+              job.last = last;
               from = (from + 1) % bases.length; // this address stays behind for the files after it too
             }
           }
@@ -159,6 +202,7 @@ async function run(build: number, progress: (share: number) => void, past?: { ve
       await put("@manifest", new Blob([signed]));
     }
   } finally { db.close(); }
+  going();
   if (past) return man.build;
   const write = () => {
     const now = readOta(localStorage);
