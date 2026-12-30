@@ -25,6 +25,13 @@ internal class KinoPlace {
 
     /** Whether the cursor is on the cards now. */
     var isHeld = false
+        set(value) {
+            field = value
+            if (value) isPut = true
+        }
+
+    /** The cursor was put on the cards. Gone with no key pressed, it went with its card, not to the menu. */
+    var isPut = false
     val card = FocusRequester()
     val first = FocusRequester()
     val search = FocusRequester()
@@ -52,6 +59,7 @@ internal class KinoPlace {
         grid = LazyGridState()
         at = null
         isTouched = false
+        isPut = false
     }
 
     /** Into a studio or a collection by the card [key], and back to that card. */
@@ -110,7 +118,7 @@ internal class KinoPlace {
             withFrameNanos { }
             if (held == to || isTouched) return
             at = to
-            if (isHeld) takes(card)
+            if (isHeld || isPut) takes(card)
         }
     }
 
