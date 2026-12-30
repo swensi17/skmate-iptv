@@ -310,7 +310,7 @@ export function App() {
       if (e.movementX === 0 && e.movementY === 0) return;
       const nav = document.querySelector(".tb-rail");
       const inside = nav?.contains(document.activeElement);
-      if (e.clientX < 24) setRailOpen(true);
+      if (e.clientX < 24) { setRailOpen(true); if (document.querySelector("main.content.home-on:not(.sheet-open)")) liveEntry.current?.showBeside(); }
       else if (e.clientX > 120 && !inside) setRailOpen(false);
     };
     document.addEventListener("mousemove", onMove, { passive: true });

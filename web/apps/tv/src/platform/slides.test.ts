@@ -59,10 +59,10 @@ describe("what slides over the TV", () => {
       for (const r of rules(path, (s) => TV(s) && /(^|\s|main)\.content(\.[\w-]+)*$/.test(s))) expect(r).not.toMatch(/transform|transition|will-change/);
       expect(rules(path, (s) => /\.pushed\b/.test(s))).toEqual([]);
     }
-    // Only the categories stand aside for the menu, or it would cover their names.
+    // Nor the categories, which begin clear of it; it only brings them out.
     const beside = rules("../views/home.css", (s) => /menu-pushed/.test(s));
     expect(beside).toHaveLength(1);
-    expect(beside[0]).toMatch(/\.home-cats\.open \{ transform: translateX\(83px\); \}$/);
+    expect(beside[0]).toMatch(/\.home-cats \{ transform: none; visibility: visible;/);
   });
   it("the menu slides alone, opaque, 84 wide with a line at its edge", () => {
     const [own, open] = [rules("../views/home.css", (s) => s === "nav.tb-rail")[0]!, rules("../views/home.css", (s) => s === "nav.tb-rail.open")[0]!];
@@ -83,7 +83,14 @@ describe("what slides over the TV", () => {
     expect(cats + open).not.toMatch(/opacity|will-change/);
     // With motion off nothing of it is left waiting out of sight either.
     expect(rules("../views/home.css", (s) => s === ':root[data-motion="off"] .home-cats')[0]).toMatch(/transition: none/);
-    expect(cats).toMatch(/width: 405px/);
+    // To the right edge of the list, whatever its width: no end of a row shows beside them. Their rows begin where the menu ends.
+    expect(cats).toMatch(/width: 852px; .*padding: 30px 0 30px 84px; box-sizing: border-box/);
+    const px = (selector: string, prop: string) => Number(new RegExp(`${prop}: ([\\d.]+)px`).exec(rules("../views/home.css", (s) => s === selector).join(""))?.[1]);
+    for (const [over, list, next] of [[".home-cats", ".home-list", ".hp-pane"], [".home-cats.pv-1", ".home-side.pv-1 .home-list", ".home-side.pv-1 .hp-pane"], [".home-cats.pv-2", ".home-side.pv-2 .home-list", ".home-side.pv-2 .hp-pane"],
+      [".home-cats.cols", ".home-3col .home-list", ".home-3col > .gs"], [".home-cats.cols.pv-1, .home-cats.cols.pv-2", ".home-side.home-3col.pv-1 .home-list", ".home-side.home-3col.pv-1 > .gs"]] as const) {
+      const right = 25.2 + px(list, "width");
+      expect([over, px(over, "width") >= right, px(over, "width") < right + 1, px(over, "width") < px(next, "left")]).toEqual([over, true, true, true]);
+    }
     expect(cats).toMatch(/background: var\(--st-page\); box-shadow: inset -1px 0 0 rgba\(var\(--st-ink-rgb\), 0\.16\)/);
     // A press beside them closes them; no wash on a TV, none on a weak phone.
     expect(rules("../views/home.css", (s) => s === ".home-cats-scrim")[0]).not.toMatch(/background/);
