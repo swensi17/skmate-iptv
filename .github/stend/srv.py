@@ -3,7 +3,7 @@ import http.server as H, json, os, re
 SHOW={'id':1399,'name':'Game of Thrones','original_name':'Game of Thrones','original_language':'en','first_air_date':'2011-04-17','vote_average':8.4,'vote_count':20000,'popularity':300.0,'overview':'Стенд.','genre_ids':[],'adult':False,'poster_path':None,'backdrop_path':None}
 PL=['#EXTM3U']
 for i in range(1,4): PL+=[f'#EXTINF:-1 group-title="Группа",Канал {i}',f'http://10.0.2.2:8000/live/{i}.ts']
-for e in range(2,10): PL+=[f'#EXTINF:-1 group-title="Сериалы",Game of Thrones S01E{e:02d}',f'http://10.0.2.2:8000/series/{e}.mp4']
+for e in (2,3,4,5,7): PL+=[f'#EXTINF:-1 group-title="Сериалы",Game of Thrones S01E{e:02d}',f'http://10.0.2.2:8000/series/{e}.mp4']
 class S(H.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def out(s,b,t,code=200,extra=()):

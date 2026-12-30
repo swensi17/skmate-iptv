@@ -57,14 +57,50 @@ mode('PHONE'); start(25); shot('pervyi')
 tap('Принять'); tap('Добавить плейлист'); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); key(BACK) if not isTv else key(BACK)
 time.sleep(1); shot('adres'); tap('Начать импорт',after=20); tap('Позже',wait=3,must=False); shot('import'); names('после импорта')
 sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',pref('metadata_server_url','http://10.0.2.2:8000')+pref('skip_parts','ask'))
-if isTv: mode('TV'); sh('wm size 1080x1920'); sh('wm density 320'); sh('settings put system user_rotation 1'); time.sleep(3)
-start(25); tap('Позже',wait=4,must=False); shot('dom'); names('дом'); alive('dom')
-def watch(e):
+if isTv: mode('TV'); sh('wm size 1920x1080'); sh('wm density 320'); time.sleep(4)
+
+def home(): start(14); tap('Больше не напоминать',wait=4 if isTv else 1,must=False); tap('Позже',wait=1,must=False)
+home(); shot('dom'); names('дом'); alive('dom')
+def goto(*w):
+    if not tap(*w,wait=3,after=4,must=False,exact=True):
+        for _ in range(3): key(LEFT)
+        time.sleep(1); shot('menu'); names('меню'); tap(*w,wait=5,after=4)
+def watch(e,wait=0):
     """Серия e с начала: поиск, страница сериала, серия."""
-    start(15); tap('Позже',wait=2,must=False)
-    tap('Поиск',after=3); shot('poisk'); tap('#edit',wait=5,must=False); sh('input text Thrones'); time.sleep(4); 
+    print(f'--- серия {e}'); home(); goto('Поиск'); tap('#edit',wait=5,must=False); sh('input text Thrones'); time.sleep(4)
     if not isTv: key(BACK)
-    shot('naideno'); names('поиск'); tap('Game of Thrones',after=5); shot('serial'); names('сериал')
-    tap(f'S01E{e:02d}',f'Серия {e}',f'{e} серия',f'Эпизод {e}',f'{e}. ',after=1); names('серия')
-watch(2); time.sleep(12); shot('pleer'); names('плеер'); say('плеер'); alive('pleer')
-print(open('out/server.txt').read()[-3000:])
+    if not tap('Game of Thrones',after=6,must=False,exact=True): shot('poisk'); names('поиск'); key(66); time.sleep(3); tap('Game of Thrones',after=6)
+    if e==2: shot('serial'); names('сериал')
+    if not tap(str(e),wait=4,after=0,must=False,exact=True): names('сериал'); tap(f'Серия {e}',f'{e}. ',f'S01E{e:02d}','Смотреть',after=0)
+    time.sleep(wait)
+def press(k,word,gap=1.5): print('  клавиша',word); key(k,gap)
+def bad(ok,what): print(('  ВЕРНО ' if ok else '  НЕВЕРНО ')+what); R.append((ok,what))
+R=[]; plays=lambda a: bool(a) and a[0]==3
+if isTv:
+    watch(2,14); shot('1-panel-skryta'); a=say('до'); press(OK,'OK',3); b=say('после OK'); shot('1-posle-ok'); bad(plays(b) and b[1]>=105,'панель скрыта, OK перематывает, паузы нет')
+    press(OK,'OK',2); c=say('ещё OK'); shot('1-eshe-ok'); bad(bool(c) and c[0]==2,'после пропуска OK ставит паузу'); alive('1')
+    watch(4,14); press(DOWN,'вниз'); shot('2-panel-otkryta'); names('панель открыта'); press(UP,'вверх',.8); press(RIGHT,'вправо',.8); shot('2-vpravo'); press(OK,'OK',2); b=say('после OK на Смотреть'); shot('2-smotret'); bad(plays(b) and b[1]<105,'Смотреть: играет дальше с того же места')
+    press(OK,'OK',2); c=say('ещё OK'); shot('2-eshe-ok'); bad(bool(c) and c[0]==2,'после Смотреть OK ставит паузу')
+    watch(5,14); press(DOWN,'вниз',.8); press(DOWN,'вниз',.8); shot('3-na-paneli'); press(OK,'OK',2); c=say('OK на панели'); shot('3-pauza'); bad(bool(c) and c[0]==2,'на панели OK ставит паузу')
+    press(OK,'OK',2); say('OK на панели ещё раз'); press(UP,'вверх',.8); shot('3-vverh'); press(OK,'OK',3); b=say('OK на Пропустить'); shot('3-propusk'); bad(bool(b) and b[1]>=105,'вверх возвращает на Пропустить, OK перематывает')
+    watch(7,14); press(BACK,'Назад',2); b=say('после Назад'); shot('4-nazad'); bad(plays(b) and b[1]<105,'Назад убирает кнопки, плеер играет'); press(OK,'OK',2); c=say('OK'); shot('4-pauza'); bad(bool(c) and c[0]==2,'после Назад OK ставит паузу')
+    watch(3,0)
+    for _ in range(5): time.sleep(1); shot('5-start')
+    alive('tv')
+else:
+    watch(2,14); shot('1-stoya'); say('до'); tap('Пропустить',wait=20,after=2); b=say('после Пропустить'); shot('1-posle'); bad(plays(b) and b[1]>=105,'телефон: Пропустить перематывает')
+    watch(4,14); tap('Смотреть',wait=20,after=2,exact=True); b=say('после Смотреть'); shot('2-posle'); bad(plays(b) and b[1]<105,'телефон: Смотреть оставляет')
+    watch(3,16); sh('settings put system user_rotation 1'); time.sleep(5); shot('3-leza'); names('лёжа'); tap('Пропустить',wait=20,after=2); b=say('лёжа после Пропустить'); shot('3-leza-posle'); bad(plays(b) and b[1]>=105,'телефон лёжа: Пропустить перематывает'); sh('settings put system user_rotation 0'); alive('telefon')
+def sites(tag):
+    print('--- медиатека',tag); home(); goto('Медиатека','Кино'); time.sleep(12); shot(tag+'-hall')
+    if not tap('Операция',wait=10,after=6): names('медиатека'); return
+    shot(tag+'-film'); names('фильм'); tap('Смотреть',wait=6,after=0,must=False); time.sleep(12)
+    for i in range(3): time.sleep(5); shot(tag+f'-pleer{i}')
+    names('плеер '+tag)
+    if isTv: press(OK,'OK',3)
+    else: tap('Пропустить',wait=6)
+    shot(tag+'-posle'); time.sleep(4); shot(tag+'-posle2'); alive(tag)
+sites('youtube')
+for c in ('tcp --dport 443 -m string --string youtube --algo bm -j REJECT --reject-with tcp-reset','udp --dport 443 -j REJECT'): print(sh('iptables -I OUTPUT -p '+c))
+print('youtube закрыт:',sh('curl -sI -m 8 https://www.youtube.com/favicon.ico | head -1; echo $?').strip()); sites('rutube')
+print('ИТОГ'); [print('  +' if o else '  -',w) for o,w in R]

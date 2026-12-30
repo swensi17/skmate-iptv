@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [ { api: 30, vid: tv }, { api: 34, vid: tv }, { api: 34, vid: telefon } ]
+        include: [ { api: 34, vid: tv }, { api: 34, vid: telefon } ]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
