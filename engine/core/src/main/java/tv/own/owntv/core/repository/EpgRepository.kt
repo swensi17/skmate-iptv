@@ -340,7 +340,7 @@ class EpgRepository(
      */
     suspend fun refresh(source: SourceEntity, onProgress: (channels: Int, programmes: Int) -> Unit = { _, _ -> }): Int {
         val url = guideUrls(source).firstOrNull() ?: return 0
-        return refreshUrl(source.id, url, source.userAgent, onProgress)
+        return refreshUrl(source.id, url, source.userAgent, onProgress = onProgress)
     }
 
     /**
@@ -351,10 +351,12 @@ class EpgRepository(
         storeId: Long,
         url: String,
         userAgent: String?,
+        /** Nobody asked for it now: a guide known to have none of the channels is not downloaded again ([GuideRest]). */
+        automatic: Boolean = false,
         onProgress: (channels: Int, programmes: Int) -> Unit = { _, _ -> },
     ): Int {
         val askedAt = SystemClock.elapsedRealtime()
-        return refreshLock.withLock { refreshUrlLocked(storeId, url, userAgent, askedAt, onProgress) }
+        return refreshLock.withLock { refreshUrlLocked(storeId, url, userAgent, askedAt, automatic, onProgress) }
     }
 
     /**
@@ -364,6 +366,8 @@ class EpgRepository(
      */
     private val refreshLock = kotlinx.coroutines.sync.Mutex()
 
+    private val rest by lazy { tv.own.owntv.core.epg.GuideRest(context) }
+
     /** The last whole download: it is also the answer to whoever asked for the same guide while it ran. */
     @Volatile private var finished: FinishedDownload? = null
 
@@ -372,6 +376,7 @@ class EpgRepository(
         url: String,
         userAgent: String?,
         askedAt: Long,
+        automatic: Boolean,
         onProgress: (channels: Int, programmes: Int) -> Unit,
     ): Int = withContext(Dispatchers.IO) {
         // A portal guide is not a download, so it cannot go through the XMLTV path below — but it is
@@ -394,6 +399,7 @@ class EpgRepository(
         // ~10–20× fewer rows. We still store ALL <channel> entries (cheap, needed as smart-match candidates).
         // Null = couldn't determine any ids → don't filter (never reduce the guide to empty).
         val needed = neededEpgIds()
+        if (automatic && needed != null && rest.isResting(storeId, url, needed, now)) throw GuideMatchesNoChannelException()
         // Adding a playlist asks for its guide twice, the screen and the background job: the second waited for the first
         // and then read the whole feed again to write nothing.
         val wanted = guideWants(needed, aheadMs)
@@ -558,7 +564,10 @@ class EpgRepository(
             if (parseCompleted && channels.isNotEmpty() && processedCount == 0) {
                 // Filtered to the playlists' channels and none of the feed's is one of them: the guide
                 // has programmes, just for channels no playlist links to yet.
-                if (needed != null && channels.keys.none { it in needed }) throw GuideMatchesNoChannelException()
+                if (needed != null && channels.keys.none { it in needed }) {
+                    rest.hasNone(storeId, url, needed, now)
+                    throw GuideMatchesNoChannelException()
+                }
                 throw NoProgrammesInWindowException()
             }
         } catch (c: CancellationException) {

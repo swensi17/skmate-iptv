@@ -80,7 +80,8 @@ class EpgSyncWorker(
             .onFailure { Log.i(TAG, "EPG sync stays in the background: ${it.message}") }
 
         try {
-            val programmes = epgRepository.refreshUrl(source.id, source.url, source.userAgent) { channels, count ->
+            val automatic = reason == tv.own.owntv.core.sync.AutoRefresh.REASON
+            val programmes = epgRepository.refreshUrl(source.id, source.url, source.userAgent, automatic) { channels, count ->
                 progress.publish(channels, count)
             }
             progress.flush()
