@@ -1,4 +1,4 @@
-@file:Suppress("MaxLineLength")
+@file:Suppress("LongParameterList", "MaxLineLength")
 
 package tv.own.owntv.features.kino
 
@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,9 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.kino.ClipFacts
+import tv.own.owntv.core.kino.ClipSides
+import tv.own.owntv.core.kino.KINO_STUDIOS
 import tv.own.owntv.core.kino.KinoFilms
 import tv.own.owntv.core.kino.KinoGoing
 import tv.own.owntv.core.kino.KinoHall
@@ -56,16 +60,27 @@ import tv.own.owntv.core.kino.KinoRow
 import tv.own.owntv.core.kino.KinoRowId
 import tv.own.owntv.core.kino.KinoShowPlace
 import tv.own.owntv.core.kino.KinoStore
+import tv.own.owntv.core.kino.KinoTube
 import tv.own.owntv.core.kino.KnownTitles
+import tv.own.owntv.core.kino.areMostlyClips
 import tv.own.owntv.core.kino.asMovie
 import tv.own.owntv.core.kino.cinemaItem
 import tv.own.owntv.core.kino.clipOf
+import tv.own.owntv.core.kino.clipsAround
+import tv.own.owntv.core.kino.clipsOf
 import tv.own.owntv.core.kino.goingOn
 import tv.own.owntv.core.kino.isSeen
+import tv.own.owntv.core.kino.isWhole
 import tv.own.owntv.core.kino.kinoRows
+import tv.own.owntv.core.kino.named
+import tv.own.owntv.core.kino.of
 import tv.own.owntv.core.kino.picked
 import tv.own.owntv.core.kino.playId
+import tv.own.owntv.core.kino.shelfOf
 import tv.own.owntv.core.kino.tmdbId
+import tv.own.owntv.core.kino.tubeOf
+import tv.own.owntv.core.kino.withClips
+import tv.own.owntv.core.metadata.AheadOfPage
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.MetadataType
 import tv.own.owntv.core.model.MediaType
@@ -73,6 +88,8 @@ import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.movies.CinemaCatalog
 import tv.own.owntv.features.title.MorePlace
+import tv.own.owntv.features.title.titleBackdropSize
+import tv.own.owntv.ui.theme.DevicePerf
 
 /** A playlist or a library of the viewer that is on. */
 internal data class KinoList(val id: Long, val name: String, val isLibrary: Boolean)
@@ -101,17 +118,34 @@ internal class KinoView(
     /** The rows of the first page, the favourites among them. */
     val rows: List<KinoRow> = emptyList(),
     val hasFavourites: Boolean = false,
+    /** The channel it is inside of. */
+    val clips: KinoClips? = null,
+    /** The words the [grid] was looked for by. */
+    val query: String = "",
 ) {
+    /** Mostly clips are in the [grid]: the cards lie. */
+    val isWide: Boolean = clips?.let { it.tube.count > 0 } ?: (grid?.let(::areMostlyClips) == true)
+
+    /** Whether the clips of channels are among what a filter offers. */
+    val hasClips: Boolean
+        get() = !pick.isInside && (show as? KinoShow.Ready)?.hall?.tubes?.isNotEmpty() == true
+
     /** Whether there are categories to choose from; a studio is not divided into them. */
     val hasFolders: Boolean
         get() = !pick.isInside && (hasFavourites || pick.folder != null || (show as? KinoShow.Ready)?.hasFolders == true)
 
-    /** The studio or the collection it is inside of. */
+    /** The studio, the collection or the channel it is inside of. */
     val inside: String?
-        get() = (show as? KinoShow.Ready)?.hall?.let { hall ->
+        get() = clips?.name ?: (show as? KinoShow.Ready)?.hall?.let { hall ->
             pick.studio?.let { id -> hall.studios.firstOrNull { it.id == id }?.name }
                 ?: pick.set?.let { id -> hall.sets.firstOrNull { it.id == id }?.name }
         }
+}
+
+/** A channel opened whole: which [pages] of it are here, and whether the last one asked for did not come. */
+internal class KinoClips(val tube: KinoTube, val name: String, val pages: Int, val isWhole: Boolean, val hasFailed: Boolean) {
+    /** More clips are on their way. */
+    val isWaiting: Boolean get() = !isWhole && !hasFailed
 }
 
 /** A film's page over the hall: ours, or [own] of a playlist. */
@@ -126,14 +160,17 @@ internal class KinoReel(
     val startMs: Long,
     /** Plays a part that is a file. */
     val onFile: (MovieEntity, Long) -> Unit,
-)
+) {
+    /** The clips beside it in its category; none until they are found. */
+    var sides by mutableStateOf(ClipSides.None)
+}
 
 /**
  * The film hall on the TV and on the phone: the catalogue, the viewer's playlists beside it, the filters, and where the
  * viewer stands. All of it outlives the player, which takes the section off the screen.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-@Suppress("LongParameterList", "ReturnCount", "TooManyFunctions")
+@Suppress("ReturnCount", "TooManyFunctions")
 internal class KinoViewModel(
     private val settings: SettingsRepository,
     private val sourceDao: SourceDao,
@@ -192,12 +229,12 @@ internal class KinoViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), null)
 
     /** The viewer's own films, or null once they have been waited for long enough: the page is drawn whole, not row by row. */
-    private val read: Flow<Own?> = flow {
+    private val ownRead: Flow<Own?> = flow {
         withTimeoutOrNull(OWN_WAIT_MS) { own.filterNotNull().first() }
         emitAll(own)
     }
 
-    private val show: StateFlow<KinoShow> = combine(hall, read, shelf, off, cinema) { hall, own, shelf, off, cinema ->
+    private val show: StateFlow<KinoShow> = combine(hall, ownRead, shelf, off, cinema) { hall, own, shelf, off, cinema ->
         if (shelf == null || off == null) KinoShow.Loading else shown(hall, own, shelf, off, cinema)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), KinoShow.Loading)
 
@@ -214,7 +251,7 @@ internal class KinoViewModel(
             else -> return if (hall == Hall.Failed && !isWaiting) KinoShow.Offline else KinoShow.Loading
         }
         if (films.isEmpty()) return if (isWaiting) KinoShow.Loading else KinoShow.Empty
-        val names = known ?: KinoHall.None
+        val names = (known ?: KinoHall.None).let { if (KINO_STUDIOS in off) it.withoutTubes() else it }
         return KinoShow.Ready(films, names, kinoRows(films, names))
     }
 
@@ -257,11 +294,25 @@ internal class KinoViewModel(
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
 
-    val view: StateFlow<KinoView> = combine(marked, _pick, _query, ::Triple).mapLatest { (marked, pick, query) ->
+    /** What was read of the channels, and whether the last page asked for did not come. */
+    private val hasFailed = MutableStateFlow(false)
+    private val read = combine(store.clips, hasFailed, ::Pair)
+
+    val view: StateFlow<KinoView> = combine(marked, combine(_pick, _query, ::Pair), read, ::Triple).mapLatest { (marked, asked, read) ->
+        val (pick, query) = asked
         val show = marked.show
+        val tube = pick.tube?.let { id -> (show as? KinoShow.Ready)?.hall?.tubes?.firstOrNull { it.id == id } }
         val isAsked = pick.isPicked || query.isNotBlank()
-        val grid = if (show is KinoShow.Ready && isAsked) picked(show.films, pick, query, marked.marks::has) else null
-        KinoView(show, pick, grid, marked.rows, marked.found.isNotEmpty())
+        val grid = when {
+            show !is KinoShow.Ready || !isAsked -> null
+            pick.tube != null -> named(tube?.let(read.first::shelfOf).orEmpty(), query)
+            else -> picked(withClips(show.films, show.hall.tubes, read.first), pick, query, marked.marks::has)
+        }
+        val clips = tube?.let {
+            val name = (show as KinoShow.Ready).hall.plan?.names?.get(it.id) ?: it.name
+            KinoClips(it, name, read.first.of(it)?.pages ?: 0, read.first.isWhole(it), read.second)
+        }
+        KinoView(show, pick, grid, marked.rows, marked.found.isNotEmpty(), clips, query)
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), KinoView(KinoShow.Loading, KinoPick.None, null))
 
@@ -290,8 +341,8 @@ internal class KinoViewModel(
             ?.let { KinoShowPlace(last.seriesId, 0f, last.updatedAt) }
     }
 
-    val going: StateFlow<List<KinoGoing>> = combine(show, places, shows) { show, places, shows ->
-        if (show is KinoShow.Ready) goingOn(show.films, places.values, shows) else emptyList()
+    val going: StateFlow<List<KinoGoing>> = combine(show, places, shows, store.clips) { show, places, shows, clips ->
+        if (show is KinoShow.Ready) goingOn(show.films + show.hall.tubes.flatMap(clips::shelfOf), places.values, shows) else emptyList()
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), emptyList())
 
     val place = KinoPlace()
@@ -342,19 +393,52 @@ internal class KinoViewModel(
 
     fun choose(pick: KinoPick) {
         place.turned()
+        hasFailed.value = false
+        // What was looked for inside is not looked for in the hall: Back leads to the row it was opened from.
+        if (_pick.value.isInside && !pick.isInside) _query.value = ""
         _pick.value = pick
     }
 
     fun search(text: String) {
-        if (text.isBlank() != _query.value.isBlank()) place.turned()
+        if (text == _query.value) return
+        if (text.isBlank() != _query.value.isBlank()) place.turned() else place.at = null
         _query.value = text
+    }
+
+    /** The next page of the channel on screen. */
+    suspend fun moreClips(tube: KinoTube) {
+        hasFailed.value = !store.moreOf(tube)
+    }
+
+    /** All the clips of the channel on screen; false: they did not come. */
+    suspend fun allClips(tube: KinoTube): Boolean = store.allOf(tube).also { hasFailed.value = !it }
+
+    /** What the grid holds, a channel read to its end when [isWhole] is asked for; null: that did not come. */
+    suspend fun grid(isWhole: Boolean): List<KinoItem>? {
+        val now = view.value
+        val clips = now.clips
+        if (!isWhole || clips == null || clips.isWhole) return now.grid
+        if (!allClips(clips.tube)) return null
+        return view.first { it.pick != now.pick || it.clips?.isWhole != false }.takeIf { it.pick == now.pick }?.grid
+    }
+
+    /** Asks anew for the page that did not come. */
+    fun askAgain() {
+        hasFailed.value = false
     }
 
     /** What a filter offers now; inside a studio or a collection, of its own films. */
     suspend fun <T> offered(make: (List<KinoItem>) -> T): T = withContext(Dispatchers.Default) {
         val view = view.value
-        val films = (view.show as? KinoShow.Ready)?.films.orEmpty()
-        make(if (view.pick.isInside) picked(films, KinoPick(studio = view.pick.studio, set = view.pick.set)) else films)
+        val ready = view.show as? KinoShow.Ready
+        val films = ready?.films.orEmpty()
+        make(
+            if (view.pick.isInside) {
+                picked(films, KinoPick(studio = view.pick.studio, set = view.pick.set))
+            } else {
+                withClips(films, ready?.hall?.tubes.orEmpty(), store.clips.value)
+            },
+        )
     }
 
     /** Opens a film's page; a show of a playlist goes to [onShow], a cinema channel to [onChannel]. */
@@ -391,6 +475,32 @@ internal class KinoViewModel(
         }.getOrNull()
     }
 
+    /** What the site of a clip says of it. */
+    suspend fun facts(film: KinoItem): ClipFacts? = store.about(film)
+
+    /** Around [film] the clips of its channel, which [facts] may name. */
+    fun near(film: KinoItem, facts: ClipFacts?): KinoSaid {
+        val tubes = (show.value as? KinoShow.Ready)?.hall?.tubes.orEmpty()
+        val tube = store.clips.value.tubeOf(tubes, film, facts?.channel.orEmpty()) ?: return KinoSaid(facts)
+        return KinoSaid(facts, tube.name, clipsAround(store.clips.value.clipsOf(tube), film.key))
+    }
+
+    private var looking: Job? = null
+
+    /**
+     * The cursor stands on [film]: rested on, it is likely to be opened. Its still, given to [onStill], and TMDB's word
+     * come meanwhile. What has been asked for is not stopped by the next film.
+     */
+    fun lookAt(film: KinoItem, onStill: (String) -> Unit) {
+        looking?.cancel()
+        if (DevicePerf.lite || film.tmdbId == null) return
+        looking = viewModelScope.launch {
+            delay(MetadataRepository.LOOK_MS)
+            film.still(titleBackdropSize)?.let(onStill)
+            viewModelScope.launch(AheadOfPage) { details(film) }
+        }
+    }
+
     /** A part of a film from [atMs]: a clip here, a file in the app's own player by [onFile]. */
     fun start(item: KinoItem, part: Int, atMs: Long, onFile: (MovieEntity, Long) -> Unit) {
         val link = item.links.getOrNull(part) ?: return
@@ -409,8 +519,18 @@ internal class KinoViewModel(
     private fun play(item: KinoItem, part: Int, startMs: Long, onFile: (MovieEntity, Long) -> Unit) {
         viewModelScope.launch {
             reelProfile = settings.activeProfileId.first()
-            reel = KinoReel(item, part, startMs, onFile)
+            val now = KinoReel(item, part, startMs, onFile)
+            reel = now
+            if (item.isClip) now.sides = store.sides(item, (show.value as? KinoShow.Ready)?.hall?.tubes.orEmpty())
         }
+    }
+
+    /** Whether the next clip begins by itself, as an episode does. */
+    val playsNext: Flow<Boolean> = settings.autoPlayNext
+
+    /** From the clip [now] to one beside it, from its beginning. */
+    fun turn(now: KinoReel, to: KinoItem) {
+        if (reel === now) play(to, 0, 0, now.onFile)
     }
 
     fun stop() {

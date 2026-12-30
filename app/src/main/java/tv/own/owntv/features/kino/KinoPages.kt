@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -37,7 +38,9 @@ import tv.own.owntv.core.kino.isSeen
 import tv.own.owntv.core.kino.nextOf
 import tv.own.owntv.core.kino.playId
 import tv.own.owntv.core.kino.share
+import tv.own.owntv.core.kino.siteKey
 import tv.own.owntv.core.kino.tmdbId
+import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.picks.LibraryTitle
 import tv.own.owntv.core.picks.PageOf
 import tv.own.owntv.core.settings.SettingsRepository
@@ -53,6 +56,7 @@ import tv.own.owntv.features.title.comeBackMs
 import tv.own.owntv.features.title.rememberMore
 import tv.own.owntv.features.title.rememberTitleUi
 import tv.own.owntv.features.title.titleBackdropSize
+import tv.own.owntv.ui.components.FilmFace
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ReelFilm
 import tv.own.owntv.ui.components.TrailerPlayerScreen
@@ -82,7 +86,7 @@ internal fun KinoPages(
         if (own != null) {
             MoviePage(own, movies, { onPlay(own, it) }, exit, place = page.place, isCovered = isCovered, onOpen = open)
         } else if (page.item != null) {
-            HallPage(page.item, page, vm, movies, isCovered, onPlay, exit, open)
+            HallPage(page.item, page, vm, movies, isCovered, onPlay, exit, open) { vm.open(it, onShow, onChannel = {}) }
         }
     }
 }
@@ -98,18 +102,26 @@ private fun HallPage(
     onPlay: (MovieEntity, Long) -> Unit,
     onExit: () -> Unit,
     onOpen: (LibraryTitle) -> Unit,
+    onClip: (KinoItem) -> Unit,
 ) {
     SideEffect { page.place.isCovered = isCovered }
-    val meta = rememberKinoMeta(film, vm)
+    val told = rememberKinoMeta(film, vm)
+    val meta = told.meta
+    val said = rememberKinoSaid(film, vm)
     val mode by movies.metadataMode.collectAsStateWithLifecycle()
     TitlePage(
-        ui = rememberKinoUi(film, meta, titleBackdropSize),
+        ui = rememberKinoUi(film, told, said, titleBackdropSize),
         actions = rememberKinoActions(film, vm, onPlay),
         trailerKey = meta?.trailerKey?.takeIf { mode.enrich && !isCovered },
         onExit = onExit,
-        more = rememberMore(rememberPageOf(film), mode.enrich, page.place, onOpen),
-        parts = if (film.isParted) {
-            { edge, modifier -> PartsStrip(film, vm, edge, modifier, onPlay) }
+        more = if (film.isClip) rememberPlaceOnly(page.place) else rememberMore(rememberPageOf(film), mode.enrich, page.place, onOpen),
+        parts = if (film.isParted || said.near.isNotEmpty()) {
+            { edge, modifier ->
+                Column(modifier, Arrangement.spacedBy(44.mpx)) {
+                    if (film.isParted) PartsStrip(film, vm, edge, onPlay)
+                    if (said.near.isNotEmpty()) NearStrip(said, page.place, edge, onClip)
+                }
+            }
         } else {
             null
         },
@@ -119,13 +131,18 @@ private fun HallPage(
 @Composable
 internal fun rememberPageOf(film: KinoItem): PageOf = remember(film) { PageOf(film.asMovie(), null, film.tmdbId) }
 
+/** What TMDB said of a film of the hall; [waits]: it has not answered yet. */
+@Immutable
+internal class KinoTold(val meta: MetadataCacheEntity? = null, val waits: Boolean = false)
+
 @Composable
-internal fun rememberKinoMeta(film: KinoItem, vm: KinoViewModel): MetadataCacheEntity? =
-    produceState<MetadataCacheEntity?>(null, film.key) { value = vm.details(film) }.value
+internal fun rememberKinoMeta(film: KinoItem, vm: KinoViewModel): KinoTold =
+    produceState(KinoTold(waits = film.tmdbId != null), film.key) { value = KinoTold(vm.details(film)) }.value
 
 /** The catalogue's own words for what TMDB does not say, or is not asked. */
 @Composable
-internal fun rememberKinoUi(film: KinoItem, meta: MetadataCacheEntity?, backdropSize: String): TitleUi {
+internal fun rememberKinoUi(film: KinoItem, told: KinoTold, said: KinoSaid, backdropSize: String): TitleUi {
+    val meta = told.meta
     val info = remember(film, meta) {
         movieTitleInfo(film.asMovie(), meta, tmdbWins = false).let {
             if (it.genres.isEmpty()) it.copy(genres = film.genres) else it
@@ -133,7 +150,8 @@ internal fun rememberKinoUi(film: KinoItem, meta: MetadataCacheEntity?, backdrop
     }
     val ui = rememberTitleUi(info, film.still(backdropSize), meta, film.isSeries, backdropSize)
     val countries = film.countries.map { kinoCountry(it) }
-    return if (ui.countries.isEmpty()) ui.copy(countries = countries) else ui
+    val whole = ui.copy(countries = ui.countries.ifEmpty { countries }, waits = told.waits)
+    return if (film.siteKey != null) whole.inWordsOf(film, said) else whole
 }
 
 /** Goes on where the film was left, whichever part that is. */
@@ -163,9 +181,9 @@ internal fun Map<Long, PlaybackProgressEntity>.placeIn(film: KinoItem, part: Int
     this[film.playId(part)]?.takeIf { !it.isSeen }?.positionMs ?: 0
 
 @Composable
-private fun PartsStrip(film: KinoItem, vm: KinoViewModel, edge: Dp, modifier: Modifier, onPlay: (MovieEntity, Long) -> Unit) {
+private fun PartsStrip(film: KinoItem, vm: KinoViewModel, edge: Dp, onPlay: (MovieEntity, Long) -> Unit) {
     val places by vm.places.collectAsStateWithLifecycle()
-    Column(modifier, Arrangement.spacedBy(16.mpx)) {
+    Column(Modifier, Arrangement.spacedBy(16.mpx)) {
         Text(
             stringResource(R.string.kino_parts), Modifier.padding(horizontal = edge), style = stageText(HEADING, BOLD),
             color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -194,12 +212,25 @@ private fun PartsStrip(film: KinoItem, vm: KinoViewModel, edge: Dp, modifier: Mo
 internal fun KinoReelScreen(vm: KinoViewModel) {
     val reel = vm.reel ?: return
     val name = reel.item.name
+    val told = rememberKinoMeta(reel.item, vm)
+    val missed = remember { HashSet<String>() }
     key(reel) {
         TrailerPlayerScreen(
             clipOf(reel.item.links[reel.part]).orEmpty(),
-            title = if (reel.item.isParted) "$name, ${stringResource(R.string.kino_part, reel.part + 1)}" else name,
-            still = reel.item.still("w1280"),
-            film = remember(reel) { ReelFilm(reel.startMs, { at, length -> vm.keep(reel, at, length) }) { vm.over(reel) } },
+            FilmFace(
+                name = name,
+                logo = MetadataImages.logo(told.meta?.logoPath),
+                still = reel.item.still("w1280"),
+                line = if (reel.item.isParted) stringResource(R.string.kino_part, reel.part + 1) else null,
+                isAsked = told.waits,
+            ),
+            film = remember(reel) {
+                ReelFilm(
+                    reel.startMs, reel.item.isClip, { at, length -> vm.keep(reel, at, length) },
+                    missed, reel.item.spareOf(reel.part),
+                ) { vm.over(reel) }
+            },
+            sides = rememberSides(reel, vm),
             onExit = vm::stop,
         )
     }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Reklámok és főcímek átugrása</string>
+    <string name="skip_tile">Átugrás</string>
+    <string name="skip_auto">Mind automatikusan</string>
+    <string name="skip_ads">Csak a reklámok</string>
+    <string name="skip_intros">Csak a főcímek</string>
+    <string name="skip_ask">Gombbal</string>
+    <string name="skip_off">Soha</string>
+    <string name="skip_marks">A SponsorBlock és a TheIntroDB jelölései</string>
+    <string name="skip_part_ad">Reklám átugrása</string>
+    <string name="skip_part_intro">Főcím átugrása</string>
+    <string name="skip_part_recap">Összefoglaló átugrása</string>
+    <string name="skip_now">Átugrás</string>
+</resources>

@@ -1,13 +1,7 @@
 package tv.own.owntv.features.epg
 
-import tv.own.owntv.ui.stage.ListColumn
-import tv.own.owntv.ui.theme.plateInk
-import tv.own.owntv.ui.theme.stageTone
-import tv.own.owntv.ui.theme.stageShadow
-import tv.own.owntv.ui.theme.LocalStagePalette
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import tv.own.owntv.ui.components.focusMarquee
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,23 +32,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
-import tv.own.owntv.ui.components.PagedList
-import tv.own.owntv.ui.components.chNavPaging
-import tv.own.owntv.ui.components.jumpLazyListTo
-import tv.own.owntv.ui.components.pageView
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -80,10 +70,16 @@ import tv.own.owntv.features.shell.components.clearOfClock
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
+import tv.own.owntv.ui.components.PagedList
+import tv.own.owntv.ui.components.chNavPaging
+import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.components.longPressMenuGuard
-import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.pictureLogoTile
+import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageGroupLabel
@@ -98,11 +94,16 @@ import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.stageGlass
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.theme.plateInk
 import tv.own.owntv.ui.theme.stageAccent
+import tv.own.owntv.ui.theme.stageShadow
 import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.ui.theme.stageTone
 
 /*
  * The TV Guide in the Stage design: the preview and the focused programme on top, the
@@ -128,7 +129,7 @@ internal fun GuideVideo(
     val previewState by previewEngine.state.collectAsStateWithLifecycle()
     val playing = showVideo && previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR &&
         previewState != tv.own.owntv.player.LivePreviewEngine.State.IDLE
-    val r = 28.mpx
+    val r = StageRadii.Sheet
     val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
     Box(
         modifier
@@ -271,7 +272,7 @@ internal fun GuideRuler(
             if (nowIn) {
                 Text(
                     formatTime(now), style = stageText(15, 800).copy(fontFeatureSettings = Tabular), color = chipText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.background(chipFill, RoundedCornerShape(8.mpx)).padding(horizontal = 9.mpx, vertical = 3.mpx),
+                    modifier = Modifier.background(chipFill, RoundedCornerShape(4.mpx)).padding(horizontal = 9.mpx, vertical = 3.mpx),
                 )
             }
         },
@@ -336,7 +337,7 @@ internal fun GuideChannelLabel(
                     )
                 }
                 if (parts.logo) {
-                    LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 10.mpx)
+                    LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 4.mpx)
                     Spacer(Modifier.width(2.mpx))
                 }
                 Text(
@@ -854,7 +855,7 @@ internal fun GuideReviewPopup(
                     horizontalArrangement = Arrangement.spacedBy(12.mpx),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    StageSurface(onClick = { onIncludeLogos(!includeLogos) }, radius = 15.mpx) { focused ->
+                    StageSurface(onClick = { onIncludeLogos(!includeLogos) }, radius = 4.mpx) { focused ->
                         Row(
                             Modifier.height(56.mpx).padding(horizontal = 16.mpx),
                             horizontalArrangement = Arrangement.spacedBy(12.mpx),
@@ -913,7 +914,7 @@ private fun GuideReviewRow(
             Text(
                 stringResource(R.string.common_percent, (s.score * 100).toInt()),
                 style = stageText(15, 800), color = LocalStagePalette.current.chipWarnText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.background(LocalStagePalette.current.chipWarnFill, RoundedCornerShape(8.mpx))
+                modifier = Modifier.background(LocalStagePalette.current.chipWarnFill, RoundedCornerShape(4.mpx))
 .padding(horizontal = 9.mpx, vertical = 4.mpx),
             )
         }

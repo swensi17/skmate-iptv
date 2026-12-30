@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Пропуск рекламы и заставок</string>
+    <string name="skip_tile">Пропуск</string>
+    <string name="skip_auto">Всё автоматически</string>
+    <string name="skip_ads">Только рекламу</string>
+    <string name="skip_intros">Только заставки</string>
+    <string name="skip_ask">По кнопке</string>
+    <string name="skip_off">Не пропускать</string>
+    <string name="skip_marks">Отметки SponsorBlock и TheIntroDB</string>
+    <string name="skip_part_ad">Пропустить рекламу</string>
+    <string name="skip_part_intro">Пропустить заставку</string>
+    <string name="skip_part_recap">Пропустить пересказ</string>
+    <string name="skip_now">Пропустить</string>
+</resources>

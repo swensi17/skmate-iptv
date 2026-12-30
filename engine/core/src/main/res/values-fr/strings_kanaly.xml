@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_clips">Toutes les vidéos</string>
+    <string name="kino_none_clips">Aucune vidéo de ce type</string>
+    <string name="kino_offline_clips">Les vidéos ne se sont pas chargées</string>
+    <string name="kino_any_country">Tous</string>
+    <string name="kino_any_years">Toutes</string>
+    <string name="kino_east_germany">RDA</string>
+    <string name="kino_czechoslovakia">Tchécoslovaquie</string>
+    <string name="kino_yugoslavia">Yougoslavie</string>
+    <string name="kino_to_start">Au début</string>
+    <string name="kino_to_middle">Au milieu</string>
+    <string name="kino_to_end">À la fin</string>
+    <string name="kino_type_clips">Émissions et vidéos</string>
+    <string name="kino_clip_blocked">La vidéo ne s\'est pas ouverte</string>
+    <string name="kino_next_part">Partie suivante dans <xliff:g id="seconds">%1$d</xliff:g> s</string>
+    <string name="kino_next_clip">Vidéo suivante dans <xliff:g id="seconds">%1$d</xliff:g> s</string>
+    <string name="kino_no_link">Pas de connexion au catalogue</string>
+    <string name="kino_closed">Votre opérateur bloque YouTube</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Жарнаманы жана киришүүнү өткөрүү</string>
+    <string name="skip_tile">Өткөрүү</string>
+    <string name="skip_auto">Баарын автоматтык түрдө</string>
+    <string name="skip_ads">Жарнаманы гана</string>
+    <string name="skip_intros">Киришүүнү гана</string>
+    <string name="skip_ask">Баскыч менен</string>
+    <string name="skip_off">Өткөрбөө</string>
+    <string name="skip_marks">SponsorBlock жана TheIntroDB белгилери</string>
+    <string name="skip_part_ad">Жарнаманы өткөрүү</string>
+    <string name="skip_part_intro">Киришүүнү өткөрүү</string>
+    <string name="skip_part_recap">Кыскача баянды өткөрүү</string>
+    <string name="skip_now">Өткөрүү</string>
+</resources>

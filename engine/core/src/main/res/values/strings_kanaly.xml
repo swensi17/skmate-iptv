@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- The last card of the row of a YouTube channel, with their number under it. -->
+    <string name="kino_clips">All videos</string>
+    <!-- Shown when no video of the channel has the searched words in its name. -->
+    <string name="kino_none_clips">No such videos</string>
+    <!-- Shown with a Retry button. -->
+    <string name="kino_offline_clips">The videos did not load</string>
+    <!-- In the list of countries: no filter. -->
+    <string name="kino_any_country">Any</string>
+    <!-- In the list of decades: no filter. -->
+    <string name="kino_any_years">Any</string>
+    <!-- A country of films that is no more. -->
+    <string name="kino_east_germany">East Germany</string>
+    <!-- A country of films that is no more. -->
+    <string name="kino_czechoslovakia">Czechoslovakia</string>
+    <!-- A country of films that is no more. -->
+    <string name="kino_yugoslavia">Yugoslavia</string>
+    <!-- Said by the screen reader for a button with an arrow: to the first card of a long list. -->
+    <string name="kino_to_start">To the beginning</string>
+    <!-- The same, to the middle of the list. -->
+    <string name="kino_to_middle">To the middle</string>
+    <!-- The same, to the last card. -->
+    <string name="kino_to_end">To the end</string>
+    <!-- In the list of what to show, beside films, series and cartoons: the videos of YouTube channels. -->
+    <string name="kino_type_clips">Shows and videos</string>
+    <!-- Translators: Shown when a video of a YouTube channel may be watched on YouTube only. -->
+    <string name="kino_clip_blocked">The video did not open</string>
+    <!-- Translators: Countdown on the card after a video whose next part follows. 'seconds' is the seconds remaining. -->
+    <string name="kino_next_part">Next part in <xliff:g id="seconds">%1$d</xliff:g>s</string>
+    <!-- Translators: The same, when any other video follows. -->
+    <string name="kino_next_clip">Next video in <xliff:g id="seconds">%1$d</xliff:g>s</string>
+    <!-- Translators: Neither server of the film catalogue answers; a button to try again stands under it. -->
+    <string name="kino_no_link">No connection to the catalogue</string>
+    <!-- Translators: Over the picture, short: a video of YouTube did not open because the internet provider blocks the site. -->
+    <string name="kino_closed">Your provider blocks YouTube</string>
+</resources>

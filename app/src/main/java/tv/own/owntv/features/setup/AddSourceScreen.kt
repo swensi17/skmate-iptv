@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,7 +78,6 @@ import tv.own.owntv.core.setup.displayText
 import tv.own.owntv.core.settings.PlaylistAutoRefresh
 import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.DayStepperDialog
 
 internal enum class SourceKind { XTREAM, M3U, STALKER }
@@ -563,12 +560,8 @@ fun AddSourceScreen(
     val ok = stringResource(R.string.common_ok)
     val back = stringResource(R.string.common_back)
     val fieldHelp = stringResource(R.string.settings_form_field_help)
-    // TV-box look: the same barely rounded corners as every other button.
-    val submitShape = if (tv.own.owntv.features.shell.TvBoxNav) {
-        tv.own.owntv.ui.stage.FocusBarShape
-    } else {
-        RoundedCornerShape(16.mpx)
-    }
+    // The same barely rounded corners as every other button.
+    val submitShape = tv.own.owntv.ui.stage.FocusBarShape
     val submitLabel = stringResource(if (editing) R.string.setup_update_source_save else R.string.setup_start_import)
     // The panel's button: only while the form can be sent, so ▶ never lands on a dead control.
     val submitButton: @Composable () -> Unit = {
@@ -667,7 +660,7 @@ fun AddSourceScreen(
             // The form's one button, under the rows; dim and out of the focus path until the form can be sent.
             tv.own.owntv.ui.stage.StageSurface(
                 onClick = { submit() },
-                radius = if (tv.own.owntv.features.shell.TvBoxNav) 4.mpx else 16.mpx,
+                radius = 4.mpx,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.NONE,
                 enabled = canStart,
                 idle = Modifier.background(

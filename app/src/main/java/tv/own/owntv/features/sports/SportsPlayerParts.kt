@@ -154,7 +154,7 @@ fun GoalToast(alert: MatchAlert, modifier: Modifier = Modifier) {
     Row(
         modifier
             .width(525.mpx)
-            .background(Color(0xD906090B), RoundedCornerShape(21.mpx))
+            .background(Color(0xD906090B), RoundedCornerShape(4.mpx))
             .padding(horizontal = 24.mpx, vertical = 18.mpx),
         horizontalArrangement = Arrangement.spacedBy(18.mpx),
         verticalAlignment = Alignment.CenterVertically,

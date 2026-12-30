@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -142,10 +141,10 @@ internal fun SearchWait() {
 private fun WaitingRow(at: Int) {
     val ink = StageColors.Ink.copy(alpha = 0.08f)
     Row(Modifier.fillMaxWidth().heightIn(min = ListPrefs.size.height).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(ListPrefs.size.logoWidth, ListPrefs.size.logoHeight).background(ink, RoundedCornerShape(10.dp)))
+        Box(Modifier.size(ListPrefs.size.logoWidth, ListPrefs.size.logoHeight).background(ink, RoundedCornerShape(4.dp)))
         Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.fillMaxWidth(LONG_LINE - at * LINE_STEP).height(13.dp).background(ink, CircleShape))
-            Box(Modifier.fillMaxWidth(SHORT_LINE + at * LINE_STEP).height(10.dp).background(ink, CircleShape))
+            Box(Modifier.fillMaxWidth(LONG_LINE - at * LINE_STEP).height(13.dp).background(ink, RoundedCornerShape(4.dp)))
+            Box(Modifier.fillMaxWidth(SHORT_LINE + at * LINE_STEP).height(10.dp).background(ink, RoundedCornerShape(4.dp)))
         }
     }
 }

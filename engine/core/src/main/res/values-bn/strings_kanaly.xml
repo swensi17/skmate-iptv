@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_clips">সব ভিডিও</string>
+    <string name="kino_none_clips">এমন কোনো ভিডিও নেই</string>
+    <string name="kino_offline_clips">ভিডিও লোড হয়নি</string>
+    <string name="kino_any_country">যেকোনো</string>
+    <string name="kino_any_years">যেকোনো</string>
+    <string name="kino_east_germany">পূর্ব জার্মানি</string>
+    <string name="kino_czechoslovakia">চেকোস্লোভাকিয়া</string>
+    <string name="kino_yugoslavia">যুগোস্লাভিয়া</string>
+    <string name="kino_to_start">শুরুতে</string>
+    <string name="kino_to_middle">মাঝখানে</string>
+    <string name="kino_to_end">শেষে</string>
+    <string name="kino_type_clips">শো ও ভিডিও</string>
+    <string name="kino_clip_blocked">ভিডিওটি খোলেনি</string>
+    <string name="kino_next_part">পরবর্তী অংশ <xliff:g id="seconds">%1$d</xliff:g> সেকেন্ডে</string>
+    <string name="kino_next_clip">পরবর্তী ভিডিও <xliff:g id="seconds">%1$d</xliff:g> সেকেন্ডে</string>
+    <string name="kino_no_link">ক্যাটালগের সঙ্গে সংযোগ নেই</string>
+    <string name="kino_closed">আপনার প্রোভাইডার YouTube বন্ধ রেখেছে</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">تخطي الإعلانات والمقدمات</string>
+    <string name="skip_tile">التخطي</string>
+    <string name="skip_auto">الكل تلقائيًا</string>
+    <string name="skip_ads">الإعلانات فقط</string>
+    <string name="skip_intros">المقدمات فقط</string>
+    <string name="skip_ask">بزر</string>
+    <string name="skip_off">عدم التخطي</string>
+    <string name="skip_marks">العلامات من SponsorBlock وTheIntroDB</string>
+    <string name="skip_part_ad">تخطي الإعلان</string>
+    <string name="skip_part_intro">تخطي المقدمة</string>
+    <string name="skip_part_recap">تخطي الملخص</string>
+    <string name="skip_now">تخطي</string>
+</resources>

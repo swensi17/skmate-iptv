@@ -48,11 +48,13 @@ internal fun SeriesHead(ui: TitleUi, seasons: Int, screenW: Dp, onHeight: (Int) 
         Column {
             TitleOrigin(ui, Modifier.padding(bottom = 6.mpx), large = false)
             TitleName(ui.title, NAME)
-            TitleLines(
-                ui, Modifier.padding(top = 12.mpx),
-                tagline = 1,
-                more = if (seasons > 0) pluralStringResource(R.plurals.home_trending_seasons, seasons, seasons) else null,
-            )
+            WaitBreath(ui.waits) {
+                TitleLines(
+                    ui, Modifier.padding(top = 12.mpx),
+                    tagline = 1,
+                    more = if (seasons > 0) pluralStringResource(R.plurals.home_trending_seasons, seasons, seasons) else null,
+                )
+            }
         }
         FlowRow(
             Modifier.padding(top = (BUTTONS_UNDER - 8).mpx).focusGroup(),

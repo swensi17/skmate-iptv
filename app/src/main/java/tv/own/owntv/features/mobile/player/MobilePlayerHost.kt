@@ -44,6 +44,8 @@ import tv.own.owntv.features.mobile.engine
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.mobilePanelColor
+import tv.own.owntv.player.LocalFilmSkips
+import tv.own.owntv.player.rememberFilmSkips
 import tv.own.owntv.ui.components.TimeshiftResumeDialog
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
@@ -81,6 +83,8 @@ private fun BoxScope.Player(playback: MobilePlayback, state: PlayerState, motion
     val layout = stage.layout
     val full = layout == PlayerLayout.FULL
     FeedState(playback, state, full)
+    // Held here, so what was left already is still known when the player comes back from the strip.
+    val skips = rememberFilmSkips(playback.engine(), playback.source, playback.models.movies, playback.models.series)
     val turn = !stage.mini && playback.turnsPhone()
     FullScreenEffect(full = full && !pip, turn = turn, screen)
     HeldSidewaysEffect(watch = turn) { playback.expanded = false }
@@ -98,7 +102,7 @@ private fun BoxScope.Player(playback: MobilePlayback, state: PlayerState, motion
     if (docked) OverDock(playback, Modifier.align(AbsoluteAlignment.TopLeft).at(view))
     if (pip) return
     if (around) Box(Modifier.fillMaxSize().goesUnder(motion, stage.page)) { Around(playback, stage.big, stage.page, WindowInsets.safeDrawing.asPaddingValues()) }
-    if (!layout.small) Open(playback, state, layout, stage.page, motion)
+    if (!layout.small) CompositionLocalProvider(LocalFilmSkips provides skips) { Open(playback, state, layout, stage.page, motion) }
 }
 
 /** What an open player adds to its picture: the touches, the buttons and the windows. */

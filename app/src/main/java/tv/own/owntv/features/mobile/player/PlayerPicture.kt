@@ -29,8 +29,10 @@ import tv.own.owntv.features.mobile.engine
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.player.AudioOnlyBadge
 import tv.own.owntv.player.ExoPreviewSurface
+import tv.own.owntv.player.FilmStartWait
 import tv.own.owntv.player.MpvVideoSurface
 import tv.own.owntv.player.SubtitleOverlay
+import tv.own.owntv.player.rememberFilmStart
 import tv.own.owntv.ui.components.OwnTVSpinner
 
 private const val SMALL_SUBTITLES = 0.6f
@@ -46,6 +48,7 @@ internal fun PlayerPicture(playback: MobilePlayback, small: Boolean, waits: Bool
     val engine = playback.engine()
     val soundOnly by engine.audioOnlyMedia.collectAsStateWithLifecycle()
     val error by engine.error.collectAsStateWithLifecycle()
+    val start = if (onExo) null else rememberFilmStart(engine, playback.source)
     Box(modifier.background(Color.Black)) {
         if (onExo) {
             ExoPreviewSurface(playback.models.live.previewEngine, Modifier.fillMaxSize(), keepAwake = true)
@@ -54,9 +57,10 @@ internal fun PlayerPicture(playback: MobilePlayback, small: Boolean, waits: Bool
             SubtitleOverlay(playback.player, Modifier.fillMaxSize(), sizeScale = if (large) 1f else SMALL_SUBTITLES)
         }
         if (soundOnly) AudioOnlyBadge(Modifier.fillMaxSize(), compact = true)
+        if (start != null && !small) FilmStartWait(start, engine, playback.source, playback.models.movies, playback.models.series)
         if (error != null) RetryOnceBack(engine::retry)
         if (playback.face == PlayFace.WAIT && error == null && !small) {
-            if (waits) OwnTVSpinner(Modifier.align(Alignment.Center), sizeDp = 44, color = Color.White)
+            if (waits && start?.isOver != false) OwnTVSpinner(Modifier.align(Alignment.Center), sizeDp = 44, color = Color.White)
             // Under the circle or the button that stands in its place.
             if (withoutNetwork(atOnce = false)) {
                 Text(

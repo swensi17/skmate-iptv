@@ -22,7 +22,7 @@ private const val FILM_HEIGHT = 9f
 private const val HALF = 0.5f
 
 /** The picture's corners in the strip. */
-private val StripCorner = 8.dp
+private val StripCorner = 4.dp
 
 /** Where the player goes from here: how it stands now, how it stands once put [after], and the places kept for it. */
 internal class PlayerStands(val now: Stand, val after: Stand, private val strip: Rect?, private val dock: Rect?) {

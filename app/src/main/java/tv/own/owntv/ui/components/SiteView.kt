@@ -18,6 +18,7 @@ import org.json.JSONObject
  * is only shown. No link leads out of it.
  */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
+@Suppress("TooManyFunctions")
 internal class SiteView(
     context: Context,
     private val address: String,
@@ -55,6 +56,7 @@ internal class SiteView(
     override fun play() = say(talk?.play)
     override fun pause() = if (talk == null) onPause() else say(talk.pause)
     override fun seek(to: Float) = say(talk?.seek(to))
+    override fun sound(share: Float) = say(talk?.volume(share))
 
     /** OK on a player that takes no words is a touch in its middle, where every site has its play button. */
     fun tap() {

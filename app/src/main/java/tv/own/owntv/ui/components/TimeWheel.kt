@@ -53,9 +53,9 @@ internal fun TimeWheel(
     // (◀ ▶ to a neighbour) must not leave it armed behind the user's back.
     tv.own.owntv.ui.stage.StageSurface(
         onClick = { editing = !editing },
-        radius = 16.mpx,
+        radius = 4.mpx,
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-        idle = if (editing) Modifier.background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(16.mpx)) else Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(16.mpx)),
+        idle = if (editing) Modifier.background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(4.mpx)) else Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(4.mpx)),
         modifier = modifier
             .height(roomFor(120.mpx, 14.mpxSp, 28.mpxSp, 14.mpxSp))
             .onFocusChanged { if (!it.isFocused) editing = false }

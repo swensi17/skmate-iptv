@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_more_from"><xliff:g id="channel">%1$s</xliff:g> арнасынан тағы</string>
+    <string name="kino_views_millions"><xliff:g id="number">%1$s</xliff:g> млн қаралым</string>
+    <string name="kino_views_thousands"><xliff:g id="number">%1$s</xliff:g> мың қаралым</string>
+    <string name="kino_views">Қаралым: <xliff:g id="number">%1$d</xliff:g></string>
+</resources>

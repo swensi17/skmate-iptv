@@ -42,6 +42,24 @@ class SiteTalkTest {
     }
 
     @Test
+    fun `how far a site has come`() {
+        fun step(address: String, text: String) = SiteTalk.of(address)!!.hear(JSONObject(text)).step
+        val steps = listOf("init", "ready", "playOptionsLoaded", "qualityList").map { step(rutube, """{"type":"player:$it"}""")!! }
+        assertEquals(steps.sorted(), steps)
+        fun loaded(seconds: Int) = step(rutube, """{"type":"player:buffering","data":{"range":[{"start":0,"end":$seconds}]}}""")!!
+        assertTrue(steps.last() < loaded(1) && loaded(1) < loaded(8) && loaded(8) == loaded(60) && loaded(60) < 1f)
+        assertEquals(SiteHeard.MORE, step(rutube, """{"type":"player:adError"}"""))
+        assertNull(step(rutube, """{"type":"player:currentTime","data":{"time":5}}"""))
+        assertEquals(0.5f, step(vimeo, """{"event":"ready"}"""))
+    }
+
+    @Test
+    fun `the sound of a site`() {
+        assertEquals(0.5, JSONObject(SiteTalk.of(rutube)!!.volume(0.5f)).getJSONObject("data").getDouble("volume"), 0.0)
+        assertEquals(0.5, JSONObject(SiteTalk.of(vimeo)!!.volume(0.5f)).getDouble("value"), 0.0)
+    }
+
+    @Test
     fun `any other site`() {
         assertNull(SiteTalk.of("https://ok.ru/videoembed/1"))
         assertEquals("https://ok.ru/videoembed/1?autoplay=1", SiteTalk.opened("https://ok.ru/videoembed/1"))

@@ -329,8 +329,8 @@ private fun ProfileRow(name: String, playlistLabel: String, playlists: Int, avat
             )
         }
         StageSurface(
-            onClick = onSwitch, radius = 15.mpx, modifier = Modifier.height(40.mpx),
-            idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
+            onClick = onSwitch, radius = 4.mpx, modifier = Modifier.height(40.mpx),
+            idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(4.mpx)),
             contentAlignment = Alignment.Center,
         ) { focused ->
             Text(

@@ -2,8 +2,10 @@ package tv.own.owntv.core.kino
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.edit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -11,17 +13,28 @@ import org.json.JSONException
 import tv.own.owntv.core.network.HttpClient
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
- * The catalogue of the film hall and the list of well-known films, from SkMate's server. Both are kept in files:
+ * The catalogue of the film hall and the list of well-known films, from SkMate's servers ([KinoWays]). Both are kept in files:
  * without the network the kept ones serve, of whatever age. The author changes the catalogue at any time ([news]); the
  * well-known films are asked for once a day.
  */
+@Suppress("TooManyFunctions")
 class KinoStore(context: Context, private val http: HttpClient) {
     private class Known(val at: Long, val titles: KnownTitles)
 
     private val knownFile = File(context.filesDir, "kino_$KNOWN")
-    private val keep = KinoKeep(File(context.filesDir, "kino_hall")) { http.getText(SERVER + it) }
+    private val prefs by lazy { context.getSharedPreferences("kino_way", Context.MODE_PRIVATE) }
+    private val ways = KinoWays(
+        get = { http.getText(it) },
+        saved = { prefs.getInt(WAY, KinoWays.MAIN) },
+        save = { way -> prefs.edit { putInt(WAY, way) } },
+    )
+    private val keep = KinoKeep(File(context.filesDir, "kino_hall"), ways::last, ways::text)
+    private val tubes = KinoTubePages(ways::text)
+    private val queue = ClipQueue(tubes)
+    private val facts = ConcurrentHashMap<String, ClipFacts>()
     private val knownLock = Mutex()
     private var known: Known? = null
 
@@ -30,6 +43,31 @@ class KinoStore(context: Context, private val http: HttpClient) {
 
     /** The catalogue when it is another one now; null: nothing new, or no network. */
     suspend fun news(): KinoHall? = asked("news") { keep.news() }
+
+    /** The pages read of the channels. */
+    val clips: StateFlow<Map<String, KinoTubePages.Had>> get() = tubes.had
+
+    /** Reads the next page of a channel into [clips]; false when it did not come. */
+    suspend fun moreOf(tube: KinoTube): Boolean = asked("tube") { tubes.more(tube); true } ?: false
+
+    /** Reads a channel whole into [clips]; false when it did not come. */
+    suspend fun allOf(tube: KinoTube): Boolean = asked("tube") { tubes.all(tube); true } ?: false
+
+    /** What the site of [item] says of it; null: no such, or it did not come, and the next page asks again. */
+    suspend fun about(item: KinoItem): ClipFacts? {
+        val key = item.siteKey ?: return null
+        return facts[key] ?: asked("about") { ClipFacts.of(ways.text("about-$key.json")) }
+            ?.also { facts[key] = it }
+    }
+
+    /** What plays before and after [item] among the clips of [all] categories. */
+    suspend fun sides(item: KinoItem, all: List<KinoTube>): ClipSides = withContext(Dispatchers.Default) {
+        queue.around(item, all, { allOf(it) }) { about(item)?.channel }
+    }
+
+    /** What viewers marked in the video of that [name] ([SkipNames]); null: nothing, or it did not come. */
+    suspend fun skips(name: String): SkipMarks? =
+        asked("skip") { SkipMarks.of(ways.text("skip-$name.json")) }
 
     /** Without it a viewer's films keep the names and pictures of their own playlist. */
     suspend fun known(): KnownTitles = knownLock.withLock {
@@ -45,7 +83,7 @@ class KinoStore(context: Context, private val http: HttpClient) {
     }.getOrNull()
 
     private suspend fun loadKnown(now: Long): Known {
-        val text = http.getText(SERVER + KNOWN)
+        val text = ways.text(KNOWN)
         val made = Known(now, KinoReader.knownOf(text))
         runCatching {
             val part = File(knownFile.path + ".part")
@@ -71,7 +109,7 @@ class KinoStore(context: Context, private val http: HttpClient) {
 
     private companion object {
         const val TAG = "KinoStore"
-        const val SERVER = "https://nutrokstore.xyz/skmate/tv/kino/"
+        const val WAY = "way"
         const val KNOWN = "known.json"
         const val DAY_MS = 86_400_000L
     }

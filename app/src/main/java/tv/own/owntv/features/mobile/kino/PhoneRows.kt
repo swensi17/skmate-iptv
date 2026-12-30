@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,12 +41,18 @@ import tv.own.owntv.core.kino.KinoPick
 import tv.own.owntv.core.kino.KinoRow
 import tv.own.owntv.core.kino.KinoTile
 import tv.own.owntv.core.kino.KinoTiles
+import tv.own.owntv.core.kino.KinoTube
+import tv.own.owntv.features.kino.ALL_CLIPS
+import tv.own.owntv.features.kino.ClipTime
 import tv.own.owntv.features.kino.KinoPlace
-import tv.own.owntv.features.kino.KinoPlaceNumber
 import tv.own.owntv.features.kino.KinoShade
 import tv.own.owntv.features.kino.KinoViewModel
+import tv.own.owntv.features.kino.PlaceLook
+import tv.own.owntv.features.kino.clipDate
 import tv.own.owntv.features.kino.firstCard
+import tv.own.owntv.features.kino.kinoClipsArt
 import tv.own.owntv.features.kino.kinoFanArt
+import tv.own.owntv.features.kino.kinoPlace
 import tv.own.owntv.features.kino.kinoStillArt
 import tv.own.owntv.features.kino.kinoStudioArt
 import tv.own.owntv.features.kino.named
@@ -70,20 +77,28 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
     val place = vm.place
     val head = if (going.isNotEmpty()) GOING else rows.firstOrNull()?.key
     LaunchedEffect(head) { place.headed(head) }
+    val onTube = { tube: KinoTube -> vm.choose(KinoPick(tube = tube.id)) }
     val onTile = { tile: KinoTile -> vm.choose(if (tile.isStudio) KinoPick(studio = tile.id) else KinoPick(set = tile.id)) }
     MobileList(Modifier.fillMaxSize(), place.list, PaddingValues(top = 4.dp, bottom = 24.dp)) {
         if (going.isNotEmpty()) {
             item(key = GOING, contentType = KinoLook.WIDE) {
                 Strip(GOING, stringResource(R.string.search_continue), place, going.first().item.key) {
-                    items(going, key = { it.item.key }) { WideCard(it.item, it.share.takeIf { share -> share > 0 }) { onGoing(it) } }
+                    items(going, key = { it.item.key }) { WideCard(it.item, progress = it.share.takeIf { share -> share > 0 }) { onGoing(it) } }
                 }
             }
         }
         items(rows, key = { it.key }, contentType = { it.look }) { row ->
             Strip(row.key, row.named(), place, row.firstCard()) {
                 when (row) {
-                    is KinoFilms -> items(row.items, key = { it.key }) { film ->
-                        FilmCard(film, row.look, row.items.indexOf(film) + 1) { onFilm(film) }
+                    is KinoFilms -> {
+                        items(row.items, key = { it.key }) { film ->
+                            FilmCard(film, row.look, row.items.indexOf(film) + 1) { onFilm(film) }
+                        }
+                        row.tube?.takeIf { row.hasMore }?.let { tube ->
+                            item(key = ALL_CLIPS) {
+                                Picture(Wide, WideTall, { onTube(tube) }) { kinoClipsArt(tube, 24.dp, MobileType.Button, MobileType.Line) }
+                            }
+                        }
                     }
                     is KinoTiles -> items(row.tiles, key = { it.id }) { TileCard(it, row.look) { onTile(it) } }
                 }
@@ -118,9 +133,8 @@ internal fun PhonePoster(film: KinoItem, modifier: Modifier, onClick: () -> Unit
 
 @Composable
 private fun FilmCard(film: KinoItem, look: KinoLook, number: Int, onClick: () -> Unit) = when (look) {
-    KinoLook.TOP -> Box(Modifier.width(NumberWide + PosterWide)) {
-        KinoPlaceNumber(number, NumberWide, NumberTall, Modifier.height(PosterWide * TALL))
-        PhonePoster(film, Modifier.padding(start = NumberWide).width(PosterWide), onClick)
+    KinoLook.TOP -> Box(Modifier.width(PhonePlace.room(number) + PosterWide).kinoPlace(number, PhonePlace)) {
+        PhonePoster(film, Modifier.padding(start = PhonePlace.room(number)).width(PosterWide), onClick)
     }
     KinoLook.BIG -> Picture(BigWide, BigTall, onClick) {
         kinoStillArt(film.still() ?: film.poster) {
@@ -132,17 +146,18 @@ private fun FilmCard(film: KinoItem, look: KinoLook, number: Int, onClick: () ->
 }
 
 @Composable
-private fun WideCard(film: KinoItem, progress: Float? = null, onClick: () -> Unit) =
-    Column(Modifier.width(Wide).clip(Round).clickable(onClick = felt(action = onClick))) {
-        Box(Modifier.size(Wide, WideTall)) {
-            PosterArt(film.still() ?: film.poster, Modifier.fillMaxSize())
+internal fun WideCard(film: KinoItem, modifier: Modifier = Modifier.width(Wide), progress: Float? = null, onClick: () -> Unit) =
+    Column(modifier.clip(Round).clickable(onClick = felt(action = onClick))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(Wide / WideTall)) {
+            PosterArt(film.wide, Modifier.fillMaxSize())
+            ClipTime(film, MobileType.Label, edge = 6.dp, inner = 5.dp, radius = 4.dp)
             progress?.let { MobileProgress(it, Modifier.align(Alignment.BottomCenter).padding(8.dp)) }
         }
         Text(
             film.name, Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp), style = MobileType.Line, color = StageColors.Text,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        posterLine(film.year.takeIf { it > 0 }, film.mark)?.let { Quiet(it, Modifier.padding(2.dp)) }
+        (if (film.isClip) clipDate(film) else posterLine(film.year.takeIf { it > 0 }, film.mark))?.let { Quiet(it, Modifier.padding(2.dp)) }
     }
 
 @Composable
@@ -183,12 +198,10 @@ private fun Name(text: String, modifier: Modifier = Modifier) =
 private fun Quiet(text: String, modifier: Modifier) =
     Text(text, modifier, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
-private val Corner = 12.dp
+private val Corner = 4.dp
 private val Round = RoundedCornerShape(Corner)
 private val PosterWide = 110.dp
-private const val TALL = 1.5f
-private val NumberWide = 48.dp
-private val NumberTall = 100.dp
+private val PhonePlace = PlaceLook(171.dp, 4.dp, 31.dp, 8.dp, rooms = listOf(48.dp, 68.dp, 124.dp))
 private val BigWide = 320.dp
 private val BigTall = 180.dp
 private val Wide = 240.dp

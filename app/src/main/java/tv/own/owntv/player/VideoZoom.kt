@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
  * - [aspect] is the video's display aspect ratio (w/h, PAR-corrected). null/≤0 ⇒ no dimensions yet → fill.
  * - [videoSize] is the video's native pixel (w, h); used only by ORIGINAL (1:1) to render at true size.
  */
-private const val ZOOM_CROP_FACTOR = 1.2f
+internal const val ZOOM_CROP_FACTOR = 1.2f
 
 /** 135%: cuts the bars some channels send inside their picture, as on the TV web apps and the computer. */
-private const val ZOOM_135_FACTOR = 1.35f
+internal const val ZOOM_135_FACTOR = 1.35f
 
 /** A picture narrower than this part of the app's window stands in a small one: the preview, the docked player. */
 private const val FULL_PART = 0.85f
@@ -115,4 +115,4 @@ fun Modifier.videoZoom(
 }
 
 /** The cinema wide screen, 2.39:1. */
-private const val CINEMA_SCOPE = 2.39f
+internal const val CINEMA_SCOPE = 2.39f

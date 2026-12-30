@@ -360,7 +360,7 @@ private fun PanelWidthDialog(
                     stringResource(R.string.settings_panel_width_invalid_total, shownTotal),
                     style = hint, color = tv.own.owntv.ui.theme.StageColors.Danger,
                     modifier = Modifier.padding(top = 12.mpx).fillMaxWidth()
-                        .background(tv.own.owntv.ui.theme.StageColors.Danger.copy(alpha = 0.14f), RoundedCornerShape(14.mpx))
+                        .background(tv.own.owntv.ui.theme.StageColors.Danger.copy(alpha = 0.14f), RoundedCornerShape(4.mpx))
                         .padding(horizontal = 18.mpx, vertical = 10.mpx),
                 )
             }
@@ -389,21 +389,21 @@ private fun StageWidthDiagram(w: tv.own.owntv.core.settings.LiveStageWidths) {
         Modifier
             .fillMaxWidth()
             .height(44.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.04f))
             .padding(4.dp),
     ) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(Modifier.weight(w.list.toFloat()).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f)))
+            Box(Modifier.weight(w.list.toFloat()).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f)))
             if (w.preview > 0) {
-                Box(Modifier.weight(w.preview.toFloat()).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.12f)))
+                Box(Modifier.weight(w.preview.toFloat()).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.12f)))
             }
         }
         Box(
             Modifier
                 .fillMaxWidth(w.sheet / 100f)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(tv.own.owntv.ui.theme.stageAccent.accent.copy(alpha = 0.55f)),
         )
     }
@@ -419,11 +419,11 @@ private fun PanelWidthDiagram(shares: PanelShares, cinematic: Boolean = false, d
             modifier = Modifier
                 .fillMaxWidth()
                 .height(46.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(ContentPanelFill)
                 .padding(4.dp),
         ) {
-            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))) {
+            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp))) {
                 val detailsWeight = detailsHeight.toFloat().coerceIn(0f, CINEMATIC_DETAILS_MAX.toFloat())
                 Box(Modifier.weight(detailsWeight.coerceAtLeast(0.01f)).fillMaxWidth().background(tv.own.owntv.ui.theme.stageAccent.accent.copy(alpha = 0.32f)))
                 Box(Modifier.weight((100f - detailsWeight).coerceAtLeast(1f)).fillMaxWidth().background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.10f)))
@@ -432,7 +432,7 @@ private fun PanelWidthDiagram(shares: PanelShares, cinematic: Boolean = false, d
                 Modifier
                     .fillMaxWidth(shares.category / 100f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(tv.own.owntv.ui.theme.stageAccent.accent.copy(alpha = 0.55f)),
             )
         }
@@ -442,7 +442,7 @@ private fun PanelWidthDiagram(shares: PanelShares, cinematic: Boolean = false, d
         modifier = Modifier
             .fillMaxWidth()
                 .height(46.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
                 .background(ContentPanelFill)
             .padding(4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -451,7 +451,7 @@ private fun PanelWidthDiagram(shares: PanelShares, cinematic: Boolean = false, d
             Modifier
                 .weight(shares.category.toFloat())
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp))
+                .clip(RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp))
                 .background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.035f)),
         )
         Spacer(Modifier.width(BrowseColumnGap))
@@ -474,7 +474,7 @@ private fun PanelWidthDiagram(shares: PanelShares, cinematic: Boolean = false, d
                 Modifier
                     .weight(shares.preview.toFloat())
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(PreviewPanelFill),
             )
         }
@@ -494,7 +494,7 @@ internal fun StepRow(
     // One focus stop per value; ◀ ▶ step it, clamped at the ends (nothing to disable, so focus never drops).
     tv.own.owntv.ui.stage.StageSurface(
         onClick = {},
-        radius = 16.mpx,
+        radius = 4.mpx,
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
         modifier = Modifier.fillMaxWidth().height(roomFor(64.mpx, 20.mpxSp)).onPreviewKeyEvent { e ->
             val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }

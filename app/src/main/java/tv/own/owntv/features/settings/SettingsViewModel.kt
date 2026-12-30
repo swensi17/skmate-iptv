@@ -2,7 +2,6 @@
 
 package tv.own.owntv.features.settings
 
-import tv.own.owntv.core.brand.AppIcon
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,10 +10,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -25,40 +24,42 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.brand.AppIcon
 import tv.own.owntv.core.database.dao.ProfileDao
-import tv.own.owntv.player.AudioOutputPolicy
-import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.database.dao.SourceDao
+import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.kino.SkipMode
+import tv.own.owntv.core.launcher.LauncherIntegrationRepository
+import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.repository.SourceTestResult
-import tv.own.owntv.core.setup.SourceImporter
-import tv.own.owntv.core.sync.ImportStage
-import tv.own.owntv.core.sync.SyncContentTypes
-import tv.own.owntv.core.sync.SyncCounts
-import tv.own.owntv.core.sync.SyncScopeChoice
-import tv.own.owntv.core.sync.SyncWarning
-import tv.own.owntv.core.stalker.stalkerCredentials
-import tv.own.owntv.core.util.FriendlySyncFailure
-import tv.own.owntv.core.util.classifySyncFailure
-import tv.own.owntv.core.sync.work.CatalogSyncState
-import tv.own.owntv.core.sync.work.CatalogSyncScheduler
-import tv.own.owntv.core.database.dao.resolveExistingProfileId
-import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.settings.ChNavLimits
 import tv.own.owntv.core.settings.EpgRefresh
+import tv.own.owntv.core.settings.GuideWidthShares
 import tv.own.owntv.core.settings.LiveKey
 import tv.own.owntv.core.settings.LiveKeyAction
 import tv.own.owntv.core.settings.LiveKeyMap
 import tv.own.owntv.core.settings.PanelSection
 import tv.own.owntv.core.settings.PanelShares
-import tv.own.owntv.core.settings.GuideWidthShares
 import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
+import tv.own.owntv.core.setup.SourceImporter
+import tv.own.owntv.core.stalker.stalkerCredentials
+import tv.own.owntv.core.sync.ImportStage
+import tv.own.owntv.core.sync.SyncContentTypes
+import tv.own.owntv.core.sync.SyncCounts
+import tv.own.owntv.core.sync.SyncScopeChoice
+import tv.own.owntv.core.sync.SyncWarning
+import tv.own.owntv.core.sync.work.CatalogSyncScheduler
+import tv.own.owntv.core.sync.work.CatalogSyncState
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.UiZoom
+import tv.own.owntv.core.util.FriendlySyncFailure
+import tv.own.owntv.core.util.classifySyncFailure
+import tv.own.owntv.player.AudioOutputPolicy
 
 /** Manage IPTV sources (list / add / re-sync / delete) for the active profile. */
 class SettingsViewModel(
@@ -880,6 +881,10 @@ class SettingsViewModel(
             settings.setResumeMode(runCatching { SettingsRepository.ResumeMode.valueOf(name) }.getOrDefault(SettingsRepository.ResumeMode.ASK))
         }
     }
+
+    val skipParts: StateFlow<SkipMode> =
+        settings.skipParts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SkipMode.AUTO)
+    fun setSkipParts(mode: SkipMode) { viewModelScope.launch { settings.setSkipParts(mode) } }
 
     val defaultZoom: StateFlow<String> = settings.defaultZoom.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "FIT")
     fun setDefaultZoom(name: String) { viewModelScope.launch { settings.setDefaultZoom(name) } }

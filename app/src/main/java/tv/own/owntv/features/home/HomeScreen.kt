@@ -96,6 +96,7 @@ import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.features.shell.components.MediaDetailsUi
 import tv.own.owntv.player.HeroPreviewEngine
 import tv.own.owntv.ui.components.BrandLockup
+import tv.own.owntv.ui.components.FilmFace
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TrailerPlayerScreen
@@ -192,8 +193,7 @@ fun HomeScreen(
     val trendingVersionsFocus = remember { FocusRequester() }
     val trendingToast = rememberInAppToast()
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
-    var trailerTitle by remember { mutableStateOf<String?>(null) }
-    var trailerStill by remember { mutableStateOf<String?>(null) }
+    var trailerFace by remember { mutableStateOf(FilmFace("")) }
     var detailsItem by remember { mutableStateOf<TrendingHomeItem?>(null) }
     var detailsMetadata by remember { mutableStateOf<MetadataCacheEntity?>(null) }
     var detailsTmdbWins by remember { mutableStateOf(false) }
@@ -469,8 +469,8 @@ fun HomeScreen(
                                     },
                                     onTrailer = { item ->
                                         vm.stopPreview()
-                                        trailerTitle = item.snapshot.localizedTitle
-                                        trailerStill = trendingBackdrop(item)
+                                        trailerFace =
+                                            FilmFace(item.snapshot.localizedTitle, still = trendingBackdrop(item))
                                         trailerVideoKey = item.snapshot.trailerKey
                                     },
                                     onDetails = { item ->
@@ -666,7 +666,7 @@ fun HomeScreen(
     }
 
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(key, trailerTitle, trailerStill) {
+        TrailerPlayerScreen(key, trailerFace) {
             trailerVideoKey = null
             homeScope.launch {
                 kotlinx.coroutines.delay(60)
@@ -1035,7 +1035,7 @@ private fun TrendingPager(
     val a = stageAccent
     StageSurface(
         onClick = {},
-        radius = 14.mpx,
+        radius = 4.mpx,
         focusStyle = StageFocus.FX,
         modifier = modifier
             .offset(x = (-14).mpx)
@@ -1154,7 +1154,7 @@ private fun StillArtwork(still: HomeStill) {
         is HomeStill.Logo -> Box(Modifier.fillMaxSize().background(tv.own.owntv.ui.stage.stageStillBack), contentAlignment = Alignment.Center) {
             tv.own.owntv.ui.components.ChannelLogoTile(
                 logoUrl = still.url,
-                modifier = Modifier.fillMaxSize(0.5f).clip(RoundedCornerShape(12.mpx)),
+                modifier = Modifier.fillMaxSize(0.5f).clip(RoundedCornerShape(4.mpx)),
                 imageModifier = Modifier.fillMaxSize().padding(8.mpx),
                 fill = Color.Transparent,
             ) {}
@@ -1412,7 +1412,7 @@ private fun HeroFallbackPane(
             .focusRequester(focusRequester)
             .focusable()
             .onFocusChanged { if (it.hasFocus) onChildFocused() }
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(tv.own.owntv.ui.theme.StageColors.GlassOff)
             .padding(24.dp),
         contentAlignment = Alignment.Center,

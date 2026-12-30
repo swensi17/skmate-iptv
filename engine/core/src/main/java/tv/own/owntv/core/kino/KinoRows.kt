@@ -12,6 +12,9 @@ enum class KinoRowId {
     /** A category of the viewer's playlists. */
     FILED, FRESH, REST,
 
+    /** The newest clips of a YouTube channel. */
+    TUBE,
+
     /** What the viewer marked; it stands over the others and is not made with them. */
     FAVOURITES,
 }
@@ -22,6 +25,14 @@ sealed interface KinoRow {
 
     /** One of its own for every row of the page. */
     val key: String get() = id.name
+
+    /** The name the author gave it; null: it goes by its [id]. */
+    val title: String?
+
+    /** What the author knows it by. */
+    val planId: String get() = id.name.lowercase()
+
+    fun named(title: String): KinoRow
 }
 
 class KinoFilms(
@@ -30,11 +41,30 @@ class KinoFilms(
     val items: List<KinoItem>,
     /** The category the row is named by. */
     val folder: String? = null,
+    /** The channel or the category of the author the row is of, or that something was added to it from. */
+    val tube: KinoTube? = null,
+    override val title: String? = null,
 ) : KinoRow {
-    override val key: String get() = if (folder == null) id.name else "${id.name}|$folder"
+    private val own: String? get() = folder ?: tube?.id?.takeIf { id == KinoRowId.TUBE }
+    override val key: String get() = own?.let { "${id.name}|$it" } ?: id.name
+    override val planId: String get() = own ?: super.planId
+    override fun named(title: String) = KinoFilms(id, look, items, folder, tube, title)
+
+    /** The category holds more than the row shows. */
+    val hasMore: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val chosen = tube?.films.orEmpty().mapTo(HashSet()) { it.key }
+        tube != null && tube.size > items.count { it.isClip || it.key in chosen }
+    }
 }
 
-class KinoTiles(override val id: KinoRowId, override val look: KinoLook, val tiles: List<KinoTile>) : KinoRow
+class KinoTiles(
+    override val id: KinoRowId,
+    override val look: KinoLook,
+    val tiles: List<KinoTile>,
+    override val title: String? = null,
+) : KinoRow {
+    override fun named(title: String) = KinoTiles(id, look, tiles, title)
+}
 
 /** A studio by its mark, or a collection by a still or by the posters of its three best films ([fan]). */
 class KinoTile(
@@ -63,8 +93,23 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         val kids = ArrayList<String>()
     }
 
-    /** Added by hand, the newest first: one no list of films knows would otherwise stand last. */
-    private val added = items.filter { it.isMine && !it.isAdult }.take(MOST)
+    /** What the author added to a row of ours; everything else of his is a row of its own. */
+    private val shelves = hall.tubes.filter { it.id in Ours }.associateBy { it.id }
+    private val tubes = hall.tubes.filter { it.id !in Ours }.map {
+        KinoFilms(KinoRowId.TUBE, if (it.clips.isEmpty()) KinoLook.POSTER else KinoLook.WIDE, it.first(), tube = it)
+    }
+
+    /** What the author put into a category stands there and in no other row of films. */
+    private val chosen = HashMap<String, String>().apply {
+        for (tube in hall.tubes) for (film in tube.films) putIfAbsent(film.twin, tube.id)
+    }
+    private val inTubes = hall.tubes.flatMapTo(HashSet()) { tube -> tube.clips.flatMap { it.links } }
+
+    /**
+     * Added by hand, the newest first: one no list of films knows would otherwise stand last. A clip that stands in the
+     * row of its channel is not shown twice.
+     */
+    private val added = items.filter { it.isMine && !it.isAdult && it.links.none(inTubes::contains) }.take(MOST)
     private val all = ordered(items.filter { !it.isAdult }, KinoOrder.KNOWN)
     private val used = HashSet<String>()
     private val rows = ArrayList<KinoRow>()
@@ -100,17 +145,37 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
 
     private fun films(id: String) = count[id]?.films ?: 0
 
+    private fun KinoTube.first(): List<KinoItem> = (films + clips).distinctBy { it.key }.take(MOST)
+
+    /** What the author added stands first; with his clips among them the pictures lie. */
     private fun add(id: KinoRowId, look: KinoLook, list: List<KinoItem>, most: Int = MOST, folder: String? = null) {
-        val own = LinkedHashMap<String, KinoItem>()
-        val onStill = look == KinoLook.WIDE || look == KinoLook.BIG
+        val name = id.name.lowercase()
+        val shelf = shelves[name]
+        val looks = if (shelf?.clips.isNullOrEmpty()) look else KinoLook.WIDE
+        val own = ArrayList(shelf?.first().orEmpty())
+        val here = own.mapTo(HashSet()) { it.twin }
+        val onStill = looks == KinoLook.WIDE || looks == KinoLook.BIG
         for (item in list) {
-            if (own.size == most) break
-            val twin = item.twin
-            if (twin !in used && !(onStill && !item.hasStill)) own.putIfAbsent(twin, item)
+            if (own.size >= most) break
+            val isFree = item.twin !in used && (chosen[item.twin] ?: name) == name
+            if (isFree && (!onStill || item.hasStill) && here.add(item.twin)) own += item
         }
-        if (own.size < LEAST) return
-        used += own.keys
-        rows += KinoFilms(id, look, own.values.toList(), folder)
+        if (own.size < LEAST && shelf == null) return
+        used += here
+        rows += KinoFilms(id, looks, own, folder, shelf)
+    }
+
+    /** The rows as the author set them. A row he has no word on stays after the one it stood after. */
+    private fun placed(plan: KinoPlan): List<KinoRow> {
+        val order = plan.order.withIndex().associate { (at, id) -> id to at }
+        var last = -1
+        val places = rows.map { row ->
+            val own = order[row.planId]
+            if (own != null && row.id != KinoRowId.TUBE) last = own
+            row to (own ?: last)
+        }
+        return places.filter { (row) -> row.planId !in plan.hidden }.sortedBy { it.second }
+            .map { (row) -> plan.names[row.planId]?.let(row::named) ?: row }
     }
 
     /** What no list of films knows stands as the provider filed it. */
@@ -179,9 +244,11 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
 
         // What is looked for this week, of what is liked; without that knowledge the order of the liked stays.
         add(KinoRowId.TOP, KinoLook.TOP, main.filter { !it.isSeries && (it.mark ?: 0.0) >= LIKED }.sortedByDescending { it.heat }, TEN)
+        rows += tubes.take(1)
         if (added.isNotEmpty()) rows += KinoFilms(KinoRowId.ADDED, KinoLook.POSTER, added)
         val marks = hall.studios.filter { films(it.id) >= 2 }.sortedByDescending { films(it.id) }
         tiles(KinoRowId.STUDIOS, KinoLook.STUDIO, marks.map { KinoTile(it.id, it.name, true, it.pic) }, least = 3)
+        val start = rows.size
         if (isHoliday()) {
             // A snowy evening in the plot does not make a dark film a New Year one.
             val snowy = all.filter { item -> NEW_YEAR in item.sets && Dark.none { it in item.genres } && Warm.any { it in item.genres } }
@@ -211,9 +278,11 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         add(KinoRowId.DRAMA, KinoLook.POSTER, of("драма"))
         add(KinoRowId.TOONS, KinoLook.POSTER, all.filter { it.isToon })
         filed()
-        add(KinoRowId.FRESH, KinoLook.POSTER, newest.filter { it.year >= FRESH_FROM })
-        add(KinoRowId.REST, KinoLook.POSTER, all.filter { it.votes == 0 })
-        return rows
+        add(KinoRowId.FRESH, KinoLook.POSTER, newest.filter { it.year >= FRESH_FROM && !it.isMine })
+        add(KinoRowId.REST, KinoLook.POSTER, all.filter { it.votes == 0 && !it.isMine })
+        // The first channel is what most come for; the others stand one by one between the rows of films.
+        tubes.drop(1).forEachIndexed { i, tube -> rows.add((start + i * 2).coerceAtMost(rows.size), tube) }
+        return hall.plan?.let(::placed) ?: rows
     }
 
     private companion object {
@@ -226,8 +295,9 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         const val HOTTEST = 5
         const val LIKED = 6.5
         const val SHARE = 0.6
-        const val FRESH_FROM = 1992
+        const val FRESH_FROM = 2015
         const val NEW_YEAR = "k-new"
+        val Ours = KinoRowId.entries.mapTo(HashSet()) { it.name.lowercase() }
         val Dark = listOf("ужасы", "криминал", "военный", "триллер", "история")
         val Warm = listOf("комедия", "семейный", "мультфильм", "фэнтези", "мелодрама")
     }

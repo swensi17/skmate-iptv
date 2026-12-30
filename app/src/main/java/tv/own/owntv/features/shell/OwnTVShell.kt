@@ -1432,6 +1432,10 @@ fun OwnTVShell(
                 if (full) dockPlayer() else playerMode = PlayerMode.MINI
             }
         },
+        tv.own.owntv.player.LocalSettingsDoor provides {
+            if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SETTINGS)
+            onSelectSection(MainSection.SETTINGS)
+        },
         LocalTitleDoor provides shellTitleDoor(movieVm, seriesVm) { section ->
             if (playerMode == PlayerMode.FULLSCREEN) exitPlayerNow()
             restoreFocus = true
@@ -2116,7 +2120,10 @@ fun OwnTVShell(
                 clockColors = clockColors,
                 playlistDownFocusRequester = homeFirstRowFocus.takeIf { selectedSection == MainSection.HOME },
                 onPlaylistPillBounds = { playlistPillBounds = it },
-                modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
+                modifier = Modifier.align(Alignment.TopEnd)
+                    // Over the media library it stands at the edge of the last filter, as everything there.
+                    .offset(x = if (selectedSection == MainSection.KINO) KINO_CLOCK_SHIFT.mpx else 0.dp)
+                    .onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
             )
             }
             // While the menu is open a tap anywhere beside it closes it, focus going back to the screen.
@@ -2378,6 +2385,10 @@ fun OwnTVShell(
                     afrMatchResolution = afrMatchResolution, afrHoldSecs = afrPauseSecs,
                 )
             }
+            val filmStart = if (liveOnExo) null else tv.own.owntv.player.rememberFilmStart(mpvEngine, zapSource)
+            if (isFull && filmStart != null) {
+                tv.own.owntv.player.FilmStartWait(filmStart, mpvEngine, zapSource, movieVm, seriesVm)
+            }
             // Opening a channel on full screen: black while the stream connects, then the picture fades in
             // instead of jumping out of the black. Only for that first picture; a zap after it keeps its own look.
             if (isFull && liveOnExo) {
@@ -2523,9 +2534,12 @@ fun OwnTVShell(
                   // With the channel panel open the picture is in its window, and so is its error.
                   androidx.compose.runtime.CompositionLocalProvider(
                       tv.own.owntv.player.LocalFinishedVideo provides clip,
+                      tv.own.owntv.player.LocalFilmStart provides filmStart,
                       tv.own.owntv.player.LocalFilmExtras provides remember(zapSource) {
                           tv.own.owntv.player.filmExtras(zapSource, movieVm, seriesVm)
                       },
+                      tv.own.owntv.player.LocalFilmSkips provides
+                          tv.own.owntv.player.rememberFilmSkips(hudEngine, zapSource, movieVm, seriesVm),
                       tv.own.owntv.player.LocalHudErrorFrame provides (if (docked) videoDock else null),
                       tv.own.owntv.player.LocalTvBoxCornerClock provides tv.own.owntv.player.infoClockPlace(
                           cornerClock, cornerClockPos, overVideo = playerClockStyle.position.takeIf { playerClock },
@@ -3137,6 +3151,9 @@ private const val ExitBackWindowMs = 2_000L
 
 /** How long the Settings sheet takes to slide in and out. */
 private const val SheetSlideMs = 300
+
+/** From the clock's own margin of 64 to the media library's of 36. */
+private const val KINO_CLOCK_SHIFT = 28
 
 /** Resizing the picture frame by frame reallocates the video's buffers each step: weak TVs jump straight to the result. */
 private val FullGrowMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer) tv.own.owntv.ui.theme.MotionPrefs.ms(320) else 0

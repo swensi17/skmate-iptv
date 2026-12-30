@@ -47,6 +47,7 @@ import tv.own.owntv.R
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.TextLines
+import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.theme.StageColors
@@ -61,7 +62,7 @@ import tv.own.owntv.ui.theme.stageText
  * that their photos are asked for only when it comes on screen. [onEnter]: the cursor came down here.
  */
 internal fun LazyListScope.titleDetails(ui: TitleUi, edge: Dp, more: MoreUi?, onEnter: () -> Unit) {
-    if (ui.hasDetails) known(ui, edge, more, onEnter)
+    if (ui.hasDetails || ui.waits) known(ui, edge, more, onEnter)
     if (more != null) moreStrips(more, edge, Modifier.onEnter(onEnter))
 }
 
@@ -69,17 +70,27 @@ private fun LazyListScope.known(ui: TitleUi, edge: Dp, more: MoreUi?, onEnter: (
     item(key = "about") {
         Column(Modifier.onEnter(onEnter).padding(start = edge, end = edge, top = 44.mpx)) {
             Text(stringResource(R.string.title_details), Modifier.wholePart(), style = stageText(36, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            ui.plot?.takeIf { it.isNotBlank() }?.let { Plot(it) }
-        }
-    }
-    if (ui.facts.isNotEmpty() || ui.lists.isNotEmpty()) {
-        item(key = "facts") {
-            Column(Modifier.onEnter(onEnter).padding(start = edge, end = edge, top = 14.mpx), verticalArrangement = Arrangement.spacedBy(28.mpx)) {
-                Facts(ui.facts)
-                Lists(ui.lists)
+            val plot = ui.fullPlot
+            if (plot != null) {
+                Plot(plot)
+            } else if (ui.waits) {
+                WaitingPlot(24.mpx, 18.mpx, Modifier.padding(vertical = 18.mpx))
             }
         }
     }
+    if (ui.waits || ui.facts.isNotEmpty() || ui.lists.isNotEmpty()) {
+        item(key = "facts") {
+            Column(Modifier.onEnter(onEnter).padding(start = edge, end = edge, top = 14.mpx), verticalArrangement = Arrangement.spacedBy(28.mpx)) {
+                if (ui.waits) {
+                    WaitingLists()
+                } else {
+                    Facts(ui.facts)
+                    Lists(ui.lists)
+                }
+            }
+        }
+    }
+    if (ui.cast.isEmpty() && ui.waits) item(key = CAST) { WaitingPeople(edge) }
     if (ui.cast.isNotEmpty()) item(key = CAST) { Cast(ui.cast, edge, more?.takeIf { it.hasActors }, Modifier.onEnter(onEnter)) }
 }
 
@@ -96,7 +107,8 @@ private fun Plot(text: String) {
     Text(
         text,
         Modifier.offset(x = -PLOT_EDGE.mpx).fillMaxWidth()
-            .background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(12.mpx))
+            .background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(4.mpx))
+            .chosenFocusRing(focused, 4.mpx)
             .clickable(touch, indication = null) { if (cut) open = !open }
             .padding(horizontal = PLOT_EDGE.mpx, vertical = 12.mpx).wholePart(lines),
         style = stageText(24, 400).copy(lineHeight = 1.5.em), color = StageColors.Body,
@@ -133,7 +145,7 @@ private fun ListButton(name: String, count: Int, modifier: Modifier, onClick: ()
         Text(name, style = stageText(24, 600), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(
             Modifier.defaultMinSize(minWidth = 52.mpx, minHeight = 52.mpx)
-                .background(if (focused) ink.copy(alpha = 0.12f) else ink, RoundedCornerShape(12.mpx)).padding(horizontal = 10.mpx),
+                .background(if (focused) ink.copy(alpha = 0.12f) else ink, RoundedCornerShape(4.mpx)).padding(horizontal = 10.mpx),
             contentAlignment = Alignment.Center,
         ) { Text(count.toString(), style = stageText(24, 800), color = if (focused) ink else titlePageColor, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
@@ -170,7 +182,7 @@ private fun Lists(lists: List<Pair<Int, List<String>>>) {
                 all.forEach {
                     Text(
                         it, style = stageText(20, 600), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.background(StageColors.Ink.copy(alpha = CHIP), RoundedCornerShape(8.mpx)).padding(horizontal = 16.mpx, vertical = 9.mpx),
+                        modifier = Modifier.background(StageColors.Ink.copy(alpha = CHIP), RoundedCornerShape(4.mpx)).padding(horizontal = 16.mpx, vertical = 9.mpx),
                     )
                 }
             }

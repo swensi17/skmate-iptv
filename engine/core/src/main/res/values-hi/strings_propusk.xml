@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">विज्ञापन और इंट्रो छोड़ना</string>
+    <string name="skip_tile">छोड़ना</string>
+    <string name="skip_auto">सब अपने आप</string>
+    <string name="skip_ads">केवल विज्ञापन</string>
+    <string name="skip_intros">केवल इंट्रो</string>
+    <string name="skip_ask">बटन से</string>
+    <string name="skip_off">कभी नहीं</string>
+    <string name="skip_marks">SponsorBlock और TheIntroDB के चिह्न</string>
+    <string name="skip_part_ad">विज्ञापन छोड़ें</string>
+    <string name="skip_part_intro">इंट्रो छोड़ें</string>
+    <string name="skip_part_recap">रीकैप छोड़ें</string>
+    <string name="skip_now">छोड़ें</string>
+</resources>

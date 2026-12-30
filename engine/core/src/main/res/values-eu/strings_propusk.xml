@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Saltatu iragarkiak eta sarrerak</string>
+    <string name="skip_tile">Saltatzea</string>
+    <string name="skip_auto">Dena automatikoki</string>
+    <string name="skip_ads">Iragarkiak soilik</string>
+    <string name="skip_intros">Sarrerak soilik</string>
+    <string name="skip_ask">Botoi batekin</string>
+    <string name="skip_off">Inoiz ez</string>
+    <string name="skip_marks">SponsorBlock eta TheIntroDB zerbitzuen markak</string>
+    <string name="skip_part_ad">Saltatu iragarkia</string>
+    <string name="skip_part_intro">Saltatu sarrera</string>
+    <string name="skip_part_recap">Saltatu laburpena</string>
+    <string name="skip_now">Saltatu</string>
+</resources>

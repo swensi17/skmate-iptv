@@ -36,7 +36,7 @@ private const val LIGHT = 0.08f
 private const val RESTING = 0.6f
 private const val COMES_MS = 70
 private const val GOES_MS = 220
-private val Corner = 14.dp
+private val Corner = 4.dp
 
 private class PressNode(private val source: InteractionSource) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
     private val light = Animatable(0f)

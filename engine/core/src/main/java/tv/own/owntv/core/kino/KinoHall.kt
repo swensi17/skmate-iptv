@@ -8,7 +8,11 @@ private const val IMAGES = "https://image.tmdb.org/t/p/"
 private const val MARKS = "https://nutrokstore.xyz/skmate/tv/logo/kn-"
 private const val CLIP = "yt:"
 private const val SITE = "web:"
+private const val SPARE = "web:https://"
 private const val CARD_POSTER = "w342"
+private const val CLIP_STILLS = "https://i.ytimg.com/vi/"
+private const val YEAR = 4
+private const val OWN_GENRES = 4
 
 /** The places the hall's own films come from; a viewer's playlist goes by its number. */
 const val KINO_STUDIOS = "studios"
@@ -50,12 +54,31 @@ class KinoItem(
     val channelId: Long? = null,
     /** Put into the catalogue by its author by hand. */
     val isMine: Boolean = false,
+    /** Of a channel's clip: how long it is, and when it came out, "2026-12" or the year alone. */
+    val seconds: Int = 0,
+    val cameOut: String = "",
+    /** The whole title of a channel's clip, when [name] is a short one. */
+    private val raw: String = "",
+    /** Beside each of [links] the same film on Rutube, or nothing: for those YouTube is closed to. */
+    private val spares: List<String> = emptyList(),
 ) {
     /** What is loved: the mark weighs as much as those who gave it. */
     val worth: Double = (mark ?: 0.0) * ln(2.0 + votes)
     val hasStill: Boolean get() = stillPath != null
     val isToon: Boolean get() = TOON in genres
     val isParted: Boolean get() = links.size > 1
+
+    /** A clip of a channel ([KinoTube]): no film, and nothing is looked for about it. */
+    val isClip: Boolean get() = key.startsWith(CLIP_KEY)
+
+    /** As its channel calls it: the number of an episode is looked for here. */
+    val title: String get() = raw.ifEmpty { name }
+
+    /** What a wide card shows; the still of a clip is far larger than its card. */
+    val wide: String? get() = if (isClip) poster else still() ?: poster
+
+    /** Where else the [part] plays, by the address of its player. */
+    fun spareOf(part: Int): String? = spares.getOrNull(part)?.takeIf { it.startsWith(SPARE) }?.let(::clipOf)
 
     fun still(size: String = "w780"): String? = stillPath?.let { picture(size, it) }
 
@@ -64,12 +87,27 @@ class KinoItem(
 
     companion object {
         const val TOON = "мультфильм"
+        internal const val CLIP_KEY = "tube-"
     }
 }
 
 class KinoStudio(val id: String, val name: String, val pic: String?, val group: String = "")
 class KinoSet(val id: String, val name: String, val look: String)
-class KinoHall(val films: List<KinoItem>, val studios: List<KinoStudio>, val sets: List<KinoSet>) {
+
+/** The rows as the author set them: their [order], the [hidden] ones and the [names] given to them, by the row's name. */
+class KinoPlan(val order: List<String>, val hidden: Set<String>, val names: Map<String, String>)
+
+class KinoHall(
+    val films: List<KinoItem>,
+    val studios: List<KinoStudio>,
+    val sets: List<KinoSet>,
+    /** The categories the author filled: a channel, one of his own, or one of ours ("comedy") with something added. */
+    val tubes: List<KinoTube> = emptyList(),
+    val plan: KinoPlan? = null,
+) {
+    /** The channels go with the studios they stand beside. */
+    fun withoutTubes(): KinoHall = if (tubes.isEmpty()) this else KinoHall(films, studios, sets, plan = plan)
+
     companion object {
         val None = KinoHall(emptyList(), emptyList(), emptyList())
     }
@@ -89,15 +127,72 @@ object KinoReader {
     /** The catalogue as the server keeps it. A film with nothing to play or to show is left out. */
     fun hallOf(text: String): KinoHall {
         val root = JSONObject(text)
+        // The server says how old a film may be: the list itself is the same for every version of the app.
+        val since = root.optInt("since")
+        val films = root.getJSONArray("films").objects().mapNotNull(::filmOf)
+        val byId = films.associateBy { it.key }
         return KinoHall(
-            films = root.getJSONArray("films").objects().mapNotNull(::filmOf),
+            films = films.filter { it.year >= since },
             studios = root.optJSONArray("studios").rows().map { row ->
                 val id = row.getString(0)
                 KinoStudio(id, row.getString(1), "$MARKS$id.png".takeIf { row.optString(2).isNotEmpty() }, row.optString(3))
             },
             sets = root.optJSONArray("sets").rows().map { KinoSet(it.getString(0), it.getString(1), it.optString(2)) },
+            tubes = root.optJSONArray("tubes").each(JSONArray::optJSONObject).mapNotNull { tubeOf(it, byId) },
+            plan = root.optJSONArray("rows")?.let { rows ->
+                KinoPlan(rows.strings(), root.optJSONArray("hid").strings().toSet(), root.optJSONObject("names").words())
+            },
         )
     }
+
+    /** A page of the clips of the channel named [channel] that is about [genres]. */
+    fun clipsOf(text: String, genres: List<String> = emptyList(), channel: String = ""): List<KinoItem> =
+        clipsOf(JSONObject(text).optJSONArray("v"), genres, channel)
+
+    /** A film the author chose himself is shown whatever its year. */
+    private fun tubeOf(o: JSONObject, films: Map<String, KinoItem>): KinoTube? {
+        val genres = o.optJSONArray("g").strings()
+        val name = o.optString("n")
+        val clips = clipsOf(o.optJSONArray("v"), genres, name)
+        val chosen = o.optJSONArray("f").strings().distinct().mapNotNull(films::get)
+        val id = o.optString("id")
+        if (id.isEmpty() || (clips.isEmpty() && chosen.isEmpty())) return null
+        return KinoTube(id, name, if (clips.isEmpty()) 0 else o.optInt("c"), clips, genres, chosen)
+    }
+
+    /** In a category of several channels each clip says by its fifth word what its channel is about. */
+    private fun clipsOf(rows: JSONArray?, genres: List<String>, channel: String): List<KinoItem> =
+        rows.each(JSONArray::optJSONArray).mapNotNull { row ->
+            val key = row.optString(0)
+            val name = row.optString(1)
+            val cameOut = row.opt(3) as? String ?: ""
+            if (key.isEmpty() || name.isEmpty()) null else clipOf(key, name to channel, row.optInt(2), cameOut, genresOf(row) ?: genres)
+        }
+
+    private fun genresOf(row: JSONArray): List<String>? = (row.opt(OWN_GENRES) as? String)?.split(',')?.filter { it.isNotEmpty() }
+
+    private fun clipOf(key: String, of: Pair<String, String>, seconds: Int, cameOut: String, genres: List<String>) = KinoItem(
+        key = KinoItem.CLIP_KEY + key,
+        isSeries = false,
+        name = ClipTitle.of(of.first, of.second),
+        year = cameOut.take(YEAR).toIntOrNull() ?: 0,
+        genres = genres,
+        countries = emptyList(),
+        minutes = null,
+        mark = null,
+        votes = 0,
+        heat = 0,
+        poster = "$CLIP_STILLS$key/hqdefault.jpg",
+        stillPath = "$CLIP_STILLS$key/maxresdefault.jpg",
+        plot = "",
+        from = KINO_STUDIOS,
+        studios = emptyList(),
+        sets = emptyList(),
+        links = listOf(CLIP + key),
+        seconds = seconds,
+        cameOut = cameOut,
+        raw = of.first,
+    )
 
     private fun filmOf(o: JSONObject): KinoItem? {
         val links = linksOf(o)
@@ -124,6 +219,8 @@ object KinoReader {
             sets = o.optJSONArray("x").strings(),
             links = links,
             isMine = o.optString("w") == "mine",
+            // Of another length it says nothing of which part is which.
+            spares = o.optJSONArray("rt").each { opt(it) as? String ?: "" }.takeIf { it.size == links.size }.orEmpty(),
         )
     }
 
@@ -154,8 +251,14 @@ object KinoReader {
     )
 
     private fun JSONObject.path(name: String): String? = (opt(name) as? String)?.takeIf { it.startsWith("/") || it.startsWith("https://") }
+    private fun JSONObject?.words(): Map<String, String> =
+        this?.keys()?.asSequence()?.associateWith(::getString)?.filterValues { it.isNotBlank() }.orEmpty()
+
     private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else List(length(), ::getString)
     private fun JSONArray?.rows(): List<JSONArray> = if (this == null) emptyList() else List(length(), ::getJSONArray)
+    private fun <T : Any> JSONArray?.each(at: JSONArray.(Int) -> T?): List<T> =
+        if (this == null) emptyList() else (0 until length()).mapNotNull { at(it) }
+
     private fun JSONArray.objects(): List<JSONObject> = List(length(), ::getJSONObject)
 }
 

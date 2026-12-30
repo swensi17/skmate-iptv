@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Spring reklamer og introer over</string>
+    <string name="skip_tile">Spring over</string>
+    <string name="skip_auto">Alt automatisk</string>
+    <string name="skip_ads">Kun reklamer</string>
+    <string name="skip_intros">Kun introer</string>
+    <string name="skip_ask">Med en knap</string>
+    <string name="skip_off">Aldrig</string>
+    <string name="skip_marks">Mærker fra SponsorBlock og TheIntroDB</string>
+    <string name="skip_part_ad">Spring reklamen over</string>
+    <string name="skip_part_intro">Spring introen over</string>
+    <string name="skip_part_recap">Spring resuméet over</string>
+    <string name="skip_now">Spring over</string>
+</resources>

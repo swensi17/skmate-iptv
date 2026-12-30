@@ -63,7 +63,16 @@ class MetadataBudget(
     private val limitHour: Int = LIMIT_HOUR,
     private val limitDay: Int = LIMIT_DAY,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Before the names of the counters: one allowance beside another. */
+    prefix: String = "",
 ) {
+    private val keyMinuteStart = longPreferencesKey(prefix + "minute_start")
+    private val keyMinuteCount = intPreferencesKey(prefix + "minute_count")
+    private val keyHourStart = longPreferencesKey(prefix + "hour_start")
+    private val keyHourCount = intPreferencesKey(prefix + "hour_count")
+    private val keyDayStart = longPreferencesKey(prefix + "day_start")
+    private val keyDayCount = intPreferencesKey(prefix + "day_count")
+
     private val mutex = Mutex()
 
     private val _refusedAt = kotlinx.coroutines.flow.MutableStateFlow(0L)
@@ -83,14 +92,14 @@ class MetadataBudget(
         val t = now()
         var allowed = false
         context.metadataBudgetStore.edit { p ->
-            val minute = roll(p, t, KEY_MINUTE_START, KEY_MINUTE_COUNT, MINUTE_MS)
-            val hour = roll(p, t, KEY_HOUR_START, KEY_HOUR_COUNT, HOUR_MS)
-            val day = roll(p, t, KEY_DAY_START, KEY_DAY_COUNT, DAY_MS)
+            val minute = roll(p, t, keyMinuteStart, keyMinuteCount, MINUTE_MS)
+            val hour = roll(p, t, keyHourStart, keyHourCount, HOUR_MS)
+            val day = roll(p, t, keyDayStart, keyDayCount, DAY_MS)
             allowed = minute < limitMinute && hour < limitHour && day < limitDay
             if (allowed) {
-                p[KEY_MINUTE_COUNT] = minute + 1
-                p[KEY_HOUR_COUNT] = hour + 1
-                p[KEY_DAY_COUNT] = day + 1
+                p[keyMinuteCount] = minute + 1
+                p[keyHourCount] = hour + 1
+                p[keyDayCount] = day + 1
             }
         }
         if (!allowed) _refusedAt.value = t
@@ -101,14 +110,14 @@ class MetadataBudget(
     suspend fun status(): MetadataBudgetStatus {
         val t = now()
         val p = context.metadataBudgetStore.data.first()
-        val dayStart = p[KEY_DAY_START] ?: t
+        val dayStart = p[keyDayStart] ?: t
         val expired = t - dayStart >= DAY_MS
         return MetadataBudgetStatus(
-            usedMinute = if (t - (p[KEY_MINUTE_START] ?: t) >= MINUTE_MS) 0 else (p[KEY_MINUTE_COUNT] ?: 0),
+            usedMinute = if (t - (p[keyMinuteStart] ?: t) >= MINUTE_MS) 0 else (p[keyMinuteCount] ?: 0),
             limitMinute = limitMinute,
-            usedHour = if (t - (p[KEY_HOUR_START] ?: t) >= HOUR_MS) 0 else (p[KEY_HOUR_COUNT] ?: 0),
+            usedHour = if (t - (p[keyHourStart] ?: t) >= HOUR_MS) 0 else (p[keyHourCount] ?: 0),
             limitHour = limitHour,
-            usedDay = if (expired) 0 else (p[KEY_DAY_COUNT] ?: 0),
+            usedDay = if (expired) 0 else (p[keyDayCount] ?: 0),
             limitDay = limitDay,
             resetAtMs = if (expired) t + DAY_MS else dayStart + DAY_MS,
         )
@@ -154,12 +163,5 @@ class MetadataBudget(
         private const val MINUTE_MS = 60_000L
         private const val HOUR_MS = 60 * MINUTE_MS
         private const val DAY_MS = 24 * HOUR_MS
-
-        private val KEY_MINUTE_START = longPreferencesKey("minute_start")
-        private val KEY_MINUTE_COUNT = intPreferencesKey("minute_count")
-        private val KEY_HOUR_START = longPreferencesKey("hour_start")
-        private val KEY_HOUR_COUNT = intPreferencesKey("hour_count")
-        private val KEY_DAY_START = longPreferencesKey("day_start")
-        private val KEY_DAY_COUNT = intPreferencesKey("day_count")
     }
 }

@@ -6,14 +6,12 @@ import androidx.compose.runtime.collectAsState
 // Kept out of PlayerHud's own body on purpose: that function is so large that R8's output for it, with these
 // branches inside, failed the bytecode verifier of Android 7 to 9 (VerifyError, the app closed on start).
 
-/** Left and right move through the picture: the archive (when the setting or watching it says so) or a film. */
+/** Left and right move through the channel's archive: when the setting or watching it says so. */
 internal fun leftRightSeeks(
     hasArchive: Boolean,
     liveLeftRightRewinds: Boolean,
     timeshiftOffset: () -> Int?,
-    isLive: Boolean,
-    duration: Long,
-): Boolean = if (hasArchive) liveLeftRightRewinds || inArchive(timeshiftOffset) else !isLive && duration > 0L
+): Boolean = hasArchive && (liveLeftRightRewinds || inArchive(timeshiftOffset))
 
 /** Already watching the archive: the remote's ◀ ▶ move through it at once. */
 internal fun inArchive(timeshiftOffset: () -> Int?): Boolean = (timeshiftOffset() ?: 0) > 0

@@ -2155,6 +2155,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/UserDataEntities.kt	watch_history
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/UserDataEntities.kt	watchedAt
 2	technical	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	User-Agent
+1	technical	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	ahead_
 1	file-path	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	backgrounds
 1	technical	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	sports
 1	json	core/src/main/java/tv/own/owntv/core/di/DataModule.kt	subtitles
@@ -2606,48 +2607,122 @@
 1	compiler	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	UseKtx
 1	technical	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	owntv_locale
 1	preference-key	core/src/main/java/tv/own/owntv/core/i18n/LocaleStore.kt	ui_language
-2	empty	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	a
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	by
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	c
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	d
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	s
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	v
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipFacts.kt	x[0-9a-f]{10}
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipQueue.kt	lyric|official (?:music )?(?:video|audio)|visuali[sz]er
+7	empty	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	$show
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	$stems
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	(?:лучш|документаль|года|году|сери|сборн|минут|част|сезон|подряд|новы|нова|ново|премьер|коллекц|мульт|детей|детям|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	(?:серия|выпуск|эпизод|episode|ep\\.?)\\s*[#№]?\\s*(\\d{1,4})
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	(?:часть|ч\\.|part)\\s*[#№]?\\s*(\\d{1,3})(?!\\d)|(\\d{1,3})\\s*(?:-?[а-я]{1,2}\\s+)?часть(?![а-я])
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	1
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	[#№]\\s*(\\d{1,4})(?!\\d)
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	[^0-9a-zа-я\\s'’.,()\\-]+|\\s-\\s|\\.\\s|\\(|\\)
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	[a-zа-я][a-zа-я0-9]*|\\d+[a-zа-я]+
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	[a-zа-я]{2}
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	official|nickelodeon|cyrillic|союзмультфильм|youtube).*|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	s(\\d{1,2})\\s*e\\d|(\\d{1,2})\\s*(?:-?[а-я]{1,2}\\s+)?сезон(?!ов)|(?:сезон|season)\\s*(\\d{1,2})(?!\\d)
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	s\\d{1,2}\\s*e(\\d{1,4})|(\\d{1,4})\\s*(?:-?[а-я]{1,2}\\s+)?(?:серия|выпуск|эпизод)(?![а-я])|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	the|a|of|best|full|new|part|and|in|to|tv
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	мин|час|часа|часов|дет|все|топ|hd|скоро|уже|про|для|на|из|и|с|со|в|во|не|по|от|до|к|у|о|об|за|это|как|что|кто|или|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	с\\s*(\\d{1,4})\\s*по\\s*(\\d{1,4})\\s*сери|(\\d{1,4})\\s*[-–—]\\s*(\\d{1,4})\\s*сери|сери[ияй]\\s*(\\d{1,4})\\s*[-–—]\\s*(\\d{1,4})
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	трейлер|выпуск|эпизод|фильм|самы|полн|официальн|смотр|момент|канал|смешн|короткометраж|episod|season|lyric|video|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipSeries.kt	трейлер|тизер|анонс|teaser|trailer
+7	empty	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	\0
+3	technical	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	$1
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	$piece
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	(?:19|20)\\d\\d(?:\\s*года?)?|\\d+\\s*мин\\S*)$
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	(?:часть|выпуск|сезон|эпизод)\\s*[#№]?\\s*\\d+|[#№]\\s*\\d+|трейлер)$
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	([!?])\\1+
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	([.!?]?)\\s*(?:(?:[-–—]\\s*)?(?:full\\s+hd|премьера на канале.*|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	(^|\\s)#(?!\\d)[^\\s#]+
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	(^|\\s)@[^\\s]+
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	, ${piece.lowercase()}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	. $piece
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	2d|3d|official|video|nickelodeon|cyrillic|союзмультфильм\\S*|cartoon|network|россия|уже|okko|криминал\\S*|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	[!?.…]$
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	[0-9a-zа-яё]
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	[\\x{1F000}-\\x{1FBFF}\\u2190-\\u21FF\\u2300-\\u27BF\\u2B00-\\u2BFF\\u3030\\u303D\\u3297\\u3299\\u200D\\uFE0E\\uFE0F\\u20E3]+
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	[a-zа-я0-9]+
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	[А-ЯЁ]{3}
+2	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	[а-яё]
+2	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	[а-яё]{3}
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	\\d+(?:\\s*[-–—]\\s*\\d+)?\\s*(?:-?[а-яё]{1,2}\\s+)?(?:сери[яий]|сезон|выпуск|часть|эпизод)|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	\\s*[(\\[](?:[^)\\]]*(?:lyrics?|official|video|audio|visuali[sz]er|короткометражка|премьера|новая серия!?|новинка|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	\\s*\\((сери[яи]\\s*\\d+[^)]*|трейлер)\\)
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	\\s*\\|+\\s*|\\s+I\\s+(?=[А-ЯЁ])|\\s+/\\s+
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	\\s+
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	\\s+([,.!?])
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	^(?:мультик\\S*|мультфильм\\S*|мультсериал\\S*|для|детей|дет\\S*|все|всё|сери[йияю]|подряд|нов\\S*|премьер\\S*|на|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	^(?:сер(?:ия|ии)\\s*\\d+(?:\\s*[-–—]\\s*\\d+)?|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	^[\\s\\-–—:;,.!·•*]+|[\\s\\-–—:;,·•*]+$
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	full hd|hd|4k|сборник|интеллектуальная игра)[^)\\]]*)[)\\]]
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	|
+1	technical	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	| $1 |
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	биографи\\S*|фэнтези|приключени[ея]|военн\\S*|историческ\\S*|фильм\\S*|и|из|сезон\\S*|объясняем|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	канале|канал\\S*|сборник\\S*|коллекци\\S*|лучш\\S*|про|смотр\\S*|онлайн|бесплатно|в|хорошем|качестве|full|hd|4k|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	остросюжетн\\S*|познавательн\\S*|скоро|детектив\\S*|драма|комеди\\S*|боевик\\S*|мелодрам\\S*|триллер\\S*|
+1	regex	core/src/main/java/tv/own/owntv/core/kino/ClipTitle.kt	союзмультфильм(?:\\s*[-–—]?\\s*(?:hd|\\d{4}(?:\\s*год)?))?)|(?:быстрый\\s+)?рецепты? от [^.!?|]{3,30})\\s*$
+8	empty	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$CLIP_STILLS$key/hqdefault.jpg
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$CLIP_STILLS$key/maxresdefault.jpg
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$IMAGES$CARD_POSTER$it
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$IMAGES$size$path
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	$MARKS$id.png
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	${name.lowercase()}|$year
 2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	/
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	b
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	c
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	c
 2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	d
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	f
 2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	films
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	g
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	g
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	h
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	hid
 1	url	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	https://
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	https://i.ytimg.com/vi/
 1	url	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	https://image.tmdb.org/t/p/
 1	url	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	https://nutrokstore.xyz/skmate/tv/logo/kn-
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	id
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	id
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	k
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	l
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	m
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	mine
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	n
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	n
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	names
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	o
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	p
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	r
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	rows
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	rt
 3	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	s
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	sets
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	since
 2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	studios
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	tube-
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	tubes
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	u
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	v
+3	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	v
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	w
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	w342
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	w780
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	web:
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	web:https://
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	world
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	x
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	y
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	yt
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	yt:
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoHall.kt	мультфильм
-2	empty	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	\0
+3	empty	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	$LIST?v=$mark
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	$mark $text
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	$its $text
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	.part
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	v
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoKeep.kt	v1.json
@@ -2658,7 +2733,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	w1280
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoPlay.kt	x
 1	empty	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	\0
-1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	${id.name}|$folder
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	${id.name}|$it
 1	compiler	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	LongMethod
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	era
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoRows.kt	k-new
@@ -2692,12 +2767,35 @@
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	$what: ${e.message}
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	.part
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	KinoStore
+1	compiler	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	TooManyFunctions
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	about
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	about-$key.json
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	hall
-1	url	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	https://nutrokstore.xyz/skmate/tv/kino/
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_$KNOWN
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_hall
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	kino_way
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	known.json
 1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	news
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	skip
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	skip-$name.json
+2	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	tube
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoStore.kt	way
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoTube.kt	$count|${clips.firstOrNull()?.key}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoTube.kt	tube-${tube.id}-$page.json
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoTube.kt	tube-${tube.id}-all.json
+1	regex	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	"films"\\s*:\\s*\\[\\s*[\\[{]
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	"v"
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	$name: no answer
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	$name: no answer in time
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	$name: not whole
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	https://nutrokstore.xyz/skmate/tv/kino/
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	https://skmate.uz/zal/kino/
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	known.json
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	tube-
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	v1.json
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	version
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	{
+1	technical	core/src/main/java/tv/own/owntv/core/kino/KinoWays.kt	}
 6	empty	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	$CINEMA${card.id}
 1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	.,:|-
@@ -2712,6 +2810,21 @@
 2	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	m
 1	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	own:${if (isSeries) "s" else "m"}:$id
 2	technical	core/src/main/java/tv/own/owntv/core/kino/OwnFilms.kt	s
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	[\\w-]{11}
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	ad
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	ads
+2	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	ask
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	auto
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	d
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	intro
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	intros
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	m
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	movie-$tmdb
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	off
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	recap
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	s
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	tv-$tmdb-$season-$episode
+1	technical	core/src/main/java/tv/own/owntv/core/kino/SkipMarks.kt	yt-$it
 3	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	episode
 2	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	episodeRemoteId
 6	uri	core/src/main/java/tv/own/owntv/core/launcher/LauncherDeepLink.kt	itemId
@@ -3294,6 +3407,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality of streams that offer several.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	What the film or the episode is about, when it is known.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	What to skip: marked ads and intros (only when what plays has such marks).
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Whole screens drawn from blocks: spec = {"screens": {"<screen id>": <root block>}}. Each screen below says
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Your own icon or picture: any block icon / image takes src = an https link to a png, svg or webp.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	actions
@@ -3482,6 +3596,7 @@
 2	json	core/src/main/java/tv/own/owntv/core/metadata/CinemaLookup.kt	year
 1	empty	core/src/main/java/tv/own/owntv/core/metadata/HeadlineTitle.kt	\0
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/HeadlineTitle.kt	^\\s*\\|?\\s*[A-Z0-9+]{1,8}\\s*\\|\\s*
+1	empty	core/src/main/java/tv/own/owntv/core/metadata/MetadataBudget.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataCast.kt	i
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataExtras.kt	${it.groupValues[1]}+
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/MetadataExtras.kt	17+
@@ -3592,13 +3707,19 @@
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	imax|extended|uncut|remastered|vip|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	multi[- ]?sub|multisub|dual[- ]?audio|remux|web[- ]?dl|webrip|bluray|bdrip|dvdrip|hdrip|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	vostfr|vost|vf|subbed|dubbed|dublado|legendado|castellano|truefrench|hdlight|
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	$MARKS_PATH$file
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbProvider.IMAGE_BASE}/w92/y6QnREbCTPmI4TvkqIsfydDjrns.jpg
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbWay.SERVER}${if (size in SIZES) size else "w500"}/$file
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbWay.SPARE}logo/$file
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbWay.SPARE}p/w342/$file
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	/skmate/tv/logo/
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: HTTP ${it.code}
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: no answer
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	[A-Za-z0-9]{8,64}\\.(?:jpg|png)
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	image.tmdb.org
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	kn-
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	media.themoviedb.org
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	nutrokstore.xyz
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	p
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	t
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	text
@@ -3716,8 +3837,12 @@
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	TMDB: no answer
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	api
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	https://nutrokstore.xyz/skmate/tmdb/
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	https://skmate.uz/zal/
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	marks
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	pictures
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	spare
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	tmdb_way
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	tube
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	{
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TrailerKeys.kt	,
 2	preference-key	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	favoriteLiveMode
@@ -4925,6 +5050,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	settings_menu_order_$menu
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	settings_quick_pinned
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sheet_counts
+1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	skip_parts
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	software_decode_above_1080p
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sort_guide
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	sort_live

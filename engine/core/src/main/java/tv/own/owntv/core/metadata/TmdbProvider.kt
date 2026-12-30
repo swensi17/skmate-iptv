@@ -23,6 +23,8 @@ class TmdbProvider(
     private val ways: TmdbWays,
     /** Waits seconds, not the playlist's patience: a closed address has to give way to the next one. */
     private val quick: HttpClient,
+    /** The allowance of lookups made [AheadOfPage]. */
+    private val ahead: MetadataBudget = budget,
     /** The app's own language ("ru"), for calls when no metadata language is set: descriptions then come in it. */
     private val uiLanguage: () -> String = { "" },
 ) : MetadataProvider {
@@ -94,7 +96,7 @@ class TmdbProvider(
      * next 7 days. Only the shared default Worker is metered; a user's own key or server is not.
      */
     private suspend fun fetch(ep: Endpoint, url: String, label: String): String? {
-        if (ep.metered && !budget.tryConsume()) {
+        if (ep.metered && !(if (AheadOfPage.isOn()) ahead else budget).tryConsume()) {
             Log.w(TAG, "metadata allowance spent, skipping $label")
             return null
         }

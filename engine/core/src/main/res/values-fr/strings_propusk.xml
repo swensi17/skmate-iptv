@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Passer les pubs et les génériques</string>
+    <string name="skip_tile">Passer</string>
+    <string name="skip_auto">Tout automatiquement</string>
+    <string name="skip_ads">Pubs seulement</string>
+    <string name="skip_intros">Génériques seulement</string>
+    <string name="skip_ask">Avec un bouton</string>
+    <string name="skip_off">Jamais</string>
+    <string name="skip_marks">Repères de SponsorBlock et TheIntroDB</string>
+    <string name="skip_part_ad">Passer la pub</string>
+    <string name="skip_part_intro">Passer le générique</string>
+    <string name="skip_part_recap">Passer le résumé</string>
+    <string name="skip_now">Passer</string>
+</resources>

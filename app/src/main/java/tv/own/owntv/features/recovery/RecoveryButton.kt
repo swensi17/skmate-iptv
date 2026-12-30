@@ -30,7 +30,7 @@ internal fun RecoveryButton(text: String, onClick: () -> Unit, modifier: Modifie
     Box(
         modifier
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(if (focused) Color.White else Color(IDLE))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 12.dp),

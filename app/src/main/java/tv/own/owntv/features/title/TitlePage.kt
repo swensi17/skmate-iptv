@@ -93,36 +93,38 @@ internal fun TitlePage(
         val isCovered = more?.place?.isCovered == true
         LaunchedEffect(isCovered) { if (!isCovered) landOn(more.cardLeft, play) }
         holdTrailer(clip) { trailer == true || list.isScrolled }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val across = maxWidth
-            val tall = maxHeight
-            BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
-            TitleList(list) {
-                item(key = "head") {
-                    Head(ui, actions.watched == true, across, tall) {
-                        // Back from the film the cursor is on the button, not on a poster it was on before.
-                        val leave = { from: Long ->
-                            more?.place?.at = null
-                            actions.onPlay(from)
+        WaitBreath(ui.waits) {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val across = maxWidth
+                val tall = maxHeight
+                BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
+                TitleList(list) {
+                    item(key = "head") {
+                        Head(ui, actions.watched == true, across, tall) {
+                            // Back from the film the cursor is on the button, not on a poster it was on before.
+                            val leave = { from: Long ->
+                                more?.place?.at = null
+                                actions.onPlay(from)
+                            }
+                            val shown = TitleActions(
+                                actions.resumeMs, clip.before { leave(it) }, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
+                                onTrailer = trailerKey?.let { { clip.before { trailer = true }(0) } },
+                                goOn = actions.goOn,
+                            )
+                            TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() }, waits = ui.waits && actions.goOn == null)
                         }
-                        val shown = TitleActions(
-                            actions.resumeMs, clip.before { leave(it) }, actions.favourite, actions.onFavourite, actions.watched, actions.onWatched,
-                            onTrailer = trailerKey?.let { { clip.before { trailer = true }(0) } },
-                            goOn = actions.goOn,
-                        )
-                        TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() })
                     }
-                }
-                if (parts != null) {
-                    item(key = "parts") {
-                        parts(across * EDGE, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) moves.below() })
+                    if (parts != null) {
+                        item(key = "parts") {
+                            parts(across * EDGE, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) moves.below() })
+                        }
                     }
+                    titleDetails(ui, across * EDGE, more, moves::below)
                 }
-                titleDetails(ui, across * EDGE, more, moves::below)
             }
         }
         if (trailer == true && trailerKey != null) {
-            TrailerPlayerScreen(trailerKey, ui.title, ui.backdrop, onExit = { trailer = false })
+            TrailerPlayerScreen(trailerKey, ui.face, onExit = { trailer = false })
         }
         LaunchedEffect(trailer) { if (trailer == false) landOn(null, trailerButton) }
     }
@@ -204,7 +206,7 @@ private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, buttons: @
         Modifier.fillMaxWidth().padding(start = across * EDGE, end = across * EDGE, top = tall * HEAD_TOP),
         horizontalArrangement = Arrangement.spacedBy(across * GAP),
     ) {
-        TitlePoster(ui.poster, series = false, poster)
+        if (!ui.isClip) TitlePoster(ui.poster, series = false, poster)
         Column(Modifier.weight(1f).widthIn(max = 1160.mpx).heightIn(min = poster * POSTER_TALL), Arrangement.Bottom) {
             TitleOrigin(ui, Modifier.padding(bottom = 8.mpx))
             TitleName(ui.title, NAME)

@@ -44,8 +44,6 @@
     <string name="kino_reset">Reset</string>
     <!-- Shown when nothing fits the filters. -->
     <string name="kino_none">No such films</string>
-    <!-- Shown with a Retry button. -->
-    <string name="kino_offline">The list of films did not load</string>
     <!-- Shown with a Set up button when every library is switched off. -->
     <string name="kino_empty">The sources are off</string>
     <!-- Button: opens the settings of the libraries. -->
@@ -117,7 +115,7 @@
     <!-- Heading of a row. -->
     <string name="kino_row_drama">Drama</string>
     <!-- Heading of a row. -->
-    <string name="kino_row_fresh">After 1992</string>
+    <string name="kino_row_fresh">Recent films</string>
     <!-- Heading of a row. -->
     <string name="kino_row_rest">More films</string>
     <!-- Heading over the parts of one film. -->

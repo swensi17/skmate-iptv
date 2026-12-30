@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Гузаронидани реклама ва муқаддима</string>
+    <string name="skip_tile">Гузаронидан</string>
+    <string name="skip_auto">Ҳама ба таври худкор</string>
+    <string name="skip_ads">Танҳо реклама</string>
+    <string name="skip_intros">Танҳо муқаддима</string>
+    <string name="skip_ask">Бо тугма</string>
+    <string name="skip_off">Нагузаронидан</string>
+    <string name="skip_marks">Нишонаҳои SponsorBlock ва TheIntroDB</string>
+    <string name="skip_part_ad">Гузаронидани реклама</string>
+    <string name="skip_part_intro">Гузаронидани муқаддима</string>
+    <string name="skip_part_recap">Гузаронидани хулоса</string>
+    <string name="skip_now">Гузаронидан</string>
+</resources>

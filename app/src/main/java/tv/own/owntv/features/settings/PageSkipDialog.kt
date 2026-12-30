@@ -56,5 +56,5 @@ private fun largeSkipWarning() = Text(
 private const val SKIP_STEP = 5
 private const val WARN_TEXT = 15
 private const val WARN_WEIGHT = 600
-private const val WARN_RADIUS = 14
+private const val WARN_RADIUS = 4
 private const val WARN_FILL = 0.12f

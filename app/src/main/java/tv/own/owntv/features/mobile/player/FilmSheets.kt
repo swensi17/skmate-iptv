@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +18,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.mobile.MobilePlayback
-import tv.own.owntv.features.mobile.engine
 import tv.own.owntv.features.mobile.kit.FavouriteRow
 import tv.own.owntv.features.mobile.kit.MobileCheckRow
 import tv.own.owntv.features.mobile.kit.MobileChipStrip
@@ -27,49 +25,31 @@ import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSheet
-import tv.own.owntv.features.mobile.vod.MobileMoviePage
-import tv.own.owntv.features.mobile.vod.MobileSeriesPage
-import tv.own.owntv.features.mobile.vod.OverPlayer
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.features.title.MorePlace
-import tv.own.owntv.features.title.rememberWaitingFilm
 import tv.own.owntv.player.episodeLine
 import tv.own.owntv.player.seasonsOf
 import tv.own.owntv.ui.components.OwnTVIcon
 
 internal class FilmTracks(val audio: Int, val subtitles: Int, val qualities: Int, val zoom: String, val speed: String)
 
-/** A film's, an episode's or a recording's rows, in the order of the television's tiles. */
+/** A film's, an episode's or a recording's rows, in the order of the television's tiles: only what is needed while it plays. */
 @Composable
 internal fun FilmSheet(playback: MobilePlayback, state: PlayerState, has: FilmTracks) {
-    val engine = playback.engine()
-    val duration by engine.duration.collectAsStateWithLifecycle()
     val series = playback.models.series.takeIf { playback.source == MainSection.SERIES }
     val episodes = series?.playingEpisodes?.collectAsStateWithLifecycle()?.value.orEmpty()
     MobileListSheet(playback.titles().title, { if (state.sheet == PlayerSheet.MORE) state.sheet = null }) { close ->
         fun open(label: Int, icon: OwnTVIcon, sheet: PlayerSheet, line: String? = null) = item {
             MobileRow(stringResource(label), { close { state.sheet = sheet } }, line = line, icon = icon)
         }
-        if (duration > 0) {
-            item {
-                MobileRow(
-                    stringResource(R.string.player_from_start), { close { engine.seekBy(-engine.position.value) } },
-                    icon = OwnTVIcon.REFRESH,
-                )
-            }
-        }
         if (episodes.size > 1) open(R.string.content_episodes, OwnTVIcon.SERIES, PlayerSheet.EPISODES)
         item { FilmFavourite(playback, close) }
         if (has.subtitles > 0) open(R.string.player_tool_subtitles, OwnTVIcon.SUBTITLE, PlayerSheet.SUBTITLES)
         if (has.audio > 0) open(R.string.player_tool_audio, OwnTVIcon.AUDIO, PlayerSheet.AUDIO)
+        item { SkipRow { close { state.sheet = PlayerSheet.SKIPS } } }
         open(R.string.player_tool_speed, OwnTVIcon.MOTION, PlayerSheet.SPEED, has.speed)
         open(R.string.player_tool_aspect, OwnTVIcon.ASPECT, PlayerSheet.ZOOM, has.zoom)
         if (has.qualities > 1) open(R.string.player_tool_quality, OwnTVIcon.VIDEO, PlayerSheet.QUALITY)
-        if (playback.source in Titled) open(R.string.content_media_overview, OwnTVIcon.LIST, PlayerSheet.ABOUT)
         open(R.string.player_sleep_timer, OwnTVIcon.BEDTIME, PlayerSheet.SLEEP)
-        item {
-            MobileRow(stringResource(R.string.settings_title), { close(playback.toSettings) }, icon = OwnTVIcon.SETTINGS)
-        }
     }
 }
 
@@ -122,25 +102,3 @@ internal fun EpisodesSheet(series: SeriesViewModel, onDismiss: () -> Unit) {
         }
     }
 }
-
-/** The page of the film or the show, over the player that waits under it. */
-@Composable
-internal fun FilmPage(playback: MobilePlayback, onDismiss: () -> Unit) {
-    val movie by playback.models.movies.playingMovie.collectAsStateWithLifecycle()
-    val show by playback.models.series.playingSeries.collectAsStateWithLifecycle()
-    val waiting = rememberWaitingFilm(playback.engine())
-    val film = movie.takeIf { playback.source == MainSection.MOVIES }
-    val series = show.takeIf { playback.source == MainSection.SERIES }
-    val leave = { waiting.leave(onDismiss) }
-    val goOn = { waiting.goOn(onDismiss) }
-    when {
-        film != null -> MobileMoviePage(film, playback, leave, remember(film.id) { MorePlace() }, onGoOn = goOn)
-        series != null -> MobileSeriesPage(
-            series, playback, leave, remember(series.id) { MorePlace() }, OverPlayer(goOn, onAnother = onDismiss),
-        )
-        else -> LaunchedEffect(Unit) { onDismiss() }
-    }
-}
-
-/** What has a page of its own: a recording has none. */
-private val Titled = setOf(MainSection.MOVIES, MainSection.SERIES)

@@ -1,28 +1,17 @@
 package tv.own.owntv.features.shell.components
 
-import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.player.pointerPress
-import tv.own.owntv.player.pointerSeek
-import kotlinx.coroutines.launch
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.layout.offset
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,24 +19,34 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.player.pointerPress
+import tv.own.owntv.player.pointerSeek
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
@@ -55,7 +54,9 @@ import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.pictureLogoTile
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.stage.textExtra
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
 
 /**
@@ -409,7 +410,7 @@ private fun transportEnds() {
 }
 
 /**
- * One transport key: the glyph on a white disc while it has focus (or is [lit]), alone otherwise; [label] shows under
+ * One transport key: the glyph on a plate, a white one while it has focus (or is [lit]); [label] shows under
  * it in focus. The row's ends are walls, so ◀ on the first and ▶ on the last stay put.
  */
 @Composable
@@ -436,7 +437,7 @@ internal fun transportKey(
     val own = remember { androidx.compose.ui.focus.FocusRequester() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val on = focused || lit
-    val ink = if (on) Color(0xFF16181D) else Color.White
+    val ink = if (on) TransportInk else Color.White
     // Every key on one line: the same slot height whatever its size, the name hung under it without moving it.
     Box(Modifier.height(TRANSPORT_BIG.mpx), contentAlignment = Alignment.Center) {
         Box(
@@ -471,18 +472,13 @@ internal fun transportKey(
                 }
                 .focusable(interactionSource = interaction)
                 .pointerPress { onKey?.invoke(); onPress?.invoke(0) }
-                .background(
-                    if (on) Color.White else Color.Transparent,
-                    // Round, as on every TV player: a circle behind a glyph, a capsule behind a word.
-                    RoundedCornerShape(50),
-                )
-                .then(if (badge != null && !wide) Modifier.padding(horizontal = 10.mpx) else Modifier),
+                .background(if (on) Color.White else TransportPlate, RoundedCornerShape(StageRadii.Tool))
+                .then(if (badge != null && !wide) Modifier.padding(horizontal = 20.mpx) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             if (badge != null) {
                 Text(
                     badge, style = stageText(TRANSPORT_BADGE, 800), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.border(2.mpx, ink, RoundedCornerShape(6.mpx)).padding(horizontal = 8.mpx, vertical = 1.mpx),
                 )
             } else {
                 // Solid glyphs, as on every player: the outline set read as hollow "00" bars on the pause key.
@@ -505,13 +501,17 @@ internal fun transportKey(
 }
 
 private const val TRANSPORT_H = 96
-private const val TRANSPORT_GAP = 34
-private const val TRANSPORT_KEY = 60
+private const val TRANSPORT_GAP = 14
+
+/** The keys' plate and what is drawn on a white one; the time beside them looks the same. */
+internal val TransportPlate = Color.White.copy(alpha = 0.12f)
+internal val TransportInk = Color(0xFF16181D)
+internal const val TRANSPORT_KEY = 56
 private const val TRANSPORT_WIDE = 100
 private const val TRANSPORT_PAIR_GAP = 12
-private const val TRANSPORT_BIG = 76
+private const val TRANSPORT_BIG = 56
 private const val TRANSPORT_GLYPH = 0.46f
-private const val TRANSPORT_BADGE = 16
+private const val TRANSPORT_BADGE = 18
 private const val TRANSPORT_LABEL = 15
 
 /**
@@ -573,7 +573,7 @@ private fun counterPill(label: String, size: Int, modifier: Modifier = Modifier)
     Text(
         label, style = stageText(size, COUNTER_WEIGHT), color = Color.Black, maxLines = 1,
         overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        modifier = modifier.background(Color.White, RoundedCornerShape(10.mpx))
+        modifier = modifier.background(Color.White, RoundedCornerShape(4.mpx))
             .padding(horizontal = 14.mpx, vertical = 6.mpx),
     )
 }
@@ -739,7 +739,7 @@ private val PeekBack = Color(PEEK_RGB).copy(alpha = PEEK_ALPHA)
 private const val PEEK_RGB = 0xFF14161BL
 private val PeekRim = Color.White.copy(alpha = 0.10f)
 private const val PEEK_ALPHA = 0.88f
-private const val PEEK_RADIUS = 16
+private const val PEEK_RADIUS = 4
 private const val PEEK_PAD = 12
 private const val COUNTER_TEXT = 22
 private const val COUNTER_WEIGHT = 700

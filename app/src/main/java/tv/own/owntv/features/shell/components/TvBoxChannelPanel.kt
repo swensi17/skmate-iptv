@@ -112,7 +112,7 @@ object TvBoxDock {
     // The usual look puts the picture exactly where the channels screen has its preview: one layout for both.
     val Left: Dp get() = if (TvBoxPanels.threeColumns) COLUMNS_LEFT.mpx else (screenListWidth() + LIST_TO_PICTURE).mpx
     val Top: Dp = 36.mpx
-    val Radius: Dp = 14.mpx
+    val Radius: Dp = 4.mpx
 
     /** The picture's width on a screen [screenWidth] wide: all the room right of the list (and of the
      *  categories, [inset], when they are open beside it). */
@@ -939,7 +939,7 @@ internal fun Modifier.cardStop(cf: CardFocus?, first: Boolean = false, onOk: (()
             }
         }
         .focusable()
-        .background(if (on) Color.White.copy(alpha = CARD_STOP_TINT) else Color.Transparent, RoundedCornerShape(8.mpx))
+        .background(if (on) Color.White.copy(alpha = CARD_STOP_TINT) else Color.Transparent, RoundedCornerShape(4.mpx))
 }
 
 private const val CARD_STOP_TINT = 0.12f
@@ -989,7 +989,7 @@ private fun splitRoles(text: String): Pair<String, List<Pair<String, String>>> {
 private const val ART_POSTER_WIDTH = 96
 private const val ART_POSTER_RATIO = 1.5f
 private const val ART_RING = 3
-private const val ART_RING_RADIUS = 13
+private const val ART_RING_RADIUS = 4
 private const val ART_TITLE_TEXT = 22
 private const val ART_TEXT = 20
 private const val ART_GAP = 16
@@ -1105,7 +1105,7 @@ private fun programmeCard(p: XtEpgEntry?, now: Long, formatTime: (Long) -> Strin
 }
 
 private const val CARD_TINT = 0.06f
-private const val CARD_RADIUS = 18
+private const val CARD_RADIUS = 4
 private const val CARD_TITLE = 26
 internal const val ROW_LOGO_W = 100
 internal const val ROW_LOGO_H = 66
@@ -1294,8 +1294,8 @@ private fun ChannelLine(
             val mark = lit && !focused
             androidx.compose.foundation.layout.Box(
                 Modifier.weight(1f).fillMaxHeight()
-                    .background(if (mark) tv.own.owntv.features.live.litFill() else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(10.mpx))
-                    .then(if (mark) Modifier.border(2.mpx, tv.own.owntv.ui.theme.liveAccent, androidx.compose.foundation.shape.RoundedCornerShape(10.mpx)) else Modifier),
+                    .background(if (mark) tv.own.owntv.features.live.litFill() else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(4.mpx))
+                    .then(if (mark) Modifier.border(2.mpx, tv.own.owntv.ui.theme.liveAccent, androidx.compose.foundation.shape.RoundedCornerShape(4.mpx)) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 val progress = now?.let { ((nowMs - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f) }

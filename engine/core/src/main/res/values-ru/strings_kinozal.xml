@@ -22,7 +22,6 @@
     <string name="kino_any">Любой</string>
     <string name="kino_reset">Сбросить</string>
     <string name="kino_none">Таких фильмов нет</string>
-    <string name="kino_offline">Список фильмов не загрузился</string>
     <string name="kino_empty">Источники выключены</string>
     <string name="kino_set_up">Настроить</string>
     <string name="kino_everywhere">Все источники</string>
@@ -44,7 +43,7 @@
     <string name="kino_row_kids">Для всей семьи</string>
     <string name="kino_row_kidsets">Детские коллекции</string>
     <string name="kino_row_sets">Подборки</string>
-    <string name="kino_row_home">Студии СССР и России</string>
+    <string name="kino_row_home">Отечественные студии</string>
     <string name="kino_row_love">Мелодрамы</string>
     <string name="kino_row_crime">Детективы</string>
     <string name="kino_row_shows">Подборки сериалов</string>
@@ -58,7 +57,7 @@
     <string name="kino_row_people">Режиссёры</string>
     <string name="kino_row_parts">Серии фильмов</string>
     <string name="kino_row_drama">Драмы</string>
-    <string name="kino_row_fresh">После 1992 года</string>
+    <string name="kino_row_fresh">Современное кино</string>
     <string name="kino_row_rest">Ещё фильмы</string>
     <string name="kino_parts">Части</string>
     <string name="kino_part">Часть %1$d</string>

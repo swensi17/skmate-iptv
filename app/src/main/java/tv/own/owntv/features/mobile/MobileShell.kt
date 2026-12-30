@@ -131,10 +131,6 @@ internal fun MobileShell(
     val select = { section: MainSection -> nav.clear(); shell.selectSection(section) }
     val open = rememberTabOpener(live, tabs, key, select)
     nav.home = { open(tabs.first()) }
-    playback.toSettings = {
-        playback.minimise()
-        open(MobileTab.SETTINGS)
-    }
     BackgroundWork(playback, playlists)
     StartupAction(playback, select)
     DeepLinks(playback, nav, link, profile, select, onLinkConsumed)
@@ -356,7 +352,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, v
     when (route) {
         is MobileRoute.Movie -> MobileMoviePage(route.movie, playback, nav::back, route.place)
         is MobileRoute.Series -> MobileSeriesPage(route.show, playback, nav::back, route.place)
-        is MobileRoute.KinoFilm -> MobileKinoPage(route.film, playback, nav::back, route.place)
+        is MobileRoute.KinoFilm -> MobileKinoPage(route.film, playback, nav::back, route.place) { nav.open(MobileRoute.KinoFilm(it)) }
         MobileRoute.Playlists -> MobilePlaylists(settings, nav)
         is MobileRoute.EditPlaylist -> MobileEditPlaylist(route.source, settings, nav::back)
         MobileRoute.AddPlaylist, MobileRoute.AddLibrary -> {

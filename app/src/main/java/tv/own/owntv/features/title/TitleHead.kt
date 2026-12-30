@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "LongParameterList", "MagicNumber", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongParameterList", "MagicNumber", "MaxLineLength", "TooManyFunctions")
 
 package tv.own.owntv.features.title
 
@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -27,7 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -83,13 +87,28 @@ internal fun TitleLines(ui: TitleUi, modifier: Modifier = Modifier, more: String
     Column(modifier, verticalArrangement = Arrangement.spacedBy(if (large) 24.mpx else 14.mpx)) {
         ui.tagline?.let { Text(it, style = stageText(if (large) 32 else 24, 500).copy(lineHeight = 1.25.em), color = StageColors.Body, maxLines = tagline, overflow = TextOverflow.Ellipsis) }
         Marks(ui, watched, if (large) 24 else 20)
-        val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, more, ui.genres.take(MOST_GENRES).joinToString(", ").ifEmpty { null })
-        if (last.isNotEmpty()) Line(last.joinToString(", "), stageText(if (large) 26 else 22, 600))
+        val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, ui.views, more, ui.genres.take(MOST_GENRES).joinToString(", ").ifEmpty { null })
+        val style = stageText(if (large) 26 else 22, 600)
+        if (last.isNotEmpty()) {
+            Line(last.joinToString(", "), style)
+        } else if (ui.waits) {
+            Box(contentAlignment = Alignment.CenterStart) {
+                // As tall as the line itself.
+                Line(" ", style)
+                WaitBlock(Modifier.size(430.mpx, if (large) 26.mpx else 20.mpx))
+            }
+        }
+        ui.brief?.let {
+            Text(
+                it, Modifier.widthIn(max = 1000.mpx), style = stageText(26, 400).copy(lineHeight = 1.45.em), color = StageColors.Body,
+                maxLines = BRIEF_LINES, overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
 @Composable
-private fun Line(text: String, style: TextStyle, modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = StageColors.Body) =
+private fun Line(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = StageColors.Body) =
     Text(text, modifier, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 /** The rating and whose it is, the age, how far it has come, and what the playlist says of the picture: all of one look. */
@@ -97,44 +116,51 @@ private fun Line(text: String, style: TextStyle, modifier: Modifier = Modifier, 
 @Composable
 private fun Marks(ui: TitleUi, watched: Boolean, size: Int) {
     val marks = ui.marks() + listOfNotNull(if (watched) stringResource(R.string.content_episode_watched) else null)
-    if (marks.isEmpty()) return
+    if (marks.isEmpty() && !ui.waits) return
+    val tall = roomFor((size + MARK_ROOM).mpx, size.mpxSp)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalArrangement = Arrangement.spacedBy(10.mpx)) {
         marks.forEach { mark ->
             Box(
-                Modifier.height(roomFor((size + MARK_ROOM).mpx, size.mpxSp)).border(2.mpx, StageColors.Dim, MarkShape).padding(horizontal = 14.mpx),
+                Modifier.height(tall).border(2.mpx, StageColors.Dim, MarkShape).padding(horizontal = 14.mpx),
                 contentAlignment = Alignment.Center,
             ) { Text(mark, style = stageText(size, 600), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
+        if (ui.waits) waitingMarks(marks.isNotEmpty()).forEach { WaitBlock(Modifier.size((it * size / MARK).mpx, tall), MarkShape) }
     }
 }
 
 /**
- * Watch or go on, and beside it the square ones. What comes later (the trailer) stands last, so nothing moves under the
- * cursor. The line under them names the one the cursor is on.
+ * Watch or go on, and beside it the rest, always in one line: a long name of the first gives way. While the trailer is
+ * asked for ([waits]) its place is kept. The line under them names the one the cursor is on.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: FocusRequester, modifier: Modifier = Modifier) {
+internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: FocusRequester, modifier: Modifier = Modifier, waits: Boolean = false) {
     var hint by remember { mutableStateOf("") }
     Column(modifier) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(20.mpx)) {
             val resume = actions.resumeMs
             StageButton(
                 text = playLabel(actions),
                 onClick = { actions.onPlay(resume ?: 0L) },
                 icon = OwnTVIcon.PLAY, iconFilled = true, tinted = true, height = BUTTON.mpx, textSize = 28,
-                modifier = Modifier.focusRequester(play),
+                modifier = Modifier.weight(1f, fill = false).focusRequester(play),
             )
             if (resume != null) {
-                StageButton(text = stringResource(R.string.player_from_start), onClick = { actions.onPlay(0L) }, height = BUTTON.mpx, textSize = 28)
+                SquareButton(OwnTVIcon.REFRESH, stringResource(R.string.player_from_start), { h -> hint = h }) { actions.onPlay(0L) }
+            }
+            val trailerName = stringResource(R.string.home_trending_trailer)
+            if (actions.onTrailer != null) {
+                StageButton(
+                    text = trailerName, onClick = actions.onTrailer, icon = OwnTVIcon.MOVIES, height = BUTTON.mpx, textSize = 28,
+                    modifier = Modifier.focusRequester(trailer),
+                )
+            } else if (waits) {
+                WaitingButton(trailerName)
             }
             actions.onFavourite?.let {
                 SquareButton(OwnTVIcon.FAVORITE, favouriteLabel(actions.favourite), { h -> hint = h }, filled = actions.favourite, onClick = it)
             }
             actions.watched?.let { SquareButton(OwnTVIcon.CHECK, watchedLabel(it), { h -> hint = h }, onClick = actions.onWatched) }
-            actions.onTrailer?.let {
-                SquareButton(OwnTVIcon.PLAY_CIRCLE, stringResource(R.string.content_play_trailer), { h -> hint = h }, Modifier.focusRequester(trailer), onClick = it)
-            }
         }
         // In the gap under the buttons, taking no room of its own.
         Box(Modifier.height(0.dp).wrapContentHeight(Alignment.Top, unbounded = true)) {
@@ -144,6 +170,14 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
             )
         }
     }
+}
+
+/** As large as the button called [name] that may come here. */
+@Composable
+private fun WaitingButton(name: String) = Box(Modifier.height(roomFor(BUTTON.mpx, 28.mpxSp)).clearAndSetSemantics { }) {
+    // The icon, the gap after it and the button's own edges.
+    Text(name, Modifier.padding(horizontal = 50.mpx), style = stageText(28, 700), color = Color.Transparent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    WaitBlock(Modifier.matchParentSize(), RoundedCornerShape(StageRadii.Button))
 }
 
 /** Watch, or go on from where it was left. */
@@ -176,11 +210,13 @@ internal fun SquareButton(
 /** What a button of an icon alone is called aloud. */
 internal fun Modifier.named(label: String): Modifier = semantics { contentDescription = label }
 
-private val MarkShape = RoundedCornerShape(8.mpx)
+private val MarkShape = RoundedCornerShape(4.mpx)
 internal const val POSTER_TALL = 1.5f
 private const val BUTTON = 84
+private const val MARK = 24
 private const val MARK_ROOM = 20
 private const val LEAST_NAME = 44
 private const val NAME_ROOM = 2.2f
 private const val NAME_TRACKING = -0.02f
 private const val MOST_GENRES = 3
+private const val BRIEF_LINES = 4

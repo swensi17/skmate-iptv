@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- The row under the page of a video: other videos of its YouTube channel, named here. -->
+    <string name="kino_more_from">More from <xliff:g id="channel">%1$s</xliff:g></string>
+    <!-- How many times a video was seen, "1.2" millions. -->
+    <string name="kino_views_millions"><xliff:g id="number">%1$s</xliff:g>M views</string>
+    <!-- How many times a video was seen, "53" thousands. -->
+    <string name="kino_views_thousands"><xliff:g id="number">%1$s</xliff:g>K views</string>
+    <!-- How many times a video was seen when it is less than a thousand; the number needs no plural. -->
+    <string name="kino_views">Views: <xliff:g id="number">%1$d</xliff:g></string>
+</resources>

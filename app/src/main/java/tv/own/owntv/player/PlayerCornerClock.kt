@@ -124,7 +124,7 @@ private const val CLOCK_SHADOW_BLUR = 8f
 
 private const val CORNER_CLOCK_MINUTE_MS = 60_000L
 private const val CORNER_CLOCK_SHADE = 0.45f
-private const val CORNER_CLOCK_RADIUS = 8
+private const val CORNER_CLOCK_RADIUS = 4
 private const val CORNER_CLOCK_TOP = 28
 private const val CORNER_CLOCK_END = 40
 private const val CORNER_CLOCK_PAD_H = 16

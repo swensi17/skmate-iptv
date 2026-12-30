@@ -414,7 +414,7 @@ private fun BusyRow() {
             .fillMaxWidth()
             .padding(top = 6.dp)
             .wholePart()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -491,7 +491,7 @@ private fun HostingCard(state: CompanionServerState.Listening) {
             Image(
                 bitmap = qr.asImageBitmap(),
                 contentDescription = stringResource(R.string.local_sync_qr_description),
-                modifier = Modifier.size(QR_SIZE.mpx).clip(RoundedCornerShape(18.mpx)).background(Color.White).padding(14.mpx),
+                modifier = Modifier.size(QR_SIZE.mpx).clip(RoundedCornerShape(4.mpx)).background(Color.White).padding(14.mpx),
                 contentScale = ContentScale.Fit,
             )
         }

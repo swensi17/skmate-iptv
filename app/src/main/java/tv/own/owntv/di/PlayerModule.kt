@@ -1,10 +1,12 @@
 package tv.own.owntv.di
 
+import kotlinx.coroutines.flow.combine
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import tv.own.owntv.player.HeroPreviewEngine
 import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaybackSession.FocusPolicy
+import tv.own.owntv.player.SiteOnScreen
 import tv.own.owntv.player.livePreviewEngine
 import tv.own.owntv.player.ownTVPlayer
 
@@ -46,7 +48,13 @@ val playerModule = module {
     single { tv.own.owntv.features.mobile.away.AwaySound(androidContext(), get(), get()) }
     // Ends itself when the session detaches; what "stop" means is assigned by the shell.
     single { tv.own.owntv.player.ScreenOff(androidContext()) }
-    single { tv.own.owntv.player.SleepTimer(active = get<tv.own.owntv.player.PlaybackSession>().active, screenOff = get(), itemEnd = get<OwnTVPlayer>()) }
+    single {
+        // A site's clip plays past the session, and the timer is not idle over it.
+        val active = combine(
+            get<tv.own.owntv.player.PlaybackSession>().active, SiteOnScreen.now,
+        ) { own, site -> own || site }
+        tv.own.owntv.player.SleepTimer(active, screenOff = get(), itemEnd = get<OwnTVPlayer>())
+    }
     // Bridges the playing item to the OpenSubtitles search. Bound here rather than with the rest of
     // the subtitle stack because it takes the player; it follows the engine to :player-core.
     single { tv.own.owntv.core.subtitles.SubtitleController(get(), get(), get(), get()) }

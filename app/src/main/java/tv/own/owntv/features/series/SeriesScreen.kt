@@ -54,10 +54,12 @@ import tv.own.owntv.features.title.LateButtons
 import tv.own.owntv.features.title.SeriesBackdrop
 import tv.own.owntv.features.title.SeriesHead
 import tv.own.owntv.features.title.SeriesLateButtons
+import tv.own.owntv.features.title.StillAhead
 import tv.own.owntv.features.title.TitleDetailsPage
 import tv.own.owntv.features.title.favouriteLabel
 import tv.own.owntv.features.title.named
 import tv.own.owntv.features.title.rememberTitleUi
+import tv.own.owntv.features.title.rememberWaits
 import tv.own.owntv.features.title.titleBackdropSize
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageEpisode
@@ -155,8 +157,10 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.settings.rememberPanelShares
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.ui.components.MoveOrderOverlay
+import tv.own.owntv.ui.components.FilmFace
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -318,8 +322,7 @@ private fun SeriesGrid(
     var setTmdbNameSeries by remember { mutableStateOf<tv.own.owntv.core.database.entity.SeriesEntity?>(null) }
     // In-app trailer playback; non-null = fullscreen player open with this YouTube key.
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
-    var trailerTitle by remember { mutableStateOf<String?>(null) }
-    var trailerStill by remember { mutableStateOf<String?>(null) }
+    var trailerFace by remember { mutableStateOf(FilmFace("")) }
     // Fullscreen TMDB details window; null = closed.
     var detailsSeries by remember { mutableStateOf<tv.own.owntv.core.database.entity.SeriesEntity?>(null) }
     // Id + list position of the series the context menu was opened on. The id re-focuses the same item
@@ -565,6 +568,7 @@ private fun SeriesGrid(
     val titleInfo = remember(shownSeries, selectedMeta, metadataMode.tmdbWins) {
         shownSeries?.let { seriesTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
     }
+    StillAhead(shownSeries?.backdropUrl, selectedMeta)
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = true)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
 
@@ -1068,8 +1072,7 @@ private fun SeriesGrid(
             add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
                 trailerKey?.let {
                     contextSeries = null
-                    trailerTitle = s.name
-                    trailerStill = s.backdropUrl
+                    trailerFace = FilmFace(s.name, MetadataImages.logo(cacheForS?.logoPath), s.backdropUrl)
                     trailerVideoKey = it
                 }
             })
@@ -1213,7 +1216,7 @@ private fun SeriesGrid(
         }
     }
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(key, trailerTitle, trailerStill, onExit = { trailerVideoKey = null })
+        TrailerPlayerScreen(key, trailerFace, onExit = { trailerVideoKey = null })
     }
 
     // Move mode overlay.
@@ -1445,7 +1448,9 @@ private fun EpisodeView(
     val info = remember(series, seriesMeta, metadataMode.tmdbWins) {
         seriesTitleInfo(series, seriesMeta, metadataMode.tmdbWins)
     }
-    val about = rememberTitleUi(info, series.backdropUrl, seriesMeta, series = true, titleBackdropSize)
+    val waits = rememberWaits(series.id, selectedSeriesMeta?.seriesId, asks = metadataMode.enrich && seriesMeta == null)
+    val told = rememberTitleUi(info, series.backdropUrl, seriesMeta, series = true, titleBackdropSize)
+    val about = told.copy(waits = waits)
     val showTrailer = seriesMeta?.trailerKey?.takeIf { metadataMode.enrich }
     val categoryName = series.categoryId
         ?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
@@ -1813,10 +1818,10 @@ private fun EpisodeView(
                                 onClick = { startEpisode(ep) },
                                 onLongClick = { openMenu(ep) },
                                 height = fittedRow(roomFor(138.mpx, 24.mpxSp, 17.mpxSp, 16.mpxSp)),
-                                horizontalPadding = 22.mpx, gap = 24.mpx, radius = 24.mpx,
+                                horizontalPadding = 22.mpx, gap = 24.mpx, radius = 4.mpx,
                                 modifier = epModifierFor(index, ep).fillMaxWidth(),
                             ) { focused ->
-                                Box(Modifier.size(224.mpx, 126.mpx).clip(RoundedCornerShape(14.mpx))) {
+                                Box(Modifier.size(224.mpx, 126.mpx).clip(RoundedCornerShape(4.mpx))) {
                                     EpisodeStill(episodeStillUrl(meta, series, "w300"), null)
                                 }
                                 Column(Modifier.weight(1f)) {
@@ -2018,7 +2023,7 @@ private fun EpisodeView(
         }
     }
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(key, series.name, about.backdrop, onExit = { trailerVideoKey = null })
+        TrailerPlayerScreen(key, about.face, onExit = { trailerVideoKey = null })
     }
 
     // Per-episode "Delete subtitles" popup — individual deletion; closes when none remain.

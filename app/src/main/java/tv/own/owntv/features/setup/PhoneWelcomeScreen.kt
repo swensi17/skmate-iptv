@@ -213,7 +213,7 @@ private fun PhoneLanguageSheet(onDismiss: () -> Unit) {
                         alpha = if (sheetHeight == 0) 0f else 1f
                         translationY = (1f - shown.value) * sheetHeight + dragPx
                     }
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                     .background(SetupBackdrop.copy(alpha = 1f))
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
                     .navigationBarsPadding(),
@@ -315,8 +315,8 @@ private fun PillButton(label: String, filled: Boolean, onClick: () -> Unit, modi
         modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .clip(CircleShape)
-            .then(if (filled) Modifier.background(accent) else Modifier.border(2.dp, accent, CircleShape))
+            .clip(RoundedCornerShape(4.dp))
+            .then(if (filled) Modifier.background(accent) else Modifier.border(2.dp, accent, RoundedCornerShape(4.dp)))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

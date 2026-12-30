@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_clips">Barcha videolar</string>
+    <string name="kino_none_clips">Bunday videolar yoʻq</string>
+    <string name="kino_offline_clips">Videolar yuklanmadi</string>
+    <string name="kino_any_country">Istalgan</string>
+    <string name="kino_any_years">Istalgan</string>
+    <string name="kino_east_germany">GDR</string>
+    <string name="kino_czechoslovakia">Chexoslovakiya</string>
+    <string name="kino_yugoslavia">Yugoslaviya</string>
+    <string name="kino_to_start">Boshiga</string>
+    <string name="kino_to_middle">Oʻrtasiga</string>
+    <string name="kino_to_end">Oxiriga</string>
+    <string name="kino_type_clips">Shou va videolar</string>
+    <string name="kino_clip_blocked">Video ochilmadi</string>
+    <string name="kino_next_part">Keyingi qism <xliff:g id="seconds">%1$d</xliff:g> s dan keyin</string>
+    <string name="kino_next_clip">Keyingi video <xliff:g id="seconds">%1$d</xliff:g> s dan keyin</string>
+    <string name="kino_no_link">Katalog bilan aloqa yoʻq</string>
+    <string name="kino_closed">Provayder YouTube’ni yopib qoʻygan</string>
+</resources>

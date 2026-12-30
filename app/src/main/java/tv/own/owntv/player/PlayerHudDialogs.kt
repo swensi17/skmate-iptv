@@ -412,8 +412,9 @@ private fun StepButton(label: String, enabled: Boolean, modifier: Modifier = Mod
  * steal focus — which is what intermittently locked the subtitle/audio pickers out of focus on
  * codec-heavy (HDR/DTS) streams. Back is handled by the window itself via onDismissRequest.
  */
+@Suppress("FunctionNaming")
 @Composable
-private fun DialogScaffold(
+internal fun DialogScaffold(
     title: String,
     onDismiss: () -> Unit,
     state: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
@@ -430,7 +431,7 @@ private fun DialogScaffold(
 /** `.opt` with a radio: one of a list, the current one ringed. */
 @Suppress("FunctionNaming")
 @Composable
-private fun OptionRow(
+internal fun OptionRow(
     label: String,
     selected: Boolean,
     modifier: Modifier = Modifier,

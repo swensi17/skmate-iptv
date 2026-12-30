@@ -124,7 +124,7 @@ internal fun StageFileRow(
                 horizontalArrangement = Arrangement.spacedBy(24.mpx),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(190.mpx, 107.mpx).clip(RoundedCornerShape(14.mpx))) { art() }
+                Box(Modifier.size(190.mpx, 107.mpx).clip(RoundedCornerShape(4.mpx))) { art() }
                 Column(Modifier.weight(1f)) {
                     Text(title, style = stageText(24, 700), color = if (hasFocus) StageColors.FxText else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(line, style = stageText(17, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
@@ -159,8 +159,8 @@ internal fun StageFileRow(
 @Suppress("FunctionNaming")
 @Composable
 private fun RowAction(action: StageAction, modifier: Modifier) = StageSurface(
-    onClick = action.onClick, radius = 15.mpx, modifier = modifier.height(40.mpx),
-    idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
+    onClick = action.onClick, radius = 4.mpx, modifier = modifier.height(40.mpx),
+    idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(4.mpx)),
 ) { focused ->
     val color = if (focused) stageAccent.onAccent else StageColors.Text
     Row(

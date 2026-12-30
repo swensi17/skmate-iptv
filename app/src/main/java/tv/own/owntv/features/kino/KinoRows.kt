@@ -41,10 +41,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Text
 import tv.own.owntv.R
@@ -55,6 +54,7 @@ import tv.own.owntv.core.kino.KinoLook
 import tv.own.owntv.core.kino.KinoRow
 import tv.own.owntv.core.kino.KinoTile
 import tv.own.owntv.core.kino.KinoTiles
+import tv.own.owntv.core.kino.KinoTube
 import tv.own.owntv.features.shell.components.VodPosterArt
 import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.sideKey
@@ -77,6 +77,7 @@ internal class KinoKeys(
     val onFilm: (KinoItem) -> Unit,
     val onTile: (KinoTile, String) -> Unit,
     val onGoing: (KinoGoing) -> Unit,
+    val onTube: (KinoTube, String) -> Unit,
 )
 
 /** The free edges of the page: the rows go on over them. */
@@ -98,7 +99,12 @@ internal fun LazyListScope.kinoRows(going: List<KinoGoing>, rows: List<KinoRow>,
             val name = row.named()
             val isFirst = at == 0 && going.isEmpty()
             when (row) {
-                is KinoFilms -> kinoStrip(row.key, name, row.items, keys.place, edges, { it.key }, isFirst) { film, card ->
+                is KinoFilms -> kinoStrip(
+                    row.key, name, row.items, keys.place, edges, { it.key }, isFirst,
+                    last = row.tube?.takeIf { row.hasMore }?.let { tube ->
+                        { card -> AllCard(tube, card) { keys.onTube(tube, "${row.key}|$ALL_CLIPS") } }
+                    },
+                ) { film, card ->
                     if (row.look == KinoLook.TOP) {
                         TopCard(row.items.indexOf(film) + 1, film, card) { keys.onFilm(film) }
                     } else {
@@ -124,6 +130,8 @@ private fun <T> kinoStrip(
     edges: KinoEdges,
     key: (T) -> String,
     isFirst: Boolean = true,
+    /** A card of its own after the others. */
+    last: (@Composable (Modifier) -> Unit)? = null,
     card: @Composable (T, Modifier) -> Unit,
 ) = Column {
     // The heading and the cards are parts of their own: the cards stay in sight when only the heading is cut.
@@ -143,15 +151,16 @@ private fun <T> kinoStrip(
             horizontalArrangement = Arrangement.spacedBy(GAP.mpx),
         ) {
             itemsIndexed(items, key = { _, item -> key(item) }) { i, item ->
-                val known = Modifier.known("$id|${key(item)}", place, isFirst && i == 0).onPreviewKeyEvent { e ->
-                    // Past the last card the cursor would go to another row.
-                    e.type == KeyEventType.KeyDown && e.sideKey == Key.DirectionRight && i == items.lastIndex
-                }
-                card(item, known)
+                val known = Modifier.known("$id|${key(item)}", place, isFirst && i == 0)
+                card(item, if (i == items.lastIndex && last == null) known.endsRow() else known)
             }
+            if (last != null) item(key = ALL_CLIPS) { last(Modifier.known("$id|$ALL_CLIPS", place, false).endsRow()) }
         }
     }
 }
+
+/** Past the last card the cursor would go to another row. */
+private fun Modifier.endsRow() = onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && e.sideKey == Key.DirectionRight }
 
 /** The cursor comes back to this card when it was on it; it lies over its neighbours then, its frame whole. */
 @Composable
@@ -216,12 +225,14 @@ internal fun footUnder(rows: List<Float>, gap: Float, lead: Float, window: Float
 internal fun KinoCard(
     film: KinoItem,
     look: KinoLook,
-    modifier: Modifier,
-    width: Dp = WIDTH.mpx,
+    at: Modifier,
+    width: Dp = (if (look == KinoLook.WIDE) WIDE else WIDTH).mpx,
     progress: Float? = null,
     onClick: () -> Unit,
 ) {
-    val about = posterAbout(film.year.takeIf { it > 0 }, film.mark)
+    val about = if (film.isClip) clipDate(film)?.let(::AnnotatedString) else posterAbout(film.year.takeIf { it > 0 }, film.mark)
+    val onLook = LocalKinoLook.current
+    val modifier = at.onFocusChanged { if (it.hasFocus) onLook(film) }
     when (look) {
         KinoLook.BIG -> StageSurface(
             onClick, StageRadii.Poster, modifier.size(BIG_WIDE.mpx, BIG_TALL.mpx), StageFocus.POSTER,
@@ -235,8 +246,11 @@ internal fun KinoCard(
             }
         }
         KinoLook.WIDE -> StagePoster(
-            film.name, onClick, WIDE.mpx, WIDE_TALL.mpx, modifier, about = about, progress = progress,
-        ) { VodPosterArt(film.still() ?: film.poster, OwnTVIcon.MOVIES) }
+            film.name, onClick, width, width * (WIDE_TALL / WIDE.toFloat()), modifier, about = about, progress = progress,
+        ) {
+            VodPosterArt(film.wide, OwnTVIcon.MOVIES)
+            ClipTime(film, stageText(TIME, MEDIUM), edge = 10.mpx, inner = 8.mpx, radius = 4.mpx)
+        }
         else -> StagePoster(film.name, onClick, width, width * TALL, modifier, about = about, progress = progress) {
             VodPosterArt(film.poster, OwnTVIcon.MOVIES)
         }
@@ -258,21 +272,12 @@ private fun BoxScope.Words(name: String, isHeld: Boolean, under: @Composable () 
 
 /** One of the ten: its place stands behind the poster. */
 @Composable
-private fun TopCard(number: Int, film: KinoItem, modifier: Modifier, onClick: () -> Unit) =
-    Box(Modifier.width((NUMBER_WIDE + WIDTH).mpx)) {
-        KinoPlaceNumber(number, NUMBER_WIDE.mpx, NUMBER.mpx, Modifier.height((WIDTH * TALL).mpx))
-        KinoCard(film, KinoLook.TOP, modifier.padding(start = NUMBER_WIDE.mpx), onClick = onClick)
+private fun TopCard(number: Int, film: KinoItem, modifier: Modifier, onClick: () -> Unit) {
+    val look = TvPlace
+    val room = look.room(number)
+    Box(Modifier.width(room + WIDTH.mpx).kinoPlace(number, look)) {
+        KinoCard(film, KinoLook.TOP, modifier.padding(start = room), onClick = onClick)
     }
-
-/** The same size whatever the size of the text is: it is a picture more than a word. */
-@Composable
-internal fun KinoPlaceNumber(number: Int, width: Dp, tall: Dp, modifier: Modifier) = Box(modifier.width(width), Alignment.BottomEnd) {
-    // Two figures share the room of one.
-    val size = with(LocalDensity.current) { (if (number >= TWO_FIGURES) tall * PAIR else tall).toSp() }
-    Text(
-        number.toString(), color = StageColors.Text, maxLines = 1, softWrap = false, textAlign = TextAlign.End,
-        overflow = TextOverflow.Visible, style = stageText(NAME, HEAVY).copy(fontSize = size, lineHeight = 1.em, letterSpacing = (-0.08).em),
-    )
 }
 
 /** A studio's mark, a collection's still with its name, or its three best films. */
@@ -331,12 +336,8 @@ private const val HEADING_TALL = 42
 private const val UNDER_HEADING = 18
 private const val BIG_WIDE = 600
 private const val BIG_TALL = 338
-private const val WIDE = 396
-private const val WIDE_TALL = 223
-private const val NUMBER_WIDE = 108
-private const val NUMBER = 190
-private const val PAIR = 0.62f
-private const val TWO_FIGURES = 10
+internal const val WIDE = 396
+internal const val WIDE_TALL = 223
 private const val STUDIO_WIDE = 236
 private const val STUDIO_TALL = 130
 private const val TILE_WIDE = 334
@@ -347,9 +348,9 @@ private const val FAN_TALL = 222
 /** How far the front poster of a fan stands out over its card. */
 private const val FAN_OVER = 16
 private const val OVER = 26
+private const val TIME = 18
 private const val NAME = 17
 private const val SUB = 15
 private const val REGULAR = 400
 private const val MEDIUM = 600
 private const val BOLD = 700
-private const val HEAVY = 800

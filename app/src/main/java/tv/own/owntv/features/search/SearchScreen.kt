@@ -703,7 +703,7 @@ private fun SearchRow(
 /** A result's poster, 50 × 74, radius 8. */
 @Composable
 private fun SmallPoster(url: String?, placeholder: OwnTVIcon) {
-    Box(Modifier.size(50.mpx, 74.mpx).clip(RoundedCornerShape(8.mpx)).background(StageColors.Ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(50.mpx, 74.mpx).clip(RoundedCornerShape(4.mpx)).background(StageColors.Ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
         if (!url.isNullOrBlank()) AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         else OwnTVIcon(placeholder, StageColors.Dim, Modifier.size(22.mpx))
     }
@@ -716,7 +716,7 @@ private fun SmallPoster(url: String?, placeholder: OwnTVIcon) {
  */
 @Composable
 private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier = Modifier) {
-    val videoR = 28.mpx
+    val videoR = 4.mpx
     val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
     Column(modifier) {
         BoxWithConstraints(
@@ -739,7 +739,7 @@ private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier 
                 Box(Modifier.fillMaxSize().overMiniPlayer().background(Color.Black.copy(alpha = 0.45f)))
                 AsyncImage(
                     model = posterUrl, contentDescription = null, contentScale = ContentScale.Fit,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.mpx, top = 36.mpx).height(frameH - 72.mpx).clip(RoundedCornerShape(14.mpx)),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.mpx, top = 36.mpx).height(frameH - 72.mpx).clip(RoundedCornerShape(4.mpx)),
                 )
             }
             // `.shade`: black 72% at the bottom, clear by 42% up.
@@ -751,7 +751,7 @@ private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier 
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = 24.mpx, top = 22.mpx)
-                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(6.mpx))
+                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.mpx))
                     .padding(horizontal = 7.mpx, vertical = 3.mpx),
             )
             var logoFailed by remember(info.logoUrl) { mutableStateOf(false) }

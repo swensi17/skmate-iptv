@@ -44,9 +44,11 @@ import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.features.shell.components.vodLine
 import tv.own.owntv.features.shell.components.vodSortLabel
+import tv.own.owntv.features.title.StillAhead
 import tv.own.owntv.features.title.nameOver
 import tv.own.owntv.features.title.shownName
 import tv.own.owntv.features.title.shownYear
+import tv.own.owntv.ui.components.FilmFace
 import tv.own.owntv.ui.components.nearestRead
 import tv.own.owntv.ui.components.pageTo
 import tv.own.owntv.ui.components.pageView
@@ -126,6 +128,7 @@ import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.InAppToast
 import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -238,8 +241,7 @@ fun MoviesScreen(
     var setTmdbNameMovie by remember { mutableStateOf<MovieEntity?>(null) }
     // In-app trailer playback; non-null = fullscreen player open with this YouTube key.
     var trailerVideoKey by remember { mutableStateOf<String?>(null) }
-    var trailerTitle by remember { mutableStateOf<String?>(null) }
-    var trailerStill by remember { mutableStateOf<String?>(null) }
+    var trailerFace by remember { mutableStateOf(FilmFace("")) }
     // Downloaded subtitles for the movie whose context menu is open; drives the
     // "Delete subtitles" action + its popup. Reloaded on menu open and after each delete.
     var contextMovieSubs by remember { mutableStateOf<List<tv.own.owntv.core.database.dao.LinkedSubtitle>>(emptyList()) }
@@ -527,6 +529,7 @@ fun MoviesScreen(
     val titleInfo = remember(shownMovie, selectedMeta, metadataMode.tmdbWins) {
         shownMovie?.let { movieTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
     }
+    StillAhead(shownMovie?.backdropUrl, selectedMeta)
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = false)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
 
@@ -1054,8 +1057,7 @@ fun MoviesScreen(
             add(MenuAction("play_trailer", stringResource(R.string.content_play_trailer), OwnTVIcon.PLAY_CIRCLE, group = VodGroupWatch) {
                 trailerKey?.let {
                     contextMovie = null
-                    trailerTitle = m.name
-                    trailerStill = m.backdropUrl
+                    trailerFace = FilmFace(m.name, MetadataImages.logo(cacheForM?.logoPath), m.backdropUrl)
                     trailerVideoKey = it
                 }
             })
@@ -1216,7 +1218,7 @@ fun MoviesScreen(
         }
     }
     trailerVideoKey?.let { key ->
-        TrailerPlayerScreen(key, trailerTitle, trailerStill, onExit = { trailerVideoKey = null })
+        TrailerPlayerScreen(key, trailerFace, onExit = { trailerVideoKey = null })
     }
 
     // Move mode overlay.

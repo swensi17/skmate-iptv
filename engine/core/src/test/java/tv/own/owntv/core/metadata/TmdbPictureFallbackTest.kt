@@ -37,8 +37,15 @@ class TmdbPictureFallbackTest {
     private var answer: (String) -> Pair<Int, String>? = { 200 to "image/jpeg" }
 
     private var saved = 0L
+    private var spare = 0L
+    private var marks = 0L
     private val client = OkHttpClient.Builder()
-        .addInterceptor(TmdbPictureFallback(TmdbWay({ clock }, { saved }, { saved = it })))
+        .addInterceptor(
+            TmdbPictureFallback(
+                TmdbWay({ clock }, { saved }, { saved = it }), TmdbWay({ clock }, { spare }, { spare = it }),
+                TmdbWay({ clock }, { marks }, { marks = it }),
+            ),
+        )
         .addInterceptor { chain ->
             asked += chain.request()
             val (code, type) = answer(chain.request().url.host) ?: throw IOException("closed")
@@ -168,5 +175,42 @@ class TmdbPictureFallbackTest {
             "https://nutrokstore.xyz/skmate/tmdb/w500/aaaaaaaa1.jpg",
             TmdbPictureFallback.serverPicture("https://image.tmdb.org/t/p/w600_and_h900_bestv2/aaaaaaaa1.jpg".toHttpUrl()).toString(),
         )
+    }
+
+    @Test
+    fun `where the server is closed too the copy serves, in its one size, and goes first from then on`() {
+        answer = { host -> if (host == "skmate.uz") 200 to "image/jpeg" else null }
+        assertEquals(200, get(tmdb))
+        assertEquals(listOf("image.tmdb.org", "nutrokstore.xyz", "skmate.uz"), hosts())
+        assertEquals("https://skmate.uz/zal/p/w342/aaaaaaaa1.jpg", asked.last().url.toString())
+        asked.clear()
+        get(tmdb)
+        assertEquals(listOf("skmate.uz"), hosts())
+        // The copy without this picture: the others in their own order.
+        answer = { host -> if (host == "nutrokstore.xyz") 200 to "image/jpeg" else 404 to "text/html" }
+        asked.clear()
+        assertEquals(200, get(tmdb))
+        assertEquals(listOf("skmate.uz", "image.tmdb.org", "nutrokstore.xyz"), hosts())
+        asked.clear()
+        get(tmdb)
+        assertEquals(listOf("nutrokstore.xyz"), hosts())
+    }
+
+    @Test
+    fun `a studio's mark comes from the copy, and says nothing of the posters`() {
+        val mark = "https://nutrokstore.xyz/skmate/tv/logo/kn-a.png"
+        assertEquals(200, get(mark))
+        assertEquals(listOf("nutrokstore.xyz"), hosts())
+        answer = { host -> if (host == "nutrokstore.xyz") 200 to "text/html" else 200 to "image/png" }
+        asked.clear()
+        assertEquals(200, get(mark))
+        assertEquals("https://skmate.uz/zal/logo/kn-a.png", asked.last().url.toString())
+        asked.clear()
+        get(mark)
+        get(tmdb)
+        assertEquals(listOf("skmate.uz", "image.tmdb.org"), hosts())
+        answer = { null }
+        assertThrows(IOException::class.java) { get(mark) }
+        assertNull(TmdbPictureFallback.spareMark("https://nutrokstore.xyz/skmate/tv/logo/other.png".toHttpUrl()))
     }
 }

@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.mobile.settings
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -10,13 +11,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Text
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
+import tv.own.owntv.core.kino.SkipMode
 import tv.own.owntv.core.player.EnginePreference
 import tv.own.owntv.core.settings.SeekSteps
 import tv.own.owntv.core.settings.SettingsRepository
@@ -27,6 +33,7 @@ import tv.own.owntv.features.mobile.kit.MobileChevron
 import tv.own.owntv.features.mobile.kit.MobileChoiceSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSlider
+import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.player.ScreenPrefs
 import tv.own.owntv.features.mobile.player.rememberScreenControl
 import tv.own.owntv.features.settings.SettingsViewModel
@@ -37,6 +44,7 @@ import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.player.engine.VlcEngine
 import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.StageColors
 
 @Composable
 internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit, onSubtitles: () -> Unit) {
@@ -60,6 +68,15 @@ internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit, onSub
             OwnTVIcon.HISTORY, stringResource(R.string.settings_resume_playback), vm.resumeMode,
             SettingsRepository.ResumeMode.entries, { stringResource(it.label()) },
         ) { vm.setResumeMode(it.name) }
+        ChoiceRow(
+            OwnTVIcon.SKIP_NEXT, stringResource(R.string.skip_title), vm.skipParts, SkipMode.entries, { stringResource(it.label) },
+            onPick = vm::setSkipParts,
+        )
+        // Whose marks these are: their licence asks for it.
+        Text(
+            stringResource(R.string.skip_marks), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            style = MobileType.Line, color = StageColors.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
         SwitchRow(OwnTVIcon.AUTOPLAY_NEXT, stringResource(R.string.settings_autoplay_next), vm.autoPlayNext, onChange = vm::setAutoPlayNext)
         ChoiceRow(
             OwnTVIcon.VIDEO, stringResource(R.string.settings_max_video_quality), vm.maxVideoHeight,

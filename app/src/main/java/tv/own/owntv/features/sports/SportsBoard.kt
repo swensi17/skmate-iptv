@@ -287,7 +287,7 @@ private fun BoardCard(item: GuideSportItem, now: Long, modifier: Modifier = Modi
     ) { _ ->
         ChannelLogoTile(
             logoUrl = ch.displayLogoUrl,
-            modifier = Modifier.size(78.mpx, 48.mpx).background(stageStillBack, RoundedCornerShape(10.mpx)),
+            modifier = Modifier.size(78.mpx, 48.mpx).background(stageStillBack, RoundedCornerShape(4.mpx)),
             fill = Color.Transparent,
         ) {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

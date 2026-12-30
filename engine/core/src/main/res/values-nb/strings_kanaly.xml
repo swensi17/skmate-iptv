@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_clips">Alle videoer</string>
+    <string name="kino_none_clips">Ingen slike videoer</string>
+    <string name="kino_offline_clips">Videoene ble ikke lastet inn</string>
+    <string name="kino_any_country">Alle</string>
+    <string name="kino_any_years">Alle</string>
+    <string name="kino_east_germany">Øst-Tyskland</string>
+    <string name="kino_czechoslovakia">Tsjekkoslovakia</string>
+    <string name="kino_yugoslavia">Jugoslavia</string>
+    <string name="kino_to_start">Til begynnelsen</string>
+    <string name="kino_to_middle">Til midten</string>
+    <string name="kino_to_end">Til slutten</string>
+    <string name="kino_type_clips">Show og videoer</string>
+    <string name="kino_clip_blocked">Videoen ble ikke åpnet</string>
+    <string name="kino_next_part">Neste del om <xliff:g id="seconds">%1$d</xliff:g> s</string>
+    <string name="kino_next_clip">Neste video om <xliff:g id="seconds">%1$d</xliff:g> s</string>
+    <string name="kino_no_link">Ingen forbindelse til katalogen</string>
+    <string name="kino_closed">Leverandøren din blokkerer YouTube</string>
+</resources>

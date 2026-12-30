@@ -2,14 +2,12 @@
 
 package tv.own.owntv.features.title
 
-import android.icu.text.DisplayContext
-import android.icu.text.LocaleDisplayNames
-import android.icu.util.ULocale
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import java.text.NumberFormat
 import java.util.Currency
@@ -24,6 +22,7 @@ import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.shell.components.VodTitleInfo
 import tv.own.owntv.features.shell.components.vodRating
+import tv.own.owntv.ui.components.FilmFace
 import tv.own.owntv.ui.format.rememberAirDateFormatter
 
 /** All that the page of a film or a show says, ready to draw. What nobody knows is null or empty, and has no place there. */
@@ -32,6 +31,8 @@ internal data class TitleUi(
     val title: String,
     val poster: String? = null,
     val backdrop: String? = null,
+    /** The name as the film draws it. */
+    val logo: String? = null,
     val year: Int? = null,
     val countries: List<String> = emptyList(),
     val tagline: String? = null,
@@ -48,12 +49,27 @@ internal data class TitleUi(
     val companies: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
     val cast: List<CastMember> = emptyList(),
+    /** More is being asked for: what is still empty keeps its place. */
+    val waits: Boolean = false,
+    /** A channel's clip: no poster. */
+    val isClip: Boolean = false,
+    /** Its own site tells of it, not TMDB: [cameOut] is whose it is and when it came out, [views] how many saw it. */
+    val isTold: Boolean = false,
+    val cameOut: String? = null,
+    val views: String? = null,
 ) {
     /** [tmdb]: whose it is; a playlist's own one is shown without a name. */
     data class Rating(val value: String, val tmdb: Boolean)
 
+    /** For the wait before its clip. */
+    val face: FilmFace get() = FilmFace(title, logo, backdrop, isAsked = waits)
+
     /** "2010, США": the line over the name. */
-    val origin: String get() = listOfNotNull(year?.toString(), countries.firstOrNull()).joinToString(", ")
+    val origin: String get() = cameOut ?: listOfNotNull(year?.toString(), countries.firstOrNull()).joinToString(", ")
+
+    /** The words of its site over the buttons, and in full under them when there are many. */
+    val brief: String? get() = plot?.takeIf { isTold && it.isNotBlank() }
+    val fullPlot: String? get() = plot?.takeIf { it.isNotBlank() && (!isTold || it.length > BRIEF) }
 
     /** The buttons that unfold a list. */
     val lists: List<Pair<Int, List<String>>>
@@ -64,10 +80,10 @@ internal data class TitleUi(
         get() = listOfNotNull(
             date?.let { R.string.title_release_date to it },
             budget?.let { R.string.title_budget to it },
-            countries.takeIf { it.isNotEmpty() }?.let { R.string.title_countries to it.joinToString(", ") },
+            countries.takeIf { it.isNotEmpty() && !isTold }?.let { R.string.title_countries to it.joinToString(", ") },
         )
 
-    val hasDetails: Boolean get() = !plot.isNullOrBlank() || facts.isNotEmpty() || lists.isNotEmpty() || cast.isNotEmpty()
+    val hasDetails: Boolean get() = fullPlot != null || facts.isNotEmpty() || lists.isNotEmpty() || cast.isNotEmpty()
 }
 
 /**
@@ -83,6 +99,7 @@ internal fun rememberTitleUi(
     backdropSize: String,
 ): TitleUi {
     val locale = LocalConfiguration.current.locales[0]
+    val words = LocalResources.current
     val day = rememberAirDateFormatter()
     return remember(info, backdrop, meta, series, locale, day, backdropSize) {
         val extras = MetadataExtras.parse(meta?.extraJson) ?: MetadataExtras()
@@ -91,8 +108,9 @@ internal fun rememberTitleUi(
             title = nameOver(HeadlineTitle.of(info.title), info.year),
             poster = info.posterUrl,
             backdrop = backdrop?.takeIf { it.isNotBlank() } ?: MetadataImages.backdrop(meta?.backdropPath, backdropSize),
+            logo = info.logoUrl,
             year = info.year,
-            countries = extras.countries.map { countryName(it, locale) },
+            countries = extras.countries.map { words.countryOf(it, locale) },
             tagline = extras.tagline?.let(::unquoted),
             rating = meta?.rating?.takeIf { it > 0 }?.let { TitleUi.Rating(vodRating(it), tmdb = true) }
                 ?: info.rating?.let { TitleUi.Rating(vodRating(it), tmdb = false) },
@@ -120,14 +138,6 @@ internal fun titleStatus(status: String?, series: Boolean, aired: Boolean): Int?
     "Returning Series" -> R.string.title_on_air
     "Planned", "In Production", "Post Production" -> if (series && aired) R.string.title_on_air else R.string.title_soon
     else -> null
-}
-
-/** The short name ("США") where the system has one. */
-internal fun countryName(code: String, locale: Locale): String {
-    val short = runCatching { LocaleDisplayNames.getInstance(ULocale.forLocale(locale), DisplayContext.LENGTH_SHORT).regionDisplayName(code) }.getOrNull()
-    return short?.ifBlank { null }
-        ?: runCatching { Locale.Builder().setRegion(code).build().getDisplayCountry(locale) }.getOrNull()?.ifBlank { null }
-        ?: code
 }
 
 /** "Боевик и Приключения" stands in the middle of a line: no capitals but in "НФ". Other languages keep theirs. */
@@ -185,3 +195,6 @@ internal fun comeBackMs(leftMs: Long?, done: Boolean, mode: SettingsRepository.R
 /** Less than this is not worth coming back to. */
 internal const val RESUME_FROM_MS = 10_000L
 private const val SECONDS_IN_MINUTE = 60
+
+/** So many letters stand over the buttons whole. */
+private const val BRIEF = 230

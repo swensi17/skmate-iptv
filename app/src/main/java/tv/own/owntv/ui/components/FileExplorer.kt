@@ -250,7 +250,7 @@ private fun NoAccess(focusFirst: Boolean) {
     LaunchedEffect(focusFirst) { if (focusFirst) { delay(FOCUS_DELAY_MS); runCatching { focus.requestFocus() } } }
     Row(
         Modifier.fillMaxWidth().padding(bottom = 14.mpx)
-            .background(StageColors.Text.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(16.mpx))
+            .background(StageColors.Text.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(4.mpx))
             .padding(horizontal = 22.mpx, vertical = 16.mpx),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.mpx),

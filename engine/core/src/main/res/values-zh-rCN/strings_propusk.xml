@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">跳过广告和片头</string>
+    <string name="skip_tile">跳过</string>
+    <string name="skip_auto">全部自动</string>
+    <string name="skip_ads">仅广告</string>
+    <string name="skip_intros">仅片头</string>
+    <string name="skip_ask">通过按钮</string>
+    <string name="skip_off">不跳过</string>
+    <string name="skip_marks">标记来自 SponsorBlock 和 TheIntroDB</string>
+    <string name="skip_part_ad">跳过广告</string>
+    <string name="skip_part_intro">跳过片头</string>
+    <string name="skip_part_recap">跳过前情回顾</string>
+    <string name="skip_now">跳过</string>
+</resources>

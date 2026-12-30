@@ -15,6 +15,7 @@ import androidx.paging.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +63,7 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
+import tv.own.owntv.core.metadata.AheadOfPage
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.util.throttleLatest
@@ -312,11 +314,11 @@ class MovieViewModel(
 
     val selectedMovieMeta: StateFlow<MovieMeta?> = combine(_selectedMovie, _metaRefreshTick, openPage) { m, tick, page -> Triple(m, tick, m != null && m.id == page) }
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second && a.third == b.third }
-        // 700 ms, not 350: sustained D-pad scrolling was firing a lookup per card it passed over, which
-        // made browsing the single biggest source of metadata traffic. At 700 ms a scroll produces one
-        // lookup when the user actually settles on something.
-        // A title resolved once this session shows at once; only an unseen one waits the focus debounce
-        // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
+        // Sustained D-pad scrolling must not fire a lookup per card it passes over: one is made when the cursor
+        // actually settles on something, out of an allowance of its own.
+        // A title resolved once this session shows at once; only an unseen one waits a rest of the
+        // cursor (scrolling past cards must cost nothing), then reads the DB cache or TMDB. That lookup is not stopped
+        // by what is looked at next: a page opened meanwhile waits for it instead of asking anew.
         // The film's own page waits less, and wants the lines a row cached by an older version lacks.
         .transformLatest { (m, _, page) ->
             if (m == null) { emit(null); return@transformLatest }
@@ -325,7 +327,13 @@ class MovieViewModel(
                 if (!page || it.extraJson != null) return@transformLatest
             }
             delay(tv.own.owntv.core.metadata.MetadataRepository.restMs(page))
-            val cache = runCatching { if (page) metadata.movieForPage(m) else metadata.resolveMovie(m) }.getOrNull()
+            val cache = runCatching {
+                if (page) {
+                    metadata.movieForPage(m)
+                } else {
+                    viewModelScope.async(AheadOfPage) { metadata.resolveMovie(m) }.await()
+                }
+            }.getOrNull()
             if (cache != null) {
                 if (resolvedMeta.size > 500) resolvedMeta.clear()
                 resolvedMeta[m.id] = cache
@@ -829,6 +837,10 @@ class MovieViewModel(
             }
         }
     }
+
+    /** What TMDB knows of the film on screen. */
+    suspend fun foundOf(movie: MovieEntity): tv.own.owntv.core.database.entity.MetadataCacheEntity? =
+        runCatching { metadata.movieForPage(movie) }.getOrNull()
 
     suspend fun playByIdAsync(movieId: Long, startPositionMs: Long = 0): Boolean {
         val movie = movieDao.getById(movieId) ?: return false

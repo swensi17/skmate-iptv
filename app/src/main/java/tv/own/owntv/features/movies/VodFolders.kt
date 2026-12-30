@@ -216,7 +216,7 @@ private fun FolderTile(tile: LiveCategoryEntry, page: FolderPage, width: Dp, mod
         if (cover != null) {
             Box(
                 Modifier.align(Alignment.TopStart).padding(8.mpx).size(BADGE.mpx)
-                    .background(Color.Black.copy(alpha = BADGE_SHADE), RoundedCornerShape(8.mpx)),
+                    .background(Color.Black.copy(alpha = BADGE_SHADE), RoundedCornerShape(4.mpx)),
                 contentAlignment = Alignment.Center,
             ) { OwnTVIcon(OwnTVIcon.FOLDER, Color.White, Modifier.size(BADGE_ICON.mpx)) }
         }

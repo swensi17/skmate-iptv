@@ -48,7 +48,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .widthForText(min = 300.dp, max = 460.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(hudShade(0.78f))
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {

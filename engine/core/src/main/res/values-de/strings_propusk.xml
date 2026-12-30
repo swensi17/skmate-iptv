@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Werbung und Intros überspringen</string>
+    <string name="skip_tile">Überspringen</string>
+    <string name="skip_auto">Alles automatisch</string>
+    <string name="skip_ads">Nur Werbung</string>
+    <string name="skip_intros">Nur Intros</string>
+    <string name="skip_ask">Per Taste</string>
+    <string name="skip_off">Nie</string>
+    <string name="skip_marks">Markierungen von SponsorBlock und TheIntroDB</string>
+    <string name="skip_part_ad">Werbung überspringen</string>
+    <string name="skip_part_intro">Intro überspringen</string>
+    <string name="skip_part_recap">Rückblick überspringen</string>
+    <string name="skip_now">Überspringen</string>
+</resources>

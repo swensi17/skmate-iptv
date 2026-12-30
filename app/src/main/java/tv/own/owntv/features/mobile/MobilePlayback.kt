@@ -97,9 +97,6 @@ internal class MobilePlayback(
     var opened = 0
         private set
 
-    /** Where the player's settings row leads; the picture goes on in the strip. Told by the shell. */
-    var toSettings: () -> Unit = {}
-
     /** The whole screen, from the place beside the list. */
     fun whole() {
         if (mode == PlayerMode.NONE) return

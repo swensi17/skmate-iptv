@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.tv.material3.Text
@@ -93,11 +94,15 @@ private fun lineEnd(positionMs: Long, lengthMs: Long, runs: Boolean, atStart: Bo
     ) {
         Text(
             if (atStart) times.passed else times.left,
-            style = stageText(END_TEXT, END_WEIGHT).copy(fontFeatureSettings = "tnum"), color = Color.White,
+            style = clockStyle(END_TEXT, END_WEIGHT), color = Color.White,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
+
+/** Figures of one width: running, they do not shake what is beside them. */
+@Composable
+internal fun clockStyle(size: Int, weight: Int): TextStyle = stageText(size, weight).copy(fontFeatureSettings = "tnum")
 
 /** "49:55" or "1:00:00". */
 internal fun clockOf(ms: Long): String {

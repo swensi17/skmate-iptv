@@ -10,6 +10,16 @@ import tv.own.owntv.R
 
 class TitleUiTest {
     @Test
+    fun `the words of a clip's site stand over the buttons, long ones under them too`() {
+        val short = TitleUi("Clip", plot = "Words", isTold = true, countries = listOf("A"), cameOut = "Channel, 2026")
+        assertEquals("Words", short.brief)
+        assertEquals("Channel, 2026", short.origin)
+        assertFalse(short.hasDetails)
+        assertTrue(short.copy(plot = "a".repeat(231)).hasDetails)
+        assertNull("a film's plot has its own place", TitleUi("Film", plot = "Words").brief)
+    }
+
+    @Test
     fun `a title nobody knows more of has no lines and no details`() {
         val ui = TitleUi("Film")
         assertEquals("", ui.origin)

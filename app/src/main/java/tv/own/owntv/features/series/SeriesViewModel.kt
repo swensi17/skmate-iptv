@@ -15,6 +15,7 @@ import androidx.paging.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,6 +73,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.afterSwitch
 import tv.own.owntv.core.live.parseLiveKey
 import tv.own.owntv.core.live.serialize
+import tv.own.owntv.core.metadata.AheadOfPage
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.picks.PickHides
 import tv.own.owntv.core.picks.PickScope
@@ -320,9 +322,9 @@ class SeriesViewModel(
         Triple(s, tick, s != null && s.id == open?.id)
     }
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second && a.third == b.third }
-        // See MetadataRepository.FOCUS_DEBOUNCE_MS — 700 ms so scrolling past cards costs nothing.
-        // A title resolved once this session shows at once; only an unseen one waits the focus debounce
-        // (FOCUS_DEBOUNCE_MS: scrolling past cards must cost nothing), then reads the DB cache or TMDB.
+        // A title resolved once this session shows at once; only an unseen one waits a rest of the
+        // cursor (scrolling past cards must cost nothing), then reads the DB cache or TMDB. That lookup is not stopped
+        // by what is looked at next: a page opened meanwhile waits for it instead of asking anew.
         // The show's own page waits less, and wants the lines a row cached by an older version lacks.
         .transformLatest { (s, _, page) ->
             if (s == null) { emit(null); return@transformLatest }
@@ -331,7 +333,13 @@ class SeriesViewModel(
                 if (!page || it.extraJson != null) return@transformLatest
             }
             delay(tv.own.owntv.core.metadata.MetadataRepository.restMs(page))
-            val cache = runCatching { if (page) metadata.seriesForPage(s) else metadata.resolveSeries(s) }.getOrNull()
+            val cache = runCatching {
+                if (page) {
+                    metadata.seriesForPage(s)
+                } else {
+                    viewModelScope.async(AheadOfPage) { metadata.resolveSeries(s) }.await()
+                }
+            }.getOrNull()
             if (cache != null) {
                 if (resolvedMeta.size > 500) resolvedMeta.clear()
                 resolvedMeta[s.id] = cache

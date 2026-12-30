@@ -67,7 +67,7 @@ import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
 /**
- * `.srchf` (tool rows, 48 high, radius 15) and `.sheet .srch` (54, radius 16): a quiet white-6% field,
+ * `.srchf` (tool rows, 48 high) and `.sheet .srch` (54): a quiet white-6% field,
  * the search glyph and a dim placeholder. The field takes D-pad focus like a button, OK opens the
  * keyboard, Back returns to the field. Focused = the 2 px focus ring.
  */
@@ -78,7 +78,7 @@ fun StageSearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
     height: Dp = 48.mpx,
-    radius: Dp = 15.mpx,
+    radius: Dp = 4.mpx,
     horizontalPadding: Dp = 18.mpx,
     /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */
     autoEdit: Boolean = false,
@@ -105,7 +105,7 @@ fun StageSearchField(
     val focus = stageAccent.focus
     // TV-box look: a plain rectangle with small corners; focus fills it light instead of a ring.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
-    val r = if (tvBox) 4.mpx else radius
+    val r = radius
     // Among the list's white focus cards the chosen field is one too: white, lifted, no ring.
     val white = tvBox && LocalWhiteFocus.current
     val lit = pillFocused || editing
@@ -227,9 +227,9 @@ fun StageKeyHints(hints: List<Pair<String, String>>, modifier: Modifier = Modifi
                         .defaultMinSize(minWidth = 34.mpx)
                         .height(30.mpx)
                         // No 2 px bottom shade: on the TV it read as a stray bar.
-                        .background(LocalStagePalette.current.keycap, RoundedCornerShape(8.mpx))
+                        .background(LocalStagePalette.current.keycap, RoundedCornerShape(4.mpx))
                         // `.mine.light .kc`: a white cap needs an ink rim to stand off the white glass.
-                        .then(if (LocalStagePalette.current.isLight) Modifier.border(1.mpx, StageColors.Ink.copy(alpha = 0.1f), RoundedCornerShape(8.mpx)) else Modifier)
+                        .then(if (LocalStagePalette.current.isLight) Modifier.border(1.mpx, StageColors.Ink.copy(alpha = 0.1f), RoundedCornerShape(4.mpx)) else Modifier)
                         .padding(horizontal = 8.mpx),
                     contentAlignment = Alignment.Center,
                 ) { Text(key, style = stageText(14, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -245,7 +245,7 @@ fun StageKeyHints(hints: List<Pair<String, String>>, modifier: Modifier = Modifi
 fun StageLiveBadge(text: String, mark: Boolean = false) {
     val red = Color(0xFFFF4D4D)
     Row(
-        Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(10.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx),
+        Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx),
         horizontalArrangement = Arrangement.spacedBy(8.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -280,8 +280,8 @@ fun OnAirMark(label: String, color: Color = Color.White) {
 @Composable
 fun OnAirChip(label: String) {
     Box(
-        Modifier.background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(5.mpx))
-            .border(1.mpx, Color.White.copy(alpha = 0.7f), RoundedCornerShape(5.mpx))
+        Modifier.background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(4.mpx))
+            .border(1.mpx, Color.White.copy(alpha = 0.7f), RoundedCornerShape(4.mpx))
             .padding(horizontal = 6.mpx, vertical = 3.mpx),
     ) { OnAirMark(label) }
 }
@@ -293,7 +293,7 @@ fun OnAirChip(label: String) {
 @Composable
 fun StageLiveTag(text: String, size: Int = 15) {
     Row(
-        Modifier.background(LiveRed, RoundedCornerShape(50)).padding(horizontal = 10.mpx, vertical = 3.mpx),
+        Modifier.background(LiveRed, RoundedCornerShape(4.mpx)).padding(horizontal = 10.mpx, vertical = 3.mpx),
         horizontalArrangement = Arrangement.spacedBy(6.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -312,7 +312,7 @@ fun StageSpecChip(text: String) {
         style = stageText(13, 800, 0.05.em),
         color = Color(0xFFE7EFEC),
         maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.mpx)).padding(horizontal = 9.mpx, vertical = 5.mpx),
+        modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(4.mpx)).padding(horizontal = 9.mpx, vertical = 5.mpx),
     )
 }
 

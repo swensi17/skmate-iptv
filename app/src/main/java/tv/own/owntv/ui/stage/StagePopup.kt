@@ -297,7 +297,7 @@ fun StagePopupOption(
     val bled = LocalSheetEditorInset.current > 0.mpx
     StageSurface(
         onClick = onClick,
-        radius = 18.mpx,
+        radius = 4.mpx,
         modifier = modifier.sheetBleed().fillMaxWidth()
             .heightIn(min = if (subtitle != null) OPTION_LINED_HEIGHT.mpx else OPTION_HEIGHT.mpx)
             .alpha(if (enabled) 1f else 0.45f),
@@ -424,7 +424,7 @@ fun StagePopupButton(
     // focused one fully white and a little larger, so where focus is never depends on which button it is.
     val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
     // TV-box look: square, as the buttons and rows in Settings.
-    val radius = if (tv.own.owntv.features.shell.TvBoxNav) TV_BUTTON_RADIUS else 14.dp
+    val radius = TV_BUTTON_RADIUS
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(radius)
     StageSurface(
         onClick = onClick,

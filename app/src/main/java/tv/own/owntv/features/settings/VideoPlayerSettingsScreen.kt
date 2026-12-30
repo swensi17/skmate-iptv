@@ -19,42 +19,43 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import tv.own.owntv.core.settings.InfoHide
-import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
-import tv.own.owntv.core.database.entity.FOLLOW_GLOBAL_LATENCY_SECS
-import tv.own.owntv.R
-import tv.own.owntv.core.settings.SubtitleStyle
-import tv.own.owntv.player.ZoomMode
-import tv.own.owntv.player.alignment
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Text
+import org.koin.androidx.compose.koinViewModel
+import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.FOLLOW_GLOBAL_LATENCY_SECS
+import tv.own.owntv.core.kino.SkipMode
 import tv.own.owntv.core.player.EnginePreference
+import tv.own.owntv.core.player.SurroundMode
+import tv.own.owntv.core.player.TrackLanguages
+import tv.own.owntv.core.settings.InfoHide
+import tv.own.owntv.core.settings.SubtitleStyle
+import tv.own.owntv.core.theme.AppFontFamily
+import tv.own.owntv.core.ui.findActivity
 import tv.own.owntv.features.shell.components.AutoFrameRateWarningDialog
 import tv.own.owntv.features.shell.components.LivePreviewPanelHiddenDialog
 import tv.own.owntv.features.shell.components.surroundModeLabel
-import tv.own.owntv.core.player.SurroundMode
-import tv.own.owntv.core.player.TrackLanguages
+import tv.own.owntv.player.ZoomMode
+import tv.own.owntv.player.alignment
 import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListColumn
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.core.theme.AppFontFamily
-import tv.own.owntv.core.ui.findActivity
 import tv.own.owntv.ui.theme.asComposeFamily
-import androidx.compose.runtime.setValue
+import tv.own.owntv.ui.theme.mpx
 
 // The sections of this screen, in spine order. Kept small on purpose: a section is one screenful
 // on a television, so a long one is split rather than scrolled.
@@ -257,6 +258,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_afr", SECTION_FRAME_RATE, OwnTVIcon.VIDEO, R.string.settings_auto_frame_rate, R.string.settings_auto_frame_rate_description),
     VideoQuickRef("vp_afr_pause", SECTION_FRAME_RATE, OwnTVIcon.PAUSE, R.string.settings_afr_pause, R.string.settings_afr_pause_description),
     VideoQuickRef("vp_afr_resolution", SECTION_FRAME_RATE, OwnTVIcon.ASPECT, R.string.settings_afr_resolution, R.string.settings_afr_resolution_description),
+    VideoQuickRef("vp_skip", SECTION_PLAYER, OwnTVIcon.SKIP_NEXT, R.string.skip_title, R.string.skip_marks),
     VideoQuickRef("vp_vod_buffer", SECTION_PLAYER, OwnTVIcon.DOWNLOADS, R.string.settings_vod_buffer, R.string.settings_vod_buffer_description),
     VideoQuickRef("vp_vod_timeout", SECTION_STREAMING, OwnTVIcon.NETWORK, R.string.settings_vod_network_timeout, R.string.settings_vod_network_timeout_description),
     VideoQuickRef("vp_vod_reconnects", SECTION_STREAMING, OwnTVIcon.REFRESH, R.string.settings_vod_reconnects, R.string.settings_vod_reconnects_description),
@@ -481,6 +483,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_seek_step" -> {
             val secs by vm.seekStepSec.collectAsStateWithLifecycle()
             link(stringResource(R.string.settings_live_buffer_seconds, secs))
+        }
+        "vp_skip" -> {
+            val mode by vm.skipParts.collectAsStateWithLifecycle()
+            link(stringResource(mode.label), mode != SkipMode.OFF)
         }
         "vp_vod_buffer" -> {
             val secs by vm.vodBufferSecs.collectAsStateWithLifecycle()
@@ -820,6 +826,7 @@ internal fun VideoPlayerGroupRows(
     val audioLang by vm.preferredAudioLang.collectAsStateWithLifecycle()
     val subLang by vm.preferredSubLang.collectAsStateWithLifecycle()
     val resumeMode by vm.resumeMode.collectAsStateWithLifecycle()
+    val skipParts by vm.skipParts.collectAsStateWithLifecycle()
     val liveLatency by vm.liveLatencyMode.collectAsStateWithLifecycle()
     val liveCustomSecs by vm.liveLatencyCustomSecs.collectAsStateWithLifecycle()
     val livePreroll by vm.livePrerollSecs.collectAsStateWithLifecycle()
@@ -1136,6 +1143,18 @@ internal fun VideoPlayerGroupRows(
             value = SettingValue.Opens(miniPlayerChip(vm)),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.MINI_PLAYER)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.MINI_PLAYER },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_skip",
+            choices = SkipMode.entries.map { stringResource(it.label) },
+            chosen = skipParts.ordinal,
+            icon = OwnTVIcon.SKIP_NEXT,
+            title = stringResource(R.string.skip_title),
+            // Whose marks these are: their licence asks for it.
+            desc = stringResource(R.string.skip_marks),
+            value = SettingValue.Choice(stringResource(skipParts.label)),
+            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.SKIP_PARTS)),
+            onClick = { savedScroll = scrollState.value; dialog = Dialog.SKIP_PARTS },
         )
         KeyedSettingRow(
             quickKey = "vp_vod_buffer",
@@ -1936,6 +1955,13 @@ internal fun VideoPlayerGroupRows(
             onSelect = { vm.setResumeMode(it); dialog = Dialog.NONE },
             onDismiss = { dialog = Dialog.NONE },
         )
+        Dialog.SKIP_PARTS -> PickerDialog(
+            title = stringResource(R.string.skip_title),
+            options = SkipMode.entries.map { it.word to stringResource(it.label) },
+            selected = skipParts.word,
+            onSelect = { vm.setSkipParts(SkipMode.of(it)); dialog = Dialog.NONE },
+            onDismiss = { dialog = Dialog.NONE },
+        )
         // A page of its own: opened through the Settings screen, which owns the pages.
         Dialog.SUB_STYLE -> LaunchedEffect(Unit) { dialog = Dialog.NONE; openSubtitleStyle?.invoke() }
         Dialog.SUB_LANG -> PickerDialog(
@@ -2500,6 +2526,7 @@ private fun dialogForQuickKey(key: String): Dialog? = when (key) {
     "vp_seek_step" -> Dialog.SEEK_STEP
     "vp_info_hide" -> Dialog.INFO_HIDE
     "vp_afr_pause" -> Dialog.AFR_PAUSE
+    "vp_skip" -> Dialog.SKIP_PARTS
     "vp_vod_buffer" -> Dialog.VOD_BUFFER
     "vp_max_quality" -> Dialog.MAX_QUALITY
     "vp_vod_timeout" -> Dialog.VOD_TIMEOUT
@@ -2525,7 +2552,7 @@ private fun dialogForQuickKey(key: String): Dialog? = when (key) {
     else -> null
 }
 
-private enum class Dialog { NONE, LIVE_ENGINE, LIVE_ENGINE_SOURCES, LIVE_ENGINE_SOURCE, LIVE_LATENCY_SOURCES, LIVE_LATENCY_SOURCE, LIVE_LATENCY_CUSTOM_SOURCE, VOD_ENGINE, VOD_ENGINE_SOURCES, VOD_ENGINE_SOURCE, ZOOM, VOLUME, RESET_SAVED_ZOOM, RESET_SAVED_VOLUME, RESET_SAVED_AUDIO_DELAY, SEEK_STEP, INFO_HIDE, LIVE_REWIND_STEP, SUB_STYLE, SUB_LANG, AUDIO_LANG, SURROUND, FFMPEG_AUDIO, VIDEO_OUTPUT, LIVE_PLAYER, AUDIO_SYNC, OUTPUT_AUDIO_DELAY, RESUME, LIVE_LATENCY, LIVE_CUSTOM, LIVE_PREROLL, LIVE_TUNE_TIMEOUT, LIVE_TUNE_TIMEOUT_SOURCES, LIVE_TUNE_TIMEOUT_SOURCE, LIVE_PREROLL_SOURCES, LIVE_PREROLL_SOURCE, EXTERNAL_PLAYER, RESET_PINS, RESET_LIVE_PINS, AFR_WARNING, AFR_PAUSE, VOD_BUFFER, VOD_TIMEOUT, VOD_RECONNECTS, TIMESHIFT_WINDOW, TIMESHIFT_RESUME, MAX_QUALITY, LIVE_PREVIEW_PANEL, MINI_PLAYER, MULTIVIEW_TILES, MULTIVIEW_WARNING }
+private enum class Dialog { NONE, LIVE_ENGINE, LIVE_ENGINE_SOURCES, LIVE_ENGINE_SOURCE, LIVE_LATENCY_SOURCES, LIVE_LATENCY_SOURCE, LIVE_LATENCY_CUSTOM_SOURCE, VOD_ENGINE, VOD_ENGINE_SOURCES, VOD_ENGINE_SOURCE, ZOOM, VOLUME, RESET_SAVED_ZOOM, RESET_SAVED_VOLUME, RESET_SAVED_AUDIO_DELAY, SEEK_STEP, INFO_HIDE, LIVE_REWIND_STEP, SUB_STYLE, SUB_LANG, AUDIO_LANG, SURROUND, FFMPEG_AUDIO, VIDEO_OUTPUT, LIVE_PLAYER, AUDIO_SYNC, OUTPUT_AUDIO_DELAY, RESUME, LIVE_LATENCY, LIVE_CUSTOM, LIVE_PREROLL, LIVE_TUNE_TIMEOUT, LIVE_TUNE_TIMEOUT_SOURCES, LIVE_TUNE_TIMEOUT_SOURCE, LIVE_PREROLL_SOURCES, LIVE_PREROLL_SOURCE, EXTERNAL_PLAYER, RESET_PINS, RESET_LIVE_PINS, AFR_WARNING, AFR_PAUSE, VOD_BUFFER, VOD_TIMEOUT, VOD_RECONNECTS, TIMESHIFT_WINDOW, TIMESHIFT_RESUME, MAX_QUALITY, LIVE_PREVIEW_PANEL, MINI_PLAYER, SKIP_PARTS, MULTIVIEW_TILES, MULTIVIEW_WARNING }
 
 /** "Auto" for 0, else seconds ("60s") — the film buffer and network timeout choices. */
 @Composable
@@ -2711,7 +2738,7 @@ internal fun PickerDialog(
                     if (query.isBlank() && list.firstVisibleItemIndex == rowAbove(selIndex)) down = fr
                 },
                 height = 56.mpx,
-                radius = 18.mpx,
+                radius = 4.mpx,
             )
             Spacer(Modifier.height(14.mpx))
         }
@@ -3061,7 +3088,7 @@ private fun SubtitlePreview(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(SUB_PREVIEW_BRUSH),
         contentAlignment = anchor.alignment(),
     ) {
@@ -3075,7 +3102,7 @@ private fun SubtitlePreview(
             color = textColor,
             modifier = Modifier
                 .padding(10.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(boxColor)
                 .padding(horizontal = 10.dp, vertical = 3.dp),
         )

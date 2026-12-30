@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_clips">Ҳамаи видеоҳо</string>
+    <string name="kino_none_clips">Чунин видеоҳо нестанд</string>
+    <string name="kino_offline_clips">Видеоҳо бор нашуданд</string>
+    <string name="kino_any_country">Ҳар гуна</string>
+    <string name="kino_any_years">Ҳар гуна</string>
+    <string name="kino_east_germany">ҶДГ</string>
+    <string name="kino_czechoslovakia">Чехословакия</string>
+    <string name="kino_yugoslavia">Югославия</string>
+    <string name="kino_to_start">Ба аввал</string>
+    <string name="kino_to_middle">Ба миёна</string>
+    <string name="kino_to_end">Ба охир</string>
+    <string name="kino_type_clips">Шоу ва видеоҳо</string>
+    <string name="kino_clip_blocked">Видео кушода нашуд</string>
+    <string name="kino_next_part">Қисми дигар пас аз <xliff:g id="seconds">%1$d</xliff:g> с</string>
+    <string name="kino_next_clip">Видеои навбатӣ пас аз <xliff:g id="seconds">%1$d</xliff:g> с</string>
+    <string name="kino_no_link">Бо каталог алоқа нест</string>
+    <string name="kino_closed">Провайдер YouTube-ро бастааст</string>
+</resources>

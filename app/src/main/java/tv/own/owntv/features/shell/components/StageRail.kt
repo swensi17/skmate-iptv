@@ -1,13 +1,9 @@
 package tv.own.owntv.features.shell.components
 
-import tv.own.owntv.features.sdui.sduiZoneMove
-import tv.own.owntv.features.sdui.sduiZonePaint
-import androidx.compose.ui.draw.clip
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,45 +20,49 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import tv.own.owntv.features.shell.overMiniPlayer
-import tv.own.owntv.ui.stage.drawInnerRing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.tv.material3.Text
+import java.text.NumberFormat
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.SettingsRepository.NavLength
 import tv.own.owntv.core.settings.SettingsRepository.NavSize
+import tv.own.owntv.features.sdui.sduiZoneMove
+import tv.own.owntv.features.sdui.sduiZonePaint
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.BrandMark
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.Wordmark
@@ -70,15 +70,15 @@ import tv.own.owntv.ui.components.rememberAppliedIcon
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.drawBoxShadow
+import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.stageGlass
-import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.ownTvTween
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
-import java.text.NumberFormat
 
 /** What the Stage rail shows right now: the Navigation setting plus where focus is (see OwnTVShell). */
 enum class RailState {
@@ -453,8 +453,7 @@ private fun RailItem(
     accentIcon: Boolean = false,
 ) {
     val a = stageAccent
-    // TV-box look: a round item, so its own fill and the focus are one circle.
-    val r = if (tv.own.owntv.features.shell.TvBoxNav) 29.mpx else 20.mpx
+    val r = StageRadii.Row
     // TV-box look: focus is the soft grey fill (FX), the section in use a faint one; no rings.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     StageSurface(
@@ -526,7 +525,7 @@ private fun RailProfile(open: Boolean, name: String, line: String?, avatarId: In
     StageSurface(
         onClick = onSwitchProfile,
         onLongClick = onPickAvatar,
-        radius = if (open) 20.mpx else 23.mpx,
+        radius = if (open) StageRadii.Row else 23.mpx,
         modifier = if (open) Modifier.fillMaxWidth() else Modifier.padding(top = 4.mpx).size(46.mpx),
         // Alone in the capsule the avatar covers a fill, so it takes the ring instead.
         focusStyle = if (open) StageFocus.FILLED else StageFocus.POSTER,

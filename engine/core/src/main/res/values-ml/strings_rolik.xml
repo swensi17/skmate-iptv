@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_more_from"><xliff:g id="channel">%1$s</xliff:g> ൽ നിന്ന് കൂടുതൽ</string>
+    <string name="kino_views_millions"><xliff:g id="number">%1$s</xliff:g> ദശലക്ഷം കാഴ്ചകൾ</string>
+    <string name="kino_views_thousands"><xliff:g id="number">%1$s</xliff:g> ആയിരം കാഴ്ചകൾ</string>
+    <string name="kino_views">കാഴ്ചകൾ: <xliff:g id="number">%1$d</xliff:g></string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Setting: what is skipped in videos and episodes. -->
+    <string name="skip_title">Skip ads and intros</string>
+    <!-- The player tile that opens that setting; one short word. -->
+    <string name="skip_tile">Skipping</string>
+    <!-- A choice: ads and intros go by themselves. -->
+    <string name="skip_auto">All by itself</string>
+    <!-- A choice: only ads go by themselves. -->
+    <string name="skip_ads">Ads only</string>
+    <!-- A choice: only intros and recaps go by themselves. -->
+    <string name="skip_intros">Intros only</string>
+    <!-- A choice: only a button is shown, nothing goes by itself. -->
+    <string name="skip_ask">By a button</string>
+    <!-- A choice: nothing is skipped and no button is shown. -->
+    <string name="skip_off">Never</string>
+    <!-- Under the setting: whose marks these are. The names stay as they are; the licence asks for them. -->
+    <string name="skip_marks">Marks by SponsorBlock and TheIntroDB</string>
+    <!-- The button over an ad inside a video. -->
+    <string name="skip_part_ad">Skip the ad</string>
+    <!-- The button over an intro. -->
+    <string name="skip_part_intro">Skip the intro</string>
+    <!-- The button over a recap of earlier episodes. -->
+    <string name="skip_part_recap">Skip the recap</string>
+    <!-- The short button on a phone. -->
+    <string name="skip_now">Skip</string>
+</resources>

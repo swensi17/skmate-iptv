@@ -36,6 +36,7 @@ class TmdbWay(
 
     companion object {
         internal const val SERVER = "https://nutrokstore.xyz/skmate/tmdb/"
+        internal const val SPARE = "https://skmate.uz/zal/"
         private const val KEEP_MS = 24 * 3_600_000L
     }
 }
@@ -46,6 +47,13 @@ class TmdbWays(context: Context) {
 
     val pictures = way("pictures")
     val api = way("api")
+
+    /** The copy of the posters on skmate.uz, and the one of the studios' marks: where SkMate's server is closed too. */
+    val spare = way("spare")
+    val marks = way("marks")
+
+    /** YouTube or the films' copies on Rutube. */
+    val tube = way("tube")
 
     private fun way(name: String) =
         TmdbWay(saved = { prefs.getLong(name, 0L) }, save = { until -> prefs.edit { putLong(name, until) } })

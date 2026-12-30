@@ -52,6 +52,9 @@ internal class KinoPlace {
     private val heads = HashMap<String, String>()
     private val strips = HashMap<String, LazyListState>()
 
+    /** What the grid shows: the filters and the words looked for. */
+    private var shown: Any? = null
+
     fun strip(row: String): LazyListState = strips.getOrPut(row) { LazyListState() }
 
     /** Other films are shown: from their beginning. */
@@ -60,6 +63,13 @@ internal class KinoPlace {
         at = null
         isTouched = false
         isPut = false
+    }
+
+    /** Another [asked] begins the grid anew: by itself it would go after the card that stood first in the old one. */
+    suspend fun shows(asked: Any) {
+        if (shown == asked) return
+        shown = asked
+        grid.scrollToItem(0)
     }
 
     /** Into a studio or a collection by the card [key], and back to that card. */
@@ -133,10 +143,6 @@ internal class KinoPlace {
         if (isMoved && !isHere) strip.scrollToItem(0)
     }
 
-    /** Not scrolled: a new first item is out of sight or in the edge before the item [was]. */
-    private fun LazyListState.beginsWith(was: String?): Boolean =
-        firstVisibleItemIndex == 0 || layoutInfo.visibleItemsInfo.firstOrNull { it.offset >= 0 }?.key == was
-
     private fun takes(target: FocusRequester) = runCatching { target.requestFocus() }.getOrDefault(false)
 
     private companion object {
@@ -145,3 +151,7 @@ internal class KinoPlace {
         const val PATIENCE = 6
     }
 }
+
+/** Not scrolled: a new first item is out of sight or in the edge before the item [was]. */
+private fun LazyListState.beginsWith(was: String?): Boolean =
+    firstVisibleItemIndex == 0 || layoutInfo.visibleItemsInfo.firstOrNull { it.offset >= 0 }?.key == was

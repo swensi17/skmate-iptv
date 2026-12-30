@@ -161,7 +161,7 @@ internal fun MobileSheet(
                     .background(Color.Black.copy(alpha = SCRIM))
                     .clickable(remember { MutableInteractionSource() }, indication = null) { motion.close() },
             )
-            val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            val shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
             Column(
                 Modifier.align(Alignment.BottomCenter).imePadding().widthIn(max = 560.dp).fillMaxWidth()
                     .heightIn(max = maxHeight * if (maxHeight < LowWindow) LOW_SHARE else HEIGHT_SHARE)

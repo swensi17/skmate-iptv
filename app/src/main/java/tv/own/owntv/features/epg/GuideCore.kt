@@ -128,7 +128,7 @@ internal fun ProgrammeStripCanvas(
         }
         val viewW = size.width
         val h = size.height
-        val r = CornerRadius((if (tvBox) 4 else 14) * px)
+        val r = CornerRadius(4 * px)
         // Feeds sometimes carry two programmes for the same time. Each one is drawn from where the one
         // before it ends, so they never sit on top of each other; one hidden completely is left out.
         var shownUntil = windowStart
@@ -559,7 +559,7 @@ private val LitInk = Color(0xFF121418)
 private const val TILE_TITLE = 22
 private const val TILE_NONE = 20
 private const val TILE_ICON = 18
-private const val TILE_RADIUS = 10
+private const val TILE_RADIUS = 4
 private const val TILE_GAP = 8
 private const val MARQUEE_GAP = 60
 private const val MARQUEE_PAUSE = 0

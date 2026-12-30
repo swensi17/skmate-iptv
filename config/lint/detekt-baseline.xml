@@ -167,7 +167,7 @@
     <ID>CyclomaticComplexMethod:StageComponents.kt$@Composable fun StageTab( label: String, count: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, centered: Boolean = false, // Search's kinds: 21 px words in the text colour and the count in the accent, as plainly as the rows. large: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:StageComponents.kt$@Composable fun StageTool( text: String?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: OwnTVIcon? = null, value: String? = null, trailingIcon: OwnTVIcon? = null, boxed: Boolean = false, /** The value in accent (the guide's category, "**Sky Cinema** ▾"). */ valueAccent: Boolean = false, /** `.danger`: a destructive action in red ("Clear watch history"). */ danger: Boolean = false, /** The films' and series' header row is one height and one size throughout: 56 and 20. */ height: androidx.compose.ui.unit.Dp = 48.mpx, textSize: Int = 18, )</ID>
     <ID>CyclomaticComplexMethod:StageComponents.kt$private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette)</ID>
-    <ID>CyclomaticComplexMethod:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
+    <ID>CyclomaticComplexMethod:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 4.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
     <ID>CyclomaticComplexMethod:StageDraw.kt$@Composable fun Modifier.stageGlass(radius: Dp, overContent: Boolean = false): Modifier</ID>
     <ID>CyclomaticComplexMethod:StageRail.kt$@Composable fun StageRail( state: RailState, size: NavSize, length: NavLength, selected: MainSection, visibleSections: Set&lt;MainSection&gt;, onSelect: (MainSection) -&gt; Unit, count: (MainSection) -&gt; Int?, detail: @Composable (MainSection) -&gt; String?, profileName: String, profileLine: String, onSwitchProfile: () -&gt; Unit, onPickAvatar: () -&gt; Unit, /** The profile's drawn avatar (-1 = none) and its own picture (blank = none). */ avatarId: Int = -1, avatarPath: String = "", selectedItemFocusRequester: FocusRequester, contentFocusRequester: FocusRequester, /** A screen's own way in, when it has one (Home returns to the exact control left from). */ enterContent: (() -&gt; Boolean)? = null, onFocused: () -&gt; Unit, nowPlaying: NowPlayingRail?, onNowPlaying: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:StageRail.kt$@Composable private fun RailItem( icon: OwnTVIcon, label: String, trailing: String?, detail: String?, open: Boolean, active: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, accentIcon: Boolean = false, )</ID>
@@ -719,7 +719,7 @@
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageLiveBadge(text: String, mark: Boolean = false)</ID>
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageLiveTag(text: String, size: Int = 15)</ID>
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageProgress(fraction: Float, modifier: Modifier = Modifier, flat: Boolean = false)</ID>
-    <ID>FunctionNaming:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
+    <ID>FunctionNaming:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 4.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageSpecChip(text: String)</ID>
     <ID>FunctionNaming:StageControls.kt$@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class) @Composable fun StageKeyHints(hints: List&lt;Pair&lt;String, String&gt;&gt;, modifier: Modifier = Modifier, textSize: Int = 17)</ID>
     <ID>FunctionNaming:StagePopup.kt$@Composable fun StageConfirm( title: String, body: String?, confirm: String, onConfirm: () -&gt; Unit, onCancel: () -&gt; Unit, cancel: String = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_cancel), focusCancel: Boolean = false, eyebrow: String? = LocalPopupEyebrow.current, width: Dp = 760.mpx, /** What Back does, when it is not the same as [cancel] (the resume prompt: Back closes, Start over restarts). */ onBack: () -&gt; Unit = onCancel, )</ID>
@@ -933,7 +933,7 @@
     <ID>LongMethod:StackBlur.kt$fun stackBlur(bitmap: Bitmap, radius: Int = 18): Bitmap</ID>
     <ID>LongMethod:StageComponents.kt$@Composable fun StageEpisode( title: String, line: String?, number: String, watched: Boolean, progress: Float?, onClick: () -&gt; Unit, width: Dp, height: Dp, modifier: Modifier = Modifier, onLongClick: (() -&gt; Unit)? = null, artwork: @Composable BoxScope.(ColorFilter?) -&gt; Unit, )</ID>
     <ID>LongMethod:StageComponents.kt$private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette)</ID>
-    <ID>LongMethod:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
+    <ID>LongMethod:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 4.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
     <ID>LongMethod:StageRail.kt$@Composable fun StageRail( state: RailState, size: NavSize, length: NavLength, selected: MainSection, visibleSections: Set&lt;MainSection&gt;, onSelect: (MainSection) -&gt; Unit, count: (MainSection) -&gt; Int?, detail: @Composable (MainSection) -&gt; String?, profileName: String, profileLine: String, onSwitchProfile: () -&gt; Unit, onPickAvatar: () -&gt; Unit, /** The profile's drawn avatar (-1 = none) and its own picture (blank = none). */ avatarId: Int = -1, avatarPath: String = "", selectedItemFocusRequester: FocusRequester, contentFocusRequester: FocusRequester, /** A screen's own way in, when it has one (Home returns to the exact control left from). */ enterContent: (() -&gt; Boolean)? = null, onFocused: () -&gt; Unit, nowPlaying: NowPlayingRail?, onNowPlaying: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:StageStatus.kt$@Composable fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColors)</ID>
     <ID>LongMethod:StorageBrowser.kt$@Composable private fun StorageBrowserContent( title: String, mode: BrowseMode, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, fileExtensions: Set&lt;String&gt;?, /** Ask for a folder name; the lambda creates it in the folder shown now. */ onNewFolder: (onCreate: (String) -&gt; Unit) -&gt; Unit, )</ID>
@@ -1132,7 +1132,7 @@
     <ID>LongParameterList:StageComponents.kt$( title: String, line: String?, number: String, watched: Boolean, progress: Float?, onClick: () -&gt; Unit, width: Dp, height: Dp, modifier: Modifier = Modifier, onLongClick: (() -&gt; Unit)? = null, artwork: @Composable BoxScope.(ColorFilter?) -&gt; Unit, )</ID>
     <ID>LongParameterList:StageComponents.kt$( title: String, line: String?, onClick: () -&gt; Unit, width: Dp, height: Dp, titleSize: Int, lineSize: Int, modifier: Modifier = Modifier, progress: Float? = null, artwork: @Composable BoxScope.() -&gt; Unit, )</ID>
     <ID>LongParameterList:StageComponents.kt$( title: String, onClick: () -&gt; Unit, width: Dp, height: Dp, modifier: Modifier = Modifier, rating: String? = null, onLongClick: (() -&gt; Unit)? = null, /** The Separate grid's smaller posters: 15.5 px title, the 66×28 chip. */ compact: Boolean = false, /** More › Favourites: a muted line under the title ("Movie"); the title is then 18/700 white. */ line: String? = null, /** How far the title has been watched: the 6 px accent bar along the artwork's bottom, as on `.ep`. */ progress: Float? = null, /** A finished title: the `.ep` ✓ badge in the top corner instead of a bar. */ watched: Boolean = false, artwork: @Composable BoxScope.() -&gt; Unit, )</ID>
-    <ID>LongParameterList:StageControls.kt$( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
+    <ID>LongParameterList:StageControls.kt$( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 4.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
     <ID>LongParameterList:StageDraw.kt$( color: Color, blur: Float, radius: Float, dy: Float = 0f, spread: Float = 0f, bounds: Rect = size.toRect(), )</ID>
     <ID>LongParameterList:StageDraw.kt$(color: Color, alpha: Float, center: Offset, rx: Float, ry: Float, end: Float)</ID>
     <ID>LongParameterList:StagePopup.kt$( label: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, primary: Boolean = true, icon: OwnTVIcon? = null, enabled: Boolean = true, onLongClick: (() -&gt; Unit)? = null, // Denser (tighter padding + smaller icon) for space-constrained popups like the storage picker. compact: Boolean = false, )</ID>
@@ -3087,7 +3087,7 @@
     <ID>MaxLineLength:AddSourceScreen.kt$value = if (editing) SettingValue.Action(kindLabels[kinds.indexOf(kind)]) else SettingValue.Segmented(kindLabels, kinds.indexOf(kind))</ID>
     <ID>MaxLineLength:AppIconPicker.kt$.</ID>
     <ID>MaxLineLength:AppIconPicker.kt$Text(stringResource(R.string.settings_app_icon), style = tv.own.owntv.ui.theme.stageText(38, 800), color = tv.own.owntv.ui.theme.StageColors.Text)</ID>
-    <ID>MaxLineLength:AppIconPicker.kt$idle = if (icon == selected) Modifier.border(3.mpx, tv.own.owntv.ui.theme.stageAccent.accent, RoundedCornerShape(20.dp)) else Modifier</ID>
+    <ID>MaxLineLength:AppIconPicker.kt$idle = if (icon == selected) Modifier.border(3.mpx, tv.own.owntv.ui.theme.stageAccent.accent, RoundedCornerShape(4.dp)) else Modifier</ID>
     <ID>MaxLineLength:AppIconPicker.kt$stringResource(R.string.app_icon_restart_message)</ID>
     <ID>MaxLineLength:AppIconPicker.kt$stringResource(R.string.app_icon_restart_title)</ID>
     <ID>MaxLineLength:AppIconPicker.kt$stringResource(R.string.settings_app_icon_summary)</ID>
@@ -3102,7 +3102,7 @@
     <ID>MaxLineLength:AudioNowPlayingBar.kt$Text(station, style = stageText(15, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))</ID>
     <ID>MaxLineLength:AudioNowPlayingBar.kt$Text(stringResource(R.string.player_live), style = stageText(15, 800), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:AudioNowPlayingBar.kt$Text(stringResource(R.string.shell_now_playing), style = stageText(15, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:AudioNowPlayingBar.kt$idle = if (big) Modifier.background(StageColors.Ink.copy(alpha = if (LocalStagePalette.current.isLight) 0.08f else 0.10f), RoundedCornerShape(10.mpx)) else Modifier</ID>
+    <ID>MaxLineLength:AudioNowPlayingBar.kt$idle = if (big) Modifier.background(StageColors.Ink.copy(alpha = if (LocalStagePalette.current.isLight) 0.08f else 0.10f), RoundedCornerShape(4.mpx)) else Modifier</ID>
     <ID>MaxLineLength:AvatarPickerDialog.kt$AvatarTile</ID>
     <ID>MaxLineLength:AvatarPickerDialog.kt$Row</ID>
     <ID>MaxLineLength:AvatarPickerDialog.kt$private</ID>
@@ -3167,7 +3167,7 @@
     <ID>MaxLineLength:BrowsingListsSettingsScreen.kt$help = settingHelp(null, stringResource(R.string.settings_breadcrumb_eyebrow, part, title), help, value, pinnable = false)</ID>
     <ID>MaxLineLength:BrowsingListsSettingsScreen.kt$private</ID>
     <ID>MaxLineLength:BulkRenameDialogs.kt$Column</ID>
-    <ID>MaxLineLength:BulkRenameDialogs.kt$Modifier.fillMaxWidth().clip(RoundedCornerShape(16.mpx)).background(StageColors.ControlFill).padding(horizontal = 18.mpx, vertical = 10.mpx)</ID>
+    <ID>MaxLineLength:BulkRenameDialogs.kt$Modifier.fillMaxWidth().clip(RoundedCornerShape(4.mpx)).background(StageColors.ControlFill).padding(horizontal = 18.mpx, vertical = 10.mpx)</ID>
     <ID>MaxLineLength:BulkRenameDialogs.kt$RenameRules.AutoLabel.COUNTRY_PROVIDER -&gt; R.string.settings_bulk_rename_auto_country_provider</ID>
     <ID>MaxLineLength:BulkRenameDialogs.kt$RenameRules.AutoLabel.EMOJI_SYMBOLS -&gt; R.string.settings_bulk_rename_auto_emoji_symbols</ID>
     <ID>MaxLineLength:BulkRenameDialogs.kt$RenameRules.AutoLabel.QUALITY_CODEC -&gt; R.string.settings_bulk_rename_auto_quality_codec</ID>
@@ -3211,7 +3211,7 @@
     <ID>MaxLineLength:ChannelListOverlay.kt$it</ID>
     <ID>MaxLineLength:ChannelListOverlay.kt$onOpenCategories != null -&gt; (if (alignEnd) "▶" else "◀") to stringResource(R.string.content_category_browser_title)</ID>
     <ID>MaxLineLength:ChannelListOverlay.kt$style = stageText(18, 500)</ID>
-    <ID>MaxLineLength:ChannelLogoTile.kt$Box(Modifier.matchParentSize().background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(10)))</ID>
+    <ID>MaxLineLength:ChannelLogoTile.kt$Box(Modifier.matchParentSize().background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(4.mpx)))</ID>
     <ID>MaxLineLength:ChannelNameCleanupDialog.kt$StageButton(stringResource(R.string.common_save), onClick = { onSave(enabled, customText) }, height = 56.mpx, textSize = 19, tinted = true)</ID>
     <ID>MaxLineLength:ContentMenuSettingsScreen.kt$Column</ID>
     <ID>MaxLineLength:ContentMenuSettingsScreen.kt$LaunchedEffect(keys.isEmpty()) { if (keys.isNotEmpty()) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } } }</ID>
@@ -3495,7 +3495,7 @@
     <ID>MaxLineLength:GuideStage.kt$if (channel.catchup) OwnTVIcon(OwnTVIcon.REWIND, if (selected) a.accent else StageColors.Dim, Modifier.padding(end = 8.mpx).size(20.mpx))</ID>
     <ID>MaxLineLength:GuideStage.kt$if (details != null) Text(details, style = stageText(19, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:GuideStage.kt$internal</ID>
-    <ID>MaxLineLength:GuideStage.kt$modifier = Modifier.background(chipFill, RoundedCornerShape(8.mpx)).padding(horizontal = 9.mpx, vertical = 3.mpx)</ID>
+    <ID>MaxLineLength:GuideStage.kt$modifier = Modifier.background(chipFill, RoundedCornerShape(4.mpx)).padding(horizontal = 9.mpx, vertical = 3.mpx)</ID>
     <ID>MaxLineLength:GuideStage.kt$modifier = if (sort == current || (sort == SettingsRepository.GuideSort.PROVIDER &amp;&amp; current == SettingsRepository.GuideSort.LIVE_TV)) Modifier.focusRequester(focus) else Modifier</ID>
     <ID>MaxLineLength:GuideStage.kt$p.startMs &gt; now -&gt; stringResource(R.string.content_epg_starts_in, durationText(((p.startMs - now) + 59_999) / 60_000))</ID>
     <ID>MaxLineLength:GuideStage.kt$reminder.title</ID>
@@ -3735,7 +3735,7 @@
     <ID>MaxLineLength:LiveStage.kt$internal</ID>
     <ID>MaxLineLength:LiveStage.kt$it</ID>
     <ID>MaxLineLength:LiveStage.kt$listOf(stringResource(R.string.content_live_time_range_plain, formatTime(now.startMs), formatTime(now.stopMs)))</ID>
-    <ID>MaxLineLength:LiveStage.kt$modifier = Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(8.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx)</ID>
+    <ID>MaxLineLength:LiveStage.kt$modifier = Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(4.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx)</ID>
     <ID>MaxLineLength:LiveStage.kt$number?.toString().orEmpty()</ID>
     <ID>MaxLineLength:LiveStage.kt$sheet &amp;&amp; tv.own.owntv.features.shell.TvBoxNav</ID>
     <ID>MaxLineLength:LiveStage.kt$sheet -&gt; Modifier.stageGlass(StageRadii.Sheet, overContent = true).padding(horizontal = 16.mpx, vertical = 26.mpx)</ID>
@@ -3807,7 +3807,7 @@
     <ID>MaxLineLength:LocalSyncScreen.kt$if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Text(stringResource(R.string.local_sync_title), style = stageText(42, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Text(stringResource(R.string.more_sync_description), style = stageText(20, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 4.mpx))</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$line = listOfNotNull(device.address.takeIf { it.isNotBlank() }, lastSyncedText(device.lastSyncAt)).joinToString(sep)</ID>
-    <ID>MaxLineLength:LocalSyncScreen.kt$modifier = Modifier.size(QR_SIZE.mpx).clip(RoundedCornerShape(18.mpx)).background(Color.White).padding(14.mpx)</ID>
+    <ID>MaxLineLength:LocalSyncScreen.kt$modifier = Modifier.size(QR_SIZE.mpx).clip(RoundedCornerShape(4.mpx)).background(Color.White).padding(14.mpx)</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$stringResource(R.string.local_sync_paired_devices).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$style = stageText(13, 800, 0.13.em)</ID>
     <ID>MaxLineLength:LocalSyncScreen.kt$subtitle = if (known != null) stringResource(R.string.local_sync_already_paired) else device.address</ID>
@@ -4096,7 +4096,7 @@
     <ID>MaxLineLength:NetworkSettingsScreen.kt$placeholder = stringResource(R.string.settings_proxy_port_hint)</ID>
     <ID>MaxLineLength:NetworkSettingsScreen.kt$val testTitle = stringResource(if (testState is SettingsViewModel.ProxyTestState.Testing) R.string.settings_testing else R.string.settings_test_proxy)</ID>
     <ID>MaxLineLength:NumberInputDialog.kt$if (suffix.isNotBlank()) Text(suffix, style = tv.own.owntv.ui.theme.stageText(15, 600), color = tv.own.owntv.ui.theme.StageColors.Muted)</ID>
-    <ID>MaxLineLength:NumberInputDialog.kt$modifier = Modifier.padding(top = 8.mpx).fillMaxWidth().background(tv.own.owntv.ui.theme.StageColors.Warn.copy(alpha = 0.12f), RoundedCornerShape(14.mpx)).padding(horizontal = 16.mpx, vertical = 10.mpx)</ID>
+    <ID>MaxLineLength:NumberInputDialog.kt$modifier = Modifier.padding(top = 8.mpx).fillMaxWidth().background(tv.own.owntv.ui.theme.StageColors.Warn.copy(alpha = 0.12f), RoundedCornerShape(4.mpx)).padding(horizontal = 16.mpx, vertical = 10.mpx)</ID>
     <ID>MaxLineLength:NumberInputDialog.kt$warningText.orEmpty()</ID>
     <ID>MaxLineLength:OpenSubtitlesAccountScreen.kt$OpenSubtitlesViewModel.ErrorKind.EMPTY_CREDENTIALS -&gt; stringResource(R.string.player_subtitles_enter_credentials)</ID>
     <ID>MaxLineLength:OpenSubtitlesAccountScreen.kt$OpenSubtitlesViewModel.ErrorKind.INVALID_CREDENTIALS -&gt; stringResource(R.string.player_subtitles_invalid_credentials)</ID>
@@ -4241,8 +4241,8 @@
     <ID>MaxLineLength:PanelWidthSettingsScreen.kt$.</ID>
     <ID>MaxLineLength:PanelWidthSettingsScreen.kt$Box(Modifier.weight((100f - detailsWeight).coerceAtLeast(1f)).fillMaxWidth().background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.10f)))</ID>
     <ID>MaxLineLength:PanelWidthSettingsScreen.kt$Box(Modifier.weight(detailsWeight.coerceAtLeast(0.01f)).fillMaxWidth().background(tv.own.owntv.ui.theme.stageAccent.accent.copy(alpha = 0.32f)))</ID>
-    <ID>MaxLineLength:PanelWidthSettingsScreen.kt$Box(Modifier.weight(w.list.toFloat()).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f)))</ID>
-    <ID>MaxLineLength:PanelWidthSettingsScreen.kt$Box(Modifier.weight(w.preview.toFloat()).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.12f)))</ID>
+    <ID>MaxLineLength:PanelWidthSettingsScreen.kt$Box(Modifier.weight(w.list.toFloat()).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f)))</ID>
+    <ID>MaxLineLength:PanelWidthSettingsScreen.kt$Box(Modifier.weight(w.preview.toFloat()).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.12f)))</ID>
     <ID>MaxLineLength:PanelWidthSettingsScreen.kt$OwnTVIcon(OwnTVIcon.CHEVRON, if (value &lt; maximum) tv.own.owntv.ui.theme.StageColors.Muted else tv.own.owntv.ui.theme.StageColors.Dim, Modifier.size(20.mpx))</ID>
     <ID>MaxLineLength:PanelWidthSettingsScreen.kt$OwnTVIcon(OwnTVIcon.CHEVRON, if (value &gt; minimum) tv.own.owntv.ui.theme.StageColors.Muted else tv.own.owntv.ui.theme.StageColors.Dim, Modifier.size(20.mpx).graphicsLayer { rotationZ = 180f })</ID>
     <ID>MaxLineLength:PanelWidthSettingsScreen.kt$StepRow</ID>
@@ -4307,7 +4307,7 @@
     <ID>MaxLineLength:PlayerHudChrome.kt$Text(it, style = tv.own.owntv.ui.theme.stageText(22, 700), color = Color(0xFFFF8A80), maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:PlayerHudChrome.kt$Text(title ?: "", style = tv.own.owntv.ui.theme.stageText(25, 500), color = hudInk, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:PlayerHudChrome.kt$internal</ID>
-    <ID>MaxLineLength:PlayerHudChrome.kt$modifier = modifier.widthIn(max = if (guide != null) 420.dp else 340.dp).clip(RoundedCornerShape(14.dp)).background(hudShade(0.55f)).padding(14.dp)</ID>
+    <ID>MaxLineLength:PlayerHudChrome.kt$modifier = modifier.widthIn(max = if (guide != null) 420.dp else 340.dp).clip(RoundedCornerShape(4.dp)).background(hudShade(0.55f)).padding(14.dp)</ID>
     <ID>MaxLineLength:PlayerHudDialogs.kt$LazyColumn(state = state, modifier = Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.mpx), content = content)</ID>
     <ID>MaxLineLength:PlayerHudDialogs.kt$OptionRow(label = stringResource(R.string.common_off), selected = selectedIndex &lt; 0, modifier = if (focusOff) Modifier.focusRequester(focus) else Modifier, onClick = onOff)</ID>
     <ID>MaxLineLength:PlayerHudDialogs.kt$OptionRow(label = stringResource(mode.labelRes), selected = mode == current, modifier = if (index == selectedIndex) Modifier.focusRequester(focus) else Modifier, onClick = { onSelect(mode) })</ID>
@@ -4469,7 +4469,7 @@
     <ID>MaxLineLength:SearchScreen.kt$model = info.logoUrl</ID>
     <ID>MaxLineLength:SearchScreen.kt$modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.mpx, bottom = 20.mpx, end = 26.mpx)</ID>
     <ID>MaxLineLength:SearchScreen.kt$modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.mpx, bottom = 22.mpx, end = 26.mpx).height(110.mpx).fillMaxWidth(0.6f)</ID>
-    <ID>MaxLineLength:SearchScreen.kt$modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.mpx, top = 36.mpx).height(frameH - 72.mpx).clip(RoundedCornerShape(14.mpx))</ID>
+    <ID>MaxLineLength:SearchScreen.kt$modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.mpx, top = 36.mpx).height(frameH - 72.mpx).clip(RoundedCornerShape(4.mpx))</ID>
     <ID>MaxLineLength:SearchScreen.kt$private fun Entry.isResult()</ID>
     <ID>MaxLineLength:SearchScreen.kt$runCatching { listState.scrollToItem(entries.indexOfFirst { it.key == key }.coerceAtLeast(0)) }</ID>
     <ID>MaxLineLength:SearchScreen.kt$size = androidx.compose.ui.geometry.Size((x + w).coerceIn(0f, size.width) - x.coerceIn(0f, size.width), size.height)</ID>
@@ -5171,7 +5171,7 @@
     <ID>MaxLineLength:SportsMatchScreen.kt$MatchEvent.Kind.RED_CARD -&gt; Box(Modifier.size(14.mpx, 21.mpx).background(SportsLive, RoundedCornerShape(3.mpx)))</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$MatchEvent.Kind.YELLOW_CARD -&gt; Box(Modifier.size(14.mpx, 21.mpx).background(Color(0xFFFFD23F), RoundedCornerShape(3.mpx)))</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$MatchTab.TIMELINE -&gt; items((state.summary?.timeline ?: m.events).asReversed()) { e -&gt; TimelineRow(e, m) }</ID>
-    <ID>MaxLineLength:SportsMatchScreen.kt$Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(24.mpx)).padding(30.mpx)</ID>
+    <ID>MaxLineLength:SportsMatchScreen.kt$Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f), RoundedCornerShape(4.mpx)).padding(30.mpx)</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$Row</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$ScoreHeader(m, state.summary, hidden = state.config.spoilerFree &amp;&amp; !revealed, onReveal = { revealed = true })</ID>
     <ID>MaxLineLength:SportsMatchScreen.kt$SportsChip(if (filter.countries.isEmpty()) stringResource(R.string.sports_any_country) else filter.countries.joinToString(", "), on = filter.countries.isNotEmpty(), icon = OwnTVIcon.NETWORK, onClick = onOpen)</ID>
@@ -5359,12 +5359,12 @@
     <ID>MaxLineLength:StageControls.kt$.</ID>
     <ID>MaxLineLength:StageControls.kt$// The caret follows the text: dark on the light fill the field takes while it is chosen, the accent otherwise.</ID>
     <ID>MaxLineLength:StageControls.kt$Box(Modifier.size(9.mpx).drawBehind { drawBoxShadow(red, 10.mpx.toPx(), size.minDimension / 2f); drawCircle(red) })</ID>
-    <ID>MaxLineLength:StageControls.kt$Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(10.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx)</ID>
+    <ID>MaxLineLength:StageControls.kt$Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx)</ID>
     <ID>MaxLineLength:StageControls.kt$Text(label, style = stageText(textSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageControls.kt$Text(placeholder, style = stageText(textSize, 400), color = if (tvBox &amp;&amp; lit) SearchLitText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageControls.kt$Text(text, style = stageText(15, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageControls.kt$Text(text, style = stageText(size, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:StageControls.kt$modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.mpx)).padding(horizontal = 9.mpx, vertical = 5.mpx)</ID>
+    <ID>MaxLineLength:StageControls.kt$modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(4.mpx)).padding(horizontal = 9.mpx, vertical = 5.mpx)</ID>
     <ID>MaxLineLength:StageControls.kt$textStyle = stageText(textSize, 500).copy(color = if (lit &amp;&amp; (white || tvBox)) SearchLitText else StageColors.Text)</ID>
     <ID>MaxLineLength:StageDraw.kt$// `.mine.light .glass`: highlight white 90%, rim ink 7% (8% glass off), shadow rgb(20,40,32) 16% (14% off, 0 20 50).</ID>
     <ID>MaxLineLength:StageDraw.kt$if (bg.accentLight) light(accent, 0.15f, Offset(w * 0.08f, h * 0.04f), 900.mpx.toPx(), 620.mpx.toPx(), 0.62f)</ID>
@@ -5498,7 +5498,7 @@
     <ID>MaxLineLength:TimeWheel.kt$Text("▲", style = tv.own.owntv.ui.theme.stageText(14, 700), color = if (editing) a.accent else Color.Transparent)</ID>
     <ID>MaxLineLength:TimeWheel.kt$Text("▼", style = tv.own.owntv.ui.theme.stageText(14, 700), color = if (editing) a.accent else Color.Transparent)</ID>
     <ID>MaxLineLength:TimeWheel.kt$Text(value, style = tv.own.owntv.ui.theme.stageText(28, 800), color = if (editing) a.accent else tv.own.owntv.ui.theme.StageColors.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)</ID>
-    <ID>MaxLineLength:TimeWheel.kt$idle = if (editing) Modifier.background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(16.mpx)) else Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(16.mpx))</ID>
+    <ID>MaxLineLength:TimeWheel.kt$idle = if (editing) Modifier.background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(4.mpx)) else Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(4.mpx))</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$"(В ролях|Реж\\.|Режисс[её]ры?|Продюсеры?|Авторы сценария|Сценари[йс]ты?|Сценарий|Композиторы?|Операторы?|Художники?|Монтаж)\\s*:"</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$.</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$Column</ID>

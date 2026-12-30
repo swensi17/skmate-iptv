@@ -66,7 +66,6 @@ import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.RemoteShortcutPress
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.theme.gradientWash
 
 /**
@@ -124,7 +123,20 @@ private const val MAX_DIRECT_TUNE_DIGITS = 5
  *  Counted from the stall, which itself only starts once the buffer (~10s) has run dry. */
 private const val RECONNECT_NOTICE_AFTER_MS = 10_000L
 
-internal enum class HudDialog { NONE, AUDIO, SUBS, SPEED, ZOOM, QUALITY, VOLUME, SLEEP_TIMER, EPISODES, ABOUT, EXIT }
+internal enum class HudDialog {
+    NONE,
+    AUDIO,
+    SUBS,
+    SPEED,
+    ZOOM,
+    QUALITY,
+    VOLUME,
+    SLEEP_TIMER,
+    EPISODES,
+    ABOUT,
+    SKIPS,
+    EXIT,
+}
 
 /** What the top-left channel OSD shows for direct tune: the digits being typed, the channel a number
  *  resolved to, or a failure message. All three render as the same card as the channel OSD. */
@@ -270,6 +282,7 @@ fun PlayerHud(
     // The timeline, and whether the next reveal of the controls lands on it rather than Play.
     val seekFocus = remember { FocusRequester() }
     var focusSeekOnShow by remember { mutableStateOf(false) }
+    val wind = rememberFilmWind(player)
 
     // Next-episode countdown card (VOD queues only): appears in the last ~30s before the automatic
     // advance (which fires at duration − 8s), counts down to it, and offers Play now / Cancel.
@@ -611,6 +624,7 @@ fun PlayerHud(
                 }
             }
             .onPreviewKeyEvent { e ->
+            if (wind.holds(e)) return@onPreviewKeyEvent true
             // What a key the viewer gave a job can do now. Built here, on a press, and not in the composable's body:
             // that body is at the size where R8's output fails to load on Android 7 to 9.
             val abilities = {
@@ -879,28 +893,29 @@ fun PlayerHud(
                 }
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionUp -> { zap(1); true }
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionDown -> { zap(-1); true }
-                // Left/Right with the controls hidden: reveal them on the timeline and take the first
+                // A film with its controls hidden is wound under a clear picture: only a mark says how far.
+                !controlsVisible && error == null && !showNextCard && windsFilm(hasArchive, isLive, duration) &&
+                    wind.takes(e) -> true
+                // OK over a clear picture stops the film at once, the pause key and the space bar always.
+                error == null && !showNextCard && !inert && dialog == HudDialog.NONE &&
+                    windsFilm(hasArchive, isLive, duration) && wind.flips(e, controlsVisible || onToastOk != null) -> {
+                    controlsVisible = true
+                    wakeTick++
+                    true
+                }
+                // Left/Right on a channel with the controls hidden: reveal them on the timeline and take the first
                 // step, so the jump is seen and holding the key goes on scrubbing the bar itself. Physical
-                // keys, like the bars: left is back in time in every locale. A film always does this; a
-                // live channel only with its archive and the setting on — otherwise the lists below.
-                // Decided in the bottom bar's own order: a channel with an archive draws the live timeline
-                // even while rewound (when the engine is playing a file and calls it not live), so that
-                // is what the keys scrub; only without one does a film's seek bar apply.
+                // keys, like the bars: left is back in time in every locale. Only with its archive and the
+                // setting on, otherwise the lists below.
                 // Without programme data there is no timeline to rewind on: ◀ ▶ then open the lists, so the key
                 // never looks dead on a channel that has no guide.
                 !controlsVisible && error == null && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) &&
                     // Already in the archive: the keys move through it at once, without OK and the bar.
-                    leftRightSeeks(hasArchive, liveLeftRightRewinds, timeshiftOffset, isLive, duration) -> {
-                    val back = e.key == Key.DirectionLeft
-                    if (hasArchive) {
-                        scrubArchive(back, e.nativeKeyEvent.repeatCount)
-                    } else {
-                        val step = player.seekStepMs.value
-                        player.seekBy(if (back) -step else step)
-                    }
+                    leftRightSeeks(hasArchive, liveLeftRightRewinds, timeshiftOffset) -> {
+                    scrubArchive(e.key == Key.DirectionLeft, e.nativeKeyEvent.repeatCount)
                     focusSeekOnShow = true
                     controlsVisible = true
-                    if (tvLive && hasArchive) { tvSeek = true; seekOnBar = true }
+                    if (tvLive) { tvSeek = true; seekOnBar = true }
                     true
                 }
                 // The category list lives at logical Start; history lives at logical End.
@@ -921,6 +936,8 @@ fun PlayerHud(
                     .onKeyEvent { e -> if (e.type == KeyEventType.KeyDown && !inert && wakesPanel(e.key)) { controlsVisible = true; true } else false },
             )
         }
+
+        FilmOver(wind, controlsVisible, error == null, !inert && dialog == HudDialog.NONE && !showNextCard, playFocus)
 
         // Stream technical info — drawn over everything (and kept up even when the controls auto-hide), so
         // you can read live bitrate/buffer while watching. Toggled from the bottom bar's info button.
@@ -965,10 +982,11 @@ fun PlayerHud(
         // stop button one stray D-pad press from the middle of a programme is not a kindness.
         RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
 
-        // Paused: one calm mark in the middle.
+        // A channel paused: one calm mark in the middle, till the controls show it themselves. A film has none.
         val pausedByUser = startedPlaying && !isPlaying && !buffering
         val showPauseMark = pausedByUser && error == null && !inert
-        if (showPauseMark) {
+        val isChannel = isLive || hasArchive
+        if (showPauseMark && isChannel && !controlsVisible) {
             Box(Modifier.align(Alignment.Center).size(96.dp).background(Color(0x66000000), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
                 tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.PAUSE, Color.White, Modifier.size(44.dp))
             }
@@ -1345,7 +1363,7 @@ fun PlayerHud(
                     val waiting = providerBackOff != null
                     tv.own.owntv.ui.components.ChannelSpinner(tunedTitle.title, sizeDp = 48, waiting = waiting)
                 } else {
-                    OwnTVSpinner(sizeDp = 56)
+                    FilmSpinner()
                 }
                 val stalledSince = stalledSinceMs
                 if (providerBackOff == null && stalledSince != null) {
@@ -1420,7 +1438,7 @@ fun PlayerHud(
             programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
             onDismiss = { dialog = HudDialog.NONE },
         )
-        HudDialog.EPISODES, HudDialog.ABOUT -> filmDialog(dialog, player) { dialog = HudDialog.NONE }
+        HudDialog.EPISODES, HudDialog.ABOUT, HudDialog.SKIPS -> filmDialog(dialog, player) { dialog = HudDialog.NONE }
         HudDialog.EXIT -> exitFromPlayer { dialog = HudDialog.NONE }
         HudDialog.NONE -> Unit
     }

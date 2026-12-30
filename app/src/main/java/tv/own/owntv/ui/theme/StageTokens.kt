@@ -238,17 +238,17 @@ fun stageShadow(alpha: Float): Color = LocalStagePalette.current.shadow(alpha)
 
 /** Corner radii, in design pixels (rail, video, guide cell…). */
 object StageRadii {
-    val Sheet = 32.mpx
-    val Menu = 28.mpx
-    val Button = 16.mpx
-    val Row = 16.mpx
-    val Pill = 16.mpx
-    val Poster = 16.mpx
-    val SheetItem = 16.mpx
-    val Tool = 16.mpx
-    val MenuItem = 16.mpx
-    val Plate = 12.mpx
-    val Tag = 6.mpx
+    val Sheet = 4.mpx
+    val Menu = 4.mpx
+    val Button = 4.mpx
+    val Row = 4.mpx
+    val Pill = 4.mpx
+    val Poster = 4.mpx
+    val SheetItem = 4.mpx
+    val Tool = 4.mpx
+    val MenuItem = 4.mpx
+    val Plate = 4.mpx
+    val Tag = 4.mpx
 }
 
 /** The accent triple every Stage treatment is built from. */

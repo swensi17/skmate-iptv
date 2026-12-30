@@ -40,7 +40,7 @@ private val NoticeFill = androidx.compose.ui.graphics.Color(NOTICE_FILL_ARGB)
 private const val NOTICE_FILL_ARGB = 0xF53A3E44
 private const val NOTICE_MIN_WIDTH = 360
 private const val NOTICE_MAX_WIDTH = 760
-private const val NOTICE_RADIUS = 14
+private const val NOTICE_RADIUS = 4
 private const val NOTICE_PAD_H = 28
 private const val NOTICE_PAD_V = 14
 

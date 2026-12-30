@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skip_title">Hoppa över reklam och intron</string>
+    <string name="skip_tile">Hoppa över</string>
+    <string name="skip_auto">Allt automatiskt</string>
+    <string name="skip_ads">Bara reklam</string>
+    <string name="skip_intros">Bara intron</string>
+    <string name="skip_ask">Med en knapp</string>
+    <string name="skip_off">Aldrig</string>
+    <string name="skip_marks">Markeringar från SponsorBlock och TheIntroDB</string>
+    <string name="skip_part_ad">Hoppa över reklamen</string>
+    <string name="skip_part_intro">Hoppa över introt</string>
+    <string name="skip_part_recap">Hoppa över återblicken</string>
+    <string name="skip_now">Hoppa över</string>
+</resources>

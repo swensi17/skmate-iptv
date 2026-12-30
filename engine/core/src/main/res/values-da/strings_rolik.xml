@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="kino_more_from">Mere fra <xliff:g id="channel">%1$s</xliff:g></string>
+    <string name="kino_views_millions"><xliff:g id="number">%1$s</xliff:g> mio. visninger</string>
+    <string name="kino_views_thousands"><xliff:g id="number">%1$s</xliff:g> t. visninger</string>
+    <string name="kino_views">Visninger: <xliff:g id="number">%1$d</xliff:g></string>
+</resources>

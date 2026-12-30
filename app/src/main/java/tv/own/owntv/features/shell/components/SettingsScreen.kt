@@ -1862,7 +1862,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
             } == true
             tv.own.owntv.ui.stage.StageSurface(
                 onClick = { onSelect(channel) },
-                radius = 14.mpx,
+                radius = 4.mpx,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
                 modifier = Modifier.fillMaxWidth().height(roomFor(52.mpx, 18.mpxSp)),
             ) { focused ->
@@ -2575,8 +2575,8 @@ private fun FocusHighlightDialog(
         Column {
             Box(
                 Modifier.fillMaxWidth().height(roomFor(64.mpx, 19.mpxSp))
-                    .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(18.mpx))
-                    .border(widthDp.dp, ring, RoundedCornerShape(18.mpx)),
+                    .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(4.mpx))
+                    .border(widthDp.dp, ring, RoundedCornerShape(4.mpx)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(R.string.settings_focus_highlight_sample), style = tv.own.owntv.ui.theme.stageText(19, 700), color = tv.own.owntv.ui.theme.StageColors.Text)
@@ -3009,7 +3009,7 @@ private fun CatchupTimeDialog(
                 // ◀ ▶ move the offset by a quarter hour; clamped at the ends.
                 tv.own.owntv.ui.stage.StageSurface(
                     onClick = {},
-                    radius = 18.mpx,
+                    radius = 4.mpx,
                     focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
                     modifier = Modifier.fillMaxWidth()
                         .padding(top = 8.mpx).height(roomFor(72.mpx, 30.mpxSp)).onPreviewKeyEvent { e ->
