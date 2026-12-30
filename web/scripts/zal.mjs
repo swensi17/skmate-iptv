@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 const TV = "https://nutrokstore.xyz/skmate/tv/", PICTURES = "https://nutrokstore.xyz/skmate/tmdb/w342/";
 const MOST = 80 * 1024 * 1024, GAP_MS = 110, PAGE = 60;
 /** Больше ничего у каталога нет: новое поле сначала смотрит человек. */
-const TOP = ["v", "places", "studios", "sets", "films", "since", "tubes", "rows", "hid", "names"];
+const TOP = ["v", "places", "studios", "sets", "films", "since", "top", "tubes", "rows", "hid", "names"];
 const FILM = ["id", "k", "n", "y", "g", "c", "m", "r", "v", "h", "p", "b", "d", "s", "w", "o", "x", "yt", "u", "l", "rt", "rp"];
 const TUBE = ["id", "n", "p", "c", "g", "f", "v", "rt", "rp", "rn", "rv", "rvt", "rvp"];
 
