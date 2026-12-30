@@ -1215,11 +1215,11 @@ function ListSkeleton() {
     <div class="home-skel" aria-hidden="true">
       {Array.from({ length: 8 }, (_, i) => (
         <div class="home-skel-row" key={i}>
-          <i style={{ width: "40px", height: "16px", borderRadius: "8px" }} />
-          <i style={{ width: "76px", height: "54px", borderRadius: "12px" }} />
+          <i style={{ width: "40px", height: "16px", borderRadius: "4px" }} />
+          <i style={{ width: "76px", height: "54px", borderRadius: "4px" }} />
           <span>
-            <i style={{ width: "220px", height: "18px", borderRadius: "9px" }} />
-            <i style={{ width: "300px", height: "12px", borderRadius: "6px", marginTop: "8px" }} />
+            <i style={{ width: "220px", height: "18px", borderRadius: "4px" }} />
+            <i style={{ width: "300px", height: "12px", borderRadius: "4px", marginTop: "8px" }} />
           </span>
         </div>
       ))}

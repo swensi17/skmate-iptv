@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { Icon, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
+import { Marquee } from "./ChannelRow";
 import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
 import { SeekTimeline } from "./SeekTimeline";
 import { StreamCorner } from "./StreamCorner";
@@ -34,6 +35,8 @@ export function FilmHud(p: {
   onPick: (ms: number) => void;
   prev: { label: string; run: () => void } | null;
   next: { label: string; run: () => void } | null;
+  /** A channel's video: the keys go to the videos beside it, ◀ ▶ on the timeline still wind. */
+  inList?: boolean;
   onStartOver: () => void;
   /** Fading out. */
   out: boolean;
@@ -45,8 +48,8 @@ export function FilmHud(p: {
     const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
     return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width)));
   };
-  const key = (id: string, icon: string, label: string, run: () => void) => (
-    <button class="tp-key" data-focus={id} aria-label={label} onClick={run}><TransportIcon name={icon} /></button>
+  const key = (id: string, icon: string, label: string, run: (() => void) | undefined) => (
+    <button class="tp-key" data-focus={id} aria-label={label} disabled={!run} onClick={run}><TransportIcon name={icon} /></button>
   );
   const place = known ? `${hms(at)} / ${hms(p.duration)}` : null;
   // A phone has no room beside the keys: there the place reached stands in the line under the title.
@@ -61,7 +64,7 @@ export function FilmHud(p: {
       </div>
       <div class="tb-col" data-text={String(p.textSize)}>
         {p.clock === 2 ? <StreamCorner place={2} /> : null}
-        <div class="tb-title">{p.title}</div>
+        <Marquee class="tb-title" text={p.title} on={!p.out} endless />
         {p.subtitle || beside ? (
           <div class="tb-line">
             {p.subtitle ? <span class="tb-ch"><span class="tb-ch-name">{p.subtitle}</span></span> : null}
@@ -77,13 +80,16 @@ export function FilmHud(p: {
             onPointerCancel={() => setDrag(null)} />
         ) : null}
         <div class="tp-row tp-row3" role="toolbar">
-          <span class="tpk-side">{place && !phone ? <span class="tp-time">{place}</span> : null}</span>
+          <span class="tpk-side">{place && !phone ? (
+            // A step left of the keys; OK there lights the dot of the timeline, and the arrows move it.
+            <button class="tp-time" data-focus="vod-time" aria-label={place} onClick={(e) => ((e.currentTarget as HTMLElement).closest(".tb-col")?.querySelector("[data-focus=tp-bar]") as HTMLElement | null)?.focus()}>{hms(at)}<i>/ {hms(p.duration)}</i></button>
+          ) : null}</span>
           <span class="tpk-mid">
-            {p.prev ? key("vod-prev", "prev", p.prev.label, p.prev.run) : null}
-            {key("vod-back", "back", "◀◀", () => p.onWind(false))}
+            {p.prev || p.inList ? key("vod-prev", "prev", p.prev?.label ?? "", p.prev?.run) : null}
+            {p.inList ? null : key("vod-back", "back", "◀◀", () => p.onWind(false))}
             {key("vod-play", p.paused ? "play" : "pause", t(p.paused ? "playerPlay" : "playerPause"), p.onPlayPause)}
-            {key("vod-fwd", "fwd", "▶▶", () => p.onWind(true))}
-            {p.next ? key("vod-next", "next", p.next.label, p.next.run) : null}
+            {p.inList ? null : key("vod-fwd", "fwd", "▶▶", () => p.onWind(true))}
+            {p.next || p.inList ? key("vod-next", "next", p.next?.label ?? "", p.next?.run) : null}
           </span>
           {/* Where the channels' player has it for a recording: at the right end, its words under it while it is chosen. A phone
               has no room for it beside five keys: there the timeline is drawn to its start. */}

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
-import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, OURS, ownFilms, picked, rowsOf, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
+import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, OURS, ownFilms, picked, rowsOf, shelfHere, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
@@ -93,6 +93,9 @@ function Strip(p: { id: string; name: string; full: boolean; children: Component
   );
 }
 
+/** The category holds more than its row shows. */
+const moreInside = (row: KinoRow): boolean => { const x = row.tube; if (!x) return false; const own = new Set((x.films ?? []).map((it) => it.id)); return x.count + own.size > row.items.filter((it) => isClip(it) || own.has(it.id)).length; };
+
 /** One row: its cards are made once it is near the window, and go with it. */
 function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -110,11 +113,11 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
       <Strip id={p.row.id} name={p.row.name} full={near}>
         {!near ? null : "tiles" in p.row ? p.row.tiles.map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
           : p.row.items.map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
-        {near && "tube" in p.row && p.row.tube && p.row.tube.count > p.row.items.length ? (
+        {near && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
           <button class="kn-card kn-w kn-all" data-focus={`kn-${p.row.id}-all`} onClick={() => p.onTube((p.row as KinoRow).tube as KinoTube)}>
             <span class="kn-pic">
               {p.row.items.slice(0, 1).map((it) => <img key={it.id} src={it.poster} alt="" loading="lazy" decoding="async" />)}
-              <span class="kn-veil"><b>{kinoWords().clips}</b><span>{p.row.tube.count}</span></span>
+              <span class="kn-veil"><b>{p.row.tube.count > 0 ? kinoWords().clips : kinoWords().all}</b><span>{p.row.tube.count + (p.row.tube.films?.length ?? 0)}</span></span>
             </span>
           </button>
         ) : null}
@@ -210,7 +213,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   /** The films with the newest videos of the channels: a genre or a type looks through both. */
   const pool = useMemo(() => (films && hall?.tubes && off.indexOf("studios") < 0 ? films.filter((it) => !(it.kino.w === "mine" && isKnownClip(hall, it))).concat(...hall.tubes.map((x) => tubeHere(x) as KinoItem[])) : films), [films, hall, off, tubeRound]);
   const q = query.trim().toLowerCase().replace(/ё/g, "е");
-  const grid = useMemo(() => (tube ? tubeHere(tube).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : pool && (isPicked({ ...pick, tube: null }) || q) ? picked(pool, pick, p.marked).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [pool, pick, q, pick.cat === FAVS ? p.marked : null, tube, tubeRound]);
+  const grid = useMemo(() => (tube ? shelfHere(tube).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : pool && (isPicked({ ...pick, tube: null }) || q) ? picked(pool, pick, p.marked).filter((it) => !q || it.name.toLowerCase().replace(/ё/g, "е").indexOf(q) >= 0) : null), [pool, pick, q, pick.cat === FAVS ? p.marked : null, tube, tubeRound]);
   /** A page of the channel, read as its end comes near; a search looks through all of it. */
   const more = () => {
     if (!tube) return;
