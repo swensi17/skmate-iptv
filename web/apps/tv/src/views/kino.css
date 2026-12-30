@@ -38,7 +38,7 @@
 .stage-wide .kn-strip { margin: 0 calc(-36px - var(--stage-side, 0px)); padding-left: calc(36px + var(--stage-side, 0px)); }
 .kn-row.kn-v .kn-strip { min-height: 386px; }
 .kn-row.kn-t .kn-strip { min-height: 386px; }
-.kn-row.kn-w .kn-strip { min-height: 300px; }
+.kn-row.kn-w .kn-strip { min-height: 312px; }
 .kn-row.kn-b .kn-strip { min-height: 354px; }
 .kn-row.kn-c .kn-strip { min-height: 204px; }
 .kn-row.kn-s .kn-strip { min-height: 146px; }

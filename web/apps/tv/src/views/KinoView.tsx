@@ -187,7 +187,9 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     stood.rows = Array.from(page?.querySelectorAll<HTMLElement>("[data-row]") ?? []).filter((x) => { const r = x.getBoundingClientRect(); return !!at && r.top < at.bottom && r.bottom > at.top; }).map((x) => x.dataset.row!);
   }; }, []);
   const compact = useLayout().layout === "compact";
-  const keys = useMemo(kinoKeys, []);
+  const flat = useRef(compact);
+  flat.current = compact;
+  const keys = useMemo(() => kinoKeys(() => root.current, () => flat.current), []);
   const load = () => { setFailed(false); kinoHall().then(setHall, () => setFailed(true)); };
   /** "Retry" goes from the page once pressed: the remote stands on the filters, not on nothing. */
   const again = () => { load(); setTimeout(() => focusFirst(root.current?.closest(".kino") ?? document, "kn-f-from"), 0); };
@@ -369,7 +371,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     </>
   );
   return (
-    <div class="screen kino" onKeyDownCapture={keys.onKeyDown} onWheel={keys.onWheel}>
+    <div class="screen kino" onKeyDownCapture={keys.onKeyDown} onWheel={keys.onWheel} onFocusIn={keys.onFocusIn}>
       {compact ? null : head}
     <div class="kn-page" ref={root} onScroll={() => { if (root.current) stood.top = root.current.scrollTop; if (tube && grid) wantMore.current?.(); }}>
       {compact ? head : null}
