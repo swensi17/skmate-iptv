@@ -1520,7 +1520,7 @@ def kino30():
     for i in range(24):
         key(20,wait=1.2); f=focused(); seen.append(f[:60])
         if i<8 or i%5==0: snap(f'kn-row{i}')
-        if f==was: break
+        if f and f==was: break
         was=f
     say('down',seen); ok('the cursor goes down the rows',len(set(seen))>10,len(set(seen))); memory('kn-foot')
     for i in range(len(seen)+2): key(19,wait=.35)

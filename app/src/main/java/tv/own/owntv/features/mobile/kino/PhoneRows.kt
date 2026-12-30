@@ -44,6 +44,7 @@ import tv.own.owntv.features.kino.KinoPlace
 import tv.own.owntv.features.kino.KinoPlaceNumber
 import tv.own.owntv.features.kino.KinoShade
 import tv.own.owntv.features.kino.KinoViewModel
+import tv.own.owntv.features.kino.firstCard
 import tv.own.owntv.features.kino.kinoFanArt
 import tv.own.owntv.features.kino.kinoStillArt
 import tv.own.owntv.features.kino.kinoStudioArt
@@ -79,11 +80,7 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
             }
         }
         items(rows, key = { it.key }, contentType = { it.look }) { row ->
-            val head = when (row) {
-                is KinoFilms -> row.items.firstOrNull()?.key
-                is KinoTiles -> row.tiles.firstOrNull()?.id
-            }
-            Strip(row.key, row.named(), place, head) {
+            Strip(row.key, row.named(), place, row.firstCard()) {
                 when (row) {
                     is KinoFilms -> items(row.items, key = { it.key }) { film ->
                         FilmCard(film, row.look, row.items.indexOf(film) + 1) { onFilm(film) }
