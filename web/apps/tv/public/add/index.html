@@ -338,8 +338,10 @@
     $("tabf").hidden = !on; seg.classList.toggle("three", on);
   }
   function fileSaid(k) { $("e-file").textContent = k ? say(k) : ""; $("e-file").hidden = !k; $("pickf").classList.toggle("bad", !!k); }
-  /** The text of a playlist: UTF-8, or the old Russian encoding many of them still have. */
+  /** The text of a playlist: UTF-8, Notepad's "Unicode", or the old Russian encoding many of them still have. */
   function decode(buf) {
+    var b = new Uint8Array(buf, 0, Math.min(4, buf.byteLength)), wide = b[0] === 0xff && b[1] === 0xfe || b[0] && b[1] === 0 ? "utf-16le" : b[0] === 0xfe && b[1] === 0xff || b[0] === 0 && b[1] ? "utf-16be" : "";
+    if (wide) return new TextDecoder(wide).decode(buf);
     try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { return new TextDecoder("windows-1251").decode(buf); }
   }
   function takeFile(f) {

@@ -3,7 +3,7 @@ import { asKind, guidesInHeader, kindOf, parseM3UChunked, type Channel, type Pla
 import { t, type Key } from "../i18n";
 import { bigGet, cacheAt, cacheDrop, cacheGet, cacheOld, cachePut, cacheStale, fetchPlaylist, playlistDue, PlaylistError } from "./fetchPlaylist";
 import { playlistOpener } from "./guideTransport";
-import { fileDrop, fileGet, filePut, isLocal, localUrl, readPlaylistFile } from "./localFiles";
+import { fileDrop, fileGet, fileKeep, isLocal, localUrl, readPlaylistFile } from "./localFiles";
 import { desktop } from "./desktop";
 import { note } from "./journal";
 import { textOf } from "./textOf";
@@ -335,7 +335,7 @@ export function usePlaylists(every = -1) {
     const { name, ok } = readPlaylistFile(fileName, text);
     if (!ok) { note("file", fileShape(fileName, text)); return t("srcFileBad"); }
     const url = localUrl();
-    try { await filePut(url, text); } catch (e) { note("file", `could not keep ${text.length} chars: ${String((e as { message?: string } | null)?.message ?? e)}`); return t("srcFileBad"); }
+    try { await fileKeep(url, text); } catch (e) { note("file", `could not keep ${text.length} chars: ${String((e as { message?: string } | null)?.message ?? e)}`); return t("fxTooBig"); }
     setStore((s) => {
       const list = addPlaylist(s.list, url, given?.trim() || name, kind);
       return { list, activeId: list.find((p) => p.url === url)?.id ?? s.activeId };

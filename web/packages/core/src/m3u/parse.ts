@@ -180,7 +180,7 @@ export function plainPlaylist(text: string): string {
   if (t.charCodeAt(0) === 0xfffd && t.charCodeAt(1) === 0xfffd) t = t.slice(2);
   if (t.length > 2 && t.charCodeAt(1) === 0 && t.charCodeAt(0) !== 0) t = t.replace(/\u0000/g, "");
   else if (t.length > 2 && t.charCodeAt(0) === 0 && t.charCodeAt(1) !== 0) t = t.replace(/\u0000/g, "");
-  if (t.indexOf("\n") < 0 && t.indexOf("\r") >= 0) t = t.replace(/\r/g, "\n");
+  if (t.indexOf("\r") >= 0) t = t.indexOf("\n") < 0 ? t.replace(/\r/g, "\n") : t.replace(/\r(?=#|https?:)/gi, "\n"); // glued of two files, only a part has them
   return t;
 }
 
@@ -192,6 +192,8 @@ export function m3uStart(text: string): M3UState {
 function m3uLine(st: M3UState, raw: string): void {
   let line = raw.trim();
   if (line === "") return;
+  // Written by hand: "#extinf:", "#EXTINF :" (#6293).
+  if (line.charCodeAt(0) === 35 && !line.startsWith("#EXTINF:")) line = line.replace(/^#ext(m3u|inf|grp|vlcopt)\b(?:\s*:)?/i, (_, w: string) => `#EXT${w.toUpperCase()}${/m3u/i.test(w) ? "" : ":"}`);
   if (line.startsWith("#EXTM3U")) {
     const h = attrs(line);
     st.headerCorrection = correctionMinutes(h["catchup-correction"]);
