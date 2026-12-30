@@ -14,7 +14,7 @@ jobs:
       - run: npm ci
       - run: |
           cp -r proba /tmp/proba; git checkout -q -f 7df000d4
-          npm run build > /tmp/b.log 2>&1 && npm run build:old >> /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }
+          (cd apps/tv && npx vite build --mode old --sourcemap && npx vite build --sourcemap) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }
           cp -r apps/tv/dist-old /tmp/d-old; cp -r apps/tv/dist /tmp/d-norm
       - run: |
           cd /tmp; B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
@@ -26,12 +26,16 @@ jobs:
           for n in 53 56 63; do docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp/dom -v /tmp:/tmp staryi /tmp/cr-$n/chrome-linux/chrome --version || true; done
       - run: |
           cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4; google-chrome --version
+          for v in 53 56 63; do CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh PROF=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm prof-c$v z-prof-c$v.json < /dev/null || true; docker kill staryi-$((9300+v)) 2>/dev/null || true; sleep 2; done
+          CRV=53 DPORT=9353 CHROME=/tmp/staryi.sh PROF=1 VAR=noguide timeout 420 node proba/zapusk.mjs /tmp/d-norm prof-c53-bezgida z-prof-c53-bezgida.json < /dev/null || true; docker kill staryi-9353 2>/dev/null || true; sleep 2
+          PROF=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm prof-new z-prof-new.json < /dev/null || true
+          for f in prof-c53 prof-c53-bezgida prof-c56 prof-c63 prof-new; do node proba/funkcii.mjs /tmp/d-norm $GITHUB_WORKSPACE/web $f.cpuprofile || true; done
           for n in 1 2 3; do
-            for v in 53 56 63; do CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm c$v-norm-$n z-c$v-norm-$n.json < /dev/null || tail -5 cr-$v.log; docker kill staryi-$((9300+v)) 2>/dev/null; sleep 1; done
-            CRV=53 DPORT=9353 CHROME=/tmp/staryi.sh USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-old c53-old-$n z-c53-old-$n.json < /dev/null || true; docker kill staryi-9353 2>/dev/null; sleep 1
+            for v in 53 56 63; do CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm c$v-norm-$n z-c$v-norm-$n.json < /dev/null || tail -5 cr-$v.log; docker kill staryi-$((9300+v)) 2>/dev/null || true; sleep 2; done
+            CRV=53 DPORT=9353 CHROME=/tmp/staryi.sh USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-old c53-old-$n z-c53-old-$n.json < /dev/null || true; docker kill staryi-9353 2>/dev/null || true; sleep 2
             USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-norm new-norm-$n z-new-norm-$n.json < /dev/null || true
             USE=1 timeout 420 node proba/zapusk.mjs /tmp/d-old new-old-$n z-new-old-$n.json < /dev/null || true
           done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: chromium, path: "/tmp/*.jpg\n/tmp/z-*.json\n/tmp/cr-*.log" }
+        with: { name: chromium, path: "/tmp/*.jpg\n/tmp/z-*.json\n/tmp/cr-*.log\n/tmp/*.cpuprofile" }

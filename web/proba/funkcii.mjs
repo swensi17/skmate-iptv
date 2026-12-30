@@ -4,7 +4,10 @@ const [dist, web, ...files] = process.argv.slice(2), need = createRequire(path.r
 const maps = new Map(), code = new Map(), find = (n) => { for (const d of ["assets", "."]) { const f = path.join(dist, d, n); if (fs.existsSync(f)) return f; } return null; };
 const load = (n) => { if (maps.has(n)) return maps.get(n); const f = find(n); let m = null; if (f) { code.set(n, fs.readFileSync(f, "utf8").split("\n")); for (const g of [f + ".map", f.replace(/\.chunk$/, ".js.map")]) if (fs.existsSync(g)) { m = new TraceMap(JSON.parse(fs.readFileSync(g, "utf8"))); break; } } maps.set(n, m); return m; };
 for (const file of files) {
-  const p = JSON.parse(fs.readFileSync(file)), by = new Map(p.nodes.map((n) => [n.id, n])), up = new Map(); for (const n of p.nodes) for (const c of n.children ?? []) up.set(c, n.id);
+  const p = JSON.parse(fs.readFileSync(file));
+  if (p.head) { p.nodes = []; const go = (n) => { p.nodes.push({ id: n.id, callFrame: { functionName: n.functionName ?? n.callFrame?.functionName ?? "", url: n.url ?? n.callFrame?.url ?? "", lineNumber: n.callFrame?.lineNumber ?? n.lineNumber, columnNumber: n.callFrame?.columnNumber ?? n.columnNumber }, children: (n.children ?? []).map((c) => c.id) }); (n.children ?? []).forEach(go); }; go(p.head); }
+  if (!p.timeDeltas && p.timestamps) p.timeDeltas = p.timestamps.map((x, i) => i ? x - p.timestamps[i - 1] : 0);
+  const by = new Map(p.nodes.map((n) => [n.id, n])), up = new Map(); for (const n of p.nodes) for (const c of n.children ?? []) up.set(c, n.id);
   const memo = new Map(), who = (n) => { if (memo.has(n.id)) return memo.get(n.id); const c = n.callFrame, u = (c.url || "").split("/").pop().split("?")[0]; let r;
     if (!u) r = { k: c.functionName || "(anon)", s: c.functionName.startsWith("(") ? c.functionName : "(движок)" };
     else { const m = load(u), o = m ? originalPositionFor(m, { line: c.lineNumber + 1, column: c.columnNumber }) : null;
