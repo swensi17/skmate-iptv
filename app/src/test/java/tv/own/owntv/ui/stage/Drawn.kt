@@ -11,7 +11,15 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.unit.Density
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.annotation.DelicateCoilApi
+import coil3.asImage
+import coil3.decode.DataSource
+import coil3.intercept.Interceptor
+import coil3.request.SuccessResult
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertTrue
 
 /** What the screen of a test looks like, pixel by pixel. For tests with the native graphics alone. */
@@ -35,5 +43,19 @@ internal fun Bitmap.isAt(x: Int, y: Int, colour: Color, what: String = "") {
     assertTrue("$what at $x,$y: ${Integer.toHexString(seen)}, not ${Integer.toHexString(asked)}", apart <= NEAR)
 }
 
+/** Every picture is of one [colour] and is there at once; [onAsk] is told what was asked for. */
+@OptIn(DelicateCoilApi::class)
+internal fun AndroidComposeTestRule<*, out ComponentActivity>.plainPictures(colour: Color, onAsk: (Any) -> Unit = {}) {
+    val picture = Bitmap.createBitmap(PLAIN, PLAIN, Bitmap.Config.ARGB_8888).apply { eraseColor(colour.toArgb()) }.asImage()
+    val answer = Interceptor { chain ->
+        onAsk(chain.request.data)
+        SuccessResult(picture, chain.request, DataSource.MEMORY)
+    }
+    SingletonImageLoader.setUnsafe(
+        ImageLoader.Builder(activity).coroutineContext(Dispatchers.Main.immediate).components { add(answer) }.build(),
+    )
+}
+
+private const val PLAIN = 4
 private const val DENSITY = 1.8f
 private const val NEAR = 2

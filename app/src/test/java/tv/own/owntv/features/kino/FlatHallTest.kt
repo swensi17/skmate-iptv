@@ -1,7 +1,6 @@
 package tv.own.owntv.features.kino
 
 import android.app.Application
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,18 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
-import coil3.asImage
-import coil3.decode.DataSource
-import coil3.intercept.Interceptor
-import coil3.request.SuccessResult
-import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,6 +33,7 @@ import tv.own.owntv.core.kino.KinoTube
 import tv.own.owntv.ui.stage.Stage
 import tv.own.owntv.ui.stage.drawn
 import tv.own.owntv.ui.stage.isAt
+import tv.own.owntv.ui.stage.plainPictures
 import tv.own.owntv.ui.theme.contrast
 import tv.own.owntv.ui.theme.mpx
 
@@ -54,21 +47,8 @@ class FlatHallTest {
     val screen = createAndroidComposeRule<ComponentActivity>()
     private val asked = mutableListOf<Any>()
 
-    /** Every picture is one colour and is there at once. */
     @Before
-    fun pictures() {
-        val picture = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).apply { eraseColor(Picture.toArgb()) }.asImage()
-        SingletonImageLoader.setUnsafe(
-            ImageLoader.Builder(screen.activity).coroutineContext(Dispatchers.Main.immediate).components {
-                add(
-                    Interceptor { chain ->
-                        asked += chain.request.data
-                        SuccessResult(picture, chain.request, DataSource.MEMORY)
-                    },
-                )
-            }.build(),
-        )
-    }
+    fun pictures() = screen.plainPictures(Picture) { asked += it }
 
     @After
     fun noPictures() = SingletonImageLoader.reset()

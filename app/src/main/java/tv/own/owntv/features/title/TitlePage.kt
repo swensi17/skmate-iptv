@@ -97,10 +97,15 @@ internal fun TitlePage(
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val across = maxWidth
                 val tall = maxHeight
-                BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
+                val small = if (DevicePerf.lite) SmallPicture(across) else null
+                if (small != null) {
+                    TitlePicture(ui, series = false, small, Modifier.goesWith(list), clip)
+                } else {
+                    BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
+                }
                 TitleList(list) {
                     item(key = "head") {
-                        Head(ui, actions.watched == true, across, tall) {
+                        Head(ui, actions.watched == true, across, tall, small) {
                             // Back from the film the cursor is on the button, not on a poster it was on before.
                             val leave = { from: Long ->
                                 more?.place?.at = null
@@ -192,25 +197,36 @@ internal fun BoxScope.BackdropBehind(
     clip: FilmTrailer? = null,
 ) = TitleBackdrop(
     url, page, shade,
-    Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).graphicsLayer {
-        translationY = if (list.firstVisibleItemIndex == 0) -list.firstVisibleItemScrollOffset.toFloat() else -size.height
-    },
+    Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).goesWith(list),
     clip,
 )
 
-/** The poster and beside it the buttons at its foot with the words right over them: what comes later grows upwards. */
+/** Up with the head of the page as it scrolls, and not drawn at all once the head is gone. */
+private fun Modifier.goesWith(list: LazyListState) = graphicsLayer {
+    val isNear = list.firstVisibleItemIndex == 0
+    alpha = if (isNear) 1f else 0f
+    translationY = if (isNear) -list.firstVisibleItemScrollOffset.toFloat() else 0f
+}
+
+/**
+ * The poster and beside it the buttons at its foot with the words right over them: what comes later grows upwards. With
+ * a [small] picture in the corner the words end before it, and the poster is left out.
+ */
 @Composable
-private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, buttons: @Composable () -> Unit) {
+private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, small: SmallPicture?, buttons: @Composable () -> Unit) {
     val poster = min(POSTER.mpx, min(across * POSTER_ACROSS, tall * POSTER_HIGH / POSTER_TALL))
     Row(
         Modifier.fillMaxWidth().padding(start = across * EDGE, end = across * EDGE, top = tall * HEAD_TOP),
         horizontalArrangement = Arrangement.spacedBy(across * GAP),
     ) {
-        if (!ui.isClip) TitlePoster(ui.poster, series = false, poster)
+        if (!ui.isClip && small == null) TitlePoster(ui.poster, series = false, poster)
+        val room = if (small == null) Modifier else Modifier.widthIn(max = small.words - across * EDGE)
         Column(Modifier.weight(1f).widthIn(max = 1160.mpx).heightIn(min = poster * POSTER_TALL), Arrangement.Bottom) {
-            TitleOrigin(ui, Modifier.padding(bottom = 8.mpx))
-            TitleName(ui.title, NAME)
-            TitleLines(ui, Modifier.padding(top = 14.mpx, bottom = BUTTONS_UNDER.mpx), watched = watched)
+            Column(room) {
+                TitleOrigin(ui, Modifier.padding(bottom = 8.mpx))
+                TitleName(ui.title, NAME)
+                TitleLines(ui, Modifier.padding(top = 14.mpx, bottom = BUTTONS_UNDER.mpx), watched = watched)
+            }
             buttons()
         }
     }
