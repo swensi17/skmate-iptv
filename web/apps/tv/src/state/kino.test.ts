@@ -184,4 +184,23 @@ describe("каналы YouTube", () => {
     const one = { item: { url: "yt:a" }, n: 1 }, same = { item: { url: "yt:a" }, n: 2 }, show = { item: {}, n: 3 };
     expect(k.begunOnce([one, same, show, show]).map((r) => r.n)).toEqual([1, 3, 3]);
   });
+  it("a server that never answers ends as a failure, and the next question is a new one", async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined });
+    let n = 0;
+    vi.stubGlobal("fetch", () => { n++; return new Promise(() => undefined); });
+    const k = await import("./kino");
+    const said = k.kinoHall().then(() => "here", () => "failed"), news = k.kinoNews().then(() => "here", () => "failed");
+    await vi.advanceTimersByTimeAsync(21_000);
+    expect(await said).toBe("failed");
+    await vi.advanceTimersByTimeAsync(21_000);
+    expect(await news).toBe("failed");
+    const before = n;
+    void k.kinoNews().catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(n).toBe(before + 1);
+    await vi.advanceTimersByTimeAsync(60_000);
+    vi.useRealTimers(); vi.unstubAllGlobals();
+  });
 });

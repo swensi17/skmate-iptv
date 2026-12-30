@@ -66,7 +66,18 @@ export function clipItem([key, name, seconds, at, own]: Clip, all: string[] = []
 /** A video of a channel is no film: no film's facts are asked for it. */
 export const isClip = (it: object): boolean => (it as { kino?: KinoFilm }).kino?.w === TUBE;
 
-const asked = (url: string): Promise<string> => fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); });
+/** So long is waited for the server's answer, and for the whole of it: the page then says so and asks again by itself. */
+const ANSWER_MS = 20_000, WHOLE_MS = 90_000;
+const asked = (url: string): Promise<string> => new Promise((ok, no) => {
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const give = () => { no(new Error("no answer")); try { ctl?.abort(); } catch { /* ended */ } };
+  let timer = setTimeout(give, ANSWER_MS);
+  (ctl ? fetch(url, { signal: ctl.signal }) : fetch(url)).then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    clearTimeout(timer); timer = setTimeout(give, WHOLE_MS);
+    return r.text();
+  }).then((text) => { clearTimeout(timer); ok(text); }, (e) => { clearTimeout(timer); no(e); });
+});
 /** One of the hall's files on the server by its name. */
 export const askServer = (name: string): Promise<string> => asked(SERVER + name);
 const twoOf = (n: number): string => (n < 10 ? `0${n}` : String(n));
