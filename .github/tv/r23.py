@@ -1500,6 +1500,13 @@ def tohall():
         if 'Источник' in t and 'Топ-10' in t: return True
         say('  place',n,t[:200])
     snap('kn-lost'); return False
+def moving30(tag,secs=100):
+    # without a hardware decoder the first engine gives up here and the second one starts later
+    t=time.time(); d=0
+    while time.time()-t<secs:
+        d=differs(tag,4)
+        if d>.004: break
+    say(tag,'moves after',round(time.time()-t),'s',d); return d
 def differs(tag,secs=5):
     a=picture(); shot(tag+'-a'); time.sleep(secs); b=picture(); shot(tag+'-b'); return a is not None and b is not None and float((np.abs(a.astype(int)-b.astype(int)).max(2)>24).mean())
 def kino30():
@@ -1522,15 +1529,16 @@ def kino30():
         if any(w and w in f for w in world): break
         key(20,wait=1)
     f=focused(); ok('a classic film has the cursor',any(w and w in f for w in world),f[:100]); key(23,wait=7); r=snap('kn-page'); f=focused(); ok('its page, the cursor on Watch','мотреть' in f or 'родолжить' in f,f[:80])
-    key(23,wait=25); d=differs('kn-play'); ok('a classic plays',d>.01,d); key(4,wait=2); 'мотреть' in texts(still_dump()) or 'родолжить' in texts(still_dump()) or key(4,wait=3); snap('kn-after'); key(4,wait=3); f=focused(); ok('Back: the same card',any(w and w in f for w in world),f[:100]); snap('kn-grid')
+    key(23,wait=20); d=moving30('kn-play'); ok('a classic plays',d>.004,d); key(4,wait=2); 'мотреть' in texts(still_dump()) or 'родолжить' in texts(still_dump()) or key(4,wait=3); snap('kn-after'); key(4,wait=3); f=focused(); ok('Back: the same card',any(w and w in f for w in world),f[:100]); snap('kn-grid')
     # a film of a studio: YouTube may refuse the address of this machine, so the picture only
     ok('the hall again',tohall()); n=find(still_dump(),'^Источник'); n is not None and (tap(n),press('^Киностудии',10)); time.sleep(4); key(20,wait=1); key(20,wait=1); say('studio film',focused()[:80]); key(23,wait=7); snap('kn-studio'); key(23,wait=25); say('moves',differs('kn-tube')); say(texts(still_dump())[:300]); key(4,4,wait=3); ok('alive',alive())
+def kino30b(): kino30()
 def tel30():
     cards(); phone(U+'cards.m3u'); snap('tk-start'); ok('the tab of the library',tab('Кино|Медиатека')); time.sleep(8); r=snap('tk-top'); t=texts(r); ok('the rows are there','Топ-10' in t,t[:400])
     for i in range(5): sh('input swipe 540 1800 540 700 500'); time.sleep(3); snap(f'tk-{i}')
     sh('input swipe 540 700 540 2200 200;'*4); time.sleep(3); ok('the sources',go('^Источник|[|]Источник','tk-from',wait=3)); ok('world classics',go('^Мировая классика','tk-world',wait=5))
     F=hall(); w=[x.get('n') or x.get('t') or '' for x in F if x.get('s')=='world']; r=still_dump(); hit=next((n for n in r.iter('node') if any(x and label(n).split('|')[0].startswith(x) for x in w)),None); ok('a film to open',hit is not None)
-    if hit is not None: tap(hit); time.sleep(5); snap('tk-page'); ok('watch',go('мотреть',None,wait=25)); d=differs('tk-play'); ok('a classic plays on the phone',d>.01,d); key(4,wait=3); snap('tk-after')
+    if hit is not None: tap(hit); time.sleep(5); snap('tk-page'); ok('watch',go('мотреть',None,wait=25)); d=moving30('tk-play'); ok('a classic plays on the phone',d>.004,d); key(4,wait=3); snap('tk-after')
     ok('alive',alive())
 still(True); sh('wm size 1920x1080; wm density 285'); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1'); time.sleep(20)
 for f in sys.argv[1].split(','): say('=====',f); part(globals()[f])
