@@ -12,9 +12,10 @@ const quiet = async (ms = 900, most = 40000) => { const t = Date.now(); let last
 /** What a piece of use costs: tasks, frames, style and layout. */
 const seg = async (name, f) => {
   if (only && !only.test(name)) { await f(); return; }
-  await quiet(); await q(`__m.long=[];__m.fr=[];__m.on=true;0`); const a = await pm(); if (prof) { await L.send("Profiler.start"); } const t = Date.now();
+  await quiet(); await q(`__m.long=[];__m.fr=[];__m.on=true;0`); const a = await pm(); if (prof === "prof") { await L.send("Profiler.enable"); await L.send("Profiler.start"); } if (prof === "trace") await L.tracing(true); const t = Date.now();
   const extra = await f() ?? {}; await quiet(500);
-  if (prof) { const { profile } = await L.send("Profiler.stop"); fs.writeFileSync(`${tag}-${name}.cpuprofile`, JSON.stringify(profile)); }
+  if (prof === "trace") { await L.tracing(false); console.log(`== ${tag} ${name} TRACE\n` + Object.entries(L.trace).sort((a, b) => b[1][0] - a[1][0]).slice(0, 26).map(([k, v]) => `==   ${v[0].toFixed(0).padStart(6)} x${v[1]} ${k}`).join("\n")); }
+  if (prof === "prof") { const { profile } = await L.send("Profiler.stop"); fs.writeFileSync(`${tag}-${name}.cpuprofile`, JSON.stringify(profile)); }
   const b = await pm(), m = await q(`(()=>{__m.on=false;return{long:__m.long.map(x=>x[1]),fr:__m.fr}})()`), d = (k) => (b[k] - a[k]);
   const dl = m.long; R[name] = { ...extra, work: Math.round(d("TaskDuration") * 1000), script: Math.round(d("ScriptDuration") * 1000), style: Math.round(d("RecalcStyleDuration") * 1000), layout: Math.round(d("LayoutDuration") * 1000), nStyle: d("RecalcStyleCount"), nLayout: d("LayoutCount"), long: dl.length, longMax: Math.round(Math.max(0, ...dl)), longSum: Math.round(dl.reduce((x, y) => x + y, 0)), lost: Math.round(m.fr.reduce((x, y) => x + Math.max(0, Math.round(y / 16.7) - 1), 0)), nodes: b.Nodes, focus: await L.focus() };
   void t; console.log(tag, name, JSON.stringify(R[name]));

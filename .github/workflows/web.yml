@@ -19,7 +19,7 @@ jobs:
           npm run build -- --minify false > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r apps/tv/dist /tmp/d
       - run: |
           cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4 ONLY='media-(vniz40|shag|otkryt)|kanaly-vniz40'
-          node proba/zamer.mjs /tmp/d ${{ matrix.tag }} z.json prof; node proba/prof.mjs *.cpuprofile
+          node proba/zamer.mjs /tmp/d ${{ matrix.tag }} z.json prof; node proba/zamer.mjs /tmp/d ${{ matrix.tag }} z.json trace; node proba/prof.mjs *.cpuprofile
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "prof-${{ matrix.tag }}", path: "/tmp/*.jpg" }
