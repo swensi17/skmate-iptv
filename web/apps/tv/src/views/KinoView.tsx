@@ -128,7 +128,7 @@ function Choice(p: { title: string; options: Array<{ v: string | number | null; 
   useEffect(() => { setTimeout(() => focusFirst(document, `kn-opt-${p.now ?? "any"}`), 0); }, []);
   return (
     <div ref={box}>
-      <Menu title={p.title} width={p.options.length > 7 ? 860 : 560} className={p.options.length > 7 ? "kn-choice two" : "kn-choice"} onClose={p.onClose}>
+      <Menu title={p.title} width={760} className="kn-choice" onClose={p.onClose}>
         {p.options.map((o) => <MenuItem key={String(o.v)} id={`kn-opt-${o.v ?? "any"}`} text={o.name} checked={o.v === p.now} onClick={() => p.onPick(o.v)} />)}
       </Menu>
     </div>
