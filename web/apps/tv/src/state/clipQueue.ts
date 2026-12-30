@@ -1,7 +1,7 @@
 import type { Movie } from "@skmate/core";
 import { besideAt, type Titled } from "./clipSeries";
 import { clipFacts, clipName } from "./clipFacts";
-import { askServer, isClip, kinoHall, tubeAll, tubeHere, type KinoItem, type KinoTube } from "./kino";
+import { askServer, isClip, kinoHall, tubeAll, tubeHere, tubeWhole, type KinoItem, type KinoTube } from "./kino";
 
 /** The videos on both sides of one: the same series or show first, then the order of its category. [as] is what the next one is to it. */
 export interface Beside { prev: Movie | null; next: Movie | null; as?: "episode" | "part" | "show" | "list" }
@@ -25,17 +25,16 @@ export function besideOf(list: readonly KinoItem[], id: string): Beside | null {
 export async function clipQueue(item: Movie, hall = kinoHall, read: (x: KinoTube) => Promise<void> = (x) => tubeAll(x, (url) => askServer(url.slice(url.lastIndexOf("/") + 1)))): Promise<Beside> {
   if (!isClip(item)) return NONE;
   const tubes = ((await hall()).tubes ?? []).filter((x) => x.count > 0);
-  const whole = (x: KinoTube) => tubeHere(x).length >= x.count;
   for (const x of tubes) {
     const here = besideOf(tubeHere(x), item.id);
     if (!here) continue;
-    if (whole(x) || (here.next && SONG.test((item as KinoItem).kino?.raw ?? item.name))) return here;
+    if (tubeWhole(x) || (here.next && SONG.test((item as KinoItem).kino?.raw ?? item.name))) return here;
     await read(x).catch(() => undefined);
     return besideOf(tubeHere(x), item.id) ?? here;
   }
   // Begun long ago: it stands deep in a list that is not read yet. Its own channel is asked first.
   const name = clipName(item), channel = name ? (await clipFacts(name).catch(() => null))?.channel : undefined;
-  const rest = tubes.filter((x) => !whole(x)).sort((a, b) => Number(b.id === channel) - Number(a.id === channel)).slice(0, 4);
+  const rest = tubes.filter((x) => !tubeWhole(x)).sort((a, b) => Number(b.id === channel) - Number(a.id === channel)).slice(0, 4);
   for (const x of rest) {
     await read(x).catch(() => undefined);
     const here = besideOf(tubeHere(x), item.id);
