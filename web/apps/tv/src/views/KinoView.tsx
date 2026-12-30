@@ -21,7 +21,7 @@ const stood: { pick: KinoPick; focus: string | null; top: number; left: Record<s
 function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: number; onOpen: (it: KinoItem) => void }) {
   const f = p.it.kino, sub = [f.y || "", f.g[0] ?? ""].filter(Boolean).join(", ");
   return (
-    <button class={`kn-card ${LOOK[p.look]}`} data-focus={p.id} onClick={() => p.onOpen(p.it)}>
+    <button class={`kn-card ${LOOK[p.look]}${p.look !== "top" ? "" : p.place === 1 ? " one" : p.place === 10 ? " ten" : ""}`} data-focus={p.id} onClick={() => p.onOpen(p.it)}>
       {p.look === "top" ? <span class="kn-place" aria-hidden="true">{p.place}</span> : null}
       <span class="kn-pic">
         <Poster src={p.look === "wide" ? stillOf(p.it) : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
