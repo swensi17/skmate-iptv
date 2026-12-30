@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Felület megjelenése</string>
+    <string name="look_light">Könnyű</string>
+    <string name="look_full">Teljes</string>
+    <string name="look_now_light">Most könnyű</string>
+    <string name="look_now_full">Most teljes</string>
+    <string name="motion_auto_short">Gyenge eszközön rövid, akadozáskor kikapcsol</string>
+</resources>

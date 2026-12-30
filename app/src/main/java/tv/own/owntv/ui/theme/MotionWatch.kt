@@ -15,6 +15,9 @@ internal class MotionWatch(private val now: () -> Long, private val governor: Mo
     /** Nothing more will change. */
     val isDone: Boolean get() = governor.isDone && throttled == governor.throttled
 
+    /** Nothing has moved for a while, and all that was decided is shown. */
+    val isQuiet: Boolean get() = throttled == governor.throttled && now() - pressedAt >= QUIET_MS
+
     /** A key or a finger: what it moves is on its way for a while. */
     fun onInput() {
         pressedAt = now()
@@ -33,6 +36,7 @@ internal class MotionWatch(private val now: () -> Long, private val governor: Mo
 
     companion object {
         const val REST_MS = 1_500L
+        const val QUIET_MS = 2_000L
     }
 }
 

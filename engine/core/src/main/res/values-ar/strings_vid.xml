@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">مظهر الواجهة</string>
+    <string name="look_light">خفيف</string>
+    <string name="look_full">كامل</string>
+    <string name="look_now_light">الآن خفيف</string>
+    <string name="look_now_full">الآن كامل</string>
+    <string name="motion_auto_short">قصيرة على الجهاز الضعيف، ومتوقفة عند التقطع</string>
+</resources>

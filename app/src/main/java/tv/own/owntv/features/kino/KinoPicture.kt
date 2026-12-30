@@ -44,7 +44,7 @@ internal fun kinoPicture(url: String?, width: Dp): ImageRequest? {
     val wide = with(LocalDensity.current) { width.roundToPx() }
     return remember(url, wide, context) {
         ImageRequest.Builder(context).data(pictureFor(url, wide)).apply {
-            if (DevicePerf.lite) precision(Precision.EXACT).crossfade(false)
+            if (DevicePerf.weak) precision(Precision.EXACT).crossfade(false)
         }.build()
     }
 }

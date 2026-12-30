@@ -30,6 +30,10 @@ internal object TouchNav {
     var finger by mutableStateOf(false)
         private set
 
+    /** The last thing used was a mouse, or an air remote's arrow. */
+    var cursor by mutableStateOf(false)
+        private set
+
     /** The buttons stand beside the screen. They come once the first touch is over, not to move the screen under it. */
     var buttons by mutableStateOf(false)
         private set
@@ -48,8 +52,10 @@ internal object TouchNav {
 
     /** Sees every touch before the screen does; true when the screen is not to get it. */
     fun takes(event: MotionEvent): Boolean {
+        onCursor(event.source, event.getToolType(0))
         if (Device.mobile || !isFinger(event.source, event.getToolType(0))) return false
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            cursor = false
             asking = Device.asksForTouch
             finger = true
             touches++
@@ -61,8 +67,15 @@ internal object TouchNav {
         return asking
     }
 
+    /** Sees the arrow move over the screen, and its clicks. */
+    fun onCursor(source: Int, tool: Int) {
+        if (isCursor(source, tool)) cursor = true
+    }
+
     fun onKey(event: KeyEvent) {
-        if (!finger || !isRemote(event.keyCode, event.flags)) return
+        if (!isRemote(event.keyCode, event.flags)) return
+        cursor = false
+        if (!finger) return
         finger = false
         buttons = false
     }
@@ -89,6 +102,10 @@ internal class FocusUnderFinger(private val real: InputModeManager) : InputModeM
 /** A finger on a touch panel; a mouse, and an air remote that plays one, is not. */
 internal fun isFinger(source: Int, tool: Int): Boolean =
     source and InputDevice.SOURCE_TOUCHSCREEN == InputDevice.SOURCE_TOUCHSCREEN && tool != MotionEvent.TOOL_TYPE_MOUSE
+
+/** A mouse, or an air remote that plays one. */
+internal fun isCursor(source: Int, tool: Int): Boolean =
+    source and InputDevice.SOURCE_MOUSE == InputDevice.SOURCE_MOUSE || tool == MotionEvent.TOOL_TYPE_MOUSE
 
 /** A key of a remote or a keyboard. The buttons of the wheel, the volume and the screen's own Back are not. */
 internal fun isRemote(keyCode: Int, flags: Int): Boolean {

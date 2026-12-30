@@ -5,6 +5,7 @@ import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.features.settings.SettingValue
+import tv.own.owntv.features.settings.label
 import tv.own.owntv.features.settings.labelRes
 import tv.own.owntv.features.settings.AccentSwatches
 import tv.own.owntv.ui.theme.mpx
@@ -109,6 +110,8 @@ import kotlin.math.roundToInt
 import java.io.File
 import java.util.Locale
 import tv.own.owntv.features.settings.deviceModeChoice
+import tv.own.owntv.ui.theme.DevicePerf
+import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.labelRes
 import tv.own.owntv.ui.theme.primary
 
@@ -752,6 +755,7 @@ fun SettingsScreen(
             focus = zoomRowFocus,
             onClick = { saveScroll(); dialogReturn = zoomRowFocus; showZoom = true },
         ),
+        lookRootRow(),
         RootRow(
             "animations", TileTone.SECONDARY, OwnTVIcon.MOTION,
             title = stringResource(R.string.settings_animations), desc = stringResource(R.string.settings_animations_description),
@@ -759,27 +763,7 @@ fun SettingsScreen(
             focus = animationsRowFocus,
             onClick = { saveScroll(); dialogReturn = animationsRowFocus; showAnimations = true },
         ),
-        // The Animations switch above moves everything or nothing; this is only how fast: see MotionPrefs.
-        RootRow(
-            "motion_speed", TileTone.SECONDARY, OwnTVIcon.MOTION,
-            title = stringResource(R.string.settings_motion_speed), desc = stringResource(R.string.settings_motion_speed_desc),
-            chip = stringResource(
-                when (tv.own.owntv.ui.theme.MotionPrefs.speed) {
-                tv.own.owntv.ui.theme.MotionPrefs.Speed.FAST -> R.string.motion_speed_fast
-                tv.own.owntv.ui.theme.MotionPrefs.Speed.NORMAL -> R.string.motion_speed_normal
-                tv.own.owntv.ui.theme.MotionPrefs.Speed.SLOW -> R.string.motion_speed_slow
-            }
-            ),
-            chipTone = TileTone.SECONDARY,
-            onClick = { tv.own.owntv.ui.theme.MotionPrefs.nextSpeed() },
-        ),
-        RootRow(
-            "motion_auto", TileTone.SECONDARY, OwnTVIcon.MOTION,
-            title = stringResource(R.string.settings_motion_auto), desc = stringResource(if (tv.own.owntv.ui.theme.MotionPrefs.throttled && tv.own.owntv.ui.theme.MotionPrefs.auto) R.string.settings_motion_auto_off_now else R.string.settings_motion_auto_desc),
-            chip = stringResource(if (tv.own.owntv.ui.theme.MotionPrefs.auto) R.string.common_on else R.string.common_off),
-            chipTone = if (tv.own.owntv.ui.theme.MotionPrefs.auto) TileTone.PRIMARY else TileTone.SECONDARY,
-            onClick = { tv.own.owntv.ui.theme.MotionPrefs.toggleAuto() },
-        ),
+        *motionRootRows().toTypedArray(),
         RootGroup("group_layout", stringResource(R.string.settings_group_layout), OwnTVIcon.LIST_GRID, stringResource(R.string.settings_group_summary_layout)),
         navigationRootRow(settingsVm, navigationRowFocus) { saveScroll(); dialogReturn = navigationRowFocus; showNavigation = true },
         liveLayoutRootRow(settingsVm, liveLayoutRowFocus) { saveScroll(); dialogReturn = liveLayoutRowFocus; showLiveLayout = true },
@@ -1495,12 +1479,13 @@ fun SettingsScreen(
         val recentsEntry = recentsSearchEntry(stringResource(R.string.content_category_recently_watched)) {
             saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.RECENTS
         }
+        val lookEntry = lookSearchEntry()
         // A setting is found by its own name only: "play" lists every setting with "play" in its name.
         val needle = searchQuery.trim().lowercase()
         // Few rows answer to other names too: "Recently watched" is looked for as "history", the channel playing
         // beside the list as "mini" or "window".
         val recentsNamed = searchWordStarts(stringResource(R.string.settings_search_keywords_recent), needle)
-        (entries + recentsEntry + filmSearchEntries(settingsVm) + videoEntries + screenRowEntries)
+        (entries + recentsEntry + lookEntry + filmSearchEntries(settingsVm) + videoEntries + screenRowEntries)
             .filter { e ->
                 val named = (recentsNamed && e === recentsEntry) || searchWordStarts(e.otherNames, needle)
                 named || e.title.lowercase().contains(needle)
@@ -2295,6 +2280,75 @@ private fun filmRootRows(vm: SettingsViewModel): List<RootRow> {
             "film_trailer", OwnTVIcon.MOVIES, stringResource(R.string.settings_film_trailer), trailer == true,
             vm::setFilmTrailer,
         ).takeIf { tv.own.owntv.features.title.rememberTrailerAble() },
+    )
+}
+
+/** Appearance: how much is drawn. Changes in place, and the whole app with it: see DevicePerf. */
+@Composable
+private fun lookRootRow(): RootRow {
+    val looks = DevicePerf.Look.entries
+    val names = looks.map { stringResource(it.label) }
+    return RootRow(
+        "interface_look", TileTone.PRIMARY, OwnTVIcon.LAYERS,
+        title = stringResource(R.string.look_title), desc = lookNow(),
+        chip = stringResource(DevicePerf.look.label),
+        value = SettingValue.Segmented(names, DevicePerf.look.ordinal),
+        choices = names,
+        recommended = DevicePerf.Look.AUTO.ordinal,
+        onStep = DevicePerf::step,
+        onClick = { DevicePerf.step(1) },
+    )
+}
+
+/** What Auto came to on this device; nothing to say when the viewer has chosen. */
+@Composable
+private fun lookNow(): String? = when {
+    DevicePerf.look != DevicePerf.Look.AUTO -> null
+    DevicePerf.lite -> stringResource(R.string.look_now_light)
+    else -> stringResource(R.string.look_now_full)
+}
+
+/** [lookRootRow] in the settings search. */
+@Composable
+private fun lookSearchEntry(): SettingsSearchEntry {
+    val row = lookRootRow()
+    return SettingsSearchEntry(
+        stringResource(R.string.settings_group_appearance), stringResource(R.string.look_title),
+        stringResource(R.string.settings_search_keywords_animation), row.icon, row.tone,
+        chip = row.chip, showChevron = false, onClick = row.onClick,
+    )
+}
+
+/** How fast things move, and whether a weak device may hold them back: see MotionPrefs. */
+@Composable
+private fun motionRootRows(): List<RootRow> {
+    val isAuto = MotionPrefs.auto
+    val held = when {
+        MotionPrefs.throttled && isAuto -> R.string.settings_motion_auto_off_now
+        else -> R.string.motion_auto_short
+    }
+    val speed = when (MotionPrefs.speed) {
+        MotionPrefs.Speed.FAST -> R.string.motion_speed_fast
+        MotionPrefs.Speed.NORMAL -> R.string.motion_speed_normal
+        MotionPrefs.Speed.SLOW -> R.string.motion_speed_slow
+    }
+    return listOf(
+        RootRow(
+            "motion_speed", TileTone.SECONDARY, OwnTVIcon.MOTION,
+            title = stringResource(R.string.settings_motion_speed),
+            desc = stringResource(R.string.settings_motion_speed_desc),
+            chip = stringResource(speed),
+            chipTone = TileTone.SECONDARY,
+            onClick = { MotionPrefs.nextSpeed() },
+        ),
+        RootRow(
+            "motion_auto", TileTone.SECONDARY, OwnTVIcon.MOTION,
+            title = stringResource(R.string.settings_motion_auto),
+            desc = stringResource(held),
+            chip = stringResource(if (isAuto) R.string.common_on else R.string.common_off),
+            chipTone = if (isAuto) TileTone.PRIMARY else TileTone.SECONDARY,
+            onClick = { MotionPrefs.toggleAuto() },
+        ),
     )
 }
 

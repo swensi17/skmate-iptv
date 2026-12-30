@@ -315,18 +315,18 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
 }
 
 /**
- * Settings as TV boxes list it: the sheet on the right with the groups as plain lines (Search first),
+ * Settings as TV boxes list it: a page with the groups as plain lines (Search first),
  * each opening its page in the same sheet.
  */
 @Composable
 private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit, onSearch: () -> Unit, extras: List<SettingsExtra>) {
     val back = lastOpenedCard
     val returning = back != null || lastOpenedExtra != null
-    // Back from a group: the list is drawn where it was, at once. Sliding it in again and starting it
+    // Back from a group: the list is drawn where it was, at once. Starting it
     // scrolled to the top made the lines (the four at the bottom most of all) jump on every return.
     val scroll = androidx.compose.foundation.rememberScrollState(if (returning) groupListScroll else 0)
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { groupListScroll = scroll.value } }
-    tv.own.owntv.features.settings.SettingsSheet(title = stringResource(R.string.common_nav_settings), scrim = true, fromStart = back != null, slideIn = !returning) {
+    tv.own.owntv.features.settings.SettingsSheet(title = stringResource(R.string.common_nav_settings)) {
         @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val end = rememberListEnd()

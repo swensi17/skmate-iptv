@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Arayüz görünümü</string>
+    <string name="look_light">Hafif</string>
+    <string name="look_full">Tam</string>
+    <string name="look_now_light">Şu an hafif</string>
+    <string name="look_now_full">Şu an tam</string>
+    <string name="motion_auto_short">Zayıf kutuda kısa, kare düşünce kapalı</string>
+</resources>

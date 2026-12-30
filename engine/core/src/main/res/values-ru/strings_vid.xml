@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Вид интерфейса</string>
+    <string name="look_light">Лёгкий</string>
+    <string name="look_full">Полный</string>
+    <string name="look_now_light">Сейчас лёгкий</string>
+    <string name="look_now_full">Сейчас полный</string>
+    <string name="motion_auto_short">На слабой приставке короткие, при рывках выключены</string>
+</resources>

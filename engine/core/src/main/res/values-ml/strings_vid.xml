@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">ഇന്റർഫേസ് രൂപം</string>
+    <string name="look_light">ലഘു</string>
+    <string name="look_full">പൂർണ്ണം</string>
+    <string name="look_now_light">ഇപ്പോൾ ലഘു</string>
+    <string name="look_now_full">ഇപ്പോൾ പൂർണ്ണം</string>
+    <string name="motion_auto_short">ദുർബല ബോക്സിൽ ചെറുത്, ഫ്രെയിം മുറിഞ്ഞാൽ ഓഫ്</string>
+</resources>

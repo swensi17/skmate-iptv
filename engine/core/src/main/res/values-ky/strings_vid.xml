@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Интерфейстин көрүнүшү</string>
+    <string name="look_light">Жеңил</string>
+    <string name="look_full">Толук</string>
+    <string name="look_now_light">Азыр жеңил</string>
+    <string name="look_now_full">Азыр толук</string>
+    <string name="motion_auto_short">Күчү аз приставкада кыска, үзүлсө өчөт</string>
+</resources>

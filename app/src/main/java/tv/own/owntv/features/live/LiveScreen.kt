@@ -4,7 +4,7 @@ import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.shownByList
-import tv.own.owntv.features.shell.pushedFromStart
+import tv.own.owntv.features.shell.besideMenu
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -728,11 +728,15 @@ fun LiveScreen(
     var guideRefocus by remember { mutableIntStateOf(0) }
     var guidePoster by remember { mutableStateOf<tv.own.owntv.core.metadata.ProgrammeArt?>(null) }
     // The categories closed beside the guide: focus back into it. Another category picked: its list, not the guide.
-    LaunchedEffect(selectedKey) { guideChannel = null }
-    // The categories and the guide are never open together; the ▶ that closed the categories does not also open it.
+    // A column of its own beside the list keeps what it shows until the cursor stands on another channel.
+    LaunchedEffect(selectedKey) { if (!threeColumnsNow) guideChannel = null }
+    // The guide in the list's place closes for the categories; the ▶ that closed them does not also open it.
     var categoriesClosedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     LaunchedEffect(categoriesOpen) {
-        if (categoriesOpen) guideChannel = null else categoriesClosedAt = android.os.SystemClock.uptimeMillis()
+        when {
+            !categoriesOpen -> categoriesClosedAt = android.os.SystemClock.uptimeMillis()
+            !threeColumnsNow -> guideChannel = null
+        }
     }
     var openProgramme by remember { mutableStateOf<Pair<ChannelEntity, tv.own.owntv.core.parser.XtEpgEntry>?>(null) }
     // Back closes the sheet: one level out.
@@ -791,7 +795,7 @@ fun LiveScreen(
         if (searchHasFocus && !searchEditing && searchQuery.isBlank() && lockedKey == null) focusChannelList()
     }
 
-    // The menu draws itself square beside the open categories (see TvBoxPanels).
+    // OK on the menu's open screen closes the categories too (see TvBoxPanels).
     LaunchedEffect(categoriesOpen) { tv.own.owntv.features.shell.components.TvBoxPanels.besideOpen = categoriesOpen }
     DisposableEffect(Unit) { onDispose { tv.own.owntv.features.shell.components.TvBoxPanels.besideOpen = false } }
     val closeBeside = tv.own.owntv.features.shell.components.TvBoxPanels.closeBeside
@@ -929,7 +933,7 @@ fun LiveScreen(
         // TV-box look, the shared list: three columns — channels, the focused channel's programme and archive, and the
         // picture with what is on. The programme is always there, so the archive is found without knowing a key.
         val threeColumns = tv.own.owntv.features.shell.TvBoxNav && programmeBeside && !separate &&
-            previewShown && lockedKey == null && !categoriesOpen
+            previewShown && lockedKey == null
         val guideW = if (threeColumns) fx(GUIDE_COLUMN) else 0.dp
         SideEffect { threeColumnsNow = threeColumns }
         LaunchedEffect(threeColumns, previewChannel?.id) {
@@ -946,30 +950,9 @@ fun LiveScreen(
             label = "liveListSqueeze",
         )
         val tvBox = tv.own.owntv.features.shell.TvBoxNav
-        // The list side, dimmed to 40% while the sheet is over it — or, TV-box style, pushed aside by it.
-        val listPush by androidx.compose.animation.core.animateDpAsState(
-            if (tvBox && categoriesOpen) sheetW else 0.mpx,
-            // The sheet's own time and curve, both ways: the list and the sheet move as one piece.
-            androidx.compose.animation.core.tween(
-                tv.own.owntv.ui.theme.MotionPrefs.slideMs(if (categoriesOpen) SHEET_SLIDE_MS else SHEET_HIDE_MS),
-                easing = androidx.compose.animation.core.FastOutSlowInEasing,
-            ),
-            label = "liveListPush",
-        )
-        // The side menu pushes the screen too: the picture gives up its width, so nothing runs off the right edge.
-        val menuW by androidx.compose.animation.core.animateDpAsState(
-            if (tvBox) tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth else 0.dp,
-            androidx.compose.animation.core.tween(
-                tv.own.owntv.ui.theme.MotionPrefs.slideMs(SHEET_SLIDE_MS),
-                easing = androidx.compose.animation.core.FastOutSlowInEasing,
-            ),
-            label = "liveMenuWidth",
-        )
         val listX = if (separate) margin + colW + gapCat else margin
-        // The categories push the list aside and it gives up their width, so the picture keeps its place.
-        val pushed = if (tvBox) listPush else 0.dp
-        val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze - pushed
-        val rowParts = rowPartsFor(listW - if (tvBox && categoriesOpen) sheetW else 0.dp)
+        val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze
+        val rowParts = rowPartsFor(listW)
         SideEffect { guideInListPlace = !threeColumns && !categoriesOpen && guideChannel != null }
         tv.own.owntv.features.shell.MiniPlayerKeepsClear(tvBox && categoriesOpen, sheetW)
 
@@ -1024,11 +1007,8 @@ fun LiveScreen(
                 .fillMaxSize()
                 .onFocusChanged { if (tvBox && it.hasFocus && categoriesOpen) categoriesOpen = false }
                 .then(
-                    when {
-                        tvBox -> Modifier.pushedFromStart { listPush }
-                        categoriesOpen -> Modifier.graphicsLayer { alpha = 0.4f }
-                        else -> Modifier
-                    },
+                    // The categories lie over the list: TV-box style it stays as it is, elsewhere it is dimmed.
+                    if (categoriesOpen && !tvBox) Modifier.graphicsLayer { alpha = 0.4f } else Modifier,
                 ),
         ) {
             LiveHeader(
@@ -1169,12 +1149,12 @@ fun LiveScreen(
                         boxed = tv.own.owntv.features.shell.TvBoxNav,
                         modifier = Modifier.focusRequester(sortToolFocus),
                         // Three columns leave the list narrow: the tools as icons, so the search keeps its room.
-                        iconOnly = threeColumnsNow || categoriesOpen,
+                        iconOnly = threeColumnsNow,
                         onClick = { sortOpen = true },
                     )
                     tv.own.owntv.ui.stage.StageTool(
                         text = stringResource(R.string.content_live_guide_view)
-                            .takeUnless { threeColumnsNow || categoriesOpen },
+                            .takeUnless { threeColumnsNow },
                         icon = OwnTVIcon.GRID,
                         onClick = onOpenGuide,
                         boxed = tv.own.owntv.features.shell.TvBoxNav,
@@ -1309,7 +1289,6 @@ fun LiveScreen(
                     } else
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
-                        LocalNarrowRows provides (tvBox && categoriesOpen),
                         LocalRowParts provides rowParts,
                     ) {
                     ListColumn(
@@ -1473,7 +1452,7 @@ fun LiveScreen(
             androidx.compose.runtime.CompositionLocalProvider(LocalWatchedArchive provides watchedArchive) {
             LiveGuideSideHost(
                 // Gone in the same frame the categories open: a frame later it stood in the channels' place.
-                channel = guideChannel.takeUnless { categoriesOpen },
+                channel = guideChannel.takeUnless { categoriesOpen && !threeColumns },
                 beside = threeColumns,
                 scheduleFor = vm::scheduleFor,
                 archiveFor = vm::catchupProgrammes,
@@ -1570,16 +1549,20 @@ fun LiveScreen(
                     besideGuide = threeColumns,
                     modifier = Modifier
                         // Never below zero: laid out at no width for a frame (a panel opening over it), it threw.
-                        .padding(start = (screenW - margin - stageW - (if (tvBox) listPush else 0.dp)).coerceAtLeast(0.mpx), top = 120.mpx)
-                        .width((stageW - menuW).coerceAtLeast(0.mpx))
+                        .padding(start = (screenW - margin - stageW).coerceAtLeast(0.mpx), top = 120.mpx)
+                        .width(stageW.coerceAtLeast(0.mpx))
                         .sduiZone("preview"),
                 )
                 }
             }
         }
 
+        if (tvBox && categoriesOpen) {
+            tv.own.owntv.features.shell.TapBeside { categoriesOpen = false; focusCurrentRow() }
+        }
         androidx.compose.animation.AnimatedVisibility(
             visible = categoriesOpen,
+            modifier = Modifier.besideMenu(),
             enter = androidx.compose.animation.slideInHorizontally(
                 androidx.compose.animation.core.tween(
                     tv.own.owntv.ui.theme.MotionPrefs.layerMs(SHEET_SLIDE_MS),
