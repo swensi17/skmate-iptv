@@ -4,11 +4,13 @@ R=sys.argv[1]+'/app/src/main/java/tv/own/owntv/'; os.makedirs(R+'probe',exist_ok
 def put(f,after,line,start=None):
     s=open(R+f,encoding='utf8').read(); i=s.index(start) if start else 0; assert s.count(after,i)>=1,(f,after); i=s.index(after,i)+len(after)
     open(R+f,'w',encoding='utf8').write(s[:i]+line+s[i:]); print('probe in',f)
-put('features/kino/KinoScreen.kt','    val place = vm.place\n','    tv.own.owntv.probe.ScrollProbe("зал", place.list)\n','private fun KinoHallRows(')
-put('features/kino/KinoRows.kt','    val density = LocalDensity.current\n','    tv.own.owntv.probe.ScrollProbe("ряд", place.strip(id))\n','private fun <T> kinoStrip(')
-put('features/movies/PickRows.kt','    val place = shelf.place\n','    tv.own.owntv.probe.ScrollProbe("подборка", place.state(row.key))\n','private fun <T> pickLine(')
-put('features/movies/MoviesScreen.kt','CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {\n','                            tv.own.owntv.probe.ScrollProbe("сетка", effectiveGridState)\n','Spacer(Modifier.height(VodFit.GRID_GAP.mpx))')
+P='    tv.own.owntv.probe.ScrollProbe("%s", %s)\n'
+put('features/kino/KinoScreen.kt','    val place = vm.place\n',P%('зал','place.list'),'private fun KinoHallRows(')
+put('features/kino/KinoScreen.kt','    ClipsAhead(vm, view, vm.place.grid)\n',P%('жанр','vm.place.grid'))
+put('features/kino/KinoRows.kt','    LaunchedEffect(head) { place.begun(id, head) }\n',P%('ряд','place.strip(id)'),'private fun <T> kinoStrip(')
+put('features/movies/PickRows.kt','    val place = shelf.place\n',P%('подборка','place.state(row.key)'),'private fun <T> pickLine(')
+for f in ('features/movies/MoviesScreen.kt','features/series/SeriesScreen.kt'): put(f,'CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {\n',P%('сетка','effectiveGridState'),'Spacer(Modifier.height(VodFit.GRID_GAP.mpx))')
 # The app's own check of texts: the words of the probe are declared for the log, in this checkout alone.
 import subprocess
-for f,t in (('features/kino/KinoRows.kt','ряд'),('features/kino/KinoScreen.kt','зал'),('features/movies/MoviesScreen.kt','сетка'),('features/movies/PickRows.kt','подборка'),('probe/ScrollProbe.kt','$name-${System.identityHashCode(list)}|$it'),('probe/ScrollProbe.kt','ScrollProbe')):
+for f,t in (('features/kino/KinoRows.kt','ряд'),('features/kino/KinoScreen.kt','зал'),('features/kino/KinoScreen.kt','жанр'),('features/series/SeriesScreen.kt','сетка'),('features/movies/MoviesScreen.kt','сетка'),('features/movies/PickRows.kt','подборка'),('probe/ScrollProbe.kt','$name-${System.identityHashCode(list)}|$it'),('probe/ScrollProbe.kt','ScrollProbe')):
     subprocess.run([sys.executable,'tools/i18n/check_hardcoded_strings.py','classify-safe','--path','app/src/main/java/tv/own/owntv/'+f,'--text',t,'--category','log'],cwd=sys.argv[1],check=True)

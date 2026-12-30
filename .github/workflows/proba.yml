@@ -1,0 +1,43 @@
+name: Сборки с пробой
+on:
+  push:
+    branches: [ zamer-skorost ]
+    paths: [ ".github/tv/refs" ]
+concurrency: { group: "proba-${{ github.sha }}", cancel-in-progress: false }
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { refs: "${{ steps.p.outputs.refs }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - { id: p, run: cat .github/tv/refs >> $GITHUB_OUTPUT }
+  apk:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { ref: "${{ fromJSON(needs.plan.outputs.refs) }}" } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: tools }
+      - uses: actions/checkout@v7
+        with: { ref: "${{ matrix.ref.sha }}", path: app }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - working-directory: app
+        env:
+          VERSION_NAME: 2.9.31
+          VERSION_CODE: 20931
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
+        run: |
+          python3 ../tools/.github/tv/proba.py . ../tools/.github/tv/ScrollProbe.kt
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
+          mkdir ../keep; cp app/build/outputs/apk/x86_64/release/*.apk ../keep/${{ matrix.ref.name }}.apk; cp app/build/outputs/mapping/x86_64Release/mapping.txt ../keep/${{ matrix.ref.name }}.map
+      - uses: actions/upload-artifact@v7
+        with: { name: "proba-${{ matrix.ref.name }}", path: keep }
