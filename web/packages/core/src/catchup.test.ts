@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { archiveUrl, earlierArchiveUrls, looksFlussonic, forM3u, flussonicRecordingUrl, fromTemplate, resolveArchiveZone, setArchiveZone, timeshiftPhpAlternate } from "./catchup";
+import { archiveUrl, earlierArchiveUrls, looksFlussonic, forM3u, flussonicCopies, flussonicRecordingUrl, fromTemplate, resolveArchiveZone, setArchiveZone, timeshiftPhpAlternate } from "./catchup";
 import { startOverUrl } from "./timeshift";
 
 // The same cases as the Android app's CatchupUrlTest, so both build the same archive address.
@@ -275,5 +275,28 @@ describe("a finished programme's Flussonic recording", () => {
   it("is nothing while the programme is on, or for another address", () => {
     expect(flussonicRecordingUrl(abs, live, 9_000_000, 9_000_000)).toBeNull();
     expect(flussonicRecordingUrl("http://h/ch/index.m3u8?utc=1000", live, 4_600_000, 9_000_000)).toBeNull();
+  });
+});
+
+describe("the other addresses of a Flussonic recording (#6434)", () => {
+  const end = 4_600_000, now = 9_000_000;
+  it("asks for a raw stream's recording as Kodi and OTT-play do, once the usual address fails", () => {
+    const live = "http://h/ch/mpegts?token=1", usual = forM3u(live, "flussonic", undefined, 1_000_000, end) as string;
+    expect(usual).toBe("http://h/ch/archive-1000-3600.ts?token=1");
+    expect(flussonicCopies(usual, live, end, true, now)).toEqual([
+      "http://h/ch/index-1000-3600.m3u8?token=1", "http://h/ch/timeshift_abs-1000.ts?token=1", "http://h/ch/timeshift_abs/1000?token=1",
+    ]);
+    expect(flussonicCopies(usual, live, end, true, 2_000_000)).toEqual(["http://h/ch/timeshift_abs-1000.ts?token=1", "http://h/ch/timeshift_abs/1000?token=1"]);
+  });
+  it("knows a server by the name of its live file", () => {
+    const live = "http://h/ch/video.m3u8?token=1", usual = forM3u(live, "flussonic", undefined, 1_000_000, end) as string;
+    expect(flussonicCopies(usual, live, end, true, now)).toEqual([
+      "http://h/ch/index-1000-3600.m3u8?token=1", "http://h/ch/video-timeshift_abs-1000.m3u8?token=1", "http://h/ch/timeshift_abs_video-1000.m3u8?token=1",
+    ]);
+    expect(flussonicCopies(usual, live, end, false, now)).toHaveLength(2);
+  });
+  it("adds nothing to any other address", () => {
+    expect(flussonicCopies("http://h/ch/timeshift_abs-1000.m3u8", "http://h/ch/index.m3u8", end, true, now)).toEqual([]);
+    expect(flussonicCopies("http://h/ch/video.m3u8?utc=1000&lutc=2000", "http://h/ch/video.m3u8", end, true, now)).toEqual([]);
   });
 });
