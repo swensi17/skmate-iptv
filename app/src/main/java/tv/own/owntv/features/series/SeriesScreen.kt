@@ -2,41 +2,117 @@
 
 package tv.own.owntv.features.series
 
-import tv.own.owntv.ui.stage.ListColumn
-import tv.own.owntv.ui.stage.ListFoot
-import tv.own.owntv.ui.stage.fittedRow
-import tv.own.owntv.ui.stage.ListGrid
-import tv.own.owntv.ui.stage.roomFor
-import tv.own.owntv.features.shell.components.VOD_SEARCH_W
-import tv.own.owntv.features.shell.components.VOD_TOOL_H
-import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.tv.material3.Text
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
+import tv.own.owntv.R
+import tv.own.owntv.core.customize.CategoryRestorePlan
+import tv.own.owntv.core.customize.CustomizeKeys
+import tv.own.owntv.core.customize.categoryRestoreSummary
+import tv.own.owntv.core.database.entity.ContentOrderEntity
+import tv.own.owntv.core.database.entity.EpisodeEntity
+import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.ProviderTags
+import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.core.model.ContentMenu
+import tv.own.owntv.core.settings.PanelSection
+import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.customize.MoveToCategoryDialog
+import tv.own.owntv.features.kino.openTrailer
+import tv.own.owntv.features.live.LiveCategories
+import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.awaitLeft
 import tv.own.owntv.features.live.beside
-import tv.own.owntv.features.live.LiveCategories
-import tv.own.owntv.core.live.ProviderTags
+import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.movies.PickCard
+import tv.own.owntv.features.movies.PickFrame
+import tv.own.owntv.features.movies.PickKeys
+import tv.own.owntv.features.movies.PickShelf
+import tv.own.owntv.features.movies.leadOf
+import tv.own.owntv.features.movies.pickRows
+import tv.own.owntv.features.movies.posterOf
+import tv.own.owntv.features.movies.showPicksWhenFree
+import tv.own.owntv.features.settings.data.computePanelWidths
+import tv.own.owntv.features.settings.rememberPanelShares
+import tv.own.owntv.features.shell.components.CategoryContextMenu
+import tv.own.owntv.features.shell.components.VOD_SEARCH_W
+import tv.own.owntv.features.shell.components.VOD_TOOL_H
+import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
 import tv.own.owntv.features.shell.components.VodCinematicBackdrop
 import tv.own.owntv.features.shell.components.VodDetailsCard
+import tv.own.owntv.features.shell.components.VodEmptyState
+import tv.own.owntv.features.shell.components.VodFit
 import tv.own.owntv.features.shell.components.VodGroupDetails
 import tv.own.owntv.features.shell.components.VodGroupLibrary
 import tv.own.owntv.features.shell.components.VodGroupOrganise
 import tv.own.owntv.features.shell.components.VodGroupWatch
 import tv.own.owntv.features.shell.components.VodHeader
-import tv.own.owntv.features.shell.components.VodEmptyState
-import tv.own.owntv.features.shell.components.VodFit
 import tv.own.owntv.features.shell.components.VodHero
-import tv.own.owntv.features.shell.components.vodFit
 import tv.own.owntv.features.shell.components.VodListRow
 import tv.own.owntv.features.shell.components.VodOptionsMenu
 import tv.own.owntv.features.shell.components.VodPosterArt
@@ -45,11 +121,15 @@ import tv.own.owntv.features.shell.components.VodSortTool
 import tv.own.owntv.features.shell.components.VodStepper
 import tv.own.owntv.features.shell.components.VodTitleInfo
 import tv.own.owntv.features.shell.components.cinematicQualityBadges
+import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.components.vodCategoryEntries
 import tv.own.owntv.features.shell.components.vodCount
+import tv.own.owntv.features.shell.components.vodFit
 import tv.own.owntv.features.shell.components.vodLine
-import tv.own.owntv.features.shell.components.vodSortLabel
 import tv.own.owntv.features.shell.components.vodRuntime
+import tv.own.owntv.features.shell.components.vodSortLabel
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.features.title.LateButtons
 import tv.own.owntv.features.title.SeriesBackdrop
 import tv.own.owntv.features.title.SeriesHead
@@ -57,10 +137,40 @@ import tv.own.owntv.features.title.SeriesLateButtons
 import tv.own.owntv.features.title.StillAhead
 import tv.own.owntv.features.title.TitleDetailsPage
 import tv.own.owntv.features.title.favouriteLabel
+import tv.own.owntv.features.title.nameOver
 import tv.own.owntv.features.title.named
 import tv.own.owntv.features.title.rememberTitleUi
 import tv.own.owntv.features.title.rememberWaits
+import tv.own.owntv.features.title.shownName
+import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.features.title.titleBackdropSize
+import tv.own.owntv.ui.components.FilmFace
+import tv.own.owntv.ui.components.InAppToast
+import tv.own.owntv.ui.components.MenuAction
+import tv.own.owntv.ui.components.MoveOrderOverlay
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.PagedList
+import tv.own.owntv.ui.components.ResumeDialog
+import tv.own.owntv.ui.components.SetTmdbNameDialog
+import tv.own.owntv.ui.components.TextInputDialog
+import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.chNavPaging
+import tv.own.owntv.ui.components.gridFocusTarget
+import tv.own.owntv.ui.components.nearestRead
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
+import tv.own.owntv.ui.components.peekRow
+import tv.own.owntv.ui.components.rememberInAppToast
+import tv.own.owntv.ui.components.rememberTargetId
+import tv.own.owntv.ui.components.rowAt
+import tv.own.owntv.ui.components.rowKey
+import tv.own.owntv.ui.components.rowType
+import tv.own.owntv.ui.format.localizedInteger
+import tv.own.owntv.ui.format.rememberAirDateFormatter
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageEpisode
 import tv.own.owntv.ui.stage.StageGroupLabel
@@ -70,126 +180,15 @@ import tv.own.owntv.ui.stage.StageMenuItem
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageRow
-import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageSegmented
 import tv.own.owntv.ui.stage.StageTool
+import tv.own.owntv.ui.stage.fittedRow
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.grid.GridCells
-// Aliased: the grid and list versions share a name, and both are used in this file.
-import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.collectAsLazyPagingItems
-import tv.own.owntv.ui.components.nearestRead
-import tv.own.owntv.ui.components.pageTo
-import tv.own.owntv.ui.components.pageView
-import tv.own.owntv.ui.components.peekRow
-import tv.own.owntv.ui.components.rowAt
-import tv.own.owntv.ui.components.rowKey
-import coil3.compose.AsyncImage
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
-import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.live.displayLabel
-import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
-import tv.own.owntv.R
-import tv.own.owntv.core.customize.categoryRestoreSummary
-import tv.own.owntv.core.customize.CategoryRestorePlan
-import androidx.compose.runtime.produceState
-import tv.own.owntv.core.customize.CustomizeKeys
-import tv.own.owntv.core.database.entity.ContentOrderEntity
-import tv.own.owntv.core.database.entity.EpisodeEntity
-import tv.own.owntv.core.database.entity.SeriesEntity
-import tv.own.owntv.features.customize.MoveToCategoryDialog
-import tv.own.owntv.ui.components.TextInputDialog
-import tv.own.owntv.ui.components.rowType
-import tv.own.owntv.core.settings.PanelSection
-import tv.own.owntv.features.settings.data.computePanelWidths
-import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.features.settings.rememberPanelShares
-import tv.own.owntv.features.shell.components.CategoryContextMenu
-import tv.own.owntv.ui.components.MoveOrderOverlay
-import tv.own.owntv.ui.components.FilmFace
-import tv.own.owntv.ui.components.InAppToast
-import tv.own.owntv.ui.components.rememberInAppToast
-import tv.own.owntv.core.metadata.MetadataImages
-import tv.own.owntv.core.model.ContentMenu
-import tv.own.owntv.ui.components.MenuAction
-import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVSpinner
-import tv.own.owntv.ui.components.ResumeDialog
-import tv.own.owntv.ui.components.SetTmdbNameDialog
-import tv.own.owntv.ui.components.TrailerPlayerScreen
-import tv.own.owntv.ui.components.PagedList
-import tv.own.owntv.ui.components.chNavPaging
-import androidx.compose.foundation.layout.width
-import tv.own.owntv.ui.components.gridFocusTarget
-import tv.own.owntv.ui.components.rememberTargetId
-import tv.own.owntv.ui.format.localizedInteger
-import tv.own.owntv.ui.format.rememberAirDateFormatter
-import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.features.movies.PickCard
-import tv.own.owntv.features.movies.PickFrame
-import tv.own.owntv.features.movies.PickKeys
-import tv.own.owntv.features.movies.PickShelf
-import tv.own.owntv.features.movies.leadOf
-import tv.own.owntv.features.movies.pickRows
-import tv.own.owntv.features.movies.posterOf
-import tv.own.owntv.features.movies.showPicksWhenFree
-import tv.own.owntv.features.shell.components.posterAbout
-import tv.own.owntv.features.shell.sideKey
-import tv.own.owntv.features.shell.towardsMenu
-import tv.own.owntv.features.title.nameOver
-import tv.own.owntv.features.title.shownName
-import tv.own.owntv.features.title.shownYear
 
 @Composable
 fun SeriesScreen(
@@ -1065,7 +1064,7 @@ private fun SeriesGrid(
     // Long-press (or the remote's Menu key) on a series → ☰ Title options.
     contextSeries?.let { s ->
         val cacheForS = selectedSeriesMeta?.takeIf { it.seriesId == s.id }?.cache
-        val trailerKey = if (metadataMode.enrich) cacheForS?.trailerKey else null
+        val trailerKey = openTrailer(cacheForS?.trailerKey).takeIf { metadataMode.enrich }
         val inHistory by androidx.compose.runtime.produceState(selectedKey == LiveKey.History, s.id) { value = vm.isInHistory(s) }
         val canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom || selectedKey == LiveKey.Favorites
         val actions = buildList {
@@ -1451,7 +1450,7 @@ private fun EpisodeView(
     val waits = rememberWaits(series.id, selectedSeriesMeta?.seriesId, asks = metadataMode.enrich && seriesMeta == null)
     val told = rememberTitleUi(info, series.backdropUrl, seriesMeta, series = true, titleBackdropSize)
     val about = told.copy(waits = waits)
-    val showTrailer = seriesMeta?.trailerKey?.takeIf { metadataMode.enrich }
+    val showTrailer = openTrailer(seriesMeta?.trailerKey)?.takeIf { metadataMode.enrich }
     val categoryName = series.categoryId
         ?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_series)).name }
@@ -1955,7 +1954,7 @@ private fun EpisodeView(
 
     // ⋯ Series options (without ORGANISE: this page has no category to move or hide within).
     if (seriesMenuOpen) {
-        val trailerKey = if (metadataMode.enrich) seriesMeta?.trailerKey else null
+        val trailerKey = openTrailer(seriesMeta?.trailerKey).takeIf { metadataMode.enrich }
         val inHistory by androidx.compose.runtime.produceState(false, series.id) { value = vm.isInHistory(series) }
         val close: () -> Unit = { seriesMenuOpen = false }
         val openWindow: () -> Unit = { seriesMenuOpen = false }

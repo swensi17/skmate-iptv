@@ -3,17 +3,24 @@ package tv.own.owntv.core.kino
 import android.content.Context
 import android.util.Log
 import androidx.core.content.edit
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import tv.own.owntv.core.network.HttpClient
-import java.io.File
-import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The catalogue of the film hall and the list of well-known films, from SkMate's servers ([KinoWays]). Both are kept in files:
@@ -25,12 +32,27 @@ class KinoStore(context: Context, private val http: HttpClient) {
     private class Known(val at: Long, val titles: KnownTitles)
 
     private val knownFile = File(context.filesDir, "kino_$KNOWN")
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val prefs by lazy { context.getSharedPreferences("kino_way", Context.MODE_PRIVATE) }
     private val ways = KinoWays(
         get = { http.getText(it) },
         saved = { prefs.getInt(WAY, KinoWays.MAIN) },
         save = { way -> prefs.edit { putInt(WAY, way) } },
     )
+
+    /** Whether YouTube opens here. */
+    val gate = TubeGate(
+        probe = {
+            val headers = mapOf("Cache-Control" to "no-cache")
+            // A provider may answer with a page of its own.
+            http.get(PROBE, HttpClient.FALLBACK_USER_AGENT, headers = headers) { it.read() }.let { it != -1 && it != '<'.code }
+        },
+        reaches = { ways.text("version").isNotEmpty() },
+        saved = { prefs.getBoolean(CLOSED, false) },
+        save = { isClosed -> prefs.edit { putBoolean(CLOSED, isClosed) } },
+        scope = scope,
+    )
+    private val came = MutableStateFlow<KinoHall?>(null)
     private val keep = KinoKeep(File(context.filesDir, "kino_hall"), ways::last, ways::text)
     private val tubes = KinoTubePages(ways::text)
     private val queue = ClipQueue(tubes)
@@ -38,11 +60,18 @@ class KinoStore(context: Context, private val http: HttpClient) {
     private val knownLock = Mutex()
     private var known: Known? = null
 
-    /** Null when it never came and does not come now. */
-    suspend fun hall(): KinoHall? = asked("hall") { keep.hall() }
+    /** The catalogue, null till it comes. Where YouTube is closed it has only what plays without it. */
+    val hall: Flow<KinoHall?> = combine(came, gate.isClosed) { hall, isClosed -> if (isClosed) hall?.whereClosed() else hall }
+        .flowOn(Dispatchers.Default)
 
-    /** The catalogue when it is another one now; null: nothing new, or no network. */
-    suspend fun news(): KinoHall? = asked("news") { keep.news() }
+    /** Brings the [hall], the kept one if there is one; false when it never came and does not come now. */
+    suspend fun load(): Boolean = asked("hall") { keep.hall() }?.also { came.value = it } != null
+
+    /** Asks whether the [hall] is another one now. */
+    suspend fun look() {
+        scope.launch { gate.look() }
+        asked("news") { keep.news() }?.let { came.value = it }
+    }
 
     /** The pages read of the channels. */
     val clips: StateFlow<Map<String, KinoTubePages.Had>> get() = tubes.had
@@ -110,6 +139,8 @@ class KinoStore(context: Context, private val http: HttpClient) {
     private companion object {
         const val TAG = "KinoStore"
         const val WAY = "way"
+        const val CLOSED = "tube_closed"
+        const val PROBE = "https://www.youtube.com/favicon.ico"
         const val KNOWN = "known.json"
         const val DAY_MS = 86_400_000L
     }

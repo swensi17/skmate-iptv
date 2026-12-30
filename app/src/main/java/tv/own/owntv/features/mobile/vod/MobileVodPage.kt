@@ -55,6 +55,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.features.kino.openTrailer
 import tv.own.owntv.features.mobile.kit.LocalPagePlace
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileChip
@@ -112,12 +113,13 @@ private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
 @Composable
 internal fun phoneTrailer(ui: TitleUi?, meta: MetadataCacheEntity?, watching: Boolean): FilmTrailer? =
     rememberFilmTrailer(
-        meta?.trailerKey?.takeIf { !watching && LocalPagePlace.current.top && ui?.backdrop != null }, touch = true,
+        openTrailer(meta?.trailerKey)?.takeIf { !watching && LocalPagePlace.current.top && ui?.backdrop != null }, touch = true,
     )
 
 /** The trailer the button opens; not [isOffered] with TMDB off, and over a film in the player. */
+@Composable
 internal fun MetadataCacheEntity?.trailerToWatch(isOffered: Boolean): String? =
-    this?.trailerKey?.takeIf { isOffered && it.isNotBlank() }
+    openTrailer(this?.trailerKey)?.takeIf { isOffered && it.isNotBlank() }
 
 /**
  * The page of a film or a show: its picture, what it is and what can be done with it, then whatever [rows] adds, then

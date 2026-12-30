@@ -112,7 +112,7 @@ private fun HallPage(
     TitlePage(
         ui = rememberKinoUi(film, told, said, titleBackdropSize),
         actions = rememberKinoActions(film, vm, onPlay),
-        trailerKey = meta?.trailerKey?.takeIf { mode.enrich && !isCovered },
+        trailerKey = openTrailer(meta?.trailerKey)?.takeIf { mode.enrich && !isCovered },
         onExit = onExit,
         more = if (film.isClip) rememberPlaceOnly(page.place) else rememberMore(rememberPageOf(film), mode.enrich, page.place, onOpen),
         parts = if (film.isParted || said.near.isNotEmpty()) {

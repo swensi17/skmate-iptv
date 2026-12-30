@@ -52,9 +52,6 @@ class TmdbWays(context: Context) {
     val spare = way("spare")
     val marks = way("marks")
 
-    /** YouTube or the films' copies on Rutube. */
-    val tube = way("tube")
-
     private fun way(name: String) =
         TmdbWay(saved = { prefs.getLong(name, 0L) }, save = { until -> prefs.edit { putLong(name, until) } })
 }

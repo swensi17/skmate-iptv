@@ -9,23 +9,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
-import tv.own.owntv.core.metadata.TmdbWay
-import tv.own.owntv.core.metadata.TmdbWays
+import tv.own.owntv.core.kino.KinoStore
+import tv.own.owntv.core.kino.TubeGate
 
 /**
- * By which site a clip plays: YouTube's by its key [main], or the same film at the [spare] address where a provider
- * closes YouTube. That it is closed is remembered for a day in [tube], and only once the spare one has played: without
- * the network at all neither does.
+ * By which site a clip plays: YouTube's by its key [main], or the same film at the [spare] address, first where YouTube
+ * is known to be closed ([gate]).
  */
 @Stable
-internal class ReelWay(main: String, spare: String?, from: Float, private val tube: TmdbWay) {
+internal class ReelWay(main: String, spare: String?, from: Float, private val gate: TubeGate) {
     private val ways: List<String> = when {
         spare == null || SiteTalk.isSite(main) -> listOf(main)
-        tube.serverFirst -> listOf(spare, main)
+        gate.isClosed.value -> listOf(spare, main)
         else -> listOf(main, spare)
     }
+
+    /** It is on YouTube alone, and that is closed: nothing to wait for. */
+    val isShut: Boolean = ways.size == 1 && !SiteTalk.isSite(main) && gate.isClosed.value
     private var at by mutableIntStateOf(0)
-    private var wasSilent = false
     val key: String get() = ways[at]
 
     /** Where it goes on from, in seconds. */
@@ -33,25 +34,26 @@ internal class ReelWay(main: String, spare: String?, from: Float, private val tu
         private set
     val canTurn: Boolean get() = at < ways.lastIndex
 
-    /** [reel] did not play: the other way, from the place it had come to. */
+    /** Neither [reel] played nor is another way left. */
+    fun isOver(reel: TrailerReel): Boolean = isShut || (reel.failed && !canTurn)
+
+    /** [reel] did not play: the other way, from the place it had come to. A site that said nothing at all is closed. */
     fun turn(reel: TrailerReel) {
+        if (reel.isClosed) gate.silent()
         if (!canTurn) return
         from = reel.reached
-        wasSilent = reel.isSilent
         at++
     }
 
-    /** A way that plays tells of the other one; a clip that was refused by itself says nothing of YouTube. */
     fun begun() {
-        if (ways.size == 1) return
-        if (!SiteTalk.isSite(key)) tube.came(server = false) else if (wasSilent) tube.came(server = true)
+        if (!SiteTalk.isSite(key)) gate.played()
     }
 }
 
 @Composable
 internal fun rememberReelWay(videoKey: String, film: ReelFilm?): ReelWay {
-    val ways = koinInject<TmdbWays>()
-    return remember(videoKey) { ReelWay(videoKey, film?.spare, (film?.startMs ?: 0L) / MS, ways.tube) }
+    val store = koinInject<KinoStore>()
+    return remember(videoKey) { ReelWay(videoKey, film?.spare, (film?.startMs ?: 0L) / MS, store.gate) }
 }
 
 /** How long [reel] is waited for, and what comes when it does not play. */
@@ -59,7 +61,7 @@ internal fun rememberReelWay(videoKey: String, film: ReelFilm?): ReelWay {
 internal fun reelPatience(reel: TrailerReel, way: ReelWay) {
     LaunchedEffect(reel, reel.at, reel.started) {
         if (reel.started) way.begun()
-        if (reel.started || reel.failed) return@LaunchedEffect
+        if (reel.started || reel.failed || way.isShut) return@LaunchedEffect
         delay(TrailerReel.ANSWER_MS)
         // With nothing else to play a slow box has its time.
         if (reel.isReady || !way.canTurn) delay(TrailerReel.START_MS - TrailerReel.ANSWER_MS)

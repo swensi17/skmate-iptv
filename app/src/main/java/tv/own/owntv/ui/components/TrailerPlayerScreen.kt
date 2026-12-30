@@ -89,7 +89,7 @@ internal fun TrailerPlayerScreen(
         val way = rememberReelWay(videoKey, film)
         val reel = remember(way.key) { TrailerReel(clipsOf(way.key), way.from) }
         val frame = remember(reel) {
-            reel.view(context)?.let { SiteFrame(context, it, (reel.spare * context.resources.displayMetrics.density).roundToInt()) }
+            if (way.isShut) null else reel.view(context)?.let { SiteFrame(context, it, (reel.spare * context.resources.displayMetrics.density).roundToInt()) }
         }
         DisposableEffect(reel) {
             onDispose {
@@ -119,11 +119,11 @@ internal fun TrailerPlayerScreen(
         LifecycleEventEffect(Lifecycle.Event.ON_START) { reel.wake() }
         reelPatience(reel, way)
         val told = if (film == null) face.copy(line = stringResource(R.string.home_trending_trailer)) else face
-        val hasFailed = reel.failed && !way.canTurn
+        val hasFailed = way.isOver(reel)
         if (frame != null && !hasFailed) {
             trailerWindow(reel, frame, told, marksOf(way.key, film), sides, onExit)
         } else if (hasFailed) {
-            trailerFailed(film, sides.takeIf { film?.miss(videoKey) == true }, reel.isClosed, onExit)
+            trailerFailed(film, sides.takeIf { film?.miss(videoKey) == true }, reel.isClosed || way.isShut, onExit)
         }
     }
 
@@ -238,7 +238,7 @@ private fun trailerFailed(film: ReelFilm?, sides: ReelSides?, isClosed: Boolean,
         return
     }
     val words = when {
-        isClosed && isOnline -> R.string.kino_closed
+        isClosed && connectivity.hasNetworkNow() -> R.string.kino_closed
         film == null -> R.string.player_trailer_blocked_title
         film.isClip -> R.string.kino_clip_blocked
         else -> R.string.kino_blocked
