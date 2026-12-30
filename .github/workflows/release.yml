@@ -1,4 +1,4 @@
-name: Release
+name: APK
 
 # Tag vX.Y.Z (or a manual run naming an existing tag) -> signed APKs, SHA-256 sums and a GitHub
 # Release (spec, section 8). The in-app updater reads this repository's latest release, so a
@@ -18,22 +18,13 @@ name: Release
 #   mapping-vX.Y.Z.txt              R8 mapping, to read crash stack traces
 on:
   push:
-    tags: [ "v*" ]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Existing tag to release, e.g. v0.0.1"
-        required: true
+    branches: [ proverka-31-apk ]
 
 permissions:
-  contents: write   # create the release
+  contents: read
 
 env:
-  TAG: ${{ inputs.tag || github.ref_name }}
-
-concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
-  cancel-in-progress: false
+  TAG: v2.9.31
 
 jobs:
   release:
@@ -41,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 1
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -139,43 +130,5 @@ jobs:
           path: dist/mapping-*.txt
           if-no-files-found: warn
 
-      - name: Publish the GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NAME: ${{ steps.ver.outputs.name }}
-        run: |
-          set -euo pipefail
-          FILES=(dist/SkMate-IPTV-v$NAME-arm.apk dist/SkMate-IPTV-v$NAME-x86_64.apk dist/SkMate-IPTV.apk dist/SHA256SUMS.txt)
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${FILES[@]}" --clobber
-            gh release edit "$TAG" --notes-file dist/RELEASE_NOTES.md
-          else
-            gh release create "$TAG" "${FILES[@]}" --title "SkMate IPTV $TAG" --notes-file dist/RELEASE_NOTES.md --verify-tag
-          fi
-          # Uploaded last on purpose: builds up to 2.4.2 update with the first non-x86 APK of the release,
-          # and that has to be the arm one, which installs on every TV.
-          gh release upload "$TAG" "dist/SkMate-IPTV-v$NAME-arm64.apk" dist/SkMate-Phone-arm64.apk --clobber
-
-      # The README's badges live in the repository (docs/badges): GitHub shows outside badge pictures broken. The
-      # version and the download count are drawn again here, after each release, and land on main by themselves.
-      - name: README badges
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NAME: ${{ steps.ver.outputs.name }}
-        run: |
-          set -euo pipefail
-          git fetch --depth=1 origin main
-          git checkout -B badges FETCH_HEAD
-          total=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate -q '.[].assets[].download_count' | awk '{s+=$1} END {print s+0}')
-          if [ "$total" -ge 1000 ]; then shown=$(awk -v n="$total" 'BEGIN {printf "%.1fk", n/1000}'); else shown="$total"; fi
-          # Only the value changes: the badge is ours already, no other service is asked.
-          was() { sed -n 's/.*<title>[a-z]*: \([^<]*\)<.*/\1/p' "$1" | head -n1; }
-          sed -i "s/$(was docs/badges/release.svg)/v${NAME}/g" docs/badges/release.svg
-          sed -i "s/$(was docs/badges/downloads.svg)/${shown}/g" docs/badges/downloads.svg
-          git config user.name swensi17
-          git config user.email swensi17@users.noreply.github.com
-          git add docs/badges/release.svg docs/badges/downloads.svg
-          git diff --cached --quiet && exit 0
-          git commit -m "значки версии"
-          git push origin HEAD:main
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: "dist/*.apk\ndist/SHA256SUMS.txt", compression-level: 0, if-no-files-found: error }
