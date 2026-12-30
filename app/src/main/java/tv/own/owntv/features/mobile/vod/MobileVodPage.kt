@@ -286,7 +286,7 @@ private fun Words(ui: TitleUi, seasons: String?, modifier: Modifier = Modifier) 
                 if (ui.waits) waitingMarks(marks.isNotEmpty()).forEach { WaitBlock(Modifier.size((it / 2).dp, 26.dp)) }
             }
         }
-        val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, seasons, ui.genres.joinToString(", ").ifEmpty { null })
+        val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, ui.views, seasons, ui.genres.joinToString(", ").ifEmpty { null })
         if (last.isNotEmpty()) {
             Text(last.joinToString(", "), style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Muted)
         } else if (ui.waits) {
@@ -302,7 +302,6 @@ private fun PlayButton(actions: TitleActions, modifier: Modifier) =
 
 /** [factsAbove]: the dates and the money stand beside the poster already. */
 private fun LazyListScope.details(ui: TitleUi, factsAbove: Boolean, more: MoreUi?) {
-    if (ui.isClip) return
     if (ui.waits) waitingDetails(ui) else known(ui, factsAbove, more)
     if (more != null) phoneStrips(more)
 }

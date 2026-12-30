@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The row under the page of a video: other videos of its YouTube channel, named here. -->
+    <string name="kino_more_from">More from %1$s</string>
+    <!-- How many times a video was seen, "1.2" millions. -->
+    <string name="kino_views_millions">%1$sM views</string>
+    <!-- How many times a video was seen, "53" thousands. -->
+    <string name="kino_views_thousands">%1$sK views</string>
+    <!-- How many times a video was seen when it is less than a thousand; the number needs no plural. -->
+    <string name="kino_views">Views: %1$d</string>
+</resources>

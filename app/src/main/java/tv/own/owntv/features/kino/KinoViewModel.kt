@@ -44,6 +44,7 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.kino.ClipFacts
 import tv.own.owntv.core.kino.KINO_STUDIOS
 import tv.own.owntv.core.kino.KinoFilms
 import tv.own.owntv.core.kino.KinoGoing
@@ -63,6 +64,7 @@ import tv.own.owntv.core.kino.KnownTitles
 import tv.own.owntv.core.kino.asMovie
 import tv.own.owntv.core.kino.cinemaItem
 import tv.own.owntv.core.kino.clipOf
+import tv.own.owntv.core.kino.clipsAround
 import tv.own.owntv.core.kino.clipsOf
 import tv.own.owntv.core.kino.goingOn
 import tv.own.owntv.core.kino.isSeen
@@ -72,6 +74,7 @@ import tv.own.owntv.core.kino.of
 import tv.own.owntv.core.kino.picked
 import tv.own.owntv.core.kino.playId
 import tv.own.owntv.core.kino.tmdbId
+import tv.own.owntv.core.kino.tubeOf
 import tv.own.owntv.core.metadata.AheadOfPage
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.MetadataType
@@ -430,6 +433,16 @@ internal class KinoViewModel(
         return runCatching {
             metadata.cachedDetails(id, if (item.isSeries) MetadataType.TV else MetadataType.MOVIE, allowNetwork = true)
         }.getOrNull()
+    }
+
+    /** What the site of a clip says of it. */
+    suspend fun facts(film: KinoItem): ClipFacts? = store.about(film)
+
+    /** Around [film] the clips of its channel, which [facts] may name. */
+    fun near(film: KinoItem, facts: ClipFacts?): KinoSaid {
+        val tubes = (show.value as? KinoShow.Ready)?.hall?.tubes.orEmpty()
+        val tube = store.clips.value.tubeOf(tubes, film, facts?.channel.orEmpty()) ?: return KinoSaid(facts)
+        return KinoSaid(facts, tube.name, clipsAround(store.clips.value.clipsOf(tube), film.key))
     }
 
     private var looking: Job? = null

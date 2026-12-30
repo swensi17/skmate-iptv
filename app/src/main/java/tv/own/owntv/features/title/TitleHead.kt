@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -86,7 +87,7 @@ internal fun TitleLines(ui: TitleUi, modifier: Modifier = Modifier, more: String
     Column(modifier, verticalArrangement = Arrangement.spacedBy(if (large) 24.mpx else 14.mpx)) {
         ui.tagline?.let { Text(it, style = stageText(if (large) 32 else 24, 500).copy(lineHeight = 1.25.em), color = StageColors.Body, maxLines = tagline, overflow = TextOverflow.Ellipsis) }
         Marks(ui, watched, if (large) 24 else 20)
-        val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, more, ui.genres.take(MOST_GENRES).joinToString(", ").ifEmpty { null })
+        val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, ui.views, more, ui.genres.take(MOST_GENRES).joinToString(", ").ifEmpty { null })
         val style = stageText(if (large) 26 else 22, 600)
         if (last.isNotEmpty()) {
             Line(last.joinToString(", "), style)
@@ -96,6 +97,12 @@ internal fun TitleLines(ui: TitleUi, modifier: Modifier = Modifier, more: String
                 Line(" ", style)
                 WaitBlock(Modifier.size(430.mpx, if (large) 26.mpx else 20.mpx))
             }
+        }
+        ui.brief?.let {
+            Text(
+                it, Modifier.widthIn(max = 1000.mpx), style = stageText(26, 400).copy(lineHeight = 1.45.em), color = StageColors.Body,
+                maxLines = BRIEF_LINES, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -212,3 +219,4 @@ private const val LEAST_NAME = 44
 private const val NAME_ROOM = 2.2f
 private const val NAME_TRACKING = -0.02f
 private const val MOST_GENRES = 3
+private const val BRIEF_LINES = 4

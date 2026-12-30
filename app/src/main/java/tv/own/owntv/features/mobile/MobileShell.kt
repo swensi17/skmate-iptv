@@ -356,7 +356,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, v
     when (route) {
         is MobileRoute.Movie -> MobileMoviePage(route.movie, playback, nav::back, route.place)
         is MobileRoute.Series -> MobileSeriesPage(route.show, playback, nav::back, route.place)
-        is MobileRoute.KinoFilm -> MobileKinoPage(route.film, playback, nav::back, route.place)
+        is MobileRoute.KinoFilm -> MobileKinoPage(route.film, playback, nav::back, route.place) { nav.open(MobileRoute.KinoFilm(it)) }
         MobileRoute.Playlists -> MobilePlaylists(settings, nav)
         is MobileRoute.EditPlaylist -> MobileEditPlaylist(route.source, settings, nav::back)
         MobileRoute.AddPlaylist, MobileRoute.AddLibrary -> {

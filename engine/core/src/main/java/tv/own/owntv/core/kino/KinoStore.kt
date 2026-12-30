@@ -12,6 +12,7 @@ import org.json.JSONException
 import tv.own.owntv.core.network.HttpClient
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The catalogue of the film hall and the list of well-known films, from SkMate's server. Both are kept in files:
@@ -24,6 +25,7 @@ class KinoStore(context: Context, private val http: HttpClient) {
     private val knownFile = File(context.filesDir, "kino_$KNOWN")
     private val keep = KinoKeep(File(context.filesDir, "kino_hall")) { http.getText(SERVER + it) }
     private val tubes = KinoTubePages { http.getText(SERVER + it) }
+    private val facts = ConcurrentHashMap<String, ClipFacts>()
     private val knownLock = Mutex()
     private var known: Known? = null
 
@@ -38,6 +40,13 @@ class KinoStore(context: Context, private val http: HttpClient) {
 
     /** Reads the next page of a channel into [clips]; false when it did not come. */
     suspend fun moreOf(tube: KinoTube): Boolean = asked("tube") { tubes.more(tube); true } ?: false
+
+    /** What the site of [item] says of it; null: no such, or it did not come, and the next page asks again. */
+    suspend fun about(item: KinoItem): ClipFacts? {
+        val key = item.siteKey ?: return null
+        return facts[key] ?: asked("about") { ClipFacts.of(http.getText("${SERVER}about-$key.json")) }
+            ?.also { facts[key] = it }
+    }
 
     /** Without it a viewer's films keep the names and pictures of their own playlist. */
     suspend fun known(): KnownTitles = knownLock.withLock {

@@ -147,8 +147,10 @@ internal fun clipDate(cameOut: String, pattern: String, locale: Locale): String?
     } catch (_: ParseException) {
         null
     }
-    return if (month == null) cameOut.ifEmpty { null } else SimpleDateFormat(pattern.replace(YearWord, ""), locale).format(month)
+    return if (month == null) cameOut.ifEmpty { null } else SimpleDateFormat(pattern.withoutYearWord(), locale).format(month)
 }
+
+internal fun String.withoutYearWord(): String = replace(YearWord, "")
 
 private val YearWord = Regex("""\s*'?г'?\.?'?$""")
 private val Veil = Color(12, 14, 16).copy(alpha = 0.3f)

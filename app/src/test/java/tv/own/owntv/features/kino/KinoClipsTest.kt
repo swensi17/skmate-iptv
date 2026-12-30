@@ -35,6 +35,18 @@ class KinoClipsTest {
     }
 
     @Test
+    fun `the page of a clip has its day, whole minutes and the views in short`() {
+        assertEquals("29 декабря 2026", clipDay("2026-12-29", "d MMMM y 'г'.", russian))
+        assertEquals("December 29, 2026", clipDay("2026-12-29", "MMMM d, y", Locale.ENGLISH))
+        assertNull(clipDay("", "d MMMM y", russian))
+        assertEquals(listOf(60, 60, 3180), listOf(1, 80, 3189).map(::wholeMinutes))
+        assertEquals("1,2", shortCount(1_290_000, 1_000_000, russian))
+        assertEquals("9.9", shortCount(9_999, 1_000, Locale.ENGLISH))
+        assertEquals("2", shortCount(2_000, 1_000, russian))
+        assertEquals("53", shortCount(53_900, 1_000, russian))
+    }
+
+    @Test
     fun `the next page is read two screens before the end`() {
         assertFalse(isNearEnd(last = 15, inSight = 16, all = 60))
         assertTrue(isNearEnd(last = 27, inSight = 16, all = 60))

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kino_more_from">%1$s 的更多影片</string>
+    <string name="kino_views_millions">觀看次數：%1$s百萬次</string>
+    <string name="kino_views_thousands">觀看次數：%1$s千次</string>
+    <string name="kino_views">觀看次數：%1$d</string>
+</resources>

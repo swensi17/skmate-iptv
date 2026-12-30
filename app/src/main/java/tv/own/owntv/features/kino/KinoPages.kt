@@ -38,6 +38,7 @@ import tv.own.owntv.core.kino.isSeen
 import tv.own.owntv.core.kino.nextOf
 import tv.own.owntv.core.kino.playId
 import tv.own.owntv.core.kino.share
+import tv.own.owntv.core.kino.siteKey
 import tv.own.owntv.core.kino.tmdbId
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.picks.LibraryTitle
@@ -85,7 +86,7 @@ internal fun KinoPages(
         if (own != null) {
             MoviePage(own, movies, { onPlay(own, it) }, exit, place = page.place, isCovered = isCovered, onOpen = open)
         } else if (page.item != null) {
-            HallPage(page.item, page, vm, movies, isCovered, onPlay, exit, open)
+            HallPage(page.item, page, vm, movies, isCovered, onPlay, exit, open) { vm.open(it, onShow, onChannel = {}) }
         }
     }
 }
@@ -101,19 +102,26 @@ private fun HallPage(
     onPlay: (MovieEntity, Long) -> Unit,
     onExit: () -> Unit,
     onOpen: (LibraryTitle) -> Unit,
+    onClip: (KinoItem) -> Unit,
 ) {
     SideEffect { page.place.isCovered = isCovered }
     val told = rememberKinoMeta(film, vm)
     val meta = told.meta
+    val said = rememberKinoSaid(film, vm)
     val mode by movies.metadataMode.collectAsStateWithLifecycle()
     TitlePage(
-        ui = rememberKinoUi(film, told, titleBackdropSize),
+        ui = rememberKinoUi(film, told, said, titleBackdropSize),
         actions = rememberKinoActions(film, vm, onPlay),
         trailerKey = meta?.trailerKey?.takeIf { mode.enrich && !isCovered },
         onExit = onExit,
-        more = if (film.isClip) null else rememberMore(rememberPageOf(film), mode.enrich, page.place, onOpen),
-        parts = if (film.isParted) {
-            { edge, modifier -> PartsStrip(film, vm, edge, modifier, onPlay) }
+        more = if (film.isClip) rememberPlaceOnly(page.place) else rememberMore(rememberPageOf(film), mode.enrich, page.place, onOpen),
+        parts = if (film.isParted || said.near.isNotEmpty()) {
+            { edge, modifier ->
+                Column(modifier, Arrangement.spacedBy(44.mpx)) {
+                    if (film.isParted) PartsStrip(film, vm, edge, onPlay)
+                    if (said.near.isNotEmpty()) NearStrip(said, page.place, edge, onClip)
+                }
+            }
         } else {
             null
         },
@@ -133,7 +141,7 @@ internal fun rememberKinoMeta(film: KinoItem, vm: KinoViewModel): KinoTold =
 
 /** The catalogue's own words for what TMDB does not say, or is not asked. */
 @Composable
-internal fun rememberKinoUi(film: KinoItem, told: KinoTold, backdropSize: String): TitleUi {
+internal fun rememberKinoUi(film: KinoItem, told: KinoTold, said: KinoSaid, backdropSize: String): TitleUi {
     val meta = told.meta
     val info = remember(film, meta) {
         movieTitleInfo(film.asMovie(), meta, tmdbWins = false).let {
@@ -141,10 +149,9 @@ internal fun rememberKinoUi(film: KinoItem, told: KinoTold, backdropSize: String
         }
     }
     val ui = rememberTitleUi(info, film.still(backdropSize), meta, film.isSeries, backdropSize)
-    // The year in the name of a clip is its own: nothing is cut from it.
-    if (film.isClip) return ui.copy(title = film.name, isClip = true, cameOut = clipDate(film))
     val countries = film.countries.map { kinoCountry(it) }
-    return ui.copy(countries = ui.countries.ifEmpty { countries }, waits = told.waits)
+    val whole = ui.copy(countries = ui.countries.ifEmpty { countries }, waits = told.waits)
+    return if (film.siteKey != null) whole.inWordsOf(film, said) else whole
 }
 
 /** Goes on where the film was left, whichever part that is. */
@@ -174,9 +181,9 @@ internal fun Map<Long, PlaybackProgressEntity>.placeIn(film: KinoItem, part: Int
     this[film.playId(part)]?.takeIf { !it.isSeen }?.positionMs ?: 0
 
 @Composable
-private fun PartsStrip(film: KinoItem, vm: KinoViewModel, edge: Dp, modifier: Modifier, onPlay: (MovieEntity, Long) -> Unit) {
+private fun PartsStrip(film: KinoItem, vm: KinoViewModel, edge: Dp, onPlay: (MovieEntity, Long) -> Unit) {
     val places by vm.places.collectAsStateWithLifecycle()
-    Column(modifier, Arrangement.spacedBy(16.mpx)) {
+    Column(Modifier, Arrangement.spacedBy(16.mpx)) {
         Text(
             stringResource(R.string.kino_parts), Modifier.padding(horizontal = edge), style = stageText(HEADING, BOLD),
             color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,

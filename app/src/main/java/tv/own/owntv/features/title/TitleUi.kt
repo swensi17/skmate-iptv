@@ -51,9 +51,12 @@ internal data class TitleUi(
     val cast: List<CastMember> = emptyList(),
     /** More is being asked for: what is still empty keeps its place. */
     val waits: Boolean = false,
-    /** A channel's clip: no poster and nothing told of it but when it came out. */
+    /** A channel's clip: no poster. */
     val isClip: Boolean = false,
+    /** Its own site tells of it, not TMDB: [cameOut] is whose it is and when it came out, [views] how many saw it. */
+    val isTold: Boolean = false,
     val cameOut: String? = null,
+    val views: String? = null,
 ) {
     /** [tmdb]: whose it is; a playlist's own one is shown without a name. */
     data class Rating(val value: String, val tmdb: Boolean)
@@ -64,6 +67,10 @@ internal data class TitleUi(
     /** "2010, США": the line over the name. */
     val origin: String get() = cameOut ?: listOfNotNull(year?.toString(), countries.firstOrNull()).joinToString(", ")
 
+    /** The words of its site over the buttons, and in full under them when there are many. */
+    val brief: String? get() = plot?.takeIf { isTold && it.isNotBlank() }
+    val fullPlot: String? get() = plot?.takeIf { it.isNotBlank() && (!isTold || it.length > BRIEF) }
+
     /** The buttons that unfold a list. */
     val lists: List<Pair<Int, List<String>>>
         get() = listOf(R.string.title_genre to genres, R.string.title_production to companies, R.string.title_tags to tags)
@@ -73,10 +80,10 @@ internal data class TitleUi(
         get() = listOfNotNull(
             date?.let { R.string.title_release_date to it },
             budget?.let { R.string.title_budget to it },
-            countries.takeIf { it.isNotEmpty() }?.let { R.string.title_countries to it.joinToString(", ") },
+            countries.takeIf { it.isNotEmpty() && !isTold }?.let { R.string.title_countries to it.joinToString(", ") },
         )
 
-    val hasDetails: Boolean get() = !plot.isNullOrBlank() || facts.isNotEmpty() || lists.isNotEmpty() || cast.isNotEmpty()
+    val hasDetails: Boolean get() = fullPlot != null || facts.isNotEmpty() || lists.isNotEmpty() || cast.isNotEmpty()
 }
 
 /**
@@ -188,3 +195,6 @@ internal fun comeBackMs(leftMs: Long?, done: Boolean, mode: SettingsRepository.R
 /** Less than this is not worth coming back to. */
 internal const val RESUME_FROM_MS = 10_000L
 private const val SECONDS_IN_MINUTE = 60
+
+/** So many letters stand over the buttons whole. */
+private const val BRIEF = 230

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kino_more_from">Továbbiak innen: %1$s</string>
+    <string name="kino_views_millions">%1$s M megtekintés</string>
+    <string name="kino_views_thousands">%1$s E megtekintés</string>
+    <string name="kino_views">Megtekintések: %1$d</string>
+</resources>

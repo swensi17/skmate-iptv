@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,12 +29,15 @@ import tv.own.owntv.core.kino.KinoItem
 import tv.own.owntv.core.kino.isSeen
 import tv.own.owntv.core.kino.playId
 import tv.own.owntv.core.kino.share
+import tv.own.owntv.features.kino.KinoSaid
 import tv.own.owntv.features.kino.KinoViewModel
 import tv.own.owntv.features.kino.placeIn
 import tv.own.owntv.features.kino.rememberKinoActions
 import tv.own.owntv.features.kino.rememberKinoMeta
+import tv.own.owntv.features.kino.rememberKinoSaid
 import tv.own.owntv.features.kino.rememberKinoUi
 import tv.own.owntv.features.kino.rememberPageOf
+import tv.own.owntv.features.kino.rememberPlaceOnly
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
@@ -52,20 +56,39 @@ import tv.own.owntv.ui.theme.StageColors
 
 /** A film of the hall on the page every film has. */
 @Composable
-internal fun MobileKinoPage(film: KinoItem, playback: MobilePlayback, onBack: () -> Unit, place: MorePlace) {
+internal fun MobileKinoPage(film: KinoItem, playback: MobilePlayback, onBack: () -> Unit, place: MorePlace, onOpen: (KinoItem) -> Unit) {
     val vm: KinoViewModel = koinViewModel()
     val mode by playback.models.movies.metadataMode.collectAsStateWithLifecycle()
     val told = rememberKinoMeta(film, vm)
     val meta = told.meta
-    val ui = rememberKinoUi(film, told, BACKDROP)
+    val said = rememberKinoSaid(film, vm)
+    val ui = rememberKinoUi(film, told, said, BACKDROP)
     val clip = phoneTrailer(ui.takeIf { mode.enrich }, meta, watching = vm.reel != null)
     VodPage(
         ui, picture = ui.backdrop != null, actions = rememberKinoActions(film, vm, playback::movie),
         favourite = false, onFavourite = null, onBack = onBack,
         clip = clip, clipKey = meta.trailerToWatch(mode.enrich),
-        more = if (film.isClip) null else phoneMore(rememberPageOf(film), mode.enrich, place),
-        rows = { if (film.isParted) item(key = "parts") { Parts(film, vm, playback, clip) } },
+        more = if (film.isClip) rememberPlaceOnly(place) else phoneMore(rememberPageOf(film), mode.enrich, place),
+        rows = {
+            if (film.isParted) item(key = "parts") { Parts(film, vm, playback, clip) }
+            if (said.near.isNotEmpty()) item(key = "near") { Near(said, place, onOpen) }
+        },
     )
+}
+
+/** The other clips of the channel. */
+@Composable
+private fun Near(said: KinoSaid, place: MorePlace, onOpen: (KinoItem) -> Unit) = Column(Modifier.padding(top = 24.dp)) {
+    Text(
+        stringResource(R.string.kino_more_from, said.tube), Modifier.padding(horizontal = Edge), style = MobileType.Heading,
+        color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+    )
+    MobileStrip(
+        state = place.strip("near"), contentPadding = PaddingValues(start = Edge, end = Edge, top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Gap),
+    ) {
+        items(said.near, key = { it.key }) { WideCard(it, Modifier.width(NearWide)) { onOpen(it) } }
+    }
 }
 
 @Composable
@@ -105,5 +128,6 @@ private fun Parts(film: KinoItem, vm: KinoViewModel, playback: MobilePlayback, c
     }
 }
 
+private val NearWide = 208.dp
 private val PartWide = 200.dp
 private val PartTall = 113.dp

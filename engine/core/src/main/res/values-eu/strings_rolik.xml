@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kino_more_from">%1$s kanaleko gehiago</string>
+    <string name="kino_views_millions">%1$s M ikustaldi</string>
+    <string name="kino_views_thousands">%1$s mila ikustaldi</string>
+    <string name="kino_views">Ikustaldiak: %1$d</string>
+</resources>
