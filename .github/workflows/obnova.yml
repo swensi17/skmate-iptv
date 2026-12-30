@@ -1,0 +1,33 @@
+name: Обновление
+on:
+  push:
+    branches: [ proverka-obnova ]
+concurrency: { group: "obnova-${{ github.sha }}", cancel-in-progress: false }
+permissions: { contents: read, actions: read }
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { run: [ { name: norma, ram: 2048 }, { name: malo, ram: 1024 }, { name: bezseti, ram: 2048 } ] } }
+    env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir -p a g; for v in 2.9.30 2.9.31; do gh release download v$v -R ${{ github.repository }} -p '*x86_64.apk' -O a/v$v.apk; done
+          ls -l a
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh; cd w; python3 ../.github/tv/big.py
+          python3 -c "
+          from PIL import Image,ImageDraw
+          for i in range(6):
+              m=Image.effect_noise((500,300),60).convert('RGB'); d=ImageDraw.Draw(m); d.ellipse((60+i*20,40,360,260),fill=(200-i*30,i*40,90)); m.save(f'm{i}.png')
+          "; ls -l big.* m*.png
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG="system-images;android-28;google_apis;x86_64"
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=${{ matrix.run.ram }}\nhw.cpu.ncore=2\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -memory ${{ matrix.run.ram }} -cores 2 -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
+      - run: bash .github/tv/obnova.sh ${{ matrix.run.name }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "obnova-${{ matrix.run.name }}", path: "out/*" }
