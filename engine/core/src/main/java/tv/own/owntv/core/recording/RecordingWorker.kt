@@ -1,6 +1,7 @@
 package tv.own.owntv.core.recording
 
 import android.content.Context
+import android.util.Log
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -8,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import tv.own.owntv.core.i18n.LocaleStore
 
@@ -32,7 +34,13 @@ class RecordingWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        setForeground(RecordingNotifications.foregroundInfo(applicationContext, null, localeStore))
+        // Android 14 gives no exact alarms by default, and an inexact one does not let the app start a foreground
+        // service from the background: the refusal ended the worker before the recording began. It records without one.
+        runCatching { setForeground(RecordingNotifications.foregroundInfo(applicationContext, null, localeStore)) }
+            .onFailure {
+                if (it is CancellationException) throw it
+                Log.w(TAG, "recording stays in the background: ${it.message}")
+            }
         var lastTick = 0L
         // The copies for the gallery go on under this same service, and a recording due meanwhile is not kept waiting:
         // this worker is the only one there is, so it looks at the queue again between them.
@@ -56,6 +64,7 @@ class RecordingWorker(
 
     companion object {
         const val WORK_NAME = "owntv-recordings"
+        private const val TAG = "RecordingWorker"
         private const val NOTIFICATION_INTERVAL_MS = 5_000L
         private const val COPY_POLL_MS = 1_000L
 
