@@ -1,30 +1,41 @@
 package tv.own.owntv.ui.theme
 
 import android.app.Application
+import android.content.Context
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import tv.own.owntv.BuildConfig
+import tv.own.owntv.features.live.SHEET_HIDE_MS
+import tv.own.owntv.features.live.SHEET_SLIDE_MS
+import tv.own.owntv.features.shell.PANEL_ENTER_MS
+import tv.own.owntv.features.shell.PANEL_SLIDE_MS
+import tv.own.owntv.features.shell.components.RAIL_SLIDE_MS
+import tv.own.owntv.ui.stage.FOCUS_BAR_MS
 import tv.own.owntv.ui.theme.MotionPrefs.Motion
 
-/** What moves on which device: a weak box keeps the short cheap motions, and only the viewer or the frames end them. */
+/** What moves on which device: the light look keeps short ones, only the viewer or the frames end them. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
 class MotionPrefsTest {
     @After
     fun back() {
-        MotionPrefs.isWeakBox = false
+        DevicePerf.pick(DevicePerf.Look.AUTO)
         MotionPrefs.animationsOn = true
+        MotionPrefs.onInput()
     }
 
     @Test
-    fun `a weak box is short and never still by itself`() {
+    fun `the light look is short and never still by itself`() {
         assertEquals(Motion.SHORT, motion(isWeak = true))
         assertEquals(Motion.FULL, motion(isWeak = false))
     }
@@ -47,29 +58,62 @@ class MotionPrefsTest {
         assertTrue(MotionPrefs.layerMsOf(Motion.SHORT, 300, isHeld = false) in 120..150)
         assertEquals("shorter stays", 90, MotionPrefs.layerMsOf(Motion.SHORT, 90, isHeld = false))
         assertEquals(0, MotionPrefs.layerMsOf(Motion.SHORT, 300, isHeld = true))
-        assertEquals("a good box", 300, MotionPrefs.layerMsOf(Motion.FULL, 300, isHeld = true))
+        assertEquals("the full look", 300, MotionPrefs.layerMsOf(Motion.FULL, 300, isHeld = false))
+        assertEquals(0, MotionPrefs.layerMsOf(Motion.FULL, 300, isHeld = true))
         assertEquals(0, MotionPrefs.layerMsOf(Motion.NONE, 300, isHeld = false))
     }
 
     @Test
-    fun `on a weak box panels slide without a fade and sizes stand still`() {
-        MotionPrefs.isWeakBox = true
+    fun `in the light look panels slide without a fade and sizes stand still`() {
+        DevicePerf.pick(DevicePerf.Look.LIGHT)
         assertTrue(MotionPrefs.layerMs(300) > 0)
         assertEquals(0, MotionPrefs.dur(300))
         assertEquals(EnterTransition.None, panelFadeIn(300))
         assertEquals(ExitTransition.None, panelFadeOut(300))
-        MotionPrefs.isWeakBox = false
+        DevicePerf.pick(DevicePerf.Look.FULL)
         assertNotEquals(EnterTransition.None, panelFadeIn(300))
         assertNotEquals(ExitTransition.None, panelFadeOut(300))
     }
 
     @Test
     fun `a held key is let go of`() {
-        MotionPrefs.isWeakBox = true
-        MotionPrefs.onInput(isHeld = true)
+        for (look in listOf(DevicePerf.Look.LIGHT, DevicePerf.Look.FULL)) {
+            DevicePerf.pick(look)
+            MotionPrefs.onInput(isHeld = true)
+            assertEquals(0, MotionPrefs.layerMs(300))
+            assertEquals(0, MotionPrefs.dur(300))
+            MotionPrefs.onInput()
+            assertTrue(MotionPrefs.layerMs(300) > 0)
+        }
+    }
+
+    @Test
+    fun `the menu, the categories and the panels take as long as was agreed`() {
+        for (ms in listOf(RAIL_SLIDE_MS, SHEET_SLIDE_MS, SHEET_HIDE_MS, PANEL_SLIDE_MS, PANEL_ENTER_MS)) {
+            assertTrue("$ms", ms in 120..180)
+        }
+        assertTrue(FOCUS_BAR_MS <= 120)
+        assertTrue(ARRIVAL_MS <= 150)
+    }
+
+    @Test
+    fun `a slow box is remembered until the viewer asks again`() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        DevicePerf.pick(DevicePerf.Look.LIGHT)
+        val file = context.getSharedPreferences("motion", Context.MODE_PRIVATE)
+        file.edit().putInt("slow_in_version", BuildConfig.VERSION_CODE).commit()
+        MotionPrefs.init(context)
+        assertTrue(MotionPrefs.throttled)
         assertEquals(0, MotionPrefs.layerMs(300))
-        MotionPrefs.onInput()
-        assertTrue(MotionPrefs.layerMs(300) > 0)
+        MotionPrefs.toggleAuto()
+        assertTrue("the viewer's word is the last", MotionPrefs.layerMs(300) > 0)
+        MotionPrefs.toggleAuto()
+        assertFalse(MotionPrefs.throttled)
+        MotionPrefs.init(context)
+        assertFalse("forgotten for good", MotionPrefs.throttled)
+        file.edit().putInt("slow_in_version", BuildConfig.VERSION_CODE - 1).commit()
+        MotionPrefs.init(context)
+        assertFalse("a new version is given a try", MotionPrefs.throttled)
     }
 
     private fun motion(isWeak: Boolean, isOn: Boolean = true, isAuto: Boolean = true, isThrottled: Boolean = false) =

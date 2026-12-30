@@ -2,7 +2,7 @@ package tv.own.owntv.ui.theme
 
 /**
  * Decides from the gaps between frames whether the screen keeps up, so the app can stop animating on a
- * television that cannot, and start again when it can. Pure arithmetic on numbers it is handed.
+ * television that cannot. Pure arithmetic on numbers it is handed.
  *
  * A gap above [limitFor] is a missed frame: two refreshes of the screen as it runs now, [JANKY_MS] at the least. A
  * screen of 24 Hz, as a film may set it, was held for a slow box; and by the refresh alone a phone of 120 Hz that keeps
@@ -36,7 +36,7 @@ internal class JankJudge {
     fun reset() { frames = 0; janky = 0 }
 
     companion object {
-        const val WINDOW = 60
+        const val WINDOW = 30
         const val JANKY_MS = 34L
         const val IDLE_MS = 400L
         const val SLOW_SHARE = 0.20f
@@ -51,23 +51,14 @@ internal class JankJudge {
 }
 
 /**
- * The self-adjusting part of the animation switch. Two slow windows in a row switch animations off; they
- * are tried again after [PROBE_MS] (longer each time, and not at all after [MAX_THROTTLES]), and kept
- * if the screen is then smooth. [now] is the clock, handed in so every rule is tested.
+ * The self-adjusting part of the animation switch. Two slow windows in a row switch animations off, for good: tried
+ * again every now and then, they went on and off before the viewer's eyes.
  */
-internal class MotionGovernor(
-    private val now: () -> Long,
-    startThrottled: Boolean = false,
-) {
+internal class MotionGovernor(startThrottled: Boolean = false) {
     private val judge = JankJudge()
     var throttled = startThrottled
         private set
     private var slowInARow = 0
-    private var throttles = 0
-    private var probeAt = if (startThrottled) now() + PROBE_MS else 0L
-
-    /** Switched off for the last time: nothing is left to judge. */
-    val isDone: Boolean get() = throttled && throttles >= MAX_THROTTLES
 
     /** What was seen before a pause in the watch says nothing of what comes after it. */
     fun rest() {
@@ -75,26 +66,19 @@ internal class MotionGovernor(
         slowInARow = 0
     }
 
-    /** Feed one frame gap; returns true when [throttled] changed. */
+    /** Feed one frame gap; returns true when it is the one that switched animations off. */
     fun onFrameGap(gapMs: Long, limitMs: Long = JankJudge.JANKY_MS): Boolean {
-        if (throttled && throttles < MAX_THROTTLES && probeAt > 0 && now() >= probeAt) {
-            throttled = false; probeAt = 0; slowInARow = 0; judge.reset()
-            return true
-        }
-        val was = throttled
+        if (throttled) return false
         when (judge.onFrameGap(gapMs, limitMs)) {
-            JankJudge.Verdict.SLOW -> if (!throttled && ++slowInARow >= 2) {
-                throttled = true; throttles++; slowInARow = 0
-                probeAt = now() + PROBE_MS * throttles
-            }
+            JankJudge.Verdict.SLOW -> slowInARow++
             JankJudge.Verdict.SMOOTH -> slowInARow = 0
             JankJudge.Verdict.NONE -> Unit
         }
-        return throttled != was
+        throttled = slowInARow >= SLOW_IN_A_ROW
+        return throttled
     }
 
-    companion object {
-        const val PROBE_MS = 10 * 60_000L
-        const val MAX_THROTTLES = 3
+    private companion object {
+        const val SLOW_IN_A_ROW = 2
     }
 }

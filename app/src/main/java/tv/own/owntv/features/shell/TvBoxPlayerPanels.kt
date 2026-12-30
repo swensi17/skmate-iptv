@@ -288,6 +288,8 @@ internal fun PanelEnter(fromX: Float = 0f, fromY: Float = 0f, startAlpha: Float 
     Box(
         Modifier.fillMaxSize().graphicsLayer {
             val left = 1f - progress.value
+            // Each thing fades by itself: one see-through layer of the whole screen costs a second screen.
+            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
             alpha = if (fades) startAlpha + (1f - startAlpha) * progress.value else 1f
             translationX = left * fromX * side * density
             translationY = left * fromY * density
@@ -295,7 +297,7 @@ internal fun PanelEnter(fromX: Float = 0f, fromY: Float = 0f, startAlpha: Float 
     ) { content() }
 }
 
-private const val PANEL_ENTER_MS = 260
+internal const val PANEL_ENTER_MS = 170
 
 /** The guide over the full-screen picture, which keeps playing behind it. Back closes it. */
 @Composable
@@ -397,7 +399,10 @@ private fun Modifier.slideInFromLeft(key: Any, fades: Boolean = true): Modifier 
             ),
         )
     }
-    return slidOverEnd { -shift.value * 0.25f }.graphicsLayer { alpha = if (isFading) 1f - shift.value else 1f }
+    return slidOverEnd { -shift.value * 0.25f }.graphicsLayer {
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+        alpha = if (isFading) 1f - shift.value else 1f
+    }
 }
 
-private const val PANEL_SLIDE_MS = 240
+internal const val PANEL_SLIDE_MS = 170

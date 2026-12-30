@@ -247,10 +247,8 @@ fun StageSurface(
             .stageLift(focused, focusStyle)
             .then(
                 when {
-                    inkFocus -> Modifier.background(palette.text, FocusBarShape)
                     // One focus everywhere: a plain grey bar, square, across the whole line. No card, no outline, no shadow.
-                    whiteFocus || sheetFocus ->
-                        Modifier.background(if (palette.isLight) LightFocusFill else SheetFocusFill, FocusBarShape)
+                    inkFocus || whiteFocus || sheetFocus -> Modifier
                     focused -> Modifier.framedFocus(focusStyle, radius, accent)
                     else -> idle
                 },
@@ -263,6 +261,7 @@ fun StageSurface(
         val light = if (inkFocus) tv.own.owntv.ui.theme.StagePalette.Dark else tv.own.owntv.ui.theme.StagePalette.Light
         // The accent as it reads on the light bar: amber or white on it was next to invisible.
         val bar = if (inkFocus) palette.text else if (palette.isLight) LightFocusFill else SheetFocusFill
+        if (onLightBar) FocusBar(bar)
         val live = tv.own.owntv.ui.theme.liveAccent
         val liveOnBar = if (onLightBar) BarInk.live.of(live, bar) else live
         val onBar = if (onLightBar) BarInk.accent.of(accent.accent, bar) else accent.accent

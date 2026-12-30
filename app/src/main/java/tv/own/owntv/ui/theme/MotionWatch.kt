@@ -12,11 +12,11 @@ internal class MotionWatch(private val now: () -> Long, private val governor: Mo
         private set
     private var pressedAt = Long.MIN_VALUE / 2
 
-    /** Nothing more will change. */
-    val isDone: Boolean get() = governor.isDone && throttled == governor.throttled
+    /** Animations are off, and the screen knows it: nothing more will change. */
+    val isDone: Boolean get() = throttled
 
-    /** Nothing has moved for a while, and all that was decided is shown. */
-    val isQuiet: Boolean get() = throttled == governor.throttled && now() - pressedAt >= QUIET_MS
+    /** All that was decided is shown. */
+    val isQuiet: Boolean get() = throttled == governor.throttled
 
     /** A key or a finger: what it moves is on its way for a while. */
     fun onInput() {
@@ -25,18 +25,15 @@ internal class MotionWatch(private val now: () -> Long, private val governor: Mo
 
     fun rest() = governor.rest()
 
-    /** Feed one frame gap; returns what has just been decided, null when nothing. */
-    fun onFrameGap(gapMs: Long, limitMs: Long = JankJudge.JANKY_MS): Boolean? {
-        if (governor.throttled != throttled) {
-            if (now() - pressedAt >= REST_MS) throttled = governor.throttled
-            return null
-        }
-        return if (governor.onFrameGap(gapMs, limitMs)) governor.throttled else null
+    /** Feed one frame gap; returns true when it has just been decided that the box is slow. */
+    fun onFrameGap(gapMs: Long, limitMs: Long = JankJudge.JANKY_MS): Boolean {
+        if (isQuiet) return governor.onFrameGap(gapMs, limitMs)
+        if (now() - pressedAt >= REST_MS) throttled = governor.throttled
+        return false
     }
 
     companion object {
         const val REST_MS = 1_500L
-        const val QUIET_MS = 2_000L
     }
 }
 

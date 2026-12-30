@@ -2332,8 +2332,8 @@ private const val RETURN_PREVIEW_MS = 350L
 /** How long a step waits for the row it goes to. */
 private const val STEP_LOAD_WAIT_MS = 3_000L
 
-private const val SHEET_SLIDE_MS = 280
-private const val SHEET_HIDE_MS = 240
+internal const val SHEET_SLIDE_MS = 170
+internal const val SHEET_HIDE_MS = 140
 
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619

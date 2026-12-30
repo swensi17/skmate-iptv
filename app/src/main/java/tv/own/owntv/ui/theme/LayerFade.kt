@@ -6,7 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 
-/** A large panel fades beside its slide only where everything moves: on a weak box it only slides. */
+/** A large panel fades beside its slide only where everything moves: in the light look it only slides. */
 internal fun panelFadeIn(baseMs: Int): EnterTransition =
     if (MotionPrefs.active) fadeIn(tween(MotionPrefs.ms(baseMs))) else EnterTransition.None
 

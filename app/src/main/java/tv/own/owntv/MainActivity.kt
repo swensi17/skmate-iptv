@@ -221,9 +221,6 @@ open class MainActivity : ComponentActivity() {
             return null
         }
 
-        /** The fade between the top-level screens (the profile gate and the app). */
-        private const val ScreenFadeMs = 320
-
         /** "Who's watching?" among the screens; the ones before it make a profile. */
         private const val SCREEN_GATE = 4
 
@@ -780,9 +777,8 @@ open class MainActivity : ComponentActivity() {
                         androidx.compose.runtime.SideEffect { wizardOpen = screen in 1..3 }
                         androidx.compose.animation.Crossfade(
                             screen,
-                            animationSpec = androidx.compose.animation.core.tween(
-                                tv.own.owntv.ui.theme.MotionPrefs.dur(ScreenFadeMs),
-                            ),
+                            // Two whole screens one through the other cost too much: the next is there at once.
+                            animationSpec = androidx.compose.animation.core.snap(),
                             label = "screen",
                         ) { shown ->
                         when {
