@@ -9,9 +9,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,60 +42,103 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.kino.SkipMode
+import tv.own.owntv.core.settings.InfoClockPlace
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
-/** Tells [skips] whether its button may stand now; once this leaves the screen, it may not. */
+/** Tells [skips] whether its buttons may stand now; once this leaves the screen, they may not. */
 @Composable
-internal fun SkipsHere(skips: FilmSkips, canShow: Boolean) {
-    SideEffect { skips.canShow = canShow }
+internal fun SkipsHere(skips: FilmSkips, canShow: Boolean, isUp: Boolean = false) {
+    SideEffect {
+        skips.canShow = canShow
+        if (skips.keys.isUp != isUp) skips.keys.raise(isUp)
+    }
     DisposableEffect(skips) { onDispose { skips.canShow = false } }
 }
 
 /**
- * Over the film: leaves the ad or the intro. With the controls hidden OK presses it ([FilmWind]) and Back puts it away;
- * with them up it stands over the time line and the arrows go to it. [play] takes the cursor when it is gone.
+ * Over the film and its controls: leave the ad or the intro, or watch it. The keys come by [SkipKeys.takes], before
+ * the controls get them, so OK never stops the film instead. With the controls up the cursor itself follows, and [play]
+ * takes it when the remote goes down or the buttons are gone; Back puts them away.
  */
 @Composable
-internal fun BoxScope.SkipButton(isUp: Boolean, canShow: Boolean, play: FocusRequester) {
+internal fun BoxScope.SkipButtons(isUp: Boolean, canShow: Boolean, play: FocusRequester) {
     val skips = LocalFilmSkips.current ?: return
-    SkipsHere(skips, canShow)
+    SkipsHere(skips, canShow, isUp)
     val part = skips.offer.takeIf { canShow }
-    BackHandler(enabled = part != null && !isUp) { skips.keep() }
-    var isOn by remember { mutableStateOf(false) }
-    LaunchedEffect(part == null) {
-        if (part == null && isOn) {
-            isOn = false
-            // With the controls hidden there is nothing to stand on.
-            runCatching { if (isUp) play.requestFocus() }
+    BackHandler(enabled = skips.keys.lit != null) { skips.keep() }
+    val cursor = remember(skips) { SkipCursor(skips) }
+    val lit = skips.keys.lit
+    LaunchedEffect(lit, isUp, cursor.on) { cursor.follow(lit, isUp, play) }
+    if (part == null) return
+    val clock = if (LocalTvBoxCornerClock.current == InfoClockPlace.BOTTOM_RIGHT) CLOCK else 0
+    val place = if (isUp) {
+        Modifier.absoluteOffset { IntOffset(0, -skips.keys.panel - (ABOVE + clock).mpx.roundToPx()) }
+            .absolutePadding(right = UP_SIDE.mpx)
+    } else {
+        Modifier.absolutePadding(right = SIDE.mpx, bottom = LOW.mpx)
+    }
+    // Skipping is on the left in every language: the arrows go by the screen.
+    Row(Modifier.align(AbsoluteAlignment.BottomRight).then(place), Arrangement.Absolute.spacedBy(GAP.mpx)) {
+        for (key in SkipKey.entries) {
+            val text = if (key == SkipKey.SKIP) part.kind.label else R.string.content_key_watch
+            SkipPlate(stringResource(text), key, cursor.at(key).focusProperties { canFocus = isUp })
         }
     }
-    if (part != null) SkipPlate(part.kind.label, skips, isUp) { isOn = it }
+}
+
+/** The screen's own cursor, which goes after the remote ([SkipKeys]) while the controls are up. */
+@Stable
+private class SkipCursor(private val skips: FilmSkips) {
+    private val spots = SkipKey.entries.associateWith { FocusRequester() }
+
+    /** The button it is on. */
+    var on by mutableStateOf<SkipKey?>(null)
+        private set
+
+    fun at(key: SkipKey) = Modifier.focusRequester(spots.getValue(key)).onFocusChanged {
+        if (it.isFocused) {
+            on = key
+            skips.keys.stand(key)
+        } else if (on == key && skips.offer != null) {
+            // Taken off the screen under the cursor, a button may still say that the cursor is gone.
+            on = null
+        }
+    }
+
+    suspend fun follow(lit: SkipKey?, isUp: Boolean, play: FocusRequester) {
+        val before = on
+        // With the controls hidden there is nothing to stand on.
+        if (!isUp || lit == null) on = null
+        if (!isUp || lit == before) return
+        // The controls that have just come up ask for the cursor too: after them.
+        if (lit != null) withFrameNanos { }
+        runCatching { (if (lit == null) play else spots.getValue(lit)).requestFocus() }
+    }
 }
 
 @Composable
-private fun BoxScope.SkipPlate(label: Int, skips: FilmSkips, isUp: Boolean, onFocus: (Boolean) -> Unit) {
+private fun SkipPlate(text: String, key: SkipKey, modifier: Modifier) {
+    val skips = LocalFilmSkips.current ?: return
+    val isLit = skips.keys.lit == key
     val touch = remember { MutableInteractionSource() }
-    val focused by touch.collectIsFocusedAsState()
-    val isLit = !isUp || focused
     Box(
-        Modifier.align(AbsoluteAlignment.BottomRight)
-            .absolutePadding(right = (if (isUp) UP_SIDE else SIDE).mpx, bottom = (if (isUp) UP else LOW).mpx)
-            .height(TALL.mpx).clip(RoundedCornerShape(ROUND.mpx)).background(if (isLit) Lit else Dark)
-            // Taken off the screen under the cursor, it may still say that the cursor is gone.
-            .onFocusChanged { if (it.isFocused || skips.offer != null) onFocus(it.isFocused) }
-            .focusProperties { canFocus = isUp }
-            .clickable(touch, indication = null, role = Role.Button, onClick = skips::leave),
+        Modifier.height(TALL.mpx).clip(RoundedCornerShape(ROUND.mpx)).background(if (isLit) Lit else Dark)
+            .then(modifier)
+            .clickable(touch, indication = null, role = Role.Button) { skips.keys.press(key) },
         Alignment.Center,
     ) {
-        val fill = if (isLit) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.16f)
-        SkipFill(skips, fill, Modifier.matchParentSize())
+        if (key == SkipKey.SKIP) {
+            val fill = if (isLit) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.16f)
+            SkipFill(skips, fill, Modifier.matchParentSize())
+        }
         Text(
-            stringResource(label), Modifier.padding(horizontal = EDGE.mpx), style = stageText(26, 600),
+            text, Modifier.padding(horizontal = EDGE.mpx), style = stageText(26, 600),
             color = if (isLit) Ink else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -146,4 +193,6 @@ private const val ROUND = 4
 private const val SIDE = 50
 private const val LOW = 64
 private const val UP_SIDE = 80
-private const val UP = 330
+private const val ABOVE = 12
+private const val CLOCK = 110
+private const val GAP = 14

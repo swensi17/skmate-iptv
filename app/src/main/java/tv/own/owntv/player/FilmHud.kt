@@ -111,9 +111,13 @@ internal fun filmHud(
             ),
         )
         var infoHeight by remember { mutableIntStateOf(0) }
+        val skips = LocalFilmSkips.current
         tvBoxInfoClock { infoHeight }
         Column(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth().onSizeChanged { infoHeight = it.height }
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().onSizeChanged {
+                infoHeight = it.height
+                skips?.keys?.panel = it.height
+            }
                 .padding(start = SIDE.dp, end = SIDE.dp, bottom = BOTTOM.dp),
             verticalArrangement = Arrangement.spacedBy(STEP.dp),
         ) {

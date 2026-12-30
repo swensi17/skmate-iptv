@@ -180,6 +180,8 @@ android {
         // JVM unit tests hit android.util.Log / SystemClock in the code under test (StalkerAuthManager
         // etc.); return defaults (no-op log, 0 clock) instead of "not mocked" crashes.
         unitTests.isReturnDefaultValues = true
+        // The screens that are pressed in a test (Robolectric) draw with the app's own strings and fonts.
+        unitTests.isIncludeAndroidResources = true
     }
 
     buildTypes {
@@ -500,6 +502,22 @@ val verifyI18nLiterals = tasks.register<VerifyI18nLiterals>("verifyI18nLiterals"
 // Inputs are declared above, so an unchanged source tree makes this UP-TO-DATE and free.
 tasks.named("preBuild") { dependsOn(verifyI18nLiterals) }
 
+// Robolectric would fetch its Android from inside the test, past Gradle's cache and retries. Gradle gets it before the
+// tests start, and they are told to stay offline.
+val robolectricAndroid = configurations.create("robolectricAndroid") {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+val robolectricFolder = tasks.register<Sync>("robolectricFolder") {
+    from(robolectricAndroid)
+    into(layout.buildDirectory.dir("robolectric"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricFolder)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric").get().asFile.path)
+}
+
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.lottie.compose)
@@ -603,6 +621,10 @@ dependencies {
     // every JSONObject call into a silent null/0. Backup/restore is all JSON, so the unit tests need
     // the real implementation to mean anything.
     testImplementation(libs.org.json)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    "robolectricAndroid"(libs.robolectric.android)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

@@ -137,7 +137,7 @@ private fun FilmCard(film: KinoItem, look: KinoLook, number: Int, onClick: () ->
         PhonePoster(film, Modifier.padding(start = PhonePlace.room(number)).width(PosterWide), onClick)
     }
     KinoLook.BIG -> Picture(BigWide, BigTall, onClick) {
-        kinoStillArt(film.still() ?: film.poster) {
+        kinoStillArt(film.still() ?: film.poster, BigWide) {
             Words(film.name, posterLine(film.year.takeIf { it > 0 }, film.mark))
         }
     }
@@ -174,7 +174,7 @@ private fun TileCard(tile: KinoTile, look: KinoLook, onClick: () -> Unit) = when
         )
         Quiet(tile.said(), Modifier.padding(top = 2.dp))
     }
-    else -> Picture(TileWide, TileTall, onClick) { kinoStillArt(tile.pic) { Words(tile.name) } }
+    else -> Picture(TileWide, TileTall, onClick) { kinoStillArt(tile.pic, TileWide) { Words(tile.name) } }
 }
 
 @Composable

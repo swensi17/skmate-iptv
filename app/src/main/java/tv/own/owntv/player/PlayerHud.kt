@@ -937,8 +937,6 @@ fun PlayerHud(
             )
         }
 
-        FilmOver(wind, controlsVisible, error == null, !inert && dialog == HudDialog.NONE && !showNextCard, playFocus)
-
         // Stream technical info — drawn over everything (and kept up even when the controls auto-hide), so
         // you can read live bitrate/buffer while watching. Toggled from the bottom bar's info button.
         if (showInfo) {
@@ -1239,6 +1237,9 @@ fun PlayerHud(
                 ),
             )
         }
+
+        // Over the controls: the buttons that skip a part must be seen whole.
+        FilmOver(wind, controlsVisible, error == null, !inert && dialog == HudDialog.NONE && !showNextCard, playFocus)
 
         // Above a film's controls while they are up.
         val overFilm = if (controlsVisible && !tvLive) OVER_FILM_HUD.dp else OVER_PICTURE.dp

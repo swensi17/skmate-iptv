@@ -6,9 +6,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,7 +90,7 @@ internal fun TrailerPlayerScreen(
         val context = LocalContext.current
         // Shown one over another without leaving the screen: each has a player of its own.
         val way = rememberReelWay(videoKey, film)
-        val reel = remember(way.key) { TrailerReel(clipsOf(way.key), way.from) }
+        val reel = remember(way, way.turns) { TrailerReel(clipsOf(way.key), way.from) }
         val frame = remember(reel) {
             if (way.isShut) null else reel.view(context)?.let { SiteFrame(context, it, (reel.spare * context.resources.displayMetrics.density).roundToInt()) }
         }
@@ -125,8 +127,17 @@ internal fun TrailerPlayerScreen(
         if (frame != null && !hasFailed) {
             trailerWindow(reel, frame, told, marksOf(way.key, film), sides, onExit)
         } else if (hasFailed) {
-            trailerFailed(film, sides.takeIf { film?.miss(videoKey) == true }, reel.isClosed || way.isShut, onExit)
+            trailerStopped(reel, way, videoKey, film, sides, onExit)
         }
+    }
+
+/** A clip that broke off is not passed over: the viewer was in the middle of it. */
+@Composable
+private fun trailerStopped(reel: TrailerReel, way: ReelWay, videoKey: String, film: ReelFilm?, sides: ReelSides?, onExit: () -> Unit) =
+    if (!way.isShut && way.hasPlayed(reel)) {
+        trailerBlocked(stringResource(blockedWords(film)), onExit, onRetry = { way.retry(reel) })
+    } else {
+        trailerFailed(film, sides.takeIf { film?.miss(videoKey) == true }, reel.isClosed || way.isShut, onExit)
     }
 
 /** The name the ads of [key] are marked by; a trailer has nothing to leave out. */
@@ -243,18 +254,25 @@ private fun trailerFailed(film: ReelFilm?, sides: ReelSides?, isClosed: Boolean,
     }
     val words = when {
         isClosed && connectivity.hasNetworkNow() -> R.string.kino_closed
-        film == null -> R.string.player_trailer_blocked_title
-        film.isClip -> R.string.kino_clip_blocked
-        else -> R.string.kino_blocked
+        else -> blockedWords(film)
     }
     trailerBlocked(stringResource(words), onExit)
 }
 
-/** No clip plays: the owner may keep it to YouTube, or the device has no browser engine. */
+private fun blockedWords(film: ReelFilm?): Int = when {
+    film == null -> R.string.player_trailer_blocked_title
+    film.isClip -> R.string.kino_clip_blocked
+    else -> R.string.kino_blocked
+}
+
+/** No clip plays: the owner may keep it to YouTube, or the device has no browser engine. [onRetry]: it did play. */
 @Composable
-private fun trailerBlocked(text: String, onExit: () -> Unit) {
+private fun trailerBlocked(text: String, onExit: () -> Unit, onRetry: (() -> Unit)? = null) {
     if (Device.mobile) {
         MobileSheet(text, onExit) { close ->
+            onRetry?.let {
+                MobileButton(stringResource(R.string.common_retry), it, Modifier.padding(start = SHEET_EDGE.dp, top = SHEET_EDGE.dp, end = SHEET_EDGE.dp))
+            }
             MobileButton(stringResource(R.string.content_close), { close {} }, Modifier.padding(SHEET_EDGE.dp))
         }
         return
@@ -272,10 +290,13 @@ private fun trailerBlocked(text: String, onExit: () -> Unit) {
                     .padding(BLOCKED_EDGE.mpx),
             ) {
                 Text(text, style = stageText(BLOCKED_TEXT, BOLD, TRACKING.mpxSp), color = StageColors.Text)
-                StageButton(
-                    stringResource(R.string.content_close), onClick = onExit,
-                    modifier = Modifier.padding(top = BLOCKED_EDGE.mpx).focusRequester(focus),
-                )
+                Row(Modifier.padding(top = BLOCKED_EDGE.mpx), horizontalArrangement = Arrangement.spacedBy(BLOCKED_GAP.mpx)) {
+                    onRetry?.let { StageButton(stringResource(R.string.common_retry), onClick = it, modifier = Modifier.focusRequester(focus)) }
+                    StageButton(
+                        stringResource(R.string.content_close), onClick = onExit,
+                        modifier = if (onRetry == null) Modifier.focusRequester(focus) else Modifier,
+                    )
+                }
             }
         }
     }
@@ -289,6 +310,7 @@ private const val DIM = 0.45f
 private const val SHEET_EDGE = 20
 private const val BLOCKED_WIDTH = 720
 private const val BLOCKED_EDGE = 32
+private const val BLOCKED_GAP = 16
 private const val BLOCKED_TEXT = 30
 private const val BOLD = 800
 private const val TRACKING = -0.5f

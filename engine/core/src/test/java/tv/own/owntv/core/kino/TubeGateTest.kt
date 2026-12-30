@@ -50,6 +50,17 @@ class TubeGateTest {
     }
 
     @Test
+    fun `an error of the device's own network code is a silence and not a crash`() = runBlocking {
+        for (error in listOf(SecurityException("no"), IllegalStateException("no"), NullPointerException("ssl_session"))) {
+            saved = false
+            probe = { throw error }
+            val gate = gate()
+            gate.look()
+            assertTrue(gate.isClosed.value)
+        }
+    }
+
+    @Test
     fun `closed after two silences while the catalogue answers, and so at the next start`() = runBlocking {
         for (word in listOf<suspend () -> Boolean>(shut, { awaitCancellation() }, { false })) {
             saved = false

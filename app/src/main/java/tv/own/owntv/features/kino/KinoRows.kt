@@ -55,11 +55,9 @@ import tv.own.owntv.core.kino.KinoRow
 import tv.own.owntv.core.kino.KinoTile
 import tv.own.owntv.core.kino.KinoTiles
 import tv.own.owntv.core.kino.KinoTube
-import tv.own.owntv.features.shell.components.VodPosterArt
 import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.title.Pointer
-import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.stage.StageFocus
@@ -238,7 +236,7 @@ internal fun KinoCard(
             onClick, StageRadii.Poster, modifier.size(BIG_WIDE.mpx, BIG_TALL.mpx), StageFocus.POSTER,
         ) { focused ->
             Box(Modifier.matchParentSize().clip(RoundedCornerShape(StageRadii.Poster))) {
-                kinoStillArt(film.still("w1280") ?: film.poster) {
+                kinoStillArt(film.still() ?: film.poster, BIG_WIDE.mpx) {
                     Words(film.name, focused) {
                         about?.let { Text(it, style = stageText(SUB, MEDIUM), color = Quiet, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
@@ -248,11 +246,11 @@ internal fun KinoCard(
         KinoLook.WIDE -> StagePoster(
             film.name, onClick, width, width * (WIDE_TALL / WIDE.toFloat()), modifier, about = about, progress = progress,
         ) {
-            VodPosterArt(film.wide, OwnTVIcon.MOVIES)
+            kinoPosterArt(film.wide, width)
             ClipTime(film, stageText(TIME, MEDIUM), edge = 10.mpx, inner = 8.mpx, radius = 4.mpx)
         }
         else -> StagePoster(film.name, onClick, width, width * TALL, modifier, about = about, progress = progress) {
-            VodPosterArt(film.poster, OwnTVIcon.MOVIES)
+            kinoPosterArt(film.poster, width)
         }
     }
 }
@@ -300,7 +298,7 @@ private fun TileCard(tile: KinoTile, look: KinoLook, modifier: Modifier, onClick
             onClick, r, modifier.size(TILE_WIDE.mpx, TILE_TALL.mpx), StageFocus.POSTER,
         ) { focused ->
             Box(Modifier.matchParentSize().clip(RoundedCornerShape(r))) {
-                kinoStillArt(tile.pic) { Words(tile.name, focused) }
+                kinoStillArt(tile.pic, TILE_WIDE.mpx) { Words(tile.name, focused) }
             }
         }
     }

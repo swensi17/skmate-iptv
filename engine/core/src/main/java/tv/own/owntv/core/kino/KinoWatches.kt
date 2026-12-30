@@ -1,5 +1,6 @@
 package tv.own.owntv.core.kino
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -68,8 +69,12 @@ class KinoWatches(
         scope.launch {
             try {
                 withTimeoutOrNull(WAIT_MS) { send(key) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: IOException) {
                 // Not told: one of many.
+            } catch (_: RuntimeException) {
+                // The same: nothing here may close the film.
             }
         }
     }
