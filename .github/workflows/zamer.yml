@@ -1,0 +1,68 @@
+name: Замер
+on:
+  push:
+    branches: [ zamer-skorost ]
+concurrency: { group: "zamer-${{ github.sha }}", cancel-in-progress: false }
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { refs: "${{ steps.p.outputs.refs }}", runs: "${{ steps.p.outputs.runs }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: cat .github/tv/plan >> $GITHUB_OUTPUT
+  apk:
+    needs: plan
+    if: ${{ needs.plan.outputs.refs != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { ref: "${{ fromJSON(needs.plan.outputs.refs) }}" } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ matrix.ref.sha }}" }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - env:
+          VERSION_NAME: 2.9.31
+          VERSION_CODE: 20931
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
+          mkdir keep; find app/build/outputs/apk; cp app/build/outputs/apk/x86_64/release/*.apk keep/${{ matrix.ref.name }}.apk; cp app/build/outputs/mapping/x86_64Release/mapping.txt keep/${{ matrix.ref.name }}.map
+      - uses: actions/upload-artifact@v7
+        with: { name: "apk-${{ matrix.ref.name }}", path: keep }
+  tv:
+    needs: [ plan, apk ]
+    if: ${{ !cancelled() && needs.apk.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy: { fail-fast: false, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
+    env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", ANDROID_AVD_HOME: /home/runner/avd, FRESH: "${{ matrix.run.fresh }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir -p a g; for v in 2.9.30 2.9.31; do gh release download v$v -R ${{ github.repository }} -p '*x86_64.apk' -O a/v$v.apk; done
+          gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -p 'apk-*' -D g || true; cp g/*/*.apk a/ || true; ls -l a
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil > /dev/null; bash .github/tv/serve.sh; cd w; python3 ../.github/tv/big.py
+          python3 -c "
+          from PIL import Image,ImageDraw
+          for i in range(6):
+              m=Image.effect_noise((500,300),60).convert('RGB'); d=ImageDraw.Draw(m); d.ellipse((60+i*20,40,360,260),fill=(200-i*30,i*40,90)); m.save(f'm{i}.png')
+          "; ls -l big.* m*.png
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG="system-images;android-28;google_apis;x86_64"
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=2048\nhw.cpu.ncore=2\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -memory 2048 -cores 2 -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
+      - run: bash .github/tv/zamer.sh ${{ matrix.run.order }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "zamer-${{ matrix.run.name }}", path: "out/*" }
