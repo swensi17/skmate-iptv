@@ -269,6 +269,7 @@ fun PlayerHud(
     // The timeline, and whether the next reveal of the controls lands on it rather than Play.
     val seekFocus = remember { FocusRequester() }
     var focusSeekOnShow by remember { mutableStateOf(false) }
+    val wind = rememberFilmWind(player)
 
     // Next-episode countdown card (VOD queues only): appears in the last ~30s before the automatic
     // advance (which fires at duration − 8s), counts down to it, and offers Play now / Cancel.
@@ -877,28 +878,22 @@ fun PlayerHud(
                 }
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionUp -> { zap(1); true }
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionDown -> { zap(-1); true }
-                // Left/Right with the controls hidden: reveal them on the timeline and take the first
+                // A film with its controls hidden is wound under a clear picture: only a mark says how far.
+                !controlsVisible && error == null && !showNextCard && windsFilm(hasArchive, isLive, duration) &&
+                    wind.takes(e.key) -> true
+                // Left/Right on a channel with the controls hidden: reveal them on the timeline and take the first
                 // step, so the jump is seen and holding the key goes on scrubbing the bar itself. Physical
-                // keys, like the bars: left is back in time in every locale. A film always does this; a
-                // live channel only with its archive and the setting on — otherwise the lists below.
-                // Decided in the bottom bar's own order: a channel with an archive draws the live timeline
-                // even while rewound (when the engine is playing a file and calls it not live), so that
-                // is what the keys scrub; only without one does a film's seek bar apply.
+                // keys, like the bars: left is back in time in every locale. Only with its archive and the
+                // setting on, otherwise the lists below.
                 // Without programme data there is no timeline to rewind on: ◀ ▶ then open the lists, so the key
                 // never looks dead on a channel that has no guide.
                 !controlsVisible && error == null && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) &&
                     // Already in the archive: the keys move through it at once, without OK and the bar.
-                    leftRightSeeks(hasArchive, liveLeftRightRewinds, timeshiftOffset, isLive, duration) -> {
-                    val back = e.key == Key.DirectionLeft
-                    if (hasArchive) {
-                        scrubArchive(back, e.nativeKeyEvent.repeatCount)
-                    } else {
-                        val step = player.seekStepMs.value
-                        player.seekBy(if (back) -step else step)
-                    }
+                    leftRightSeeks(hasArchive, liveLeftRightRewinds, timeshiftOffset) -> {
+                    scrubArchive(e.key == Key.DirectionLeft, e.nativeKeyEvent.repeatCount)
                     focusSeekOnShow = true
                     controlsVisible = true
-                    if (tvLive && hasArchive) { tvSeek = true; seekOnBar = true }
+                    if (tvLive) { tvSeek = true; seekOnBar = true }
                     true
                 }
                 // The category list lives at logical Start; history lives at logical End.
@@ -919,6 +914,8 @@ fun PlayerHud(
                     .onKeyEvent { e -> if (e.type == KeyEventType.KeyDown && !inert && wakesPanel(e.key)) { controlsVisible = true; true } else false },
             )
         }
+
+        FilmWound(wind, isHidden = !controlsVisible && error == null)
 
         // Stream technical info — drawn over everything (and kept up even when the controls auto-hide), so
         // you can read live bitrate/buffer while watching. Toggled from the bottom bar's info button.
