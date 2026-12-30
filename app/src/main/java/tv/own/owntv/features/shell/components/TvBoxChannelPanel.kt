@@ -98,6 +98,7 @@ import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.shownByList
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -507,7 +508,7 @@ fun TvBoxChannelPanel(
                 ) {
                 ListColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize().shownByList()
                         .let { tv.own.owntv.ui.stage.wholeRows(it, lineHeight, CHANNEL_ROW_GAP.mpx) },
                     // The rows span the column from edge to edge, as every list does; their content keeps its place.
                     contentPadding = PaddingValues(bottom = 0.mpx),

@@ -7,6 +7,7 @@ import tv.own.owntv.ui.theme.StageCorner
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.shownByList
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
@@ -744,6 +745,7 @@ fun EpgScreen(
                                 // The last row keeps its distance from the screen's edge wherever the list stands.
                                 .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = ListFoot)
                                 .fillMaxSize()
+                                .shownByList()
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
                                 .groupsKey({ !inCellMode }) { sheetOpen = true }
                                 .guidePaging(

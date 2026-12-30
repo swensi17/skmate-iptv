@@ -3,6 +3,7 @@ package tv.own.owntv.features.live
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.ui.stage.shownByList
 import tv.own.owntv.features.shell.pushedFromStart
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
@@ -1314,7 +1315,7 @@ fun LiveScreen(
                     ListColumn(
                         state = effectiveListState,
                         verticalArrangement = Arrangement.spacedBy(8.mpx),
-                        modifier = Modifier.fillMaxSize().let { tv.own.owntv.ui.stage.wholeRows(it, shownRowH ?: baseRow, rowGap) }
+                        modifier = Modifier.fillMaxSize().shownByList().let { tv.own.owntv.ui.stage.wholeRows(it, shownRowH ?: baseRow, rowGap) }
                             .graphicsLayer { alpha = listFade.value; translationY = (1f - listFade.value) * LIST_RISE_PX * density }
                             .layout { measurable, constraints ->
                             val extra = glowRoom.roundToPx()

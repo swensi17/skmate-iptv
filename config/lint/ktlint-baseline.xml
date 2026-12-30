@@ -72,11 +72,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="288" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="383" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="600" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="819" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="1049" column="29" source="standard:keyword-spacing" />
+        <error line="289" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="384" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="601" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="821" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="1051" column="29" source="standard:keyword-spacing" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -496,8 +496,8 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="201" column="9" source="standard:property-naming" />
         <error line="202" column="9" source="standard:property-naming" />
+        <error line="203" column="9" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
