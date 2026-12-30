@@ -165,6 +165,15 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         rows += KinoFilms(id, looks, own, folder, shelf)
     }
 
+    /** The ten most watched, just as the server counted them; false: it knows too few. */
+    private fun watched(): Boolean {
+        val top = hall.top.take(TEN)
+        if (top.size < LEAST_TOP) return false
+        used += top.map { it.twin }
+        rows += KinoFilms(KinoRowId.TOP, KinoLook.TOP, top, tube = shelves[KinoRowId.TOP.name.lowercase()])
+        return true
+    }
+
     /** The rows as the author set them. A row he has no word on stays after the one it stood after. */
     private fun placed(plan: KinoPlan): List<KinoRow> {
         val order = plan.order.withIndex().associate { (at, id) -> id to at }
@@ -242,8 +251,10 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         val newest = ordered(main, KinoOrder.NEW)
         fun of(vararg genres: String) = main.filter { item -> genres.any { it in item.genres } }
 
-        // What is looked for this week, of what is liked; without that knowledge the order of the liked stays.
-        add(KinoRowId.TOP, KinoLook.TOP, main.filter { !it.isSeries && (it.mark ?: 0.0) >= LIKED }.sortedByDescending { it.heat }, TEN)
+        // Not known what is watched: what is looked for this week, of what is liked, else the order of the liked.
+        if (!watched()) {
+            add(KinoRowId.TOP, KinoLook.TOP, main.filter { !it.isSeries && (it.mark ?: 0.0) >= LIKED }.sortedByDescending { it.heat }, TEN)
+        }
         rows += tubes.take(1)
         if (added.isNotEmpty()) rows += KinoFilms(KinoRowId.ADDED, KinoLook.POSTER, added)
         val marks = hall.studios.filter { films(it.id) >= 2 }.sortedByDescending { films(it.id) }
@@ -292,6 +303,7 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         const val FOLDERS = 12
         const val FAN = 3
         const val TEN = 10
+        const val LEAST_TOP = 4
         const val HOTTEST = 5
         const val LIKED = 6.5
         const val SHARE = 0.6

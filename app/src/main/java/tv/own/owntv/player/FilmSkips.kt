@@ -169,6 +169,7 @@ internal fun rememberFilmSkips(
     series: SeriesViewModel,
 ): FilmSkips {
     val metadata = koinInject<MetadataRepository>()
+    filmWatch(player, source, movies)
     return rememberFilmSkips(player, remember(source, movies, series) { skipNames(source, movies, series, metadata) })
 }
 
