@@ -1035,6 +1035,7 @@ internal fun LiveCategories(
     section: tv.own.owntv.core.model.MediaType = tv.own.owntv.core.model.MediaType.LIVE,
     /** Another playlist is open: all it has comes up, the open category may have nothing of it. */
     onPlaylist: () -> Unit = {},
+    contentStart: androidx.compose.ui.unit.Dp = 0.mpx,
 ) {
     var localQuery by remember { mutableStateOf("") }
     val query = searchQuery ?: localQuery
@@ -1132,7 +1133,9 @@ internal fun LiveCategories(
                     // TV-box style: a full-height strip of the screen's own grey, not a floating card.
                     sheet && tv.own.owntv.features.shell.TvBoxNav -> Modifier.background(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) tv.own.owntv.features.shell.components.TvBoxPanelLight else tv.own.owntv.ui.theme.DarkGround.fill(androidx.compose.ui.graphics.Color(0xFF232629)))
                         // The page's own colour, set off from the screen by a hairline on its open side.
-                        .panelEndLine(StageColors.Ink).keepsTaps().padding(top = 30.mpx)
+                        .panelEndLine(StageColors.Ink).keepsTaps()
+                        // The menu slides out over the empty strip [contentStart] wide; nothing here moves for it.
+                        .padding(start = contentStart, top = 30.mpx)
                     sheet -> Modifier.stageGlass(StageRadii.Sheet, overContent = true).padding(horizontal = 16.mpx, vertical = 26.mpx)
                     else -> Modifier
                 },

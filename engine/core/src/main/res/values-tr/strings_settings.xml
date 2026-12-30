@@ -1330,7 +1330,6 @@
     <string name="settings_search_keywords_live_layout">düzen canlı tv kanallar kategoriler panel paneller sahne</string>
     <string name="settings_panel_width_live_sheet">Kategori paneli</string>
     <string name="settings_panel_width_live_sheet_hint">Sola basınca kategorilerin listenin üzerinde ne kadar geniş açılacağı. %%100’e dahil değildir.</string>
-    <string name="settings_panel_width_summary_stage">Kategori paneli %%<xliff:g id="sheet">%1$d</xliff:g> · Liste %%<xliff:g id="list">%2$d</xliff:g> · Önizleme %%<xliff:g id="preview">%3$d</xliff:g></string>
     <string name="settings_live_opens_in">Canlı TV açılış görünümü</string>
     <string name="settings_live_opens_in_description">Canlı TV kanal listesiyle ya da rehber ızgarasıyla açılsın. Rehber görünümü düğmesi de bunu değiştirir.</string>
     <string name="settings_reminders">Program hatırlatıcıları</string>

@@ -2505,8 +2505,6 @@
     <string name="settings_panel_width_live_sheet">Categories sheet</string>
     <!-- Translators: Hint under the Categories sheet stepper. The sheet slides over the list, so it is not part of the list + preview 100%. -->
     <string name="settings_panel_width_live_sheet_hint">How wide the categories open over the list with Left. Not part of the 100%%.</string>
-    <!-- Translators: Summary of Live TV panel widths in the Stage layout. %% is a literal percent sign. -->
-    <string name="settings_panel_width_summary_stage">Categories sheet <xliff:g id="sheet">%1$d</xliff:g>%% · List <xliff:g id="list">%2$d</xliff:g>%% · Preview <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <!-- Translators: Settings row: whether Live TV opens on the channel list or on the guide grid. -->
     <string name="settings_live_opens_in">Live TV opens in</string>
     <!-- Translators: Description of the Live TV opens in setting. -->

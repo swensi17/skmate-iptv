@@ -1333,7 +1333,6 @@
     <string name="settings_search_keywords_live_layout">көрүнүш түз эфир каналдар категория панель панелдер сахна</string>
     <string name="settings_panel_width_live_sheet">Категориялар панели</string>
     <string name="settings_panel_width_live_sheet_hint">Сол баскыч менен категориялар тизменин үстүндө канчалык кең ачылат. 100%% эсебине кирбейт.</string>
-    <string name="settings_panel_width_summary_stage">Категориялар панели <xliff:g id="sheet">%1$d</xliff:g>%% · Тизме <xliff:g id="list">%2$d</xliff:g>%% · Алдын ала көрүү <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Түз эфир ачылуучу көрүнүш</string>
     <string name="settings_live_opens_in_description">Түз эфирди каналдар тизмеси же телегид тору менен ачуу. “Телегиддин көрүнүшү” баскычы да муну которот.</string>
     <string name="settings_reminders">Берүү эскертмелери</string>

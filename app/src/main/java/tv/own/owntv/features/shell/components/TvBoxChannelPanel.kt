@@ -368,7 +368,7 @@ fun TvBoxChannelPanel(
     )
     // As on the channels screen: with the remote in the programme the list steps back to its logos.
     val squeeze by androidx.compose.animation.core.animateDpAsState(
-        if (threeColumns && inSide) (ListWidth - PANEL_LOGOS.mpx).coerceAtLeast(0.mpx) else 0.mpx,
+        if (threeColumns && inSide) (PanelListWidth - PANEL_LOGOS.mpx).coerceAtLeast(0.mpx) else 0.mpx,
         androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.slideMs(tv.own.owntv.features.live.GUIDE_SLIDE_MS)),
         label = "panelListSqueeze",
     )
@@ -381,7 +381,7 @@ fun TvBoxChannelPanel(
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
         val screenW = maxWidth
         // Dark over everything but the picture's corner, which stays a clear window onto the video.
-        val listW = (ListWidth - squeeze).coerceAtMost(TvBoxDock.Left + guideShift - LIST_TO_PICTURE.mpx)
+        val listW = (PanelListWidth - squeeze).coerceAtMost(TvBoxDock.Left + guideShift - LIST_TO_PICTURE.mpx)
             .coerceAtLeast(0.mpx)
         val dockW = TvBoxDock.width(screenW, guideShift)
         Box(
@@ -730,7 +730,7 @@ fun TvBoxChannelPanel(
                     .width((guideShift - SIDE_GAP.mpx + squeeze).coerceAtLeast(0.mpx) + covered)
             } else {
                 // In the channels' place; the picture beside keeps its size.
-                Modifier.fillMaxHeight().width(ListWidth)
+                Modifier.fillMaxHeight().width(PanelListWidth)
             },
         )
         // The poster over the whole screen, from OK on it; focus goes back to it when it closes.
@@ -1390,7 +1390,7 @@ private fun Bar(progress: Float, width: Dp, base: Color, thick: Boolean = false)
     )
 }
 
-private val ListWidth: Dp get() = if (TvBoxPanels.threeColumns) COLUMNS_LIST.mpx else screenListWidth().mpx
+internal val PanelListWidth: Dp get() = if (TvBoxPanels.threeColumns) COLUMNS_LIST.mpx else screenListWidth().mpx
 
 /**
  * The channels screen's list width in design pixels: the panel matches it, the widths the viewer set
@@ -1408,7 +1408,6 @@ private const val LIST_TO_PICTURE = SCREEN_PREVIEW_LEFT - SCREEN_LIST_WIDTH
 private const val COLUMNS_LIST = 500
 private const val COLUMNS_LEFT = 540
 private const val COLUMNS_SHIFT = 644
-internal const val CATEGORIES_WIDTH = 440
 private const val SCREEN_SPLIT_ROW = 1920 - 28 * 2 - 34
 
 /** The player panels' colours: dark glass in the dark theme, light glass in the light one. */

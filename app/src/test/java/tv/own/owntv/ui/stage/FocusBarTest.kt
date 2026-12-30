@@ -27,7 +27,7 @@ import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.arrives
 
-/** The bar under the chosen row and the content of a page move for a moment in the light look, and not under a held key. */
+/** The bar under the chosen row and a page's content move for a moment in the light look, not under a held key. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

@@ -1331,7 +1331,6 @@
     <string name="settings_search_keywords_live_layout">indeling live tv zenders categorieën paneel panelen podium</string>
     <string name="settings_panel_width_live_sheet">Categoriepaneel</string>
     <string name="settings_panel_width_live_sheet_hint">Hoe breed de categorieën over de lijst openen met links. Telt niet mee in de 100%%.</string>
-    <string name="settings_panel_width_summary_stage">Categoriepaneel <xliff:g id="sheet">%1$d</xliff:g>%% · Lijst <xliff:g id="list">%2$d</xliff:g>%% · Voorbeeld <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Live-tv opent in</string>
     <string name="settings_live_opens_in_description">Open Live-tv met de zenderlijst of het gidsraster. De knop Gidsweergave in Live-tv wisselt het ook.</string>
     <string name="settings_reminders">Programmaherinneringen</string>

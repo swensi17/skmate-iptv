@@ -119,9 +119,8 @@ private val NavSize.openWidth get() = when (this) {
 
 /** The space a docked rail takes from the content, from the screen edge: 28 + 84 capsule, 24 + width with names. */
 
-/** How much of the screen's start the open TV-box menu lies over. */
-@Suppress("UNUSED_PARAMETER")
-fun tvBoxMenuWidth(size: NavSize) = 84.mpx
+/** How much of the screen's start the open TV-box menu lies over; the categories under it keep that much empty. */
+val TvBoxMenuWidth: androidx.compose.ui.unit.Dp get() = 84.mpx
 
 fun railDockedReserve(size: NavSize) =
     if (size == NavSize.COMPACT) (28 + 84 + 16).mpx else (24 + size.openWidth + 16).mpx
@@ -590,6 +589,9 @@ object TvBoxPanels {
     /** How much of the screen's start the open side menu covers; 0 while it is closed. */
     var menuWidth by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.Dp(0f))
 
+    /** How wide the categories stand open over the channels screen; 0 while they are closed. */
+    var besideWidth by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.Dp(0f))
+
     /** The player's channel panel in three columns (a setting); off, it is laid out as the channels screen. */
     var threeColumns by androidx.compose.runtime.mutableStateOf(false)
 
@@ -612,8 +614,8 @@ object TvBoxPanels {
 /** The light side panels: the soft grey the screen's backdrop shows beside them. */
 val TvBoxPanelLight = androidx.compose.ui.graphics.Color(0xFFEFF2F5)
 
-/** The menu slides out for this long. */
-internal const val RAIL_SLIDE_MS = 170
+/** The menu slides out for this long, and the categories with it. */
+internal const val RAIL_SLIDE_MS = 160
 
 /** The rail pulls focus onto its selected item at most this often (see the entry in [StageRail]). */
 private const val ENTRY_PULL_GAP_MS = 300L
