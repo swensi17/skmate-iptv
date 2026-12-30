@@ -30,6 +30,10 @@ internal class KinoPlace {
     var sent by mutableIntStateOf(0)
         private set
     private var from: String? = null
+
+    /** The first row as it was drawn last, and the card the cursor was put on by itself. */
+    private var head: String? = null
+    private var landed: String? = null
     private val strips = HashMap<String, LazyListState>()
 
     fun strip(row: String): LazyListState = strips.getOrPut(row) { LazyListState() }
@@ -57,9 +61,31 @@ internal class KinoPlace {
         repeat(TRIES) { i ->
             withFrameNanos { }
             if (at != null && takes(card)) return
-            if ((at == null || i >= PATIENCE) && takes(first)) return
+            if ((at == null || i >= PATIENCE) && takes(first)) {
+                withFrameNanos { }
+                landed = at
+                return
+            }
         }
         takes(search)
+    }
+
+    /**
+     * The rows begin with [now]. One that comes in over the first row would stay out of sight, for the list holds on to
+     * the row on top: it is shown, and the cursor goes to it when the viewer has not moved it yet.
+     */
+    suspend fun headed(now: String?) {
+        val was = head
+        head = now
+        val isOnTop = list.firstVisibleItemIndex == 0 || list.layoutInfo.visibleItemsInfo.firstOrNull()?.key == was
+        val isChanged = now != null && was != null && now != was
+        if (!isChanged || !isOnTop) return
+        val isUntouched = isHeld && at != null && at == landed
+        list.scrollToItem(0)
+        if (isUntouched) {
+            at = null
+            land()
+        }
     }
 
     private fun takes(target: FocusRequester) = runCatching { target.requestFocus() }.getOrDefault(false)
