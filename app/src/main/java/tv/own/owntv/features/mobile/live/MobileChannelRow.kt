@@ -8,6 +8,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -36,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
@@ -52,6 +56,7 @@ import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.StageColors
 
 /** What a channel's row shows besides the channel itself. */
@@ -132,12 +137,15 @@ private fun channelTitle(channel: ChannelEntity, number: Boolean, playing: Boole
 
 @Composable
 internal fun MobileChannelLogo(channel: ChannelEntity, modifier: Modifier = Modifier) {
-    ChannelLogoTile(channel.displayLogoUrl, modifier.clip(RoundedCornerShape(4.dp)), Modifier.fillMaxWidth().fillMaxHeight().padding(4.dp)) {
+    ChannelLogoTile(channel.displayLogoUrl, modifier, Modifier.fillMaxWidth().fillMaxHeight().padding(4.dp)) {
         Text(channel.name.take(2).uppercase(), style = MobileType.Button, color = StageColors.Dim)
     }
 }
 
-/** What is on now, and how much of it has passed. In the accent only for the channel being watched, or the whole list shouts. */
+/**
+ * What is on now, and how much of it has passed. In the accent only for the channel being watched, or the whole list
+ * shouts; in the light look the line is drawn for that channel alone.
+ */
 @Composable
 internal fun NowLine(now: XtEpgEntry, nowMs: Long, playing: Boolean, playlist: String? = null) {
     Row(Modifier.padding(top = 2.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +155,10 @@ internal fun NowLine(now: XtEpgEntry, nowMs: Long, playing: Boolean, playlist: S
         )
         if (playlist != null) PlaylistName(playlist, Modifier.padding(start = 8.dp).widthIn(max = 120.dp))
     }
-    MobileProgress(programmeShare(now.startMs, now.stopMs, nowMs), Modifier.padding(top = 5.dp, end = 8.dp), if (playing) mobileAccent else StageColors.Dim)
+    if (DevicePerf.lite && !playing) return
+    MobileProgress(
+        programmeShare(now.startMs, now.stopMs, nowMs), Modifier.padding(top = 5.dp, end = 8.dp), if (playing) mobileAccent else StageColors.Dim,
+    )
 }
 
 @Composable
@@ -157,9 +168,15 @@ private fun PlaylistName(name: String, modifier: Modifier = Modifier) =
 internal fun programmeShare(startMs: Long, stopMs: Long, nowMs: Long): Float =
     if (stopMs <= startMs) 0f else ((nowMs - startMs).toFloat() / (stopMs - startMs)).coerceIn(0f, 1f)
 
+/** How much has passed: two plain bars, drawn at once and cut by nothing. */
 @Composable
 internal fun MobileProgress(share: Float, modifier: Modifier = Modifier, color: Color = mobileAccent) {
-    Box(modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(StageColors.Ink.copy(alpha = 0.12f))) {
-        Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).fillMaxHeight().background(color, CircleShape))
-    }
+    val rest = StageColors.Ink.copy(alpha = 0.12f)
+    Spacer(
+        modifier.fillMaxWidth().height(3.dp).drawBehind {
+            val passed = size.width * share.coerceIn(0f, 1f)
+            drawRect(rest)
+            drawRect(color, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - passed else 0f, 0f), Size(passed, size.height))
+        },
+    )
 }
