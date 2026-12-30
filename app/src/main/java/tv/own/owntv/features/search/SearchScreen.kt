@@ -6,7 +6,6 @@ import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.theme.headlineText
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.stageTone
-import tv.own.owntv.ui.theme.stageShadow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -116,10 +115,9 @@ import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTab
 import tv.own.owntv.ui.stage.StageTag
 import tv.own.owntv.ui.stage.StageTool
-import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.stage.drawInnerRing
+import tv.own.owntv.ui.stage.pictureStrip
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.gradientWash
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
@@ -717,13 +715,11 @@ private fun SmallPoster(url: String?, placeholder: OwnTVIcon) {
 @Composable
 private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier = Modifier) {
     val videoR = 4.mpx
-    val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
     Column(modifier) {
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .drawBehind { drawBoxShadow(videoShadow, 80.mpx.toPx(), videoR.toPx(), dy = 30.mpx.toPx()) }
                 .clip(RoundedCornerShape(videoR))
                 .background(Color.Black),
         ) {
@@ -742,8 +738,6 @@ private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier 
                     modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.mpx, top = 36.mpx).height(frameH - 72.mpx).clip(RoundedCornerShape(4.mpx)),
                 )
             }
-            // `.shade`: black 72% at the bottom, clear by 42% up.
-            Box(Modifier.fillMaxSize().gradientWash(true, 0f to Color.Transparent, 0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f)))
             Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), videoR.toPx()) })
             Text(
                 stringResource(if (series) R.string.search_series else R.string.search_movie).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]),
@@ -756,15 +750,17 @@ private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier 
             )
             var logoFailed by remember(info.logoUrl) { mutableStateOf(false) }
             if (!info.logoUrl.isNullOrBlank() && !logoFailed) {
-                AsyncImage(
-                    model = info.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                    onState = { if (it is AsyncImagePainter.State.Error) logoFailed = true },
-                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.mpx, bottom = 22.mpx, end = 26.mpx).height(110.mpx).fillMaxWidth(0.6f),
-                )
+                Box(Modifier.align(Alignment.BottomStart).pictureStrip()) {
+                    AsyncImage(
+                        model = info.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                        onState = { if (it is AsyncImagePainter.State.Error) logoFailed = true },
+                        modifier = Modifier.height(110.mpx).fillMaxWidth(0.6f),
+                    )
+                }
             } else {
                 Text(
                     HeadlineTitle.of(info.title), style = stageText(44, 800, (-1).mpxSp), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.mpx, bottom = 20.mpx, end = 26.mpx),
+                    modifier = Modifier.align(Alignment.BottomStart).pictureStrip(),
                 )
             }
         }

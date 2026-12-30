@@ -15,7 +15,6 @@ import tv.own.owntv.features.shell.sign
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.plateInk
 import tv.own.owntv.ui.theme.stageTone
-import tv.own.owntv.ui.theme.stageShadow
 import androidx.compose.foundation.background
 import tv.own.owntv.features.shell.components.cardStop
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -52,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
@@ -114,10 +112,11 @@ import tv.own.owntv.ui.stage.StageSheetItem
 import tv.own.owntv.ui.stage.StageSpecChip
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTag
-import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.stage.stageSelectedBar
+import tv.own.owntv.ui.stage.VideoPlate
+import tv.own.owntv.ui.stage.wordPlate
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
@@ -609,18 +608,13 @@ internal fun LiveStagePane(
         previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR
     val surfaceAlpha by androidx.compose.animation.core.animateFloatAsState(if (skeleton) 0f else 1f, androidx.compose.animation.core.tween(if (skeleton) 0 else tv.own.owntv.ui.theme.MotionPrefs.dur(260)), label = "previewSurface")
     val videoR = 4.mpx
-    val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
     // TV-box look: the whole pane is one block that scrolls as the guide below is read, the picture and the
     // title going up out of the way, as the channel panel in the player does; back on the list it returns.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     val paneScroll = androidx.compose.foundation.rememberScrollState()
     val paneScope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(channel?.id) { paneScroll.scrollTo(0) }
-    // The fade draws the pane on a layer of its own, where no window to the video can be cut: only once the picture
-    // has gone up out of sight.
     val side = androidx.compose.ui.platform.LocalLayoutDirection.current.sign()
-    var pictureH by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val pictureGone by remember { androidx.compose.runtime.derivedStateOf { paneScroll.value > pictureH } }
     // The last place the preview was is kept when this screen goes: full screen shrinks back into it.
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
@@ -630,7 +624,7 @@ internal fun LiveStagePane(
             Modifier
         ).then(
             if (tvBox) {
-                Modifier.padding(bottom = PANE_FOOT.mpx).paneTopFade(pictureGone).listScroll(paneScroll)
+                Modifier.padding(bottom = PANE_FOOT.mpx).paneTopLine(StageColors.Ink.copy(alpha = 0.16f)) { paneScroll.value > 0 }.listScroll(paneScroll)
             } else {
                 Modifier
             },
@@ -640,7 +634,6 @@ internal fun LiveStagePane(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .onSizeChanged { pictureH = it.height }
                 .then(
                     if (tv.own.owntv.features.shell.TvBoxNav) {
                         Modifier.onGloballyPositioned { tv.own.owntv.features.shell.components.TvBoxPanels.previewRect = it.boundsInRoot() }
@@ -658,9 +651,6 @@ internal fun LiveStagePane(
                         }
                     } else Modifier,
                 )
-                .drawBehind {
-                    drawBoxShadow(videoShadow, 80.mpx.toPx(), videoR.toPx(), dy = 30.mpx.toPx())
-                }
                 .clip(RoundedCornerShape(videoR))
                 .background(Color.Black),
             contentAlignment = Alignment.Center,
@@ -695,9 +685,6 @@ internal fun LiveStagePane(
                     ChannelSpinner(channel.id, sizeDp = 36, color = Color.White.copy(alpha = 0.85f))
                 }
             } else if (loading) ChannelSpinner(channel?.id, sizeDp = 28, color = stageAccent.accent)
-            // `.shade`: black 72% at the bottom, clear by 42% up — a video-sized gradient, one pass.
-            // The shade is for the channel line over a picture; the empty "pick a channel" box has neither.
-            if (channel != null) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))
             Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), videoR.toPx()) })
             if (channel != null) {
                 if (tv.own.owntv.features.shell.TvBoxNav) {
@@ -716,7 +703,7 @@ internal fun LiveStagePane(
                             if (index == 0 && recordedAt == null) OnAirChip(fact) else Text(
                                 fact.uppercase(), style = stageText(14, 700), color = Color.White.copy(alpha = 0.92f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 modifier = Modifier
-                                    .background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(4.mpx))
+                                    .background(VideoPlate, RoundedCornerShape(4.mpx))
                                     .border(1.mpx, Color.White.copy(alpha = 0.7f), RoundedCornerShape(4.mpx))
                                     .padding(horizontal = 8.mpx, vertical = 3.mpx),
                             )
@@ -731,13 +718,13 @@ internal fun LiveStagePane(
                     }
                 }
                 Row(
-                    Modifier.align(Alignment.BottomStart).padding(start = 26.mpx, bottom = 22.mpx),
+                    Modifier.align(Alignment.BottomStart).padding(start = 12.mpx, end = 12.mpx, bottom = 14.mpx).wordPlate(),
                     horizontalArrangement = Arrangement.spacedBy(14.mpx),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     LivePlate(channel.displayLogoUrl, 64.mpx, 46.mpx)
                     Column {
-                        channel.number?.let { Text(it.toString(), style = stageText(15, 600), color = Color(0xFFCFD8D4), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        channel.number?.let { Text(it.toString(), style = stageText(15, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         Text(channelName.orEmpty(), style = stageText(22, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -897,23 +884,13 @@ private fun LiveScheduleItem(p: XtEpgEntry, accentTime: Boolean, onClick: () -> 
     }
 }
 
-/**
- * The pane's top edge fading out while it is scrolled, so the picture slides under it softly instead of being cut;
- * a mask on the drawn pane, whatever the backdrop behind it.
- */
-private fun Modifier.paneTopFade(on: Boolean): Modifier = if (!on) this else this
-    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        drawRect(
-            Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = PANE_FADE.mpx.toPx()),
-            size = androidx.compose.ui.geometry.Size(size.width, PANE_FADE.mpx.toPx()),
-            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-        )
-    }
+/** A hairline along the pane's top edge while it is scrolled: what goes up is cut there. */
+private fun Modifier.paneTopLine(color: Color, isScrolled: () -> Boolean): Modifier = drawWithContent {
+    drawContent()
+    if (isScrolled()) drawRect(color, size = androidx.compose.ui.geometry.Size(size.width, 1.mpx.toPx()))
+}
 
 private const val TV_BOX_MORE_ROWS = 14
-private const val PANE_FADE = 36
 
 /** Scroll only as far as the focused item, plus one row of room, needs. */
 internal val edgeScrollSpec = tv.own.owntv.ui.stage.EdgeScroll()

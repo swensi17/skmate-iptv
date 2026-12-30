@@ -278,7 +278,7 @@ fun OnAirMark(label: String, color: Color = Color.White) {
 @Composable
 fun OnAirChip(label: String) {
     Box(
-        Modifier.background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(4.mpx))
+        Modifier.background(VideoPlate, RoundedCornerShape(4.mpx))
             .border(1.mpx, Color.White.copy(alpha = 0.7f), RoundedCornerShape(4.mpx))
             .padding(horizontal = 6.mpx, vertical = 3.mpx),
     ) { OnAirMark(label) }

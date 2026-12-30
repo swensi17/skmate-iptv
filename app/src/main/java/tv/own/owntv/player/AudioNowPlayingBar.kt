@@ -68,7 +68,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.layout.ContentScale
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
-import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.stageGlass
@@ -348,7 +347,7 @@ private fun StationDot(color: Color) {
     Box(Modifier.size(4.mpx).clip(CircleShape).background(color))
 }
 
-/** "● LIVE": a red 7 px dot with an 8 px glow, then LIVE in 800. */
+/** "● LIVE": a red 7 px dot, then LIVE in 800. */
 @Composable
 private fun LiveRow() {
     val red = Color(0xFFFF5A4F)
@@ -358,7 +357,6 @@ private fun LiveRow() {
         Box(
             // The state is read only while drawing, so the pulse redraws the dot alone.
             Modifier.size(7.mpx).graphicsLayer { alpha = shine?.value ?: 1f }.drawBehind {
-                drawBoxShadow(red, 8.mpx.toPx(), size.minDimension / 2f)
                 drawCircle(red)
             },
         )
