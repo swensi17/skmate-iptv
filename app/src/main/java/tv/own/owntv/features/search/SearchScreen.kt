@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -88,6 +89,7 @@ import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.features.live.LiveStagePane
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.movies.movieTitleInfo
 import tv.own.owntv.features.series.seriesTitleInfo
@@ -159,9 +161,11 @@ private sealed interface Entry {
 /** With several kinds shown: the first four channels, then the "All n channels" row, so the rest stay on screen. */
 private const val ALL_TAB_CHANNELS = 4
 
+private const val GUIDE_AGAIN_MS = 60_000L
+
 /**
  * Global search in the Stage design: the title band, the field, tabs over grouped
- * results on the left, and on the right the focused result — Live TV's own preview pane for a channel,
+ * results on the left, and on the right the focused result — Live TV's own pane, with no picture, for a channel,
  * the poster panel for a movie or series. Search only shows: OK goes to the item, where
  * playing and every option already live. Back clears the search first, then leaves.
  */
@@ -194,10 +198,6 @@ fun SearchScreen(
     val focusedMeta by vm.focusedMeta.collectAsStateWithLifecycle()
     val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
     val nowProgrammes by liveVm.nowProgrammes.collectAsStateWithLifecycle()
-    val previewGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
-    val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
-    val livePreviewSetting by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
-    val singleSessionBlocked by liveVm.previewBlockedSingleSession.collectAsStateWithLifecycle()
 
     val fieldFocus = remember { FocusRequester() }
     val filterFocus = remember { SearchKind.entries.associateWith { FocusRequester() } }
@@ -221,25 +221,17 @@ fun SearchScreen(
     val active = entries.firstOrNull { it.key == focusedKey && it.isResult() } ?: entries.firstOrNull { it.isResult() }
     // The right side shows the result the cursor rests on: a held key laid out a picture and a text for every row.
     val shownEntry = tv.own.owntv.ui.components.rememberRested(active)
-    // The guide is the previewed channel's; before a row is focused that is still the one from Live TV.
-    val nowNext = previewGuide.takeIf { previewChannel != null && previewChannel?.id == shownEntry?.channel()?.id }
-    // The preview plays only while the user is on a channel row (or its schedule), never just because
-    // a channel is the first result under the field.
-    var listHasFocus by remember { mutableStateOf(false) }
-    var scheduleHasFocus by remember { mutableStateOf(false) }
-    val activeChannel = active?.channel()?.takeIf { showingResults && (listHasFocus || scheduleHasFocus) }
-    val previewOn = previewEnabled && livePreviewSetting
-
-    // A channel shows Live TV's preview: the same guide lookup, and the same 700 ms settle before playing.
-    LaunchedEffect(activeChannel?.id, previewOn) {
-        val pane = SearchPane.of(activeChannel != null, paneFree = previewEnabled, previewSetting = livePreviewSetting)
-        if (pane == SearchPane.STOP) liveVm.stopPreview()
-        val ch = activeChannel ?: return@LaunchedEffect
-        liveVm.onChannelFocused(ch)
-        if (pane != SearchPane.PLAY) return@LaunchedEffect
-        delay(700)
-        liveVm.playPreview(ch)
+    // The programmes of the row under the cursor, asked for here. The channel itself stays Live TV's: a row told to it
+    // became the channel "on now", and the channel list then opened on the last row of the search. Only OK tunes.
+    val shownChannel = shownEntry?.channel()?.takeIf { showingResults }
+    val asked by produceState<Pair<Long, EpgNowNext?>?>(null, shownChannel?.id) {
+        while (true) {
+            value = shownChannel?.let { it.id to liveVm.scheduleFor(it) }
+            // A programme ends while the cursor rests: the next one takes its place.
+            delay(GUIDE_AGAIN_MS)
+        }
     }
+    val nowNext = asked?.takeIf { it.first == shownChannel?.id }?.second
     LaunchedEffect(active?.key, showingResults) {
         vm.focusVod(if (!showingResults) null else when (active) { is Entry.Movie -> active.movie; is Entry.Series -> active.series; else -> null })
     }
@@ -425,7 +417,6 @@ fun SearchScreen(
                     .padding(start = listX, top = if (searching) ResultsTop else 192.mpx, bottom = ListFoot)
                     .width(listW)
                     .fillMaxHeight()
-                    .onFocusChanged { listHasFocus = it.hasFocus }
                     // ▲ out of the results lands on the first button that is on, not the one nearest the row.
                     .focusProperties {
                         onExit = {
@@ -533,15 +524,14 @@ fun SearchScreen(
                     channelName = ProviderTags.parse(activeCh.name).name,
                     nowNext = nowNext,
                     previewEngine = liveVm.previewEngine,
-                    // The picture is asked for only while a channel row has the cursor; before that nothing is
-                    // loading, so a spinner would never stop.
-                    showVideo = previewOn && activeChannel?.id == activeCh.id,
-                    singleSessionBlocked = singleSessionBlocked,
+                    // The channel's logo stands in the picture's place: nothing plays before OK.
+                    showVideo = false,
+                    singleSessionBlocked = false,
                     scheduleFocus = scheduleFocus,
                     // Search only shows: a programme picked here goes to the channel, where its menu lives.
                     onOpenProgramme = { goTo(shownEntry) },
                     onBackToList = { runCatching { requesterFor(shownEntry.key).requestFocus() } },
-                    modifier = panelModifier.onFocusChanged { scheduleHasFocus = it.hasFocus },
+                    modifier = panelModifier,
                 )
                 else -> {
                     val meta = focusedMeta?.takeIf { it.first == shownEntry?.key }?.second

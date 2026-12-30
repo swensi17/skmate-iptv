@@ -1579,6 +1579,12 @@ class LiveViewModel(
     /** Full screen closed on a live channel: it is the one to come back to. */
     fun leftFullscreen() { watchedFull = _previewChannel.value ?: watchedFull }
 
+    /** The channels screen gives way to another section: its picture stops, its channel is the one to come back to. */
+    fun leaveList() {
+        watchedFull = watchedOnLeaving(watchedFull, _previewChannel.value, _previewArmed.value, previewFollows.value)
+        stopPreview()
+    }
+
     /** What was being watched, for the way back from the list; null when nothing was or it is gone. */
     fun returnChannel(): ChannelEntity? =
         returnTarget(watchedFull, _previewChannel.value, previewFollows.value)

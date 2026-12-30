@@ -10,3 +10,11 @@ internal fun <T : Any> returnTarget(watched: T?, pane: T?, follows: Boolean): T?
     follows -> watched
     else -> pane ?: watched
 }
+
+/**
+ * What counts as watched once the channels screen closes: a channel put in its [pane] by OK, though it never was on
+ * full screen, else the one [watched] before. Not one only remembered from the last run ([armed] false), nor the row
+ * the cursor happened to be on ([follows]).
+ */
+internal fun <T : Any> watchedOnLeaving(watched: T?, pane: T?, armed: Boolean, follows: Boolean): T? =
+    if (armed && !follows) pane ?: watched else watched

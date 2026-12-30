@@ -23,4 +23,26 @@ class ReturnToWatchingTest {
         assertNull(returnTarget(watched = null, pane = "third", follows = true))
         assertNull(returnTarget(watched = null, pane = "third", follows = false))
     }
+
+    /** The search stops the pane and never names a row to Live TV, so the list opens where it was left. */
+    @Test
+    fun theListOpensOnTheChannelThatWasOnAfterTheSearch() {
+        for (follows in listOf(true, false)) {
+            val kept = watchedOnLeaving(watched = "on air", pane = "on air", armed = true, follows = follows)
+            assertEquals("on air", returnTarget(kept, pane = null, follows = follows))
+        }
+    }
+
+    @Test
+    fun aChannelThatPlayedOnlyInThePaneIsComeBackToAsWell() {
+        assertEquals("pane", watchedOnLeaving(watched = null, pane = "pane", armed = true, follows = false))
+        assertEquals("pane", watchedOnLeaving(watched = "full", pane = "pane", armed = true, follows = false))
+        assertEquals("full", watchedOnLeaving(watched = "full", pane = null, armed = true, follows = false))
+    }
+
+    @Test
+    fun aRowOnlyPassedOrRememberedIsNotWatched() {
+        assertEquals("full", watchedOnLeaving(watched = "full", pane = "row", armed = true, follows = true))
+        assertNull(watchedOnLeaving(watched = null, pane = "last run", armed = false, follows = false))
+    }
 }

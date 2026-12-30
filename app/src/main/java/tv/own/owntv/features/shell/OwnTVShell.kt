@@ -1193,8 +1193,14 @@ fun OwnTVShell(
     LaunchedEffect(selectedSection, playerMode) {
         // TV-box style Settings is a sheet over the channels screen: the preview behind it keeps playing.
         val settingsOverLive = TvBoxNav && (selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS)
-        if (selectedSection != MainSection.LIVE_TV && selectedSection != MainSection.EPG && !settingsOverLive && playerMode == PlayerMode.NONE) liveVm.stopPreview()
+        if (selectedSection != MainSection.LIVE_TV && selectedSection != MainSection.EPG && !settingsOverLive && playerMode == PlayerMode.NONE) {
+            // A row of the guide is only looked at: it is not the channel to come back to.
+            if (from == MainSection.EPG) liveVm.stopPreview() else liveVm.leaveList()
+        }
+    val sectionBefore = remember { arrayOf(selectedSection) }
         if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE) homeVm.stopPreview()
+        val from = sectionBefore[0]
+        sectionBefore[0] = selectedSection
     }
 
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
