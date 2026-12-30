@@ -53,7 +53,6 @@ import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.videoOnWholeScreen
 
-
 /**
  * The player over the app. One picture moves between the strip, the page and the whole screen, see [PlayerMotion];
  * what stands around it changes with the layout. [cover] is told while it hides the app.
