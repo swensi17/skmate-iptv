@@ -48,7 +48,7 @@ describe("the archive's older days on a TV with 13 MB (#6434)", () => {
     expect(days(1253, 300, 5 * MB)).toBe(2);
     expect(days(1253, 1000, 5 * MB)).toBe(1);
     expect(days(300, 100, 11 * MB)).toBe(1);
-    expect(days(1253, 300, 29 * MB, 80 * MB)).toBeGreaterThanOrEqual(5);
+    expect(days(1253, 300, 29 * MB, 80 * MB)).toBe(4); // a Tizen 10 of the reports
   });
 
   it("does not make a calm store one that is made anew before each download", () => {

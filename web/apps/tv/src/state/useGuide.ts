@@ -471,7 +471,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const at = Date.now();
       // The longer step alone: a TV on the shorter one had its store full already.
       if (small && kv.persistent && !OLD_TV && smallStep() === 0 && !oldDaysOff()) {
-        const past = oldPast(onAir, oldRoom(await kv.room?.().catch(() => null) ?? null, onAir.length), kept.past);
+        const past = oldPast(onAir, oldRoom(await kv.roomTaken?.().catch(() => null) ?? null, onAir.length), kept.past);
         stretched = past > kept.past;
         kept.past = past;
       }
