@@ -2,6 +2,7 @@ name: Замер
 on:
   push:
     branches: [ zamer-skorost ]
+    paths: [ ".github/tv/plan" ]
 concurrency: { group: "zamer-${{ github.sha }}", cancel-in-progress: false }
 permissions: { contents: read, actions: read }
 jobs:
