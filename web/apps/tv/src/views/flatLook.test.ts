@@ -108,6 +108,9 @@ describe("the library's plates", () => {
     expect(alpha(of("./kino.css", ".kn-over", "background"))).toBe(0.72);
     expect([".kn-card.kn-v", ".kn-card.kn-b", ".kn-card.kn-w", ".kn-card.kn-s", ".kn-card.kn-c"].map((x) => px(x, "width"))).toEqual([196, 600, 396, 236, 334]);
   });
+  it("take the width of their column in a phone's grid of the light look", () => {
+    expect(of("./kino.css", ':root[data-layout="compact"] .kn-grid.kn-tiles .kn-card', "width")).toBe("auto");
+  });
 });
 
 describe("the film's page in the light look", () => {

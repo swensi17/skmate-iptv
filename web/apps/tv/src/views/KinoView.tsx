@@ -2,13 +2,13 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, isBack, Menu, MenuItem, runGate, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
-import { countryName, liteLook, lookedAt } from "../state/filmFacts";
+import { countryName, lookedAt } from "../state/filmFacts";
 import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, bigStill, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
 import { lookTube } from "../state/rutube";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
-import { OLD_TV } from "../platform/oldTv";
+import { isLite } from "../platform/look";
 import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
@@ -132,7 +132,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
     if (!el) return;
     const page = el.closest(".kn-page");
     if (!near) return whenNear(el, page, NEAR, () => { setWhole(!!stood.left[p.row.id]); setNear(true); });
-    return whenFar(el, page, farOf(OLD_TV || liteLook()), () => { if (el.contains(document.activeElement) || !el.offsetHeight) return; high.current = el.offsetHeight; setNear(false); });
+    return whenFar(el, page, farOf(isLite()), () => { if (el.contains(document.activeElement) || !el.offsetHeight) return; high.current = el.offsetHeight; setNear(false); });
   }, [near]);
   return (
     <section class={`kn-row ${LOOK[p.row.look]}`} data-row={p.row.id} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>
@@ -385,7 +385,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     </button>
   );
   /** A phone in the light look: the names of the rows in one line, under it the chosen row as a grid. */
-  const shelves = compact && liteLook() ? (p.continued.length > 0 ? [{ id: "cont", name: t("vodContinue"), of: null }] : [] as Shelf[]).concat((favs ? [favs, ...rows] : rows).map((r) => ({ id: r.id, name: r.name, of: r }))) : null;
+  const shelves = compact && isLite() ? (p.continued.length > 0 ? [{ id: "cont", name: t("vodContinue"), of: null }] : [] as Shelf[]).concat((favs ? [favs, ...rows] : rows).map((r) => ({ id: r.id, name: r.name, of: r }))) : null;
   const shelf = shelves ? shelfOf(shelves, stood.shelf) : null;
   return (
     <div class="screen kino" onKeyDownCapture={keys.onKeyDown} onWheel={keys.onWheel} onFocusIn={keys.onFocusIn}>

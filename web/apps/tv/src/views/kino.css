@@ -185,6 +185,7 @@
 :root[data-layout="compact"] .kn-shelves { margin-bottom: 14px; }
 :root[data-layout="compact"] .kn-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 640px) { :root[data-layout="compact"] .kn-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+:root[data-layout="compact"] .kn-grid.kn-tiles .kn-card { width: auto; }
 :root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic { height: 114px; }
 :root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic img { top: 14px; width: 31%; height: 86px; }
 :root[data-layout="compact"] .kn-tiles .kn-card.kn-f .kn-pic .f1 { left: 2%; }

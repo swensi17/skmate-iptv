@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { canResume, isWatched, seasonsOf, type Episode, type Movie, type Show } from "@skmate/core";
 import { focusFirst, Icon, useLayout, useReturnFocus, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
-import { askedTitles, countryName, dollars, liteLook, longDate, photoUrl, posterUrl, useFilmFacts, type FactsSettings, type FilmFacts } from "../state/filmFacts";
+import { askedTitles, countryName, dollars, longDate, photoUrl, posterUrl, useFilmFacts, type FactsSettings, type FilmFacts } from "../state/filmFacts";
+import { isLite } from "../platform/look";
 import { knownHere } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
@@ -241,7 +242,7 @@ export function VodDetails(p: {
     document.head.appendChild(link);
     return () => link.remove();
   }, [trailers.length > 0]);
-  const clips = !(compact && liteLook()) && !noTube && !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
+  const clips = !(compact && isLite()) && !noTube && !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).

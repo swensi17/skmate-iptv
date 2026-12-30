@@ -400,9 +400,9 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 /* The corner stands beside the programme's line, so only that line gives way; the name does where it is alone in the row. */
 .lrow.pl-marked .lrow-prog, .lrow.pl-marked .lrow-bar, .lrow.pl-marked:not(.has-prog) .lrow-name, .lrow-short .lrow.pl-marked .lrow-name { margin-right: 84px; }
 .tp-row.pl-marked .tp-row-prog, .tp-row.pl-marked .tp-row-bar, .tp-row.pl-marked:not(.has-prog) .tp-row-name { margin-right: 150px; }
-/* A narrow list (three columns, or the categories open beside it): a narrow corner. */
-.home-3col .pl-corner, .pushed .pl-corner { width: 104px; }
-.home-3col .lrow.pl-marked .lrow-prog, .home-3col .lrow.pl-marked .lrow-bar, .home-3col .lrow.pl-marked:not(.has-prog) .lrow-name, .home-3col .lrow-short .lrow.pl-marked .lrow-name, .pushed .lrow.pl-marked .lrow-prog, .pushed .lrow.pl-marked .lrow-bar, .pushed .lrow.pl-marked:not(.has-prog) .lrow-name, .pushed .lrow-short .lrow.pl-marked .lrow-name { margin-right: 48px; }
+/* A narrow list (three columns): a narrow corner. */
+.home-3col .pl-corner { width: 104px; }
+.home-3col .lrow.pl-marked .lrow-prog, .home-3col .lrow.pl-marked .lrow-bar, .home-3col .lrow.pl-marked:not(.has-prog) .lrow-name, .home-3col .lrow-short .lrow.pl-marked .lrow-name { margin-right: 48px; }
 /* On the light plate of the focused row the bright colours need to be darker to be read. */
 .lrow:focus .pl-corner, .tp-row:focus .pl-corner, .sr-row:focus .pl-corner { filter: brightness(0.6); }
 :root[data-layout="compact"] .pl-marked .lrow-text, :root[data-layout="compact"] .pl-marked .tp-row-text { padding-right: 116px; }
