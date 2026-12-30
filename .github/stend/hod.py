@@ -61,13 +61,17 @@ if isTv: mode('TV'); sh('wm size 1920x1080'); sh('wm density 320'); time.sleep(4
 
 def home(): start(14); tap('Больше не напоминать',wait=4 if isTv else 1,must=False); tap('Позже',wait=1,must=False)
 home(); shot('dom'); names('дом'); alive('dom')
+ICON={'Поиск':603,'Медиатека':533}
 def goto(*w):
+    if isTv: sh(f'input tap 52 {ICON[w[0]]}'); time.sleep(5); return
     if not tap(*w,wait=3,after=4,must=False,exact=True):
         for _ in range(3): key(LEFT)
         time.sleep(1); shot('menu'); names('меню'); tap(*w,wait=5,after=4)
 def watch(e,wait=0):
     """Серия e с начала: поиск, страница сериала, серия."""
-    print(f'--- серия {e}'); home(); goto('Поиск'); tap('#edit',wait=5,must=False); sh('input text Thrones'); time.sleep(4)
+    print(f'--- серия {e}'); home(); goto('Поиск'); 
+    if e==2: shot('poisk0'); names('поиск')
+    tap('#edit',wait=5,must=False); sh('input text Thrones'); time.sleep(4)
     if not isTv: key(BACK)
     if not tap('Game of Thrones',after=6,must=False,exact=True): shot('poisk'); names('поиск'); key(66); time.sleep(3); tap('Game of Thrones',after=6)
     if e==2: shot('serial'); names('сериал')
@@ -90,16 +94,24 @@ if isTv:
 else:
     watch(2,14); shot('1-stoya'); say('до'); tap('Пропустить',wait=20,after=2); b=say('после Пропустить'); shot('1-posle'); bad(plays(b) and b[1]>=105,'телефон: Пропустить перематывает')
     watch(4,14); tap('Смотреть',wait=20,after=2,exact=True); b=say('после Смотреть'); shot('2-posle'); bad(plays(b) and b[1]<105,'телефон: Смотреть оставляет')
-    watch(3,16); sh('settings put system user_rotation 1'); time.sleep(5); shot('3-leza'); names('лёжа'); tap('Пропустить',wait=20,after=2); b=say('лёжа после Пропустить'); shot('3-leza-posle'); bad(plays(b) and b[1]>=105,'телефон лёжа: Пропустить перематывает'); sh('settings put system user_rotation 0'); alive('telefon')
+    watch(3,16); sh('input tap 540 300'); time.sleep(1.5); shot('3-panel'); names('панель'); tap('весь экран','экран',wait=4,after=4); shot('3-leza'); names('лёжа'); tap('Пропустить',wait=20,after=2); b=say('лёжа после Пропустить'); shot('3-leza-posle'); bad(plays(b) and b[1]>=105,'телефон лёжа: Пропустить перематывает'); sh('settings put system user_rotation 0'); alive('telefon')
 def sites(tag):
     print('--- медиатека',tag); home(); goto('Медиатека','Кино'); time.sleep(12); shot(tag+'-hall')
     if not tap('Операция',wait=10,after=6): names('медиатека'); return
     shot(tag+'-film'); names('фильм'); tap('Смотреть',wait=6,after=0,must=False); time.sleep(12)
     for i in range(3): time.sleep(5); shot(tag+f'-pleer{i}')
-    names('плеер '+tag)
-    if isTv: press(OK,'OK',3)
-    else: tap('Пропустить',wait=6)
-    shot(tag+'-posle'); time.sleep(4); shot(tag+'-posle2'); alive(tag)
+    names('плеер '+tag); seen=False
+    for i in range(24):
+        N=[t for t,_,_,_ in nodes()]
+        if any('Пропустить' in t for t in N): seen=True; print('кнопка видна',tag,N[:20]); shot(tag+'-knopka'); break
+        if i%4==3: shot(tag+f'-zhdem{i}')
+        time.sleep(3)
+    print('сайт',tag,'кнопка','есть' if seen else 'НЕ появилась')
+    if seen:
+        if isTv: press(OK,'OK',3)
+        else: tap('Пропустить',wait=6)
+        shot(tag+'-posle'); time.sleep(4); shot(tag+'-posle2')
+    t=adb('logcat','-d').decode('utf8','ignore'); print('  сайты в журнале:',sorted(set(re.findall(r'(youtube\.com|rutube\.ru|vimeo\.com)',t)))); alive(tag)
 sites('youtube')
 for c in ('tcp --dport 443 -m string --string youtube --algo bm -j REJECT --reject-with tcp-reset','udp --dport 443 -j REJECT'): print(sh('iptables -I OUTPUT -p '+c))
 print('youtube закрыт:',sh('curl -sI -m 8 https://www.youtube.com/favicon.ico | head -1; echo $?').strip()); sites('rutube')
