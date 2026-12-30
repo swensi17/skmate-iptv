@@ -60,6 +60,18 @@ class M3uDisplayNameTest {
         assertEquals("From Attribute", entries.single().name)
     }
 
+    @Test
+    fun missingSeparatorLeavesTheWordsAfterTheAttributes() {
+        val entries = parse(
+            playlist(
+                "#EXTINF:-1 Channel One", "http://host/1.ts",
+                """#EXTINF:0 tvg-id="b" group-title="G" Channel Two""", "http://host/2.ts",
+                "#EXTINF:-1 tvg-id=c", "http://host/3.ts",
+            ),
+        )
+        assertEquals(listOf("Channel One", "Channel Two"), entries.map { it.name })
+    }
+
     /** No separator and no `tvg-name`: there is nothing to call the entry, so it is dropped rather
      *  than listed under the raw `#EXTINF…` line, which is what the last-comma rule produced. */
     @Test

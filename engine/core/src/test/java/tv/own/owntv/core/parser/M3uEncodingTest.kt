@@ -60,6 +60,21 @@ class M3uEncodingTest {
         assertTrue(runBlocking { startsAsPlaylist(crumbs) })
     }
 
+    @Test fun windows1251() = check(list.toByteArray(charset("windows-1251")))
+
+    @Test fun blankLinesBetween() = check(list.replace("\r\n", "\r\n\r\n \r\n").toByteArray())
+
+    @Test fun directivesInSmallLetters() = check(list.replace("#EXTM3U", "#extm3u").replace("#EXTINF", "#extinf").toByteArray())
+
+    /** One letter broken in a UTF-8 list, or a Western list with single accented letters, is not Windows-1251. */
+    @Test
+    fun aBrokenLetterDoesNotTurnTheWholeListRussian() {
+        val broken = list.toByteArray().toMutableList().also { it.add(it.indexOf(0xD0.toByte()), 0xD0.toByte()) }
+        assertTrue(parse(broken.toByteArray()).second.first().name.endsWith("ервый канал"))
+        val western = "#EXTM3U\n#EXTINF:-1,M\u00FCnchen\nhttp://h/m\n".toByteArray(Charsets.ISO_8859_1)
+        assertEquals("M\uFFFDnchen", parse(western).second.single().name)
+    }
+
     @Test fun lineEndingsOfOnlyCarriageReturn() = check(list.replace("\r\n", "\r").toByteArray())
 
     @Test fun strayZeroBytes() = check(list.replace("http://h/a", "http://h/\u0000a").toByteArray())

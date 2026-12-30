@@ -1,6 +1,7 @@
 package tv.own.owntv.core.companion
 
 import org.json.JSONObject
+import tv.own.owntv.core.parser.decodedReader
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.zip.Inflater
@@ -19,10 +20,7 @@ sealed interface PhoneFile {
         /** The most a list may take unpacked: the phone's page has the same limit. */
         const val MAX_BYTES = 20 * 1024 * 1024
         private const val CHUNK = 64 * 1024
-        private val HEAD = "#EXTM3U".toByteArray()
-        private val ITEM = "#EXTINF".toByteArray()
-        private val SPACE = byteArrayOf(' '.code.toByte(), '\t'.code.toByte(), '\r'.code.toByte(), '\n'.code.toByte())
-        private val BOM = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+        private val MARKS = listOf("#EXTM3U", "#EXTINF")
 
         /** `{kind: file, file, name, text}` or, in place of `text`, `gz`: base64url of the list deflated without a header. */
         internal fun of(sent: JSONObject, max: Int = MAX_BYTES): PhoneFile? {
@@ -60,16 +58,16 @@ sealed interface PhoneFile {
             }
         }
 
-        private fun isPlaylist(bytes: ByteArray): Boolean {
-            var from = if (startsAt(bytes, 0, BOM)) BOM.size else 0
-            while (from < bytes.size && bytes[from] in SPACE) from++
-            return startsAt(bytes, from, HEAD) || (from..bytes.size - ITEM.size).any { startsAt(bytes, it, ITEM) }
-        }
-
-        private fun startsAt(bytes: ByteArray, at: Int, mark: ByteArray): Boolean {
-            if (at + mark.size > bytes.size) return false
-            for (i in mark.indices) if (bytes[at + i] != mark[i]) return false
-            return true
+        /** Read as the parser reads it, whatever encoding it was saved in. */
+        private fun isPlaylist(bytes: ByteArray): Boolean = try {
+            decodedReader(ByteArrayInputStream(bytes)).useLines { lines ->
+                lines.any { read ->
+                    val line = read.trimStart('\uFEFF', ' ', '\t')
+                    MARKS.any { line.startsWith(it, ignoreCase = true) }
+                }
+            }
+        } catch (_: java.io.IOException) {
+            false
         }
     }
 }

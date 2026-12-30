@@ -117,7 +117,7 @@ class M3uParser {
             when {
                 line.isEmpty() -> Unit
 
-                line.startsWith("#EXTM3U") -> {
+                line.startsWith("#EXTM3U", ignoreCase = true) -> {
                     isPlaylist = true
                     val attrs = parseAttrs(line)
                     // Lists glued together carry this line more than once: a later one without a guide keeps the first's.
@@ -128,7 +128,7 @@ class M3uParser {
                     headerArchive = attrs.filterKeys { it in ARCHIVE_ATTRS }
                 }
 
-                line.startsWith("#EXTINF") -> {
+                line.startsWith("#EXTINF", ignoreCase = true) -> {
                     isPlaylist = true
                     val own = parseAttrs(line)
                     // An entry that says nothing of its archive takes the list's; one that says anything keeps its own.
@@ -168,7 +168,7 @@ class M3uParser {
                     nextGroup = null
                 }
 
-                line.startsWith(EXTGRP) -> {
+                line.startsWith(EXTGRP, ignoreCase = true) -> {
                     val group = line.substring(EXTGRP.length).trim().takeIf { it.isNotEmpty() }
                     val p = pending
                     when {
@@ -364,8 +364,8 @@ class M3uParser {
      * last-comma rule did get right.
      *
      * A line with no separator, or with nothing after it, falls back to `tvg-name` instead of taking
-     * the whole `#EXTINF…` line, or an empty string, as the title. An entry with neither is dropped
-     * at its URL line as before.
+     * the whole `#EXTINF…` line, or an empty string, as the title; then to the words left on a line
+     * that has no comma ([tailName]). An entry with none of these is dropped at its URL line as before.
      */
     private fun displayName(line: String, attrs: Map<String, String>): String {
         var inQuote = false
@@ -382,8 +382,16 @@ class M3uParser {
         return if (last >= 0) {
             line.substring(last + 1).trim().ifBlank { attrs.attr("tvg-name").orEmpty() }
         } else {
-            attrs.attr("tvg-name").orEmpty()
+            attrs.attr("tvg-name") ?: tailName(line)
         }
+    }
+
+    /** A line written without its comma, `#EXTINF:-1 Channel One`: what follows the length and the attributes. */
+    private fun tailName(line: String): String {
+        val afterQuotes = line.lastIndexOf('"') + 1
+        val tail = if (afterQuotes > 0) line.substring(afterQuotes) else LENGTH.replaceFirst(line, "")
+        // An attribute without its quotes is no name.
+        return tail.trim().takeUnless { '=' in it }.orEmpty()
     }
 
     /**
@@ -464,6 +472,7 @@ class M3uParser {
     private companion object {
         private const val TAG = "M3uParser"
         private const val STREAM_LOG_ITEM_STEP = 10_000
+        private val LENGTH = Regex("^#EXTINF\\s*:?\\s*-?[\\d.]*", RegexOption.IGNORE_CASE)
         private val ATTR_HEADER_KEYS = listOf("http-user-agent", "user-agent", "http-referrer", "http-referer", "referer", "referrer")
         private const val EXTVLCOPT = "#EXTVLCOPT:"
         private const val EXTGRP = "#EXTGRP:"
@@ -474,26 +483,29 @@ class M3uParser {
 
 /**
  * The list as text, whatever it was saved as: UTF-16 with a byte-order mark (what Windows Notepad writes),
- * UTF-16 without one (told by the zero byte beside every Latin letter), or UTF-8 with or without a mark.
+ * UTF-16 without one (told by the zero byte beside every Latin letter), Windows-1251 ([isWindows1251]), or UTF-8
+ * with or without a mark.
  * Read as UTF-8 a UTF-16 list is a string of letters with holes in it, and not one channel came out.
+ * [sniff] is how much is read to tell: the marks need four bytes, the names more.
  * A gzipped file served as it is (`list.m3u.gz`, no Content-Encoding) is unpacked first.
  */
-internal fun decodedReader(input: InputStream): BufferedReader {
-    val stream = java.io.PushbackInputStream(input, SNIFF_BYTES)
-    val head = ByteArray(SNIFF_BYTES)
+internal fun decodedReader(input: InputStream, sniff: Int = SNIFF_BYTES): BufferedReader {
+    val stream = java.io.PushbackInputStream(input, sniff)
+    val head = ByteArray(sniff)
     var n = 0
-    while (n < SNIFF_BYTES) {
-        val r = stream.read(head, n, SNIFF_BYTES - n)
+    while (n < sniff) {
+        val r = stream.read(head, n, sniff - n)
         if (r <= 0) break
         n += r
     }
     if (n > 0) stream.unread(head, 0, n)
-    if (n >= 2 && head[0] == 0x1f.toByte() && head[1] == 0x8b.toByte()) return decodedReader(java.util.zip.GZIPInputStream(stream))
+    if (n >= 2 && head[0] == 0x1f.toByte() && head[1] == 0x8b.toByte()) return decodedReader(java.util.zip.GZIPInputStream(stream), sniff)
     val charset = when {
         n >= 2 && head[0] == 0xFF.toByte() && head[1] == 0xFE.toByte() -> Charsets.UTF_16LE
         n >= 2 && head[0] == 0xFE.toByte() && head[1] == 0xFF.toByte() -> Charsets.UTF_16BE
         n >= 2 && head[0] != 0.toByte() && head[1] == 0.toByte() && head.getOrElse(3) { 0 } == 0.toByte() -> Charsets.UTF_16LE
         n >= 2 && head[0] == 0.toByte() && head[1] != 0.toByte() && head.getOrElse(2) { 0 } == 0.toByte() -> Charsets.UTF_16BE
+        isWindows1251(head, n) -> java.nio.charset.Charset.forName("windows-1251")
         else -> Charsets.UTF_8
     }
     val reader = stream.bufferedReader(charset)
@@ -501,9 +513,40 @@ internal fun decodedReader(input: InputStream): BufferedReader {
     return reader
 }
 
+/**
+ * Whether the first [n] bytes of [head] are Russian text in the old Windows encoding: letters that stand side by side
+ * and make no UTF-8. A single broken byte in a UTF-8 list, or one accented letter among Latin ones, is not that.
+ */
+private fun isWindows1251(head: ByteArray, n: Int): Boolean {
+    fun at(i: Int) = head[i].toInt() and 0xFF
+    var good = 0
+    var bad = 0
+    var beside = 0
+    var i = 0
+    while (i < n) {
+        val more = when (at(i)) {
+            in 0xC2..0xDF -> 1
+            in 0xE0..0xEF -> 2
+            in 0xF0..0xF4 -> 3
+            else -> 0
+        }
+        when {
+            at(i) < 0x80 -> i++
+            i + more >= n -> i = n // cut by the end of what was read
+            more > 0 && (1..more).all { at(i + it) in 0x80..0xBF } -> { good++; i += more + 1 }
+            else -> {
+                bad++
+                if (at(i + 1) >= 0xC0) beside++
+                i++
+            }
+        }
+    }
+    return bad > good && beside * 2 >= bad
+}
+
 /** Whether [input] starts as a list the parser takes; reads no more of it than that needs. */
 internal suspend fun startsAsPlaylist(input: InputStream): Boolean {
-    val reader = decodedReader(input)
+    val reader = decodedReader(input, MARK_BYTES)
     val head = CharArray(PROBE_CHARS)
     var n = 0
     while (n < head.size) {
@@ -519,7 +562,9 @@ internal suspend fun startsAsPlaylist(input: InputStream): Boolean {
 /** More than a day of `tvg-shift` either way is a mistake in the list. */
 private const val MAX_SHIFT_MIN = 24 * 60
 
-private const val SNIFF_BYTES = 4
+/** Enough of a list to meet names that are not Latin. */
+private const val SNIFF_BYTES = 64 * 1024
+private const val MARK_BYTES = 4
 private const val PROBE_CHARS = 1024
 
 private suspend inline fun BufferedReader.forEachLineSafe(action: suspend (String) -> Unit) {

@@ -136,6 +136,17 @@ class PhoneRelayTest {
     }
 
     @Test
+    fun aFileSavedInAnotherEncodingIsAListToo() {
+        val marked = byteArrayOf(0xFF.toByte(), 0xFE.toByte()) + list.toByteArray(Charsets.UTF_16LE)
+        for (bytes in listOf(marked, list.toByteArray(charset("windows-1251")), list.replace("\n", "\r").toByteArray())) {
+            val out = java.io.ByteArrayOutputStream()
+            java.util.zip.DeflaterOutputStream(out, java.util.zip.Deflater(9, true)).use { it.write(bytes) }
+            val sent = JSONObject().put("kind", "file").put("gz", PhoneRelay.b64(out.toByteArray()))
+            assertTrue(PhoneFile.of(sent) is PhoneFile.Playlist)
+        }
+    }
+
+    @Test
     fun aFileIsCountedWhileItUnpacks() {
         val sent = JSONObject().put("kind", "file").put("gz", deflated(list + "x".repeat(5_000)))
         assertEquals(PhoneFile.TooLarge, PhoneFile.of(sent, max = 1_000))
