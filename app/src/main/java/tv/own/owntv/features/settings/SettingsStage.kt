@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -64,10 +63,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
-import tv.own.owntv.features.shell.leftOf
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.features.shell.sideKey
-import tv.own.owntv.features.shell.slidOverEnd
+import tv.own.owntv.features.shell.keepsTaps
+import tv.own.owntv.features.touch.CursorBack
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -501,34 +500,18 @@ private fun SettingsSidePage(
 }
 
 /**
- * The settings sheet on the right, as TV boxes draw it: a third of the screen over the dimmed one
- * behind, a header band with the title, then [content] (the rows, or the list of groups).
+ * A page of Settings: the whole screen in one colour, the title, then [content] (the rows, or the list of groups) in a
+ * column wide enough to read at a glance. It is there and gone in one frame, and nothing under it is drawn.
  */
 @Composable
 fun SettingsSheet(
     title: String,
     modifier: Modifier = Modifier,
     headerTools: (@Composable RowScope.() -> Unit)? = null,
-    /** Off where the screen beside the sheet is still in use (More's list, which opens it). */
-    scrim: Boolean = true,
-    /** The list of groups comes back from the left; a group's page comes in from the right. */
-    fromStart: Boolean = false,
-    /** Pages laid out for a wide screen (backup, sync, the log) take most of it instead of a third. */
+    /** Pages laid out for a wide screen (backup, sync, the log) take all of it between the margins. */
     wide: Boolean = false,
-    /** Off for a list coming back as it was left: it appears in place, nothing slides or fades. */
-    slideIn: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shown = remember { androidx.compose.animation.core.MutableTransitionState(!slideIn).apply { targetState = true } }
-    // The panel comes in as one piece (with its shade), only when Settings is first opened; moving between its
-    // pages keeps it in place and slides just the page. A page change recreates this composable, so "still
-    // here" is told by how recently the previous one went.
-    val continuing = remember { android.os.SystemClock.uptimeMillis() - lastSheetGoneAt < 600L }
-    val panelIn = remember { androidx.compose.animation.core.Animatable(0f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        if (panelIn.value > 0f) panelIn.snapTo(0f)
-    }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { lastSheetGoneAt = android.os.SystemClock.uptimeMillis() } }
     val sheetFocus = remember { FocusRequester() }
     // Not taken for granted: opened from the side menu, focus stayed on its gear and no line was lit.
     var sheetHasFocus by remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -552,106 +535,74 @@ fun SettingsSheet(
             kotlinx.coroutines.delay(SHEET_REFOCUS_MS)
         }
     }
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize().background(sheetFill()).keepsTaps()) {
         val screenW = maxWidth
-        val sheetW = (if (wide) screenW * 0.64f else screenW * 0.37f).coerceAtLeast(SideMinWidth).coerceAtMost(screenW)
-        androidx.compose.runtime.SideEffect { tv.own.owntv.features.shell.components.TvBoxPanels.sheetWidth = sheetW }
-        // A tap beside the sheet is Back, as on the remote.
-        val backDispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-        if (scrim) Box(
-            // No grey wash over the screen beside the sheet: it stays as it is, only a tap there still means Back.
-            Modifier.fillMaxSize().pointerInput(backDispatcher) {
-                detectTapGestures { backDispatcher?.onBackPressed() }
-            },
-        )
-        val slide = Modifier.slidOverEnd { panelIn.value }
-        Box(Modifier.align(Alignment.CenterEnd).then(slide).sheetEdge()) {
-            // The sheet in the app's own theme, with the live colour for its switches.
-            CompositionLocalProvider(
-                tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
-                tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
-            ) {
-            // Flush with the right edge, full height, only its outer (left) corners softly rounded.
-            Column(
-                Modifier
-                    .width(sheetW)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(topStart = 4.mpx, bottomStart = 4.mpx))
-                    .background(sheetFill()),
-            ) {
-                // The panel stays put; what is inside it slides in — from the right into a group, from
-                // the left on the way back.
-                androidx.compose.animation.AnimatedVisibility(
-                    visibleState = shown,
-                    enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs), easing = androidx.compose.animation.core.FastOutSlowInEasing)) { if (fromStart) -it / 3 else it / 3 } +
-                        androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs))),
-                ) {
-                    Column {
-                        // The title on the sheet itself, no band behind it; a sheet with no title starts with its rows.
-                        if (title.isEmpty() && headerTools == null) {
-                            androidx.compose.foundation.layout.Spacer(Modifier.height(UNTITLED_TOP.mpx))
-                        } else Row(
-                            Modifier.fillMaxWidth().padding(start = 30.mpx, end = 24.mpx, top = 36.mpx, bottom = 14.mpx),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.mpx),
-                        ) {
-                            Text(
-                                title, style = stageText(32, 800, (-1f / 46f).em), color = StageColors.Text,
-                                maxLines = SIDE_TITLE_LINES, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (headerTools != null) Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically, content = headerTools)
-                        }
-                        // Inset from the panel's edges, so a focused row's grey card has room around it.
-                        // A focus group of its own: if focus is lost inside the sheet (a page closed under it) it
-                        // comes back to the first line instead of leaving the sheet with no highlight at all.
-                        Column(
-                            Modifier.padding(horizontal = SideFocusInset)
-                                .focusRequester(sheetFocus)
-                                .onFocusChanged { sheetHasFocus = it.hasFocus }
-                                .focusGroup(),
-                        ) { content() }
-                    }
+        // The whole screen is taken: the docked picture has no room beside it.
+        androidx.compose.runtime.SideEffect { tv.own.owntv.features.shell.components.TvBoxPanels.sheetWidth = screenW }
+        // The sheet in the app's own theme, with the live colour for its switches.
+        CompositionLocalProvider(
+            tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
+            tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
+        ) {
+            Column(Modifier.padding(start = SettingsPageStart).width(settingsPageWidth(screenW, wide)).fillMaxHeight()) {
+                // A sheet with no title starts with its rows.
+                if (title.isEmpty() && headerTools == null) {
+                    androidx.compose.foundation.layout.Spacer(Modifier.height(UNTITLED_TOP.mpx))
+                } else {
+                    SheetTitle(title, headerTools)
                 }
+                // A focus group of its own: if focus is lost inside the sheet (a page closed under it) it
+                // comes back to the first line instead of leaving the sheet with no highlight at all.
+                Column(
+                    Modifier
+                        .focusRequester(sheetFocus)
+                        .onFocusChanged { sheetHasFocus = it.hasFocus }
+                        .focusGroup(),
+                ) { content() }
             }
-            }
+            CursorBack(Modifier.padding(start = CURSOR_BACK_START.mpx, top = CURSOR_BACK_TOP.mpx))
         }
     }
 }
 
-/** A name longer than the sheet is wide goes on to the next line instead of ending in dots. */
-private const val SIDE_TITLE_LINES = 3
-
-/** Keeps the sheet apart from the screen under it: a soft shadow beside its edge and a thin light line on it. */
-private fun Modifier.sheetEdge(): Modifier = drawWithCache {
-    val reach = SHEET_SHADOW.mpx.toPx()
-    val line = 1.mpx.toPx().coerceAtLeast(1f)
-    val shade = androidx.compose.ui.graphics.Brush.horizontalGradient(
-        listOf(Color.Transparent, Color(SHEET_SHADE)),
-        startX = layoutDirection.leftOf(-reach, 0f, size.width),
-        endX = layoutDirection.leftOf(0f, 0f, size.width),
-    )
-    onDrawWithContent {
-        val area = androidx.compose.ui.geometry.Size(reach, size.height)
-        val beside = layoutDirection.leftOf(-reach, reach, size.width)
-        drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(beside, 0f), size = area)
-        drawContent()
-        val inset = SHEET_RADIUS.mpx.toPx()
-        drawRect(
-            Color.White.copy(alpha = SHEET_LINE_ALPHA),
-            topLeft = androidx.compose.ui.geometry.Offset(layoutDirection.leftOf(0f, line, size.width), inset),
-            size = androidx.compose.ui.geometry.Size(line, size.height - inset * 2),
+/** The title on the page itself, no band behind it, and what stands on its line. */
+@Composable
+private fun SheetTitle(title: String, tools: (@Composable RowScope.() -> Unit)?) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 30.mpx, end = 24.mpx, top = 36.mpx, bottom = 14.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.mpx),
+    ) {
+        Text(
+            title, style = stageText(32, 800, (-1f / 46f).em), color = StageColors.Text,
+            maxLines = SIDE_TITLE_LINES, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        if (tools != null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.mpx),
+                verticalAlignment = Alignment.CenterVertically,
+                content = tools,
+            )
+        }
     }
 }
 
-private const val SHEET_SHADOW = 36
-private const val SHEET_SHADE = 0x59000000
-private const val SHEET_RADIUS = 4
-private const val SHEET_LINE_ALPHA = 0.12f
+/** Where a settings page starts: the open side menu (84) does not cover it. */
+internal val SettingsPageStart = 128.mpx
+private val SettingsPageColumn = 1040.mpx
 
-/** When the last settings sheet left the screen (uptime ms): a new one right after it is the next page, not a new opening. */
-private var lastSheetGoneAt = 0L
+/** How wide a settings page's column is on a screen [screenW] wide: never past its far edge. */
+internal fun settingsPageWidth(screenW: Dp, wide: Boolean): Dp {
+    val wanted = if (wide) screenW - SettingsPageStart * 2 else SettingsPageColumn
+    return minOf(wanted, screenW - SettingsPageStart).coerceAtLeast(0.mpx)
+}
+
+private const val CURSOR_BACK_START = 56
+private const val CURSOR_BACK_TOP = 28
+
+/** A name longer than the sheet is wide goes on to the next line instead of ending in dots. */
+private const val SIDE_TITLE_LINES = 3
 
 /** Rows inside the sheet: the value under the title instead of on the right (see [StageSettingRow]). */
 val LocalSettingsSide = androidx.compose.runtime.staticCompositionLocalOf { false }
@@ -662,14 +613,9 @@ internal fun sheetFill(): Color = if (tv.own.owntv.ui.theme.LocalStagePalette.cu
 @Composable
 private fun sheetHeaderFill(): Color = if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) Color(0xFFF2F3F5) else SideHeaderFill
 
-/** A third of the screen, but never so narrow that a row's title and value do not fit. */
-private val SideMinWidth = 600.mpx
-
 /** The sheet editor's side padding: steppers and fields keep it, lists of choices reach past it. */
 private val SheetEditorInset = 24.mpx
 
-/** Room each side of the sheet's rows for their focus card. */
-private val SideFocusInset = 0.mpx
 private val SideHeader = 132.mpx
 /** The sheet's slide: short, and none to speak of on a weak TV. */
 

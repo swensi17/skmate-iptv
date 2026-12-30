@@ -84,6 +84,11 @@ open class MainActivity : ComponentActivity() {
         return tv.own.owntv.features.touch.TouchNav.takes(event) || super.dispatchTouchEvent(event)
     }
 
+    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean {
+        tv.own.owntv.features.touch.TouchNav.onCursor(event.source, event.getToolType(0))
+        return super.dispatchGenericMotionEvent(event)
+    }
+
     /** Esc on a keyboard and Exit on a remote are Back (see [exitAsBack]). */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {

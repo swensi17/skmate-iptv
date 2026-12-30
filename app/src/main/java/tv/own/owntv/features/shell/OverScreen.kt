@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -51,5 +52,18 @@ internal fun railAlpha(hidden: Boolean, at: Float, fades: Boolean): Float = when
     at <= -1f -> 0f
     else -> 1f
 }
+
+/**
+ * The channel goes on playing, heard and not seen, while Settings are open over the channels screen. Set to false, it
+ * stops there and starts again on the way back: this line is all there is to change.
+ */
+private const val CHANNEL_PLAYS_UNDER_SETTINGS = true
+
+/** Whether the channels screen may play its channel: always when it is [here], on top, and under Settings if so set. */
+internal fun channelPlays(here: Boolean, underSettings: Boolean = CHANNEL_PLAYS_UNDER_SETTINGS): Boolean =
+    here || underSettings
+
+/** Laid out all the time, but drawn only while [seen]: under a page over the whole screen it is work for nothing. */
+internal fun Modifier.drawnWhile(seen: Boolean): Modifier = drawWithContent { if (seen) drawContent() }
 
 private const val PANEL_LINE_ALPHA = 0.16f

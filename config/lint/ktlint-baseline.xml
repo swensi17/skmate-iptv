@@ -38,7 +38,7 @@
         <error line="60" column="15" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/MainActivity.kt">
-        <error line="220" column="27" source="standard:property-naming" />
+        <error line="225" column="27" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/OwnTVApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -385,8 +385,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
-        <error line="410" column="11" source="standard:property-naming" />
-        <error line="674" column="1" source="standard:kdoc" />
+        <error line="409" column="11" source="standard:property-naming" />
+        <error line="620" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="107" column="5" source="standard:spacing-between-declarations-with-comments" />
@@ -431,11 +431,10 @@
         <error line="316" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
-        <error line="2589" column="35" source="standard:wrapping" />
+        <error line="2570" column="35" source="standard:wrapping" />
+        <error line="3125" column="1" source="standard:kdoc" />
+        <error line="3131" column="19" source="standard:property-naming" />
         <error line="3132" column="19" source="standard:property-naming" />
-        <error line="3147" column="1" source="standard:kdoc" />
-        <error line="3153" column="19" source="standard:property-naming" />
-        <error line="3154" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />

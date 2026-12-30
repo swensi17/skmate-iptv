@@ -1717,9 +1717,9 @@ fun OwnTVShell(
                                 .focusGroup(),
                         ),
                 ) {
-                    // TV-box style the channels list is one screen that stays put: the settings sheet opens over it, and
-                    // the picture in its preview goes on playing, because it is the same screen and the same video
-                    // surface, not a copy built anew behind the sheet. Behind the sheet it is out of the remote's reach.
+                    // TV-box style the channels list is one screen that stays put: Settings open over it, and the
+                    // picture in its preview goes on playing, because it is the same screen and the same video
+                    // surface, not a copy built anew. Under Settings it is not drawn and out of the remote's reach.
                     val channelsHere = selectedSection == MainSection.LIVE_TV
                     if (TvBoxNav && (
                         (channelsHere && liveView != tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) ||
@@ -1729,6 +1729,7 @@ fun OwnTVShell(
                         Box(
                             Modifier
                                 .fillMaxSize()
+                                .drawnWhile(channelsHere)
                                 .then(
                                     if (channelsHere) Modifier
                                     else androidx.compose.ui.Modifier.focusProperties { canFocus = false; onEnter = { cancelFocusChange() } }.focusGroup(),
@@ -1739,50 +1740,30 @@ fun OwnTVShell(
                                 onOpenGuide = { liveVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) },
                                 onEntryHook = { if (channelsHere) guideEntry = it },
                                 onChildFocused = { if (channelsHere) focusedLayer = ShellLayer.CONTENT },
-                                previewEnabled = playerMode == PlayerMode.NONE,
+                                previewEnabled = playerMode == PlayerMode.NONE && channelPlays(channelsHere),
                                 restoreFocus = channelsHere && restoreFocus,
                                 onRestored = { if (channelsHere) restoreFocus = false },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
                     }
-                    // More and Settings are one sheet over the channels screen: it slides in from the right edge and
-                    // back out the same way (a plain move when animations are off). It stays composed while it
-                    // leaves, so there is something to slide, and cannot take focus meanwhile.
+                    // More and Settings are pages over the channels screen: there and gone in the same frame.
                     val sheetOn = selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS
-                    androidx.compose.runtime.SideEffect {
-                        tv.own.owntv.features.shell.components.TvBoxPanels.settingsOpen = sheetOn
-                    }
-                    var sheetSection by remember { mutableStateOf(MainSection.MORE) }
-                    if (sheetOn) sheetSection = selectedSection
-                    val sheetProgress by androidx.compose.animation.core.animateFloatAsState(
-                        targetValue = if (sheetOn) 1f else 0f,
-                        animationSpec = androidx.compose.animation.core.tween(
-                            tv.own.owntv.ui.theme.MotionPrefs.dur(SheetSlideMs),
-                            easing = androidx.compose.animation.core.FastOutSlowInEasing,
-                        ),
-                        label = "settingsSheet",
-                    )
-                    if (sheetOn || sheetProgress > 0f) {
+                    if (sheetOn) {
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .slidOverEnd { 1f - sheetProgress }
-                                .graphicsLayer { alpha = sheetProgress.coerceIn(0f, 1f) }
-                                .then(if (sheetOn) Modifier else Modifier.focusProperties { canFocus = false })
                                 // ◀ the sheet's rows leave alone opens the side menu, as from any screen; found by a
                                 // focus search it landed behind the sheet, where nothing showed it.
-                                .onKeyEvent { e ->
-                                    if (TvBoxNav && sheetOn && e.towardsMenu) { focusRail(); true } else false
-                                },
+                                .onKeyEvent { e -> TvBoxNav && e.towardsMenu && run { focusRail(); true } },
                         ) {
                             tv.own.owntv.features.sdui.SduiHostBox(
-                                id = if (sheetSection == MainSection.SETTINGS) "settings" else null,
-                                values = mapOf("section.title" to sheetSection.name, "profile.name" to profileName),
+                                id = if (selectedSection == MainSection.SETTINGS) "settings" else null,
+                                values = mapOf("section.title" to selectedSection.name, "profile.name" to profileName),
                                 pageZone = "page",
                                 modifier = Modifier.fillMaxSize(),
                             ) {
-                            when (sheetSection) {
+                            when (selectedSection) {
                                 MainSection.SETTINGS ->
                                                     SettingsScreen(
                                                         themeMode = themeMode,
@@ -2074,7 +2055,7 @@ fun OwnTVShell(
                 }
             }
           }
-            // Settings (and More, which opens it) is a sheet over the right side: the clock and the playlist pill would sit on its title.
+            // Settings (and More, which opens it) takes the whole screen: the clock and the playlist pill would sit on its title.
             if ((selectedSection != MainSection.SETTINGS && selectedSection != MainSection.MORE) || !tv.own.owntv.features.settings.SettingsAsSidePanel) {
             tv.own.owntv.features.shell.components.StageStatusCluster(
                 continuePill = continueTarget?.let { target ->
@@ -3127,9 +3108,6 @@ internal const val TvBoxNav = true
 /** Two Back presses this close together on the channels leave the app. */
 @Suppress("ktlint:standard:property-naming")
 private const val ExitBackWindowMs = 2_000L
-
-/** How long the Settings sheet takes to slide in and out. */
-private const val SheetSlideMs = 300
 
 /** From the clock's own margin of 64 to the media library's of 36. */
 private const val KINO_CLOCK_SHIFT = 28

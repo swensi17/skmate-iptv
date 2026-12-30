@@ -586,10 +586,7 @@ private val TvBoxRailOrder = listOf(
 object TvBoxPanels {
     var besideOpen by androidx.compose.runtime.mutableStateOf(false)
 
-    /** The settings sheet is over the screen: the channels screen's picture steps out to the left of it. */
-    var settingsOpen by androidx.compose.runtime.mutableStateOf(false)
-
-    /** How wide the settings sheet is on this screen: the docked mini player keeps to the left of it. */
+    /** How wide a settings page is: the whole screen, so the docked mini player steps out of sight. */
     var sheetWidth by androidx.compose.runtime.mutableStateOf(712.mpx)
 
     /** How much of the screen's start the open side menu covers; 0 while it is closed. */
