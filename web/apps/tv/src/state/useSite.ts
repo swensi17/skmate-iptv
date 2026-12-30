@@ -3,7 +3,10 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { spareOf, siteUrl, talkOf } from "../views/clips";
 import { TRAILER_PAGE, trailerDirect } from "./filmExtras";
 import { siteSound } from "./siteSound";
-import { playersOf, watchTube } from "./rutube";
+import { offlineNow } from "../platform/oldTv";
+import { note } from "./journal";
+import { playersOf, setRutubeHere, watchTube } from "./rutube";
+import { afterStop } from "./siteStop";
 import type { PlayState, Tracks } from "./usePlayback";
 
 /*
@@ -59,6 +62,8 @@ export function useSite(video: RefObject<HTMLVideoElement>, address: string) {
   const frame = useRef<HTMLIFrameElement>(null);
   const talk = talkOf(clip)!;
   const [n, setN] = useState(0);
+  /** Cut off in the middle, the film has been opened anew once. */
+  const again = useRef(false);
   const [state, setState] = useState<PlayState>("loading");
   const [paused, setPaused] = useState(false);
   const [come, setCome] = useState(.06);
@@ -73,7 +78,7 @@ export function useSite(video: RefObject<HTMLVideoElement>, address: string) {
     if (!el) return;
     setState("loading"); setPaused(false); setClosed(false); setCome(.06); setAd(false); showSound({ muted: false, waits: false });
     const s = { at: 0, length: 0, paused: false, seeked: 0, rate: 1, said: 0, words: false };
-    let on = false, heard = false, over = false;
+    let on = false, heard = false, over = false, spoke = false;
     const voice = sound.current = siteSound({ loud: () => say(talk.loud), hush: () => say(talk.hush), play: () => say(talk.play), show: (m, w) => showSound({ muted: m, waits: w }) });
     const tell = (name: string) => { if (!over) el.dispatchEvent(new Event(name)); };
     const own = (name: string, d: PropertyDescriptor) => { try { Object.defineProperty(el, name, { configurable: true, ...d }); } catch { /* a locked element */ } };
@@ -93,6 +98,7 @@ export function useSite(video: RefObject<HTMLVideoElement>, address: string) {
       on = true;
       clearTimeout(late); clearTimeout(mute); clearTimeout(runs);
       tube?.played();
+      if (onRutube) setRutubeHere(true);
       setCome(1);
       setState("playing");
       tell("loadedmetadata"); tell("playing"); tell("timeupdate");
@@ -101,18 +107,28 @@ export function useSite(video: RefObject<HTMLVideoElement>, address: string) {
     let runs: ReturnType<typeof setTimeout> | undefined;
     /** The next player takes the film from the place reached; none is left: it did not open. */
     const fail = (shut = false) => { if (over) return; if (turn + 1 < players.length) setTurn(turn + 1); else { setClosed(shut); setState("failed"); } };
+    const onRutube = /^https:\/\/rutube\.ru\//.test(clip);
+    /** The player stopped by itself: at its end, or cut off in the middle. */
+    const stopped = (said: boolean, at: number, why: unknown) => {
+      if (over || (said && !on)) return;
+      const to = afterStop({ begun: on, said, at, length: s.length, again: again.current, more: turn + 1 < players.length });
+      if (to === "ended") { tell("ended"); return; }
+      if (on) note("tube", `${onRutube ? "rutube" : "video"} cut off at ${Math.round(at)} of ${Math.round(s.length)} s (${said ? "end" : `error ${String(why ?? "")}`}): ${to}`);
+      if (to === "again") { again.current = true; setN((x) => x + 1); } else fail();
+    };
     const tube = /^https?:/.test(clip) ? null : watchTube(turn + 1 < players.length, `${HOST}/favicon.ico?${Date.now()}`, fail);
-    const late = setTimeout(() => { if (!heard && !tube?.late()) fail(); }, START_MS);
+    const late = setTimeout(() => { if (heard || tube?.late()) return; if (onRutube && !spoke && !offlineNow()) setRutubeHere(false); fail(); }, START_MS);
     const mute = setTimeout(() => { if (!heard) voice.late(); }, QUIET_MS);
     const hear = (e: MessageEvent) => {
       if (over || !frame.current || e.source !== frame.current.contentWindow || typeof e.data !== "string") return;
       let d: any;
       try { d = JSON.parse(e.data); } catch { return; }
+      spoke = true;
       if (d && d.event) tube?.spoke();
       if (d && (d.type === "player:ready" || d.event === "ready")) { for (const x of talk.hello) say(x); say(talk.play); }
       const info = talk.hear(d ?? {});
       if (info.step && !on) nearer(info.step);
-      if (info.state === "error") { clearTimeout(late); clearTimeout(mute); fail(); return; }
+      if (info.state === "error") { clearTimeout(late); clearTimeout(mute); stopped(false, s.at, typeof d.info === "number" ? d.info : ""); return; }
       if (info.quiet !== undefined) voice.heard(info.quiet);
       if (info.state === "ad" || info.state === "on") { if (info.state === "ad") { heard = true; clearTimeout(late); clearTimeout(mute); } setAd(info.state === "ad"); return; }
       if (info.length) s.length = info.length;
@@ -127,7 +143,7 @@ export function useSite(video: RefObject<HTMLVideoElement>, address: string) {
         for (const x of talk.begun) say(x);
         const stop = () => { if (over) return; s.paused = true; setPaused(true); tell("pause"); };
         if (on && (s.paused || !voice.stopped(stop))) stop();
-      } else if (info.state === "end") { s.words = false; if (on) tell("ended"); return; }
+      } else if (info.state === "end") { s.words = false; stopped(true, Math.max(info.at ?? 0, s.at), ""); return; }
       if (typeof info.at === "number" && Date.now() - s.seeked > SEEN_MS) {
         const ran = info.at > s.at + .02;
         s.at = info.at;
@@ -165,7 +181,7 @@ export function useSite(video: RefObject<HTMLVideoElement>, address: string) {
   };
   return {
     state, engine: state === "playing" ? "site" : null, paused, reason: null, tracks: NONE, site,
-    retry: () => { setPlayers(playersOf(address)); setTurn(0); setN((x) => x + 1); },
+    retry: () => { again.current = false; setPlayers(playersOf(address)); setTurn(0); setN((x) => x + 1); },
     togglePause: () => { const el = video.current; if (!el) return; if (el.paused) { void el.play(); setPaused(false); } else { el.pause(); setPaused(true); } },
     selectAudio: () => undefined, selectSubtitle: () => undefined,
   };

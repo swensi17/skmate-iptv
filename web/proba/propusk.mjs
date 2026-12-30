@@ -10,7 +10,7 @@ const m = (d, k = "intro") => JSON.stringify({ d, s: [[0, 20, k]] });
 fs.writeFileSync("skip-movie-9.json", m(0)); fs.writeFileSync("skip-tv-1-1-1.json", m(0)); fs.writeFileSync(`skip-yt-${key(2)}.json`, m(60)); fs.writeFileSync(`skip-yt-${key(3)}.json`, m(60));
 let bad = 0; const ok = (name, got, more = "") => { if (!got) bad++; console.log(got ? "да " : "НЕТ", tag, name, more); };
 async function run(mode, ids, rut) {
-  const L = await lab({ dist, N: 20, guide: false, port: +port, boot: 7000, set: { skipParts: mode }, seedExtra: (old === "1" ? "delete window.IntersectionObserver;" : "") + (rut ? `localStorage.setItem("skmate.tubeClosed.v1",String(Date.now()+36e5));` : "") });
+  const L = await lab({ dist, N: 20, guide: false, port: +port, boot: 7000, set: { skipParts: mode }, seedExtra: (old === "1" ? "delete window.IntersectionObserver;" : "") + (rut ? `localStorage.setItem("skmate.tubeClosed.v1",String(Date.now()+36e5));localStorage.setItem("skmate.rutubePlays.v1","1:"+Date.now());` : "") });
   const q = L.ev, has = (s) => q(`!!document.querySelector(${JSON.stringify(s)})`), until = async (s, ms = 12000) => { for (let i = 0; i < ms / 100; i++) { if (await has(s)) return true; await sleep(100); } return false; };
   const st = async () => JSON.parse(await q(`(()=>{const v=document.querySelector('.player video');return JSON.stringify({t:v?+v.currentTime.toFixed(1):-1,p:v?v.paused:null,s:!!document.querySelector('.vod-skips'),h:!!document.querySelector('.tb-hud:not(.out)'),f:document.activeElement?.dataset?.focus??"",pl:!!document.querySelector('.player')})})()`));
   const to = async (t) => { await q(`document.querySelector('.player video').currentTime=${t}`); await sleep(1500); };

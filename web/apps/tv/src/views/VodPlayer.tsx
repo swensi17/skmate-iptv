@@ -104,7 +104,7 @@ export function VodPlayer(p: Props) {
     userAgent: p.settings.userAgent, engine: soundOn ?? p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
     log: p.settings.playbackLog, trackKey: itemKey, explain: true, nameTracks: true,
   }) };
-  useEffect(() => { if (state === "playing") setBegun(true); if (state === "failed") p.onFailed?.(); }, [state]);
+  useEffect(() => { if (state === "playing") setBegun(true); if (state === "failed" && !begun) p.onFailed?.(); }, [state]);
   useSeen(video, hallId(p.item, p.trailer), state === "playing" && !site?.ad);
   const [pos, setPos] = useState(p.startMs);
   const [dur, setDur] = useState(0);
@@ -199,8 +199,8 @@ export function VodPlayer(p: Props) {
   const left = dur > 0 ? dur - pos : Infinity;
   // The card counts down to a start that happens by itself, so it is shown only while autoplay is on.
   const card = inList ? upNext !== null : autoNext && !dismissed && left <= NEXT_EPISODE_AT_END_MS + NEXT_EPISODE_CARD_MS && left > 0;
-  // A video its owner shows on YouTube alone: the list goes on past it, as it does at an end.
-  useEffect(() => { if (state === "failed" && inList && autoNext && !offlineNow() && !site?.closed) setUpNext((n) => n ?? WAIT_NEXT_S); }, [state, inList]);
+  // A video its owner shows on YouTube alone: the list goes on past it, as it does at an end. One cut off in the middle stays (#6596).
+  useEffect(() => { if (state === "failed" && !begun && inList && autoNext && !offlineNow() && !site?.closed) setUpNext((n) => n ?? WAIT_NEXT_S); }, [state, inList]);
   useEffect(() => {
     if (upNext === null || p.suspended) return;
     const id = setTimeout(() => { if (document.hidden) return setUpNext(WAIT_NEXT_S); if (upNext > 1) setUpNext(upNext - 1); else p.next?.play(); }, 1000);
@@ -386,7 +386,7 @@ export function VodPlayer(p: Props) {
 
   const look = useZoomStyle(video, aspect);
   const words = pcWords();
-  const failed = state === "failed" && !p.onFailed;
+  const failed = state === "failed" && (!p.onFailed || begun);
   // As on a channel: the sound with a choice to make, the subtitles with any.
   // A phone has its own keys for the sound and its own way back to the film's page and the settings: only what is for this film stands there.
   const phone = compactLayout();
@@ -475,7 +475,7 @@ export function VodPlayer(p: Props) {
           </div>
         </div>
       ) : null}
-      {failed && upNext === null ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} {...(clip ? { title: kinoWords()[site?.closed ? "clipClosed" : "clipFailed"] as string } : {})} /> : null}
+      {failed && upNext === null ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} {...(clip ? { title: kinoWords()[site?.closed ? "clipClosed" : begun ? "clipBroke" : "clipFailed"] as string } : {})} /> : null}
       {dialog === "aspect" ? <AspectDialog value={aspect} onClose={closeDialog} onPick={(a) => { pickZoom(a); closeDialog(); }} /> : null}
       {dialog === "audio" || dialog === "subs" ? (
         <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? tracks.audio : tracks.subs} onClose={closeDialog}
