@@ -72,7 +72,9 @@ class ConnectivityObserver(private val context: Context) {
             override fun onLost(network: Network) { trySend(null) }
         }
         val manager = cm
-        manager?.registerDefaultNetworkCallback(callback)
+        // Some boxes refuse one more listener: then the network is taken as it is now.
+        runCatching { manager?.registerDefaultNetworkCallback(callback) }
+            .onFailure { trySend(runCatching { manager?.activeNetwork?.toString() }.getOrNull()) }
         awaitClose { runCatching { manager?.unregisterNetworkCallback(callback) } }
     }.distinctUntilChanged()
 

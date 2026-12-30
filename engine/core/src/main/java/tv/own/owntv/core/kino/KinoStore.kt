@@ -137,6 +137,7 @@ class KinoStore(context: Context, private val http: HttpClient) {
         return made
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun <T> asked(what: String, read: suspend () -> T): T? = withContext(Dispatchers.IO) {
         try {
             read()
@@ -147,6 +148,9 @@ class KinoStore(context: Context, private val http: HttpClient) {
             null
         } catch (e: JSONException) {
             Log.w(TAG, "$what is not read: ${e.message}")
+            null
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "$what failed", e)
             null
         }
     }
