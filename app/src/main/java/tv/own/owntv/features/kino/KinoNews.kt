@@ -73,7 +73,12 @@ internal fun linesOf(view: KinoView, going: List<KinoGoing>): List<KinoLine> {
 internal fun KeepCursor(vm: KinoViewModel, view: KinoView) {
     val going by vm.going.collectAsStateWithLifecycle()
     val place = vm.place
-    DisposableEffect(place) { onDispose { place.isHeld = false } }
+    DisposableEffect(place) {
+        onDispose {
+            place.isHeld = false
+            place.isPut = false
+        }
+    }
     // Read before the card leaves the screen and takes the cursor with it.
     val wasHeld = remember(view, going) { place.isHeld }
     val before = remember { Before(view, going) }

@@ -1541,7 +1541,7 @@ def kinow():
     # the first entry only: where the cursor stands
     cards(); fresh(U+'cards.m3u',2,'kw')
     for i in range(4):
-        start(); away(1); time.sleep(16); t=texts(snap(f'kw-{i}')); ok(f'entry {i}: the head is in sight','Топ-10' in t or 'Продолжить' in t,t[:200]); say('cursor',focused()[:80])
+        start(); away(1); time.sleep(16); t=texts(snap(f'kw-{i}')); ok(f'entry {i}: the head is in sight','Топ-10' in t or 'Продолжить' in t,t[:200]); f=focused(); ok(f'entry {i}: the cursor is on the first film','Интерстеллар' in f,f[:80]); key(22,wait=2); g=focused(); ok(f'entry {i}: the right key goes on','Начало' in g,g[:80])
 def kinowb(): kinow()
 def tel30():
     cards(); phone(U+'cards.m3u'); snap('tk-start'); ok('the tab of the library',tab('Кино|Медиатека')); time.sleep(8); r=snap('tk-top'); t=texts(r); ok('the rows are there','Топ-10' in t,t[:400])
