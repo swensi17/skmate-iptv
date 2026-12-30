@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mayGo, readMarks, skipAt, skipName } from "./skips";
 
 const tube = readMarks('{"d":3165,"s":[[0,15.2,"ad"],[847.8,956,"ad"],[1663,1680,"intro"],[3052.7,3165.3,"ad"]]}');
@@ -31,9 +31,25 @@ describe("the parts to leave", () => {
   it("are asked for by a name the server knows", async () => {
     const show = { id: "f:kino:s1396", name: "x" } as never, film = { id: "f:kino:m278", name: "x", url: "u" } as never;
     expect(await skipName("yt:Wzqhn05SYxw", undefined, undefined, null, S)).toBe("yt-Wzqhn05SYxw");
-    expect(await skipName("web:https://rutube.ru/play/embed/1", film, "movie", null, S)).toBeNull();
     expect(await skipName("http://a/b.mp4", show, "series", { season: 1, episode: 2 }, S)).toBe("tv-1396-1-2");
     expect(await skipName("http://a/b.mp4", film, "movie", null, S)).toBe("movie-278");
     expect(await skipName("http://a/b.mp4", { id: "x", name: "x" } as never, "movie", null, S)).toBeNull();
+  });
+  it("are there for a film and an episode of the library on Rutube, by their number in TMDB", async () => {
+    const at = "web:https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef/", one = { season: 1, episode: 1 };
+    const film = { id: "f:kino:m278", name: "x", url: at } as never, show = { id: "f:kino:t238680", name: "x" } as never;
+    expect(await skipName(at, show, "series", one, S)).toBe("tv-238680-1-1");
+    expect(await skipName(at, film, "movie", null, S)).toBe("movie-278");
+    // As the server gives it: another cut, so a button and nothing by itself.
+    expect(skipAt(readMarks('{"d":0,"s":[[0.0,168.0,"intro"]]}'), 0, 2700)).toMatchObject({ to: 168, kind: "intro", sure: false });
+    expect(await skipName(at, { id: "f:kino:m278", name: "x", film: true } as never, "series", one, S)).toBeNull(); // in parts
+  });
+  it("are not looked for by name for what only sounds like a film: a channel's video, a programme added by hand", async () => {
+    const asked = vi.fn(() => Promise.reject(new Error("closed")));
+    vi.stubGlobal("fetch", asked);
+    const on = { metadataOn: true, tmdbKey: "k", tmdbLanguage: "ru" } as never, at = "web:https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef/";
+    for (const id of ["f:kino:x12", "f:kino:tube-abc", "movie-1"]) expect(await skipName(at, { id, name: "Шрек", year: 2001, url: at } as never, "movie", null, on)).toBeNull();
+    expect(asked).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });
