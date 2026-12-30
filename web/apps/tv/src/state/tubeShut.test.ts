@@ -94,6 +94,19 @@ describe("медиатека, где YouTube закрыт", () => {
     expect(heard).toHaveBeenCalledTimes(2);
     off();
   });
+  it("закрыт: видны фильмы любых лет, открылся: граница года снова действует", async () => {
+    const all = JSON.parse(LIST) as { films: KinoFilm[] };
+    const old = [30, 31, 32, 33].map((n) => film(n, { y: 1965, rt: [RT(n)], rp: [""] })), young = film(34, { y: 2001 });
+    const { kinoHall: hall } = await (vi.resetModules(), import("./kino")), shut = (await import("./rutube")).setTubeClosed;
+    const own = () => hall(async () => JSON.stringify({ ...all, since: 1990, tubes: [], films: [...old, young], top: ["f30", "f31", "f32", "f34"] }));
+    const ids = async () => (await own()).films.map((x) => x.kino.id);
+    expect(await ids()).toEqual(["f34"]);
+    shut(true);
+    expect(await ids()).toEqual(["f30", "f31", "f32", "f33"]);
+    shut(false);
+    expect(await ids()).toEqual(["f34"]);
+    expect((await own()).top?.map((x) => x.kino.id)).toEqual(["f30", "f31", "f32", "f34"]);
+  });
   it("пустых рядов и плиток нет", async () => {
     const rows = async () => { const h = await get(); return rowsOf(h.films, {}, h, new Date(2026, 5, 1)).map((r) => r.id); };
     expect(await rows()).toEqual(expect.arrayContaining(["comedy", "tube-UC2", "tube-c-0000bbbb"]));

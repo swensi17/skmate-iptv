@@ -28,7 +28,7 @@ export interface KinoTile { id: string; name: string; pic: string; of: "studio" 
 export interface KinoTiles { id: string; name: string; look: "studio" | "tile" | "fan"; tiles: KinoTile[] }
 /** [group]: "ru" for the studios of the USSR and Russia, "kid" for those of children's films. */
 export interface KinoMark { id: string; name: string; pic: string; group?: string }
-export interface KinoHall { /** The categories the author filled: a channel, one of his own, or one of ours ("comedy") with something added. */ tubes?: KinoTube[]; /** The order of all categories, the hidden ones and the renamed, as the author set them. */ order?: string[]; hid?: string[]; names?: Record<string, string>; films: KinoItem[]; /** The most watched, in their places (kinoTop.ts). */ top?: KinoItem[]; studios: KinoMark[]; sets: Array<{ id: string; name: string; look: string }> }
+export interface KinoHall { /** Films of any year: where YouTube is closed most of what plays is older than `since`. */ every?: KinoItem[]; /** The categories the author filled: a channel, one of his own, or one of ours ("comedy") with something added. */ tubes?: KinoTube[]; /** The order of all categories, the hidden ones and the renamed, as the author set them. */ order?: string[]; hid?: string[]; names?: Record<string, string>; films: KinoItem[]; /** The most watched, in their places (kinoTop.ts). */ top?: KinoItem[]; studios: KinoMark[]; sets: Array<{ id: string; name: string; look: string }> }
 export type KinoOrder = "known" | "new" | "old" | "best" | "az";
 export interface KinoPick { type: "all" | "movies" | "series" | "toons" | "clips"; genre: string | null; decade: number | null; country: string | null; studio: string | null; set: string | null; /** A YouTube channel opened whole. */ tube?: string | null; from: string | null; /** A category of the viewer's own playlists, or [FAVS]. */ cat: string | null; order: KinoOrder }
 export const NO_PICK: KinoPick = { type: "all", genre: null, decade: null, country: null, studio: null, set: null, tube: null, from: null, cat: null, order: "known" };
@@ -94,13 +94,14 @@ export const lengthOf = (s: number): string => { const h = Math.floor(s / 3600),
 let kept: Promise<KinoHall> | null = null;
 const read = (text: string): KinoHall => {
   const got = JSON.parse(text) as { films: KinoFilm[]; since?: number; top?: string[]; studios?: string[][]; sets?: string[][]; tubes?: Array<{ id: string; n: string; c: number; g?: string[]; f?: string[]; v: Clip[]; rt?: string[]; rp?: string[]; rn?: number; rv?: Clip[]; rvt?: string[]; rvp?: string[] }>; rows?: string[]; hid?: string[]; names?: Record<string, string> };
-  const byId = new Map(got.films.map((f) => [f.id, f] as const));
+  const byId = new Map(got.films.map((f) => [f.id, f] as const)), since = got.since ?? 0;
+  const every = got.films.filter((f) => f.id && f.n && f.p && urls(f).length > 0).map(toItem);
   return {
     // A film the author chose himself is shown whatever its year.
     tubes: (got.tubes ?? []).map((x) => ({ id: x.id, name: x.n, count: x.c, genres: x.g ?? [], items: clipsOf(x.v, x.rt, x.rp, x.g, x.n), ...(x.rn && x.rv ? { ru: { count: x.rn, items: clipsOf(x.rv, x.rvt, x.rvp, x.g, x.n).filter((it) => it.kino.rt) } } : {}), films: (x.f ?? []).map((id) => byId.get(id)).filter((f): f is KinoFilm => !!f && !!f.p && urls(f).length > 0).map(toItem) })),
     ...(got.rows ? { order: got.rows, hid: got.hid ?? [], names: got.names ?? {} } : {}),
     // The server says how old a film may be: the list itself is the same for every version of the app.
-    films: got.films.filter((f) => f.y >= (got.since ?? 0) && f.id && f.n && f.p && urls(f).length > 0).map(toItem),
+    films: every.filter((it) => it.kino.y >= since), every,
     top: topItems(got.top, byId, toItem),
     studios: (got.studios ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, pic: x[2] ? `${MARKS}${x[0]}.png` : "", group: x[3] ?? "" })),
     sets: (got.sets ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, look: x[2] as string })),
@@ -191,7 +192,7 @@ function shown(hall: KinoHall): KinoHall {
   if (!tubeClosed()) return hall;
   let now = cutHalls.get(hall);
   if (!now) cutHalls.set(hall, now = {
-    ...hall, films: hall.films.filter(playsHere), top: (hall.top ?? []).filter(playsHere),
+    ...hall, films: (hall.every ?? hall.films).filter(playsHere), top: (hall.top ?? []).filter(playsHere),
     tubes: (hall.tubes ?? []).map((x): KinoTube => ({ ...x, items: x.ru?.items ?? [], count: x.ru?.count ?? 0, films: (x.films ?? []).filter(playsHere), was: x })).filter((x) => x.items.length + (x.films?.length ?? 0) > 0),
   });
   return now;
