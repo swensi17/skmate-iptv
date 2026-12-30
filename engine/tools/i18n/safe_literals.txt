@@ -4507,7 +4507,9 @@
 1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingScheduler.kt	RecordingScheduler
 1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingScheduler.kt	could not arm recording alarm id=$id: ${it.message}
 1	protocol	core/src/main/java/tv/own/owntv/core/recording/RecordingScheduler.kt	owntv://recording/$id
+1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingWorker.kt	RecordingWorker
 1	technical	core/src/main/java/tv/own/owntv/core/recording/RecordingWorker.kt	owntv-recordings
+1	log	core/src/main/java/tv/own/owntv/core/recording/RecordingWorker.kt	recording stays in the background: ${it.message}
 1	protocol	core/src/main/java/tv/own/owntv/core/reminder/ReminderReceivers.kt	android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
 1	protocol	core/src/main/java/tv/own/owntv/core/reminder/ReminderReceivers.kt	tv.own.owntv.core.action.REMINDER_DUE
 1	log	core/src/main/java/tv/own/owntv/core/reminder/ReminderScheduler.kt	ReminderScheduler
