@@ -10,9 +10,11 @@ import tv.own.owntv.features.mobile.vod.PhoneShade
 import tv.own.owntv.features.title.Shade
 import tv.own.owntv.ui.theme.StagePalette
 
-/** The words on the picture of a film are clear in both themes whatever is drawn on it, and the veil is even. */
+/** The words on the picture of a film are clear in both themes whatever it is, and the veil is even. */
 class PhoneShadeTest {
-    private fun least(words: Color, page: Color, shade: Shade): Float = listOf(Color.White, Color.Black).minOf { picture ->
+    private val pictures = listOf(Color.White, Color.Black)
+
+    private fun least(words: Color, page: Color, shade: Shade): Float = pictures.minOf { picture ->
         val ground = page.copy(alpha = shade.at(0.5f, 0.5f)).compositeOver(picture).luminance() + LIFT
         val ink = words.luminance() + LIFT
         maxOf(ground, ink) / minOf(ground, ink)

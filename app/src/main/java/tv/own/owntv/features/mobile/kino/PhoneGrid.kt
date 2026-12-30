@@ -72,7 +72,11 @@ internal class PhoneShelf(picked: String? = null) {
             save = { shelf ->
                 buildList {
                     add(shelf.picked.orEmpty())
-                    shelf.grids.forEach { (key, grid) -> addAll(listOf(key, grid.firstVisibleItemIndex, grid.firstVisibleItemScrollOffset)) }
+                    shelf.grids.forEach { (key, grid) ->
+                        add(key)
+                        add(grid.firstVisibleItemIndex)
+                        add(grid.firstVisibleItemScrollOffset)
+                    }
                 }
             },
             restore = { saved ->
@@ -91,7 +95,11 @@ internal fun rememberPhoneShelf(): PhoneShelf = rememberSaveable(saver = PhoneSh
 
 /** What is opened from the grid. */
 @Immutable
-internal class ShelfActions(val onFilm: (KinoItem) -> Unit, val onGoing: (KinoGoing) -> Unit, val onPick: (KinoPick) -> Unit)
+internal class ShelfActions(
+    val onFilm: (KinoItem) -> Unit,
+    val onGoing: (KinoGoing) -> Unit,
+    val onPick: (KinoPick) -> Unit,
+)
 
 /** The hall in the light look: the names of the same rows in one strip, and the cards of one of them under it. */
 @Composable
@@ -108,7 +116,7 @@ internal fun PhoneGrid(
 
 @Composable
 internal fun ShelfGrid(rows: List<KinoRow>, going: List<KinoGoing>, shelf: PhoneShelf, actions: ShelfActions) {
-    val keys = remember(rows, going.isEmpty()) { (if (going.isEmpty()) emptyList() else listOf(GOING)) + rows.map { it.key } }
+    val keys = remember(rows, going.isEmpty()) { listOfNotNull(GOING.takeIf { going.isNotEmpty() }) + rows.map { it.key } }
     val shown = shelf.of(keys) ?: return
     val grid = shelf.grid(shown)
     // Read further, the row stays the one shown when another comes in before it.
@@ -149,7 +157,8 @@ private fun ShelfNames(keys: List<String>, rows: List<KinoRow>, chosen: Int, onP
     ) {
         items(keys.size, key = { keys[it] }) { i ->
             val name = names[keys[i]]?.named() ?: stringResource(R.string.search_continue)
-            MobileChip(name, i == chosen, { onPick(keys[i]) }, if (i == chosen) Modifier.focusRequester(here) else Modifier)
+            val focus = if (i == chosen) Modifier.focusRequester(here) else Modifier
+            MobileChip(name, i == chosen, { onPick(keys[i]) }, focus)
         }
     }
 }
@@ -177,7 +186,8 @@ private fun LazyGridScope.shelfCards(row: KinoRow, wide: Dp, actions: ShelfActio
 private fun LazyGridScope.filmCards(row: KinoFilms, actions: ShelfActions) {
     val isWide = row.look == KinoLook.WIDE
     items(row.items, key = { it.key }, contentType = { if (isWide) KinoLook.WIDE else KinoLook.POSTER }) { film ->
-        if (isWide) WideCard(film, Modifier) { actions.onFilm(film) } else PhonePoster(film, Modifier) { actions.onFilm(film) }
+        val open = { actions.onFilm(film) }
+        if (isWide) WideCard(film, Modifier, onClick = open) else PhonePoster(film, Modifier, open)
     }
     val tube = row.tube?.takeIf { row.hasMore } ?: return
     item(key = ALL_CLIPS) {

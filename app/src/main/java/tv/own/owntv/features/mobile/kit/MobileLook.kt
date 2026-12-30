@@ -12,7 +12,7 @@ import tv.own.owntv.ui.theme.LocalStagePalette
 /** Time [ms] of what a button opens or puts away: none in the light look. What a finger moves never asks this. */
 internal fun buttonMs(ms: Int): Int = if (DevicePerf.lite) 0 else ms
 
-/** A line one point thick along the top edge or, with [atTop] off, the bottom one: it parts a plate from what is behind it. */
+/** A line along the top edge or, with [atTop] off, the bottom one: it parts a plate from what is behind it. */
 @Composable
 internal fun Modifier.edgeLine(atTop: Boolean): Modifier {
     val ink = LocalStagePalette.current.ink.copy(alpha = EDGE_LINE)

@@ -47,9 +47,9 @@ class PhoneGridTest {
     private var pick: KinoPick? = null
 
     private fun film(name: String) = KinoItem(
-        key = name, isSeries = false, name = name, year = 2020, genres = emptyList(), countries = emptyList(), minutes = null, mark = null,
-        votes = 0, heat = 0, poster = null, stillPath = null, plot = "", from = "", studios = emptyList(), sets = emptyList(),
-        links = emptyList(),
+        key = name, isSeries = false, name = name, year = 2020, genres = emptyList(), countries = emptyList(),
+        minutes = null, mark = null, votes = 0, heat = 0, poster = null, stillPath = null, plot = "", from = "",
+        studios = emptyList(), sets = emptyList(), links = emptyList(),
     )
 
     private fun films(id: KinoRowId, name: String, count: Int) =

@@ -98,11 +98,13 @@ import tv.own.owntv.ui.theme.StageColors
 @Immutable
 private class PageShape(val wide: Boolean, val poster: Dp, val top: Dp, val picture: Dp, val least: Dp, val tablet: Boolean = false)
 
+/** In the light look there is no picture: the poster and the words begin right under the bar. */
+private fun plainShape(width: Dp, height: Dp): PageShape {
+    val isWide = width >= WideFrom
+    return PageShape(isWide, PlainPoster, top = 8.dp, picture = 0.dp, least = 0.dp, tablet = isWide && height >= TabletFrom)
+}
+
 private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
-    // In the light look there is no picture: the poster and the words begin right under the bar.
-    if (DevicePerf.lite) {
-        return PageShape(wide = width >= WideFrom, PlainPoster, top = 8.dp, picture = 0.dp, least = 0.dp, tablet = width >= WideFrom && height >= TabletFrom)
-    }
     if (width < WideFrom) {
         // The picture may come later: its room is kept all the same, so that nothing moves when it does.
         return PageShape(wide = false, (width * 0.29f).coerceIn(92.dp, 132.dp), if (picture) (width * 0.26f).coerceIn(84.dp, 150.dp) else 8.dp, width, 0.dp)
@@ -153,7 +155,7 @@ internal fun VodPage(
     val buttons = PageButtons(shown, favourite, onFavourite, clipKey, clip, waits = ui.waits && actions?.goOn == null)
     MobileFullPage("", onBack) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val shape = shapeFor(maxWidth, maxHeight, picture)
+            val shape = if (DevicePerf.lite) plainShape(maxWidth, maxHeight) else shapeFor(maxWidth, maxHeight, picture)
             val list = remember { more?.place?.list ?: LazyListState() }
             holdTrailer(clip) { list.isScrolled }
             if (!DevicePerf.lite) {

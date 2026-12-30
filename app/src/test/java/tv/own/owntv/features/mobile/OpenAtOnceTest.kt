@@ -115,7 +115,9 @@ class OpenAtOnceTest {
     fun `a panel throws no shadow around it`() {
         screen.setContent {
             CompositionLocalProvider(LocalStagePalette provides StagePalette.Light) {
-                Box(Modifier.fillMaxSize().background(Color.White)) { Box(Modifier.offset(40.dp, 40.dp).size(100.dp).mobilePanel()) }
+                Box(Modifier.fillMaxSize().background(Color.White)) {
+                    Box(Modifier.offset(40.dp, 40.dp).size(100.dp).mobilePanel())
+                }
             }
         }
         screen.waitForIdle()

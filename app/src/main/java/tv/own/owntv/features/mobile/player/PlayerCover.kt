@@ -46,15 +46,18 @@ internal fun PlayerCover(
 ) {
     val isLight = DevicePerf.lite
     AnimatedVisibility(
-        isShown, enter = if (isLight) EnterTransition.None else fadeIn(), exit = if (isLight) ExitTransition.None else fadeOut(),
+        isShown,
+        enter = if (isLight) EnterTransition.None else fadeIn(),
+        exit = if (isLight) ExitTransition.None else fadeOut(),
     ) {
         val whole = if (hasFailed) Modifier.background(PlayerShade) else Modifier
         val strip = if (hasFailed) Modifier else Modifier.background(PlayerShade)
         Box(Modifier.fillMaxSize().then(whole)) {
-            val sides = WindowInsetsSides.Horizontal
-            top(Modifier.align(Alignment.TopCenter).then(strip).windowInsetsPadding(insets.only(sides + WindowInsetsSides.Top)))
+            val over = insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+            val under = insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            top(Modifier.align(Alignment.TopCenter).then(strip).windowInsetsPadding(over))
             if (!hasFailed) middle(Modifier.align(Alignment.Center).windowInsetsPadding(insets))
-            bottom(Modifier.align(Alignment.BottomCenter).then(strip).windowInsetsPadding(insets.only(sides + WindowInsetsSides.Bottom)))
+            bottom(Modifier.align(Alignment.BottomCenter).then(strip).windowInsetsPadding(under))
         }
     }
 }
