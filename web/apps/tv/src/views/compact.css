@@ -1,5 +1,5 @@
 /* Phone and tablet only: the typed-into search box, the guide as a list, Sport as a column. */
-.in-search { display: flex; align-items: center; flex: 1 1 0%; min-width: 0; height: 44px; padding: 0 4px 0 14px; border-radius: 22px;
+.in-search { display: flex; align-items: center; flex: 1 1 0%; min-width: 0; height: 44px; padding: 0 4px 0 14px; border-radius: var(--st-r-focus);
   background: var(--st-control-solid); color: var(--st-muted); }
 .in-search > svg { flex: none; margin-right: 8px; }
 .in-search > input { flex: 1 1 0%; min-width: 0; width: 100%; height: 100%; padding: 0; border: 0; outline: none; background: transparent;
@@ -18,7 +18,7 @@
 button.gc-ch, button.gc-item { display: flex; align-items: center; width: 100%; padding: 8px var(--pad-r) 8px var(--pad-x); border: 0; border-bottom: 1px solid rgba(var(--st-ink-rgb), 0.07);
   background: none; color: var(--st-text); font-family: var(--st-font); text-align: left; cursor: pointer; }
 .gc-logo { flex: none; display: flex; align-items: center; justify-content: center; width: 52px; height: 38px; margin-right: 12px; overflow: hidden; }
-.gc-logo > .logo-tile { width: 100%; height: 100%; margin: 0; border-radius: 8px; overflow: hidden; }
+.gc-logo > .logo-tile { width: 100%; height: 100%; margin: 0; border-radius: var(--st-r-focus); overflow: hidden; }
 .gc-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .gc-body { flex: 1 1 0%; min-width: 0; display: block; }
 .gc-body > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -34,7 +34,7 @@ button.gc-ch, button.gc-item { display: flex; align-items: center; width: 100%; 
 .gc-top .gc-logo { margin: 0 8px 0 0; width: 44px; height: 32px; }
 .gc-title { flex: 1 1 0%; min-width: 0; margin-right: 8px; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gc-days { position: relative; flex: none; display: flex; padding: 4px var(--pad-r) 8px var(--pad-x); overflow-x: auto; touch-action: pan-x; scrollbar-width: none; }
-button.gc-day { flex: none; height: 34px; margin-right: 6px; padding: 0 12px; border: 0; border-radius: 17px; background: var(--st-control-solid); color: var(--st-muted); font: 600 14px var(--st-font); cursor: pointer; }
+button.gc-day { flex: none; height: 34px; margin-right: 6px; padding: 0 12px; border: 0; border-radius: var(--st-r-focus); background: var(--st-control-solid); color: var(--st-muted); font: 600 14px var(--st-font); cursor: pointer; }
 button.gc-day.on { background: var(--st-focus-fill); color: #121212; }
 button.gc-item { min-height: 52px; }
 .gc-time { flex: none; min-width: 50px; padding-right: 10px; box-sizing: border-box; font-size: 14px; font-weight: 700; color: var(--st-muted); font-variant-numeric: tabular-nums; }
@@ -63,7 +63,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .sp-tabs { margin: 8px 0 0; padding: 0 var(--pad-r) 8px var(--pad-x); overflow-x: auto; touch-action: pan-x; scrollbar-width: none; }
 :root[data-layout="compact"] .sp-tabs::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .sp-tabs > * + * { margin-left: 6px; }
-:root[data-layout="compact"] .sp-tabs > .sp-tab { flex: none; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; box-shadow: none; background: var(--st-control-solid); align-items: center; }
+:root[data-layout="compact"] .sp-tabs > .sp-tab { flex: none; height: 34px; padding: 0 12px; border: 0; border-radius: var(--st-r-focus); box-shadow: none; background: var(--st-control-solid); align-items: center; }
 :root[data-layout="compact"] .sp-tabs > .sp-tab.on { background: var(--st-focus-fill); }
 :root[data-layout="compact"] .sp-tabs .sp-tab-l, :root[data-layout="compact"] .sp-tabs .sp-tab-n { font-size: 14px; line-height: 1.286; }
 :root[data-layout="compact"] .sp-tabs > .sp-tab.on .sp-tab-l, :root[data-layout="compact"] .sp-tabs > .sp-tab.on .sp-tab-n { color: #121212; }
@@ -79,14 +79,14 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 
 /* --- The category tags: small, the chosen one filled --- */
 :root[data-layout="compact"] .home .home-chips { height: 46px; padding-top: 2px; padding-bottom: 6px; }
-:root[data-layout="compact"] .home button.home-chip { height: 34px; padding: 0 12px; margin-right: 6px; border-radius: 17px; font-size: 14px; }
+:root[data-layout="compact"] .home button.home-chip { height: 34px; padding: 0 12px; margin-right: 6px; border-radius: var(--st-r-focus); font-size: 14px; }
 :root[data-layout="compact"] .home button.home-chip.all { width: 40px; padding: 0; }
 :root[data-layout="compact"] .home button.home-chip.sel, :root[data-layout="compact"] .home button.home-chip.sel:not(:focus),
 :root[data-layout="compact"] .home button.home-chip.sel:focus, :root[data-layout="compact"][data-input="touch"] .home button.home-chip.sel:focus { background: var(--st-focus-fill); color: #121212; box-shadow: none; }
-:root[data-layout="compact"] .sr button.sr-tag { min-height: 34px; margin-right: 6px; padding: 0 12px; border-radius: 17px; font-size: 14px; }
+:root[data-layout="compact"] .sr button.sr-tag { min-height: 34px; margin-right: 6px; padding: 0 12px; border-radius: var(--st-r-focus); font-size: 14px; }
 :root[data-layout="compact"] .home .home-tools .in-search { margin-right: 8px; }
 /* The toolbar's buttons (sort, view, more) round, as the search field beside them. */
-:root[data-layout="compact"] .home button.home-tool { width: 44px; height: 44px; border-radius: 50%; }
+:root[data-layout="compact"] .home button.home-tool { width: 44px; height: 44px; border-radius: var(--st-r-focus); }
 :root[data-layout="compact"] .home button.home-tool + button.home-tool { margin-left: 6px; }
 
 /* --- Bottom sheets: the categories and every menu rise from the foot of the screen, over the heading, the clock and the
@@ -114,7 +114,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .st-menu-layer.center { align-items: flex-end; justify-content: center; }
 :root[data-layout="compact"] .st-menu-layer .st-menu {
   position: static; width: 100% !important; max-width: 560px; max-height: 80%; margin: 0; padding: 0 0 calc(var(--safe-bottom) + 8px);
-  border-radius: 20px 20px 0 0; animation: c-sheet-in 260ms var(--st-ease) both;
+  border-radius: var(--st-r-focus) var(--st-r-focus) 0 0; animation: c-sheet-in 260ms var(--st-ease) both;
 }
 :root[data-layout="compact"] .st-menu-layer.closing .st-menu { animation: c-sheet-out 200ms var(--st-ease) both; }
 :root[data-layout="compact"] .st-menu-layer .st-menu-head { padding: 8px 16px 8px; }
@@ -138,7 +138,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top):has(input, textarea) { padding: 16px; align-items: center; }
 :root[data-layout="compact"][data-orient="portrait"] .ch-menu .ch-menu-panel,
 :root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top):not(:has(input, textarea)) .st-popup {
-  width: 100% !important; max-width: 560px; max-height: 88%; margin: 0; border-radius: 20px 20px 0 0;
+  width: 100% !important; max-width: 560px; max-height: 88%; margin: 0; border-radius: var(--st-r-focus) var(--st-r-focus) 0 0;
   padding-bottom: calc(var(--safe-bottom) + 12px); animation: c-sheet-in 260ms var(--st-ease) both;
 }
 :root[data-layout="compact"][data-orient="portrait"] .ch-menu.out .ch-menu-panel,
@@ -151,7 +151,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"][data-motion="off"] .ch-menu-panel, :root[data-layout="compact"][data-motion="off"] .st-popup { animation: none !important; }
 
 /* --- Settings on a phone: a back or close button by the title, rows as cards, every word shown whole --- */
-.set-nav { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 20px; background: var(--st-control-solid); color: var(--st-text); cursor: pointer; }
+.set-nav { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--st-r-focus); background: var(--st-control-solid); color: var(--st-text); cursor: pointer; }
 .set-nav.back > svg { transform: rotate(180deg); }
 :root[data-layout="compact"] .st-sheet .st-sheet-head { padding: calc(var(--safe-top) + 10px) 12px 8px 30px; }
 :root[data-layout="compact"] .st-sheet .st-sheet-head { display: flex; align-items: center; }
@@ -164,10 +164,10 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 /* Rows as on the channels screen: one plain list with thin rules between, no card inside a card; the chosen row is the
    light plate with rounded corners. A finger leaves no plate behind: it lights only while pressed. */
 :root[data-layout="compact"] .st-sheet .st-setting, :root[data-layout="compact"] .st-sheet .st-field, :root[data-layout="compact"] .st-sheet .st-line {
-  width: auto; align-self: stretch; height: auto; min-height: 56px; margin: 0 8px; padding: 8px 12px; border-radius: 12px; box-shadow: none;
+  width: auto; align-self: stretch; height: auto; min-height: 56px; margin: 0 8px; padding: 8px 12px; border-radius: var(--st-r-focus); box-shadow: none;
   background: linear-gradient(rgba(var(--st-ink-rgb), 0.08), rgba(var(--st-ink-rgb), 0.08)) center bottom / calc(100% - 24px) 1px no-repeat; -webkit-tap-highlight-color: transparent;
 }
-:root[data-layout="compact"] .st-sheet .st-focusable:focus, :root[data-layout="compact"] .st-sheet .st-focusable.st-lit { border-radius: 12px; background: var(--st-focus-fill); }
+:root[data-layout="compact"] .st-sheet .st-focusable:focus, :root[data-layout="compact"] .st-sheet .st-focusable.st-lit { border-radius: var(--st-r-focus); background: var(--st-focus-fill); }
 :root[data-layout="compact"][data-input="touch"] .st-sheet .st-focusable:focus:not(:active) {
   background: linear-gradient(rgba(var(--st-ink-rgb), 0.08), rgba(var(--st-ink-rgb), 0.08)) center bottom / calc(100% - 24px) 1px no-repeat;
   --st-text: inherit; --st-muted: inherit; --st-dim: inherit; --st-fx-line: inherit; --st-item: inherit; --st-body: inherit; --st-menu-item: inherit; --st-tag-text: inherit;
@@ -195,7 +195,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .st-sheet .set-note-box { margin: 0 12px 6px; padding: 12px; }
 :root[data-layout="compact"] .st-sheet .set-note-title { font-size: 15px; }
 :root[data-layout="compact"] .st-sheet .set-note-body { font-size: 13px; line-height: 1.38; }
-.gc-list-view { display: flex; align-items: center; height: 36px; margin-left: auto; padding: 0 12px; border: 0; border-radius: 18px; background: var(--st-control-solid); color: var(--st-text); font: 600 14px var(--st-font); letter-spacing: 0; cursor: pointer; }
+.gc-list-view { display: flex; align-items: center; height: 36px; margin-left: auto; padding: 0 12px; border: 0; border-radius: var(--st-r-focus); background: var(--st-control-solid); color: var(--st-text); font: 600 14px var(--st-font); letter-spacing: 0; cursor: pointer; }
 .gc-list-view > svg { margin-right: 6px; }
 
 /* --- Typing a search on the channels screen: the field takes the whole line, the three buttons beside it step aside --- */

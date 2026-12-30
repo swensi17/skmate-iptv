@@ -2,5 +2,5 @@
 .keys { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 32px; row-gap: 12px; margin: 0; }
 .keys dt { display: flex; flex-wrap: wrap; column-gap: 10px; }
 .keys dd { margin: 0; font-size: 24px; line-height: 1.3; color: var(--st-text); }
-.keys kbd { min-width: 44px; padding: 5px 14px; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.1); color: var(--st-text);
+.keys kbd { min-width: 44px; padding: 5px 14px; border-radius: var(--st-r-focus); background: rgba(var(--st-ink-rgb), 0.1); color: var(--st-text);
   font: 700 22px/1.4 var(--st-font); text-align: center; white-space: nowrap; }

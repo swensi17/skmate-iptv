@@ -104,16 +104,16 @@
 
   /* Radii (StageRadii + the few one-offs) */
   --st-r-focus: 4px;
-  --st-r-tag: 6px;
-  --st-r-plate: 12px;
-  --st-r-row: 16px;
-  --st-r-button: 16px;
-  --st-r-white-focus: 16px;
-  --st-r-sheet-edge: 20px;  /* the Settings sheet's outer (left) corners */
-  --st-r-tile: 26px;
-  --st-r-menu: 28px;
-  --st-r-popup: 30px;
-  --st-r-sheet: 32px;
+  --st-r-tag: 4px;
+  --st-r-plate: 4px;
+  --st-r-row: 4px;
+  --st-r-button: 4px;
+  --st-r-white-focus: 4px;
+  --st-r-sheet-edge: 4px;  /* the Settings sheet's outer (left) corners */
+  --st-r-tile: 4px;
+  --st-r-menu: 4px;
+  --st-r-popup: 4px;
+  --st-r-sheet: 4px;
 
   /* Motion (Android tween default = FastOutSlowInEasing) */
   --st-ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -215,7 +215,7 @@ body { background: transparent; }
   --fs-body: 16px;       /* running text, row titles */
   --fs-title: 20px;      /* a section / popup title */
   --fs-head: 26px;       /* a screen heading */
-  --r-card: 12px;        /* corners of cards, popups, sheets */
+  --r-card: 4px;        /* corners of cards, popups, sheets */
   --pad-x: calc(var(--gutter) + var(--safe-left));
   --pad-r: calc(var(--gutter) + var(--safe-right));
   --ui-zoom: 1;

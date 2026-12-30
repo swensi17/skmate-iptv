@@ -154,6 +154,26 @@ describe("каналы YouTube", () => {
     expect(asked).toEqual(["UC1-0.json", "UC1-1.json", "UC1-2.json"]);
     expect(new Set(k.tubeHere(x).map((it) => it.id)).size).toBe(130);
   });
+  it("категории стоят так, как их расставил автор", async () => {
+    vi.resetModules();
+    memory();
+    const films = Array.from({ length: 30 }, (_, i) => ({ ...film, id: `m${i}`, n: `Фильм ${i}`, y: i === 0 ? 1927 : 2000 + (i % 20), g: [i % 2 ? "комедия" : "драма"], b: "/b.jpg", v: 100 - i, r: 5 }));
+    const text = JSON.stringify({ since: 1990, films, tubes: [
+      { id: "UC1", n: "Топлес", c: 2, v: [clip(1), clip(2)] },
+      { id: "c-0000aaaa", n: "Вечер", c: 1, f: ["m0", "m1"], v: [[...clip(3), "юмор"]] },
+      { id: "c-0000bbbb", n: "Только фильмы", c: 0, f: ["m3"], v: [] },
+      { id: "comedy", n: "Смешное", c: 2, f: [], v: [clip(4), clip(5)] },
+    ], rows: ["c-0000bbbb", "drama", "comedy", "c-0000aaaa", "UC1", "rest"], hid: ["rest"], names: { drama: "Драма" } });
+    const k = await import("./kino"), hall = await k.kinoHall(async () => text), rows = k.rowsOf(hall.films, {}, hall) as Array<import("./kino").KinoRow>;
+    expect(rows.map((r) => [r.id, r.name, r.look])).toEqual([["tube-c-0000bbbb", "Только фильмы", "poster"], ["drama", "Драма", "poster"], ["comedy", "comedy", "wide"], ["tube-c-0000aaaa", "Вечер", "wide"], ["tube-UC1", "Топлес", "wide"]]);
+    const names = (id: string) => rows.find((r) => r.id === id)?.items.map((it) => it.name) ?? [];
+    expect(names("tube-c-0000aaaa")).toEqual(["Фильм 0", "Фильм 1", "Ролик 3"]); // 1927: выбран автором, год не мешает
+    expect(names("comedy").slice(0, 2)).toEqual(["Ролик 4", "Ролик 5"]);
+    expect(names("comedy")).not.toContain("Фильм 1"); // уже стоит в своей категории
+    const own = hall.tubes?.[1] as import("./kino").KinoTube;
+    expect(own.items[0]?.kino.g).toEqual(["юмор"]);
+    expect(k.shelfHere(own)).toHaveLength(3);
+  });
   it("reads a channel whole for its end, and shows one video begun twice once", async () => {
     const k = await import("./kino");
     const x = { id: "UCall", name: "Канал", count: 3, items: [], genres: ["наука"] };

@@ -4,7 +4,7 @@
   font: 600 13px/1 var(--font); transition: opacity 160ms var(--st-ease), transform 160ms var(--st-ease); }
 .wb-name { flex: 1 1 0%; min-width: 0; height: 100%; padding: 0 16px; line-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wb.watching .wb-name { color: var(--st-text); padding-left: 10px; }
-.wb-back { display: flex; align-items: center; gap: 6px; flex: none; height: 28px; margin-left: 6px; padding: 0 12px 0 8px; border: 0; border-radius: 8px;
+.wb-back { display: flex; align-items: center; gap: 6px; flex: none; height: 28px; margin-left: 6px; padding: 0 12px 0 8px; border: 0; border-radius: var(--st-r-focus);
   background: transparent; color: var(--st-text); font: inherit; }
 .wb-keys { display: flex; align-items: center; flex: none; height: 100%; }
 .wb-key { display: flex; align-items: center; justify-content: center; width: 44px; height: 36px; padding: 0; border: 0; background: transparent; color: var(--st-menu-item); }
@@ -25,6 +25,6 @@
 .wb.over.hidden { opacity: 0; transform: translateY(-8px); }
 .wb.over.hidden * { pointer-events: none; }
 /* The clock and the weather open their settings with the mouse. */
-.home-status.press { pointer-events: auto; cursor: pointer; padding: 8px 14px; margin: -8px -14px; border-radius: 14px; border: 0; background: transparent; font: inherit; color: inherit; text-align: inherit; }
+.home-status.press { pointer-events: auto; cursor: pointer; padding: 8px 14px; margin: -8px -14px; border-radius: var(--st-r-focus); border: 0; background: transparent; font: inherit; color: inherit; text-align: inherit; }
 .home-status.press:hover { background: rgba(var(--st-ink-rgb), .09); }
 .home-status.press:active { background: rgba(var(--st-ink-rgb), .15); }

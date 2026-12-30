@@ -12,7 +12,8 @@ import { PictureMouse, useWatchedInBar } from "../state/windowBar";
 import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
 import { usePlayback } from "../state/usePlayback";
 import { useSite } from "../state/useSite";
-import { clipOf } from "../state/kino";
+import { offlineNow } from "../platform/oldTv";
+import { clipOf, isClip } from "../state/kino";
 import { mayGo, SKIP_WAIT_S, skipAt, useSkips } from "../state/skips";
 import { SiteFrame } from "./SiteFrame";
 import {
@@ -56,7 +57,7 @@ interface Props {
   onProgress: (positionMs: number, durationMs: number) => void;
   onExit: () => void;
   /** The episode after this one: its card shows 30 s before it starts, 8 s before the end (PlayerHud). */
-  next?: { label: string; play: () => void } | null;
+  next?: { label: string; pic?: string | undefined; /** What it is to this one: said on the card. */ as?: "episode" | "part" | "show" | "list" | undefined; play: () => void } | null;
   /** The episode before this one: the media Previous key plays it (PlaybackSession onSkipToPrevious); none = the key does nothing. */
   prev?: { label: string; play: () => void } | null;
   /** The film, or the whole series, whose zoom and audio / subtitle choice are remembered (Android trackKey). */
@@ -80,6 +81,9 @@ interface Props {
   /** A reminder or the settings are over the film: the keys are theirs. */
   suspended?: boolean;
 }
+
+/** Seconds from the end of a channel's video to the next one. */
+const WAIT_NEXT_S = 5;
 
 /**
  * A film or an episode full screen, with the channels' own controls (FilmHud). Hidden: ◀ ▶ wind by the seek step with
@@ -118,6 +122,9 @@ export function VodPlayer(p: Props) {
   // Settings › autoplay next episode (OwnTVPlayer advanceAfterNaturalEnd): off, an episode ends where it ends. So it does
   // when the sleep timer waits for the end.
   const autoNext = p.settings.autoPlayNext && !!p.next && sleep !== "end";
+  /** A channel's video: at its end the next one stands over the picture and begins by itself after [WAIT_NEXT_S]. */
+  const inList = !p.trailer && !!p.item && isClip(p.item) && !!(p.next || p.prev);
+  const [upNext, setUpNext] = useState<number | null>(null);
   const last = useRef(p.startMs);
   const hide = useRef<ReturnType<typeof setTimeout>>();
   /** The place the film is still to be taken to (ms): a player may tell the length only after it has begun, and takes no place before. */
@@ -170,6 +177,7 @@ export function VodPlayer(p: Props) {
     const onEnded = () => {
       report();
       if (sleep === "end") { setVodSleep(null); p.onExit(); }
+      else if (inList && autoNext) { setDialog(null); setUpNext(WAIT_NEXT_S); }
       else if (autoNext && !dismissed && p.next) p.next.play(); // "Cancel" on the card holds to the very end
       else if (p.next) show("vod-play"); else p.onExit();
     };
@@ -184,8 +192,15 @@ export function VodPlayer(p: Props) {
   // The next episode: its card in the last 30 s before it starts, which is 8 s before this one ends.
   const left = dur > 0 ? dur - pos : Infinity;
   // The card counts down to a start that happens by itself, so it is shown only while autoplay is on.
-  const card = autoNext && !dismissed && left <= NEXT_EPISODE_AT_END_MS + NEXT_EPISODE_CARD_MS && left > 0;
-  useEffect(() => { if (autoNext && p.next && !dismissed && dur > 0 && left <= NEXT_EPISODE_AT_END_MS) { report(); p.next.play(); } }, [left <= NEXT_EPISODE_AT_END_MS]);
+  const card = inList ? upNext !== null : autoNext && !dismissed && left <= NEXT_EPISODE_AT_END_MS + NEXT_EPISODE_CARD_MS && left > 0;
+  // A video its owner shows on YouTube alone: the list goes on past it, as it does at an end.
+  useEffect(() => { if (state === "failed" && inList && autoNext && !offlineNow()) setUpNext((n) => n ?? WAIT_NEXT_S); }, [state, inList]);
+  useEffect(() => {
+    if (upNext === null || p.suspended) return;
+    const id = setTimeout(() => { if (document.hidden) return setUpNext(WAIT_NEXT_S); if (upNext > 1) setUpNext(upNext - 1); else p.next?.play(); }, 1000);
+    return () => clearTimeout(id);
+  }, [upNext, p.suspended]);
+  useEffect(() => { if (!inList && autoNext && p.next && !dismissed && dur > 0 && left <= NEXT_EPISODE_AT_END_MS) { report(); p.next.play(); } }, [left <= NEXT_EPISODE_AT_END_MS]);
   // Not from under an open window: the card takes the remote once that is closed.
   useEffect(() => { if (card && !dialog) focusFirst(document, "vod-next-now"); }, [card, dialog === null]);
 
@@ -314,12 +329,12 @@ export function VodPlayer(p: Props) {
       if (skip && !shown && isBack(e)) { swallow(); setKept(skip.from); return; }
       // Space stops the film and starts it whatever button is lit, the controls come with it.
       if ((e.key === " " || e.keyCode === 32) && !onCard && state === "playing") { swallow(); if (!e.repeat) { togglePause(); show("vod-play"); } return; }
-      if (isBack(e)) { swallow(); if (card) dismiss(); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
-      if (state === "failed" || onCard) return; // the error screen and the card have their own buttons
+      if (isBack(e)) { swallow(); if (upNext !== null) leave(); else if (card) dismiss(); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
+      if (state === "failed" || onCard || upNext !== null) return; // the error screen and the card have their own buttons
       if (shown && (k === "rewind" || k === "forward")) { swallow(); seek(k === "rewind" ? -stepS : stepS); wake(); return; }
       // Media Next / Previous: the next / previous episode of the queue; Stop pauses, as the media session does (not with the HUD hidden:
       // there any key only brings the HUD, Android's catch box takes it first).
-      if (shown && (k === "next" || k === "prev")) { swallow(); if (!e.repeat) { const to = k === "next" ? p.next : p.prev; if (to) { report(); to.play(); } } return; }
+      if ((shown || inList) && (k === "next" || k === "prev")) { swallow(); if (!e.repeat) { const to = k === "next" ? p.next : p.prev; if (to) { report(); to.play(); } } return; }
       if (shown && k === "stop") { swallow(); if (!e.repeat && !paused) togglePause(); wake(); return; }
       if (!shown) {
         swallow();
@@ -408,7 +423,7 @@ export function VodPlayer(p: Props) {
             title={p.title} subtitle={p.subtitle ?? null} position={pos} duration={dur} paused={paused}
             clock={infoClockPlace(p.settings)} textSize={Math.min(3, Math.max(0, p.settings.infoText | 0))} tiles={tiles}
             onBack={leave} onPlayPause={() => { togglePause(); wake(); }} onWind={(f) => { seek(f ? stepS : -stepS); wake(); }} onPick={pick}
-            prev={go(p.prev)} next={go(p.next)} onStartOver={() => pick(0)} />
+            prev={go(p.prev)} next={go(p.next)} inList={inList} onStartOver={() => pick(0)} />
         )}
       </Presence>
       {skip ? (
@@ -417,7 +432,23 @@ export function VodPlayer(p: Props) {
           <span>{kinoWords()[phone ? "skipNow" : `skip-${skip.kind}`]}</span>
         </button>
       ) : null}
-      {card && p.next ? (
+      {upNext !== null && p.next ? (
+        <div class="vod-upnext ch-next" role="dialog" aria-label={kinoWords().clipNext}>
+          <div class="vod-upnext-in">
+            <span class="vod-upnext-pic">{p.next.pic ? <img src={p.next.pic} alt="" decoding="async" /> : null}</span>
+            {failed ? <div class="vod-upnext-in-say">{kinoWords().clipFailed}</div> : null}
+            <div class="vod-upnext-in-say">{(kinoWords()[p.next.as === "episode" ? "clipEpisode" : p.next.as === "part" ? "clipPart" : "clipNext"] as string).replace("{n}", String(upNext))}</div>
+            <div class="vod-upnext-name">{p.next.label}</div>
+            <div class="vod-upnext-keys">
+              <button type="button" class="st-focusable vod-upnext-key" data-focus="vod-next-now" onClick={() => p.next?.play()}>
+                <i style={{ transform: `scaleX(${Math.min(1, (WAIT_NEXT_S - upNext + 1) / WAIT_NEXT_S)})` }} /><span>{t("vodPlayNow")}</span>
+              </button>
+              <button type="button" class="st-focusable vod-upnext-key" data-focus="vod-next-cancel" onClick={leave}><span>{kinoWords().clipOut}</span></button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {card && upNext === null && p.next ? (
         <div class="ch-next" role="dialog" aria-label={t("vodNextIn", { n: Math.ceil((left - NEXT_EPISODE_AT_END_MS) / 1000) })}>
           <div class="ch-next-title">{t("vodNextIn", { n: Math.max(0, Math.ceil((left - NEXT_EPISODE_AT_END_MS) / 1000)) })}</div>
           <div class="ch-next-sub">{p.next.label}</div>
@@ -427,7 +458,7 @@ export function VodPlayer(p: Props) {
           </div>
         </div>
       ) : null}
-      {failed ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} /> : null}
+      {failed && upNext === null ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} {...(clip ? { title: kinoWords().clipFailed as string } : {})} /> : null}
       {dialog === "aspect" ? <AspectDialog value={aspect} onClose={closeDialog} onPick={(a) => { pickZoom(a); closeDialog(); }} /> : null}
       {dialog === "audio" || dialog === "subs" ? (
         <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? tracks.audio : tracks.subs} onClose={closeDialog}

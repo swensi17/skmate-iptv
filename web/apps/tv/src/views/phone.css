@@ -23,7 +23,7 @@ html:root[data-layout="compact"][data-orient="portrait"][data-kb] main.content {
 /* --- Fingers: a small chip keeps its look, the place it is pressed at is 44 px high --- */
 html:root[data-layout="compact"] :is(.home-chip, .sr-tag, .sp-tab, .gc-day) { position: relative; }
 html:root[data-layout="compact"] :is(.home-chip, .sr-tag, .sp-tab, .gc-day)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; margin-top: -22px; background: none; box-shadow: none; }
-html:root[data-layout="compact"] .set-nav { width: 44px; height: 44px; border-radius: 22px; }
+html:root[data-layout="compact"] .set-nav { width: 44px; height: 44px; border-radius: var(--st-r-focus); }
 html:root[data-layout="compact"] .st-sheet .st-sheet-head > .st-sheet-tools:has(.set-nav.back) { margin: 0 8px 0 -20px; }
 html:root[data-layout="compact"] .screen.vod .vod-tools .vod-sort { height: 44px; }
 
@@ -41,7 +41,8 @@ html:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .tb-
 html:root[data-layout="compact"] .ch-menu .st-menu-list { margin: 0 -12px; }
 
 /* --- The next episode: a card between the screen's sides --- */
-html:root[data-layout="compact"] .ch-next { left: calc(12px + var(--safe-left)); right: calc(12px + var(--safe-right)); width: auto; max-width: 440px; margin-left: auto; padding: 16px; border-radius: var(--r-card); }
+html:root[data-layout="compact"] .ch-next { left: calc(12px + var(--safe-left)); right: calc(12px + var(--safe-right)); width: auto; max-width: 440px; margin-left: auto; padding: 16px; border-radius: var(--st-r-focus); }
+html:root[data-layout="compact"] .vod-upnext.ch-next { left: 0; right: 0; bottom: 0; max-width: none; margin: 0; padding: 0; }
 html:root[data-layout="compact"] .ch-next-title { font-size: 18px; }
 html:root[data-layout="compact"] .ch-next-sub { font-size: 15px; }
 html:root[data-layout="compact"] .ch-next-actions { flex-wrap: wrap; gap: 8px; margin-top: 12px; }
