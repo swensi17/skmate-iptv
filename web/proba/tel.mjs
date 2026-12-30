@@ -1,0 +1,6 @@
+// сайт на телефоне пальцем: медиатека, фильм, плеер, системное Назад
+import { msx, sleep } from "./lib.mjs"; const w = await msx({ tv: false, q: "?layout=compact" });
+await w.go(); const log = async (t, r = "") => console.log(t, r, r === "ВЫШЛИ" ? "" : await w.where());
+const tap = async (sel, ms = 900) => { const b = await w.ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;e.scrollIntoView({block:'center',inline:'center'});const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`); if (!b) return console.log("нет", sel); await sleep(250); const p = [{ x: b[0], y: b[1] }]; await w.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: p }); await w.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(ms); };
+await tap("[data-focus=nav-kino]", 2500); await w.until(`!!document.querySelector('.kn-card')`); await log("медиатека"); await w.shot("t-kino.jpg"); await tap(".kn-time", 1800); await log("страница"); await w.shot("t-str.jpg"); await tap("[data-focus=vd-play]", 3000); await log("плеер"); await w.shot("t-pleer.jpg");
+for (let i = 1; i < 6; i++) { const r = await w.back(900); await log("назад " + i, r); if (r === "ВЫШЛИ") break; } w.done();
