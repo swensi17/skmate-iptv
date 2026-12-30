@@ -81,6 +81,10 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
     /** The player itself said no: the clip is deleted, or kept to its site; or there is no browser engine. */
     private var isRefused = false
 
+    /** It had been playing and stopped well before its end: the site let go of it, the clip itself is good. */
+    var isBroken = false
+        private set
+
     /** Nothing plays, and nobody said why: the site is closed here. */
     val isSilent: Boolean get() = failed && !isRefused
 
@@ -105,7 +109,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
     val spare: Int = if (hasSpeed) SPARE else 0
     private var isOn = false
     private var isOwed = false
-    private var settledAt = 0L
+    private var settledAt = -1L
 
     /** Where the viewer goes to; the player is sent there once they stop ([land]). */
     var aim by mutableStateOf<Float?>(null)
@@ -142,8 +146,22 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         if (isReady || !hasSpeed) next() else failed = true
     }
 
+    /** The player said no. A lone clip that was playing did not fail by that: it is over, or was cut short. */
     private fun refused() {
         isRefused = true
+        if (!started || isAd || keys.size > 1) next() else if (length > 0f && isAtEnd) over = true else cut()
+    }
+
+    /** The player said it was the end; it says so of a stream that broke off too. */
+    private fun ended() {
+        playing = false
+        if (keys.size > 1 || isAtEnd) over = true else cut()
+    }
+
+    private val isAtEnd: Boolean get() = length <= 0f || length - second <= (length * TAIL).coerceIn(LEAST_TAIL, MOST_TAIL)
+
+    private fun cut() {
+        isBroken = true
         next()
     }
 
@@ -202,7 +220,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         if (isPlain) started = true
     }
 
-    private fun heard(site: SiteHeard) {
+    fun heard(site: SiteHeard) {
         if (!isAd) {
             site.length?.let { length = it }
             site.at?.let(::placed)
@@ -211,7 +229,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         when (site.state) {
             SiteHeard.State.PLAY -> begin()
             SiteHeard.State.PAUSE -> playing = false
-            SiteHeard.State.END -> if (isOn) over = true
+            SiteHeard.State.END -> if (isOn) ended()
             SiteHeard.State.ERROR -> refused()
             SiteHeard.State.AD -> {
                 isAd = true
@@ -278,7 +296,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         override fun pace(speed: Double) = tube.setPlaybackRate(rateOf(speed))
     }
 
-    private inner class Listener : AbstractYouTubePlayerListener() {
+    inner class Listener : AbstractYouTubePlayerListener() {
         override fun onReady(youTubePlayer: YouTubePlayer) {
             player = Tube(youTubePlayer)
             isReady = true
@@ -309,10 +327,7 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
 
         override fun onStateChange(youTubePlayer: YouTubePlayer, state: PlayerConstants.PlayerState) {
             when (state) {
-                PlayerConstants.PlayerState.ENDED -> {
-                    playing = false
-                    over = true
-                }
+                PlayerConstants.PlayerState.ENDED -> ended()
                 PlayerConstants.PlayerState.PLAYING -> {
                     started = true
                     playing = true
@@ -345,6 +360,11 @@ internal class TrailerReel(private val keys: List<String>, private val from: Flo
         private const val MORE = 0.15f
         private const val NO_NOTES = 3
         private const val SETTLE_MS = 700L
+
+        /** So near the end, as a share of the whole and in seconds, it is the end. */
+        private const val TAIL = 0.05f
+        private const val LEAST_TAIL = 5f
+        private const val MOST_TAIL = 30f
     }
 }
 
