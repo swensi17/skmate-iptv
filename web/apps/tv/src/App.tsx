@@ -316,6 +316,10 @@ export function App() {
     document.addEventListener("mousemove", onMove, { passive: true });
     return () => document.removeEventListener("mousemove", onMove);
   }, []);
+  // Out for a pointer, the menu brings the categories to be pressed; the remote comes to it from them.
+  useEffect(() => {
+    if (railOpen && !document.activeElement?.closest(".tb-rail") && document.querySelector("main.content.home-on:not(.sheet-open)")) liveEntry.current?.showBeside();
+  }, [railOpen]);
   useEffect(() => { saveFavorites(favorites); }, [favorites]);
   // Favourites saved by the tvg-id alone move to the channel they stood for (2.6.2), once the playlist is in.
   // Once the whole list is in (not again for each part of it shown while a stored copy is read).
