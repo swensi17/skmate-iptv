@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
  * image loads all lost keep-alive on every zap and paid a fresh TCP+TLS handshake afterwards.
  * [evictAll] here touches stream connections only.
  */
-class StreamingHttpClient(base: OkHttpClient) {
+class StreamingHttpClient(base: OkHttpClient, /** Whose bad certificates this client accepts. */ val trusted: TrustedServers) {
 
     /** Sized for the handful of concurrent stream/segment connections one playback session opens; the
      *  idle keep-alive matches OkHttp's own default, since a zap back to the previous channel benefits

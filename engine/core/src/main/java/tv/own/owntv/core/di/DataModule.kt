@@ -37,7 +37,16 @@ val dataModule = module {
     // Live snapshot of the global custom DNS (plain UDP or DoH). Same pattern as proxy — reads the
     // live DataStore snapshot so DNS can be toggled without rebuilding the OkHttpClient singleton.
     single { tv.own.owntv.core.network.DnsConfigHolder(get<tv.own.owntv.core.settings.SettingsRepository>().dnsConfig) }
+    // Servers of the playlists whose bad certificate the viewer accepted; empty until they do. Same live pattern.
     single {
+        tv.own.owntv.core.network.TrustedServers(
+            tv.own.owntv.core.repository.trustedPlaylistServers(
+                get<tv.own.owntv.core.settings.SettingsRepository>().trustedSourceIds, get(),
+            ),
+        )
+    }
+    single {
+        val trustedServers = get<tv.own.owntv.core.network.TrustedServers>()
         val proxyHolder = get<tv.own.owntv.core.network.ProxyConfigHolder>()
         val dnsHolder = get<tv.own.owntv.core.network.DnsConfigHolder>()
         val trust = tv.own.owntv.core.network.ExtraTrustAnchors(
@@ -58,7 +67,8 @@ val dataModule = module {
             .dns(dnsHolder.dns)
             // Platform trust plus the Let's Encrypt roots older/current devices lack. Clients
             // derived with newBuilder() (streaming, players) inherit it.
-            .sslSocketFactory(trust.sslSocketFactory, trust.trustManager)
+            .sslSocketFactory(trustedServers.socketFactory(trust.sslSocketFactory, trust.trustManager), trust.trustManager)
+            .hostnameVerifier(trustedServers.hostnameVerifier(okhttp3.internal.tls.OkHostnameVerifier))
             // Force HTTP/1.1. Several IPTV panels / EPG hosts (and their CDNs) have flaky HTTP/2 stacks
             // that send RST_STREAM(PROTOCOL_ERROR) on large/slow responses — e.g. big EPG XML downloads
             // which OkHttp surfaces as "stream was reset: PROTOCOL_ERROR". HTTP/1.1 sidesteps it
@@ -80,7 +90,7 @@ val dataModule = module {
     // The playback engines' client: same proxy/DNS/UA/protocol configuration as the singleton above,
     // but its own connection pool, so a live stop can evict *stream* sockets without dropping keep-alive
     // for EPG, panel API, metadata and image traffic.
-    single { tv.own.owntv.core.network.StreamingHttpClient(get()) }
+    single { tv.own.owntv.core.network.StreamingHttpClient(get(), get()) }
     // Live timeshift buffers download on the streaming client, as the players would.
     single {
         tv.own.owntv.core.timeshift.TimeshiftManager(
@@ -430,5 +440,5 @@ val dataModule = module {
     // profileDao, sourceDao, sourceRepository, backup, settings, connectivity, importFinalizer,
     // launcherIntegration, catalogSyncScheduler, stalkerAuth — onboarding: add a source, sync it,
     // undo it when it fails. Factory, not single: each wizard run owns its own state machine.
-    factory { tv.own.owntv.core.setup.SourceImporter(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { tv.own.owntv.core.setup.SourceImporter(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 }

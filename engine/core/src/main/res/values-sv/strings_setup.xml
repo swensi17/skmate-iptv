@@ -268,6 +268,9 @@
     <string name="storage_allow_files">Tillåt åtkomst till filer</string>
     <string name="sync_error_rate_limited">För många förfrågningar till servern. Den ber om ett nytt försök senare.</string>
     <string name="setup_error_secure">Den säkra anslutningen till servern misslyckades. Kontrollera datum och tid på den här enheten</string>
+    <string name="setup_trust_server">Anslut utan kontroll</string>
+    <string name="settings_sources_trust">Kontrollera inte certifikatet</string>
+    <string name="settings_sources_untrust">Kontrollera certifikatet</string>
     <string name="remote_lan_scan">Anslut telefonen till samma Wi-Fi som den här enheten och skanna koden. Internet behövs inte.</string>
     <string name="remote_lan_expired">Koden har gått ut. Hämta en ny.</string>
     <string name="remote_other_network">Telefon på ett annat nätverk</string>

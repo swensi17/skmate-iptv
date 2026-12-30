@@ -38,6 +38,7 @@ import tv.own.owntv.features.mobile.settings.SwitchRow
 import tv.own.owntv.features.settings.EpgSourcesViewModel
 import tv.own.owntv.features.settings.EpgSyncUi
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.settings.mayBeSecure
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.theme.StageColors
@@ -143,6 +144,11 @@ private fun PlaylistMenu(
         MobileCheckRow(
             stringResource(R.string.setup_default_playlist), isDefault,
         ) { close { vm.setDefaultSource(if (isDefault) NO_DEFAULT else source.id) } }
+    }
+    if (source.mayBeSecure) item {
+        val trusted by vm.trustedSourceIds.collectAsStateWithLifecycle()
+        val isTrusted = source.id in trusted
+        MobileCheckRow(stringResource(R.string.settings_sources_trust), isTrusted) { close { vm.setSourceTrusted(source, !isTrusted) } }
     }
     item {
         MobileRow(stringResource(R.string.common_delete), { close(onDelete) }, icon = OwnTVIcon.TRASH, titleColor = StageColors.Danger)

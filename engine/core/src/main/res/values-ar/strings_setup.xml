@@ -284,6 +284,9 @@
     <string name="storage_allow_files">السماح بالوصول إلى الملفات</string>
     <string name="sync_error_rate_limited">طلبات كثيرة جدًا على هذا الخادم. يطلب المحاولة لاحقًا.</string>
     <string name="setup_error_secure">تعذّر الاتصال الآمن بالخادم. تحقق من التاريخ والوقت على هذا الجهاز</string>
+    <string name="setup_trust_server">الاتصال دون تحقق</string>
+    <string name="settings_sources_trust">عدم التحقق من الشهادة</string>
+    <string name="settings_sources_untrust">التحقق من الشهادة</string>
     <string name="remote_lan_scan">صِل الهاتف بشبكة Wi-Fi نفسها التي يتصل بها هذا الجهاز وامسح الرمز. لا حاجة إلى الإنترنت.</string>
     <string name="remote_lan_expired">انتهت صلاحية الرمز. احصل على رمز جديد.</string>
     <string name="remote_other_network">الهاتف على شبكة أخرى</string>

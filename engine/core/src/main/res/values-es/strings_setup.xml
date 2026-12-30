@@ -272,6 +272,9 @@
     <string name="storage_allow_files">Permitir acceso a los archivos</string>
     <string name="sync_error_rate_limited">Demasiadas solicitudes a este servidor. Pide volver a intentarlo más tarde.</string>
     <string name="setup_error_secure">No se pudo establecer la conexión segura con el servidor. Comprueba la fecha y la hora de este dispositivo</string>
+    <string name="setup_trust_server">Conectar sin comprobar</string>
+    <string name="settings_sources_trust">No comprobar el certificado</string>
+    <string name="settings_sources_untrust">Comprobar el certificado</string>
     <string name="remote_lan_scan">Conecta el teléfono a la misma red Wi-Fi que este dispositivo y escanea el código. No hace falta internet.</string>
     <string name="remote_lan_expired">El código ha caducado. Pide uno nuevo.</string>
     <string name="remote_other_network">Teléfono en otra red</string>

@@ -177,7 +177,7 @@ class SettingsViewModel(
             val warnings: List<SyncWarning> = emptyList(),
             val remainder: SyncContentTypes = SyncContentTypes(false, false, false),
         ) : ImportState
-        data class Failed(val failure: FriendlySyncFailure) : ImportState
+        data class Failed(val failure: FriendlySyncFailure, val offersTrust: Boolean = false) : ImportState
     }
 
     /** The profile's playlists; null until the first read, so a count never shows 0 while loading. */
@@ -249,6 +249,18 @@ class SettingsViewModel(
 
     fun setSourceHidden(id: Long, hidden: Boolean) {
         viewModelScope.launch { settings.setSourceHidden(id, hidden) }
+    }
+
+    /** Playlists whose servers may have a bad certificate. */
+    val trustedSourceIds: StateFlow<Set<Long>> = settings.trustedSourceIds
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** Trusted, the playlist is loaded at once: it is what did not work before. */
+    fun setSourceTrusted(source: SourceEntity, isTrusted: Boolean) {
+        viewModelScope.launch {
+            settings.setSourceTrusted(source.id, isTrusted)
+            if (isTrusted) resync(source)
+        }
     }
 
     /** Playlists that are libraries: they stand apart from those with channels. */
@@ -1421,12 +1433,19 @@ class SettingsViewModel(
                 // Backup restore is the wizard's path, never this screen's.
                 else -> classifySyncFailure(null, online = true)
             },
+            offersTrust,
         )
         // Only reachable from a backup restore, which this screen does not offer.
         is SourceImporter.ImportState.NeedPassword -> ImportState.Idle
     }
 
     private var importJob: Job? = null
+    private var lastImport: (suspend () -> Unit)? = null
+
+    /** The playlist whose server's certificate was refused, added all the same. */
+    fun importTrusting() {
+        lastImport?.let { runImport(trusting = true, it) }
+    }
 
     fun addXtream(
         name: String,
@@ -1591,13 +1610,15 @@ class SettingsViewModel(
      * [SourceImporter.useProfile] is what keeps this an *add* rather than an onboarding run — without
      * it core would create a second profile for a user who already has one.
      */
-    private fun runImport(block: suspend () -> Unit) {
+    private fun runImport(trusting: Boolean = false, block: suspend () -> Unit) {
+        lastImport = block
         importJob?.cancel()
         val job = viewModelScope.launch {
             val pid = profileDao.resolveExistingProfileId(settings.activeProfileId.first()) ?: return@launch
             Log.d(TAG, "runImport profile=$pid")
             importer.useProfile(pid)
             importer.asLibrary = addsLibrary
+            importer.trustsServer = trusting
             block()
             val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
             tv.own.owntv.features.setup.AddSourceDraft.clear()

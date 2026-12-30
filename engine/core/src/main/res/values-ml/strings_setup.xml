@@ -268,6 +268,9 @@
     <string name="storage_allow_files">ഫയലുകളിലേക്കുള്ള ആക്സസ് അനുവദിക്കുക</string>
     <string name="sync_error_rate_limited">ഈ സെർവറിലേക്ക് അഭ്യർത്ഥനകൾ വളരെ കൂടുതലാണ്. പിന്നീട് ശ്രമിക്കാൻ അത് ആവശ്യപ്പെടുന്നു.</string>
     <string name="setup_error_secure">സെർവറുമായി സുരക്ഷിത കണക്ഷൻ സാധിച്ചില്ല. ഈ ഉപകരണത്തിലെ തീയതിയും സമയവും പരിശോധിക്കുക</string>
+    <string name="setup_trust_server">പരിശോധിക്കാതെ കണക്റ്റ് ചെയ്യുക</string>
+    <string name="settings_sources_trust">സർട്ടിഫിക്കറ്റ് പരിശോധിക്കരുത്</string>
+    <string name="settings_sources_untrust">സർട്ടിഫിക്കറ്റ് പരിശോധിക്കുക</string>
     <string name="remote_lan_scan">ഈ ഉപകരണമുള്ള അതേ Wi-Fi-യിലേക്ക് ഫോൺ ബന്ധിപ്പിച്ച് കോഡ് സ്കാൻ ചെയ്യുക. ഇന്റർനെറ്റ് വേണ്ട.</string>
     <string name="remote_lan_expired">കോഡിന്റെ കാലാവധി കഴിഞ്ഞു. പുതിയത് എടുക്കുക.</string>
     <string name="remote_other_network">ഫോൺ മറ്റൊരു നെറ്റ്‌വർക്കിൽ</string>

@@ -268,6 +268,9 @@
     <string name="storage_allow_files">Zugriff auf Dateien erlauben</string>
     <string name="sync_error_rate_limited">Zu viele Anfragen an diesen Server. Er bittet um einen späteren Versuch.</string>
     <string name="setup_error_secure">Die sichere Verbindung zum Server ist fehlgeschlagen. Prüfen Sie Datum und Uhrzeit auf diesem Gerät</string>
+    <string name="setup_trust_server">Ohne Prüfung verbinden</string>
+    <string name="settings_sources_trust">Zertifikat nicht prüfen</string>
+    <string name="settings_sources_untrust">Zertifikat prüfen</string>
     <string name="remote_lan_scan">Verbinde das Telefon mit demselben WLAN wie dieses Gerät und scanne den Code. Internet ist nicht nötig.</string>
     <string name="remote_lan_expired">Der Code ist abgelaufen. Hol dir einen neuen.</string>
     <string name="remote_other_network">Telefon in anderem Netz</string>

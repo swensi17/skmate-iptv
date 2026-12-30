@@ -17,6 +17,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.ConnectivityObserver
+import tv.own.owntv.core.network.TrustedServers
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.parser.XtreamM3uLink
 import tv.own.owntv.core.repository.SourceRepository
@@ -62,6 +63,7 @@ class SourceImporter(
     private val catalogSyncScheduler: CatalogSyncScheduler,
     private val stalkerAuth: StalkerAuthManager,
     private val xtreamClient: XtreamClient,
+    private val trustedServers: TrustedServers,
 ) {
 
     sealed interface SetupFailure {
@@ -87,7 +89,8 @@ class SourceImporter(
             /** Films and series alone: it went among the libraries. */
             val isLibrary: Boolean = false,
         ) : ImportState
-        data class Failed(val failure: SetupFailure) : ImportState
+        /** [offersTrust]: the server's certificate was refused, and the viewer may add the playlist all the same. */
+        data class Failed(val failure: SetupFailure, val offersTrust: Boolean = false) : ImportState
         /** Encrypted backup needs the backup password before restoring; [retry] after a wrong attempt.
          *  [sealed] marks a whole-file-encrypted `.own`, where the password is mandatory — there is
          *  nothing to restore without it, so the host hides "Skip". */
@@ -109,6 +112,9 @@ class SourceImporter(
 
     /** "Add a library" was pressed: the next playlist goes among the libraries, whatever it has beside films. */
     var asLibrary = false
+
+    /** The viewer adds the next playlist in spite of its server's certificate; it is remembered for that playlist. */
+    var trustsServer = false
 
     private var createdProfileId = -1L
     private var createdProfileName = ""
@@ -152,6 +158,7 @@ class SourceImporter(
         makeDefault: Boolean = false,
         httpReferer: String = "",
     ) {
+        letThrough(server, epgUrl)
         val enabled = SyncContentTypes.fromChoices(live, movies, series)
         val priority = SyncContentTypes.priorityFromChoices(live, movies, series)
         runImport(
@@ -199,6 +206,7 @@ class SourceImporter(
             _state.value = ImportState.Failed(SetupFailure.InvalidMac)
             return
         }
+        letThrough(portalUrl)
         val enabled = SyncContentTypes.fromChoices(live, movies, series)
         val priority = SyncContentTypes.priorityFromChoices(live, movies, series)
         runImport(
@@ -246,6 +254,7 @@ class SourceImporter(
         httpReferer: String = "",
         content: M3uContent = M3uContent.AUTO,
     ) {
+        letThrough(url, epgUrl)
         // A provider's `get.php` "M3U" is an Xtream account; import it as one when the panel agrees.
         // Its M3U export files movies and series under Live TV, and some panels refuse it.
         XtreamM3uLink.parse(url)?.let { link ->
@@ -287,6 +296,21 @@ class SourceImporter(
         }
     }
 
+    /** With [trustsServer] these servers' certificates may be bad while this playlist is added; none may otherwise. */
+    private fun letThrough(vararg addresses: String) {
+        attempt = if (trustsServer) trustedServers.tryWith(*addresses) else trustedServers.tryWith()
+    }
+
+    private var attempt: Set<String> = emptySet()
+
+    private fun failed(message: String?): ImportState.Failed {
+        val failure = classifySyncFailure(message, connectivity.isOnlineNow())
+        return ImportState.Failed(
+            SetupFailure.Sync(failure),
+            offersTrust = failure == FriendlySyncFailure.SecureConnectionFailed && !trustsServer,
+        )
+    }
+
     private suspend fun runImport(
         autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF,
         contentTypes: SyncContentTypes = SyncContentTypes(),
@@ -300,6 +324,7 @@ class SourceImporter(
     ) {
         _state.value = ImportState.Running
         _progress.value = null
+        val servers = attempt
         var source: SourceEntity? = null
         try {
             if (requiresNetwork && !connectivity.hasNetworkNow()) {
@@ -315,6 +340,7 @@ class SourceImporter(
                 SyncContentTypes(live = false, movies = false, series = false)
             }
             settings.setPlaylistAutoRefresh(source.id, autoRefresh)
+            if (trustsServer) settings.setSourceTrusted(source.id, true)
             when (val result = sourceRepository.sync(source, onProgress = { _progress.value = it }, contentTypes = contentTypes)) {
                 is SyncResult.Success -> {
                     // Just the playlist content — EPG is added separately (Settings → EPG sources).
@@ -341,7 +367,7 @@ class SourceImporter(
                 }
                 is SyncResult.Failed -> {
                     cleanupFailedAdd(source)
-                    _state.value = ImportState.Failed(SetupFailure.Sync(classifySyncFailure(result.message, connectivity.isOnlineNow())))
+                    _state.value = failed(result.message)
                 }
                 SyncResult.Cancelled -> {
                     cleanupFailedAdd(source)
@@ -355,7 +381,9 @@ class SourceImporter(
             throw c
         } catch (e: Exception) {
             cleanupFailedAdd(source)
-            _state.value = ImportState.Failed(SetupFailure.Sync(classifySyncFailure(e.message, connectivity.isOnlineNow())))
+            _state.value = failed(e.message)
+        } finally {
+            trustedServers.endTry(servers)
         }
     }
 
@@ -542,6 +570,7 @@ class SourceImporter(
             } else {
                 runCatching { sourceRepository.deleteSource(source) }
                 runCatching { settings.setPlaylistAutoRefresh(source.id, PlaylistRefresh.OFF) }
+                runCatching { settings.setSourceTrusted(source.id, false) }
             }
         }
     }

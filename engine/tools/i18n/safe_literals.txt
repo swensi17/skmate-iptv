@@ -1951,6 +1951,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	(SELECT sourceId FROM channels WHERE mediaType = 'LIVE' AND id = itemId),
 1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	(SELECT sourceId FROM movies WHERE mediaType = 'MOVIE' AND id = itemId),
 1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	(SELECT sourceId FROM series WHERE mediaType = 'SERIES' AND id = itemId),
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	) WHERE url LIKE 'https://%' LIMIT 500
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	AND (:hlsSupported = 1 OR hlsSupported != 1)
 1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	COALESCE(
 1	technical	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	DELETE FROM playback_progress WHERE $PLAYLIST_OF_ITEM = :sourceId
@@ -1959,10 +1960,14 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT * FROM profile_source
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT * FROM sources ORDER BY createdAt ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT * FROM sources WHERE id = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT DISTINCT substr(url, 1, 8 + instr(substr(url, 9) || '/', '/')) FROM (
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT id FROM sources
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT profileId FROM profile_source WHERE sourceId = :sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT s.* FROM sources s
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT sourceId FROM profile_source WHERE profileId = :profileId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT streamUrl AS url FROM channels WHERE sourceId = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UNION ALL SELECT e.streamUrl AS url FROM episodes e JOIN series s ON s.id = e.seriesId WHERE s.sourceId = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UNION ALL SELECT streamUrl AS url FROM movies WHERE sourceId = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET catchupTimezone = :mode, catchupOffsetMin = :offsetMin WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET cleanChannelNames = :enabled, channelNameStrip = :strip WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET epgUrl = :url WHERE id = :id AND (epgUrl IS NULL OR TRIM(epgUrl) = '')
@@ -3847,6 +3852,13 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/network/StreamHeaders.kt	transfer-encoding
 1	protocol	core/src/main/java/tv/own/owntv/core/network/StreamHeaders.kt	user-agent
 1	protocol	core/src/main/java/tv/own/owntv/core/network/StreamHeaders.kt	x-forwarded-for
+1	technical	core/src/main/java/tv/own/owntv/core/network/TrustedServers.kt	.$it
+1	protocol	core/src/main/java/tv/own/owntv/core/network/TrustedServers.kt	TLS
+1	url	core/src/main/java/tv/own/owntv/core/network/TrustedServers.kt	github.com
+1	url	core/src/main/java/tv/own/owntv/core/network/TrustedServers.kt	githubusercontent.com
+1	url	core/src/main/java/tv/own/owntv/core/network/TrustedServers.kt	https://
+1	url	core/src/main/java/tv/own/owntv/core/network/TrustedServers.kt	skmate.uz
+1	log	core/src/main/java/tv/own/owntv/core/network/TrustedServers.kt	trusted servers
 5	regex	core/src/main/java/tv/own/owntv/core/parser/EpgText.kt	\0
 1	regex	core/src/main/java/tv/own/owntv/core/parser/EpgText.kt	(\\\\r\\\\n|\\\\n|\\\\r)+
 1	regex	core/src/main/java/tv/own/owntv/core/parser/EpgText.kt	[ \\t]{2,}
@@ -4862,6 +4874,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_auto_refresh
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_hidden
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_libraries
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_trusted
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	popup_font_family
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	popup_font_size_percent
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	popup_size_percent
@@ -8047,6 +8060,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpgv
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	network timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	no answer after ${openingFor()}ms — asking once more under another player name
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	not opened ($why), its server is trusted: the system player tries it
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	off screen: the stream is let go
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms,

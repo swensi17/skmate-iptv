@@ -271,6 +271,9 @@
     <string name="setup_add_guide_line">Uma instalação nova ainda não tem guia</string>
     <string name="sync_error_rate_limited">Demasiados pedidos a este servidor. Ele pede para tentar mais tarde.</string>
     <string name="setup_error_secure">A ligação segura ao servidor falhou. Verifique a data e a hora deste aparelho</string>
+    <string name="setup_trust_server">Ligar sem verificar</string>
+    <string name="settings_sources_trust">Não verificar o certificado</string>
+    <string name="settings_sources_untrust">Verificar o certificado</string>
     <string name="remote_lan_scan">Ligue o telemóvel ao mesmo Wi-Fi deste dispositivo e leia o código. Não é preciso internet.</string>
     <string name="remote_lan_expired">O código expirou. Peça um novo.</string>
     <string name="remote_other_network">Telemóvel noutra rede</string>

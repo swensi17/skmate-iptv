@@ -1640,6 +1640,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/TelegramRemoteScreen.kt	qr
 1	technical	app/src/main/java/tv/own/owntv/features/settings/TelegramRemoteScreen.kt	tick
 1	url	app/src/main/java/tv/own/owntv/features/settings/TrendingBackdrop.kt	w780
+1	url	app/src/main/java/tv/own/owntv/features/settings/TrustAction.kt	https://
 16	empty	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	\0
 5	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	${src.name} · $value
 1	locale	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	,
@@ -1755,7 +1756,7 @@
 1	preference-key	app/src/main/java/tv/own/owntv/features/setup/SetupViewModel.kt	setup_pending
 4	empty	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	+
-1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	FunctionNaming
+2	compiler	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	setupStep
 1	technical	app/src/main/java/tv/own/owntv/features/setup/WizardFrame.kt	stepDigit
 1	technical	app/src/main/java/tv/own/owntv/features/setup/WizardFrame.kt	stepFill

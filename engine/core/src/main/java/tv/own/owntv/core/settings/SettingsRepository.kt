@@ -389,6 +389,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val EPG_USE_LOGOS = stringPreferencesKey("epg_use_logos")
         val HIDDEN_SOURCES = stringPreferencesKey("playlist_hidden")
         val LIBRARY_SOURCES = stringPreferencesKey("playlist_libraries")
+        val TRUSTED_SOURCES = stringPreferencesKey("playlist_trusted")
         val M3U_VOD_RESORT_CHECKED = booleanPreferencesKey("m3u_vod_resort_checked")
         val REFRESH_MIGRATED = booleanPreferencesKey("refresh_migration_done")
         val EPG_REFILL_CHECKED = booleanPreferencesKey("epg_refill_checked")
@@ -2518,6 +2519,20 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { prefs ->
             prefs[Keys.LIBRARY_SOURCES] =
                 writeRefreshMap(readRefreshMap(prefs[Keys.LIBRARY_SOURCES]), sourceId, isLibrary.toString())
+        }
+    }
+
+    /** Playlists whose servers may have a bad certificate: see [tv.own.owntv.core.network.TrustedServers]. */
+    val trustedSourceIds: Flow<Set<Long>> = parsedFlow(Keys.TRUSTED_SOURCES) { raw ->
+        parseRefreshMap(raw)
+            .filterValues { it.toBoolean() }
+            .keys.mapNotNullTo(LinkedHashSet()) { it.toLongOrNull() }
+    }
+
+    suspend fun setSourceTrusted(sourceId: Long, isTrusted: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.TRUSTED_SOURCES] =
+                writeRefreshMap(readRefreshMap(prefs[Keys.TRUSTED_SOURCES]), sourceId, isTrusted.toString())
         }
     }
 

@@ -268,6 +268,9 @@
     <string name="storage_allow_files">Toegang tot bestanden toestaan</string>
     <string name="sync_error_rate_limited">Te veel verzoeken aan deze server. Hij vraagt om het later opnieuw te proberen.</string>
     <string name="setup_error_secure">De beveiligde verbinding met de server is mislukt. Controleer de datum en tijd op dit apparaat</string>
+    <string name="setup_trust_server">Verbinden zonder controle</string>
+    <string name="settings_sources_trust">Certificaat niet controleren</string>
+    <string name="settings_sources_untrust">Certificaat controleren</string>
     <string name="remote_lan_scan">Verbind de telefoon met dezelfde wifi als dit apparaat en scan de code. Internet is niet nodig.</string>
     <string name="remote_lan_expired">Deze code is verlopen. Vraag een nieuwe aan.</string>
     <string name="remote_other_network">Telefoon op ander netwerk</string>

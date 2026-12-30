@@ -264,6 +264,9 @@
     <string name="storage_allow_files">允许访问文件</string>
     <string name="sync_error_rate_limited">对该服务器的请求过多，请稍后再试。</string>
     <string name="setup_error_secure">无法与服务器建立安全连接。请检查本设备的日期和时间</string>
+    <string name="setup_trust_server">跳过验证并连接</string>
+    <string name="settings_sources_trust">不验证证书</string>
+    <string name="settings_sources_untrust">验证证书</string>
     <string name="remote_lan_scan">将手机连接到与本设备相同的 Wi-Fi，然后扫描二维码。无需互联网。</string>
     <string name="remote_lan_expired">二维码已过期，请获取新的。</string>
     <string name="remote_other_network">手机在其他网络</string>

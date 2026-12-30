@@ -134,6 +134,16 @@ interface SourceDao {
     @Query("SELECT profileId FROM profile_source WHERE sourceId = :sourceId")
     suspend fun profileIdsForSource(sourceId: Long): List<Long>
 
+    /** The https servers this playlist's channels, films and episodes are on, one address of each ("https://host:port/"). */
+    @Query(
+        "SELECT DISTINCT substr(url, 1, 8 + instr(substr(url, 9) || '/', '/')) FROM (" +
+            "SELECT streamUrl AS url FROM channels WHERE sourceId = :id " +
+            "UNION ALL SELECT streamUrl AS url FROM movies WHERE sourceId = :id " +
+            "UNION ALL SELECT e.streamUrl AS url FROM episodes e JOIN series s ON s.id = e.seriesId WHERE s.sourceId = :id" +
+            ") WHERE url LIKE 'https://%' LIMIT 500",
+    )
+    suspend fun secureServers(id: Long): List<String>
+
     @Query("SELECT id FROM sources")
     suspend fun allSourceIds(): List<Long>
 

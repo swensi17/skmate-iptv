@@ -272,6 +272,9 @@
     <string name="storage_allow_files">Autoriser l’accès aux fichiers</string>
     <string name="sync_error_rate_limited">Trop de requêtes vers ce serveur. Il demande de réessayer plus tard.</string>
     <string name="setup_error_secure">La connexion sécurisée au serveur a échoué. Vérifiez la date et l\'heure de cet appareil</string>
+    <string name="setup_trust_server">Se connecter sans vérifier</string>
+    <string name="settings_sources_trust">Ne pas vérifier le certificat</string>
+    <string name="settings_sources_untrust">Vérifier le certificat</string>
     <string name="remote_lan_scan">Connectez le téléphone au même Wi-Fi que cet appareil et scannez le code. Internet n\'est pas nécessaire.</string>
     <string name="remote_lan_expired">Ce code a expiré. Prenez-en un nouveau.</string>
     <string name="remote_other_network">Téléphone sur un autre réseau</string>

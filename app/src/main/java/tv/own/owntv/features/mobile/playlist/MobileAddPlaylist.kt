@@ -92,7 +92,7 @@ internal fun MobileAddPlaylist(
         when (view) {
             is ImportView.Running -> ImportRunning(view, onBackground, back)
             is ImportView.Done -> ImportDone(view, onDone)
-            is ImportView.Failed -> ImportFailed(view) { import.reset() }
+            is ImportView.Failed -> ImportFailed(view, onTrust = import::trust, onRetry = import::reset)
             ImportView.Idle -> if (form == null) {
                 PlaylistWays(onType = { draft = PlaylistDraft(type = it) }, onReady = { draft = it })
             } else {
@@ -218,8 +218,11 @@ private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) {
 private const val DONE_MS = 7_000L
 
 @Composable
-private fun ImportFailed(view: ImportView.Failed, onRetry: () -> Unit) =
+private fun ImportFailed(view: ImportView.Failed, onTrust: () -> Unit, onRetry: () -> Unit) =
     ImportPage(stringResource(R.string.settings_sources_import_failed), listOf(view.reason), art = MobileArt.LINK) {
         FeelOnce(MobileHaptics.FAIL)
         MobileButton(stringResource(R.string.settings_sources_try_again), onRetry, Modifier.fillMaxWidth())
+        if (view.offersTrust) {
+            MobileButton(stringResource(R.string.setup_trust_server), onTrust, Modifier.fillMaxWidth().padding(top = 12.dp), filled = false)
+        }
     }

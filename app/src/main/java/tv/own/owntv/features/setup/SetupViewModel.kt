@@ -101,6 +101,12 @@ class SetupViewModel(
     val epgSync: StateFlow<tv.own.owntv.features.settings.EpgSyncUi> = _epgSync.asStateFlow()
 
     private var importJob: Job? = null
+    private var lastImport: (suspend () -> Unit)? = null
+
+    /** The playlist whose server's certificate was refused, added all the same. */
+    fun importTrusting() {
+        lastImport?.let { runImport(trusting = true, it) }
+    }
 
     /** The guide download whose progress the wizard shows; one gone on in the background is no longer it. */
     private var shownGuideRun = 0
@@ -207,7 +213,8 @@ class SetupViewModel(
      * Runs one import in the activity-scoped [viewModelScope] so "Run in background" can walk away
      * from it, then raises the semi-auto EPG prompt if the playlist that just landed has a guide feed.
      */
-    private fun runImport(block: suspend () -> Unit) {
+    private fun runImport(trusting: Boolean = false, block: suspend () -> Unit) {
+        lastImport = block
         val previous = importJob
         previous?.cancel()
         val job = viewModelScope.launch {
@@ -217,6 +224,7 @@ class SetupViewModel(
                 previous?.join()
                 importer.backgroundHandoff = false
             }
+            importer.trustsServer = trusting
             block()
             val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
             AddSourceDraft.clear()

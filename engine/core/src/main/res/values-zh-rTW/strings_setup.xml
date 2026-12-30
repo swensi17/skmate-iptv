@@ -264,6 +264,9 @@
     <string name="storage_allow_files">允許存取檔案</string>
     <string name="sync_error_rate_limited">對此伺服器的請求過多，請稍後再試。</string>
     <string name="setup_error_secure">無法與伺服器建立安全連線。請檢查本裝置的日期和時間</string>
+    <string name="setup_trust_server">略過驗證並連線</string>
+    <string name="settings_sources_trust">不驗證憑證</string>
+    <string name="settings_sources_untrust">驗證憑證</string>
     <string name="remote_lan_scan">將手機連到與本裝置相同的 Wi-Fi，然後掃描 QR 碼。不需要網際網路。</string>
     <string name="remote_lan_expired">QR 碼已過期，請取得新的。</string>
     <string name="remote_other_network">手機在其他網路</string>

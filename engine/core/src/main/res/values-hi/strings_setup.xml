@@ -268,6 +268,9 @@
     <string name="storage_allow_files">फ़ाइलों तक पहुँच दें</string>
     <string name="sync_error_rate_limited">इस सर्वर पर बहुत अधिक अनुरोध हैं। वह बाद में कोशिश करने को कहता है।</string>
     <string name="setup_error_secure">सर्वर से सुरक्षित कनेक्शन नहीं बना। इस डिवाइस की तारीख और समय जाँचें</string>
+    <string name="setup_trust_server">जाँच के बिना कनेक्ट करें</string>
+    <string name="settings_sources_trust">सर्टिफ़िकेट न जाँचें</string>
+    <string name="settings_sources_untrust">सर्टिफ़िकेट जाँचें</string>
     <string name="remote_lan_scan">फ़ोन को उसी Wi-Fi से जोड़ें जिससे यह डिवाइस जुड़ा है और कोड स्कैन करें। इंटरनेट की ज़रूरत नहीं है।</string>
     <string name="remote_lan_expired">कोड की समय सीमा समाप्त हो गई। नया कोड लें।</string>
     <string name="remote_other_network">फ़ोन दूसरे नेटवर्क पर है</string>

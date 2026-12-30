@@ -24,7 +24,9 @@ internal sealed interface ImportView {
 
     /** [more]: films and shows go on loading after the channels. */
     data class Done(val summary: String?, val more: Boolean) : ImportView
-    data class Failed(val reason: String) : ImportView
+
+    /** [offersTrust]: only the server's certificate is in the way, and it may be let through. */
+    data class Failed(val reason: String, val offersTrust: Boolean) : ImportView
 }
 
 /**
@@ -37,6 +39,9 @@ internal interface PlaylistImport {
     fun start(draft: PlaylistDraft)
     fun cancel()
     fun reset()
+
+    /** The same playlist again, whatever its server's certificate. */
+    fun trust()
 }
 
 private fun choice(on: Boolean) = if (on) SyncScopeChoice.Later else SyncScopeChoice.Off
@@ -51,7 +56,7 @@ internal class SettingsImport(private val vm: SettingsViewModel) : PlaylistImpor
             SettingsViewModel.ImportState.Idle -> ImportView.Idle
             SettingsViewModel.ImportState.Running -> ImportView.Running(display?.primaryText(), display?.detailText())
             is SettingsViewModel.ImportState.Success -> ImportView.Done(s.counts.summaryText(), s.remainder.hasAny)
-            is SettingsViewModel.ImportState.Failed -> ImportView.Failed(s.failure.displayText())
+            is SettingsViewModel.ImportState.Failed -> ImportView.Failed(s.failure.displayText(), s.offersTrust)
         }
     }
 
@@ -70,6 +75,7 @@ internal class SettingsImport(private val vm: SettingsViewModel) : PlaylistImpor
 
     override fun cancel() = vm.cancelImport()
     override fun reset() = vm.resetImport()
+    override fun trust() = vm.importTrusting()
 }
 
 internal class SetupImport(private val vm: SetupViewModel) : PlaylistImport {
@@ -83,7 +89,7 @@ internal class SetupImport(private val vm: SetupViewModel) : PlaylistImport {
             SourceImporter.ImportState.Running, is SourceImporter.ImportState.NeedPassword ->
                 ImportView.Running(display?.primaryText(), display?.detailText())
             is SourceImporter.ImportState.Success -> ImportView.Done(s.counts?.summaryText(), s.remainder.hasAny)
-            is SourceImporter.ImportState.Failed -> ImportView.Failed(s.failure.displayText())
+            is SourceImporter.ImportState.Failed -> ImportView.Failed(s.failure.displayText(), s.offersTrust)
         }
     }
 
@@ -102,4 +108,5 @@ internal class SetupImport(private val vm: SetupViewModel) : PlaylistImport {
 
     override fun cancel() = vm.cancelImport()
     override fun reset() = vm.reset()
+    override fun trust() = vm.importTrusting()
 }

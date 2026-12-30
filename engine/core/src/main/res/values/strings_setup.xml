@@ -589,6 +589,9 @@
     <string name="setup_card_type_line">Xtream, M3U</string>
     <string name="sync_error_rate_limited">Too many requests to this server. It asks to try again later.</string>
     <string name="setup_error_secure">The secure connection to the server failed. Check the date and time on this device</string>
+    <string name="setup_trust_server">Connect without checking</string>
+    <string name="settings_sources_trust">Skip certificate check</string>
+    <string name="settings_sources_untrust">Check the certificate</string>
     <string name="setup_m3u_content">What is in it</string>
     <string name="setup_m3u_content_desc">Auto sorts by file type and group: channels, movies, series</string>
     <string name="remote_lan_scan">Scan the code with your phone. The phone must be on the same Wi-Fi</string>

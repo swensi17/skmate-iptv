@@ -276,6 +276,9 @@
     <string name="storage_allow_files">Povolit přístup k souborům</string>
     <string name="sync_error_rate_limited">Na tento server jde příliš mnoho požadavků. Žádá o pokus později.</string>
     <string name="setup_error_secure">Zabezpečené spojení se serverem se nezdařilo. Zkontrolujte datum a čas na tomto zařízení</string>
+    <string name="setup_trust_server">Připojit bez ověření</string>
+    <string name="settings_sources_trust">Neověřovat certifikát</string>
+    <string name="settings_sources_untrust">Ověřovat certifikát</string>
     <string name="remote_lan_scan">Připojte telefon ke stejné Wi-Fi jako toto zařízení a naskenujte kód. Internet není potřeba.</string>
     <string name="remote_lan_expired">Platnost kódu vypršela. Vezměte si nový.</string>
     <string name="remote_other_network">Telefon v jiné síti</string>

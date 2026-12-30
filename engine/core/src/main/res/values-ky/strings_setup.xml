@@ -329,6 +329,9 @@
     <string name="setup_card_type_line">Xtream, M3U</string>
     <string name="sync_error_rate_limited">Серверге суроо-талап өтө көп. Ал кийинчерээк кирүүнү суранат.</string>
     <string name="setup_error_secure">Сервер менен корголгон байланыш түзүлгөн жок. Бул түзмөктөгү күн менен убакытты текшериңиз</string>
+    <string name="setup_trust_server">Текшербей туташуу</string>
+    <string name="settings_sources_trust">Сертификатты текшербөө</string>
+    <string name="settings_sources_untrust">Сертификатты текшерүү</string>
     <string name="setup_m3u_content">Плейлистте эмне бар</string>
     <string name="setup_m3u_content_desc">“Авто” файлдын түрү жана тобу боюнча өзү бөлөт: каналдар, фильмдер, сериалдар</string>
     <string name="remote_lan_scan">Телефон камерасын кодго буруңуз. Телефон ошол эле Wi-Fi’да болушу керек</string>

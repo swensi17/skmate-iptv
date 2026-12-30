@@ -307,6 +307,10 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     Spacer(Modifier.height(30.mpx))
                     Row(horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
                         tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_back), onClick = { showAdd = false; vm.resetImport() })
+                        if (s.offersTrust) {
+                            val label = stringResource(R.string.setup_trust_server)
+                            tv.own.owntv.ui.stage.StageButton(label, onClick = vm::importTrusting)
+                        }
                         tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_sources_try_again), onClick = { vm.resetImport() }, modifier = Modifier.focusRequester(errorFocus), tinted = true)
                     }
                 }
@@ -508,7 +512,8 @@ private fun SourceRow(
         else -> null
     }
     val back = rowFocus ?: remember { FocusRequester() }
-    val actions = if (isDeleting) emptyList() else listOf(
+    val trust = trustAction(source)
+    val actions = if (isDeleting) emptyList() else listOfNotNull(
         // Off without deleting, first: what someone with two playlists comes here for.
         StageAction(
             if (hidden) OwnTVIcon.PLAYLIST else OwnTVIcon.EYE_OFF,
@@ -524,6 +529,7 @@ private fun SourceRow(
             if (syncState.isActive) onCancelSync else onResync,
         ),
         StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_sources_clean_names), onCleanNames),
+        trust,
         StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true),
     )
     var menu by remember { mutableStateOf(false) }

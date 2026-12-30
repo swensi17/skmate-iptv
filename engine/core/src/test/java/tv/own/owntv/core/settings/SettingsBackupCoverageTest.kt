@@ -39,6 +39,8 @@ class SettingsBackupCoverageTest {
         "playlist_hidden",
         // Which playlists are libraries of films, by the same ids.
         "playlist_libraries",
+        // Playlists whose certificate the viewer does not have checked: by the same ids, and to be accepted anew.
+        "playlist_trusted",
         // This device's acceptance of the terms: a restored device is asked itself.
         "terms_accepted_version",
         // Backed up in their own BackupManager blocks, remapped to this device's playlists / EPG sources.

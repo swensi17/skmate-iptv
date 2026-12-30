@@ -329,6 +329,9 @@
     <string name="setup_card_type_line">Xtream, M3U</string>
     <string name="sync_error_rate_limited">Ба сервер дархост аз ҳад зиёд аст. Он мехоҳад, ки баъдтар биёед.</string>
     <string name="setup_error_secure">Пайвасти ҳифзшуда бо сервер нашуд. Сана ва вақти ин дастгоҳро санҷед</string>
+    <string name="setup_trust_server">Бе санҷиш пайваст кардан</string>
+    <string name="settings_sources_trust">Сертификатро насанҷидан</string>
+    <string name="settings_sources_untrust">Сертификатро санҷидан</string>
     <string name="setup_m3u_content">Дар плейлист чӣ ҳаст</string>
     <string name="setup_m3u_content_desc">Худкор аз рӯи навъи файл ва гурӯҳ худаш ҷудо мекунад: каналҳо, филмҳо, сериалҳо</string>
     <string name="remote_lan_scan">Камераи телефонро ба код рост кунед. Телефон бояд дар ҳамон Wi-Fi бошад</string>

@@ -268,6 +268,9 @@
     <string name="storage_allow_files">ফাইলে অ্যাক্সেস দিন</string>
     <string name="sync_error_rate_limited">এই সার্ভারে খুব বেশি অনুরোধ। পরে আবার চেষ্টা করতে বলছে।</string>
     <string name="setup_error_secure">সার্ভারের সঙ্গে নিরাপদ সংযোগ হয়নি। এই ডিভাইসের তারিখ ও সময় দেখুন</string>
+    <string name="setup_trust_server">যাচাই ছাড়া সংযোগ করুন</string>
+    <string name="settings_sources_trust">সার্টিফিকেট যাচাই করবেন না</string>
+    <string name="settings_sources_untrust">সার্টিফিকেট যাচাই করুন</string>
     <string name="remote_lan_scan">ফোনটি এই ডিভাইসের একই Wi-Fi-এ যুক্ত করুন এবং কোডটি স্ক্যান করুন। ইন্টারনেট লাগবে না।</string>
     <string name="remote_lan_expired">কোডের মেয়াদ শেষ। নতুন কোড নিন।</string>
     <string name="remote_other_network">ফোন অন্য নেটওয়ার্কে</string>

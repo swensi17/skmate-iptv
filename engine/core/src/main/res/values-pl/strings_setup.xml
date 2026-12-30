@@ -276,6 +276,9 @@
     <string name="storage_allow_files">Zezwól na dostęp do plików</string>
     <string name="sync_error_rate_limited">Zbyt wiele żądań do tego serwera. Prosi o próbę później.</string>
     <string name="setup_error_secure">Bezpieczne połączenie z serwerem nie powiodło się. Sprawdź datę i godzinę na tym urządzeniu</string>
+    <string name="setup_trust_server">Połącz bez sprawdzania</string>
+    <string name="settings_sources_trust">Nie sprawdzaj certyfikatu</string>
+    <string name="settings_sources_untrust">Sprawdzaj certyfikat</string>
     <string name="remote_lan_scan">Połącz telefon z tą samą siecią Wi-Fi co to urządzenie i zeskanuj kod. Internet nie jest potrzebny.</string>
     <string name="remote_lan_expired">Kod wygasł. Weź nowy.</string>
     <string name="remote_other_network">Telefon w innej sieci</string>

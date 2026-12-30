@@ -264,6 +264,9 @@
     <string name="storage_allow_files">ファイルへのアクセスを許可</string>
     <string name="sync_error_rate_limited">このサーバーへのリクエストが多すぎます。後でもう一度お試しください。</string>
     <string name="setup_error_secure">サーバーへの安全な接続ができませんでした。この機器の日付と時刻を確認してください</string>
+    <string name="setup_trust_server">確認せずに接続</string>
+    <string name="settings_sources_trust">証明書を確認しない</string>
+    <string name="settings_sources_untrust">証明書を確認する</string>
     <string name="remote_lan_scan">スマートフォンをこの端末と同じWi-Fiに接続し、コードを読み取ってください。インターネットは不要です。</string>
     <string name="remote_lan_expired">コードの有効期限が切れました。新しいコードを取得してください。</string>
     <string name="remote_other_network">スマートフォンは別のネットワーク</string>

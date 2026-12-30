@@ -242,7 +242,13 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 onBack = { step = Step.ADD_CONTENT },
                 showDefaultToggle = false, // first playlist in setup: nothing to be "default" over yet
             )
-            Step.IMPORTING -> ImportProgressStep(
+            Step.IMPORTING -> if ((importState as? SourceImporter.ImportState.Failed)?.offersTrust == true) {
+                UntrustedServerStep(
+                    onTrust = vm::importTrusting,
+                    onRetry = { vm.reset(); step = importOrigin },
+                    onCancel = { vm.cancelImport(); step = importOrigin },
+                )
+            } else ImportProgressStep(
                 state = importState,
                 progress = progress,
                 name = importName,
@@ -848,6 +854,18 @@ private fun ImportProgressStep(
         )
     }
 }
+
+/** The server's certificate was refused: the date to check, or the playlist added without that check. */
+@Suppress("FunctionNaming")
+@Composable
+private fun UntrustedServerStep(onTrust: () -> Unit, onRetry: () -> Unit, onCancel: () -> Unit) = WizardFrame(
+    step = WizardStep.PLAYLIST,
+    title = stringResource(R.string.setup_import_failed),
+    sub = stringResource(R.string.setup_error_secure),
+    back = WizardAction(stringResource(R.string.common_back), onCancel),
+    extraLeft = listOf(WizardAction(stringResource(R.string.setup_trust_server), onTrust)),
+    next = WizardAction(stringResource(R.string.setup_try_again_caps), onRetry, rememberFirstFocus()),
+)
 
 /**
  * The guide row's line on the last step. A playlist usually brings its guide along (its own, or the

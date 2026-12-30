@@ -329,6 +329,9 @@
     <string name="setup_card_type_line">Xtream, M3U</string>
     <string name="sync_error_rate_limited">Serverga soʻrovlar juda koʻp. U keyinroq kirishni soʻrayapti.</string>
     <string name="setup_error_secure">Server bilan himoyalangan ulanish oʻrnatilmadi. Shu qurilmadagi sana va vaqtni tekshiring</string>
+    <string name="setup_trust_server">Tekshirmasdan ulanish</string>
+    <string name="settings_sources_trust">Sertifikatni tekshirmaslik</string>
+    <string name="settings_sources_untrust">Sertifikatni tekshirish</string>
     <string name="setup_m3u_content">Pleylistda nima bor</string>
     <string name="setup_m3u_content_desc">“Avto” fayl turi va guruhiga qarab oʻzi ajratadi: kanallar, filmlar, seriallar</string>
     <string name="remote_lan_scan">Telefon kamerasini kodga tuting. Telefon oʻsha Wi-Fi da boʻlishi kerak</string>

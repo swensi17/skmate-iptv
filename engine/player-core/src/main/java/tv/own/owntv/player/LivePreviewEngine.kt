@@ -732,10 +732,15 @@ class LivePreviewEngine(
         val refused = url in SYSTEM_REFUSED
         val choice = LivePlayerChoice.effective(context, url)
         if (!refused && choice == LivePlayerChoice.SYSTEM) return true
+        // libVLC has no way past a bad certificate the viewer accepted for this playlist; the system player has.
+        if (!refused && (url in pastCertificate || streamingHttp.trusted.isUnverified(url))) return true
         // Its libraries may still be on their way, or never come: the channel does not wait for them.
         if (!SharedLibVlc.usable(context)) return true
         return !refused && choice == LivePlayerChoice.AUTO && AutoPlayer.system(tunnelOn, url in systemMemory, SharedLibVlc.fontsReady)
     }
+
+    /** Channels libVLC could not open on a server whose certificate need not be good: the system player tries them. */
+    private val pastCertificate = HashSet<String>()
 
     // Tunneled playback, the viewer's choice and off by default. libVLC cannot tunnel, so while it is on the
     // full-screen picture goes to the system player; a viewer who picked libVLC keeps libVLC.
@@ -1570,6 +1575,11 @@ class LivePreviewEngine(
         if (gaveUp) return
         // Off screen nothing reconnects: a reopen there played sound from an app the viewer had left.
         if (backgrounded) { lostWhileAway = true; return }
+        if (!onExo && !hasPlayed && url !in SYSTEM_REFUSED && streamingHttp.trusted.covers(url) && pastCertificate.add(url)) {
+            LiveDiagnosticsLog.event("not opened ($why), its server is trusted: the system player tries it")
+            open(url)
+            return
+        }
         silentServer.lost()
         val now = SystemClock.elapsedRealtime()
         if (reconnects == 0) droppedAt = now
