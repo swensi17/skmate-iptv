@@ -42,10 +42,6 @@ import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 
-private const val CHIP_MS = 160
-private const val FADE_MS = 140
-private val FadeWidth = 28.dp
-
 /** The names are stored: add, never rename. */
 internal enum class ChipSize { SMALL, NORMAL, LARGE }
 
