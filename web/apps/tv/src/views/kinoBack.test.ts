@@ -27,9 +27,11 @@ vi.mock("../state/kino", async (original) => ({ ...(await original<typeof import
 
 const proto = TestNode.prototype as unknown as Record<string, unknown>, had = { setAttribute: proto.setAttribute, addEventListener: proto.addEventListener };
 const until = (what: () => unknown) => vi.waitFor(() => { if (!what()) throw new Error("not yet"); }, { timeout: 4000, interval: 5 });
-const press = async (id: string) => { await until(() => find(root, id)); const n = find(root, id) as Live; for (const type of ["click", "Click"]) n.on?.[type]?.call(n, { type }); };
+/** Preact names an event as the engine does when it knows it there, else as it is written. */
+const fire = (n: Live, names: string[], e: object = {}) => { for (const type of names) n.on?.[type]?.call(n, { type, ...e }); };
+const press = async (id: string) => { await until(() => find(root, id)); fire(find(root, id) as Live, ["click", "Click"]); };
 
-describe("back from a studio in the library", () => {
+describe("the library under the remote", () => {
   beforeEach(() => {
     near.length = focused.length = 0;
     vi.stubGlobal("window", { addEventListener: () => undefined, removeEventListener: () => undefined });
@@ -39,19 +41,39 @@ describe("back from a studio in the library", () => {
     proto.setAttribute = function (this: Live, k: string, v: string) { (this.attrs ??= {})[k] = v; };
     proto.addEventListener = function (this: Live, k: string, f: (e: unknown) => void) { (this.on ??= {})[k] = f; };
     Object.assign(proto, { querySelector: () => null, querySelectorAll: () => [], closest: () => null, getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) });
+    Object.defineProperty(proto, "children", { configurable: true, get(this: TestNode) { return this.childNodes; } });
     root = (document as unknown as { createElement: (n: string) => TestNode }).createElement("div");
   });
   afterEach(() => {
     render(null, root as unknown as Element);
     vi.unstubAllGlobals();
     Object.assign(proto, had);
-    for (const k of ["querySelector", "querySelectorAll", "closest", "getBoundingClientRect"]) delete proto[k];
+    for (const k of ["querySelector", "querySelectorAll", "closest", "getBoundingClientRect", "children"]) delete proto[k];
   });
 
-  it("finds the tile it was opened by, however far down its row stands", async () => {
+  const open = async () => {
     const { KinoView } = await import("./KinoView");
     const none = () => undefined;
     render(h(KinoView as never, { marked: () => false, anyMarked: false, own: null, lists: [], onSources: none, continued: [], onOpen: none, onContinue: none } as never), root as unknown as Element);
+  };
+
+  it("the page itself is moved by ▼ from row to row, and a held arrow holds the pictures back", async () => {
+    const { logoGate } = await import("@skmate/ui");
+    await open();
+    await until(() => find(root, "kn-r0-f0"));
+    const screen = root.childNodes[0] as Live, page = screen.childNodes.find((x) => "scrollTop" in x) as unknown as { scrollTop: number; offsetTop: number };
+    page.offsetTop = 190;
+    fire(screen, ["keydown", "KeyDown"], { keyCode: 40, repeat: true });
+    fire(screen, ["focusin", "FocusIn"], { target: { closest: () => ({ offsetTop: 990 }) } });
+    expect(page.scrollTop).toBe(788);
+    const go = vi.fn();
+    logoGate.request("http://x.example/held.jpg", go);
+    expect(go).not.toHaveBeenCalled();
+    await until(() => go.mock.calls.length === 1);
+  });
+
+  it("finds the tile it was opened by, however far down its row stands", async () => {
+    await open();
     const tile = "kn-studios-big";
     await until(() => find(root, "kn-r0-f0") && near.length >= 5);
     expect(find(root, tile)).toBeNull(); // far below: not made yet
