@@ -67,6 +67,7 @@ internal class KinoPlace {
 
     /** The card the cursor was on, else the first one; the search when there is none. */
     suspend fun land() {
+        android.util.Log.w("KinoTry", "land at=$at held=$held touched=$isTouched")
         repeat(TRIES) { i ->
             withFrameNanos { }
             if (at != null && takes(card)) return
@@ -84,6 +85,7 @@ internal class KinoPlace {
         head = now
         val isOnTop = list.beginsWith(was)
         val isChanged = now != null && was != null && now != was
+        android.util.Log.w("KinoTry", "headed $was -> $now card=$card changed=$isChanged top=$isOnTop i=${list.firstVisibleItemIndex} touched=$isTouched isHeld=$isHeld at=$at held=$held")
         if (!isChanged || !isOnTop) return
         // The cursor may be in the menu by now: it comes back to the new first card then.
         val to = card?.takeIf { !isTouched }?.let { now + DIVIDER + it }
@@ -96,6 +98,7 @@ internal class KinoPlace {
     private suspend fun move(to: String) {
         repeat(TRIES) {
             withFrameNanos { }
+            android.util.Log.w("KinoTry", "move $to held=$held at=$at i=${list.firstVisibleItemIndex} touched=$isTouched")
             if (held == to || isTouched) return
             at = to
             takes(card)
