@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Channel } from "@skmate/core";
-import { answerOf, chosen, drawable, hasHomeRow, hasTiles, markOf, MAX_TILES, OWN_PICTURES, ratioOf, tilesOf } from "./homeRow";
+import { answerOf, chosen, drawable, hasHomeRow, hasTiles, markOf, MAX_TILES, OWN_PICTURES, PLAYING_MS, ratioOf, tilesOf, waitFor } from "./homeRow";
 
 const ch = (n: number, logo: string | null = `http://l.tv/${n}.png`) => ({ id: String(n), name: `Канал ${n}`, url: `http://p.tv/user/secret/${n}`, group: "", logo }) as unknown as Channel;
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -41,6 +41,14 @@ describe("the row on the Samsung home screen", () => {
     expect(hasTiles("")).toBe(false);
     expect(hasTiles(JSON.stringify({ sections: [] }))).toBe(false);
     expect(hasTiles(JSON.stringify({ sections: [{ tiles: tilesOf([ch(1)], () => null) }] }))).toBe(true);
+  });
+  it("goes to the TV beside a playing channel too, and never sooner than ten minutes after the last", () => {
+    const now = 10_000_000;
+    expect(waitFor(true, true, 0, now)).toBe(PLAYING_MS);
+    expect(waitFor(true, false, 0, now)).toBe(5_000);
+    expect(waitFor(true, true, now - 60_000, now)).toBe(540_000);
+    expect(waitFor(true, false, now + 9_000_000, now)).toBe(600_000); // the TV's clock was set back
+    expect(waitFor(false, true, now, now)).toBe(0);
   });
   it("is there only in the package with the service", () => {
     vi.stubGlobal("tizen", { application: { launchAppControl: () => undefined } });
