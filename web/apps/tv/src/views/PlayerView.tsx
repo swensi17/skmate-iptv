@@ -824,6 +824,7 @@ export function PlayerView(p: Props) {
       : askSound ? [{ id: "tb-audio", icon: "volume_high" as IconName, glyph: "audio" as const, label: t("pfAudio"), run: askSound }] : []),
     ...(showSubtitleTile(subList) ? [{ id: "tb-subs", icon: "info" as IconName, glyph: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
     ...(at.now ? [{ id: "tb-about", icon: "info" as IconName, label: t("sa_settings_live_key_action_describe"), run: () => setDialog("about") }] : []),
+    { id: "tb-search", icon: "search", label: t("navSearch"), run: () => { hide(); p.onGo("search"); } },
     { id: "tb-library", icon: "movies", label: t("tbLibrary"), run: () => { hide(); p.onGo("kino"); } },
     ...(p.onOpenSettings ? [{ id: "tb-settings", icon: "settings" as IconName, label: t("navSettings"), run: () => { hide(); p.onOpenSettings?.(); } }] : []),
     ...(canPip ? [{ id: "tb-mini", icon: "pip" as IconName, label: t("tbMini"), run: () => { hide(); pip(); } }] : []),

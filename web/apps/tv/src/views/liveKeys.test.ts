@@ -34,6 +34,10 @@ describe("live keys (Settings > Remote buttons)", () => {
     expect(LIVE_JOB_TILES.library).toBe("tb-library");
     expect(PLAYER_TILES.filter((x) => x.id === "tb-library")).toHaveLength(1);
   });
+  it("the search is in reach of the player too, by a button and by a key (#6501)", () => {
+    expect(liveKeyJob({ up: "navSearch" }, "up")).toBe("search");
+    expect(PLAYER_TILES.some((x) => x.id === LIVE_JOB_TILES.search)).toBe(true);
+  });
   it("applies with the controls hidden, and on the info for OK and the sideways arrows only", () => {
     expect(liveKeyFree(false, "info", "up")).toBe(true);
     expect(liveKeyFree(true, "info", "ok")).toBe(true);

@@ -25,6 +25,7 @@ import { PosterViewer, ProgDetails } from "./ProgrammeArt";
 import { hasLines } from "./dayLines";
 import { GuideSide } from "./GuideSide";
 import { categoryList, rememberLivePlace } from "./LiveView";
+import { panelList } from "../state/panelList";
 import { GroupIcon, StageIcon } from "./GroupIcon";
 import { createOkHold } from "../okHold";
 import { ChannelMenu } from "./ChannelMenu";
@@ -234,7 +235,12 @@ export function PlayerPanel(p: {
     return has(p.playing.group) ? p.playing.group : all;
   }, []);
   const [catKey, setCatKey] = useState<string>(initialKey);
-  const [list, setList] = useState<readonly Channel[]>(history ? p.recents : whole ?? p.channels);
+  const [list, setList] = useState<readonly Channel[]>(() => {
+    if (history) return p.recents;
+    if (whole) return whole;
+    const open = panelList(p.channels, p.playing, initialKey, cats);
+    return open === p.channels ? open : inOrder(open);
+  });
   // A channel hidden, renamed or given a logo from its menu here: the list on screen follows the playlist.
   const catalogWas = useRef(p.catalog);
   useEffect(() => {
