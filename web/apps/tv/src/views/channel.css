@@ -49,10 +49,11 @@ button.row.ch .redge .tag > svg { flex: none; margin-right: 6px; }
 /* ---------- The channel's menu (long OK on a row) ---------- */
 
 /* As Android's channel menu: the wash over the whole stage, a menu card (ui.css .st-menu, 640 wide) in the middle.
-   The layer fades (opacity only); a click outside it closes it. */
+   A click outside it closes it. */
 .ch-menu, .ch-sched { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 40; }
-.ch-menu { display: flex; align-items: center; justify-content: center; background: var(--st-scrim); animation: st-fade-in var(--st-popup-ms) linear both; }
-.ch-menu.out { animation: st-fade-out var(--st-popup-ms) linear both; }
+.ch-menu { display: flex; align-items: center; justify-content: center; background: var(--st-scrim); }
+.ch-menu.out { background: none; }
+.ch-menu.out .ch-menu-panel { animation: st-fade-out 100ms linear both; }
 .ch-menu-panel { width: 640px; max-height: 1000px; }
 .ch-menu-head .logo { flex: none; display: block; width: 70px; height: 50px; border-radius: var(--st-r-focus); font-size: 20px; }
 .ch-menu-head img.logo { padding: 4px; object-fit: contain; }

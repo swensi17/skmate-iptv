@@ -20,18 +20,19 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .spinner { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* A screen enters with a short fade and slide, the same 260 ms as the Android panels. */
-.screen { animation: enter var(--enter-ms) cubic-bezier(.2, 0, 0, 1) both; }
+/* A screen enters with a short slide, solid: a see-through layer as large as the screen is what a weak TV cannot carry. */
+.screen { animation: rise 140ms cubic-bezier(.2, 0, 0, 1) backwards; }
+@keyframes rise { from { transform: translateY(12px); } to { transform: none; } }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
-.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 10; animation: fade var(--enter-ms) linear both; }
-.dialog { width: 760px; padding: 48px; border-radius: var(--st-r-focus); background: var(--panel); color: var(--text); animation: enter var(--enter-ms) cubic-bezier(.2, 0, 0, 1) both; }
+.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.dialog { width: 760px; padding: 48px; border-radius: var(--st-r-focus); background: var(--panel); color: var(--text); animation: enter 140ms cubic-bezier(.2, 0, 0, 1) backwards; }
 .dialog-title { font-size: 36px; font-weight: 700; margin-bottom: 16px; }
 .dialog-body { font-size: 26px; color: var(--muted); margin-bottom: 40px; overflow-wrap: anywhere; }
 .dialog-actions { display: flex; gap: 16px; justify-content: flex-end; }
 .dialog-actions .btn, .dialog-title { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 /* "Only notify": a line at the top of any screen, the picture keeps going. */
-.toast { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-radius: var(--st-r-focus); background: var(--panel); color: var(--text); font-size: 24px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); animation: fade-in 200ms linear both; }
+.toast { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-radius: var(--st-r-focus); background: var(--panel); color: var(--text); font-size: 24px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); animation: fade-in 140ms linear backwards; }
 /* A programme with a reminder: a bell before its title. */
 .block.rem { gap: 8px; }
 .block .bell, .tag .bell { flex: none; }
@@ -55,7 +56,7 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .row:focus .star { color: var(--focus-text); }
 
 /* A setting is one full line: the name on the left, the choices on the right. */
-.srow { display: flex; align-items: center; gap: 20px; width: 100%; min-height: 96px; padding: 12px 28px; border: 0; border-radius: var(--st-r-focus); background: none; color: var(--text); font-family: var(--font); text-align: left; outline: none; cursor: pointer; transition: background-color 120ms linear, color 120ms linear; }
+.srow { display: flex; align-items: center; gap: 20px; width: 100%; min-height: 96px; padding: 12px 28px; border: 0; border-radius: var(--st-r-focus); background: none; color: var(--text); font-family: var(--font); text-align: left; outline: none; cursor: pointer; }
 .srow-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .srow-title { font-size: 28px; font-weight: 700; }
 .srow-hint { font-size: 20px; font-weight: 500; color: var(--muted); }
@@ -98,7 +99,7 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .sport h2 { margin: 0 0 12px; }
 .sport .toolbar { margin-bottom: 16px; }
 .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-.filter { height: 56px; padding: 0 24px; border: 0; border-radius: var(--st-r-focus); background: var(--control); color: var(--muted); font: 700 22px var(--font); outline: none; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; transition: background-color 120ms linear, color 120ms linear; }
+.filter { height: 56px; padding: 0 24px; border: 0; border-radius: var(--st-r-focus); background: var(--control); color: var(--muted); font: 700 22px var(--font); outline: none; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; }
 .filter .count { font-weight: 500; opacity: .75; }
 .filter[aria-pressed="true"] { color: var(--text); background: var(--selected); }
 .filter:focus { background: var(--focus-fill); color: var(--focus-text); box-shadow: none; }
@@ -106,15 +107,15 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 /* Sheets from the edge (settings; in the player: settings on the left, channels on the right). */
 .drawer-scrim { justify-content: flex-start; align-items: stretch; }
 .drawer { height: 100%; background: var(--panel); color: var(--text); padding: 40px 32px; overflow: hidden; }
-.drawer-right { margin-left: auto; animation: from-right var(--enter-ms) cubic-bezier(.2, 0, 0, 1) both; }
-.drawer-left { margin-right: auto; animation: from-left var(--enter-ms) cubic-bezier(.2, 0, 0, 1) both; }
+.drawer-right { margin-left: auto; animation: from-right 160ms cubic-bezier(.2, 0, 0, 1) backwards; }
+.drawer-left { margin-right: auto; animation: from-left 160ms cubic-bezier(.2, 0, 0, 1) backwards; }
 @keyframes from-right { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes from-left { from { transform: translateX(-100%); } to { transform: none; } }
 .drawer-title { font-size: 40px; font-weight: 700; margin: 0 0 28px 12px; }
 .drawer-head { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
 .drawer-head .drawer-title { margin: 0; }
 .drawer-body { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
-.menu-row { display: flex; align-items: center; gap: 24px; width: 100%; height: 84px; padding: 0 20px; border: 0; border-radius: var(--st-r-focus); background: none; color: var(--text); font: 700 28px var(--font); text-align: left; outline: none; cursor: pointer; transition: background-color 120ms linear, color 120ms linear; }
+.menu-row { display: flex; align-items: center; gap: 24px; width: 100%; height: 84px; padding: 0 20px; border: 0; border-radius: var(--st-r-focus); background: none; color: var(--text); font: 700 28px var(--font); text-align: left; outline: none; cursor: pointer; }
 .menu-row:focus { background: var(--focus-fill); color: var(--focus-text); }
 .menu-row .grow { flex: 1; }
 .drawer .srow { min-height: 88px; padding: 10px 20px; }
@@ -137,7 +138,7 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 /* Guide: names on the left, three hours of programmes across. */
 .guide { display: flex; flex-direction: column; }
 .mark { position: absolute; top: 6px; transform: translateX(-50%); }
-.block { position: absolute; top: 0; height: 76px; padding: 0 14px; display: flex; align-items: center; border: 0; border-radius: var(--st-r-focus); background: var(--control); color: var(--text); font: 600 21px var(--font); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; cursor: pointer; transition: background-color 120ms linear, color 120ms linear; }
+.block { position: absolute; top: 0; height: 76px; padding: 0 14px; display: flex; align-items: center; border: 0; border-radius: var(--st-r-focus); background: var(--control); color: var(--text); font: 600 21px var(--font); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; cursor: pointer; }
 /* A past programme the provider keeps: a clock mark at its start says OK plays the recording. */
 .block.arch { padding-left: 34px; }
 .block.arch::before { content: ""; position: absolute; left: 12px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid currentColor; opacity: .7; }
@@ -207,16 +208,14 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .link-form .row-actions { display: flex; gap: 16px; }
 .link-form .row-actions .btn { flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: start; gap: 4px; height: auto; padding: 16px 20px; }
 .link-form .row-actions small { display: block; font-size: 20px; font-weight: 400; opacity: .75; }
-.drawer-scrim.closing { animation: fade-out var(--exit-ms, 220ms) linear both; }
-.drawer.out.drawer-right { animation: to-right var(--exit-ms, 220ms) cubic-bezier(.4, 0, 1, 1) both; }
-.drawer.out.drawer-left { animation: to-left var(--exit-ms, 220ms) cubic-bezier(.4, 0, 1, 1) both; }
+.drawer-scrim.closing { background: none; }
+.drawer.out.drawer-right { animation: to-right 160ms cubic-bezier(.4, 0, 1, 1) both; }
+.drawer.out.drawer-left { animation: to-left 160ms cubic-bezier(.4, 0, 1, 1) both; }
 @keyframes to-right { to { transform: translateX(100%); } }
 @keyframes to-left { to { transform: translateX(-100%); } }
 @keyframes fade-out { to { opacity: 0; } }
 
-/* Player: a smooth entrance (none for a picture that comes over from the window), the spinner fades in after a beat so a quick open does not flash it. */
-.player { animation: fade-in 260ms linear both; }
-.player.over { animation: none; }
+/* Player: there at once, the spinner fades in after a beat so a quick open does not flash it. */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .spinner { opacity: 0; transition: opacity 220ms linear 180ms; pointer-events: none; }
 .spinner.on, .spinner.small { opacity: 1; }
@@ -252,7 +251,7 @@ img.logo { object-fit: contain; padding: 4px; border-radius: var(--st-r-focus); 
 .tag.arch { background: var(--control); color: var(--text); }
 
 /* The first run: a full-screen frame with the wordmark and the numbered steps, the step in the middle. */
-.wizard { position: absolute; inset: 0; z-index: 30; background: var(--page); display: flex; flex-direction: column; align-items: center; animation: fade-in 260ms linear both; }
+.wizard { position: absolute; inset: 0; z-index: 30; background: var(--page); display: flex; flex-direction: column; align-items: center; }
 .btn.primary { background: var(--control); color: var(--text); }
 .btn.primary:focus { background: var(--focus-fill); color: var(--focus-text); }
 
@@ -381,18 +380,11 @@ button.sc-now:not(:focus) { color: var(--text); }
 .redge .tag { display: flex; align-items: center; gap: 6px; font-size: 20px; padding: 2px 10px; margin-top: auto; }
 
 /* The guide as on a box: the picture and what is on above, the time scale and the rows under it. */
-.guide { animation: enter var(--enter-ms) cubic-bezier(.2, 0, 0, 1) both; }
+.guide { animation: rise 140ms cubic-bezier(.2, 0, 0, 1) backwards; }
 .gs-now { position: absolute; left: 0; top: 8px; font-size: 22px; font-weight: 700; color: var(--text); }
 .guide .block { background: rgba(255,255,255,.09); font-weight: 500; font-size: 22px; }
 .guide .block:focus { background: var(--focus-fill); color: var(--focus-text); }
 .guide .block.gap { color: var(--dim); background: rgba(255,255,255,.05); pointer-events: none; }
-
-/* The player's side lists slide as the menu does, also when the page has measured slow frames: a slide is a transform
-   only, cheap even beside a playing video, and a panel that jumps in reads as a glitch. Only an explicit "off" in the
-   settings makes them instant. (Settings, popups and menus are the st-* layers of packages/ui/src/ui.css.) */
-:root[data-motion-pref="auto"] .drawer { animation-duration: 240ms !important; }
-:root[data-motion-pref="auto"] .drawer.out { animation-duration: 180ms !important; }
-:root[data-motion-pref="auto"] .drawer-scrim { animation-duration: 200ms !important; }
 
 /* Adding a playlist: each value is a row (what it is · what is filled in), OK opens the entry panel. */
 
