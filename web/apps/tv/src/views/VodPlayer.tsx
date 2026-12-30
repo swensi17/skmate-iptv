@@ -12,6 +12,7 @@ import { usePlayback } from "../state/usePlayback";
 import { useSite } from "../state/useSite";
 import { offlineNow } from "../platform/oldTv";
 import { clipOf, isClip } from "../state/kino";
+import { hallId, useSeen } from "../state/kinoSeen";
 import { mayGo, SKIP_WAIT_S, skipAt, useSkips } from "../state/skips";
 import { SiteFrame } from "./SiteFrame";
 import {
@@ -102,6 +103,7 @@ export function VodPlayer(p: Props) {
     log: p.settings.playbackLog, trackKey: itemKey, explain: true, nameTracks: true,
   }) };
   useEffect(() => { if (state === "playing") setBegun(true); if (state === "failed") p.onFailed?.(); }, [state]);
+  useSeen(video, hallId(p.item, p.trailer), state === "playing" && !paused && !site?.ad);
   const [pos, setPos] = useState(p.startMs);
   const [dur, setDur] = useState(0);
   const [shown, setShown] = useState(true);

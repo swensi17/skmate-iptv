@@ -204,7 +204,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     return own.length > 0 ? us.concat(own) : us;
   }, [hall, failed, owned, off, p.own]);
   const set = (x: Partial<KinoPick>) => { stood.pick = { ...pick, ...x }; setPickState(stood.pick); stood.top = 0; if (root.current) root.current.scrollTop = 0; };
-  const rows = useMemo(() => (films ? rowsOf(films, W, hall ? (off.indexOf("studios") < 0 ? hall : { ...hall, tubes: [] }) : undefined) : []), [films, hall, off]);
+  const rows = useMemo(() => (films ? rowsOf(films, W, hall ? { ...hall, tubes: off.indexOf("studios") < 0 ? hall.tubes ?? [] : [], top: (hall.top ?? []).filter((it) => off.indexOf(it.kino.s) < 0) } : undefined) : []), [films, hall, off]);
   const favs = useMemo<KinoRow | null>(() => {
     const items = films && p.anyMarked ? films.filter((it) => !it.kino.a && p.marked(it)).slice(0, 20) : [];
     return items.length > 0 ? { id: "favs", name: t("favorites"), look: "poster", items } : null;

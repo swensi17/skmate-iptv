@@ -6,6 +6,7 @@ import { askedTitles, plainName } from "./filmFacts";
 import { isAdultCategory } from "@skmate/core";
 import type { VodSource } from "./library";
 import { scoped } from "./scope";
+import { tenOf, topItems } from "./kinoTop";
 
 /*
  * The film hall every device has, whatever playlist is open: one list from SkMate's server, kept, and read again when it changed.
@@ -25,7 +26,7 @@ export interface KinoTile { id: string; name: string; pic: string; of: "studio" 
 export interface KinoTiles { id: string; name: string; look: "studio" | "tile" | "fan"; tiles: KinoTile[] }
 /** [group]: "ru" for the studios of the USSR and Russia, "kid" for those of children's films. */
 export interface KinoMark { id: string; name: string; pic: string; group?: string }
-export interface KinoHall { /** The categories the author filled: a channel, one of his own, or one of ours ("comedy") with something added. */ tubes?: KinoTube[]; /** The order of all categories, the hidden ones and the renamed, as the author set them. */ order?: string[]; hid?: string[]; names?: Record<string, string>; films: KinoItem[]; studios: KinoMark[]; sets: Array<{ id: string; name: string; look: string }> }
+export interface KinoHall { /** The categories the author filled: a channel, one of his own, or one of ours ("comedy") with something added. */ tubes?: KinoTube[]; /** The order of all categories, the hidden ones and the renamed, as the author set them. */ order?: string[]; hid?: string[]; names?: Record<string, string>; films: KinoItem[]; /** The most watched, in their places (kinoTop.ts). */ top?: KinoItem[]; studios: KinoMark[]; sets: Array<{ id: string; name: string; look: string }> }
 export type KinoOrder = "known" | "new" | "old" | "best" | "az";
 export interface KinoPick { type: "all" | "movies" | "series" | "toons" | "clips"; genre: string | null; decade: number | null; country: string | null; studio: string | null; set: string | null; /** A YouTube channel opened whole. */ tube?: string | null; from: string | null; /** A category of the viewer's own playlists, or [FAVS]. */ cat: string | null; order: KinoOrder }
 export const NO_PICK: KinoPick = { type: "all", genre: null, decade: null, country: null, studio: null, set: null, tube: null, from: null, cat: null, order: "known" };
@@ -85,7 +86,7 @@ const twoOf = (n: number): string => (n < 10 ? `0${n}` : String(n));
 export const lengthOf = (s: number): string => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${twoOf(m)}` : m}:${twoOf(s % 60)}`; };
 let kept: Promise<KinoHall> | null = null;
 const read = (text: string): KinoHall => {
-  const got = JSON.parse(text) as { films: KinoFilm[]; since?: number; studios?: string[][]; sets?: string[][]; tubes?: Array<{ id: string; n: string; c: number; g?: string[]; f?: string[]; v: Clip[] }>; rows?: string[]; hid?: string[]; names?: Record<string, string> };
+  const got = JSON.parse(text) as { films: KinoFilm[]; since?: number; top?: string[]; studios?: string[][]; sets?: string[][]; tubes?: Array<{ id: string; n: string; c: number; g?: string[]; f?: string[]; v: Clip[] }>; rows?: string[]; hid?: string[]; names?: Record<string, string> };
   const byId = new Map(got.films.map((f) => [f.id, f] as const));
   return {
     // A film the author chose himself is shown whatever its year.
@@ -93,6 +94,7 @@ const read = (text: string): KinoHall => {
     ...(got.rows ? { order: got.rows, hid: got.hid ?? [], names: got.names ?? {} } : {}),
     // The server says how old a film may be: the list itself is the same for every version of the app.
     films: got.films.filter((f) => f.y >= (got.since ?? 0) && f.id && f.n && f.p && urls(f).length > 0).map(toItem),
+    top: topItems(got.top, byId, toItem),
     studios: (got.studios ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, pic: x[2] ? `${MARKS}${x[0]}.png` : "", group: x[3] ?? "" })),
     sets: (got.sets ?? []).map((x) => ({ id: x[0] as string, name: x[1] as string, look: x[2] as string })),
   };
@@ -259,7 +261,7 @@ const twin = (it: KinoItem) => `${it.name.toLowerCase()}|${it.kino.y}`;
 /** From the middle of December to the middle of January. */
 const holidays = (d: Date) => (d.getMonth() === 11 && d.getDate() > 10) || (d.getMonth() === 0 && d.getDate() < 15);
 /** The rows of the first page: the ten, the studios, then genres, large pictures and collections between them. A film stands in one row only. */
-export function rowsOf(items: readonly KinoItem[], words: Record<string, string>, hall: Pick<KinoHall, "studios" | "sets" | "tubes" | "order" | "hid" | "names"> = { studios: [], sets: [] }, now = new Date()): Array<KinoRow | KinoTiles> {
+export function rowsOf(items: readonly KinoItem[], words: Record<string, string>, hall: Pick<KinoHall, "studios" | "sets" | "tubes" | "order" | "hid" | "names" | "top"> = { studios: [], sets: [] }, now = new Date()): Array<KinoRow | KinoTiles> {
   const all = ordered(items.filter((it) => !it.kino.a), "known"), used = new Set<string>(), rows: Array<KinoRow | KinoTiles> = [];
   // What the author put into a category stands there and in no other row of films.
   const shelves = new Map((hall.tubes ?? []).map((x) => [x.id, x] as const)), chosen = new Map<string, string>();
@@ -325,7 +327,9 @@ export function rowsOf(items: readonly KinoItem[], words: Record<string, string>
   const world = (it: KinoItem) => it.kino.s === "world";
   const adult = all.filter((it) => !toon(it)), main = adult.filter((it) => !world(it));
   /** What is looked for this week, of what is liked; without that knowledge the order of the liked stays. */
-  add("top", "top", main.filter((it) => it.kino.k === "m" && (it.kino.r ?? 0) >= 6.5).sort((a, b) => (b.kino.h ?? 0) - (a.kino.h ?? 0)), 10);
+  const ten = tenOf(hall.top);
+  if (ten) { ten.forEach((it) => used.add(twin(it))); rows.push({ id: "top", name: words.top ?? "top", look: "top", items: ten }); }
+  else add("top", "top", main.filter((it) => it.kino.k === "m" && (it.kino.r ?? 0) >= 6.5).sort((a, b) => (b.kino.h ?? 0) - (a.kino.h ?? 0)), 10);
   const tubes = (hall.tubes ?? []).filter((x) => /^(UC|c-)/.test(x.id) && x.items.length + (x.films?.length ?? 0) > 0).map((x): KinoRow => ({ id: `tube-${x.id}`, name: x.name, look: x.items.length > 0 ? "wide" : "poster", items: (x.films ?? []).concat(x.items).slice(0, MOST), tube: x }));
   // The first channel is what most come for; the others stand one by one between the rows of films.
   rows.push(...tubes.slice(0, 1));
