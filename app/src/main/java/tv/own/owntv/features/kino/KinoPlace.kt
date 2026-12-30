@@ -120,7 +120,11 @@ internal class KinoPlace {
     private fun LazyListState.beginsWith(was: String?): Boolean =
         firstVisibleItemIndex == 0 || layoutInfo.visibleItemsInfo.firstOrNull { it.offset >= 0 }?.key == was
 
-    private fun takes(target: FocusRequester) = runCatching { target.requestFocus() }.getOrDefault(false)
+    private fun takes(target: FocusRequester): Boolean {
+        val was = runCatching { target.requestFocus() }
+        android.util.Log.w("KNLOG", "take " + (if (target === card) "card" else if (target === first) "first" else "search") + " " + was + " at=" + at + " held=" + held + " top=" + list.firstVisibleItemIndex + "/" + list.firstVisibleItemScrollOffset + " rows=" + list.layoutInfo.visibleItemsInfo.map { it.key })
+        return was.getOrDefault(false)
+    }
 
     private companion object {
         const val DIVIDER = '|'

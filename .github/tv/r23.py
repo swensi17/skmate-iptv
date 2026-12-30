@@ -1537,6 +1537,12 @@ def kino30():
     # a film of a studio: YouTube may refuse the address of this machine, so the picture only
     ok('the hall again',tohall()); n=find(still_dump(),'^Источник'); n is not None and (tap(n),press('^Киностудии',10)); time.sleep(4); key(20,wait=1); key(20,wait=1); say('studio film',focused()[:80]); key(23,wait=7); snap('kn-studio'); key(23,wait=25); say('moves',differs('kn-tube')); say(texts(still_dump())[:300]); key(4,4,wait=3); ok('alive',alive())
 def kino30b(): kino30()
+def kinow():
+    # the first entry only: where the cursor stands
+    cards(); fresh(U+'cards.m3u',2,'kw')
+    for i in range(4):
+        start(); away(1); time.sleep(8); t=texts(snap(f'kw-{i}')); ok(f'entry {i}: the head is in sight','Топ-10' in t or 'Продолжить' in t,t[:200]); say('cursor',focused()[:80])
+def kinowb(): kinow()
 def tel30():
     cards(); phone(U+'cards.m3u'); snap('tk-start'); ok('the tab of the library',tab('Кино|Медиатека')); time.sleep(8); r=snap('tk-top'); t=texts(r); ok('the rows are there','Топ-10' in t,t[:400])
     for i in range(5): sh('input swipe 540 1800 540 700 500'); time.sleep(3); snap(f'tk-{i}')

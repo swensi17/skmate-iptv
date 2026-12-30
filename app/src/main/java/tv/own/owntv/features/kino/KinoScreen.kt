@@ -124,12 +124,14 @@ internal fun KinoScreen(
         onDispose { vm.hold(false) }
     }
     val isReady = view.show != KinoShow.Loading
+    androidx.compose.runtime.SideEffect { android.util.Log.w("KNLOG", "page ready=$isReady restore=$restoreFocus rows=${view.rows.map { it.key }}") }
     DisposableEffect(isReady) {
-        onEntryHook { isReady && scope.launch { place.land() }.let { true } }
+        onEntryHook { android.util.Log.w("KNLOG", "entry ready=$isReady"); isReady && scope.launch { place.land() }.let { true } }
         onDispose { onEntryHook(null) }
     }
     LaunchedEffect(restoreFocus, isReady) {
         if (!restoreFocus || !isReady) return@LaunchedEffect
+        android.util.Log.w("KNLOG", "restore")
         place.land()
         onRestored()
     }
@@ -147,7 +149,7 @@ internal fun KinoScreen(
     }
     BackHandler(enabled = view.pick.isInside && !isUnderPlayer, onBack = leave)
     var asked by remember { mutableStateOf<KinoAsk?>(null) }
-    BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
+    BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { android.util.Log.w("KNLOG", "page focus=${it.hasFocus}"); if (it.hasFocus) onChildFocused() }) {
         val across = maxWidth
         val edges = remember(across) { KinoEdges(across * (EDGE_L / DESIGN), across * (EDGE_R / DESIGN)) }
         Text(
