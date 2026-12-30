@@ -8,7 +8,7 @@
     "resources": { "../out/libmpv-2.dll": "libmpv-2.dll", "../LICENSE": "LICENSE.txt", "../packaging/libmpv.txt": "libmpv.txt" },
     "windows": {
       "webviewInstallMode": { "type": "embedBootstrapper", "silent": true },
-      "nsis": { "installMode": "currentUser", "languages": ["Russian", "English"], "displayLanguageSelector": false, "installerIcon": "icons/icon.ico" }
+      "nsis": { "installMode": "currentUser", "languages": ["Russian", "English"], "displayLanguageSelector": false, "installerIcon": "icons/icon.ico", "installerHooks": "../packaging/windows.nsh" }
     }
   }
 }
