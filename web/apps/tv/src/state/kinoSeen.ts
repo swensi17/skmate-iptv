@@ -20,12 +20,15 @@ export const enough = (lengthS: number): number => (lengthS > 0 && lengthS < SHO
 
 const two = (n: number) => (n < 10 ? `0${n}` : String(n));
 const dayOf = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-let told: { day: string; ids: string[] } | null = null;
+interface Told { day: string; ids: string[] }
+let told: Told | null = null;
 /** What was told today; yesterday's goes. */
 function today(day: string): string[] {
-  if (!told) try { const x = JSON.parse(localStorage.getItem(KEPT) ?? "null") as typeof told; if (x && typeof x.day === "string" && Array.isArray(x.ids)) told = x; } catch { /* nothing kept */ }
-  if (told?.day !== day) told = { day, ids: [] };
-  return told.ids;
+  let had = told;
+  if (!had) try { const x = JSON.parse(localStorage.getItem(KEPT) ?? "null") as Told | null; if (x && typeof x.day === "string" && Array.isArray(x.ids)) had = x; } catch { /* nothing kept */ }
+  if (!had || had.day !== day) had = { day, ids: [] };
+  told = had;
+  return had.ids;
 }
 
 /** A picture's address is asked by every engine and from every page; there is no picture, so it ends as an error. */
@@ -61,7 +64,7 @@ export function creditSeen(id: string, seconds: number, lengthS: number, now = n
 /** Seconds really watched since the last look: neither a pause nor a wait for the stream moves the picture. */
 export const moved = (wallMs: number, was: number, at: number): number => (at - was > 0.2 ? Math.min(wallMs / 1000, (2 * STEP_MS) / 1000, at - was) : 0);
 
-/** Counts while [on]: the picture goes, no pause and no advertisement. */
+/** Counts while [on], the film has opened and no advertisement stands in it; a pause is told by the player itself. */
 export function useSeen(video: MutableRef<HTMLVideoElement | null>, id: string | null, on: boolean): void {
   useEffect(() => {
     if (!id || !on) return;
