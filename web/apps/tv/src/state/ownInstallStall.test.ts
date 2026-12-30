@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { installBuild, InstallError, readBytes, STALL_MS } from "./ownInstall";
+import { installBuild, InstallError, readBytes } from "./ownInstall";
 
+/** The longest a viewer may look at one percent. */
+const STALL_MS = 180_000;
 const BUILD = 4_000_000_000_000;
 const FILES = { "a.js": { size: 10, sha256: "a" }, "b.js": { size: 990, sha256: "b" } };
 const buf = (n: number) => new Uint8Array(n).buffer;
