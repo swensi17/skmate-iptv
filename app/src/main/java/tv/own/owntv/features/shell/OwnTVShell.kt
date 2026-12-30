@@ -1041,20 +1041,24 @@ fun OwnTVShell(
         }
         Unit
     }
+    // Settings open on the same sheet from the menu, the player's tile and the remote; the DRM design has only the one.
+    val settingsDoor = if (drmDesign) MainSection.SETTINGS else MainSection.MORE
+    // The search opened by a key, a tile or the menu starts empty.
+    val freshSearch = {
+        searchVm.setQuery("")
+        trendingSearchActive = false
+        restoreTrendingSearchFocus = false
+    }
     val openShortcutSection: (MainSection) -> Unit = { asked ->
         val section = MainSection.shownFor(asked, visibleSections)
         if (playerMode == PlayerMode.FULLSCREEN) {
             val live = zapSource == MainSection.LIVE_TV
             // A film docked for another section plays on in its corner there; closed, Back opens it again.
-            val waits = live || miniOff || section == MainSection.SETTINGS
+            val waits = live || miniOff || section == MainSection.MORE || section == MainSection.SETTINGS
             val toChannels = live && section == MainSection.LIVE_TV
             if (waits && !toChannels && section != selectedSection) leavePictureFor(section) else leavePicture()
         }
-        if (section == MainSection.SEARCH) {
-            searchVm.setQuery("")
-            trendingSearchActive = false
-            restoreTrendingSearchFocus = false
-        }
+        if (section == MainSection.SEARCH) freshSearch()
         onSelectSection(section)
         // A shortcut may be fired by a control inside the destination being replaced (most notably
         // Settings). Once that screen leaves composition its focused node disappears, so hand focus
@@ -1074,7 +1078,7 @@ fun OwnTVShell(
             RemoteShortcutAction.OPEN_RECORDINGS -> openShortcutSection(MainSection.RECORDINGS)
             RemoteShortcutAction.OPEN_GUIDE -> openShortcutSection(MainSection.EPG)
             RemoteShortcutAction.OPEN_SEARCH -> openShortcutSection(MainSection.SEARCH)
-            RemoteShortcutAction.OPEN_SETTINGS -> openShortcutSection(MainSection.SETTINGS)
+            RemoteShortcutAction.OPEN_SETTINGS -> openShortcutSection(settingsDoor)
             RemoteShortcutAction.OPEN_PROFILE_SWITCHER -> switchProfile()
             // With one playlist there is nothing to pick, and the picture stays as it is.
             RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> if (choosable.size > 1) {
@@ -1190,17 +1194,17 @@ fun OwnTVShell(
     LaunchedEffect(selectedSection) {
         if (TvBoxNav && selectedSection in tv.own.owntv.features.shell.components.TvBoxHiddenSections) onSelectSection(MainSection.LIVE_TV)
     }
+    val sectionBefore = remember { arrayOf(selectedSection) }
     LaunchedEffect(selectedSection, playerMode) {
+        val from = sectionBefore[0]
+        sectionBefore[0] = selectedSection
         // TV-box style Settings is a sheet over the channels screen: the preview behind it keeps playing.
         val settingsOverLive = TvBoxNav && (selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS)
         if (selectedSection != MainSection.LIVE_TV && selectedSection != MainSection.EPG && !settingsOverLive && playerMode == PlayerMode.NONE) {
             // A row of the guide is only looked at: it is not the channel to come back to.
             if (from == MainSection.EPG) liveVm.stopPreview() else liveVm.leaveList()
         }
-    val sectionBefore = remember { arrayOf(selectedSection) }
         if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE) homeVm.stopPreview()
-        val from = sectionBefore[0]
-        sectionBefore[0] = selectedSection
     }
 
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
@@ -2257,21 +2261,30 @@ fun OwnTVShell(
       if (multiview == null && playerMode == PlayerMode.FULLSCREEN && playerMenuShown) {
           railMenu(
               { section ->
-                  val settings = section == MainSection.MORE || section == MainSection.SETTINGS
-                  if (section == selectedSection) {
-                      runCatching { playerFocus.requestFocus() }
-                  } else if (TvBoxNav && settings) {
+                  val live = zapSource == MainSection.LIVE_TV
+                  val opens = menuOverPicture(section, selectedSection, live, onAir = live && !catchupActive)
+                  val lists = opens == MenuOverPicture.GUIDE_OVER || opens == MenuOverPicture.DOCK
+                  if (lists) {
                       playerMenuOpen = false
                       showChannelList = false
                       showHistoryList = false
                       liveVm.hideCategoryBrowser()
-                      leavePictureFor(section)
-                      contentFocusPending = true
-                      onSelectSection(section)
-                  } else {
-                      pictureReturn.closedFor(section, pictureToReturnTo())
-                      exitPlayer()
-                      onSelectSection(section)
+                  }
+                  when (opens) {
+                      MenuOverPicture.STAY -> runCatching { playerFocus.requestFocus() }
+                      MenuOverPicture.GUIDE_OVER -> showGuideOverlay = true
+                      MenuOverPicture.DOCK -> {
+                          if (section == MainSection.SEARCH) freshSearch()
+                          leavePictureFor(section)
+                          // The search takes focus itself, into its field.
+                          contentFocusPending = section != MainSection.SEARCH
+                          onSelectSection(section)
+                      }
+                      MenuOverPicture.CLOSE -> {
+                          pictureReturn.closedFor(section, pictureToReturnTo())
+                          exitPlayer()
+                          onSelectSection(section)
+                      }
                   }
               },
               { runCatching { playerFocus.requestFocus() }.isSuccess },
@@ -2545,7 +2558,11 @@ fun OwnTVShell(
                         onBack = exitPlayer,
                         onPip = dockPlayer.takeUnless { miniOff }, // PiP/dock works for live on either engine now
                         onOpenSettings = if (TvBoxNav) {
-                            { leavePictureFor(MainSection.SETTINGS); onSelectSection(MainSection.SETTINGS) }
+                            {
+                                leavePictureFor(settingsDoor)
+                                contentFocusPending = true
+                                onSelectSection(settingsDoor)
+                            }
                         } else null,
                         onAudioMode = toAudioMode,
                         // The channel-list overlay draws ABOVE the HUD; while it's open the HUD goes inert so
