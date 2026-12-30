@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readMarks, skipAt, skipName } from "./skips";
+import { mayGo, readMarks, skipAt, skipName } from "./skips";
 
 const tube = readMarks('{"d":3165,"s":[[0,15.2,"ad"],[847.8,956,"ad"],[1663,1680,"intro"],[3052.7,3165.3,"ad"]]}');
 const S = { metadataOn: false, tmdbKey: "", tmdbLanguage: "auto" } as never;
@@ -21,6 +21,12 @@ describe("the parts to leave", () => {
   });
   it("of an episode only get a button", () => {
     expect(skipAt(readMarks('{"d":0,"s":[[314.5,331.1,"intro"]]}'), 320, 2900)).toMatchObject({ kind: "intro", sure: false });
+  });
+  it("are those that the viewer chose", () => {
+    expect([mayGo("auto", "ad"), mayGo("auto", "intro")]).toEqual([true, true]);
+    expect([mayGo("ads", "ad"), mayGo("ads", "ask"), mayGo("ads", "intro"), mayGo("ads", "recap")]).toEqual([true, true, null, null]);
+    expect([mayGo("intros", "ad"), mayGo("intros", "intro"), mayGo("intros", "recap")]).toEqual([null, true, true]);
+    expect([mayGo("ask", "ad"), mayGo("off", "ad")]).toEqual([false, null]);
   });
   it("are asked for by a name the server knows", async () => {
     const show = { id: "f:kino:s1396", name: "x" } as never, film = { id: "f:kino:m278", name: "x", url: "u" } as never;

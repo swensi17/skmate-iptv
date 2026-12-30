@@ -6,7 +6,12 @@ import { SeekTimeline } from "./SeekTimeline";
 import { StreamCorner } from "./StreamCorner";
 import { TransportIcon } from "./TransportIcon";
 
-export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "restart"; label: string; active?: boolean; run: () => void }
+export interface FilmTile { id: string; icon: IconName | "audio" | "subtitle" | "skip"; label: string; active?: boolean; run: () => void }
+
+/** A triangle against a line, drawn as the menus' marks are. */
+const SkipMark = () => (
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.9v12.2c0 1.1 1.2 1.7 2.1 1.1l8.6-6.1c.8-.5.8-1.7 0-2.2L7.1 4.8C6.2 4.2 5 4.8 5 5.9ZM19.5 5v14" /></svg>
+);
 
 /**
  * A film's controls, in the channels' look: the title and the line under it, the timeline, the keys, the tiles. Every
@@ -81,7 +86,7 @@ export function FilmHud(p: {
             {p.next ? key("vod-next", "next", p.next.label, p.next.run) : null}
           </span>
           {/* Where the channels' player has it for a recording: at the right end, its words under it while it is chosen. A phone
-              has no room for it beside five keys: there it is the first tile. */}
+              has no room for it beside five keys: there the timeline is drawn to its start. */}
           <span class="tpk-side end">
             {known && !phone ? (
               <button class="tp-key named" data-focus="vod-restart" aria-label={t("playerStartOver")} onClick={p.onStartOver}>
@@ -93,7 +98,7 @@ export function FilmHud(p: {
         <div class="tb-tiles vod-tiles" role="toolbar">
           {p.tiles.map((x) => (
             <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
-              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "restart" ? <TransportIcon name="restart" /> : <Icon name={x.icon} size={32} />}</span>
+              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : x.icon === "skip" ? <SkipMark /> : <Icon name={x.icon} size={32} />}</span>
               <span class="tb-tile-label">{x.label}</span>
             </button>
           ))}

@@ -177,9 +177,17 @@
 .vod-skip > span { position: relative; }
 .vod-skip > i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .16); transform-origin: left center; transition: transform 1s linear; }
 .vod-skip.lit > i, .vod-skip:focus > i { background: rgba(0, 0, 0, .14); }
-:root[data-layout="compact"] .vod-skip { right: calc(16px + var(--safe-right, 0px)); bottom: calc(24px + var(--safe-bottom, 0px)); height: 48px; padding: 0 20px; border-radius: 14px; font-size: 16px; }
-:root[data-layout="compact"] .vod-skip.up { right: calc(16px + var(--safe-right, 0px)); bottom: calc(300px + var(--safe-bottom, 0px)); }
+/* A phone: over the lower right corner of the picture, whichever way it is held, and never over the controls. */
+:root[data-layout="compact"] .vod-skip { right: calc(14px + var(--safe-right, 0px)); bottom: calc(24px + var(--safe-bottom, 0px)); height: 44px; padding: 0 20px; border-radius: 12px; font-size: 16px; -webkit-tap-highlight-color: transparent; }
+:root[data-layout="compact"] .vod-skip.up { right: calc(14px + var(--safe-right, 0px)); bottom: calc(300px + var(--safe-bottom, 0px)); }
+@media (orientation: portrait) {
+  :root[data-layout="compact"] .vod-skip { bottom: calc(50% - 28.125vw + 12px); }
+  :root[data-layout="compact"] .vod-skip.up { bottom: max(calc(50% - 28.125vw + 12px), calc(300px + var(--safe-bottom, 0px))); }
+}
 @media (orientation: landscape) { :root[data-layout="compact"] .vod-skip.up { bottom: calc(222px + var(--safe-bottom, 0px)); } }
+/* Its tiles share the width of the screen; past five the row is drawn sideways. */
+:root[data-layout="compact"] .tb-tiles.vod-tiles > .tb-tile { flex: 1 0 20%; max-width: 120px; }
+:root[data-layout="compact"] .vod-tiles .tb-tile-label { padding: 0; font-size: 11px; }
 
 /* Next episode (NextEpisodeCard): bottom-end 28 dp / 120 dp, max 360 dp, radius 16 dp, padding 18 × 14 dp. */
 .ch-next { position: absolute; right: 50px; bottom: 216px; z-index: 6; max-width: 648px; padding: 25px 32px; border-radius: 29px; background: rgba(0, 0, 0, .55); color: #fff; }
