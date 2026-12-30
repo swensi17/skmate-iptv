@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength", "TooManyFunctions")
 
 package tv.own.owntv.features.mobile.kino
 
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,7 +46,6 @@ import tv.own.owntv.core.kino.KinoTube
 import tv.own.owntv.features.kino.ALL_CLIPS
 import tv.own.owntv.features.kino.ClipTime
 import tv.own.owntv.features.kino.KinoPlace
-import tv.own.owntv.features.kino.KinoShade
 import tv.own.owntv.features.kino.KinoViewModel
 import tv.own.owntv.features.kino.PlaceLook
 import tv.own.owntv.features.kino.clipDate
@@ -68,7 +68,11 @@ import tv.own.owntv.features.mobile.vod.PosterCard
 import tv.own.owntv.features.mobile.vod.posterLine
 import tv.own.owntv.ui.theme.StageColors
 
-private const val GOING = "going"
+internal const val GOING = "going"
+
+internal fun KinoTube.asPick() = KinoPick(tube = id)
+
+internal fun KinoTile.asPick() = if (isStudio) KinoPick(studio = id) else KinoPick(set = id)
 
 /** The rows of the hall on a phone, what is being watched over them. */
 @Composable
@@ -77,8 +81,8 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
     val place = vm.place
     val head = if (going.isNotEmpty()) GOING else rows.firstOrNull()?.key
     LaunchedEffect(head) { place.headed(head) }
-    val onTube = { tube: KinoTube -> vm.choose(KinoPick(tube = tube.id)) }
-    val onTile = { tile: KinoTile -> vm.choose(if (tile.isStudio) KinoPick(studio = tile.id) else KinoPick(set = tile.id)) }
+    val onTube = { tube: KinoTube -> vm.choose(tube.asPick()) }
+    val onTile = { tile: KinoTile -> vm.choose(tile.asPick()) }
     MobileList(Modifier.fillMaxSize(), place.list, PaddingValues(top = 4.dp, bottom = 24.dp)) {
         if (going.isNotEmpty()) {
             item(key = GOING, contentType = KinoLook.WIDE) {
@@ -91,12 +95,12 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
             Strip(row.key, row.named(), place, row.firstCard()) {
                 when (row) {
                     is KinoFilms -> {
-                        items(row.items, key = { it.key }) { film ->
-                            FilmCard(film, row.look, row.items.indexOf(film) + 1) { onFilm(film) }
+                        itemsIndexed(row.items, key = { _, film -> film.key }) { i, film ->
+                            FilmCard(film, row.look, i + 1) { onFilm(film) }
                         }
                         row.tube?.takeIf { row.hasMore }?.let { tube ->
                             item(key = ALL_CLIPS) {
-                                Picture(Wide, WideTall, { onTube(tube) }) { kinoClipsArt(tube, 24.dp, MobileType.Button, MobileType.Line) }
+                                AllClips(tube, Modifier.size(Wide, WideTall)) { onTube(tube) }
                             }
                         }
                     }
@@ -136,7 +140,7 @@ private fun FilmCard(film: KinoItem, look: KinoLook, number: Int, onClick: () ->
     KinoLook.TOP -> Box(Modifier.width(PhonePlace.room(number) + PosterWide).kinoPlace(number, PhonePlace)) {
         PhonePoster(film, Modifier.padding(start = PhonePlace.room(number)).width(PosterWide), onClick)
     }
-    KinoLook.BIG -> Picture(BigWide, BigTall, onClick) {
+    KinoLook.BIG -> Picture(Modifier.size(BigWide, BigTall), onClick) {
         kinoStillArt(film.still() ?: film.poster, BigWide) {
             Words(film.name, posterLine(film.year.takeIf { it > 0 }, film.mark))
         }
@@ -161,31 +165,46 @@ internal fun WideCard(film: KinoItem, modifier: Modifier = Modifier.width(Wide),
         Quiet((if (film.isClip) clipDate(film) else posterLine(film.year.takeIf { it > 0 }, film.mark)).orEmpty(), Modifier.padding(2.dp))
     }
 
+/** The way from a row of clips to all of them. */
 @Composable
-private fun TileCard(tile: KinoTile, look: KinoLook, onClick: () -> Unit) = when (look) {
-    KinoLook.STUDIO -> Box(Modifier.size(StudioWide, StudioTall).clickable(onClick = felt(action = onClick))) {
-        kinoStudioArt(tile, StudioWide, Corner) { Name(tile.name, Modifier.padding(horizontal = 8.dp)) }
+internal fun AllClips(tube: KinoTube, modifier: Modifier, onClick: () -> Unit) = Picture(modifier, onClick) {
+    kinoClipsArt(tube, 24.dp, MobileType.Button, MobileType.Line)
+}
+
+/** How wide a tile is in a row. */
+private val KinoLook.tileWide: Dp
+    get() = when (this) {
+        KinoLook.STUDIO -> StudioWide
+        KinoLook.FAN -> FanWide
+        else -> TileWide
+    }
+
+/** A tile [wide] across, of the same shape in a row and in the grid. */
+@Composable
+internal fun TileCard(tile: KinoTile, look: KinoLook, wide: Dp = look.tileWide, onClick: () -> Unit) = when (look) {
+    KinoLook.STUDIO -> Box(Modifier.size(wide, wide * (StudioTall / StudioWide)).clickable(onClick = felt(action = onClick))) {
+        kinoStudioArt(tile, wide, Corner) { Name(tile.name, Modifier.padding(horizontal = 8.dp)) }
     }
     // The front poster stands out over its card: nothing cuts it.
-    KinoLook.FAN -> Column(Modifier.width(FanWide).clickable(onClick = felt(action = onClick)).padding(top = 8.dp)) {
-        Box(Modifier.size(FanWide, FanTall)) { kinoFanArt(tile.fan, FanWide, Corner) }
+    KinoLook.FAN -> Column(Modifier.width(wide).clickable(onClick = felt(action = onClick)).padding(top = 8.dp)) {
+        Box(Modifier.size(wide, wide * (FanTall / FanWide))) { kinoFanArt(tile.fan, wide, Corner) }
         Text(
             tile.name, Modifier.padding(top = 8.dp), style = MobileType.Line, color = StageColors.Text, maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Quiet(tile.said(), Modifier.padding(top = 2.dp))
     }
-    else -> Picture(TileWide, TileTall, onClick) { kinoStillArt(tile.pic, TileWide) { Words(tile.name) } }
+    else -> Picture(Modifier.size(wide, wide * (TileTall / TileWide)), onClick) { kinoStillArt(tile.pic, wide) { Words(tile.name) } }
 }
 
 @Composable
-private fun Picture(width: Dp, height: Dp, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) =
-    Box(Modifier.size(width, height).clip(Round).clickable(onClick = felt(action = onClick)), content = content)
+private fun Picture(modifier: Modifier, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) =
+    Box(modifier.clip(Round).clickable(onClick = felt(action = onClick)), content = content)
 
 @Composable
 private fun BoxScope.Words(name: String, line: String? = null) = Column(
-    Modifier.align(Alignment.BottomStart).fillMaxWidth().background(KinoShade)
-        .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 10.dp),
+    Modifier.align(Alignment.BottomStart).fillMaxWidth().background(WordsGround)
+        .padding(horizontal = 12.dp, vertical = 8.dp),
 ) {
     Name(name)
     if (line != null) Text(line, style = MobileType.Label, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -199,6 +218,8 @@ private fun Name(text: String, modifier: Modifier = Modifier) =
 private fun Quiet(text: String, modifier: Modifier) =
     Text(text, modifier, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
+/** A plain strip under the words on a picture, with no fading. */
+private val WordsGround = Color.Black.copy(alpha = 0.72f)
 private val Corner = 4.dp
 private val Round = RoundedCornerShape(Corner)
 private val PosterWide = 110.dp
