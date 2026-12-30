@@ -41,7 +41,7 @@ internal class JankJudge {
         const val IDLE_MS = 400L
         const val SLOW_SHARE = 0.20f
         const val SMOOTH_SHARE = 0.03f
-        private const val REFRESHES = 2.1f
+        private const val REFRESHES = 2.04f
         private const val SECOND_MS = 1_000f
 
         /** The gap from which a frame is missed on a screen of [hz]. */

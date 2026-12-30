@@ -41,9 +41,15 @@ class MenuPushTest {
             Box(Modifier.fillMaxSize().pushedFromStart { push().also(drawn::add) })
         }
         screen.mainClock.advanceTimeBy(500)
+        screen.waitForIdle()
         made = 0
         drawn.clear()
         screen.runOnUiThread { target = 84.dp }
+    }
+
+    private fun frames(count: Int) = repeat(count) {
+        screen.mainClock.advanceTimeByFrame()
+        screen.waitForIdle()
     }
 
     @After
@@ -54,7 +60,7 @@ class MenuPushTest {
     @Test
     fun `the way of the menu is drawn, not composed`() {
         open()
-        repeat(40) { screen.mainClock.advanceTimeByFrame() }
+        frames(40)
         assertEquals("ends in its place", 84.dp, drawn.last())
         assertTrue("on its way: $drawn", drawn.count { it > 0.dp && it < 84.dp } > 5)
         assertTrue("composed $made times", made <= 2)
@@ -64,7 +70,7 @@ class MenuPushTest {
     fun `with animations off the screen is moved at once`() {
         MotionPrefs.animationsOn = false
         open()
-        repeat(2) { screen.mainClock.advanceTimeByFrame() }
+        frames(2)
         assertEquals(listOf(84.dp), drawn.distinct())
     }
 }

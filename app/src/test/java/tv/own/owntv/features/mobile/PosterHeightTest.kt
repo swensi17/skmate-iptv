@@ -2,7 +2,7 @@ package tv.own.owntv.features.mobile
 
 import android.app.Application
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -33,9 +33,9 @@ class PosterHeightTest {
         )
         val tall = IntArray(cards.size)
         screen.setContent {
-            Column {
+            Row {
                 cards.forEachIndexed { i, card ->
-                    MobilePoster(card, {}, Modifier.width(110.dp).onSizeChanged { tall[i] = it.height }, isLow)
+                    MobilePoster(card, {}, Modifier.width(90.dp).onSizeChanged { tall[i] = it.height }, isLow)
                 }
             }
         }
