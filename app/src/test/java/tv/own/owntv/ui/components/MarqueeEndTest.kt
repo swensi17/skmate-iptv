@@ -70,7 +70,11 @@ class MarqueeEndTest {
         screen.mainClock.advanceTimeBy(60_000)
         assertTrue("and stands", isCut())
         screen.runOnIdle { name = "The programme that comes after it has a name still longer" }
-        screen.mainClock.advanceTimeBy(500)
+        // Frame by frame: a line is laid out only as the screen comes to rest, and not while the clock alone runs on.
+        repeat(FRAMES) {
+            screen.mainClock.advanceTimeByFrame()
+            screen.waitForIdle()
+        }
         assertFalse("the second goes", isCut())
         goRound()
         assertTrue("and stops too", isCut())
@@ -85,5 +89,6 @@ class MarqueeEndTest {
 
     private companion object {
         const val ROOM = 60
+        const val FRAMES = 30
     }
 }
