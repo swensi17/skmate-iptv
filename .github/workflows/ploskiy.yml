@@ -1,0 +1,30 @@
+name: Ploskiy
+on:
+  push:
+    branches: [ proverka-33-and-ploskiy ]
+permissions: { contents: read }
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: s }
+      - uses: actions/checkout@v7
+        with: { ref: dec31-and-ploskiy, fetch-depth: 0, path: a }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - run: |
+          mkdir -p s/apk; cd a; chmod +x gradlew
+          for x in do:533ad864 posle:2cc7f676462883e34bde883b946545ff6d6105d5; do
+            git checkout -q -f ${x#*:}; git log -1 --oneline; chmod +x gradlew; rm -rf app/build/outputs/apk
+            ./gradlew -q :app:assembleX86_64Debug -x verifyI18nLiterals; cp app/build/outputs/apk/x86_64/debug/*.apk ../s/apk/${x%:*}.apk
+          done; ./gradlew --stop; ls -l ../s/apk
+      - working-directory: s
+        run: |
+          sudo chmod 666 /dev/kvm; sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh
+          bash .github/tv/three.sh
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: snimki, path: "s/all/*" }
