@@ -23,6 +23,7 @@ export const SAME_EVERYWHERE: readonly string[] = [
 
 /** English text -> the languages in which it is also the right word. */
 export const SAME_IN: Readonly<Record<string, string>> = {
+  "Full": "nb",
   "Trailer": "da de it nb nl pt sv",
   "Production": "fr",
   "Description": "fr",
