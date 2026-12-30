@@ -922,7 +922,7 @@ class EpgViewModel(
     fun loadWindow() {
         viewModelScope.launch {
             val pid = currentProfileId()
-            val playlistIds = if (pid == null) emptyList() else activeSourceIds(settings, sourceDao, pid, MediaType.LIVE)
+            val playlistIds = pid?.let { activeSourceIds(settings, sourceDao, it, MediaType.LIVE) }.orEmpty()
             val window = windowFor(playlistIds, System.currentTimeMillis())
             // The guide opened meanwhile sets its own.
             if (!listed) _state.value = _state.value.copy(windowStart = window.start, windowEnd = window.end)
@@ -986,6 +986,7 @@ class EpgViewModel(
 
         val now = System.currentTimeMillis()
         val (windowStart, windowEnd) = windowFor(playlistIds, now)
+        val lookbackMs = now - windowStart
 
         // Respect customizations: hidden channels stay out of the guide, renames show.
         val cust = customize.observe(pid, MediaType.LIVE).first()
@@ -1106,7 +1107,7 @@ class EpgViewModel(
             "guide_load channels=${channels.size} rawChannels=${rawChannels.size} " +
                 "stored=$stored sources=${ids.size} " +
                 "rebuilt=$windowChanged reason=$rebuildReason cachedRows=${cachedRowCount()} " +
-                "lookbackH=${(now - windowStart) / 3_600_000} " +
+                "lookbackH=${lookbackMs / 3_600_000} " +
                 "totalMs=${android.os.SystemClock.elapsedRealtime() - loadStartedAt}"
         }
 

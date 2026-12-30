@@ -34,7 +34,7 @@ class LinksAtStartTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val asked = HashMap<String, Int>()
     private val channels = (1..40).map {
-        ChannelEntity(id = it.toLong(), sourceId = LIST, name = "Channel $it", streamUrl = "", epgChannelId = "id.$it", remoteId = "$it")
+        ChannelEntity(sourceId = LIST, name = "Channel $it", streamUrl = "", epgChannelId = "id.$it", remoteId = "$it")
     }
 
     @Test
@@ -79,7 +79,8 @@ class LinksAtStartTest {
     private fun neverAsked(): EpgRepository {
         val unsafe = Class.forName("sun.misc.Unsafe")
         val instance = unsafe.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
-        return unsafe.getMethod("allocateInstance", Class::class.java).invoke(instance, EpgRepository::class.java) as EpgRepository
+        val make = unsafe.getMethod("allocateInstance", Class::class.java)
+        return make.invoke(instance, EpgRepository::class.java) as EpgRepository
     }
 
     private companion object {
