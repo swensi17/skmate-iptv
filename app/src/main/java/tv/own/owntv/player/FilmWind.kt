@@ -31,8 +31,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Text
 import kotlin.math.abs
@@ -54,6 +56,18 @@ internal fun windOn(run: WindRun?, stepMs: Long, atMs: Long, lengthMs: Long): Wi
     return WindRun(before + stepMs, to)
 }
 
+/**
+ * Whether [key] stops a film that [runs] or starts one that stands; null: it is no such key. OK does so over a clear
+ * picture only, with the controls up it presses the button it is on.
+ */
+internal fun flipsBy(key: Key, runs: Boolean, isUp: Boolean): Boolean? = when (key) {
+    Key.Spacebar, Key.MediaPlayPause -> true
+    Key.MediaPlay -> !runs
+    Key.MediaPause -> runs
+    Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> true.takeIf { !isUp }
+    else -> null
+}
+
 /** Winding a film while its controls are hidden: the picture stays clear, only a mark says how far. */
 @Stable
 internal class FilmWind(private val player: PlaybackEngine, private val skips: FilmSkips?) {
@@ -69,6 +83,26 @@ internal class FilmWind(private val player: PlaybackEngine, private val skips: F
     fun takes(e: KeyEvent): Boolean = when (e.key) {
         Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> skips?.takesOk(e.nativeKeyEvent.repeatCount) == true
         else -> winds(e.key)
+    }
+
+    /** The key that has stopped or started the film: till it is let go it presses nothing that comes under it. */
+    private var held: Key? = null
+
+    /** The pause at the first press, no second one on the button that comes up with it. */
+    fun flips(e: KeyEvent, isUp: Boolean): Boolean {
+        val flips = flipsBy(e.key, player.isPlaying.value || player.buffering.value, isUp) ?: return false
+        if (e.nativeKeyEvent.repeatCount == 0) {
+            held = e.key
+            if (flips) player.togglePlayPause()
+        }
+        return true
+    }
+
+    fun holds(e: KeyEvent): Boolean {
+        if (held != e.key) return false
+        val isAnew = e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0
+        if (isAnew || e.type == KeyEventType.KeyUp) held = null
+        return !isAnew
     }
 
     private fun winds(key: Key): Boolean {

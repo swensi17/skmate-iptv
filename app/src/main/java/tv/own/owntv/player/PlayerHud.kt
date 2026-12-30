@@ -624,6 +624,7 @@ fun PlayerHud(
                 }
             }
             .onPreviewKeyEvent { e ->
+            if (wind.holds(e)) return@onPreviewKeyEvent true
             // What a key the viewer gave a job can do now. Built here, on a press, and not in the composable's body:
             // that body is at the size where R8's output fails to load on Android 7 to 9.
             val abilities = {
@@ -894,6 +895,13 @@ fun PlayerHud(
                 // A film with its controls hidden is wound under a clear picture: only a mark says how far.
                 !controlsVisible && error == null && !showNextCard && windsFilm(hasArchive, isLive, duration) &&
                     wind.takes(e) -> true
+                // OK over a clear picture stops the film at once, the pause key and the space bar always.
+                error == null && !showNextCard && !inert && dialog == HudDialog.NONE &&
+                    windsFilm(hasArchive, isLive, duration) && wind.flips(e, controlsVisible || onToastOk != null) -> {
+                    controlsVisible = true
+                    wakeTick++
+                    true
+                }
                 // Left/Right on a channel with the controls hidden: reveal them on the timeline and take the first
                 // step, so the jump is seen and holding the key goes on scrubbing the bar itself. Physical
                 // keys, like the bars: left is back in time in every locale. Only with its archive and the
@@ -973,10 +981,11 @@ fun PlayerHud(
         // stop button one stray D-pad press from the middle of a programme is not a kindness.
         RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
 
-        // Paused: one calm mark in the middle.
+        // A channel paused: one calm mark in the middle, till the controls show it themselves. A film has none.
         val pausedByUser = startedPlaying && !isPlaying && !buffering
         val showPauseMark = pausedByUser && error == null && !inert
-        if (showPauseMark) {
+        val isChannel = isLive || hasArchive
+        if (showPauseMark && isChannel && !controlsVisible) {
             Box(Modifier.align(Alignment.Center).size(96.dp).background(Color(0x66000000), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
                 tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.PAUSE, Color.White, Modifier.size(44.dp))
             }
