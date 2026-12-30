@@ -18,9 +18,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.backup.UserDataWriter
 import tv.own.owntv.core.content.EpisodeOrder
 import tv.own.owntv.core.database.dao.FavoriteDao
@@ -188,7 +191,13 @@ internal class KinoViewModel(
     val off: StateFlow<Set<String>?> = profile.flatMapLatest { settings.kinoOff(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), null)
 
-    private val show: StateFlow<KinoShow> = combine(hall, own, shelf, off, cinema) { hall, own, shelf, off, cinema ->
+    /** The viewer's own films, or null once they have been waited for long enough: the page is drawn whole, not row by row. */
+    private val read: Flow<Own?> = flow {
+        withTimeoutOrNull(OWN_WAIT_MS) { own.filterNotNull().first() }
+        emitAll(own)
+    }
+
+    private val show: StateFlow<KinoShow> = combine(hall, read, shelf, off, cinema) { hall, own, shelf, off, cinema ->
         if (shelf == null || off == null) KinoShow.Loading else shown(hall, own, shelf, off, cinema)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MS), KinoShow.Loading)
 
@@ -445,6 +454,7 @@ internal class KinoViewModel(
         const val ASK_MS = 30_000L
         const val STAYS_MS = 5_000L
         const val SETTLE_MS = 1_500L
+        const val OWN_WAIT_MS = 3_000L
         const val DEEPEST = 5
         const val FAVOURITES = 20
         const val SHOWS = 20
