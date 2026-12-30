@@ -143,7 +143,7 @@ function ColorEnd({ label, css }: { label: string; css: string }) {
 export const KEY_ACTIONS: Key[] = [
   "sa_settings_live_key_action_info", "sa_settings_live_key_action_list", "allChannels", "sa_settings_live_key_action_history", "sa_settings_live_key_action_archive", "sa_settings_live_key_action_describe",
   "sa_settings_live_key_action_next", "sa_settings_live_key_action_previous", "sa_settings_live_key_action_last", "sa_settings_live_key_action_rewind", "sa_settings_live_key_action_forward",
-  "sa_settings_live_key_action_pause", "sa_settings_live_key_action_guide",
+  "sa_settings_live_key_action_pause", "sa_settings_live_key_action_guide", "navSearch", "tbLibrary",
   "sa_settings_live_key_action_restart", "tbGoLive", "navSettings", "tbFavorite", "pfAudio", "pfSubtitles", "tbAspect", "tbMultiview", "tbSleep", "sa_common_exit",
   "sa_settings_live_key_action_nothing",
 ];

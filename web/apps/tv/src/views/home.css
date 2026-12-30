@@ -131,7 +131,7 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow > .lrow-logo { position: relative; margin-right: 18px; }
 .lrow-logo > .logo-tile { width: calc(var(--st-row-logo-w, 100px) * var(--ls, 1)); height: calc(var(--st-row-logo-h, 66px) * var(--ls, 1)); }
 .lrow-num { position: absolute; top: -9px; right: -12px; z-index: 1; min-width: 36px; height: 30px; box-sizing: border-box; padding: 0 9px;
-  border-radius: 15px; background: rgba(14, 16, 20, 0.92); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 21px;
+  border-radius: var(--st-r-focus); background: rgba(14, 16, 20, 0.92); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 21px;
   font-weight: 800; line-height: 30px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .lrow:focus .lrow-num { background: var(--st-blue); color: var(--st-on-blue); box-shadow: none; }
 /* The number as before, in its own column left of the logo (Settings › channel number on the logo, off). */
@@ -182,7 +182,7 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 .lrow-fav { display: flex; color: inherit; }
 
 /* The logo plate (LivePlate): the logo as it is, contained; a grey plate with the TV glyph when there is none. */
-.logo-tile { display: flex; align-items: center; justify-content: center; border-radius: var(--st-r-plate); }
+.logo-tile { display: flex; align-items: center; justify-content: center; border-radius: var(--st-r-focus); }
 /* The corners on the picture itself, not a clip on the tile: a clipped rounded tile is a mask layer, which a scaled
    stage (MSX, a narrow window, some TVs) used to paint beside the channel's name. */
 /* A logo that has not come yet is a skeleton plate (the list is moving, or the picture is on its way); it fades in when it has. */
@@ -194,7 +194,7 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 .tp-row-logo > .logo-tile.wait { width: 100%; height: 100%; }
 /* Settings › logo background: one plate under every logo. On the light one the white boxes some logos come in are not
    seen (#6161). A colour behind the picture and nothing more: a list draws as many layers as without it. */
-:root[data-logo-plate] .logo-tile > img, :root[data-logo-plate] .tp-row-logo img.logo, :root[data-logo-plate] .gd-plate img { box-sizing: border-box; padding: 4px 6px; background: #eceef0; border-radius: 10px; }
+:root[data-logo-plate] .logo-tile > img, :root[data-logo-plate] .tp-row-logo img.logo, :root[data-logo-plate] .gd-plate img { box-sizing: border-box; padding: 4px 6px; background: #eceef0; border-radius: var(--st-r-focus); }
 :root[data-logo-plate="dark"] .logo-tile > img, :root[data-logo-plate="dark"] .tp-row-logo img.logo, :root[data-logo-plate="dark"] .gd-plate img { background: #14171b; }
 .logo-tile.none { background: rgba(var(--st-ink-rgb), 0.06); color: var(--st-dim); }
 .logo-tile.none > svg { width: 78%; height: 78%; }
@@ -212,12 +212,12 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 .hp-pane { position: absolute; left: 882px; top: 120px; bottom: 0; width: 820.8px; overflow: hidden; }
 /* 2.5.6: a soft shade at the top while the pane is scrolled down the schedule. */
 .hp-pane-fade { position: sticky; top: 0; z-index: 3; height: 50px; margin-bottom: -50px; background: linear-gradient(var(--st-page), transparent); pointer-events: none; }
-.hp-card { position: relative; width: 100%; height: 461.7px; border-radius: 28px; overflow: hidden; background: #000;
+.hp-card { position: relative; width: 100%; height: 461.7px; border-radius: var(--st-r-focus); overflow: hidden; background: #000;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
 :root[data-theme="light"] .hp-card { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08); }
 .hp-card.empty { background: #1e2125; }
 :root[data-theme="light"] .hp-card.empty { background: #edeef0; }
-.hp-ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 28px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); pointer-events: none; }
+.hp-ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: var(--st-r-focus); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); pointer-events: none; }
 .hp-logo { position: absolute; left: 50%; top: 50%; width: 288px; height: 288px; margin: -144px 0 0 -144px; }
 .hp-logo > .logo-tile { width: 100%; height: 100%; border-radius: 0; }
 .hp-logo > .logo-tile.none, .hp-logo > .logo-tile.wait { background: none; }
@@ -244,7 +244,7 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 .hp-blocked { position: absolute; left: 26px; right: 26px; top: 62px; z-index: 1; font-size: 20px; font-weight: 600; line-height: 1.35; color: #fff; text-align: center; }
 .hp-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 100%); }
 .hp-facts { position: absolute; left: 20px; top: 18px; display: flex; }
-.hp-fact { display: flex; padding: 3px 6px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 5px; background: rgba(0, 0, 0, 0.18);
+.hp-fact { display: flex; padding: 3px 6px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: var(--st-r-focus); background: rgba(0, 0, 0, 0.18);
   font-size: 16px; font-weight: 700; line-height: normal; color: rgba(255, 255, 255, 0.92); text-transform: uppercase; white-space: nowrap; }
 .hp-chan { position: absolute; left: 26px; bottom: 22px; right: 26px; display: flex; align-items: center; }
 .hp-chan > .logo-tile { flex: none; width: 64px; height: 46px; margin-right: 14px; }
@@ -315,9 +315,9 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-rows .vrow::after { display: none; }
 
 /* 2.6.0: the channel's guide in the list's place (LiveGuideSide) */
-.gs { position: absolute; left: 882px; top: 120px; bottom: 0; width: 820.8px; z-index: 2; display: flex; flex-direction: column; background: var(--st-page, #232629); border-radius: 14px; overflow: hidden; animation: gs-in 220ms var(--st-ease) both; }
+.gs { position: absolute; left: 882px; top: 120px; bottom: 0; width: 820.8px; z-index: 2; display: flex; flex-direction: column; background: var(--st-page, #232629); border-radius: var(--st-r-focus); overflow: hidden; animation: gs-in 220ms var(--st-ease) both; }
 /* Why OK did nothing (a programme over, no archive): a plate at the column's foot, gone after three seconds. */
-.gs-note { position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 3; padding: 14px 18px; border-radius: 12px; background: rgba(14, 16, 20, 0.94);
+.gs-note { position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 3; padding: 14px 18px; border-radius: var(--st-r-focus); background: rgba(14, 16, 20, 0.94);
   color: #ffffff; font-size: 20px; font-weight: 700; line-height: 26px; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
 @keyframes gs-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .gs-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px 10px; }
@@ -373,7 +373,7 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .gs-body { flex: 1; min-height: 0; display: flex; }
 .gs-lines { flex: 1; min-width: 0; overflow: hidden; padding: 4px 8px 40px 16px; }
 .gs-days { flex: 0 0 150px; align-items: stretch; overflow: hidden; padding: 4px 12px 0 4px; display: flex; flex-direction: column; gap: 4px; border-left: 1px solid rgba(255, 255, 255, .08); }
-.gs-day { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: rgba(255, 255, 255, .6); font-family: inherit; outline: none; text-align: left; }
+.gs-day { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border: 0; border-radius: var(--st-r-focus); background: none; color: rgba(255, 255, 255, .6); font-family: inherit; outline: none; text-align: left; }
 .gs-day.today { color: var(--st-blue); }
 .gs-day.on { background: rgba(255, 255, 255, .1); color: #fff; }
 .gs-day:focus { background: var(--st-focus-plate, #fff); color: #16181d; }
@@ -383,9 +383,9 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 
 /* #760: three columns as on Android (1920: programme 620, picture 640, the list the rest). The content ends at 1702. */
 .home-3col .home-list { width: 470px; }
-.home-3col > .gs { left: 519px; width: 619px; top: 120px; bottom: 0; border-radius: 18px; animation: none; }
+.home-3col > .gs { left: 519px; width: 619px; top: 120px; bottom: 0; border-radius: var(--st-r-focus); animation: none; }
 .home-3col .hp-pane { left: 1162px; width: 540px; }
-.home-3col .hp-card { height: 304px; border-radius: 22px; }
+.home-3col .hp-card { height: 304px; border-radius: var(--st-r-focus); }
 .home-3col .hp-logo { width: 200px; height: 200px; margin: -100px 0 0 -100px; }
 .home-3col .hp-title { font-size: 32px; }
 .home-3col .hp-desc { display: block; -webkit-line-clamp: unset; max-height: none; overflow: visible; }
@@ -426,7 +426,7 @@ main.content.menu-pushed .home-side.home-3col.pv-2 .hp-card { height: 369px; }
 /* Shrunk: the channel's logo, bigger and in the middle, and the blue archive tag. */
 :root[data-motion="off"] .home-3col .home-list, :root[data-motion="off"] .home-3col > .gs { transition: none; }
 .gs-t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-3col.guide-on .lrow.opened { background: rgba(255, 255, 255, .10); box-shadow: inset 0 0 0 2px var(--st-blue); border-radius: 10px; }
+.home-3col.guide-on .lrow.opened { background: rgba(255, 255, 255, .10); box-shadow: inset 0 0 0 2px var(--st-blue); border-radius: var(--st-r-focus); }
 .gs-day { box-sizing: border-box; width: 100%; min-width: 0; }
 .gs-day-name, .gs-day-date { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-3col .gs-day, .tp-mid .gs-day { padding-left: 12px; padding-right: 8px; }
@@ -446,7 +446,7 @@ main.content.menu-pushed .home-side.home-3col.pv-2 .hp-card { height: 369px; }
 .ltiles { display: flex; height: 100%; padding: 0 2px; box-sizing: border-box; }
 .ltiles > .ltile + .ltile { margin-left: 12px; }
 button.ltile { position: relative; flex: 1 1 0%; min-width: 0; height: var(--th, 184px); display: flex; flex-direction: column; align-items: stretch;
-  padding: 10px 12px 10px; box-sizing: border-box; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .05); color: var(--st-text);
+  padding: 10px 12px 10px; box-sizing: border-box; border: 0; border-radius: var(--st-r-focus); background: rgba(255, 255, 255, .05); color: var(--st-text);
   font-family: var(--st-font); text-align: left; outline: none; overflow: hidden; }
 button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 .ltile-num { position: absolute; left: 12px; top: 8px; font-size: calc(18px * var(--ts, 1)); font-weight: 700; color: var(--st-dim); }
@@ -658,8 +658,8 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .hp-pane::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .hp-pane-fade { display: none; }
 /* The picture keeps 16:9 whatever the width (no aspect-ratio on the old engine): a box of no height with padding. */
-:root[data-layout="compact"] .hp-card { height: 0; padding-top: 56.25%; border-radius: var(--r-card); box-shadow: none; }
-:root[data-layout="compact"] .hp-ring { border-radius: var(--r-card); }
+:root[data-layout="compact"] .hp-card { height: 0; padding-top: 56.25%; border-radius: var(--st-r-focus); box-shadow: none; }
+:root[data-layout="compact"] .hp-ring { border-radius: var(--st-r-focus); }
 :root[data-layout="compact"] .hp-logo { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
 :root[data-layout="compact"] .hp-logo > .logo-tile.none > svg { width: 40px; height: 40px; }
 :root[data-layout="compact"] .hp-blocked { left: 14px; right: 14px; top: 34px; font-size: 14px; }
@@ -724,7 +724,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] button.tb-rail-item::before { display: none; }
 /* Phone: channel numbers up to four digits are shown whole; the archive tag takes only its own width from the name
    (not the TV's 70 px), the programme line runs to the row's end. */
-:root[data-layout="compact"] .lrow-num { top: -6px; right: -8px; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 13px; line-height: 22px; }
+:root[data-layout="compact"] .lrow-num { top: -6px; right: -8px; min-width: 26px; height: 22px; padding: 0 6px; border-radius: var(--st-r-focus); font-size: 13px; line-height: 22px; }
 :root[data-layout="compact"] .lrow > .lrow-num.left { width: auto; min-width: 30px; max-width: 48px; margin-right: 8px; font-size: 15px; text-align: right; }
 :root[data-layout="compact"] .lrow.has-days .lrow-name { padding-right: var(--days-room, 54px); }
 :root[data-layout="compact"] .lrow > .st-archive.corner { top: 4px; right: var(--hr); }

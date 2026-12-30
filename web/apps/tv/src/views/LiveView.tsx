@@ -929,9 +929,12 @@ export function LiveView(p: Props) {
     stop(e);
     const all = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("[data-focus]"));
     const at = all.indexOf(document.activeElement as HTMLElement);
+    // With the looping list chosen a press goes round here too, over the search of the categories, and the held ▲ leads up to it, as in the channels (#6340).
+    const first = all.findIndex((el) => el.dataset.focus?.startsWith("g:"));
+    if (p.settings.listWrap && !e.repeat && first > 0 && (dir < 0 ? at === first : at === all.length - 1)) { all[dir < 0 ? all.length - 1 : first]?.focus(); return; }
     if (at + dir >= 0 && at + dir < all.length) { all[at + dir]?.focus(); return; }
     // ▲ over the first one: the search, the order and the guide's button above; held, round to the last. ▼ on the last: the first.
-    const to = pastEnd(at, dir, all.length, { held: e.repeat, wrap: true, above: !compact });
+    const to = pastEnd(at, dir, all.length, { held: e.repeat, wrap: true, above: !compact, chosen: p.settings.listWrap });
     if (typeof to === "number") all[to]?.focus();
     else if (to === "leave" && dir < 0 && !compact) { setCatsOpen(false); focusFirst(document, "live-search"); }
   };
@@ -1215,11 +1218,11 @@ function ListSkeleton() {
     <div class="home-skel" aria-hidden="true">
       {Array.from({ length: 8 }, (_, i) => (
         <div class="home-skel-row" key={i}>
-          <i style={{ width: "40px", height: "16px", borderRadius: "8px" }} />
-          <i style={{ width: "76px", height: "54px", borderRadius: "12px" }} />
+          <i style={{ width: "40px", height: "16px", borderRadius: "4px" }} />
+          <i style={{ width: "76px", height: "54px", borderRadius: "4px" }} />
           <span>
-            <i style={{ width: "220px", height: "18px", borderRadius: "9px" }} />
-            <i style={{ width: "300px", height: "12px", borderRadius: "6px", marginTop: "8px" }} />
+            <i style={{ width: "220px", height: "18px", borderRadius: "4px" }} />
+            <i style={{ width: "300px", height: "12px", borderRadius: "4px", marginTop: "8px" }} />
           </span>
         </div>
       ))}

@@ -14,16 +14,16 @@ beforeEach(() => { vi.useFakeTimers(); root = fs.mkdtempSync(path.join(os.tmpdir
 afterEach(() => { vi.useRealTimers(); fs.rmSync(root, { recursive: true, force: true }); });
 function start(row, { from = "SkMateIPTV.SkMate", preview, asked = true } = {}) {
   let ready = false, early = null;
-  const set = { exits: 0, rows: [] }, module = { exports: {} };
+  const set = { exits: 0, rows: [], told: [] }, module = { exports: {} };
   const request = row === null ? null : { callerAppId: from, appControl: { data: [{ key: "skmate-row", value: [row] }] } };
-  const tizen = { application: { getCurrentApplication: () => ({ appInfo: { packageId: "SkMateIPTV" }, exit: () => { set.exits++; }, getRequestedAppControl: () => (ready ? early : null) }) } };
+  const tizen = { messageport: { requestRemoteMessagePort: (app, port) => ({ sendMessage: (d) => { set.told.push([app, port, d[0].value]); } }) }, application: { getCurrentApplication: () => ({ appInfo: { packageId: "SkMateIPTV" }, exit: () => { set.exits++; }, getRequestedAppControl: () => (ready ? early : null) }) } };
   const webapis = { preview: preview ?? { setPreviewData: (json, ok) => { set.rows.push(json); ok(); } } };
   vm.runInThisContext(`(function (module, exports, require, tizen, webapis, __filename) {${code}\n})`)(module, module.exports, () => fs, tizen, webapis, `${root.replace(/\\/g, "/")}/res/wgt/service/preview.js`);
   early = request; // the TV hands the request over after onStart
   module.exports.onStart();
   const before = set.rows.length + set.exits;
   ready = true;
-  if (asked) module.exports.onRequest();
+  if (asked) { module.exports.onRequest(); vi.advanceTimersByTime(500); }
   return Object.assign(set, { before });
 }
 
@@ -36,13 +36,16 @@ describe("the service of the home screen's row", () => {
     expect(start(ROW).before).toBe(0);
     const set = start(null, { asked: false });
     expect(set.exits).toBe(0);
-    vi.advanceTimersByTime(3_000);
+    vi.advanceTimersByTime(3_500);
     expect(set).toMatchObject({ rows: [ROW], exits: 1 });
   });
   it("leaves the TV's answer for the settings", () => {
     const answer = () => fs.readFileSync(path.join(root, "data/skmate-row-answer.txt"), "utf8");
     start(ROW);
-    expect(answer()).toMatch(/^\d+ ok$/);
+    expect(answer()).toMatch(/^\d+ ok 0$/);
+    expect(start(ROW).told).toEqual([["SkMateIPTV.SkMate", "skmate-row", expect.stringMatching(/^\d+ ok 0$/)]]);
+    start(JSON.stringify({ sections: [{ tiles: [{}, {}] }] }));
+    expect(answer()).toMatch(/^\d+ ok 2$/);
     start(ROW, { preview: { setPreviewData: (_, _ok, no) => no({ name: "NotSupportedError" }) } });
     expect(answer()).toMatch(/^\d+ NotSupportedError$/);
   });
@@ -64,6 +67,7 @@ describe("the service of the home screen's row", () => {
     expect(config).toContain(`<tizen:content src="${PREVIEW_FILE}"/>`);
     expect(config).toContain('key="http://samsung.com/tv/metadata/use.preview" value="bg_service"');
     expect(config).toContain('<tizen:src name="index.html" reload="disable"/>');
+    expect(config.indexOf("SkMateIPTV.Preview")).toBeLessThan(config.indexOf("SkMateIPTV.Service"));
     expect(plain).not.toMatch(/use\.preview|app-control/);
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import type { Movie, Show } from "@skmate/core";
 import { OLD_TV } from "../platform/oldTv";
 import { trailerButton } from "./filmExtras";
@@ -36,6 +36,8 @@ export interface FilmFacts {
   backdrop: string | null;
   /** Its trailers on YouTube, the likeliest first; asked for only where one can play. */
   trailers?: string[];
+  /** Its drawn name on a clear ground: in the viewer's language, else in the film's own or in English. */
+  logo?: string | null;
 }
 export type FactsSettings = Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage">;
 
@@ -82,6 +84,12 @@ export function trailersOf(videos: { results?: unknown }, lang: string): string[
     .sort((a, b) => worth(b) - worth(a)).slice(0, 3).map((v) => String(v.key));
 }
 
+/** A film made in the viewer's language is not shown with a foreign name. */
+function logoOf(images: Json | undefined, lang: string, own: string | null): string | null {
+  const all = list(images?.logos), of = (l: string | null) => text(all.find((x) => x.iso_639_1 === l)?.file_path);
+  return of(lang) ?? (own === lang ? null : of(own) ?? of("en"));
+}
+
 /** One answer of TMDB's movie/{id} or tv/{id} with everything appended; null for anything else. */
 export function parseFacts(type: ArtKind, body: unknown, lang: string): FilmFacts | null {
   const o = body as Json | null;
@@ -110,6 +118,7 @@ export function parseFacts(type: ArtKind, body: unknown, lang: string): FilmFact
     cast: list((o.credits as Json | undefined)?.cast).slice(0, CAST).map((c) => ({ id: above0(c.id), name: text(c.name) ?? "", photo: text(c.profile_path) })).filter((c) => c.name !== ""),
     poster: text(o.poster_path),
     backdrop: text(o.backdrop_path),
+    logo: logoOf(o.images as Json | undefined, lang.slice(0, 2), text(o.original_language)),
     ...(o.videos ? { trailers: trailersOf(o.videos as Json, lang) } : {}),
   };
 }
@@ -158,18 +167,39 @@ export function pickResult(title: string, year: number | null, found: readonly R
 }
 
 const BUDGET = "skmate.tmdbFilmBudget.v1";
+/** What is asked ahead of a look at a poster has an allowance of its own: it never takes the page's. */
+const AHEAD = "skmate.tmdbAheadBudget.v1";
 const KEPT = 60;
 const cache = new Map<string, FilmFacts | null>();
+const aheads = new Set<string>();
 const pending = new Map<string, Promise<FilmFacts | null | undefined>>();
 const keyOf = (item: Movie | Show, type: ArtKind, lang: string) => `${lang}|${type}|${item.name}|${item.year ?? ""}`;
 
-async function ask(item: Movie | Show, type: ArtKind, lang: string, key: { key: string; metered: boolean }): Promise<FilmFacts | null | undefined> {
+interface Listed { id: string; y: number; g: string[]; c: string[]; m: number | null; r: number | null; b: string | null; d: string }
+const listed = (item: Movie | Show): Listed | null => (item as { kino?: Listed }).kino ?? null;
+/** A film of the hall is listed under its number in TMDB ("m550"): it need not be looked for by name. */
+export function numberOf(item: Movie | Show, type: ArtKind): number | null {
+  const m = /^f:kino:([ms])(\d+)$/.exec(item.id);
+  return m && (m[1] === "m") === (type === "movie") ? Number(m[2]) : null;
+}
+/** What the list a film was opened from says of it already: the page stands on this until TMDB has answered. */
+export function factsAhead(item: Movie | Show, type: ArtKind, lang: string): FilmFacts | null {
+  const k = listed(item);
+  if (!k) return null;
+  const ru = lang.slice(0, 2) === "ru"; // the list is in Russian
+  return {
+    id: numberOf(item, type) ?? 0, type, title: item.name, tagline: null, overview: text(item.plot), released: null, year: k.y || null, state: null, minutes: above0(k.m), budget: null, age: null,
+    rating: above0(k.r), genres: ru ? k.g : [], countries: k.c.map((code) => ({ code, name: code })), makers: [], tags: [], cast: [], poster: null, backdrop: k.b,
+  };
+}
+
+async function ask(item: Movie | Show, type: ArtKind, lang: string, key: { key: string; metered: boolean }, budget: string): Promise<FilmFacts | null | undefined> {
   const store = typeof localStorage !== "undefined" ? localStorage : null;
-  const may = () => !key.metered || spend(store, Date.now(), BUDGET);
+  const may = () => !key.metered || spend(store, Date.now(), budget);
   const tail = `language=${encodeURIComponent(lang)}&api_key=${encodeURIComponent(key.key)}`;
   const { titles, year } = askedTitles(item.name, item.year);
-  let id: number | null = null;
-  for (const title of titles) {
+  let id = numberOf(item, type);
+  for (const title of id === null ? titles : []) {
     if (!may()) return undefined;
     const res = await searchTmdb(`${type}?query=${encodeURIComponent(title)}&include_adult=false&${tail}`);
     if (!res || !res.ok) return undefined;
@@ -180,19 +210,24 @@ async function ask(item: Movie | Show, type: ArtKind, lang: string, key: { key: 
   if (!may()) return undefined;
   const more = type === "movie" ? "credits,keywords,release_dates" : "credits,keywords,content_ratings";
   const clips = trailerButton() ? `,videos&include_video_language=${encodeURIComponent(lang.slice(0, 2))},en` : "";
-  const res = await askTmdb(`${type}/${id}?append_to_response=${more}${clips}&${tail}`);
+  const res = await askTmdb(`${type}/${id}?append_to_response=${more},images${clips}&include_image_language=${encodeURIComponent(lang.slice(0, 2))},en&${tail}`);
   return res && res.ok ? parseFacts(type, await res.json(), lang) ?? undefined : undefined;
 }
 
 /** What TMDB knows of [item]; null: no such film there, undefined: no answer now (asked again the next time). */
-export function lookupFacts(item: Movie | Show, type: ArtKind, s: FactsSettings): Promise<FilmFacts | null | undefined> {
+export function lookupFacts(item: Movie | Show, type: ArtKind, s: FactsSettings, budget = BUDGET): Promise<FilmFacts | null | undefined> {
   const key = keyFor(s);
   if (!s.metadataOn || !key) return Promise.resolve(undefined);
+  // A channel's video, or one the server did not find among films, is no film: a film of the same name would lend it its cast and poster.
+  const f = (item as { kino?: { w?: string; id: string } }).kino;
+  if (f && (f.w === "tube" || (f.w === "mine" && f.id[0] === "x"))) return Promise.resolve(null);
   const lang = langFor(s), k = keyOf(item, type, lang);
   if (cache.has(k)) return Promise.resolve(cache.get(k));
   const running = pending.get(k);
-  if (running) return running;
-  const work = ask(item, type, lang, key).catch(() => undefined).then((v) => {
+  // One asked ahead that had no allowance left is asked again for the page itself.
+  if (running) return budget === BUDGET ? running.then((v) => (v === undefined && aheads.has(k) ? lookupFacts(item, type, s) : v)) : running;
+  if (budget === AHEAD) aheads.add(k); else aheads.delete(k);
+  const work = ask(item, type, lang, key, budget).catch(() => undefined).then((v) => {
     pending.delete(k);
     if (v !== undefined) {
       if (cache.size >= KEPT) cache.delete(cache.keys().next().value as string);
@@ -206,16 +241,40 @@ export function lookupFacts(item: Movie | Show, type: ArtKind, s: FactsSettings)
 
 /** The still behind the page: no wider than the screen it is drawn on, and the smaller one on the oldest TVs. */
 export const stillUrl = (path: string, compact: boolean): string => `${IMAGE_BASE}/${compact || OLD_TV ? "w780" : "w1280"}${path}`;
+/** TMDB draws its SVG names as PNG too, and every TV shows that. */
+export const logoUrl = (path: string): string => `${IMAGE_BASE}/w500${path.replace(/\.svg$/, ".png")}`;
 export const photoUrl = (path: string): string => `${IMAGE_BASE}/w185${path}`;
 export const posterUrl = (path: string): string => `${IMAGE_BASE}/w500${path}`;
 
+/** A poster looked at for so long is likely to be opened: its facts are fetched meanwhile. */
+const LOOK_MS = 450;
+let looking: ReturnType<typeof setTimeout> | undefined;
+let known: FactsSettings | null = null;
+/** The settings the posters ask with. */
+export function factsBy(s: FactsSettings): void { known = s; }
+export function lookedAt(item: Movie | Show, type: ArtKind): void {
+  clearTimeout(looking);
+  if (OLD_TV || !known) return;
+  const s = known;
+  looking = setTimeout(() => { void lookupFacts(item, type, s, AHEAD); }, LOOK_MS);
+}
+
 /** A page opened and left at once asks nothing. */
-const SETTLE_MS = 300;
+const SETTLE_MS = 60;
 
 /** The facts of [item] and its still, each as soon as it is here. */
-export function useFilmFacts(item: Movie | Show, type: ArtKind, s: FactsSettings, compact: boolean): { facts: FilmFacts | null; still: string | null; /** TMDB has answered, or is not to be asked. */ asked: boolean } {
-  const k = keyOf(item, type, langFor(s));
+export function useFilmFacts(item: Movie | Show, type: ArtKind, s: FactsSettings, compact: boolean): { facts: FilmFacts | null; ahead: FilmFacts | null; still: string | null; /** TMDB has answered, or is not to be asked. */ asked: boolean } {
+  const lang = langFor(s), k = keyOf(item, type, lang);
+  const ahead = useMemo(() => factsAhead(item, type, lang), [k]);
   const [asked, setAsked] = useState("");
+  /** The still the list knows of, on its way before TMDB is asked at all. */
+  const [early, setEarly] = useState<{ k: string; still: string } | null>(null);
+  useEffect(() => {
+    if (!ahead?.backdrop) return;
+    let live = true;
+    void loadPicture(/^https?:/.test(ahead.backdrop) ? ahead.backdrop : stillUrl(ahead.backdrop, compact)).then((still) => { if (live && still) setEarly({ k, still }); });
+    return () => { live = false; };
+  }, [k, compact]);
   const [got, setGot] = useState<{ k: string; facts: FilmFacts | null; still: string | null }>({ k: "", facts: null, still: null });
   useEffect(() => {
     let live = true;
@@ -223,6 +282,7 @@ export function useFilmFacts(item: Movie | Show, type: ArtKind, s: FactsSettings
       if (live) setAsked(k);
       if (!live || !facts) return;
       setGot({ k, facts, still: null });
+      if (facts.logo) void loadPicture(logoUrl(facts.logo)); // at hand when the film is opened
       if (facts.backdrop) void loadPicture(stillUrl(facts.backdrop, compact)).then((from) => { if (live && from) setGot({ k, facts, still: from }); });
     };
     const kept = s.metadataOn ? cache.get(k) : null;
@@ -230,8 +290,9 @@ export function useFilmFacts(item: Movie | Show, type: ArtKind, s: FactsSettings
     const id = setTimeout(() => { void lookupFacts(item, type, s).then(show); }, SETTLE_MS);
     return () => { live = false; clearTimeout(id); };
   }, [k, compact, s.metadataOn, s.tmdbKey]);
-  const done = asked === k || !s.metadataOn;
-  return got.k === k ? { ...got, asked: done } : { asked: done, facts: s.metadataOn ? cache.get(k) ?? null : null, still: null };
+  const done = asked === k || !s.metadataOn || !keyFor(s);
+  const first = early?.k === k ? early.still : null;
+  return got.k === k ? { facts: got.facts, still: got.still ?? first, ahead, asked: done } : { asked: done, facts: s.metadataOn ? cache.get(k) ?? null : null, still: first, ahead };
 }
 
 /* ---------- The facts as words ---------- */

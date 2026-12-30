@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
 import { siteUrl, talkOf } from "./clips";
-import { trailerUrl } from "./TrailerPlayer";
+import { tubeUrl } from "../state/useSite";
 
 it("the trailer stands in YouTube's own player, or in our page around it for an installed package", () => {
-  expect(trailerUrl("abcdefghijk", true, "https://skmate.uz")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghijk\?.*origin=https%3A%2F%2Fskmate\.uz$/);
-  expect(trailerUrl("abcdefghijk", false, "file://")).toBe("https://skmate.uz/trailer/?v=abcdefghijk");
+  expect(tubeUrl("abcdefghijk", true, "https://skmate.uz")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghijk\?.*origin=https%3A%2F%2Fskmate\.uz$/);
+  expect(tubeUrl("abcdefghijk", false, "file://")).toBe("https://skmate.uz/trailer/?v=abcdefghijk");
 });
 
 it("a site's player is told and heard in its own words, one nobody knows is only shown", () => {

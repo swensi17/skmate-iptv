@@ -1,6 +1,6 @@
 import { Title } from "./ChannelRow";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { flussonicRecordingUrl, type Channel } from "@skmate/core";
+import { flussonicCopies, flussonicRecordingUrl, type Channel } from "@skmate/core";
 import type { LeftArchive } from "../state/leftArchive";
 import { OLD_TV } from "../platform/oldTv";
 import type { Programme } from "@skmate/epg";
@@ -243,11 +243,11 @@ export function PreviewPane(p: {
 function TextSkeleton() {
   return (
     <div class="hp-skel" aria-hidden="true">
-      <i style={{ width: "70%", height: "40px", borderRadius: "10px" }} />
-      <i style={{ width: "25%", height: "16px", borderRadius: "8px" }} />
+      <i style={{ width: "70%", height: "40px", borderRadius: "4px" }} />
+      <i style={{ width: "25%", height: "16px", borderRadius: "4px" }} />
       <i style={{ width: "100%", height: "6px", borderRadius: "3px" }} />
-      <i style={{ width: "95%", height: "14px", borderRadius: "7px" }} />
-      <i style={{ width: "80%", height: "14px", borderRadius: "7px" }} />
+      <i style={{ width: "95%", height: "14px", borderRadius: "4px" }} />
+      <i style={{ width: "80%", height: "14px", borderRadius: "4px" }} />
     </div>
   );
 }
@@ -257,9 +257,9 @@ export function NoGuide() {
   return (
     <div class="hp-skel none">
       <div class="hp-noguide">{t("homeNoGuide")}</div>
-      <i style={{ width: "45%", height: "16px", borderRadius: "8px" }} />
-      <i style={{ width: "100%", height: "14px", borderRadius: "7px" }} />
-      <i style={{ width: "75%", height: "14px", borderRadius: "7px" }} />
+      <i style={{ width: "45%", height: "16px", borderRadius: "4px" }} />
+      <i style={{ width: "100%", height: "14px", borderRadius: "4px" }} />
+      <i style={{ width: "75%", height: "14px", borderRadius: "4px" }} />
     </div>
   );
 }
@@ -277,9 +277,11 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
   // A TV gets a finished Flussonic programme as a closed recording, as in the player (its live-looking list starts at the edge).
   const [target, spare] = useMemo(() => {
     if (!recording) return [channel, []];
-    const closed = detectPlatform() === "browser" ? null : flussonicRecordingUrl(recording.url, channel.url, recording.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000);
+    const tv = detectPlatform() !== "browser", end = recording.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000;
+    const closed = tv ? flussonicRecordingUrl(recording.url, channel.url, end) : null;
+    const more = flussonicCopies(recording.url, channel.url, end, tv).map((url) => ({ ...channel, url }));
     const plain = { ...channel, url: recording.url };
-    return closed ? [{ ...channel, url: closed }, [plain]] : [plain, []];
+    return closed ? [{ ...channel, url: closed }, [plain, ...more]] : [plain, more];
   }, [channel, recording?.url]);
   const own = useRef<HTMLVideoElement | null>(null);
   // Before usePlayback puts the one that came over in its place.

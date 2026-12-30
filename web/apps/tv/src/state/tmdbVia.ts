@@ -1,17 +1,22 @@
 import { useEffect, useState } from "preact/hooks";
 import { mayLackLetsEncrypt } from "../platform/fetchXhr";
 import { note } from "./journal";
+import { rutubeStill, tubeClosed } from "./rutube";
 
 /*
  * The way to TMDB. Its picture server (and for some its search) is closed to a part of the viewers: a provider's DNS
  * answers 127.0.0.1 for it, in Russia above all (#4269, #4367). Then the same pictures come through SkMate's own server,
  * which keeps them on its disk. The straight way always goes first: only those who need the server load it. With neither
  * the channel's logo stays, and Settings › Film posters says why.
+ * Some providers close SkMate's server whole (#6335): the library's own pictures have a copy on skmate.uz, the third way.
  */
 
 const PICTURES = "https://image.tmdb.org/t/p/";
 const API = "https://api.themoviedb.org/3/";
 const SERVER = "nutrokstore.xyz/skmate/tmdb/";
+/** The copy keeps the library's pictures in w342 alone, given for any size, and the marks of the studios. */
+const COPY = "skmate.uz/zal/", COPIED = `${COPY}p/w342/`;
+const LOGO = /^https?:\/\/nutrokstore\.xyz\/skmate\/tv\/logo\/((?:kn|kino)-[\w-]+\.(?:png|jpg|webp))$/;
 /** The sizes the server keeps; another one ("original", "w600_and_h900_bestv2" of a provider's list) is asked as w500. */
 const SIZES = ["w92", "w154", "w185", "w300", "w342", "w500", "w780", "w1280"];
 /** The straight way is tried again after a day: a VPN, another provider or DNS opens it. */
@@ -69,13 +74,15 @@ export function firstOf<T>(ways: readonly string[], start: (way: string) => Try<
 }
 
 /** A TV that may not know the server's certificate asks it over plain HTTP, as the update and the reports do. */
-const server = (): string => (typeof navigator !== "undefined" && typeof location !== "undefined" && location.protocol !== "https:" && mayLackLetsEncrypt(navigator.userAgent) ? "http://" : "https://") + SERVER;
+const scheme = (): string => (typeof navigator !== "undefined" && typeof location !== "undefined" && location.protocol !== "https:" && mayLackLetsEncrypt(navigator.userAgent) ? "http://" : "https://");
+const server = (): string => scheme() + SERVER;
 
-type What = "pictures" | "search";
-const KEY: Record<What, string> = { pictures: "skmate.tmdbVia.v1", search: "skmate.tmdbSearchVia.v1" };
+/** "copy": the pictures come from skmate.uz, "marks": the studios' marks do, "stills": YouTube's pictures from Rutube. */
+type What = "pictures" | "search" | "copy" | "marks" | "stills";
+const KEY: Record<What, string> = { pictures: "skmate.tmdbVia.v1", search: "skmate.tmdbSearchVia.v1", copy: "skmate.tmdbCopy.v1", marks: "skmate.kinoMarks.v1", stills: "skmate.tubeStills.v1" };
 const until: Partial<Record<What, number>> = {};
 
-/** Whether [what] goes through the server first: the straight way failed within a day while the server answered. */
+/** Whether [what] goes another way first: the straight one failed within a day while that one answered. */
 export function viaServer(what: What, now: number = Date.now()): boolean {
   let at = until[what];
   if (at === undefined) {
@@ -89,7 +96,7 @@ function remember(what: What, server: boolean, now: number = Date.now()): void {
   if (viaServer(what, now) === server) return;
   until[what] = server ? now + KEEP_MS : 0;
   try { if (server) localStorage.setItem(KEY[what], String(until[what])); else localStorage.removeItem(KEY[what]); } catch { /* holds for this run */ }
-  note("tmdb", server ? `${what}: closed here, through skmate` : `${what}: straight again`);
+  note("tmdb", server ? `${what}: closed here, another way` : `${what}: straight again`);
 }
 
 /** The same picture on the server, from a TMDB address or the server's own; null for any other picture. */
@@ -98,23 +105,31 @@ export function serverPicture(url: string): string | null {
   if (!m) return null;
   return `${server()}${SIZES.indexOf(m[1] as string) >= 0 ? m[1] : "w500"}/${m[2]}`;
 }
-/** The TMDB address of a picture asked from the server; any other is left as it is. */
+/** The TMDB address of a picture asked from the server or from the copy; any other is left as it is. */
 function straight(url: string): string {
-  const i = url.indexOf(SERVER);
-  return i > 0 ? PICTURES + url.slice(i + SERVER.length) : url;
+  const i = url.indexOf(SERVER), c = url.indexOf(COPIED);
+  return i > 0 ? PICTURES + url.slice(i + SERVER.length) : c > 0 ? `${PICTURES}w342/${url.slice(c + COPIED.length)}` : url;
 }
+const first = (way: string, ways: string[]): string[] => [way, ...ways.filter((x) => x !== way)];
 
 /** The addresses to try for a picture, the likelier first. */
 export function pictureWays(url: string, now: number = Date.now()): string[] {
-  const own = straight(url);
-  const other = serverPicture(own);
+  const mark = LOGO.exec(url);
+  if (mark) { const copy = `${scheme()}${COPY}logo/${mark[1]}`; return viaServer("marks", now) ? [copy, url] : [url, copy]; }
+  const still = rutubeStill(url);
+  if (still) return tubeClosed(now) ? [still] : viaServer("stills", now) ? [still, url] : [url, still];
+  const own = straight(url), other = serverPicture(own);
   if (!other) return [url];
-  return viaServer("pictures", now) ? [other, own] : [own, other];
+  const copy = `${scheme()}${COPIED}${own.slice(own.lastIndexOf("/") + 1)}`;
+  return first(viaServer("copy", now) ? copy : viaServer("pictures", now) ? other : own, [own, other, copy]);
 }
-/** A picture came by [url] while the other ways before it did not: the next ones go there at once. */
-export function pictureCame(url: string, now: number = Date.now()): void {
-  if (straight(url) !== url) remember("pictures", true, now);
-  else if (serverPicture(url)) remember("pictures", false, now);
+/** The picture [url] came by [way] while the ways before it did not: the next ones go there at once. */
+export function pictureCame(way: string, now: number = Date.now(), url: string = way): void {
+  if (LOGO.test(url)) { remember("marks", way !== url, now); return; }
+  if (rutubeStill(url)) { remember("stills", way !== url, now); return; }
+  if (!serverPicture(straight(way))) return;
+  remember("copy", way.indexOf(COPIED) > 0, now);
+  remember("pictures", way.indexOf(SERVER) > 0, now);
 }
 
 /** Neither way gives a picture (told by tmdb.ts): Settings says so instead of an empty promise. */
@@ -153,9 +168,17 @@ const asking = new Map<string, Promise<string | null>>();
 const cameBy = new Map<string, string>();
 const KEPT = 600;
 
-/** The address the picture [url] is known to come by; undefined for a picture of TMDB not loaded yet. */
+/** The address the picture [url] is known to come by; undefined for one of several ways that is not loaded yet. */
 export function knownWay(url: string): string | undefined {
-  return serverPicture(straight(url)) ? cameBy.get(url) : url;
+  const ways = pictureWays(url);
+  return ways.length > 1 ? cameBy.get(url) : ways[0];
+}
+
+/** The picture [url] is drawn from [way]. */
+export function cameAs(url: string, way: string): void {
+  if (way === url || cameBy.has(url)) return;
+  if (cameBy.size >= KEPT) cameBy.clear();
+  cameBy.set(url, way);
 }
 
 /** Loads the picture [url] by the way that answers first; null when neither does. */
@@ -170,7 +193,7 @@ export function loadPicture(url: string, now: number = Date.now()): Promise<stri
       came: new Promise<true | null>((done) => { img.onload = () => done(true); img.onerror = () => done(null); img.src = way; }),
       drop: () => { img.onload = img.onerror = null; img.src = ""; },
     };
-  }, (way) => pictureCame(way, now)).then((r) => {
+  }, (way) => pictureCame(way, now, url)).then((r) => {
     asking.delete(url);
     if (!r) return null;
     if (cameBy.size >= KEPT) cameBy.clear();
@@ -182,12 +205,17 @@ export function loadPicture(url: string, now: number = Date.now()): Promise<stri
 }
 
 const ASKED = "data-tmdb-via";
-/** Sends a picture of TMDB that does not come to SkMate's server; false when it has nowhere else to go. */
+/** Sends a picture of TMDB that does not come to its next address; false when it has nowhere else to go. */
 export function otherWay(img: HTMLImageElement): boolean {
-  const other = serverPicture(img.src);
-  if (!other) return false;
-  img.setAttribute(ASKED, "1");
-  img.src = other;
+  const own = straight(img.src);
+  if (!serverPicture(own)) return false;
+  // An element is given another picture as the list moves: what was tried for the one before does not count.
+  const file = own.slice(own.lastIndexOf("/") + 1), tried = (img.getAttribute(ASKED) ?? "").split(" ").filter((x) => x.indexOf(file) > 0).concat(img.src);
+  const host = (x: string) => x.split("/")[2], been = tried.map(host);
+  const next = pictureWays(own).filter((x) => been.indexOf(host(x)) < 0)[0];
+  if (!next) return false;
+  img.setAttribute(ASKED, tried.join(" "));
+  img.src = next;
   return true;
 }
 
@@ -197,7 +225,7 @@ export function otherWay(img: HTMLImageElement): boolean {
 export function installPictureFallback(d: Document = document): void {
   d.addEventListener("error", (e) => {
     const img = e.target as HTMLImageElement | null;
-    if (!img || img.tagName !== "IMG" || !/tmdb|themoviedb/.test(img.src)) return;
+    if (!img || img.tagName !== "IMG" || !/tmdb|themoviedb|zal\/p\//.test(img.src)) return;
     if (otherWay(img)) e.stopImmediatePropagation();
   }, true);
   d.addEventListener("load", (e) => {

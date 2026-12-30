@@ -16,6 +16,8 @@
    Android app ships (res/font/plus_jakarta_sans_variable.ttf). It has no Cyrillic: Russian text falls back to the TV's
    own sans, as it falls back to Roboto on Android. Old engines that cannot read the weight range (before Chromium 62)
    drop that one descriptor and use the default instance (400) with synthetic bold. */
+/* The digits of the big places in a row: Plus Jakarta Sans at 800, its 1 with a slanted flag. */
+@font-face { font-family: "SkMate Places"; src: url("./fonts/skmate_places.ttf") format("truetype"); font-weight: 800; font-style: normal; font-display: swap; }
 @font-face {
   font-family: "Plus Jakarta Sans";
   src: url("./fonts/plus_jakarta_sans_variable.ttf") format("truetype");
@@ -102,16 +104,16 @@
 
   /* Radii (StageRadii + the few one-offs) */
   --st-r-focus: 4px;
-  --st-r-tag: 6px;
-  --st-r-plate: 12px;
-  --st-r-row: 16px;
-  --st-r-button: 16px;
-  --st-r-white-focus: 16px;
-  --st-r-sheet-edge: 20px;  /* the Settings sheet's outer (left) corners */
-  --st-r-tile: 26px;
-  --st-r-menu: 28px;
-  --st-r-popup: 30px;
-  --st-r-sheet: 32px;
+  --st-r-tag: 4px;
+  --st-r-plate: 4px;
+  --st-r-row: 4px;
+  --st-r-button: 4px;
+  --st-r-white-focus: 4px;
+  --st-r-sheet-edge: 4px;  /* the Settings sheet's outer (left) corners */
+  --st-r-tile: 4px;
+  --st-r-menu: 4px;
+  --st-r-popup: 4px;
+  --st-r-sheet: 4px;
 
   /* Motion (Android tween default = FastOutSlowInEasing) */
   --st-ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -213,7 +215,7 @@ body { background: transparent; }
   --fs-body: 16px;       /* running text, row titles */
   --fs-title: 20px;      /* a section / popup title */
   --fs-head: 26px;       /* a screen heading */
-  --r-card: 12px;        /* corners of cards, popups, sheets */
+  --r-card: 4px;        /* corners of cards, popups, sheets */
   --pad-x: calc(var(--gutter) + var(--safe-left));
   --pad-r: calc(var(--gutter) + var(--safe-right));
   --ui-zoom: 1;

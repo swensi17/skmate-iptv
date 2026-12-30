@@ -23,7 +23,7 @@ button.row.ch > .num {
 button.row.ch > .logo {
   flex: none; display: block;
   width: calc((var(--row-h, 84px) - 32px) * 1.5); height: calc(var(--row-h, 84px) - 32px);
-  margin-right: 20px; border-radius: 8px;
+  margin-right: 20px; border-radius: var(--st-r-focus);
 }
 button.row.ch > img.logo { padding: 4px; object-fit: contain; }
 /* The letters standing in for a missing logo: 20 px in compact rows, up to 24 px in large ones. */
@@ -54,7 +54,7 @@ button.row.ch .redge .tag > svg { flex: none; margin-right: 6px; }
 .ch-menu { display: flex; align-items: center; justify-content: center; background: var(--st-scrim); animation: st-fade-in var(--st-popup-ms) linear both; }
 .ch-menu.out { animation: st-fade-out var(--st-popup-ms) linear both; }
 .ch-menu-panel { width: 640px; max-height: 1000px; }
-.ch-menu-head .logo { flex: none; display: block; width: 70px; height: 50px; border-radius: var(--st-r-plate); font-size: 20px; }
+.ch-menu-head .logo { flex: none; display: block; width: 70px; height: 50px; border-radius: var(--st-r-focus); font-size: 20px; }
 .ch-menu-head img.logo { padding: 4px; object-fit: contain; }
 .ch-menu-head .logo.badge { display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .ch-menu-name { flex: 1 1 0%; min-width: 0; }

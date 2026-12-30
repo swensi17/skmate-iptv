@@ -98,6 +98,8 @@ export interface Settings {
   preferSdr: boolean;
   /** The next episode starts by itself (stored). */
   autoPlayNext: boolean;
+  /** Ads and intros in videos (state/skips.ts): both left by themselves, one of them alone, by a button, or played. Set here and in the player. */
+  skipParts: "auto" | "ads" | "intros" | "ask" | "off";
   /** Look for a new version 5 s after the app opens; then every 6 h / a day; install any time or 02:00–06:00 (useUpdates). */
   updateOnStart: boolean;
   updateEvery: "start" | "6h" | "day";
@@ -306,7 +308,7 @@ export const DEFAULTS: Settings = {
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, numberOnLogo: true, numberPerGroup: false, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
   quickPinned: ["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "vp_zoom", "quick_hdr", "quick_autoplay", "quick_check_update"],
-  previewAudio: false, previewAudioSet: false, directTune: true, preferSdr: false, autoPlayNext: true, updateOnStart: true, updateEvery: "6h", updateWindow: "any",
+  previewAudio: false, previewAudioSet: false, directTune: true, preferSdr: false, autoPlayNext: true, skipParts: "auto", updateOnStart: true, updateEvery: "6h", updateWindow: "any",
   epgOffsetMin: 0, guideDays: 7, catchupTz: "auto", catchupOffsetMin: 0, catchupPerPlaylist: {},
   accent: "ink", accentHex: "", focusColor: "", focusWidth: 1,
   bgMode: 0, bgLook: 0, bgDim: 40, bgBlur: 40, bgGlow: true, glassOn: true, glassOpacity: 50,

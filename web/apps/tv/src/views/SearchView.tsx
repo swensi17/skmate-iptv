@@ -26,7 +26,7 @@ import { useGatedImage } from "./gatedImage";
 import { channelNumbers } from "../state/channelNumbers";
 import { leftLabel } from "./Left";
 import { categoryList } from "./LiveView";
-import { PreviewVideo } from "./PreviewPane";
+import { backRow, leftOn } from "../state/panelList";
 import { SearchField } from "./SearchField";
 import { CHAT_HANDLE } from "./TelegramWelcome";
 import "./screens.css";
@@ -60,7 +60,6 @@ const ALL_TAB_CHANNELS = 4;
 const RECENT_SHOWN = 8;
 const CAPTION_HOLD_MS = 2400;
 const CAPTION_ROLL_MS = 420;
-const PREVIEW_DELAY_MS = 700;
 /** Rows are drawn in pages: the list grows as the cursor nears its end (a TV draws a few dozen rows, not hundreds). */
 const PAGE = 40;
 
@@ -96,7 +95,7 @@ interface Props {
 
 // The search outlives the screen while the app runs (Android keeps it in its view model): back from a channel, the
 // results and the row are still there.
-let saved = { query: "", kinds: [] as Kind[], lastKey: null as string | null };
+let saved = { query: "", kinds: [] as Kind[], lastKey: null as string | null, /** The channel opened from that row. */ opened: null as string | null };
 interface Library { movies: SearchIndex<Movie>; shows: SearchIndex<Show> }
 const vodCache = new WeakMap<VodSource, Promise<Library>>();
 
@@ -264,9 +263,10 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
     return out;
   }, [results, kinds, searching]);
   // The row left from (back from a channel or a film): the answer is worked out anew, so the cursor waits for it on the field.
-  const target = useRef<string | null>(saved.lastKey);
+  const target = useRef<string | null>(backRow(saved.lastKey, saved.opened, leftOn.id));
   useEffect(() => {
-    const want = target.current;
+    // The channel gone to since then may not be among the results: then the row left from.
+    const want = [target.current, target.current ? saved.lastKey : null].find((k) => k !== null && entries.some((e) => e.key === k)) ?? null;
     const at = want ? entries.findIndex((e) => e.key === want) : -1;
     setLimit(at >= PAGE ? at + PAGE : PAGE);
     if (at < 0) return;
@@ -279,7 +279,6 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
 
   const isResult = (e: Entry) => e.k === "ch" || e.k === "pr" || e.k === "mv" || e.k === "se";
   const active = entries.find((e) => e.key === focusedKey && isResult(e)) ?? entries.find(isResult) ?? null;
-  const activeChannel = active?.k === "ch" ? active.channel : active?.k === "pr" ? active.hit.channel : null;
   const playable = useMemo(() => {
     const seen = new Set<string>();
     return [...shown.live, ...shown.tv.map((h) => h.channel)].filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true)));
@@ -295,6 +294,8 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
   const onAll = useRef(() => allRef.current()).current;
   const goTo = (e: Entry) => {
     saved.lastKey = e.key;
+    saved.opened = e.k === "ch" ? e.channel.id : e.k === "pr" ? e.hit.channel.id : null;
+    leftOn.id = null;
     remember();
     if (e.k === "ch") onOpen(e.channel, playable);
     // Marked "Archive": the recording itself, not whatever the channel shows now.
@@ -347,16 +348,6 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
     e.preventDefault(); e.stopPropagation();
     focusFirst(document, filterEntry());
   };
-
-  // The channel's picture plays only while a channel row has the cursor, 700 ms after it settles there.
-  const [playing, setPlaying] = useState<Channel | null>(null);
-  const wantPreview = listFocused && activeChannel && (settings?.preview ?? true) ? activeChannel : null;
-  useEffect(() => {
-    setPlaying(null);
-    if (!wantPreview) return;
-    const id = setTimeout(() => setPlaying(wantPreview), PREVIEW_DELAY_MS);
-    return () => clearTimeout(id);
-  }, [wantPreview?.id]);
 
   goRef.current = goTo;
   allRef.current = () => { setKinds(new Set<Kind>(["live"])); const c = shown.live[0]; if (c) setTimeout(() => focusFirst(document, `sr-c${c.id}`), 0); };
@@ -480,7 +471,7 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
               ))}
             </div>
           )}
-          {active && !compact ? <Panel entry={active} now={now} playing={playing} settings={settings} numberOf={numberOf}
+          {active && !compact ? <Panel entry={active} now={now} numberOf={numberOf}
             onOpen={() => goTo(active)} onBack={() => focusFirst(document, `sr-${active.key}`)} /> : null}
         </>
       )}
@@ -573,8 +564,8 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
   );
 });
 
-/** The right side: Live TV's preview pane for a channel (picture, what is on, how far), the poster panel for a film. */
-function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings?: Settings | undefined; numberOf: ReadonlyMap<string, number>; onOpen: () => void; onBack: () => void }) {
+/** The right side: the channel (its logo, what is on, how far; a channel plays only when OK is pressed, #6494), the poster panel for a film. */
+function Panel(p: { entry: Entry; now: number; numberOf: ReadonlyMap<string, number>; onOpen: () => void; onBack: () => void }) {
   const { data, logos } = useContext(GuideContext);
   const e = p.entry;
   if (e.k === "ch" || e.k === "pr") {
@@ -585,7 +576,6 @@ function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings
       <aside class="sr-panel">
         <div class="sr-frame">
           <span class="sr-frame-logo"><Plate src={logoOf(c, data, logos)} icon="live_tv" /></span>
-          {p.playing && p.playing.id === c.id && p.settings ? <PreviewVideo key={p.playing.url} channel={p.playing} settings={p.settings} /> : null}
           <span class="sr-shade" />
           <div class="sr-chan">
             <span class="sr-chan-plate"><Plate src={logoOf(c, data, logos)} icon="live_tv" /></span>

@@ -70,3 +70,14 @@ describe("another playlist chosen", () => {
     expect(pl.lives).toHaveLength(2);
   });
 });
+
+describe("what is said about a link that failed", () => {
+  it("names the certificate for an https link nobody answered, and only then (#6426)", async () => {
+    const { errorKey } = await import("./usePlaylists");
+    const { PlaylistError } = await import("./fetchPlaylist");
+    expect(errorKey(new PlaylistError("network"), "https://tv.example/a.m3u")).toBe("playlistErrHttps");
+    expect(errorKey(new PlaylistError("network"), "http://tv.example/a.m3u")).toBe("playlistErrNetwork");
+    expect(errorKey(new PlaylistError("http", "http: 404"), "https://tv.example/a.m3u")).toBe("playlistErrHttp");
+    expect(errorKey(new PlaylistError("timeout"), "https://tv.example/a.m3u")).toBe("playlistErrTimeout");
+  });
+});

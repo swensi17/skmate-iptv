@@ -36,7 +36,7 @@ describe("the phone's playlist sealed end to end", () => {
       const { box } = boxes[7]!;
       expect(await openSealed(newKey(), "123456", box.n, box.b)).toBeNull();
       expect(await openSealed(key, "123457", box.n, box.b)).toBeNull();
-      expect(await openSealed(key, "123456", box.n, `${box.b.slice(0, -2)}AA`)).toBeNull();
+      expect(await openSealed(key, "123456", box.n, `${box.b.slice(0, -6)}${box.b.slice(-6, -5) === "A" ? "B" : "A"}${box.b.slice(-5)}`)).toBeNull();
       expect(await canType()).toBe(false); // no short key on the screen then: it would open nothing
     } finally { no.mockRestore(); none.mockRestore(); }
     expect(await canType()).toBe(true);

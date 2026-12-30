@@ -1,0 +1,116 @@
+import { useEffect, useState } from "preact/hooks";
+import { offlineNow } from "../platform/oldTv";
+import { note } from "./journal";
+
+/*
+ * The same video on Rutube, from its studio's own channel there. YouTube is closed to a part of the viewers, in Russia
+ * above all (#6335, #6405): then this one plays. The server names it in [KinoFilm.rt], in step with the film's videos;
+ * a version that does not know the field passes it over.
+ */
+const PLACE = /^web:(https:\/\/rutube\.ru\/play\/embed\/([0-9a-f]{32})\/?(?:\?[\w=&%.-]*)?)$/;
+/** YouTube's key, the address of the same video in Rutube's player, and its picture there. */
+const known = new Map<string, { play: string; pic: string }>();
+
+/** [rt] and the pictures [rp] go in step with [links]: a list of another length is somebody's mistake, and none of it is taken. */
+export function knowRutube(links: readonly string[], rt: unknown, rp?: unknown): void {
+  if (!Array.isArray(rt) || rt.length !== links.length) return;
+  const pics: unknown[] = Array.isArray(rp) && rp.length === links.length ? rp : [];
+  links.forEach((x, i) => {
+    const m = typeof rt[i] === "string" ? PLACE.exec(rt[i] as string) : null;
+    if (m && x.slice(0, 3) === "yt:") known.set(x.slice(3), { play: m[1] as string, pic: typeof pics[i] === "string" && /^https:\/\//.test(pics[i] as string) ? pics[i] as string : "" });
+  });
+}
+export const rutubeOf = (key: string): string | null => known.get(key)?.play ?? null;
+
+/** Rutube's own still of a video, where YouTube's picture server is closed too; null when it has none. */
+export function rutubeStill(url: string): string | null {
+  const m = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//.exec(url);
+  return (m && known.get(m[1] as string)?.pic) || null;
+}
+
+const KEY = "skmate.tubeClosed.v1";
+/** YouTube is tried first again after a day: a VPN or another provider opens it. */
+const KEEP_MS = 24 * 3_600_000;
+let until: number | null = null;
+const heard = new Set<() => void>();
+/** Tells when YouTube closes here or opens again. */
+export function onTube(f: () => void): () => void { heard.add(f); return () => { heard.delete(f); }; }
+/** YouTube did not answer here within a day. */
+export function tubeClosed(now: number = Date.now()): boolean {
+  if (until === null) { try { until = Number(localStorage.getItem(KEY)) || 0; } catch { until = 0; } }
+  return now < until && until <= now + KEEP_MS; // a clock set back does not keep it for years
+}
+export function setTubeClosed(on: boolean, now: number = Date.now()): void {
+  const was = tubeClosed(now);
+  if (!on && !was) return;
+  until = on ? now + KEEP_MS : 0;
+  try { if (on) localStorage.setItem(KEY, String(until)); else localStorage.removeItem(KEY); } catch { /* holds for this run */ }
+  if (was === on) return;
+  heard.forEach((f) => f());
+  note("tube", on ? "youtube does not answer here" : "youtube answers again");
+}
+/** The same for a screen. */
+export function useTubeClosed(): boolean {
+  const [on, set] = useState(tubeClosed);
+  useEffect(() => { const f = () => set(tubeClosed()); f(); return onTube(f); }, []);
+  return on;
+}
+
+/** YouTube's smallest picture is waited for this long, twice in a row. */
+export const PROBE_MS = 4_000;
+/** So often it is looked at; where it is closed oftener, a few bytes: a VPN may be switched on any minute. */
+const LOOK_AGAIN_MS = 10 * 60_000, LOOK_CLOSED_MS = 60_000;
+let lookedAt = 0, looking: Promise<void> | null = null;
+const opens = (): Promise<boolean> => new Promise((done) => {
+  const img = new Image(), end = (ok: boolean) => { clearTimeout(late); img.onload = img.onerror = null; done(ok); };
+  const late = setTimeout(() => { end(false); img.src = ""; }, PROBE_MS);
+  img.onload = () => end(true);
+  img.onerror = () => end(false);
+  img.src = `https://www.youtube.com/favicon.ico?${Date.now()}`;
+});
+/**
+ * Whether YouTube opens for this viewer: neither the country nor the address is asked. One picture that came says "open"
+ * at once; two in a row that did not say "closed", if [net] (the library's own list) answers meanwhile. Without the
+ * internet the last answer stays.
+ */
+export function lookTube(net: () => Promise<unknown>, now: number = Date.now()): Promise<void> {
+  if (looking) return looking;
+  if (lookedAt && Math.abs(now - lookedAt) < (tubeClosed(now) ? LOOK_CLOSED_MS : LOOK_AGAIN_MS)) return Promise.resolve();
+  lookedAt = now;
+  looking = (async () => {
+    if (await opens() || await opens()) { setTubeClosed(false); return; }
+    if (offlineNow()) { lookedAt = 0; return; }
+    try { await net(); } catch { lookedAt = 0; return; }
+    setTubeClosed(true);
+  })().then(() => { looking = null; }, () => { looking = null; });
+  return looking;
+}
+
+/** What to play a clip with, one after another: the same video on Rutube goes first where YouTube is closed. */
+export function playersOf(clip: string, now: number = Date.now()): string[] {
+  const other = /^https?:/.test(clip) ? null : rutubeOf(clip);
+  return !other ? [clip] : tubeClosed(now) ? [other, clip] : [clip, other];
+}
+
+/** YouTube's player says something at once, long before the film: silent by then, it is closed here. */
+export const ANSWER_MS = 8_000;
+/** So silent, its address itself is looked at: an error says "closed" before the time is up. */
+const LOOK_MS = 2_500;
+export interface TubeWatch { spoke: () => void; played: () => void; /** Nothing came of it in all of its time; true: it had not said a word, and that is told. */ late: () => boolean; stop: () => void }
+/**
+ * Listens to YouTube's player as it opens: any word of it, a refusal of this very video too, means YouTube is open.
+ * [other]: the video has another player. Without one a slow TV is given all of its time, unless the address does not
+ * open either. [shut] is told once that YouTube is closed; without the internet nothing is remembered.
+ */
+export function watchTube(other: boolean, address: string, shut: (closed: boolean) => void): TubeWatch {
+  let over = false, opens = false;
+  const probe = new Image();
+  const stop = () => { over = true; clearTimeout(answer); clearTimeout(look); probe.onload = probe.onerror = null; };
+  const close = () => { if (over) return; stop(); const on = !offlineNow(); if (on) setTubeClosed(true); shut(on); };
+  const answer = setTimeout(() => { if (other || !opens) close(); }, ANSWER_MS);
+  const look = setTimeout(() => { probe.onload = () => { opens = true; }; probe.onerror = close; probe.src = address; }, LOOK_MS);
+  return { spoke: stop, stop, played: () => { stop(); setTubeClosed(false); }, late: () => { if (over) return false; close(); return true; } };
+}
+
+/** For tests: as after a start. */
+export function forgetRutube(): void { until = null; known.clear(); lookedAt = 0; looking = null; }

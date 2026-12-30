@@ -9,6 +9,7 @@ import {
   BASE_AHEAD_MS, BRIEF_AHEAD_MS, BRIEF_BUDGET_OLD, clearStoredGuide, DAY_MS, GuideCache, GuideData, GuideWriter, MEMORY_PAST_MS, MemoryKv,
   copyGuide, isQuotaError, noteGuide, packText, unpackNow, unpackText, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, syncGuidesOn, WorkerLost, type WorkerLike, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
+import { dropOldDays, oldDaysOff, oldPast, oldRoom } from "./oldDays";
 import { t } from "../i18n";
 import { guardedOpener, guideOpener, stampOf } from "./guideTransport";
 import { listedGuides } from "./guideChoice";
@@ -381,8 +382,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
    * The guide is on screen from memory, the store took no more of it: the store is made anew and as much is put in as
    * fits (packed, fewer days), without another download. When nothing does, a short copy goes to localStorage.
    */
-  const keepWhatFits = async (kv: GuideKv, memory: MemoryKv, pid: string, m: GuideMeta, days: number, archive: number) => {
-    for (const step of stepsLeft(!!kv.small, smallKept())) {
+  const keepWhatFits = async (kv: GuideKv, memory: MemoryKv, pid: string, m: GuideMeta, days: number, archive: number, stretched = false) => {
+    // With the older days on top it was full: first without them, as this TV has kept its guide so far.
+    for (const step of [...(stretched ? ["0" as const] : []), ...stepsLeft(!!kv.small, smallKept())]) {
       try {
         keepSmall(step);
         // The room is shared with the app's own builds, 5 MB each: those no longer run go, at the last step the one before too.
@@ -444,6 +446,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     const first = meta.current === null && cache.current === null && linkedNow.current === 0;
     setStatus({ kind: "syncing", text: t("guideLoading"), first });
     let writer: GuideWriter | null = null;
+    /** The archive's older days are kept too (oldDays.ts). */
+    let stretched = false;
     let progress: ReturnType<typeof setInterval> | undefined;
     let inflight: Promise<void> = Promise.resolve();
     const off = (url: string) => dropped.current.includes(guideKey(url));
@@ -465,6 +469,12 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const kept = keptSpan({ persistent: kv.persistent, small }, settings.guideDays, archiveDepthMs(channels));
       const days = kept.days;
       const at = Date.now();
+      // The longer step alone: a TV on the shorter one had its store full already.
+      if (small && kv.persistent && !OLD_TV && smallStep() === 0 && !oldDaysOff()) {
+        const past = oldPast(onAir, oldRoom(await kv.roomTaken?.().catch(() => null) ?? null, onAir.length), kept.past);
+        stretched = past > kept.past;
+        kept.past = past;
+      }
       writer = new GuideWriter(kv, legacyKey(pid), at);
       writer.past = Math.max(kept.past, reach);
       writer.chans = channelsPrint(channels);
@@ -560,10 +570,11 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const m = await writer.commit(result.data.links, result.data.logos, at, days);
       const memory = writer.spilled;
       if (writer.lost && !kept.brief && !memory) { note("guide", "no room for descriptions: short ones next time"); keepSmall("0"); m.descTo = 0; again.current = true; }
+      if (stretched && (memory || writer.lost)) { note("guide", "no room for the older days"); dropOldDays(); if (!memory) { m.descTo = 0; again.current = true; } }
       writer = null;
       if (activeId.current !== pid) return;
       await adopt(memory ?? kv, pid, m);
-      if (memory) { await keepWhatFits(kv, memory, pid, m, settings.guideDays, archiveDepthMs(channels)); return; }
+      if (memory) { await keepWhatFits(kv, memory, pid, m, settings.guideDays, archiveDepthMs(channels), stretched); return; }
       const fitted = kv.persistent ? smallKept() : null;
       if (fitted?.charAt(1) === "r") keepSmall(fitted.charAt(0)); // fitted after all: the step stays
       if (kv.persistent) {

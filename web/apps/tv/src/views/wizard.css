@@ -22,7 +22,7 @@ html.sw-open .loading { display: none; }
 .sw-step + .sw-step { margin-left: 10px; }
 .sw-step-line { width: 22px; height: 2px; margin-right: 10px; background: #4a5059; }
 .sw-step-num {
-  width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box; border: 2px solid #4a5059;
+  width: 34px; height: 34px; border-radius: var(--st-r-focus); box-sizing: border-box; border: 2px solid #4a5059;
   display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: var(--st-muted);
 }
 :root[data-theme="light"] .sw-step-line { background: #d9d3cb; }
@@ -32,7 +32,7 @@ html.sw-open .loading { display: none; }
 .sw-step.go { cursor: pointer; }
 .sw-step.go:hover .sw-step-num { box-shadow: 0 0 0 4px rgba(var(--st-ink-rgb), 0.14); }
 /* Back for a mouse (the program for a computer): on top at the left, in the wizard and in the page of a new source. */
-.top-back { position: absolute; left: 88px; top: 44px; z-index: 2; display: flex; align-items: center; height: 48px; padding: 0 20px 0 14px; border: 0; border-radius: 24px; outline: none; cursor: pointer;
+.top-back { position: absolute; left: 88px; top: 44px; z-index: 2; display: flex; align-items: center; height: 48px; padding: 0 20px 0 14px; border: 0; border-radius: var(--st-r-focus); outline: none; cursor: pointer;
   background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-text); font-family: var(--st-font); font-size: 18px; font-weight: 700; }
 .top-back > svg { flex: none; margin-right: 8px; }
 .top-back:hover { background: rgba(var(--st-ink-rgb), 0.16); }
@@ -109,7 +109,7 @@ html.sw-open .loading { display: none; }
 
 /* The language globe beside "Get started": 76 square, corners 16, a 2 px ring; focus = the plate (corners 4). */
 .sw-globe {
-  flex: none; width: 76px; height: 76px; margin-left: 14px; border: 0; border-radius: 16px; background: none; color: var(--st-text);
+  flex: none; width: 76px; height: 76px; margin-left: 14px; border: 0; border-radius: var(--st-r-focus); background: none; color: var(--st-text);
   display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px rgba(var(--st-ink-rgb), 0.14);
 }
 .sw-globe:focus { box-shadow: none; }
@@ -142,7 +142,7 @@ html.sw-open .loading { display: none; }
 .sw-cards { display: flex; align-items: stretch; width: 100%; }
 .sw-cards > .sw-card + .sw-card { margin-left: 16px; }
 .sw-card {
-  flex: 1 1 0%; min-width: 0; min-height: 0; padding: 20px 16px; border-radius: 16px; background: rgba(var(--st-ink-rgb), 0.05);
+  flex: 1 1 0%; min-width: 0; min-height: 0; padding: 20px 16px; border-radius: var(--st-r-focus); background: rgba(var(--st-ink-rgb), 0.05);
   display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; color: var(--st-text);
 }
 .sw-card-icon { display: block; width: 38px; height: 38px; color: var(--st-muted); }
@@ -156,7 +156,7 @@ html.sw-open .loading { display: none; }
 
 /* The two designs: the picture over the name. */
 .sw-designs > .sw-design { align-items: stretch; padding: 16px 16px 20px; }
-.sw-design-shot { display: block; width: 100%; height: 266px; object-fit: cover; object-position: left top; border-radius: 10px; background: #14171c; }
+.sw-design-shot { display: block; width: 100%; height: 266px; object-fit: cover; object-position: left top; border-radius: var(--st-r-focus); background: #14171c; }
 .sw-design > .sw-card-title { margin-top: 16px; }
 
 /* ---------- Importing: the spinner (SkMate blue) and where the import is ---------- */
@@ -330,7 +330,7 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"] .src-go, :root[data-layout="compact"] .src-go:focus { background: var(--st-blue); color: var(--st-on-blue); }
 :root[data-layout="compact"] .src-go.off, :root[data-layout="compact"] .src-go.off:focus { background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-dim); }
 /* Settings' window: a card at most 560 wide, the whole window on a phone. */
-:root[data-layout="compact"] .st-popup.src-window { display: block; width: 100%; height: auto; max-width: 560px; max-height: 100%; padding: 16px 12px 0; border-radius: var(--r-card); background: var(--st-sheet-fill); }
+:root[data-layout="compact"] .st-popup.src-window { display: block; width: 100%; height: auto; max-width: 560px; max-height: 100%; padding: 16px 12px 0; border-radius: var(--st-r-focus); background: var(--st-sheet-fill); }
 /* A phone keeps the window: no side, the path over the fields. */
 :root[data-layout="compact"] .src-side { display: none; }
 :root[data-layout="compact"] .src-main { display: block; padding: 0; overflow: visible; }
@@ -357,7 +357,7 @@ html.sw-open .loading { display: none; }
   padding: calc(var(--u) * 2 + var(--safe-top)) calc(var(--u) * 2 + var(--safe-right)) calc(var(--u) * 2 + var(--safe-bottom)) calc(var(--u) * 2 + var(--safe-left)); box-sizing: border-box;
 }
 :root[data-layout="compact"] .pe-dialog, :root[data-layout="compact"] .dialog.qr.link {
-  width: 100%; max-width: 560px; max-height: 100%; box-sizing: border-box; padding: 16px; border-radius: var(--r-card); overflow-x: hidden; overflow-y: auto;
+  width: 100%; max-width: 560px; max-height: 100%; box-sizing: border-box; padding: 16px; border-radius: var(--st-r-focus); overflow-x: hidden; overflow-y: auto;
   overscroll-behavior: contain; touch-action: pan-y; font-size: var(--fs-body);
 }
 :root[data-layout="compact"] .pe-dialog .dialog-title { font-size: var(--fs-title); margin-bottom: 8px; display: block; }
@@ -398,7 +398,7 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"] .set-update-busy, :root[data-layout="compact"] .set-update-text { padding: 0 16px; font-size: 16px; }
 :root[data-layout="compact"] .av-grid, :root[data-layout="compact"] .av-row { gap: 10px; padding-left: 16px; padding-right: 16px; }
 :root[data-layout="compact"] .av-row { padding: 0; }
-:root[data-layout="compact"] .av-tile { width: 64px; height: 64px; border-radius: 16px; }
+:root[data-layout="compact"] .av-tile { width: 64px; height: 64px; border-radius: var(--st-r-focus); }
 :root[data-layout="compact"] .av-tile .av-img, :root[data-layout="compact"] .av-none { width: 48px; height: 48px; font-size: 22px; }
 :root[data-layout="compact"] .st-popup .entry-row, :root[data-layout="compact"] .st-popup .st-field { min-height: 64px; padding: 0 14px; }
 :root[data-layout="compact"] .st-popup .st-field .st-setting-title { font-size: 16px; }

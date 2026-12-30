@@ -236,6 +236,31 @@ export function flussonicRecordingUrl(archive: string, liveUrl: string, endMs: n
   return `${g[1]}${stem}-${start}-${duration}.m3u8${g[3] ?? ""}`;
 }
 
+/**
+ * The other addresses of the same Flussonic recording, for when [archive] does not open. Servers differ in which they
+ * answer: a raw stream's `archive-<start>-<length>.ts` had no other to try, while Kodi and OTT-play ask such a server for
+ * `timeshift_abs`; and one whose live file is `video.m3u8` may know its archive by that name alone (#6434). [closed]: the
+ * closed recording is among them (a TV; elsewhere the usual address plays as well).
+ */
+export function flussonicCopies(archive: string, liveUrl: string, endMs: number, closed: boolean, nowMs: number = Date.now()): string[] {
+  const g = /^(.*\/)(?:timeshift_abs-(\d+)\.m3u8|archive-(\d+)-\d+\.ts)(\?.*)?$/.exec(archive);
+  if (!g) return [];
+  const [, folder, , raw, query = ""] = g;
+  const start = Number(g[2] ?? raw);
+  const length = Math.floor(endMs / 1000) - start;
+  const over = length > 0 && endMs <= nowMs - 60_000;
+  const file = (liveUrl.split("?")[0] as string).split("/").pop() ?? "";
+  const out: string[] = [];
+  if (raw !== undefined) {
+    if (over) out.push(`index-${start}-${length}.m3u8`);
+    out.push(`timeshift_abs-${start}.ts`, `timeshift_abs/${start}`);
+  } else if (/^video\.m3u8$/i.test(file)) {
+    if (over && closed) out.push(`index-${start}-${length}.m3u8`);
+    out.push(`video-timeshift_abs-${start}.m3u8`, `timeshift_abs_video-${start}.m3u8`);
+  }
+  return out.map((x) => `${folder}${x}${query}`);
+}
+
 const XC_LIVE_URL = /^(https?:\/\/[^/]+)\/(?:live\/)?([^/]+)\/([^/]+)\/(\d+)(?:\.[A-Za-z0-9]+)?$/i;
 
 /** Xtream's start stamp: `2021-01-01:00-00` in the panel's zone. */

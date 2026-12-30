@@ -14,6 +14,8 @@ export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconNam
   { id: "tb-audio", label: "pfAudio", icon: "volume_high" },
   { id: "tb-subs", label: "pfSubtitles", icon: "info" },
   { id: "tb-about", label: "sa_settings_live_key_action_describe", icon: "info" },
+  { id: "tb-search", label: "navSearch", icon: "search" },
+  { id: "tb-library", label: "tbLibrary", icon: "movies" },
   { id: "tb-settings", label: "navSettings", icon: "settings" },
   { id: "tb-mini", label: "tbMini", icon: "pip" },
   { id: "tb-mv", label: "tbMultiview", icon: "grid" },
