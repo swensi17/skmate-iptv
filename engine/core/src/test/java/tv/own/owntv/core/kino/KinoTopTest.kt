@@ -79,20 +79,20 @@ class KinoTopTest {
     @Test
     fun `where YouTube is closed a film of any year is everywhere, once open the old one is in the ten alone`() {
         fun copied(n: Int, year: Int) = film(n, year, """"yt":["a$n"],"rt":["$copy"]""")
-        val old = (50..57).map { copied(it, 1950) }
+        val old = (50..59).map { copied(it, 1950) }
         val hall = hall(listOf(copied(1, 2000)) + old + film(60, 1950, """"yt":["b"]"""), ids(50, 1, 51, 52))
         val closed = hall.whereClosed()
-        assertEquals("in the order of the catalogue", listOf("m1") + (50..57).map { "m$it" }, closed.films.map { it.key })
+        assertEquals("in the order of the catalogue", listOf("m1") + (50..59).map { "m$it" }, closed.films.map { it.key })
         assertEquals(listOf("m50", "m1", "m51", "m52"), top(closed))
         assertTrue(rows(closed).filter { it.id != KinoRowId.TOP }.filterIsInstance<KinoFilms>().any { row -> row.items.any { it.key == "m57" } })
         fun found(hall: KinoHall, pick: KinoPick, name: String = "") = picked(hall.films, pick, name).map { it.key }
         assertEquals(listOf("m57"), found(closed, KinoPick.None, "фильм 57"))
-        assertEquals(8, found(closed, KinoPick(decade = 1950)).size)
-        assertEquals(9, found(closed, KinoPick(studio = "st")).size)
+        assertEquals(10, found(closed, KinoPick(decade = 1950)).size)
+        assertEquals(11, found(closed, KinoPick(studio = "st")).size)
         // Open again it is the same catalogue as before.
         assertEquals(listOf("m1"), hall.films.map { it.key })
         assertTrue(found(hall, KinoPick.None, "фильм 57").isEmpty())
         assertEquals(listOf("m50", "m1", "m51", "m52"), top(hall))
-        assertEquals("a place switched off changes nothing in it", 9, hall.without(setOf(KINO_WORLD)).whereClosed().films.size)
+        assertEquals("a place switched off changes nothing in it", 11, hall.without(setOf(KINO_WORLD)).whereClosed().films.size)
     }
 }
