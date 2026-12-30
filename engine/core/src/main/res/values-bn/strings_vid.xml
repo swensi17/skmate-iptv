@@ -5,4 +5,5 @@
     <string name="look_full">পূর্ণ</string>
     <string name="look_now_light">এখন হালকা</string>
     <string name="look_now_full">এখন পূর্ণ</string>
+    <string name="motion_auto_short">দুর্বল বক্সে সংক্ষিপ্ত, ফ্রেম আটকালে বন্ধ</string>
 </resources>

@@ -3203,7 +3203,6 @@
     <string name="about_disclaimer_title">Disclaimer</string>
     <string name="about_disclaimer">The app has no channels or content of its own: you add your own sources.</string>
     <string name="settings_motion_auto">Adapt to the device</string>
-    <string name="settings_motion_auto_desc">On a weak box or when frames drop, animations switch off by themselves; on a good one they stay on</string>
     <string name="settings_motion_auto_off_now">Weak device, animations off</string>
     <string name="settings_player_clock">Clock over the video</string>
     <string name="settings_player_clock_description">Time in the corner of the screen</string>

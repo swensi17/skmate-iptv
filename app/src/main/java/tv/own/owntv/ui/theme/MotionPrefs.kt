@@ -2,6 +2,7 @@ package tv.own.owntv.ui.theme
 
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.os.SystemClock
 import android.view.Choreographer
 import android.view.Display
 import androidx.compose.runtime.getValue
@@ -24,18 +25,23 @@ object MotionPrefs {
     var animationsOn by mutableStateOf(true)
 
     /**
-     * The device cannot keep up (a weak box, or the screen was seen dropping frames): animations stand still
-     * until it can, whatever the switch says. Only while [auto] is on.
+     * The screen was seen dropping frames: nothing moves until it keeps up, whatever the switch says. Only while
+     * [auto] is on.
      */
     var throttled by mutableStateOf(false)
         private set
 
-    /** Settings › Animations › Adapt to the device: on a weak television animations switch themselves off. */
+    /** Settings › Animations › Adapt to the device: short on a weak television, off where frames are dropped. */
     var auto by mutableStateOf(true)
         private set
 
-    /** What actually moves: the user's switch, unless the device is struggling. */
-    val active: Boolean get() = animationsOn && !(auto && throttled)
+    /** Little memory or small cores: see [DevicePerf.weak]. */
+    internal var isWeakBox by mutableStateOf(false)
+
+    private val motion: Motion get() = motionOf(animationsOn, auto, throttled, isWeakBox)
+
+    /** Everything moves: the viewer's switch is on, the box is a good one and keeps up. */
+    val active: Boolean get() = motion == Motion.FULL
 
     /** One switch for everything that moves: the side menu, a channel opening, the panels over the picture. */
     val smooth: Boolean get() = active
@@ -54,12 +60,9 @@ object MotionPrefs {
         still = Part.entries.filterTo(mutableSetOf()) { !p.getBoolean(KEY_PART + it.name, true) }
         speed = Speed.entries.getOrElse(p.getInt(KEY_SPEED, Speed.NORMAL.ordinal)) { Speed.NORMAL }
         auto = p.getBoolean(KEY_AUTO, true)
-        // A weak box starts without animations; so does one that struggled last time. Both are tried again later.
-        val weakHardware = DevicePerf.weak
-        pinnedWeak = weakHardware
-        val weak = weakHardware || p.getBoolean(KEY_LEARNED_SLOW, false)
-        // On weak hardware animations never come back on their own: each probe made the lists stutter again.
-        val governor = MotionGovernor(System::currentTimeMillis, startThrottled = weak, pinned = weakHardware)
+        isWeakBox = DevicePerf.weak
+        // One that struggled last time starts without animations. They are tried again later.
+        val governor = MotionGovernor(System::currentTimeMillis, startThrottled = p.getBoolean(KEY_LEARNED_SLOW, false))
         watch = MotionWatch(System::currentTimeMillis, governor)
         throttled = watch.throttled
         display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
@@ -81,7 +84,8 @@ object MotionPrefs {
             if (!monitoring) return
             if (lastFrameNs != 0L && auto) onFrame((frameTimeNanos - lastFrameNs) / NANOS_IN_MS)
             lastFrameNs = frameTimeNanos
-            if (watch.isDone) monitoring = false else Choreographer.getInstance().postFrameCallback(this)
+            val isOver = watch.isDone || isWeakBox && watch.isQuiet
+            if (isOver) monitoring = false else Choreographer.getInstance().postFrameCallback(this)
         }
     }
 
@@ -97,7 +101,7 @@ object MotionPrefs {
     }
 
     @Volatile private var monitoring = false
-    private var pinnedWeak = false
+    private var watchFrom = 0L
     private var isOnScreen = false
 
     /** The screens with a video over the whole of them: one may come before the other is gone. */
@@ -120,20 +124,30 @@ object MotionPrefs {
         if (isOn) pause() else resume()
     }
 
-    /** A key or a touch: see [MotionWatch]. */
-    fun onInput() = watch.onInput()
+    /** A key or a touch: see [MotionWatch]. [isHeld]: the key repeats, and a weak box moves nothing meanwhile. */
+    fun onInput(isHeld: Boolean = false) {
+        isKeyHeld = isHeld
+        watch.onInput()
+        if (!monitoring && isWatched()) watchFrames()
+    }
+
+    /** Nothing to judge with Auto off: the watch woke the main thread on every refresh for the whole session. */
+    private fun isWatched() = auto && !watch.isDone && isOnScreen && videos == 0
 
     private fun resume() {
-        // Nothing to judge on weak hardware (animations are off for good) or with Auto off: the watch woke the
-        // main thread on every display refresh for the whole session, which a weak TV paid for all the time.
-        val isNeeded = auto && !pinnedWeak && !watch.isDone
-        val isSeen = isOnScreen && videos == 0
-        if (monitoring || !isNeeded || !isSeen) return
-        monitoring = true
-        lastFrameNs = 0L
+        if (monitoring || !isWatched()) return
         untilRate = 0
         watch.rest()
-        Choreographer.getInstance().postFrameCallbackDelayed(frameCallback, STARTUP_GRACE_MS)
+        watchFrom = SystemClock.uptimeMillis() + STARTUP_GRACE_MS
+        watchFrames()
+    }
+
+    /** On a weak box only while something may move: a key wakes the watch, and it goes to sleep soon after. */
+    private fun watchFrames() {
+        monitoring = true
+        lastFrameNs = 0L
+        val wait = (watchFrom - SystemClock.uptimeMillis()).coerceAtLeast(0L)
+        Choreographer.getInstance().postFrameCallbackDelayed(frameCallback, wait)
     }
 
     private fun pause() {
@@ -170,20 +184,30 @@ object MotionPrefs {
     fun slideMs(baseMs: Int): Int = dur(baseMs)
 
     /**
-     * Full motion is held back because the box is weak, not because the viewer switched animations off: a panel
-     * then still arrives with a short move that only redraws a layer, instead of cutting in. An instant cut of a
-     * whole sheet read as a jerk; a tenth of a second of a moving layer costs a weak box nothing.
+     * Time of a motion that only shifts or fades a small layer: full where the box keeps up, short on a weak one,
+     * none while a key is held there. What fills the screen or changes its size asks [dur], and does not move there.
      */
-    val gentle: Boolean get() = animationsOn && !active
+    fun layerMs(baseMs: Int): Int = layerMsOf(motion, ms(baseMs), isKeyHeld)
 
-    /** Time of a motion that only moves or fades a layer: full where the box keeps up, short where it is weak. */
-    fun layerMs(baseMs: Int): Int = when {
-        active -> ms(baseMs)
-        gentle -> minOf(baseMs, GENTLE_MS)
-        else -> 0
+    internal enum class Motion { FULL, SHORT, NONE }
+
+    /** Off only by the viewer, or by the frames the box was seen to drop; a weak box keeps the short ones. */
+    internal fun motionOf(isOn: Boolean, isAuto: Boolean, isThrottled: Boolean, isWeak: Boolean): Motion = when {
+        !isOn -> Motion.NONE
+        !isAuto -> Motion.FULL
+        isThrottled -> Motion.NONE
+        isWeak -> Motion.SHORT
+        else -> Motion.FULL
     }
 
-    private const val GENTLE_MS = 140
+    internal fun layerMsOf(motion: Motion, fullMs: Int, isHeld: Boolean): Int = when {
+        motion == Motion.FULL -> fullMs
+        motion == Motion.NONE || isHeld -> 0
+        else -> minOf(fullMs, SHORT_MS)
+    }
+
+    private var isKeyHeld = false
+    private const val SHORT_MS = 140
     private const val FILE = "motion"
     private const val KEY_SPEED = "speed"
     private const val KEY_AUTO = "auto"

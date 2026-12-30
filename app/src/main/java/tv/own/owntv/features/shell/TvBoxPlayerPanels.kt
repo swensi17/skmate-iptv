@@ -275,6 +275,8 @@ private fun starKey(vm: LiveViewModel) = { action: RemoteShortcutAction, channel
 @Composable
 internal fun PanelEnter(fromX: Float = 0f, fromY: Float = 0f, startAlpha: Float = 0f, content: @Composable () -> Unit) {
     val duration = tv.own.owntv.ui.theme.MotionPrefs.layerMs(PANEL_ENTER_MS)
+    // Drawn see-through a panel of the whole screen is a second screen to a weak box: there it only slides.
+    val fades = tv.own.owntv.ui.theme.MotionPrefs.active
     val progress = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (duration == 0) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
         if (duration == 0) return@LaunchedEffect
@@ -286,7 +288,7 @@ internal fun PanelEnter(fromX: Float = 0f, fromY: Float = 0f, startAlpha: Float 
     Box(
         Modifier.fillMaxSize().graphicsLayer {
             val left = 1f - progress.value
-            alpha = startAlpha + (1f - startAlpha) * progress.value
+            alpha = if (fades) startAlpha + (1f - startAlpha) * progress.value else 1f
             translationX = left * fromX * side * density
             translationY = left * fromY * density
         },
@@ -384,6 +386,7 @@ private val DockAnimMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smooth
 @Composable
 private fun Modifier.slideInFromLeft(key: Any, fades: Boolean = true): Modifier {
     val time = tv.own.owntv.ui.theme.MotionPrefs.layerMs(PANEL_SLIDE_MS)
+    val isFading = fades && tv.own.owntv.ui.theme.MotionPrefs.active
     val shift = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(if (time > 0) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(shift) {
         shift.animateTo(
@@ -394,7 +397,7 @@ private fun Modifier.slideInFromLeft(key: Any, fades: Boolean = true): Modifier 
             ),
         )
     }
-    return slidOverEnd { -shift.value * 0.25f }.graphicsLayer { alpha = if (fades) 1f - shift.value else 1f }
+    return slidOverEnd { -shift.value * 0.25f }.graphicsLayer { alpha = if (isFading) 1f - shift.value else 1f }
 }
 
 private const val PANEL_SLIDE_MS = 240

@@ -5,4 +5,5 @@
     <string name="look_full">Full</string>
     <string name="look_now_light">Lett nå</string>
     <string name="look_now_full">Full nå</string>
+    <string name="motion_auto_short">Korte på en svak boks, av når det hakker</string>
 </resources>

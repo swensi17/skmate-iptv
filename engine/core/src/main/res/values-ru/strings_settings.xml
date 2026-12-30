@@ -1795,7 +1795,6 @@
     <string name="about_disclaimer_title">Отказ от ответственности</string>
     <string name="about_disclaimer">В приложении нет своих каналов и контента: вы добавляете собственные источники.</string>
     <string name="settings_motion_auto">Подстраиваться под устройство</string>
-    <string name="settings_motion_auto_desc">На слабой приставке или при лагах анимации сами отключаются, на нормальной включены</string>
     <string name="settings_motion_auto_off_now">Слабое устройство, анимации выключены</string>
     <string name="settings_player_clock">Часы поверх видео</string>
     <string name="settings_player_clock_description">Время в углу экрана</string>

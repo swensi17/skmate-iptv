@@ -1714,7 +1714,6 @@
     <string name="about_disclaimer_title">Sorumluluk reddi</string>
     <string name="about_disclaimer">Uygulamanın kendi kanalları veya içeriği yoktur: kaynaklarınızı kendiniz eklersiniz.</string>
     <string name="settings_motion_auto">Cihaza uyarla</string>
-    <string name="settings_motion_auto_desc">Zayıf bir kutuda veya kareler düştüğünde animasyonlar kendiliğinden kapanır; iyi bir cihazda açık kalır</string>
     <string name="settings_motion_auto_off_now">Zayıf cihaz, animasyonlar kapalı</string>
     <string name="settings_player_clock">Videonun üzerinde saat</string>
     <string name="settings_player_clock_description">Ekranın köşesinde saat</string>

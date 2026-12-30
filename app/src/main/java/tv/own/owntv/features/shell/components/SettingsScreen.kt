@@ -2325,7 +2325,7 @@ private fun motionRootRows(): List<RootRow> {
     val isAuto = MotionPrefs.auto
     val held = when {
         MotionPrefs.throttled && isAuto -> R.string.settings_motion_auto_off_now
-        else -> R.string.settings_motion_auto_desc
+        else -> R.string.motion_auto_short
     }
     val speed = when (MotionPrefs.speed) {
         MotionPrefs.Speed.FAST -> R.string.motion_speed_fast

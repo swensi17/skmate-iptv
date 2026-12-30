@@ -109,6 +109,21 @@ class JankJudgeTest {
         assertFalse(watch.throttled)
     }
 
+    @Test fun theWatchIsQuietSoonAfterTheLastKey() {
+        var t = 0L
+        val watch = MotionWatch({ t }, MotionGovernor({ t }))
+        watch.onInput()
+        assertFalse(watch.isQuiet)
+        t += MotionWatch.QUIET_MS
+        assertTrue(watch.isQuiet)
+        watch.onInput()
+        repeat(2 * JankJudge.WINDOW) { watch.onFrameGap(60) }
+        t += MotionWatch.QUIET_MS
+        assertFalse("what was decided is still to be shown", watch.isQuiet)
+        watch.onFrameGap(16)
+        assertTrue(watch.throttled && watch.isQuiet)
+    }
+
     @Test fun theLastSwitchEndsTheWatch() {
         var t = 0L
         val watch = MotionWatch({ t }, MotionGovernor({ t }))

@@ -10,4 +10,6 @@
     <string name="look_now_light">Light now</string>
     <!-- Under the setting when Auto chose the full look. -->
     <string name="look_now_full">Full now</string>
+    <!-- Under the setting "Adapt to the device": what happens to the animations. -->
+    <string name="motion_auto_short">Short on a weak box, off when frames drop</string>
 </resources>

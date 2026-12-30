@@ -5,4 +5,5 @@
     <string name="look_full">पूरा</string>
     <string name="look_now_light">अभी हल्का</string>
     <string name="look_now_full">अभी पूरा</string>
+    <string name="motion_auto_short">कमज़ोर बॉक्स पर छोटे, अटकने पर बंद</string>
 </resources>

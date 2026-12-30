@@ -461,9 +461,9 @@ private fun SettingsSidePage(
             androidx.compose.animation.AnimatedVisibility(
                 visible = editor != null,
                 enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs), easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 3 } +
-                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs))),
+                    tv.own.owntv.ui.theme.panelFadeIn(SideInMs),
                 exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs))) { it / 3 } +
-                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs))),
+                    tv.own.owntv.ui.theme.panelFadeOut(SideInMs),
                 modifier = Modifier.matchParentSize(),
             ) {
                 val current = shownEditor

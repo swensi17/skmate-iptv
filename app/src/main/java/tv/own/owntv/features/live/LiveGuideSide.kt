@@ -481,14 +481,13 @@ internal fun LiveGuideSideHost(
     onMenu: ((ChannelEntity) -> Unit)? = null,
 ) {
     val slide = tv.own.owntv.ui.theme.MotionPrefs.layerMs(GUIDE_SLIDE_MS)
-    val fade = tv.own.owntv.ui.theme.MotionPrefs.layerMs(GUIDE_SLIDE_MS)
     // The channel stays drawn while the panel slides out, after the caller has let it go.
     var shown by remember { mutableStateOf(channel) }
     if (channel != null) shown = channel
     // A column that leaves has already lost its place to the wider list and picture: it goes at once.
     var column by remember { mutableStateOf(beside) }
     if (channel != null) column = beside
-    val fadeIn = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(fade))
+    val fadeIn = tv.own.owntv.ui.theme.panelFadeIn(GUIDE_SLIDE_MS)
     val slideSpec = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(slide)
     androidx.compose.animation.AnimatedVisibility(
         visible = channel != null,
@@ -501,7 +500,7 @@ internal fun LiveGuideSideHost(
             androidx.compose.animation.ExitTransition.None
         } else {
             androidx.compose.animation.slideOutHorizontally(slideSpec) { it / GUIDE_SLIDE_PART } +
-                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(fade))
+                tv.own.owntv.ui.theme.panelFadeOut(GUIDE_SLIDE_MS)
         },
         modifier = modifier,
     ) {

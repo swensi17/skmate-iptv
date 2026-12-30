@@ -58,15 +58,13 @@ internal class JankJudge {
 internal class MotionGovernor(
     private val now: () -> Long,
     startThrottled: Boolean = false,
-    /** A weak box by its hardware: animations stay off for good, never probed again. */
-    private val pinned: Boolean = false,
 ) {
     private val judge = JankJudge()
     var throttled = startThrottled
         private set
     private var slowInARow = 0
     private var throttles = 0
-    private var probeAt = if (startThrottled && !pinned) now() + PROBE_MS else 0L
+    private var probeAt = if (startThrottled) now() + PROBE_MS else 0L
 
     /** Switched off for the last time: nothing is left to judge. */
     val isDone: Boolean get() = throttled && throttles >= MAX_THROTTLES
@@ -87,7 +85,7 @@ internal class MotionGovernor(
         when (judge.onFrameGap(gapMs, limitMs)) {
             JankJudge.Verdict.SLOW -> if (!throttled && ++slowInARow >= 2) {
                 throttled = true; throttles++; slowInARow = 0
-                probeAt = if (pinned) 0L else now() + PROBE_MS * throttles
+                probeAt = now() + PROBE_MS * throttles
             }
             JankJudge.Verdict.SMOOTH -> slowInARow = 0
             JankJudge.Verdict.NONE -> Unit

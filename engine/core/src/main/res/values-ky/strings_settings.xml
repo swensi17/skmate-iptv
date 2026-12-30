@@ -1717,7 +1717,6 @@
     <string name="about_disclaimer_title">Жоопкерчиликтен баш тартуу</string>
     <string name="about_disclaimer">Колдонмодо өз каналдары жана контенти жок: булактарыңызды өзүңүз кошосуз.</string>
     <string name="settings_motion_auto">Түзмөккө ылайыкташуу</string>
-    <string name="settings_motion_auto_desc">Күчү аз приставкада же үзүлүүдө анимация өзү өчөт, кадимкисинде күйүк</string>
     <string name="settings_motion_auto_off_now">Түзмөктүн күчү аз, анимация өчүк</string>
     <string name="settings_player_clock">Видео үстүндөгү саат</string>
     <string name="settings_player_clock_description">Экрандын бурчундагы убакыт</string>

@@ -5,4 +5,5 @@
     <string name="look_full">Plný</string>
     <string name="look_now_light">Teď lehký</string>
     <string name="look_now_full">Teď plný</string>
+    <string name="motion_auto_short">Na slabém zařízení krátké, při trhání vypnuté</string>
 </resources>
