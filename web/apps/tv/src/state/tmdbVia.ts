@@ -167,6 +167,11 @@ export async function askTmdb(path: string, now: number = Date.now()): Promise<R
 const asking = new Map<string, Promise<string | null>>();
 const cameBy = new Map<string, string>();
 const KEPT = 600;
+/** Full, it lets go of the oldest one alone: all at once took the pictures off the page that were drawn already. */
+function putWay(url: string, way: string): void {
+  if (cameBy.size >= KEPT) { let oldest: string | null = null; cameBy.forEach((_, k) => { oldest ??= k; }); if (oldest !== null) cameBy.delete(oldest); }
+  cameBy.set(url, way);
+}
 
 /** The address the picture [url] is known to come by; undefined for one of several ways that is not loaded yet. */
 export function knownWay(url: string): string | undefined {
@@ -177,8 +182,7 @@ export function knownWay(url: string): string | undefined {
 /** The picture [url] is drawn from [way]. */
 export function cameAs(url: string, way: string): void {
   if (way === url || cameBy.has(url)) return;
-  if (cameBy.size >= KEPT) cameBy.clear();
-  cameBy.set(url, way);
+  putWay(url, way);
 }
 
 /** Loads the picture [url] by the way that answers first; null when neither does. */
@@ -196,8 +200,7 @@ export function loadPicture(url: string, now: number = Date.now()): Promise<stri
   }, (way) => pictureCame(way, now, url)).then((r) => {
     asking.delete(url);
     if (!r) return null;
-    if (cameBy.size >= KEPT) cameBy.clear();
-    cameBy.set(url, r.way);
+    putWay(url, r.way);
     return r.way;
   });
   asking.set(url, work);
