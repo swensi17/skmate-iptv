@@ -2,12 +2,12 @@ package tv.own.owntv.ui.theme
 
 import android.content.Context
 import android.hardware.display.DisplayManager
-import android.os.SystemClock
 import android.view.Choreographer
 import android.view.Display
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tv.own.owntv.BuildConfig
 
 /**
  * How the TV moves: the side menu sliding out, the channel opening to full screen, and how fast. Smooth by
@@ -25,8 +25,8 @@ object MotionPrefs {
     var animationsOn by mutableStateOf(true)
 
     /**
-     * The screen was seen dropping frames: nothing moves until it keeps up, whatever the switch says. Only while
-     * [auto] is on.
+     * The screen was seen dropping frames as things moved: nothing moves any more, now and after a restart, until the
+     * app is updated or the viewer turns [auto] off and on again. Only while [auto] is on.
      */
     var throttled by mutableStateOf(false)
         private set
@@ -35,12 +35,9 @@ object MotionPrefs {
     var auto by mutableStateOf(true)
         private set
 
-    /** Little memory or small cores: see [DevicePerf.weak]. */
-    internal var isWeakBox by mutableStateOf(false)
+    private val motion: Motion get() = motionOf(animationsOn, auto, throttled, DevicePerf.lite)
 
-    private val motion: Motion get() = motionOf(animationsOn, auto, throttled, isWeakBox)
-
-    /** Everything moves: the viewer's switch is on, the box is a good one and keeps up. */
+    /** Everything moves: the viewer's switch is on, the look is the full one and the box keeps up. */
     val active: Boolean get() = motion == Motion.FULL
 
     /** One switch for everything that moves: the side menu, a channel opening, the panels over the picture. */
@@ -60,20 +57,25 @@ object MotionPrefs {
         still = Part.entries.filterTo(mutableSetOf()) { !p.getBoolean(KEY_PART + it.name, true) }
         speed = Speed.entries.getOrElse(p.getInt(KEY_SPEED, Speed.NORMAL.ordinal)) { Speed.NORMAL }
         auto = p.getBoolean(KEY_AUTO, true)
-        isWeakBox = DevicePerf.weak
-        // One that struggled last time starts without animations. They are tried again later.
-        val governor = MotionGovernor(System::currentTimeMillis, startThrottled = p.getBoolean(KEY_LEARNED_SLOW, false))
-        watch = MotionWatch(System::currentTimeMillis, governor)
+        // Remembered for this version of the app: the next one may ask less of the box, and is given a try.
+        watch = newWatch(isSlow = p.getInt(KEY_SLOW_IN, 0) == BuildConfig.VERSION_CODE)
         throttled = watch.throttled
         display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
     }
 
     fun toggleAuto() {
         auto = !auto
-        prefs?.edit()?.putBoolean(KEY_AUTO, auto)?.apply()
+        // Asked for again by the viewer: what the box was seen to do before is forgotten.
+        if (auto) {
+            watch = newWatch(isSlow = false)
+            throttled = false
+        }
+        prefs?.edit()?.putBoolean(KEY_AUTO, auto)?.apply { if (auto) remove(KEY_SLOW_IN) }?.apply()
     }
 
-    private var watch = MotionWatch(System::currentTimeMillis, MotionGovernor(System::currentTimeMillis))
+    private fun newWatch(isSlow: Boolean) = MotionWatch(System::currentTimeMillis, MotionGovernor(isSlow))
+
+    private var watch = newWatch(isSlow = false)
     private var display: Display? = null
     private var limitMs = JankJudge.JANKY_MS
     private var untilRate = 0
@@ -82,10 +84,11 @@ object MotionPrefs {
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
             if (!monitoring) return
-            if (lastFrameNs != 0L && auto) onFrame((frameTimeNanos - lastFrameNs) / NANOS_IN_MS)
+            if (lastFrameNs != 0L) onFrame((frameTimeNanos - lastFrameNs) / NANOS_IN_MS)
             lastFrameNs = frameTimeNanos
-            val isOver = watch.isDone || isWeakBox && watch.isQuiet
-            if (isOver) monitoring = false else Choreographer.getInstance().postFrameCallback(this)
+            // Nothing moves and nothing is left to say: the main thread is not woken for a screen that stands still.
+            monitoring = !watch.isQuiet || nowMs() < movingUntil
+            if (monitoring) Choreographer.getInstance().postFrameCallback(this)
         }
     }
 
@@ -96,18 +99,19 @@ object MotionPrefs {
             limitMs = JankJudge.limitFor(display?.refreshRate ?: 0f)
         }
         // Remembered, so the next launch does not begin with the stutter this one ended with.
-        watch.onFrameGap(gapMs, limitMs)?.let { slow -> prefs?.edit()?.putBoolean(KEY_LEARNED_SLOW, slow)?.apply() }
+        if (watch.onFrameGap(gapMs, limitMs)) prefs?.edit()?.putInt(KEY_SLOW_IN, BuildConfig.VERSION_CODE)?.apply()
         if (throttled != watch.throttled) throttled = watch.throttled
     }
 
     @Volatile private var monitoring = false
     private var watchFrom = 0L
+    private var movingUntil = 0L
     private var isOnScreen = false
 
     /** The screens with a video over the whole of them: one may come before the other is gone. */
     private var videos = 0
 
-    /** Watch the frames while the app is on screen (call from onStart); the first seconds, which compile and load, do not count. */
+    /** The app is on screen (call from onStart); the first seconds, which compile and load, do not count. */
     fun startMonitoring() {
         isOnScreen = true
         resume()
@@ -124,31 +128,36 @@ object MotionPrefs {
         if (isOn) pause() else resume()
     }
 
-    /** A key or a touch: see [MotionWatch]. [isHeld]: the key repeats, and a weak box moves nothing meanwhile. */
+    /** A key or a touch: see [MotionWatch]. [isHeld]: the key repeats, and nothing moves meanwhile. */
     fun onInput(isHeld: Boolean = false) {
         isKeyHeld = isHeld
         watch.onInput()
-        if (!monitoring && isWatched()) watchFrames()
     }
-
-    /** Nothing to judge with Auto off: the watch woke the main thread on every refresh for the whole session. */
-    private fun isWatched() = auto && !watch.isDone && isOnScreen && videos == 0
 
     private fun resume() {
-        if (monitoring || !isWatched()) return
-        untilRate = 0
         watch.rest()
-        watchFrom = SystemClock.uptimeMillis() + STARTUP_GRACE_MS
-        watchFrames()
+        untilRate = 0
+        watchFrom = nowMs() + STARTUP_GRACE_MS
     }
 
-    /** On a weak box only while something may move: a key wakes the watch, and it goes to sleep soon after. */
-    private fun watchFrames() {
-        monitoring = true
-        lastFrameNs = 0L
-        val wait = (watchFrom - SystemClock.uptimeMillis()).coerceAtLeast(0L)
-        Choreographer.getInstance().postFrameCallbackDelayed(frameCallback, wait)
+    /**
+     * Something is about to move for [forMs]: only the frames of a motion are judged. A list that scrolls slowly by
+     * itself says nothing of the motions, and the watch costs nothing while the screen stands still.
+     */
+    private fun moving(forMs: Int): Int {
+        val now = nowMs()
+        val isWatched = forMs > 0 && auto && isOnScreen && videos == 0 && !watch.isDone && now >= watchFrom
+        if (!isWatched) return forMs
+        movingUntil = maxOf(movingUntil, now + forMs)
+        if (!monitoring) {
+            monitoring = true
+            lastFrameNs = 0L
+            Choreographer.getInstance().postFrameCallback(frameCallback)
+        }
+        return forMs
     }
+
+    private fun nowMs(): Long = System.nanoTime() / NANOS_IN_MS
 
     private fun pause() {
         monitoring = false
@@ -177,21 +186,24 @@ object MotionPrefs {
     /** [baseMs] at the chosen speed. */
     fun ms(baseMs: Int): Int = (baseMs * speed.factor).toInt()
 
-    /** [baseMs] at the chosen speed, or 0 (an instant snap) when Animations is Off. Never for `infiniteRepeatable`. */
-    fun dur(baseMs: Int): Int = if (active) ms(baseMs) else 0
+    /**
+     * [baseMs] at the chosen speed, or 0 (an instant snap) in the light look, under a held key and with
+     * Animations off. Never for `infiniteRepeatable`.
+     */
+    fun dur(baseMs: Int): Int = if (active && !isKeyHeld) moving(ms(baseMs)) else 0
 
     /** A sliding panel's time: the same rule as [dur], so the menu, panels and notices always agree. */
     fun slideMs(baseMs: Int): Int = dur(baseMs)
 
     /**
-     * Time of a motion that only shifts or fades a small layer: full where the box keeps up, short on a weak one,
-     * none while a key is held there. What fills the screen or changes its size asks [dur], and does not move there.
+     * Time of a motion that only shifts or fades a small layer: in full with the full look, short with the light
+     * one, none while a key is held. What fills the screen or changes its size asks [dur]: it is still in the light.
      */
-    fun layerMs(baseMs: Int): Int = layerMsOf(motion, ms(baseMs), isKeyHeld)
+    fun layerMs(baseMs: Int): Int = moving(layerMsOf(motion, ms(baseMs), isKeyHeld))
 
     internal enum class Motion { FULL, SHORT, NONE }
 
-    /** Off only by the viewer, or by the frames the box was seen to drop; a weak box keeps the short ones. */
+    /** Off only by the viewer, or by the frames the box was seen to drop; the light look keeps the short ones. */
     internal fun motionOf(isOn: Boolean, isAuto: Boolean, isThrottled: Boolean, isWeak: Boolean): Motion = when {
         !isOn -> Motion.NONE
         !isAuto -> Motion.FULL
@@ -201,8 +213,8 @@ object MotionPrefs {
     }
 
     internal fun layerMsOf(motion: Motion, fullMs: Int, isHeld: Boolean): Int = when {
-        motion == Motion.FULL -> fullMs
         motion == Motion.NONE || isHeld -> 0
+        motion == Motion.FULL -> fullMs
         else -> minOf(fullMs, SHORT_MS)
     }
 
@@ -212,7 +224,7 @@ object MotionPrefs {
     private const val KEY_SPEED = "speed"
     private const val KEY_AUTO = "auto"
     private const val KEY_PART = "phone_"
-    private const val KEY_LEARNED_SLOW = "learned_slow"
+    private const val KEY_SLOW_IN = "slow_in_version"
     private const val NANOS_IN_MS = 1_000_000L
     private const val STARTUP_GRACE_MS = 6_000L
 }

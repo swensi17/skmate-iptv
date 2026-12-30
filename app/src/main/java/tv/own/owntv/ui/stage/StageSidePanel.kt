@@ -81,9 +81,7 @@ fun StageSidePanel(
             while (parent != null && parent !is DialogWindowProvider) parent = parent.parent
             (parent as? DialogWindowProvider)?.window?.setWindowAnimations(0)
         }
-        val scrim by animateFloatAsState(
-            if (shown.targetState) 1f else 0f, tween(MotionPrefs.dur(PanelMs)), label = "panelScrim",
-        )
+        val scrim by animateFloatAsState(if (shown.targetState) 1f else 0f, scrimSpec(), label = "panelScrim")
         Box(
             Modifier
                 .fillMaxSize()
@@ -104,8 +102,8 @@ fun StageSidePanel(
         ) {
             AnimatedVisibility(
                 visibleState = shown,
-                enter = slideInHorizontally(tween(MotionPrefs.layerMs(PanelMs))) { it } + panelFadeIn(PanelMs),
-                exit = slideOutHorizontally(tween(MotionPrefs.layerMs(PanelMs))) { it } + panelFadeOut(PanelMs),
+                enter = slideInHorizontally(tween(MotionPrefs.layerMs(PANEL_MS))) { it } + panelFadeIn(PANEL_MS),
+                exit = slideOutHorizontally(tween(MotionPrefs.layerMs(PANEL_MS))) { it } + panelFadeOut(PANEL_MS),
             ) {
                 Column(
                     Modifier
@@ -144,7 +142,9 @@ private fun sidePanelHeader(title: String, subtitle: String?) {
     }
 }
 
-private const val PanelMs = 240
+private const val PANEL_MS = 180
+
+private fun scrimSpec() = tween<Float>(MotionPrefs.dur(PANEL_MS))
 
 /** Where text starts in a side panel, title and rows alike: the settings sheet's inset. */
 const val SIDE_PANEL_INSET = 30

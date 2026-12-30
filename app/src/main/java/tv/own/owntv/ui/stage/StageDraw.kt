@@ -40,17 +40,6 @@ private fun roundRect(bounds: Rect, inflate: Float, radius: Float) = RoundRect(
     cornerRadius = CornerRadius((radius + inflate).coerceAtLeast(0f)),
 )
 
-/** Draws nothing: the screens are flat. It goes once the last file that asks for a shadow does without. */
-@Suppress("UnusedParameter")
-fun DrawScope.drawBoxShadow(
-    color: Color,
-    blur: Float,
-    radius: Float,
-    dy: Float = 0f,
-    spread: Float = 0f,
-    bounds: Rect = size.toRect(),
-) = Unit
-
 /** CSS `box-shadow: 0 0 0 <width> <color>`: a solid ring just outside the element, starting at [inset] out. */
 fun DrawScope.drawOuterRing(color: Color, width: Float, radius: Float, inset: Float = 0f) {
     val half = width / 2f

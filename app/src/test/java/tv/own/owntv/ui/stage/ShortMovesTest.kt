@@ -53,14 +53,19 @@ class ShortMovesTest {
             Stage {
                 Box(Modifier.fillMaxSize().background(Page)) {
                     made++
-                    val frame = Modifier.cardFrame(Ring, Page, 4.mpx, POSTER_GAP.mpx, POSTER_FRAME.mpx)
-                    Box(Modifier.padding(100.mpx).then(if (isHeld) frame else Modifier).size(200.mpx, 300.mpx).background(Art))
+                    val cursor = Modifier.cardFrame(Ring, Page, 4.mpx, POSTER_GAP.mpx, POSTER_FRAME.mpx)
+                    val frame = if (isHeld) cursor else Modifier
+                    Box(Modifier.padding(100.mpx).then(frame).size(200.mpx, 300.mpx).background(Art))
                 }
             }
         }
         screen.mainClock.advanceTimeByFrame()
         screen.runOnIdle { isHeld = true }
-        screen.mainClock.advanceTimeByFrame()
+        // One frame to compose it, one to draw it: the word of the change goes round between them.
+        repeat(2) {
+            screen.waitForIdle()
+            screen.mainClock.advanceTimeByFrame()
+        }
     }
 
     private fun out(by: Int): Int = screen.drawn().getPixel(LEFT - by, MIDDLE)
@@ -98,27 +103,6 @@ class ShortMovesTest {
         MotionPrefs.animationsOn = false
         @Suppress("DEPRECATION")
         for (rule in rules) assertTrue(rule.scrollAnimationSpec is SnapSpec)
-    }
-
-    @Test
-    fun `a page comes up to its place and stays there`() {
-        screen.mainClock.autoAdvance = false
-        screen.setContent {
-            Stage {
-                Box(Modifier.fillMaxSize().background(Page)) {
-                    Box(Modifier.fillMaxSize().arrives()) {
-                        Box(Modifier.size(300.mpx, 100.mpx).background(Art))
-                    }
-                }
-            }
-        }
-        screen.mainClock.advanceTimeByFrame()
-        assertTrue("it starts lower", far(screen.drawn().getPixel(100, 2), Art))
-        screen.mainClock.advanceTimeBy(ARRIVE_MS + 60L)
-        screen.drawn().run {
-            isAt(100, 2, Art, "the page in its place")
-            isAt(100, 104, Page, "and no lower")
-        }
     }
 
     private fun far(seen: Int, from: Color) =

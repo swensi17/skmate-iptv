@@ -31,6 +31,15 @@ internal fun AndroidComposeTestRule<*, out ComponentActivity>.drawn(): Bitmap {
     }
 }
 
+/** As after the first press of a key: the parts of the screen take the cursor, which under a finger they do not. */
+internal fun AndroidComposeTestRule<*, out ComponentActivity>.leaveTouch() {
+    runOnIdle { activity.findViewById<View>(android.R.id.content).requestFocusFromTouch() }
+    waitForIdle()
+}
+
+internal fun AndroidComposeTestRule<*, out ComponentActivity>.byTouch(): Boolean =
+    activity.findViewById<View>(android.R.id.content).isInTouchMode
+
 /** One pixel of the design is one of the screen. */
 @Composable
 internal fun Stage(content: @Composable () -> Unit) =

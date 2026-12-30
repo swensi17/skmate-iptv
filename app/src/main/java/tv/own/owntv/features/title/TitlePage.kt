@@ -51,10 +51,10 @@ import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.LocalInkFocus
-import tv.own.owntv.ui.stage.arrives
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
+import tv.own.owntv.ui.theme.arrives
 import tv.own.owntv.ui.theme.mpx
 
 /** The width of the picture behind a title: no more pixels than the screen shows of it. */
@@ -178,7 +178,7 @@ private class BackKey(private val onBack: () -> Unit) {
 
 @Composable
 private fun TitleList(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) =
-    ListColumn(Modifier.fillMaxSize().arrives(), state, large = true, content = content)
+    ListColumn(Modifier.fillMaxSize().arrives(state), state, large = true, content = content)
 
 /**
  * The poster and beside it the buttons at its foot with the words right over them: what comes later grows upwards. With
