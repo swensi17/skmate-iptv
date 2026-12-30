@@ -1,0 +1,36 @@
+name: Запуск
+on:
+  push:
+    branches: [ proverka-zapusk ]
+permissions:
+  contents: read
+jobs:
+  zapusk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 28, target: default, put: novoe }
+          - { api: 28, target: default, put: poverh }
+          - { api: 26, target: default, put: novoe }
+          - { api: 30, target: default, put: poverh }
+          - { api: 34, target: default, put: poverh }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          for v in 2.9.30 2.9.31; do curl -sL -o $v.apk https://github.com/swensi17/skmate-iptv/releases/download/v$v/SkMate-IPTV-v$v-x86_64.apk; done; ls -l *.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          disable-animations: false
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: bash .github/zap/zap.sh ${{ matrix.put }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "zap-${{ matrix.api }}-${{ matrix.put }}", path: out }
