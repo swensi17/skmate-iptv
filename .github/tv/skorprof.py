@@ -36,7 +36,7 @@ def report(f,M,title,out):
         if a==0: st[t].append(mid)
         elif st[t]:
             while st[t] and st[t].pop()!=mid: pass
-    m,k=M
+    m,k=M; print('busy',[(a,b//1000) for a,b in per.most_common(4)])
     def nm(x): c,n=meth.get(x,('?','?')); return m.get((c,n),k.get(c,c)+'.'+n)
     print('=====',title,'threads ms',[(a,b//1000) for a,b in per.most_common(9)],file=out)
     print('-- own',file=out); [print(f'{v/1000:8.1f} {nm(x)}',file=out) for x,v in own.most_common(35)]
