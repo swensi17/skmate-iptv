@@ -3,7 +3,7 @@ on: { push: { branches: [ proverka-32-skorost ] } }
 jobs:
   zamer:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix: { include: [ { run: build, dist: dist, old: "" }, { run: "build:old", dist: dist-old, old: "1" } ] }
@@ -21,7 +21,7 @@ jobs:
           cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4
           nproc; google-chrome --version
           for n in 0 1 2; do if [ $n = 1 ]; then tac proba/versii.txt; else cat proba/versii.txt; fi > /tmp/v.txt
-          while read tag sha; do TURN=$n OLD=${{ matrix.old }} timeout 300 node proba/plavno.mjs /tmp/d-$tag $tag p-$tag-$n.json < /dev/null || true; done < /tmp/v.txt; done
+          while read tag sha; do TURN=$n OLD=${{ matrix.old }} timeout 900 node proba/plavno.mjs /tmp/d-$tag $tag p-$tag-$n.json < /dev/null || true; done < /tmp/v.txt; done
           node proba/plavno-svod.mjs b31 v32
       - uses: actions/upload-artifact@v4
         if: always()
