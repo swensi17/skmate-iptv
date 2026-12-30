@@ -7,7 +7,7 @@ import { frameUrl } from "../state/useSite";
 import type { FactsSettings } from "../state/filmFacts";
 import { spareOf, talkOf } from "./clips";
 import { FilmWait, useFilmLogo } from "./FilmWait";
-import { clockOf } from "./VodPlayer";
+import { clockOf } from "./filmClock";
 
 /** A clip that has not begun by then: the next one. */
 const START_MS = 15_000;

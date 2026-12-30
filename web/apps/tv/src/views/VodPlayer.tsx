@@ -29,10 +29,7 @@ import type { VodSource } from "../state/library";
 import { EpisodesDialog, SkipDialog, SpeedDialog, speedText } from "./FilmWindows";
 import "./player.css";
 
-/** 1:05:09 or 5:09. */
-export function clockOf(ms: number): string {
-  return hms(ms);
-}
+export { clockOf } from "./filmClock";
 
 /** The key of the row over the tiles that stands nearest to [tile]. */
 function nearestKey(tile: HTMLElement): HTMLElement | null {
