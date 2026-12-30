@@ -200,6 +200,19 @@ describe("the guide renewed by itself (#5548)", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     expect(asked).toHaveLength(2);
   });
+  it("does not wait for the start to be over when all that is kept is in the past", async () => {
+    await lasting();
+    await open(settings(6));
+    render(null, root as unknown as Element);
+    vi.resetModules();
+    vi.setSystemTime(Date.now() + 5 * 24 * HOUR);
+    const { useGuide } = await import("./useGuide");
+    const active = { id: "1", name: "A", url: "http://p.example/a" } as never, none: string[] = [], s = settings(6);
+    const Probe = () => { guide = useGuide(list, active, none, s) as never; return null; };
+    render(h(Probe, null), root as unknown as Element);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect([asked.length, guide.data.linked]).toEqual([2, 4]);
+  });
   it("one of two turned off is not read, and turning it off downloads nothing", async () => {
     await lasting();
     answer = (url) => ({ status: 200, ids: url === A ? ["one"] : channels.map((c) => c.id) });

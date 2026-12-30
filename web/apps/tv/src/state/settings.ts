@@ -305,8 +305,8 @@ const KEY = "skmate.settings.v1";
 const DAYS_KEY = "skmate.guideDays2932";
 /** A TV of 2017 and 2018 (Tizen 3 and 4, webOS 3 and 4: Chromium before 60): a week of guide for a large list is minutes of its one thread. */
 export const slowTv = (ua: string = typeof navigator === "undefined" ? "" : navigator.userAgent ?? ""): boolean => /tizen|web0s|webos/i.test(ua) && Number(/Chrome\/(\d+)/.exec(ua)?.[1] ?? 99) < 60;
-/** Days of guide such a TV begins with; Settings › days of guide gives more. */
-const SLOW_TV_DAYS = 2, WEEK = 7;
+/** Days of guide such a TV begins with: a weekend without the TV still leaves something to show. Settings › days of guide gives more. */
+const SLOW_TV_DAYS = 3, WEEK = 7;
 
 export const DEFAULTS: Settings = {
   theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
@@ -485,7 +485,7 @@ export function load(): Settings {
     // Once, as a saved 7 cannot be told from the usual one: the days chosen after this hold, a week too.
     if (!OLD_TV && stored && slowTv() && localStorage.getItem(DAYS_KEY) === null) {
       try { localStorage.setItem(DAYS_KEY, "1"); } catch { /* no storage */ }
-      if (got.guideDays === WEEK) { got = { ...got, guideDays: SLOW_TV_DAYS }; save(got); }
+      if (got.guideDays === WEEK && got.epgEvery !== 0) { got = { ...got, guideDays: SLOW_TV_DAYS }; save(got); }
     }
     // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.
     let out = got;
