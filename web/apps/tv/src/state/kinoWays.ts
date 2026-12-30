@@ -61,7 +61,8 @@ export function askHall(name: string): Promise<string> {
       const at = order[begun];
       if (over || at === undefined) return;
       begun++;
-      one(BASES[at] as string, name).then((text) => end(() => { answered(at); done(text); }), (e: unknown) => {
+      // Another answer may have changed the order since: the first one of the old order says nothing new.
+      one(BASES[at] as string, name).then((text) => end(() => { if (begun > 1 || state().at === order[0]) answered(at); done(text); }), (e: unknown) => {
         why ??= e;
         if (++failed === order.length) end(() => refuse(why)); else begin();
       });
