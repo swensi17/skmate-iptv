@@ -81,9 +81,10 @@ import { warmNameIndex } from "./state/nameIndex";
 import { DrmGate } from "./drm/DrmGate";
 import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
-import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, tryRutube, useKinoOff, type KinoItem } from "./state/kino";
+import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { clipQueue } from "./state/clipQueue";
 import { lookTube, useSitesHere } from "./state/rutube";
+import { tryRutube } from "./state/kino";
 import { FilmClip } from "./views/TrailerPlayer";
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
@@ -1159,6 +1160,7 @@ export function App() {
           settings={settings} next={vodPlay.next} prev={vodPlay.prev}
           // player functions (Android): zoom and audio/subtitle choice are remembered per film or whole series
           trackKey={vodPlay.trailer ? "trailer" : `${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`} trailer={!!vodPlay.trailer}
+          onBegun={vodPlay.trailer && vodPlay.trailer.rest.length > 0 ? () => setVodPlay((cur) => (cur?.trailer ? { ...cur, trailer: { rest: [] } } : cur)) : undefined}
           onFailed={vodPlay.trailer && vodPlay.trailer.rest.length > 0 ? () => playTrailer(vodPlay.meta.item, vodPlay.meta.kind, vodPlay.title, vodPlay.trailer!.rest) : undefined}
           onProgress={(positionMs, durationMs) => !vodPlay.trailer && saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
           onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={sheet || prompt !== null || asking}

@@ -78,6 +78,8 @@ interface Props {
   trailer?: boolean;
   /** Something else to play instead of what did not open; without it the error is shown. */
   onFailed?: (() => void) | undefined;
+  /** Its picture came: cut off later, it says so and gives way to no other. */
+  onBegun?: (() => void) | undefined;
   /** A reminder or the settings are over the film: the keys are theirs. */
   suspended?: boolean;
 }
@@ -104,7 +106,7 @@ export function VodPlayer(p: Props) {
     userAgent: p.settings.userAgent, engine: soundOn ?? p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
     log: p.settings.playbackLog, trackKey: itemKey, explain: true, nameTracks: true,
   }) };
-  useEffect(() => { if (state === "playing") setBegun(true); if (state === "failed" && !begun) p.onFailed?.(); }, [state]);
+  useEffect(() => { if (state === "playing") { setBegun(true); p.onBegun?.(); } if (state === "failed") p.onFailed?.(); }, [state]);
   useSeen(video, hallId(p.item, p.trailer), state === "playing" && !site?.ad);
   const [pos, setPos] = useState(p.startMs);
   const [dur, setDur] = useState(0);
@@ -386,7 +388,7 @@ export function VodPlayer(p: Props) {
 
   const look = useZoomStyle(video, aspect);
   const words = pcWords();
-  const failed = state === "failed" && (!p.onFailed || begun);
+  const failed = state === "failed" && !p.onFailed;
   // As on a channel: the sound with a choice to make, the subtitles with any.
   // A phone has its own keys for the sound and its own way back to the film's page and the settings: only what is for this film stands there.
   const phone = compactLayout();
