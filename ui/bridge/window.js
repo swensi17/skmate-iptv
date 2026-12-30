@@ -9,9 +9,7 @@ async function read() {
   full = now;
   listeners.forEach((l) => l(full));
 }
-// Плеер, из которого ушли на весь экран: там Esc сначала возвращает окно. Весь экран до канала Esc не трогает.
-let filled = null;
-const toggle = () => { filled = full ? null : player(); return ask("fullscreen_set", { on: !full }).then(read); };
+const toggle = () => ask("fullscreen_set", { on: !full }).then(read);
 const watchers = new Set();
 const win = (what) => ask("window_ask", { ask: { what } });
 const tellWindow = () => win("state").then((is) => watchers.forEach((l) => l(is)));
@@ -79,7 +77,11 @@ addEventListener("keydown", (e) => {
   if (typing()) return;
   if (e.ctrlKey && e.code === "KeyV") { drop(e); if (!e.repeat) navigator.clipboard?.readText().then((text) => bring({ text }), () => undefined); return; }
   if (e.ctrlKey || e.altKey || e.metaKey) return;
-  if (e.key === "Escape" && full && filled && filled === player() && !over()) { drop(e); if (!e.repeat) toggle(); return; }
+  // Esc в плеере на весь экран: сначала уходит панель (это делает сам плеер), потом весь экран, потом плеер. Удержание не считается.
+  if (e.key === "Escape" && full && player() && !over()) {
+    if (e.repeat) { drop(e); return; }
+    if (!document.querySelector(".tb-hud:not(.out), .vod-upnext")) { drop(e); toggle(); return; }
+  }
   if (e.key === "Backspace") { drop(e); press("Escape", e.repeat); return; }
   if (e.key === " " && (player() || lite()) && !over()) { drop(e); if (!e.repeat) press("MediaPlayPause"); return; }
   if (e.key === "+" || e.key === "=") { drop(e); louder(5); return; }
