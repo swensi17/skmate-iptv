@@ -117,7 +117,13 @@ internal class KinoPage(val item: KinoItem?, val own: MovieEntity?) {
 }
 
 /** A clip being played: a part of [item] from [startMs]. */
-internal class KinoReel(val item: KinoItem, val part: Int, val startMs: Long)
+internal class KinoReel(
+    val item: KinoItem,
+    val part: Int,
+    val startMs: Long,
+    /** Plays a part that is a file. */
+    val onFile: (MovieEntity, Long) -> Unit,
+)
 
 /**
  * The film hall on the TV and on the phone: the catalogue, the viewer's playlists beside it, the filters, and where the
@@ -379,7 +385,7 @@ internal class KinoViewModel(
     /** A part of a film from [atMs]: a clip here, a file in the app's own player by [onFile]. */
     fun start(item: KinoItem, part: Int, atMs: Long, onFile: (MovieEntity, Long) -> Unit) {
         val link = item.links.getOrNull(part) ?: return
-        if (clipOf(link) != null) play(item, part, atMs) else onFile(item.asMovie(part), atMs)
+        if (clipOf(link) != null) play(item, part, atMs, onFile) else onFile(item.asMovie(part), atMs)
     }
 
     /** Straight on from the place it was left at; a show opens on its next episode. */
@@ -391,10 +397,10 @@ internal class KinoViewModel(
         }
     }
 
-    private fun play(item: KinoItem, part: Int, startMs: Long) {
+    private fun play(item: KinoItem, part: Int, startMs: Long, onFile: (MovieEntity, Long) -> Unit) {
         viewModelScope.launch {
             reelProfile = settings.activeProfileId.first()
-            reel = KinoReel(item, part, startMs)
+            reel = KinoReel(item, part, startMs, onFile)
         }
     }
 
@@ -405,7 +411,10 @@ internal class KinoViewModel(
     /** The part is over: the next one, or back to the page. */
     fun over(now: KinoReel) {
         if (reel !== now) return
-        reel = if (now.part < now.item.links.lastIndex) KinoReel(now.item, now.part + 1, 0) else null
+        val part = now.part + 1
+        val link = now.item.links.getOrNull(part)
+        reel = if (link != null && clipOf(link) != null) KinoReel(now.item, part, 0, now.onFile) else null
+        if (link != null && reel == null) now.onFile(now.item.asMovie(part), 0)
     }
 
     fun keep(now: KinoReel, atMs: Long, lengthMs: Long) {

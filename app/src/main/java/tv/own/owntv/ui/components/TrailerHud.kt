@@ -150,6 +150,12 @@ internal fun BoxScope.trailerTouchHud(
     }
 }
 
+/** Over a player with buttons of its own: only the way out. */
+@Composable
+internal fun BoxScope.trailerTouchClose(onExit: () -> Unit) = Box(
+    Modifier.align(Alignment.TopEnd).clearOf(WindowInsetsSides.Top).padding(8.dp),
+) { MobileIconButton(OwnTVIcon.CLOSE, stringResource(R.string.content_close), onExit, filled = true) }
+
 /** Not under the camera or the system's bars at this [edge] and the sides. */
 @Composable
 private fun Modifier.clearOf(edge: WindowInsetsSides): Modifier =

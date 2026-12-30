@@ -194,6 +194,39 @@ class KinoTest {
     )
 
     @Test
+    fun `a programme from a site opens in the site's player and keeps its own picture`() {
+        val item = KinoReader.hallOf(
+            """{"films":[{"id":"x00a1b2c3d4","k":"s","n":"Передача","y":2026,"g":["телепередача"],"c":[],"m":null,"r":null,"v":0,"h":0,
+              "p":"https://pic.rutube.ru/1.jpg","b":"https://pic.rutube.ru/2.jpg","d":"","s":"studios","w":"mine","yt":["old"],
+              "l":["web:https://rutube.ru/play/embed/1","yt:abc","https://a.b/c.mp4"]}]}""",
+        ).films.single()
+        assertEquals(listOf("https://rutube.ru/play/embed/1", "abc", null), item.links.map(::clipOf))
+        assertEquals("https://pic.rutube.ru/1.jpg", item.poster)
+        assertEquals("https://pic.rutube.ru/2.jpg", item.still("w1280"))
+        assertNull(item.mark)
+        assertTrue(item.isMine)
+        assertNull("TMDB does not know it", item.tmdbId)
+        assertEquals("x00a1b2c3d4" to 2, playedOf(item.playId(2)))
+        assertEquals("another one has places of its own", true, item.playId(0) != Film(0).item().playId(0))
+    }
+
+    @Test
+    fun `what the author added stands after the ten, even one, in the order of the list`() {
+        fun mine(n: Int) = KinoItem(
+            key = "x$n", isSeries = false, name = "Своё $n", year = 2026, genres = emptyList(), countries = emptyList(),
+            minutes = null, mark = null, votes = 0, heat = 0, poster = "/p.jpg", stillPath = null, plot = "", from = KINO_STUDIOS,
+            studios = emptyList(), sets = emptyList(), links = listOf("yt:$n"), isMine = true,
+        )
+        val rest = (1..30).map { Film(it).item() }
+        fun added(vararg own: KinoItem) = kinoRows(own.toList() + rest, KinoHall.None, day(2026, 5, 1))
+        val rows = added(mine(2), mine(1))
+        assertEquals(listOf(KinoRowId.TOP, KinoRowId.ADDED), rows.take(2).map { it.id })
+        assertEquals(listOf("x2", "x1"), keys((rows[1] as KinoFilms).items))
+        assertEquals(1, (added(mine(1))[1] as KinoFilms).items.size)
+        assertTrue(added().none { it.id == KinoRowId.ADDED })
+    }
+
+    @Test
     fun `a part's number leads back to its film`() {
         val film = Film(19, links = listOf("yt:a", "yt:b")).item()
         assertTrue(film.playId(0) < 0)

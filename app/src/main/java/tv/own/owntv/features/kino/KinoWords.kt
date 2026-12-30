@@ -29,6 +29,7 @@ private const val GENRE_LEAST = 5
 internal val KinoRowId.title: Int
     get() = when (this) {
         KinoRowId.TOP -> R.string.kino_row_top
+        KinoRowId.ADDED -> R.string.kino_row_added
         KinoRowId.STUDIOS -> R.string.kino_row_studios
         KinoRowId.HOLIDAY -> R.string.kino_row_holiday
         KinoRowId.NOW -> R.string.kino_row_now

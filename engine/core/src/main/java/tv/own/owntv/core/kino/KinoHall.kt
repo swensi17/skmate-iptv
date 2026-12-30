@@ -7,6 +7,7 @@ import kotlin.math.ln
 private const val IMAGES = "https://image.tmdb.org/t/p/"
 private const val MARKS = "https://nutrokstore.xyz/skmate/tv/logo/kn-"
 private const val CLIP = "yt:"
+private const val SITE = "web:"
 private const val CARD_POSTER = "w342"
 
 /** The places the hall's own films come from; a viewer's playlist goes by its number. */
@@ -47,6 +48,8 @@ class KinoItem(
     val isAdult: Boolean = false,
     /** The channel that shows it: a playlist without films has cinema channels instead. */
     val channelId: Long? = null,
+    /** Put into the catalogue by its author by hand. */
+    val isMine: Boolean = false,
 ) {
     /** What is loved: the mark weighs as much as those who gave it. */
     val worth: Double = (mark ?: 0.0) * ln(2.0 + votes)
@@ -54,7 +57,7 @@ class KinoItem(
     val isToon: Boolean get() = TOON in genres
     val isParted: Boolean get() = links.size > 1
 
-    fun still(size: String = "w780"): String? = stillPath?.let { "$IMAGES$size$it" }
+    fun still(size: String = "w780"): String? = stillPath?.let { picture(size, it) }
 
     /** One film in several qualities, or in two libraries, stands in a row once. */
     val twin: String get() = "${name.lowercase()}|$year"
@@ -72,8 +75,15 @@ class KinoHall(val films: List<KinoItem>, val studios: List<KinoStudio>, val set
     }
 }
 
-/** A clip of YouTube, played in its embedded player; null for a file. */
-fun clipOf(url: String): String? = if (url.startsWith(CLIP)) url.substring(CLIP.length) else null
+/** What plays in a site's own player: a clip of YouTube by its key, another site's by the address; null for a file. */
+fun clipOf(url: String): String? = when {
+    url.startsWith(CLIP) -> url.substring(CLIP.length)
+    url.startsWith(SITE) -> url.substring(SITE.length)
+    else -> null
+}
+
+/** A programme TMDB does not know has a picture of its own site. */
+private fun picture(size: String, path: String): String = if (path.startsWith("/")) "$IMAGES$size$path" else path
 
 object KinoReader {
     /** The catalogue as the server keeps it. A film with nothing to play or to show is left out. */
@@ -90,8 +100,7 @@ object KinoReader {
     }
 
     private fun filmOf(o: JSONObject): KinoItem? {
-        val clips = o.optJSONArray("yt").strings().map { CLIP + it }
-        val links = clips.ifEmpty { o.optJSONArray("u").strings() }
+        val links = linksOf(o)
         val id = o.optString("id")
         val name = o.optString("n")
         val poster = o.path("p")
@@ -107,15 +116,21 @@ object KinoReader {
             mark = o.optDouble("r", 0.0).takeIf { it > 0 },
             votes = o.optInt("v"),
             heat = o.optInt("h"),
-            poster = "$IMAGES$CARD_POSTER$poster",
+            poster = picture(CARD_POSTER, poster),
             stillPath = o.path("b"),
             plot = if (o.isNull("d")) "" else o.optString("d"),
             from = o.optString("s"),
             studios = o.optJSONArray("o").strings(),
             sets = o.optJSONArray("x").strings(),
             links = links,
+            isMine = o.optString("w") == "mine",
         )
     }
+
+    /** Links of several kinds stand together, as [clipOf] tells them apart; else clips, else files. */
+    private fun linksOf(o: JSONObject): List<String> = o.optJSONArray("l").strings()
+        .ifEmpty { o.optJSONArray("yt").strings().map { CLIP + it } }
+        .ifEmpty { o.optJSONArray("u").strings() }
 
     /** The list of well-known films: what tells a viewer's own film its genres, country and studio. */
     fun knownOf(text: String): KnownTitles = KnownTitles(
@@ -138,7 +153,7 @@ object KinoReader {
         },
     )
 
-    private fun JSONObject.path(name: String): String? = (opt(name) as? String)?.takeIf { it.startsWith("/") }
+    private fun JSONObject.path(name: String): String? = (opt(name) as? String)?.takeIf { it.startsWith("/") || it.startsWith("https://") }
     private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else List(length(), ::getString)
     private fun JSONArray?.rows(): List<JSONArray> = if (this == null) emptyList() else List(length(), ::getJSONArray)
     private fun JSONArray.objects(): List<JSONObject> = List(length(), ::getJSONObject)

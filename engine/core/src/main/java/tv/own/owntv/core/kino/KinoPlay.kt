@@ -10,21 +10,35 @@ private const val KINDS = 2
 private const val SECONDS_IN_MINUTE = 60
 private const val SEEN = 0.95f
 
+/** What TMDB does not know is numbered above all its films: "x" and ten digits by sixteen. */
+private const val UNKNOWN = "x"
+private const val UNKNOWN_FROM = 1L shl 40
+private const val HEX = 16
+private const val DIGITS = 10
+
 /** A film's number at TMDB; null for one that has none. */
-val KinoItem.tmdbId: Int? get() = if (own == null) key.drop(1).toIntOrNull() else null
+val KinoItem.tmdbId: Int? get() = if (own == null && !key.startsWith(UNKNOWN)) key.drop(1).toIntOrNull() else null
 
 /**
  * Under which number the place in a film of the hall is kept, beside the places in the viewer's own films: those are
  * above zero, these below. [part] counts from 0. Never change it: what was being watched would be forgotten.
  */
-fun KinoItem.playId(part: Int): Long =
-    -(((tmdbId ?: 0).toLong() * KINDS + (if (isSeries) 1 else 0)) * PARTS + part)
+fun KinoItem.playId(part: Int): Long = -(playNumber * PARTS + part)
+
+private val KinoItem.playNumber: Long
+    get() = tmdbId?.let { it.toLong() * KINDS + (if (isSeries) 1 else 0) }
+        ?: (UNKNOWN_FROM + (key.drop(1).toLongOrNull(HEX) ?: key.hashCode().toLong()).mod(UNKNOWN_FROM))
 
 /** Whose [playId] a kept place is, back again: the film's key and the part. */
 fun playedOf(id: Long): Pair<String, Int>? {
     if (id >= 0) return null
     val film = -id / PARTS
-    return "${if (film % KINDS == 1L) "t" else "m"}${film / KINDS}" to (-id % PARTS).toInt()
+    val key = when {
+        film >= UNKNOWN_FROM -> UNKNOWN + (film - UNKNOWN_FROM).toString(HEX).padStart(DIGITS, '0')
+        film % KINDS == 1L -> "t${film / KINDS}"
+        else -> "m${film / KINDS}"
+    }
+    return key to (-id % PARTS).toInt()
 }
 
 /** A part of the film as the player and the film's page take it. */

@@ -6,7 +6,7 @@ enum class KinoLook { POSTER, WIDE, TOP, BIG, STUDIO, TILE, FAN }
 
 /** The rows by what is in them, in the order they are made; the words for them are in the resources. */
 enum class KinoRowId {
-    TOP, STUDIOS, HOLIDAY, NOW, LATEST, COMEDY, KIDS, KIDSETS, SETS, HOME, LOVE, CRIME, SHOWS, SAGAS, WAR, MAGIC, LANDS,
+    TOP, ADDED, STUDIOS, HOLIDAY, NOW, LATEST, COMEDY, KIDS, KIDSETS, SETS, HOME, LOVE, CRIME, SHOWS, SAGAS, WAR, MAGIC, LANDS,
     ADVENTURE, FANTASY, ABROAD, PEOPLE, SERIES, WORLD, PARTS, DRAMA, TOONS,
 
     /** A category of the viewer's playlists. */
@@ -63,6 +63,8 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
         val kids = ArrayList<String>()
     }
 
+    /** Added by hand, the newest first: one no list of films knows would otherwise stand last. */
+    private val added = items.filter { it.isMine && !it.isAdult }.take(MOST)
     private val all = ordered(items.filter { !it.isAdult }, KinoOrder.KNOWN)
     private val used = HashSet<String>()
     private val rows = ArrayList<KinoRow>()
@@ -177,6 +179,7 @@ private class KinoRowMaker(items: List<KinoItem>, private val hall: KinoHall, pr
 
         // What is looked for this week, of what is liked; without that knowledge the order of the liked stays.
         add(KinoRowId.TOP, KinoLook.TOP, main.filter { !it.isSeries && (it.mark ?: 0.0) >= LIKED }.sortedByDescending { it.heat }, TEN)
+        if (added.isNotEmpty()) rows += KinoFilms(KinoRowId.ADDED, KinoLook.POSTER, added)
         val marks = hall.studios.filter { films(it.id) >= 2 }.sortedByDescending { films(it.id) }
         tiles(KinoRowId.STUDIOS, KinoLook.STUDIO, marks.map { KinoTile(it.id, it.name, true, it.pic) }, least = 3)
         if (isHoliday()) {

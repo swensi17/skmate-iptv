@@ -2,6 +2,7 @@
 
 package tv.own.owntv.ui.components
 
+import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -43,7 +45,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.TrailerKeys
@@ -80,7 +81,7 @@ fun TrailerPlayerScreen(
     CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
         val context = LocalContext.current
         // Shown one over another without leaving the screen: each has a player of its own.
-        val reel = remember(videoKey) { TrailerReel(TrailerKeys.split(videoKey).ifEmpty { listOf(videoKey) }, (film?.startMs ?: 0L) / MS) }
+        val reel = remember(videoKey) { TrailerReel(clipsOf(videoKey), (film?.startMs ?: 0L) / MS) }
         val view = remember(reel) { reel.view(context) }
         DisposableEffect(reel) {
             onDispose {
@@ -107,6 +108,7 @@ fun TrailerPlayerScreen(
             reel.land()
         }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { reel.pause() }
+        LifecycleEventEffect(Lifecycle.Event.ON_START) { reel.wake() }
         LaunchedEffect(reel, reel.at, reel.started) {
             if (!reel.started && !reel.failed) {
                 delay(TrailerReel.START_MS)
@@ -115,6 +117,10 @@ fun TrailerPlayerScreen(
         }
         if (view == null || reel.failed) trailerBlocked(film != null, onExit) else trailerWindow(reel, view, title, still, film != null, onExit)
     }
+
+/** The address of a site's player is one clip; it may have commas of its own. */
+private fun clipsOf(key: String): List<String> =
+    if (SiteTalk.isSite(key)) listOf(key) else TrailerKeys.split(key).ifEmpty { listOf(key) }
 
 /** A whole film in the trailer's player: where it begins, who keeps the place in it, and what comes when it is over. */
 class ReelFilm(val startMs: Long, val onPlace: (atMs: Long, lengthMs: Long) -> Unit, val onOver: () -> Unit) {
@@ -128,10 +134,11 @@ class ReelFilm(val startMs: Long, val onPlace: (atMs: Long, lengthMs: Long) -> U
  * straight from the decoder only while nothing makes it go through the app's own layer; a rounded corner or a veil
  * behind it had every frame copied, and frames were dropped all the time.
  */
+@Suppress("CyclomaticComplexMethod")
 @Composable
 private fun trailerWindow(
     reel: TrailerReel,
-    view: YouTubePlayerView,
+    view: View,
     title: String?,
     still: String?,
     isFilm: Boolean,
@@ -151,7 +158,7 @@ private fun trailerWindow(
             isHudUp = false
         }
     }
-    val alpha by animateFloatAsState(if (isHudUp) 1f else 0f, ownTvTween(FADE_MS), label = "trailerHud")
+    val alpha by animateFloatAsState(if (isHudUp && !reel.isAd) 1f else 0f, ownTvTween(FADE_MS), label = "trailerHud")
     Box(
         Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { e ->
             if (e.type == KeyEventType.KeyDown) stamp++
@@ -160,18 +167,25 @@ private fun trailerWindow(
     ) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
         if (!reel.started) trailerWait(still)
-        if (Device.mobile) {
-            Box(
-                Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) {
-                    if (isHudUp && reel.started) isHudUp = false else stamp++
-                },
-            )
-            // Gone, they take no touch.
-            if (isHudUp || alpha > 0f) trailerTouchHud(reel, title, { alpha }, onTouch = { stamp++ }, onExit)
-        } else {
-            trailerHud(reel, title, isFilm, { alpha }, play) { stamp++ }
+        val touch = { if (isHudUp && reel.started) isHudUp = false else stamp++; Unit }
+        when {
+            reel.isPlain -> trailerPlain(reel, play, onExit)
+            !Device.mobile -> trailerHud(reel, title, isFilm, { alpha }, play) { stamp++ }
+            // The advertisement of a site has buttons of its own.
+            !reel.isAd -> {
+                Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClick = touch))
+                // Gone, they take no touch.
+                if (isHudUp || alpha > 0f) trailerTouchHud(reel, title, { alpha }, onTouch = { stamp++ }, onExit)
+            }
         }
     }
+}
+
+/** A player with its own buttons: something to stand on for the keys, the touches go to the site. */
+@Composable
+private fun BoxScope.trailerPlain(reel: TrailerReel, play: FocusRequester, onExit: () -> Unit) {
+    Box(Modifier.size(1.dp).focusRequester(play).clickable { reel.flip() })
+    if (Device.mobile) trailerTouchClose(onExit)
 }
 
 /**

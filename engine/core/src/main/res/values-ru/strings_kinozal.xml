@@ -35,6 +35,7 @@
     <string name="kino_added">Теперь это медиатека</string>
     <string name="kino_ussr">СССР</string>
     <string name="kino_row_top">Топ-10</string>
+    <string name="kino_row_added">Недавно добавленные</string>
     <string name="kino_row_studios">Студии</string>
     <string name="kino_row_holiday">Новогоднее кино</string>
     <string name="kino_row_now">Сейчас в топе</string>

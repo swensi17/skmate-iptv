@@ -71,6 +71,8 @@
     <!-- Heading of a row. -->
     <string name="kino_row_top">Top 10</string>
     <!-- Heading of a row. -->
+    <string name="kino_row_added">Recently added</string>
+    <!-- Heading of a row. -->
     <string name="kino_row_studios">Studios</string>
     <!-- Heading of a row. -->
     <string name="kino_row_holiday">New Year films</string>
