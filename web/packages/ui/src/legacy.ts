@@ -108,6 +108,16 @@ export function polyfillElementMethods(element: object, nodeList?: object): void
     for (const x of all) box.appendChild(x instanceof Node ? x : document.createTextNode(String(x)));
     return box;
   };
+  // Chromium before 61 (Tizen 4, webOS 3 and 4) scrolls an element only by its scrollLeft and scrollTop: at once, not smoothly.
+  if (!e.scrollTo) {
+    const by = (more: boolean) => function (this: Element, x?: ScrollToOptions | number, y?: number): void {
+      const to = typeof x === "object" && x ? x : { left: x, top: y };
+      if (typeof to.left === "number") this.scrollLeft = to.left + (more ? this.scrollLeft : 0);
+      if (typeof to.top === "number") this.scrollTop = to.top + (more ? this.scrollTop : 0);
+    };
+    e.scroll = e.scrollTo = by(false);
+    e.scrollBy = by(true);
+  }
   if (!e.append) e.append = function (this: Node, ...all: unknown[]) { this.appendChild(nodes(all)); };
   if (!e.prepend) e.prepend = function (this: Node, ...all: unknown[]) { this.insertBefore(nodes(all), this.firstChild); };
   const list = nodeList as Record<string, unknown> | undefined;

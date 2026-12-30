@@ -17,6 +17,16 @@ describe("the DOM methods an old WebKit lacks", () => {
     expect(leaf.closest!("nav")).toBeNull();
   });
 
+  it("scrolls an element where the engine has only scrollLeft and scrollTop (Chromium before 61)", () => {
+    const strip = Object.assign(make("div", null), { scrollLeft: 100, scrollTop: 40 }) as unknown as HTMLElement;
+    strip.scrollBy({ left: 300, behavior: "smooth" });
+    expect([strip.scrollLeft, strip.scrollTop]).toEqual([400, 40]);
+    strip.scrollTo({ top: 0 });
+    expect([strip.scrollLeft, strip.scrollTop]).toEqual([400, 0]);
+    strip.scrollTo(5, 6);
+    expect([strip.scrollLeft, strip.scrollTop]).toEqual([5, 6]);
+  });
+
   it("gives a node list forEach", () => {
     expect(list.forEach).toBe(Array.prototype.forEach);
   });

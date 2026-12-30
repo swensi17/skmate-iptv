@@ -306,9 +306,11 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const leave = () => {
     const was = stood.from;
     stood.from = null;
+    // The row of that tile is made at once: far down it waited to be come near to, and the focus had nothing to go to.
+    const to = stood.focus = was?.focus || null;
     setQuery("");
     set(NO_PICK);
-    setTimeout(() => { if (root.current && was) root.current.scrollTop = was.top; setTimeout(() => focusFirst(document, was?.focus || "kn-f-from"), 60); }, 30);
+    setTimeout(() => { if (root.current && was) root.current.scrollTop = was.top; setTimeout(() => { focusFirst(document, to ?? "kn-f-from"); if (stood.focus === to) stood.focus = null; }, 60); }, 30);
   };
   const leaving = useRef(leave);
   leaving.current = leave;
