@@ -65,4 +65,19 @@ class EpgCacheFilesTest {
         assertNull(epgCacheStoreId("epg_.xmltv.gz"))
         assertNull(epgCacheStoreId("backup.json"))
     }
+
+    @Test
+    fun `a cache the server confirmed is usable again`() {
+        val cache = java.io.File.createTempFile("epg", EPG_CACHE_SUFFIX).apply { writeText("x") }
+        try {
+            val now = 1_800_000_000_000L
+            cache.setLastModified(now - 25 * 3_600_000L)
+            assertTrue(confirmEpgCache(cache, now))
+            assertTrue(isUsableEpgCache("epg_7$EPG_CACHE_SUFFIX", cache.length(), cache.lastModified(), now, 3_600_000L))
+        } finally {
+            cache.delete()
+        }
+        assertFalse(confirmEpgCache(cache, 0L))
+        assertFalse("nothing is made up", cache.exists())
+    }
 }

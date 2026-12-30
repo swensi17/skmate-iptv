@@ -716,7 +716,11 @@ class EpgRepository(
     /** The file is the one read last time: the stored guide stays, and only finished programmes go once a day. */
     private suspend fun keepStored(storeId: Long, known: GuideSeen, marks: FeedMarks, now: Long) {
         val downloaded = tempCacheFile(storeId)
-        if (downloaded.exists() && !downloaded.renameTo(cacheFile(storeId).also { it.delete() })) downloaded.delete()
+        if (!downloaded.exists()) {
+            confirmEpgCache(cacheFile(storeId), now)
+        } else if (!downloaded.renameTo(cacheFile(storeId).also { it.delete() })) {
+            downloaded.delete()
+        }
         val tidy = known.needsTidying(now)
         if (tidy) pruneFinishedProgrammes(now, storeId)
         seen.put(

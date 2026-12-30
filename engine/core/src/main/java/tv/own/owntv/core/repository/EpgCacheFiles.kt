@@ -37,6 +37,12 @@ fun isUsableEpgCache(name: String, length: Long, lastModified: Long, now: Long, 
     return age in 0 until ttlMs
 }
 
+/**
+ * The server says the guide is still the file kept in [cache]: it is as good as downloaded at [now], and channels
+ * matched next are filled from it. False when there is none any more.
+ */
+internal fun confirmEpgCache(cache: java.io.File, now: Long): Boolean = cache.exists() && cache.setLastModified(now)
+
 /** Whether an abandoned temp file is old enough to be safe to delete — see [isUsableEpgCache]. */
 fun isOrphanedEpgTempCache(name: String, lastModified: Long, now: Long, ttlMs: Long): Boolean {
     if (!name.startsWith(EPG_CACHE_PREFIX) || !name.endsWith(EPG_CACHE_TEMP_SUFFIX)) return false
