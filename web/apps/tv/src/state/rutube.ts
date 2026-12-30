@@ -111,38 +111,70 @@ export function setRutubeHere(on: boolean, now: number = Date.now()): void {
   heard.forEach((f) => f());
   note("tube", on ? "rutube plays on this tv" : "rutube does not play on this tv");
 }
-/** Opens [address] out of sight, without playing it, and waits for the player's own word. */
-const ready = (address: string): Promise<boolean> => new Promise((done) => {
+/** What tells of a viewer at the TV. */
+const TOUCHES = ["keydown", "mousedown", "mousemove", "wheel", "touchstart"];
+/** Opens [address] out of sight, without playing it, and waits for the player's own word. Null: given up, it stopped being [calm]. */
+const ready = (address: string, calm: () => boolean): Promise<boolean | null> => new Promise((done) => {
   const f = document.createElement("iframe"), from = document.activeElement as HTMLElement | null;
   f.tabIndex = -1;
   f.setAttribute("aria-hidden", "true");
+  f.setAttribute("data-unseen", ""); // not a picture that is on
   f.style.cssText = "position:fixed;left:-400px;top:0;width:320px;height:180px;border:0;opacity:0;pointer-events:none";
   // The remote's keys stay with the app whatever that page does.
   const back = () => { if (document.activeElement === f) { f.blur(); window.focus(); from?.focus?.(); } };
-  const end = (ok: boolean) => { clearTimeout(late); window.removeEventListener("message", hear); window.removeEventListener("blur", away); back(); f.remove(); done(ok); };
+  const end = (ok: boolean | null) => { clearTimeout(late); clearInterval(watch); TOUCHES.forEach((k) => window.removeEventListener(k, stop, true)); window.removeEventListener("message", hear); window.removeEventListener("blur", away); back(); f.remove(); done(ok); };
   const away = () => { setTimeout(back, 0); };
   const hear = (e: MessageEvent) => {
     if (e.source !== f.contentWindow || typeof e.data !== "string") return;
     try { if ((JSON.parse(e.data) as { type?: string } | null)?.type === "player:ready") end(true); } catch { /* not the player's */ }
   };
   const late = setTimeout(() => end(false), READY_MS);
+  // The page of that player takes seconds of a TV's one thread: at a press, or with a picture on, it goes at once.
+  const stop = () => { if (!calm()) end(null); }, watch = setInterval(stop, 500);
+  TOUCHES.forEach((k) => window.addEventListener(k, stop, true));
   window.addEventListener("message", hear);
   window.addEventListener("blur", away);
   f.src = address.split("?")[0] as string;
   document.body.appendChild(f);
 });
 /** Whether Rutube plays on this TV by now. [sample] gives one of its videos; without the internet ([net] fails) the last answer stays. */
-export function lookRutube(sample: () => Promise<string | null>, net: () => Promise<unknown>, now: number = Date.now()): Promise<void> {
+export function lookRutube(sample: () => Promise<string | null>, net: () => Promise<unknown>, now: number = Date.now(), calm: () => boolean = () => true): Promise<void> {
   if (asking) return asking;
   if (!onTv() || Math.abs(now - answer().at) < DAY_MS) return Promise.resolve();
   asking = (async () => {
     const address = await sample();
-    if (!address) return;
-    const on = await ready(address);
+    if (!address || !calm()) return;
+    const on = await ready(address, calm);
+    if (on === null) return;
     if (!on) { if (offlineNow()) return; await net(); }
     setRutubeHere(on, now);
   })().then(() => { asking = null; }, () => { asking = null; });
   return asking;
+}
+/** So long after the start, and after the last press, the TV is taken for left alone. */
+export const CALM_MS = 60_000;
+/** An answer that did not come (no internet) is asked for again after this. */
+const ASK_AGAIN_MS = 3_600_000;
+/**
+ * Has [ask] look at Rutube while the TV is left alone: nothing plays ([busy]) and nobody presses anything. One given up
+ * for a press or a picture is asked for again as soon as it is quiet, any other within an hour.
+ */
+export function whenCalm(ask: (calm: () => boolean) => Promise<void>, busy: () => boolean): () => void {
+  let touched = Date.now(), next = 0;
+  const touch = () => { touched = Date.now(); };
+  const calm = () => !busy() && Math.abs(Date.now() - touched) >= CALM_MS;
+  TOUCHES.forEach((k) => window.addEventListener(k, touch, true));
+  const timer = setInterval(() => {
+    if (Date.now() < next || !calm()) return;
+    next = Date.now() + ASK_AGAIN_MS;
+    void ask(calm).then(() => { if (!calm()) next = 0; });
+  }, 15_000);
+  return () => { clearInterval(timer); TOUCHES.forEach((k) => window.removeEventListener(k, touch, true)); };
+}
+/** A picture is on: a channel or a film, the small window of the channels screen too, whichever player draws it. */
+export function pictureOn(): boolean {
+  if (document.querySelector('object[type="application/avplayer"], iframe:not([data-unseen])')) return true;
+  return Array.from(document.querySelectorAll("video")).some((v) => !v.paused && !v.ended);
 }
 /** What of the two sites plays here, in one mark: another one, and what was made for the last is out of date. */
 export const sitesHere = (): string => `${tubeClosed() ? 0 : 1}${rutubeHere() ? 1 : 0}`;
