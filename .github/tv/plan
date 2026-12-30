@@ -1,2 +1,2 @@
-refs=[{"name":"do","sha":"545ec3bf81654a223f39c2f7a1c293fcb0900558"},{"name":"posle","sha":"00c73d907d3e90f0a1d74bdc0cee8a0390894e4f"}]
-runs=[{"name":"do"},{"name":"posle"}]
+refs=[{"name":"posle","sha":"303e5a43f670d595b5c128ffcb3679d556bf8093"}]
+runs=[{"name":"posle"},{"name":"nposle","apk":"posle","part":"nastr"},{"name":"ndo","apk":"do","from":"52854799253","part":"nastr"},{"name":"a7","apk":"posle","api":24,"part":"nastr"}]

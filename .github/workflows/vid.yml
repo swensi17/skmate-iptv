@@ -48,15 +48,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: |
-          gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n apk-${{ matrix.run.name }} -D f; ls -l f
+          gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n apk-${{ matrix.run.apk || matrix.run.name }} -D f; ls -l f
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh
       - name: Emulator
         run: |
-          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG="system-images;android-28;google_apis;x86_64"
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG="system-images;android-${{ matrix.run.api || 28 }};google_apis;x86_64"
           yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME; echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=4096\nhw.cpu.ncore=4\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
           nohup $ANDROID_HOME/emulator/emulator -avd tv -memory 4096 -cores 4 -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
-      - run: bash .github/tv/r23.sh vid
+      - run: bash .github/tv/r23.sh ${{ matrix.run.part || 'vid' }}
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: "snimki-${{ matrix.run.name }}", path: "out/*" }
