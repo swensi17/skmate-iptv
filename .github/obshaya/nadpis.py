@@ -2,7 +2,12 @@
 import sys; sys.path.insert(0,'.github/stend')
 from obsh import *
 import gzip
-ready(); put('apk/vse.apk'); print('импорт',bring('http://10.0.2.2:8000/pl.m3u'))
+def over():
+    """Плейлист поставлен прежней сборкой, новая ложится сверху."""
+    r=adb('install','-r','-g','apk/vse.apk',t=280); print('сверху',r[-60:])
+    if b'Success' not in r: sys.exit('новая сборка не встала')
+ready(); put('apk/do.apk'); print('импорт',bring('http://10.0.2.2:8000/pl.m3u')); over()
+if not see('Меню',5) and not (begin() or see('Меню',30)): sys.exit('нет каналов')
 sh(f'am force-stop {P}'); keep('shared_prefs/live_player.xml',b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"choice\">SYSTEM</string>\n</map>\n")
 def words(): return [(s,b) for s,b,_,_ in nodes() if re.search('не отвечает|интернет|antwortet|تستجيب|Нет сигнала',s)]
 def one(k,sec):
