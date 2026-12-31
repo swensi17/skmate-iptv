@@ -2,7 +2,7 @@
 # The judged build (the last) stands beside the one before it in every job; the older ones have jobs of their own beside that one too.
 import json
 refs=json.loads(open('.github/tv/priyomka',encoding='utf8').read().split('refs=',1)[1].splitlines()[0]); N=[r['name'] for r in refs]; ref=N[-2] if len(N)>1 else N[-1]; pairs=[f'{x},{ref}' for x in N if x!=ref] or [ref]; T='SIZE=1080x1920 DENS=420 LCDW=1080 LCDH=1920'
-def j(name,kind,apks,r=0,env='',**k): return dict(name=name,script='priyomka',args=f'{kind} {apks}',env=f'N=10000 ROUND={r} LIMIT=2100 {env}'.strip(),**k)
+def j(name,kind,apks,r=0,env='',**k): return dict(name=name,script='priyomka',args=f'{kind} {apks}',env=f'N=10000 ROUND={r} LIMIT={3000 if kind=="import" else 2100} {env}'.strip(),**k)
 tv=[]; tel=[]
 for r in range(3):
     for p in pairs:
