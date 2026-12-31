@@ -40,7 +40,8 @@ class LiveZapList(
     private val categoryName: suspend (Long) -> String?,
 ) {
 
-    private var list: List<ChannelEntity> = emptyList()
+    private var places = ChannelPlaces(emptyList())
+    private val list: List<ChannelEntity> get() = places.channels
 
     private val _canZap = MutableStateFlow(false)
     val canZap: StateFlow<Boolean> = _canZap.asStateFlow()
@@ -97,7 +98,7 @@ class LiveZapList(
     /** Rebuild from [channel]'s own provider category. A no-op while zapping inside the same category
      *  (the list is already right), so CH+/CH− stays a pure in-memory step. */
     fun armFor(channel: ChannelEntity) {
-        if (armed && channel.categoryId == categoryId && list.any { it.id == channel.id }) return
+        if (armed && channel.categoryId == categoryId && contains(channel.id)) return
         loadJob?.cancel()
         browsing = false
         loadJob = scope.launch {
@@ -216,12 +217,12 @@ class LiveZapList(
 
     /** Publish a list without touching the context around it — the guarded rebuild's landing point. */
     private fun replace(loaded: List<ChannelEntity>) {
-        list = loaded
+        places = ChannelPlaces(loaded)
         _channels.value = loaded
         _canZap.value = loaded.size > 1
     }
 
-    fun contains(channelId: Long): Boolean = list.any { it.id == channelId }
+    fun contains(channelId: Long): Boolean = channelId in places
 
     /** CH± can step from this channel: it is in the list, or in the one another category was looked at over. */
     fun holds(channelId: Long): Boolean = contains(channelId) || left?.list.orEmpty().any { it.id == channelId }
@@ -255,7 +256,7 @@ class LiveZapList(
      */
     fun next(delta: Int): ChannelEntity? {
         val currentId = playingChannelId()?.let(::placeOf)
-        val i = if (currentId != null) list.indexOfFirst { it.id == currentId } else -1
+        val i = places.of(currentId)
         if (i >= 0) {
             val nextIdx = wrappedZapIndex(i, delta, list.size) ?: return null
             return list[nextIdx]
@@ -285,7 +286,7 @@ class LiveZapList(
     /** The channel a CH± step would land on, with nothing moved: the one worth waking ahead. */
     fun peek(delta: Int): ChannelEntity? {
         val currentId = playingChannelId()?.let(::placeOf) ?: return null
-        val i = list.indexOfFirst { it.id == currentId }
+        val i = places.of(currentId)
         return if (i < 0) null else wrappedZapIndex(i, delta, list.size)?.let(list::get)
     }
 
@@ -307,7 +308,7 @@ class LiveZapList(
 
         val inherited = pending?.takeIf { it.targetChannelId == currentChannelId }
         val anchorList = inherited?.previousList ?: list
-        val anchorIndex = inherited?.previousIndex ?: list.indexOfFirst { it.id == placeOf(currentChannelId) }
+        val anchorIndex = inherited?.previousIndex ?: places.of(placeOf(currentChannelId))
         val hasValidAnchor = anchorList.size >= 2 && anchorIndex in anchorList.indices
 
         if (alreadyInList) {

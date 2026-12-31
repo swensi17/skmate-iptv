@@ -2647,7 +2647,9 @@ fun OwnTVShell(
                             val shownEpg = tv.own.owntv.features.live.archiveOrLiveGuide(offset, archiveEpg, epg, clock)
                             androidx.compose.foundation.layout.Box(Modifier.sduiZone("info")) {
                             tv.own.owntv.features.shell.components.TvBoxPlayerInfo(
-                                tv.own.owntv.ui.theme.NumberingPrefs.numbered(previewChannel, zapChannels, zapListKey),
+                                tv.own.owntv.ui.theme.NumberingPrefs.rememberNumbered(
+                                    previewChannel, tv.own.owntv.features.live.rememberPlaces(zapChannels), zapListKey,
+                                ),
                                 shownEpg, offset, clock,
                             )
                             }
@@ -2780,7 +2782,9 @@ fun OwnTVShell(
                         // First Left — the channels of the current category. A browsed-to category may
                         // hold a single channel, so this renders for any non-empty list.
                         tv.own.owntv.features.shell.components.ChannelListOverlay(
-                            channels = tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, zapListKey),
+                            channels = remember(zapChannels, zapListKey) {
+                                tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, zapListKey)
+                            },
                             currentId = previewChannel?.id,
                             nowProgrammes = overlayProgrammes,
                             favoriteIds = overlayFavoriteIds,

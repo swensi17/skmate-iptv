@@ -68,8 +68,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt">
-        <error line="226" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="702" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="228" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="704" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -422,9 +422,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="2592" column="35" source="standard:wrapping" />
-        <error line="3134" column="1" source="standard:kdoc" />
-        <error line="3140" column="19" source="standard:property-naming" />
-        <error line="3141" column="19" source="standard:property-naming" />
+        <error line="3138" column="1" source="standard:kdoc" />
+        <error line="3144" column="19" source="standard:property-naming" />
+        <error line="3145" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -485,8 +485,8 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="191" column="9" source="standard:property-naming" />
         <error line="192" column="9" source="standard:property-naming" />
+        <error line="193" column="9" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
