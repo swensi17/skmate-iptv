@@ -2,7 +2,7 @@ name: Web (webOS / Tizen)
 on: { push: { branches: [ proverka-33-ploskiy ] } }
 jobs:
   gid:
-    strategy: { fail-fast: false, matrix: { m: [ prof, novyi-5000, novyi-20000, staryi-53, staryi-47, postery ] } }
+    strategy: { fail-fast: false, matrix: { m: [ prof, novyi-5000 ] } }
     runs-on: ubuntu-latest
     timeout-minutes: 200
     env: { M: "${{ matrix.m }}" }
