@@ -3,10 +3,12 @@ import { createCipheriv, pbkdf2Sync, webcrypto } from "node:crypto";
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it, vi } from "vitest";
 import type { Channel } from "@skmate/core";
-import { copyLike, keepLeft, keptLeft, readCopy } from "./androidBackup";
+import { copyLike, keepLeft, keptLeft, readCopy, restoreCopy, unableWhy } from "./androidBackup";
 import { buildBackup, restoreBackup } from "./backup";
 import { migrateFavorites } from "./favorites";
-import { leftLines } from "../views/RestoreLeft";
+import { hashPin } from "@skmate/core";
+import { isLocked, setPinHash } from "./scope";
+import { leftLines, pinless } from "../views/RestoreLeft";
 
 if (typeof crypto === "undefined" || !crypto.subtle) vi.stubGlobal("crypto", webcrypto);
 
@@ -53,8 +55,8 @@ function json(key?: Buffer) {
 }
 const zip = (o: unknown) => zipSync({ "backup.json": strToU8(JSON.stringify(o, null, 2)), "wallpaper/w.jpg": new Uint8Array(5000).fill(9) });
 const own = (b: Uint8Array) => `data:application/octet-stream;base64,${Buffer.from(b).toString("base64")}`;
-function sealed(): string {
-  const inner = Buffer.alloc(16, 1), outer = Buffer.alloc(16, 2), o = { ...json(keyOf(inner)), crypto: block(inner) };
+function sealed(whole?: unknown): string {
+  const inner = Buffer.alloc(16, 1), outer = Buffer.alloc(16, 2), o = whole ?? { ...json(keyOf(inner)), crypto: block(inner) };
   const s = seal(keyOf(outer), zip(o)), head = Buffer.from(JSON.stringify(block(outer))), size = Buffer.alloc(4);
   size.writeUInt32BE(head.length);
   return own(Buffer.concat([Buffer.from("OWNTVBK1"), size, head, s.iv, s.ct]));
@@ -69,7 +71,7 @@ describe("a backup of the Android app", () => {
   it("puts its playlists, favourites, guides and settings on an empty TV; what cannot be used is passed over", async () => {
     const r = await good(own(zip(json()))), here = store();
     expect(r.android).toBe(true);
-    expect(r.left).toEqual({ xtream: ["Логин"], other: [] }); // those no profile has are not missed
+    expect(r.left).toEqual({ xtream: ["Логин"], other: [], pin: [] }); // those no profile has are not missed
     expect(restoreBackup(r.copy, here)).toBeGreaterThan(3);
     const b = buildBackup(here);
     expect(at(b, "skmate.profiles.v1")).toEqual({ profiles: [{ id: "main", name: "Дом" }, { id: "p1", name: "Дети", kids: true }], activeId: "main" });
@@ -104,14 +106,14 @@ describe("a backup of the Android app", () => {
     expect(await readCopy(text, store())).toBe("password");
     expect(await readCopy(text, store(), "не та")).toBe("wrong");
     const r = await good(text, store(), PASS);
-    expect(r.left).toEqual({ xtream: [], other: [] });
+    expect(r.left).toEqual({ xtream: [], other: [], pin: [] });
     expect(at(r.copy, "skmate.playlists.v1").list[2]).toEqual({ id: "3", name: "Логин", url: "http://portal.example:8080/get.php?username=u&password=p%261&type=m3u_plus&output=m3u8" });
   });
   it("reads the JSON of the oldest Android copies, this app's own copy under any name, and nothing else", async () => {
     expect((await good(JSON.stringify(json()))).android).toBe(true);
     expect((await good(own(strToU8(JSON.stringify(json()))))).android).toBe(true);
     const mine = '{"app":"skmate-web","version":1,"at":5,"items":{"skmate.settings.v1":"{}"}}';
-    for (const text of [mine, own(strToU8(mine))]) expect(await good(text)).toEqual({ copy: JSON.parse(mine), android: false, left: { xtream: [], other: [] } });
+    for (const text of [mine, own(strToU8(mine))]) expect(await good(text)).toEqual({ copy: JSON.parse(mine), android: false, left: { xtream: [], other: [], pin: [] } });
     for (const text of ["", "нет", "{}", '{"version":1}', own(new Uint8Array([1, 2, 3])), own(zipSync({ "a.txt": strToU8("x") })), own(zip(json()).slice(0, 200)), own(strToU8("OWNTVBK1"))]) expect(await readCopy(text, store(), "x"), text.slice(0, 60)).toBeNull();
   });
   it("names what did not come after the restart, until it is read, and is silent when all came (#6655)", async () => {
@@ -121,16 +123,64 @@ describe("a backup of the Android app", () => {
     keepLeft(r.left, here);
     expect(leftLines(keptLeft(here))).toEqual(["Add Xtream again, the backup has no password: Логин", "Will not open here: С устройства"]);
     expect(buildBackup(here).items).toEqual({}); // not a part of a copy, and a restore does not take it away
-    keepLeft({ xtream: [], other: [] }, here);
+    keepLeft({ xtream: [], other: [], pin: [] }, here);
     expect(here.length).toBe(0);
     expect(leftLines(keptLeft(here))).toEqual([]);
     for (const bad of ["", "{", "[]", '{"xtream":5}']) expect(keptLeft(store({ "skmate.restoreLeft": bad }))).toBeNull();
     // The login added again by hand: the same copy finds it, with its favourite, and nothing is missed.
     const url = "http://portal.example:8080/get.php?username=u&password=mine&type=m3u_plus&output=m3u8";
     const again = await good(own(zip(json())), store({ "skmate.playlists.v1": JSON.stringify({ list: [{ id: "1", name: "Дом", url }], activeId: "1" }) }));
-    expect(again.left).toEqual({ xtream: [], other: [] });
+    expect(again.left).toEqual({ xtream: [], other: [], pin: [] });
     expect(at(again.copy, "skmate.playlists.v1").list.filter((p: { url: string }) => p.url === url)).toHaveLength(1);
     expect(at(again.copy, "skmate.favorites.v1")).toContain("a1|1|5|Спорт");
+  });
+  it("keeps a profile closed whose PIN the copy does not have, and says so until a new one is set", async () => {
+    const o = json() as any;
+    o.profiles[0].pinLocked = true; o.profiles[1].pinLocked = true;
+    const here = store();
+    expect(await restoreCopy(own(zip(o)), here)).toBeGreaterThan(3);
+    let book = JSON.parse(here.getItem("skmate.profiles.v1")!);
+    expect(book.profiles).toEqual([{ id: "main", name: "Дом", pinLost: true }, { id: "p1", name: "Дети", kids: true, pinLost: true }]);
+    expect(book.profiles.map(isLocked)).toEqual([true, true]);
+    expect(leftLines(keptLeft(here), book.profiles)).toEqual(["Add Xtream again, the backup has no password: Логин", "Set the PIN again: Дом, Дети"]);
+    book = setPinHash(book, "main", hashPin("1234"));
+    expect(book.profiles[0]).not.toHaveProperty("pinLost");
+    expect(pinless(keptLeft(here), book.profiles).map((p) => p.name)).toEqual(["Дети"]);
+    here.setItem("skmate.profiles.v1", JSON.stringify(book)); // the same copy again: the new PIN stays
+    await restoreCopy(own(zip(o)), here);
+    expect(JSON.parse(here.getItem("skmate.profiles.v1")!)).toEqual(book);
+    expect(keptLeft(here)!.pin).toEqual(["p1"]);
+  });
+  it("brings the PIN itself from a copy with a password, for the first profile as well", async () => {
+    const salt = Buffer.alloc(16, 3), key = keyOf(salt), o = json(key) as any, pin = hashPin("4321"), s = seal(key, Buffer.from(pin));
+    o.crypto = block(salt); o.profiles[0].pinLocked = true; o.profiles[0].pinHash = { iv: s.iv.toString("base64"), ct: s.ct.toString("base64") };
+    const here = store(), text = sealed(o);
+    expect(await restoreCopy(text, here)).toBe("password");
+    expect(here.length).toBe(0);
+    expect(await restoreCopy(text, here, "не та")).toBe("wrong");
+    expect(await restoreCopy(text, here, PASS)).toBeGreaterThan(3);
+    expect(JSON.parse(here.getItem("skmate.profiles.v1")!).profiles[0]).toEqual({ id: "main", name: "Дом", pinHash: pin });
+    expect(keptLeft(here)).toBeNull();
+  });
+  it("says that a sealed copy cannot be opened here before it asks for a password; a plain one still opens", async () => {
+    const text = sealed();
+    vi.stubGlobal("crypto", { getRandomValues: () => undefined }); // a page by http
+    try {
+      for (const p of [undefined, PASS]) expect(await restoreCopy(text, store(), p)).toBe("unable");
+      expect(await restoreCopy(own(zip(json())), store())).toBeGreaterThan(3);
+      expect(await restoreCopy("нет", store())).toBe("broken");
+      vi.stubGlobal("crypto", { subtle: { importKey: () => Promise.reject(new Error("NotSupported")) } }); // an engine that does not know the way
+      expect(await restoreCopy(text, store(), PASS)).toBe("unable");
+    } finally { vi.stubGlobal("crypto", webcrypto); }
+    expect([unableWhy({ protocol: "http:" }, false), unableWhy({ protocol: "http:" }, true), unableWhy({ protocol: "https:" }, true), unableWhy({ protocol: "file:" }, undefined)]).toEqual(["bkNeedHttps", "bkNoSealed", "bkNoSealed", "bkNoSealed"]);
+  });
+  it("is read the same way wherever a backup can be picked: the first start, Settings, the phone", () => {
+    for (const f of ["Wizard", "BackupPanel", "PhoneCopy"]) {
+      const code = readFileSync(new URL(`../views/${f}.tsx`, import.meta.url), "utf8");
+      expect(code, f).toMatch(/await (restoreCopy|readCopy)\(text, localStorage, password\)/);
+      expect(code, f).toMatch(/type="password"/);
+      expect(code, f).toContain("unableWhy()");
+    }
   });
   it("lives through a copy with odd values in it", async () => {
     const o = { version: 25, profiles: [null, { id: "x" }], sources: [null, { id: 1, type: "M3U" }, { id: 2, type: "M3U", name: 5, url: "http://a.example/x.m3u" }], links: 5, userData: [null, { kind: "fav", t: "LIVE", name: "А", src: 2, p: 1 }], epgSources: "{", settings: [] };

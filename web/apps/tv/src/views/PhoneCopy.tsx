@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { Button, focusFirst } from "@skmate/ui";
 import { t } from "../i18n";
 import { buildBackup, type Backup } from "../state/backup";
-import { copyLike, keepLeft, type Left, readCopy } from "../state/androidBackup";
+import { copyLike, keepLeft, type Left, readCopy, unableWhy } from "../state/androidBackup";
 import { exchangeCopy, TooBig } from "../state/phoneCopy";
 import { CodeCard } from "./CodeCard";
 import { apply, Coming, Note, SAY_AFTER_MS, StepWindow } from "./TvSync";
@@ -23,6 +23,7 @@ export function PhoneCopy({ way, onClose }: { way: "save" | "load"; onClose: () 
     const got = await readCopy(text, localStorage, password);
     if (!live()) return;
     if (got === "password" || got === "wrong") setLocked({ text, wrong: got === "wrong" });
+    else if (got === "unable") { reopen(); setNote({ text: t(unableWhy()), error: true }); }
     else if (got) { setNote(null); setCame(got); } else { reopen(); setNote({ text: t("syncBad"), error: true }); }
   };
   useEffect(() => {

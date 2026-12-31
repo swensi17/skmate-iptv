@@ -1,5 +1,5 @@
 import { fileInZip } from "@skmate/epg";
-import { type Backup, buildBackup, parseBackup } from "./backup";
+import { type Backup, buildBackup, parseBackup, restoreBackup } from "./backup";
 import { androidFavorite } from "./favorites";
 import { gcmOpen } from "./gcm";
 import { nameFromUrl, normalizeUrl, type PlaylistEntry, stalkerSource, xtreamUrl } from "./playlists";
@@ -20,24 +20,30 @@ const obj = (v: unknown): Json => (v && typeof v === "object" && !Array.isArray(
 const list = (v: unknown): Json[] => (Array.isArray(v) ? v.map(obj) : []);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
-/** The playlists of a copy that cannot be used here, by name: Xtream logins whose password is not in it, and the rest. */
-export interface Left { xtream: string[]; other: string[] }
+/** What of a copy did not come. Playlists by name: Xtream logins whose password is not in it, and the rest; [pin]: the profiles (by id) left without their PIN. */
+export interface Left { xtream: string[]; other: string[]; pin: string[] }
+export const nothingLeft = (): Left => ({ xtream: [], other: [], pin: [] });
+const any = (l: Left): boolean => l.xtream.length + l.other.length + l.pin.length > 0;
 
 /** Kept through the restart a restore ends with, until the viewer has read it. */
 const LEFT_KEY = "skmate.restoreLeft";
 export function keepLeft(left: Left, store: Pick<Storage, "setItem" | "removeItem"> = localStorage): void {
-  try { if (left.xtream.length + left.other.length > 0) store.setItem(LEFT_KEY, JSON.stringify(left)); else store.removeItem(LEFT_KEY); } catch { /* not said */ }
+  try { if (any(left)) store.setItem(LEFT_KEY, JSON.stringify(left)); else store.removeItem(LEFT_KEY); } catch { /* not said */ }
 }
 export function keptLeft(store: Pick<Storage, "getItem"> = localStorage): Left | null {
   try {
     const o = obj(JSON.parse(store.getItem(LEFT_KEY) ?? "null")), names = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-    const left = { xtream: names(o.xtream), other: names(o.other) };
-    return left.xtream.length + left.other.length > 0 ? left : null;
+    const left = { xtream: names(o.xtream), other: names(o.other), pin: names(o.pin) };
+    return any(left) ? left : null;
   } catch { return null; }
 }
 
-/** What [readCopy] says of a copy that opens with a password alone; "wrong": not with this one. */
-export type Locked = "password" | "wrong";
+/** What [readCopy] says of a copy that opens with a password alone; "wrong": not with this one; "unable": this engine cannot open it with any. */
+export type Locked = "password" | "wrong" | "unable";
+const UNABLE = "unable";
+const mayUnseal = (): boolean => typeof crypto !== "undefined" && !!crypto.subtle && typeof crypto.subtle.importKey === "function";
+/** Why such a copy does not open: a page by http has no crypto.subtle; the rest is the engine itself. */
+export const unableWhy = (at: { protocol: string } = location, secure: boolean | undefined = typeof window === "undefined" ? undefined : window.isSecureContext): "bkNeedHttps" | "bkNoSealed" => (at.protocol === "http:" && secure !== true ? "bkNeedHttps" : "bkNoSealed");
 
 const DATA = /^data:[^,]*;base64,/;
 
@@ -60,25 +66,30 @@ function utf8(b: Uint8Array): string {
 const MARK = "OWNTVBK1";
 
 async function keyFrom(password: string, crypto_: Json): Promise<Uint8Array | null> {
+  const rounds = Number(crypto_.iterations) || 210_000, salt = bytesOf(str(crypto_.salt));
+  if (rounds > 2_000_000 || salt.length === 0) return null;
   try {
-    const rounds = Number(crypto_.iterations) || 210_000;
-    if (rounds > 2_000_000) return null;
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-    return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytesOf(str(crypto_.salt)), iterations: rounds }, base, 256));
-  } catch { return null; }
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: rounds }, base, 256));
+  } catch { throw new Error(UNABLE); }
 }
 
 async function unseal(key: Uint8Array, iv: Uint8Array, box: Uint8Array): Promise<Uint8Array | null> {
   try {
     const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["decrypt"]);
     return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv, tagLength: 128 }, k, box));
-  } catch { return box.length < 200_000 ? gcmOpen(key, iv, new Uint8Array(0), box) : null; }
+  } catch (e) {
+    if (box.length < 200_000) return gcmOpen(key, iv, new Uint8Array(0), box);
+    if ((e as Error | null)?.name === "OperationError") return null; // not this key
+    throw new Error(UNABLE);
+  }
 }
 
 /** The JSON inside the file [bytes] is. */
 async function jsonOf(bytes: Uint8Array, password: string | undefined): Promise<Json | Locked | null> {
   let zip = bytes;
   if (ascii(bytes, 0, Math.min(MARK.length, bytes.length)) === MARK) {
+    if (!mayUnseal()) return "unable"; // before the viewer types a password in vain
     if (!password) return "password";
     const at = MARK.length, size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(at), end = at + 4 + size;
     if (size < 1 || size > 8192 || end + 12 > bytes.length) return null;
@@ -108,12 +119,12 @@ export function copyLike(text: string): boolean {
  */
 export async function readCopy(text: string, store: Pick<Storage, "length" | "key" | "getItem">, password?: string): Promise<{ copy: Backup; android: boolean; left: Left } | Locked | null> {
   const own = parseBackup(text);
-  if (own) return { copy: own, android: false, left: { xtream: [], other: [] } };
+  if (own) return { copy: own, android: false, left: nothingLeft() };
   try {
     const o = DATA.test(text) ? await jsonOf(bytesOf(text.slice(text.indexOf(",") + 1)), password) : obj(JSON.parse(text));
     if (o === null || typeof o === "string") return o;
     const again = parseBackup(JSON.stringify(o)); // this app's own copy under the other name
-    if (again) return { copy: again, android: false, left: { xtream: [], other: [] } };
+    if (again) return { copy: again, android: false, left: nothingLeft() };
     if (!isAndroid(o)) return null;
     const secrets = password && o.crypto ? await keyFrom(password, obj(o.crypto)) : null;
     const open = async (v: unknown): Promise<string | null> => {
@@ -124,7 +135,18 @@ export async function readCopy(text: string, store: Pick<Storage, "length" | "ke
       return plain ? utf8(plain) : null;
     };
     return { ...(await fromAndroid(o, buildBackup(store).items, open)), android: true };
-  } catch { return null; }
+  } catch (e) { return (e as Error | null)?.message === UNABLE ? "unable" : null; }
+}
+
+/** Reads the copy in [text] and puts it in place: how many keys it held; "broken": not a copy, or no room for it, and all is as it was. */
+export async function restoreCopy(text: string, store: Storage, password?: string): Promise<number | Locked | "broken"> {
+  const got = await readCopy(text, store, password);
+  if (got === null) return "broken";
+  if (typeof got === "string") return got;
+  const n = restoreBackup(got.copy, store);
+  if (n === 0) return "broken";
+  keepLeft(got.left, store);
+  return n;
 }
 
 const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -143,7 +165,7 @@ async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unkno
   const had = read<Partial<ProfileBook>>(items, "skmate.profiles.v1", {});
   const book: Profile[] = Array.isArray(had.profiles) ? had.profiles.filter((p) => !!p && typeof p.id === "string" && typeof p.name === "string") : [];
   if (book.length === 0) book.push({ id: "main", name: str((people[0] as Json).name) || "SkMate", ...((people[0] as Json).isKids === true ? { kids: true } : {}) });
-  const taken: string[] = [], who: Record<string, string> = {};
+  const left = nothingLeft(), taken: string[] = [], who: Record<string, string> = {};
   for (const p of people) {
     const name = str(p.name).trim();
     let to = book.filter((x) => taken.indexOf(x.id) < 0 && same(x.name, name))[0];
@@ -154,8 +176,12 @@ async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unkno
       to = { id: `p${n}`, name };
       book.push(to);
       if (p.isKids === true) to.kids = true;
+    }
+    // Locked there: locked here too. A copy without a password only says that there was a PIN.
+    if (!to.pinHash) {
       const pin = await open(p.pinHash);
-      if (pin && /^[^:]+:[0-9a-f]{64}$/i.test(pin)) to.pinHash = pin;
+      if (pin && /^[^:]+:[0-9a-f]{64}$/i.test(pin)) { to.pinHash = pin; delete to.pinLost; }
+      else if (p.pinLocked === true || pin || (p.pinHash !== null && p.pinHash !== undefined && p.pinHash !== "")) { to.pinLost = true; left.pin.push(to.id); }
     }
     taken.push(to.id);
     who[String(p.id)] = to.id;
@@ -166,7 +192,7 @@ async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unkno
 
   // Playlists: those of each profile. The same address is the same playlist.
   const urls: Record<string, { name: string; url: string }> = {}, sources = list(o.sources);
-  const left: Left = { xtream: [], other: [] }, linked = Array.isArray(o.links) ? list(o.links).map((l) => String(l.sourceId)) : null;
+  const linked = Array.isArray(o.links) ? list(o.links).map((l) => String(l.sourceId)) : null;
   const owned: string[] = [];
   for (const p of book) for (const x of read<{ list?: PlaylistEntry[] }>(items, of("skmate.playlists.v1", p.id), {}).list ?? []) if (x && typeof x.url === "string") owned.push(x.url);
   for (const s of sources) {
