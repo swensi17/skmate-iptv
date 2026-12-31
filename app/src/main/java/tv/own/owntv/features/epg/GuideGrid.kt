@@ -77,6 +77,14 @@ internal fun GuideGrid(
     modifier: Modifier = Modifier,
 ) {
     val scroll = rememberScrollableState { -state.drag(-it) }
+    LaunchedEffect(state) {
+        // Counted from the last step, not from the last new row: on a slow box steps come a few hundred ms apart.
+        snapshotFlow { Triple(state.focused, state.cursor, state.top).takeIf { state.need.isHeld } }.collectLatest {
+            if (it == null) return@collectLatest
+            delay(HOLD_OVER_MS)
+            state.rest()
+        }
+    }
     LaunchedEffect(scroll, state) {
         snapshotFlow { scroll.isScrollInProgress }.drop(1).collect { if (!it) state.settle() }
     }
@@ -189,7 +197,9 @@ internal class GuideKeys(private val state: GuideGridState) {
                 val dir = if (event.key == Key.DirectionLeft) -1 else 1
                 val rows = state.rows
                 val programmes = state.programmes.orEmpty()
-                actions.onTime(cursorStep(programmes, state.cursor, dir, rows.windowStart, rows.windowEnd))
+                val was = state.cursor
+                actions.onTime(cursorStep(programmes, was, dir, rows.windowStart, rows.windowEnd))
+                if (event.nativeKeyEvent.repeatCount > 0 && state.cursor != was) state.hold()
             }
         }
     }
@@ -241,10 +251,6 @@ internal fun GuideReading(state: GuideGridState, vm: EpgViewModel, logos: GuideL
             val rows = state.rows.channels.needed(need)
             vm.wantRows(rows, if (need.isHeld) 1 else READ_AT_ONCE)
             logos.want(if (need.isHeld) emptyList() else rows.mapNotNull { it.displayLogoUrl })
-            if (need.isHeld) {
-                delay(HOLD_OVER_MS)
-                state.rest()
-            }
         }
     }
 }
@@ -267,7 +273,8 @@ internal fun <T> List<T>.needed(need: GuideNeed): List<T> {
 internal fun GuideSpeech(state: GuideGridState) {
     val none = stringResource(R.string.content_epg_no_programme)
     LaunchedEffect(state, none) {
-        snapshotFlow { state.resting() to state.need }.collectLatest {
+        snapshotFlow { state.resting() to state.need }.collectLatest { (_, need) ->
+            if (need.isHeld) return@collectLatest
             delay(SPEAK_AFTER_MS)
             state.speak(none)
         }
@@ -290,7 +297,7 @@ internal fun GuideRunningLines(state: GuideGridState, clock: GuideClock) {
 }
 
 /** A key is taken for let go this long after its last repeat, should its release go to another window. */
-private const val HOLD_OVER_MS = 200L
+private const val HOLD_OVER_MS = 600L
 private const val READ_AT_ONCE = 4
 private const val SPEAK_AFTER_MS = 200L
 

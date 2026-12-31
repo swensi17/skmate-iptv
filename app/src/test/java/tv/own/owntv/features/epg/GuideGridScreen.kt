@@ -73,6 +73,11 @@ abstract class GuideGridScreen {
     @After
     fun close() = Composer.setTracer(null)
 
+    /** What stands over the grid, if the test needs it. */
+    @Suppress("FunctionNaming")
+    @Composable
+    protected open fun Above() = Unit
+
     @Suppress("FunctionNaming")
     @Composable
     private fun Guide() = CompositionLocalProvider(LocalLayoutDirection provides direction.value) {
@@ -95,6 +100,7 @@ abstract class GuideGridScreen {
             )
             grid.show(rows)
         }
+        Above()
         GuideSpeech(grid)
         GuideGrid(grid, painter, keys, focus, Modifier.size(1640.mpx, 600.mpx))
     }

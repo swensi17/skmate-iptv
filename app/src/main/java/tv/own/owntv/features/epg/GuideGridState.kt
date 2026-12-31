@@ -184,9 +184,15 @@ internal class GuideGridState {
         mark()
     }
 
+    /** A held key goes along the row: the rows are the same, and nothing more is read or shown than on the way down. */
+    fun hold() {
+        need = need.copy(isHeld = true)
+    }
+
     fun onFocus(has: Boolean) {
         hasFocus = has
         mark()
+        if (!has) rest()
     }
 
     /** Programmes or logos have come. What is shown stays until there is something in its place. */

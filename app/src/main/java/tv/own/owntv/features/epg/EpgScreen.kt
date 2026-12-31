@@ -627,7 +627,7 @@ fun EpgScreen(
                         val isChosen = guideRowIsChosen(overlay, !previewEnabled, grid.hasFocus)
                         if (!isChosen) return@LaunchedEffect
                         val rest = if (effectivePreview) PREVIEW_DWELL_MS else CHANNEL_REST_MS
-                        snapshotFlow { grid.channel }.collectLatest { ch ->
+                        snapshotFlow { grid.channel.takeUnless { grid.need.isHeld } }.collectLatest { ch ->
                             if (ch == null || (previewArmed && previewChannel?.id == ch.id)) return@collectLatest
                             if (previewChannel != null) delay(rest)
                             liveVm.onChannelFocused(ch)

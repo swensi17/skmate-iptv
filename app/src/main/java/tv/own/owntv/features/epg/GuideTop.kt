@@ -14,6 +14,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.map
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
@@ -37,7 +40,8 @@ internal fun RowScope.GuideTop(
 ) {
     val clock by rememberUpdatedState(now)
     val top by produceState(grid.picked(now), grid) {
-        snapshotFlow { grid.picked(clock) }.rested().collect {
+        val stopped = snapshotFlow { grid.need.isHeld to grid.picked(clock) }.filterNot { (isHeld, _) -> isHeld }
+        stopped.map { (_, picked) -> picked }.distinctUntilChanged().rested().collect {
             // The cursor goes first: the large title and the text are the next frame's work.
             withFrameNanos { }
             value = it
