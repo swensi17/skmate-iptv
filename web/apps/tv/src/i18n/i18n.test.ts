@@ -43,7 +43,7 @@ describe("languages", () => {
 
 describe("loading a language", () => {
   it("names every language of sound, each once", async () => {
-    const { TRACK_LANGUAGES } = await import("./trackLanguages");
+    const { TRACK_LANGUAGES, languageChoices } = await import("./trackLanguages");
     const { LANGUAGES } = await import("./languages");
     const { loadLanguage } = await import("./index");
     for (const { code } of LANGUAGES) {
@@ -51,6 +51,9 @@ describe("loading a language", () => {
       const names = t("languageNames").split("|");
       expect(names.length, code).toBe(TRACK_LANGUAGES.length);
       expect(new Set(names).size, code).toBe(names.length);
+      // Kept for the next time, but not over a change of language.
+      expect(languageChoices().map((x) => x.name).sort(), code).toEqual(names.slice().sort());
+      expect(languageChoices()).toBe(languageChoices());
     }
     setLanguage("ru");
   });

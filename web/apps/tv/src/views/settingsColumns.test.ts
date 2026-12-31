@@ -63,6 +63,12 @@ describe("the settings in two columns", () => {
     expect(peek).toMatch(/runGate\.wait\(\(\) => setId\(next\)\); \}, PEEK_REST_MS\)/);
     expect(peek).not.toMatch(/ data-focus=\{|<button/);
   });
+  it("are drawn once as they open: the focus, the first section's rows and the way back need no second drawing", () => {
+    expect(sheet).toContain("if (now) go(); else setTimeout(go, 0);");
+    expect(sheet).toMatch(/useLayoutEffect\(\(\) => \{\s*const now = /);
+    expect(sheet).toContain('first={sectionOf(left.current) ?? "quick"}');
+    expect(sheet).toMatch(/\.st-line\.open"\)\?\.focus\(\);\s*p\.onBack\(\);/);
+  });
   it("keep the title over a page that was opened, How to use as well", () => {
     expect(sheet).toContain("{page ? <><PanelHeader title={title} tools={tools} />{rowsBox}</>");
     expect(sheet).toContain('case "help": return { title, rows: helpNames() };');

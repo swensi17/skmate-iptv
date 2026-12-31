@@ -13,6 +13,7 @@ import { usePostersClosed } from "../state/tmdbVia";
 import type { GuideStatus } from "../state/useGuide";
 import type { Status } from "../state/usePlaylists";
 import type { UpdateState } from "../state/useUpdates";
+import { useLayoutEffect } from "preact/hooks";
 import { AboutPanel } from "./AboutPanel";
 import { BackupPanel } from "./BackupPanel";
 import { Confirm } from "./Confirm";
@@ -193,7 +194,11 @@ export function SettingsSheet(p: Props) {
     if (own) { own(); return; }
     if (editor) { closeEditor(); return; }
     if (sub) { closeSub(); return; }
-    if (page) p.onBack(); else p.onClose();
+    if (page) {
+      // The focus leaves the page while it still stands: taken away with it, all that is drawn would be laid out once more just to lose it.
+      if (two) sections.current?.querySelector<HTMLElement>(".st-line.open")?.focus();
+      p.onBack();
+    } else p.onClose();
   };
   useEffect(() => {
     const mineOnTop = () => {
@@ -227,12 +232,19 @@ export function SettingsSheet(p: Props) {
   }, []);
 
   // A page opens on its first control; back on the list, the focus is on the line just left.
-  useEffect(() => {
+  // The list and the pages of rows take it before they are painted: a moment later it cost a slow TV a second drawing.
+  useLayoutEffect(() => {
+    const now = !sub && !editor && (!page || page === "quick" || !!GROUP_ITEMS[page]);
     setSub(null); setEditor(null); setQuery("");
     if (page) left.current = page === "playlists" ? left.current : page;
-    setTimeout(() => {
+    const go = () => {
       if (body.current) body.current.scrollTop = 0;
-      if (!page) { focusFirst(root.current ?? document, `sheet-${left.current ?? "quick"}`); return; }
+      if (!page) {
+        const id = `sheet-${left.current ?? "quick"}`;
+        focusFirst(root.current ?? document, id);
+        lastFocus.current = id; // it may have been there already
+        return;
+      }
       if (page === "profile") { focusFirst(root.current ?? document, `pf-${p.book.activeId}`); return; }
       const to = land.current; land.current = null;
       const row = to ? body.current?.querySelector<HTMLElement>(`[data-focus="row-${to}"]`) : null;
@@ -240,7 +252,8 @@ export function SettingsSheet(p: Props) {
       const first = (page === "design" ? body.current?.querySelector<HTMLElement>(".set-choice.on") : null)
         ?? body.current?.querySelector<HTMLElement>("[data-focus]:not([aria-disabled])") ?? body.current?.querySelector<HTMLElement>("[data-focus]");
       first?.focus();
-    }, 0);
+    };
+    if (now) go(); else setTimeout(go, 0);
   }, [page]);
   useEffect(() => {
     if (!sub) return;
@@ -449,7 +462,7 @@ export function SettingsSheet(p: Props) {
           </div> : null}
           {two ? <div class="set-beside" key="beside">
             {page ? <><PanelHeader title={title} tools={tools} />{rowsBox}</>
-              : <SettingsPeek first={sectionOf(left.current)} tell={names} of={namesOf} onOpen={(id, row) => pick(id as Page, row)} />}
+              : <SettingsPeek first={sectionOf(left.current) ?? "quick"} tell={names} of={namesOf} onOpen={(id, row) => pick(id as Page, row)} />}
           </div> : rowsBox}
         </Drawer>
         <div class="set-dialogs" ref={setDialogs as never} />
