@@ -141,7 +141,9 @@ class FlatTitleTest {
     @Test
     fun `without a page it goes into whatever is under it`() {
         val ground = Color(0xFF3060A0)
+        var page = Color.Unspecified
         open(StagePalette.Dark) {
+            page = titlePageColor
             Box(Modifier.size(1260.mpx, 496.mpx).background(ground)) {
                 TitleBackdrop("still", null, Shade.Wide, Modifier.size(1260.mpx, 496.mpx))
             }
@@ -149,7 +151,8 @@ class FlatTitleTest {
         screen.drawn().run {
             isAt(1, 250, ground, "no line at its start")
             isAt(600, 495, ground, "no line at its foot")
-            isAt(1245, 262, ground.copy(alpha = 0.1f).compositeOver(Picture), "clear at its end")
+            val dense = veilOver(page, StagePalette.Dark.body, 0.72f).alpha
+            for (x in listOf(700, 1245)) isAt(x, 262, ground.copy(alpha = dense).compositeOver(Picture), "even to its end")
         }
     }
 
