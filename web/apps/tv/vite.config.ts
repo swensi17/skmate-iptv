@@ -5,6 +5,7 @@ import { transformWithEsbuild, type Plugin } from "vite";
 import { Readable } from "node:stream";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { parsedOnce } from "./platform/parsedOnce.mjs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 
@@ -107,6 +108,22 @@ function singleStylesheet(): Plugin {
         const end = new RegExp(`[,;]\\s*document\\.head\\.appendChild\\(${name}\\)`).exec(f.code.slice(from));
         if (!end) this.error(`the inlined stylesheet of ${f.fileName} has no end`);
         else f.code = `${f.code.slice(0, from)}""${f.code.slice(from + end.index)}`;
+      }
+    },
+  };
+}
+
+/** The TV builds' scripts are read by the engine once, not three times (platform/parsedOnce.mjs). */
+function readOnce(): Plugin {
+  return {
+    name: "skmate-read-once",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_o, bundle) {
+      for (const f of Object.values(bundle)) {
+        if (f.type !== "chunk" || !/-legacy-/.test(f.fileName) || /polyfills/.test(f.fileName)) continue;
+        const code = parsedOnce(f.code);
+        if (code) f.code = code; else this.warn(`${f.fileName} has another shape and is read more than once`);
       }
     },
   };
@@ -222,9 +239,9 @@ export default defineConfig(({ mode }) => {
     : [{ find: /^\.\/en$/, replacement: here("./src/i18n/en.web.ts") }] },
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old), __SKMATE_TMDB_KEY__: JSON.stringify(tmdbKey()) },
   plugins: [devProxy(), versionFile(), preact(), old
-    ? [legacy({ targets: ["ie >= 11"], renderModernChunks: false }), lazyChunks()]
+    ? [legacy({ targets: ["ie >= 11"], renderModernChunks: false }), readOnce(), lazyChunks()]
     // Only here: the light build has no linked stylesheet, the copy inside its entry is the only one (2.9.16 went out without it).
-    : [legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet(), lazyChunks()]],
+    : [legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet(), readOnce(), lazyChunks()]],
   worker: { plugins: () => [workerForOldTvs()] },
   css: { postcss: { plugins: old ? [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/light-tv.cjs"))(), inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] }), nodeRequire(here("./postcss/button-align.cjs"))({ classes: buttonClasses(), base: /packages\/ui\/src\/ui\.css$/ }), nodeRequire(here("./postcss/webkit-prefix.cjs"))()] : [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/scale-fonts.cjs"))()] } },
   // esbuild minifies the CSS for the oldest engine too: it must not fold the fallbacks back (top/right/bottom/left
