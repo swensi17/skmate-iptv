@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { ComponentType, FunctionComponent } from "preact";
 import { loadTwice } from "@skmate/player";
 import { Button, focusFirst, isBack } from "@skmate/ui";
@@ -81,7 +81,8 @@ function Missing(p: { failed: boolean; slow: boolean; onAgain: () => void; onClo
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(p.onClose);
   close.current = p.onClose;
-  useEffect(() => { if (p.failed && box.current && !document.querySelector(".terms")) focusFirst(box.current); }, [p.failed]);
+  // Before it is painted: an OK pressed at the sight of the message is for its button.
+  useLayoutEffect(() => { if (p.failed && box.current && !document.querySelector(".terms")) focusFirst(box.current); }, [p.failed]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (!close.current || !isBack(e)) return;
