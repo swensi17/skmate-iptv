@@ -509,8 +509,8 @@
     return function () { clearTimeout(t); if (box) { root.document.body.removeChild(box); box = null; } };
   }
   /**
-   * A build whose script fails ends its start like a good one, with nothing on the screen: it was taken for good after
-   * HOLD_MS and stayed. [held] once something is drawn; [lost] once when nothing is for the third time.
+   * A build whose script runs but draws nothing ends its start like a good one: it was taken for good after HOLD_MS and
+   * the screen stayed empty. [held] once something is drawn; [lost] once when nothing is for the third time.
    */
   function whenDrawn(drawn, held, lost, ms) {
     var n = 0;
