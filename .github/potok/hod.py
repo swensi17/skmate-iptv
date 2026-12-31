@@ -64,7 +64,7 @@ mode('PHONE')
 for raz in range(3):
     start(25); shot('pervyi'); tap('Принять',must=False); 
     if not any('Канал rovno' in t for t,_,_,_ in nodes()):
-        tap('Добавить плейлист'); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); key(BACK); time.sleep(1); shot('adres'); tap('Начать импорт',after=20); tap('Позже',wait=3,must=False)
+        tap('Добавить плейлист'); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); key(BACK); time.sleep(1); shot('adres'); (tap('Начать импорт',after=20,must=False) or (hit([540,955,540,955]),time.sleep(20))); tap('Позже',wait=3,must=False)
     if any('Канал rovno' in t for t,_,_,_ in nodes()): break
     print('импорт ещё раз')
 shot('import'); names('после импорта')
@@ -88,10 +88,11 @@ def kadry(sek):
     return sorted(x/1e9 for x in got)
 def odin(k,sek):
     print(f'=== {k}'); start(14); adb('logcat','-c'); tap(f'Канал {k}',wait=20,after=0); K=kadry(sek); shot(k)
-    j=adb('logcat','-d','-v','uptime').decode('utf8','ignore'); open(f'out/log-{k}.txt','w').write(j)
+    j=adb('logcat','-d','-v','time').decode('utf8','ignore'); open(f'out/log-{k}.txt','w').write(j)
     pau=[(round(a-K[0],1),round(b-a,1)) for a,b in zip(K,K[1:]) if b-a>.7]; do=round(float(sh('cat /proc/uptime').split()[0])-K[-1],1) if K else -1
     print(f'  кадров {len(K)}, от первого до последнего {round(K[-1]-K[0],1) if K else 0} с, после последнего {do} с'); print('  ПАУЗЫ',k,json.dumps(pau))
     for l in j.splitlines():
         if 'OwnTV-LivePreviewEngine' in l and not re.search(r'decoder:|url=',l): print('   ',l[:210])
+    if not any('LivePreviewEngine' in l for l in j.splitlines()): print('   журнал без строк плеера, длина',len(j))
     if 'FATAL EXCEPTION' in j: print('!!! ПАДЕНИЕ',j[j.index('FATAL EXCEPTION'):][:1500])
-for k,s in (('nazad',215),('vpered',215),('dorozhki',215),('pusto',90),('rovno',90),('medlenno',150),('obryv',90),('dolgo',60)): odin(k,s)
+for k,s in (('nazad',215),('vpered',215),('dorozhki',215),('pusto',90),('rovno',90),('medlenno',150),('obryv',90),('dolgo',60),('krug',240)): odin(k,s)
