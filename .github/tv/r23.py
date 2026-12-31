@@ -1628,7 +1628,7 @@ def ploskiy():
         for i in range(8 if deep else 4):
             key(20,wait=1.3); f=focused(); row.append(f[:50])
             if f==was: break
-            was=f; png(f'{t}-hall-{i+1:02d}'); key(22,wait=.8); g=focused(); key(21,wait=.8); ok(f'{t}: row {i+1}, right and back left',focused()==f,f[:60],'|',g[:60]) if i<8 else None
+            was=f; png(f'{t}-hall-{i+1:02d}'); key(22,wait=.8); g=focused(); key(21,wait=.8); ok(f'{t}: row {i+1}, right and back left',focused()==f,f[:60],'|',g[:60]) if i<8 and len(set((f,g)))>1 else None
         say('rows',t,row); start(); away(place['hall']); time.sleep(8); key(20,20,wait=1.5); a=focused(); key(23,wait=9); png(f'{t}-film'); say('film page',screen()[:300],'| focus',focused()[:100]); key(20,20,wait=1.2); png(f'{t}-film-vniz'); key(19,19,19,wait=1); key(4,wait=4); png(f'{t}-film-nazad'); ok(f'{t}: Back leads to the same card',focused()==a,a[:80],'|',focused()[:80])
     def find_hall():
         for n in (1,2,3,4):
@@ -1639,6 +1639,13 @@ def ploskiy():
         start(); away(0)
         if 'Поиск' in screen(): sh("input text 'S01'"); time.sleep(5); key(66,wait=3); key(20,20,wait=1.5); png(f'{t}-poisk')
     part=os.environ.get('PART','dark')
+    if part=='ar':
+        find_hall(); lang('ar')
+        for th in ('DARK','LIGHT'):
+            t='ar-'+th.lower(); store('theme_mode',th); start(); key(20,20,wait=2); time.sleep(4); png(t+'-kanaly'); start()
+            # the menu is on the right there
+            key(*[22]*4,wait=1.2); key(*[19]*14,wait=.3); key(*[20]*place.get('hall',2),wait=.6); key(23,wait=12); png(t+'-hall'); key(20,20,wait=1.5); png(t+'-hall-vniz'); key(*[21]*4,wait=1); png(t+'-hall-vdol'); key(23,wait=9); png(t+'-film')
+        lang('ru')
     if part in ('dark','light'): store('theme_mode',part.upper()); look(part)
     if part=='extra':
         find_hall(); store('theme_mode','OLED'); channels('oled'); hallof('oled',False); store('theme_mode','DARK')
@@ -1681,6 +1688,30 @@ def vremya():
         m=re.search(r'add device \d+: (\S+)',l); dev=m[1] if m else dev
         if re.search(r'\bKEY_ENTER\b',l) and re.search(r'KEY_BACK|KEY_ESC',sh('getevent -lp '+dev)) and not KEYS: KEYS.append(dev)
     say('keys go through',KEYS); still(True)
+    def hall_of(apk):
+        for n in (2,1,3,4):
+            start(); away(n); time.sleep(3); x=dump(); x='' if x is None else texts(x)
+            if 'Источник' in x and 'Категория' in x: return n
+        ok(apk+': the hall is there',False)
+    def steps(tag,hall):
+        # one press at a time: from the press to the last frame of the step; then the key held for four seconds
+        start(); away(hall); time.sleep(7); key(20,wait=1.5)
+        for what,code,n in (('along the row',106,12),('back along the row',105,8),('down a row',108,3),('up a row',103,3)):
+            log=[]
+            for i in range(n): one(f'{tag} {what}',code,log)
+            middle(tag,what,log)
+        for what,code in (('held right',106),('held left',105),('held down',108),('held up',103)):
+            sh(f'dumpsys gfxinfo {P} reset >/dev/null'); t=int(float(sh('cat /proc/uptime').split()[0])*1e9); hold(code,4); f=table(t)
+            if f:
+                m=sorted(x[3] for x in f); d=sorted(x[2] for x in f); say('HELD',tag,what,'last',len(f),'frames: whole frame median',ms(d[len(d)//2]),'worst',ms(d[-1]),'over 100 ms',sum(x>100e6 for x in d),'| main thread median',ms(m[len(m)//2]),'worst',ms(m[-1]),'over 32 ms',sum(x>32e6 for x in m))
+            frames(tag,what+' (all)',lambda: None)
+    if os.environ.get('PART')=='shag':
+        for apk in os.environ.get('ORDER','prezhniy posle').split():
+            adb('uninstall',P); say('install',apk,adb('install',f'apk/{apk}.apk')); sh(f'cmd package compile -m speed -f {P}'); fresh(U+'rich.m3u'); time.sleep(40); say('RAM',sh('grep MemTotal /proc/meminfo'),'cores',sh('nproc')); hall=hall_of(apk)
+            if hall is None: continue
+            sh('settings put global animator_duration_scale 1'); steps(apk,hall)
+            if apk=='posle': store('animation_level','OFF'); steps('posle without motion',hall)
+        return
     for apk in os.environ.get('ORDER','do posle').split():
         adb('uninstall',P); say('install',apk,adb('install',f'apk/{apk}.apk')); sh(f'cmd package compile -m speed -f {P}'); fresh(U+'rich.m3u'); time.sleep(40); say('RAM',sh('grep MemTotal /proc/meminfo'))
         hall=None

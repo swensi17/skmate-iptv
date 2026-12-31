@@ -2,7 +2,7 @@ name: Ploskiy
 on:
   push:
     branches: [ proverka-33-and-ploskiy ]
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -11,8 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: do, sha: 533ad8648e75eb914898993a53cc577f0a1ba27a }
-          - { n: posle, sha: d72e3534dfbdd16fc65fa6a7929e4330680a29a6 }
+          - { n: posle, sha: e303af5f2146c2c63bf2733be1b3777ebffe3b2b }
     steps:
       - uses: actions/checkout@v7
         with: { ref: '${{ matrix.sha }}' }
@@ -31,13 +30,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { tv: do-dark, apk: do, part: dark, scen: ploskiy, mem: 4096, cores: 4 }
-          - { tv: posle-dark, apk: posle, part: dark, scen: ploskiy, mem: 4096, cores: 4 }
-          - { tv: do-light, apk: do, part: light, scen: ploskiy, mem: 4096, cores: 4 }
-          - { tv: posle-light, apk: posle, part: light, scen: ploskiy, mem: 4096, cores: 4 }
-          - { tv: posle-extra, apk: posle, part: extra, scen: ploskiy, mem: 4096, cores: 4 }
-          - { tv: vremya-1, apk: do, part: '', scen: vremya, mem: 2048, cores: 2, order: do posle }
-          - { tv: vremya-2, apk: posle, part: '', scen: vremya, mem: 2048, cores: 2, order: posle do }
+          - { tv: posle-ar, apk: posle, part: ar, scen: ploskiy, mem: 4096, cores: 4 }
+          - { tv: shag-1, apk: posle, part: shag, scen: vremya, mem: 2048, cores: 2, order: prezhniy posle }
+          - { tv: shag-2, apk: posle, part: shag, scen: vremya, mem: 2048, cores: 2, order: posle prezhniy }
     env:
       ANDROID_AVD_HOME: /home/runner/avd
       TV: ${{ matrix.tv }}
@@ -51,6 +46,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { pattern: 'apk-*', merge-multiple: true, path: apk }
+      - uses: actions/download-artifact@v8
+        with: { name: apk-posle, path: old, run-id: 52879501481, github-token: '${{ github.token }}' }
+      - run: mv old/posle.apk apk/prezhniy.apk
       - name: The TV
         timeout-minutes: 22
         run: |
