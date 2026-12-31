@@ -44,6 +44,17 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     s = sh.strike(s, 2); expect(s).toMatchObject({ current: { build: 1 }, candidate: null, bad: [2] });
     expect(sh.wanted({ build: 3, files: { a: {} }, entry: "a", polyfills: "a" }, s, 1)).toBe(true); // the next release still comes
   });
+  it("a build that draws nothing is never taken for good, a slow one still is", async () => {
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    let held = 0, lost = 0;
+    sh.whenDrawn(() => false, () => held++, () => lost++, 5);
+    await wait(80);
+    expect([held, lost]).toEqual([0, 1]);
+    const from = Date.now(); let kept = 0;
+    sh.whenDrawn(() => Date.now() - from > 60, () => kept++, () => { /* marked, the mark goes once it holds */ }, 5);
+    await wait(150);
+    expect(kept).toBe(1);
+  });
   it("lifts what an older shell held against its builds, once", () => {
     const old = { current: { build: 3 }, previous: { build: 3 }, candidate: { build: 2 }, tries: 2, bad: [3], missed: { build: 3, n: 2 } };
     const s = sh.tidy(old, true);

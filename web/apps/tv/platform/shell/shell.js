@@ -508,6 +508,19 @@
     }, 5000);
     return function () { clearTimeout(t); if (box) { root.document.body.removeChild(box); box = null; } };
   }
+  /**
+   * A build whose script fails ends its start like a good one, with nothing on the screen: it was taken for good after
+   * HOLD_MS and stayed. [held] once something is drawn; [lost] once when nothing is for the third time.
+   */
+  function whenDrawn(drawn, held, lost, ms) {
+    var n = 0;
+    function look() {
+      if (drawn()) { held(); return; }
+      if (++n === 3) lost();
+      setTimeout(look, ms);
+    }
+    setTimeout(look, ms);
+  }
   function boot() {
     var store = root.localStorage;
     var embedded = OLD ? root.__SKMATE_EMBEDDED_OLD__ : root.__SKMATE_EMBEDDED__;
@@ -602,18 +615,24 @@
       s = now;
     }
     var up = false;
-    function closing() { var app = root.document.getElementById("app"); if (up && app && app.firstChild) holds(); }
+    function drawn() { var app = root.document.getElementById("app"); return !!(app && app.firstChild); }
+    function closing() { if (up && drawn()) holds(); }
     root.document.addEventListener("visibilitychange", function () { if (root.document.hidden) closing(); });
     root.addEventListener("pagehide", closing);
 
     startFirst(list, SILENCE_MS).then(function () {
       up = true;
-      setTimeout(function () {
+      whenDrawn(drawn, function () {
         holds();
         dbp.then(function (d) {
           var keep = [s.current && s.current.build, s.previous && s.previous.build, s.candidate && s.candidate.build, fetching, running].filter(Boolean);
           return prune(d, keep);
         }).catch(function () { /* nothing kept */ });
+      }, function () {
+        if (running === embedded.build) return;
+        s = strike(readState(store), running);
+        writeState(store, s);
+        wrote(new Error("nothing drawn"));
       }, HOLD_MS);
       setTimeout(function () { check(running, 0); }, Number(store.getItem("skmate.ota.checkAfter")) || CHECK_AFTER_MS);
     }).catch(function (e) { note("start failed: " + ((e && (e.message || e)) || "?")); try { console.error("skmate shell: start failed", e); } catch (x) { /* no console */ } });
@@ -662,7 +681,7 @@
     }
   }
 
-  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, KEEPS: 1, readState: readState, tidy: tidy, order: order, promote: promote, broke: broke, fetched: fetched, fail: fail, strike: strike, patient: patient, unkept: unkept, writeState: writeState, download: download, bytes: bytes, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite, placeOf: placeOf, isLate: isLate };
+  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, KEEPS: 1, readState: readState, tidy: tidy, order: order, promote: promote, broke: broke, fetched: fetched, fail: fail, strike: strike, whenDrawn: whenDrawn, patient: patient, unkept: unkept, writeState: writeState, download: download, bytes: bytes, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite, placeOf: placeOf, isLate: isLate };
   // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
   /**
    * A TV where nothing gets drawn tells nothing about why (LG webOS 2.2: "a dark screen and that is all"). After
