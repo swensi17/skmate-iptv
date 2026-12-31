@@ -107,6 +107,8 @@ import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.live.LiveEpgReader
 import tv.own.owntv.core.live.LiveArchiveUrls
 import tv.own.owntv.core.live.CatchupContinue
+import tv.own.owntv.ui.theme.MotionLoad
+import tv.own.owntv.ui.theme.MotionPrefs
 
 /** A rail entry. Favorites/History carry an [icon] rendered inline before the title. */
 @Immutable
@@ -2247,6 +2249,9 @@ class LiveViewModel(
 
     init {
         viewModelScope.launch { live.liveOnExo.collect { previewEngine.fullScreen = it } }
+        viewModelScope.launch {
+            previewEngine.buffering.collect { MotionPrefs.load.set(MotionLoad.Work.CHANNEL, it) }
+        }
         viewModelScope.launch {
             previewEngine.tuneAgain.collect { _previewChannel.value?.takeIf { live.liveOnExo.value }?.let(::startTune) }
         }

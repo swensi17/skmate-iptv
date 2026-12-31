@@ -1,13 +1,13 @@
 package tv.own.owntv.ui.theme
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.hardware.display.DisplayManager
 import android.view.Choreographer
 import android.view.Display
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import tv.own.owntv.BuildConfig
 
 /**
  * How the TV moves: the side menu sliding out, the channel opening to full screen, and how fast. Smooth by
@@ -25,8 +25,9 @@ object MotionPrefs {
     var animationsOn by mutableStateOf(true)
 
     /**
-     * The screen was seen dropping frames as things moved: nothing moves any more, now and after a restart, until the
-     * app is updated or the viewer turns [auto] off and on again. Only while [auto] is on.
+     * The screen was seen dropping frames as things moved, on several days: nothing moves, but for a careful trial
+     * every few days, or until the viewer turns [auto] off and on again. Changes only as the app comes on screen. Only
+     * while [auto] is on. See [MotionWatch].
      */
     var throttled by mutableStateOf(false)
         private set
@@ -50,16 +51,17 @@ object MotionPrefs {
     /** The phone's parts that stand still; none by default. */
     private var still by mutableStateOf(emptySet<Part>())
 
-    private var prefs: android.content.SharedPreferences? = null
+    private var prefs: SharedPreferences? = null
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
         still = Part.entries.filterTo(mutableSetOf()) { !p.getBoolean(KEY_PART + it.name, true) }
         speed = Speed.entries.getOrElse(p.getInt(KEY_SPEED, Speed.NORMAL.ordinal)) { Speed.NORMAL }
         auto = p.getBoolean(KEY_AUTO, true)
-        // Remembered for this version of the app: the next one may ask less of the box, and is given a try.
-        watch = newWatch(isSlow = p.getInt(KEY_SLOW_IN, 0) == BuildConfig.VERSION_CODE)
-        throttled = watch.throttled
+        updatedAt = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }
+            .getOrDefault(0L)
+        watch = MotionWatch(stored(p), load, updatedAt)
+        throttled = watch.memory.isOff
         display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
     }
 
@@ -67,15 +69,33 @@ object MotionPrefs {
         auto = !auto
         // Asked for again by the viewer: what the box was seen to do before is forgotten.
         if (auto) {
-            watch = newWatch(isSlow = false)
+            watch = MotionWatch(MotionMemory(), load, updatedAt)
             throttled = false
+            store(watch.memory)
         }
-        prefs?.edit()?.putBoolean(KEY_AUTO, auto)?.apply { if (auto) remove(KEY_SLOW_IN) }?.apply()
+        prefs?.edit()?.putBoolean(KEY_AUTO, auto)?.apply()
     }
 
-    private fun newWatch(isSlow: Boolean) = MotionWatch(System::currentTimeMillis, MotionGovernor(isSlow))
+    private fun stored(from: SharedPreferences) = MotionMemory(
+        slow = from.getInt(KEY_SLOW, 0),
+        judgedAt = from.getLong(KEY_JUDGED_AT, 0L),
+        offSince = from.getLong(KEY_OFF_SINCE, 0L),
+        tries = from.getInt(KEY_TRIES, 0),
+    )
 
-    private var watch = newWatch(isSlow = false)
+    private fun store(memory: MotionMemory) {
+        prefs?.edit()
+            ?.putInt(KEY_SLOW, memory.slow)
+            ?.putLong(KEY_JUDGED_AT, memory.judgedAt)
+            ?.putLong(KEY_OFF_SINCE, memory.offSince)
+            ?.putInt(KEY_TRIES, memory.tries)
+            ?.apply()
+    }
+
+    /** What keeps the box busy besides the screen: told by those who do it. */
+    internal val load = MotionLoad()
+    private var updatedAt = 0L
+    private var watch = MotionWatch(load = load)
     private var display: Display? = null
     private var limitMs = JankJudge.JANKY_MS
     private var untilRate = 0
@@ -86,8 +106,8 @@ object MotionPrefs {
             if (!monitoring) return
             if (lastFrameNs != 0L) onFrame((frameTimeNanos - lastFrameNs) / NANOS_IN_MS)
             lastFrameNs = frameTimeNanos
-            // Nothing moves and nothing is left to say: the main thread is not woken for a screen that stands still.
-            monitoring = !watch.isQuiet || nowMs() < movingUntil
+            // Nothing moves: the main thread is not woken for a screen that stands still.
+            monitoring = uptimeMs() < movingUntil && watch.isFair(clock())
             if (monitoring) Choreographer.getInstance().postFrameCallback(this)
         }
     }
@@ -98,9 +118,7 @@ object MotionPrefs {
             untilRate = JankJudge.WINDOW / 2
             limitMs = JankJudge.limitFor(display?.refreshRate ?: 0f)
         }
-        // Remembered, so the next launch does not begin with the stutter this one ended with.
-        if (watch.onFrameGap(gapMs, limitMs)) prefs?.edit()?.putInt(KEY_SLOW_IN, BuildConfig.VERSION_CODE)?.apply()
-        if (throttled != watch.throttled) throttled = watch.throttled
+        if (watch.onFrameGap(gapMs, limitMs, clock())) store(watch.memory)
     }
 
     @Volatile private var monitoring = false
@@ -114,6 +132,10 @@ object MotionPrefs {
     /** The app is on screen (call from onStart); the first seconds, which compile and load, do not count. */
     fun startMonitoring() {
         isOnScreen = true
+        val before = watch.memory
+        watch.open(clock())
+        if (watch.memory != before) store(watch.memory)
+        throttled = watch.memory.isOff
         resume()
     }
 
@@ -128,16 +150,15 @@ object MotionPrefs {
         if (isOn) pause() else resume()
     }
 
-    /** A key or a touch: see [MotionWatch]. [isHeld]: the key repeats, and nothing moves meanwhile. */
+    /** A key or a touch. [isHeld]: the key repeats, and nothing moves meanwhile. */
     fun onInput(isHeld: Boolean = false) {
         isKeyHeld = isHeld
-        watch.onInput()
     }
 
     private fun resume() {
         watch.rest()
         untilRate = 0
-        watchFrom = nowMs() + STARTUP_GRACE_MS
+        watchFrom = uptimeMs() + STARTUP_GRACE_MS
     }
 
     /**
@@ -145,8 +166,8 @@ object MotionPrefs {
      * itself says nothing of the motions, and the watch costs nothing while the screen stands still.
      */
     private fun moving(forMs: Int): Int {
-        val now = nowMs()
-        val isWatched = forMs > 0 && auto && isOnScreen && videos == 0 && !watch.isDone && now >= watchFrom
+        val now = uptimeMs()
+        val isWatched = forMs > 0 && auto && isOnScreen && videos == 0 && now >= watchFrom && watch.isFair(clock())
         if (!isWatched) return forMs
         movingUntil = maxOf(movingUntil, now + forMs)
         if (!monitoring) {
@@ -157,7 +178,7 @@ object MotionPrefs {
         return forMs
     }
 
-    private fun nowMs(): Long = System.nanoTime() / NANOS_IN_MS
+    private fun clock() = MotionWatch.Clock(up = uptimeMs(), wall = System.currentTimeMillis())
 
     private fun pause() {
         monitoring = false
@@ -224,7 +245,10 @@ object MotionPrefs {
     private const val KEY_SPEED = "speed"
     private const val KEY_AUTO = "auto"
     private const val KEY_PART = "phone_"
-    private const val KEY_SLOW_IN = "slow_in_version"
+    private const val KEY_SLOW = "slow_openings"
+    private const val KEY_JUDGED_AT = "judged_at"
+    private const val KEY_OFF_SINCE = "off_since"
+    private const val KEY_TRIES = "tries"
     private const val NANOS_IN_MS = 1_000_000L
-    private const val STARTUP_GRACE_MS = 6_000L
+    private const val STARTUP_GRACE_MS = 10_000L
 }

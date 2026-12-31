@@ -103,7 +103,9 @@ class MotionPrefsTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         DevicePerf.pick(DevicePerf.Look.LIGHT)
         val file = context.getSharedPreferences("motion", Context.MODE_PRIVATE)
-        file.edit().putInt("slow_in_version", BuildConfig.VERSION_CODE).commit()
+        fun off(daysAgo: Int) = file.edit().clear().putInt("slow_openings", 3)
+            .putLong("off_since", System.currentTimeMillis() - daysAgo * DAY_MS).commit()
+        off(daysAgo = 1)
         MotionPrefs.init(context)
         assertTrue(MotionPrefs.throttled)
         assertEquals(0, MotionPrefs.layerMs(300))
@@ -113,11 +115,21 @@ class MotionPrefsTest {
         assertFalse(MotionPrefs.throttled)
         MotionPrefs.init(context)
         assertFalse("forgotten for good", MotionPrefs.throttled)
-        file.edit().putInt("slow_in_version", BuildConfig.VERSION_CODE - 1).commit()
+        off(daysAgo = 4)
         MotionPrefs.init(context)
-        assertFalse("a new version is given a try", MotionPrefs.throttled)
+        MotionPrefs.startMonitoring()
+        MotionPrefs.stopMonitoring()
+        assertFalse("tried again some days later", MotionPrefs.throttled)
+        assertEquals("one slow opening ends the trial", 2, file.getInt("slow_openings", 0))
+        file.edit().clear().putInt("slow_in_version", BuildConfig.VERSION_CODE).commit()
+        MotionPrefs.init(context)
+        assertFalse("what one busy minute once decided is forgotten", MotionPrefs.throttled)
     }
 
     private fun motion(isWeak: Boolean, isOn: Boolean = true, isAuto: Boolean = true, isThrottled: Boolean = false) =
         MotionPrefs.motionOf(isOn, isAuto, isThrottled, isWeak)
+
+    private companion object {
+        const val DAY_MS = 24 * 3_600_000L
+    }
 }
