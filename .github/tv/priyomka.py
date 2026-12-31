@@ -125,23 +125,24 @@ def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset
 if __name__=='__main__':
     if KIND=='phone':
         import slab
-        os.system('cp w/big.m3u w/vse.m3u'); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(NAMES[0]); snap('phone-begin')
+        os.system('cp w/big.m3u w/vse.m3u'); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(OLD); obnova.base()
         for v in NAMES:
             say(v,adb('install','-r','-d',f'a/{v}.apk'))
+            obnova.back()
             for how,state in (('reset','телефон, после установки'),('speed-profile','телефон, профиль')):
                 if os.environ.get('STATE') and (os.environ['STATE']=='1')!=(how=='reset'): continue
                 dex(how); part(lambda:phone(v,state))
             crash(v)
         sys.exit()
-    still(False); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); base0='p31' if 'p31' in NAMES else NAMES[0]; wizard(base0); snap('begin')
+    still(False); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
     if KIND=='refresh':
-        obnova.base()
         for v in NAMES: part(lambda:refresh(v))
     elif KIND=='memory':
         for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); dex('speed-profile'); part(lambda:memory_(v))
     else:
         for v in NAMES:
             say(v,adb('install','-r','-d',f'a/{v}.apk')); S=os.environ.get('STATE','')
+            obnova.back()
             if S!='2': dex('reset'); begin(); time.sleep(20); part(lambda:steps(v,'после установки',KIND=='short'))
             if KIND=='steps' and S!='1': dex('speed-profile'); part(lambda:steps(v,'профиль'))
             crash(v)
