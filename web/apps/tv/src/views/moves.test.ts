@@ -48,6 +48,10 @@ describe("what moves on the screens", () => {
     expect(read("./player.css")).toMatch(/\.tp-cats \{ animation: tp-step 140ms /);
     expect(read("./guide.css")).toMatch(/\.gd-block \{ animation: gd-step 140ms /);
   });
+  it("is not there from card to card in the library: the frame and the page come at once (measured, kinoKeys.ts)", () => {
+    expect(decls("./kino.css").filter((d) => /^(animation|transition)$/.test(d.prop) && /kn-(card|pic|row|strip|page)(:focus|:hover)?(?![\w-])[^,]*$/.test(d.parent.selector ?? "") && !/^none/.test(d.value)).map((d) => `${d.parent.selector} ${d.value}`)).toEqual([]);
+    expect(read("./kinoKeys.ts")).not.toMatch(/\.animate\(/);
+  });
   it("leaves no layer behind an entrance: only a way out keeps its last frame", () => {
     const bad: string[] = [];
     for (const f of FILES) for (const d of decls(f)) if (d.prop === "animation" && /\b(both|forwards)\b/.test(d.value) && !/gd-enter|out\b|closing|fw|pv-drain|tp-ring/.test(`${d.parent.selector} ${d.value}`)) bad.push(`${f} ${d.parent.selector} ${d.value}`);
