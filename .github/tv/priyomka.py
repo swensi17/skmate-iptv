@@ -6,7 +6,7 @@ KIND,NAMES=sys.argv[1],sys.argv[2].split(','); ROUND=int(os.environ.get('ROUND',
 BACK=158 if re.search(r'\bKEY_BACK\b',sh(f'getevent -lp {D}')) else None
 def one_(k): sh(tap1(k)) if k else sh('input keyevent 4')
 def put(v,state,what,**m):
-    for k,x in m.items(): rec('R',json.dumps({'v':v,'api':API,'state':state,'what':what,'m':k,'x':x,'round':ROUND},ensure_ascii=False))
+    for k,x in m.items(): rec('R',json.dumps({'v':v,'api':API,'box':BOX,'state':state,'what':what,'m':k,'x':x,'round':ROUND},ensure_ascii=False))
 def rows_():
     g=sh(f'dumpsys gfxinfo {P} framestats'); out={}; head=None
     for l in g.splitlines():
@@ -90,8 +90,43 @@ def wizard(v):
         if 'linked' in sh("logcat -d | grep -aE 'linked [0-9]+ channels'"): break
         time.sleep(5)
     time.sleep(40); plavno.scale(True)
+def finger(v,state,what,act,secs=2.5):
+    # A touch: the frames themselves tell when the finger came down (keys are not told there).
+    fresh0(); a=threads(); act(); time.sleep(secs); b=threads(); r=rows_(); i=next((i for i,x in enumerate(r) if 0<x['OldestInputEvent']<9e18),None)
+    if i is None: say('no touch in the frames',what,len(r)); return
+    t=r[i]['OldestInputEvent']; last=r[i]
+    for x in r[i+1:]:
+        if (x['IntendedVsync']-last['FrameCompleted'])/1e6>400: break
+        last=x
+    put(v,state,what,**{'первый кадр, мс':round((r[i]['FrameCompleted']-t)/1e6),'готов без отрисовки, мс':round((r[i]['SyncQueued']-t)/1e6),'последний кадр, мс':round((last['FrameCompleted']-t)/1e6),'главный поток, мс':b['main']-a['main']})
+def swiped(v,state,what,up=True):
+    fresh0(); slab.swipes(6,up); time.sleep(.5); r=rows_(); d=[(x['FrameCompleted']-x['IntendedVsync'])/1e6 for x in r]; u=[(x['SyncQueued']-x['HandleInputStart'])/1e6 for x in r if x['HandleInputStart']>0]
+    if d: put(v,state,what,**{'кадров':len(d),'самый долгий кадр, мс':round(max(d)),'кадров дольше 32 мс, %':round(100*sum(x>32 for x in d)/len(d),1),'главный поток дольше 32 мс, %':round(100*sum(x>32 for x in u)/len(u),1) if u else -1})
+def phone(v,state):
+    for i in range(3): cold(v,state)
+    wake=lambda:(sh(f'am force-stop {P}'),time.sleep(2),sh(f'am start -W -n {launcher()}'),time.sleep(15),'Позже' in slab.names_() and slab.press('^Позже',2)); shot_=lambda n:ROUND==0 and snap(f'{v}-{state[:5]}-tel-{n}')
+    wake(); c=slab.spot('^Прямой эфир|^Каналы|^Эфир',10); c and finger(v,state,'каналы открыты',lambda:slab.touch(c),3); shot_('list')
+    for up in (True,False): swiped(v,state,'пролистывание: каналы',up)
+    idle(v,state,'каналы'); q=slab.spot(r'Первый канал \d')
+    if q: finger(v,state,'канал открыт',lambda:slab.touch(q),6); shot_('player'); key(4,wait=3)
+    wake(); h=slab.spot('^Медиатека')
+    if h:
+        finger(v,state,'медиатека открыта',lambda:slab.touch(h),7); shot_('hall')
+        for up in (True,False): swiped(v,state,'пролистывание: медиатека',up)
+        time.sleep(2); f=slab.spot(r'(19|20)\d\d',20)
+        for i in range(3):
+            if f: finger(v,state,'фильм открыт',lambda:slab.touch(f),4); i==0 and shot_('card'); key(4,wait=3)
+    wake(); m=slab.spot('^Настройки|^Ещё|^Меню|^Профиль',10); m and finger(v,state,'настройки открыты',lambda:slab.touch(m),4); shot_('settings')
 def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}')); time.sleep(3)
 if __name__=='__main__':
+    if KIND=='phone':
+        import slab
+        os.system('cp w/big.m3u w/vse.m3u'); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(NAMES[0]); snap('phone-begin')
+        for v in NAMES:
+            say(v,adb('install','-r','-d',f'a/{v}.apk'))
+            for how,state in (('reset','телефон, после установки'),('speed-profile','телефон, профиль')): dex(how); part(lambda:phone(v,state))
+            crash(v)
+        sys.exit()
     still(False); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); base0='p31' if 'p31' in NAMES else NAMES[0]; wizard(base0); snap('begin')
     if KIND=='refresh':
         obnova.base()

@@ -34,7 +34,7 @@ def list_till(t):
 class Window:
     def __init__(s,v,var,name): s.k=(v,var,name); s.a=threads(); s.t=time.time(); fresh0(); sh('logcat -G 16M'); s.m=sh('date +%s.%3N')
     def end(s,**more):
-        r=minus(threads(),s.a); r['secs']=round(time.time()-s.t); r.update(gfx()); l=sh(f"logcat -d -v epoch -T {s.m} | grep -aE 'GC freed|Skipped [0-9]+|EpgSync|CatalogSync|SourceRepository|GuideAuto|OwnTVPerf|EPG |M3U |AutoRefresh'"); r.update(collector(l)); r['skipped']=sum(map(int,re.findall(r'Skipped (\d+)',l))); r.update(more); rec(*s.k,json.dumps(r,ensure_ascii=False)); print('##',*s.k,'\n'+l[:20000],file=LOGS,flush=True)
+        r=minus(threads(),s.a); r['secs']=round(time.time()-s.t); r['box']=BOX; r.update(gfx()); l=sh(f"logcat -d -v epoch -T {s.m} | grep -aE 'GC freed|Skipped [0-9]+|EpgSync|CatalogSync|SourceRepository|GuideAuto|OwnTVPerf|EPG |M3U |AutoRefresh'"); r.update(collector(l)); r['skipped']=sum(map(int,re.findall(r'Skipped (\d+)',l))); r.update(more); rec(*s.k,json.dumps(r,ensure_ascii=False)); print('##',*s.k,'\n'+l[:20000],file=LOGS,flush=True)
 def launch(v,var):
     sh('logcat -c'); m=re.search(r'TotalTime: (\d+)',sh(f'am start -W -n {launcher()}')); rec(v,var,'first frame, ms',m and m[1])
 def heap():
