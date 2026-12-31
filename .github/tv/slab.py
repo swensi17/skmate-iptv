@@ -66,14 +66,14 @@ def setup(v):
         sh('settings put system accelerometer_rotation 0; settings put secure immersive_mode_confirmations confirmed'); put('device_mode','<string name="mode">PHONE</string>') if sh(f'ls -d /data/data/{P}/shared_prefs') .startswith('/data') else (begin(),time.sleep(8),put('device_mode','<string name="mode">PHONE</string>'))
         begin(); time.sleep(25)
         for w in ('Принять','Добавить плейлист','Ссылка на плейлист'): press(w,3)
-        d=dump(); e=next((n for n in d.iter('node') if 'EditText' in n.get('class','')),None); e is not None and tap(e); sh("input text 'http://10.0.2.2:8000/vse.m3u'"); time.sleep(2); snap('phone-link'); press('Начать импорт',60)
+        d=dump(); e=next((n for n in d.iter('node') if 'EditText' in n.get('class','')),None); e is not None and tap(e); sh("input text 'http://10.0.2.2:8000/vse.m3u'"); time.sleep(2); snap('phone-link'); touch((540,906)); time.sleep(60)  # the cursor blinks, so the screen cannot be read here: the button by its place
     plavno.scale(True); time.sleep(150); snap(f'{KIND}-begin'); say('begin',names_()[:300])
 def dex(how):
     sh(f'am force-stop {P}'); o=sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}'); say(how,o,sh(f'dumpsys package dexopt | grep -A6 "\\[{P}\\]"')); time.sleep(3)
 def go(v,n): (tv if TV else phone)(v,n)
 if __name__=='__main__':
     still(False); setup(NAMES[0]); STATES=['reset','speed-profile','speed','everything']; order=lambda x,n:x[n%len(x):]+x[:n%len(x)]
-    if PROF: perf.ready(); dex('speed-profile'); part(lambda:go(NAMES[0],0))
+    if PROF: perf.ready(); dex('speed'); part(lambda:go(NAMES[0],0))
     elif os.environ.get('STATES'):
         plavno.go('Медиатека') if TV else None; plavno.scale(True)
         for s in order(STATES,ROUND): dex(s); part(lambda:go(s,ROUND))

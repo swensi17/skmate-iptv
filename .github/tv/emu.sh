@@ -1,0 +1,1 @@
+nohup $ANDROID_HOME/emulator/emulator -avd tv -memory $RAM -cores $CORES -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect ${KERNEL:+-qemu -append "${KERNEL//+/ }"} >> emu.log 2>&1 &

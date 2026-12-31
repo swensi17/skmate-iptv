@@ -12,6 +12,6 @@ for k in sorted(r,key=lambda k:(k[0],k[1],k[2])):
     s=lambda v:[x for _,x in r[k].get(v,[])]; cell=lambda a:f'{statistics.median(a):g} ({min(a):g}–{max(a):g}/{len(a)})' if a else 'нет'; g=next((n for w,m,n in G if w in k[2] and k[3].startswith(m)),None); a,b=s(last),s(prev) if prev else []
     # Worse or better only when the runs do not overlap at all.
     j=[] if g is None or not a else ['цель есть' if statistics.median(a)<=g else 'цели нет']
-    if a and b and not any(w in k[3] for w in ('1 да','кадров за','кругов')) and k[3]!='кадров': j+=['хуже' if min(a)>max(b) else 'лучше' if max(a)<min(b) else 'в разбросе']
+    if a and b and not any(w in k[3] for w in ('1 да','кадров за','кругов')) and k[3]!='кадров': j+=['мало замеров' if min(len(a),len(b))<3 else 'хуже' if min(a)>max(b) else 'лучше' if max(a)<min(b) else 'в разбросе']
     o.append(f'| {k[2]} | {k[3]} | '+' | '.join(cell(s(v)) for v in V)+f' | {"до "+str(g) if g is not None else ""} | {", ".join(j)} |')
 o+=['','Падений и зависаний в журналах: '+(str(len(bad)) if bad else 'нет')]+bad[:10]; open('itog.md','w',encoding='utf8').write('\n'.join(o)+'\n'); print('\n'.join(o))
