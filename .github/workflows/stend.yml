@@ -5,8 +5,7 @@ on:
     branches: [ zamer-skorost ]
     paths: [ ".github/tv/plan3" ]
 concurrency: { group: "stend-${{ github.run_id }}", cancel-in-progress: false }
-# A draft is seen only by a token that may write; nothing here writes to a release.
-permissions: { contents: write, actions: read }
+permissions: { contents: read, actions: read }
 jobs:
   plan:
     runs-on: ubuntu-latest
