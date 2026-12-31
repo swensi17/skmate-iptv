@@ -24,13 +24,15 @@ class WaitWordsTest {
     val screen = createAndroidComposeRule<ComponentActivity>()
 
     private var isOffline by mutableStateOf(false)
+    private var isWaited by mutableStateOf(true)
+    private var comes = false
 
     private fun count(text: Int) =
         screen.onAllNodesWithText(screen.activity.getString(text)).fetchSemanticsNodes().size
 
     private fun show(isLive: Boolean) {
         screen.mainClock.autoAdvance = false
-        screen.setContent { WaitWords(isOffline, isLive) }
+        screen.setContent { if (isWaited) WaitWords(isOffline, isLive, { comes }) }
         screen.mainClock.advanceTimeByFrame()
     }
 
@@ -41,6 +43,35 @@ class WaitWordsTest {
         assertEquals(0, count(R.string.player_error_title_signal))
         screen.mainClock.advanceTimeBy(2_000)
         assertEquals(1, count(R.string.player_error_title_signal))
+    }
+
+    @Test
+    fun `a stream read anew and opened again within its time is not called silent`() {
+        comes = true
+        show(isLive = true)
+        // Three seconds it stands, eight it is read anew, and then it is opened again.
+        screen.mainClock.advanceTimeBy(11_000)
+        comes = false
+        screen.mainClock.advanceTimeBy(5_000)
+        comes = true
+        screen.mainClock.advanceTimeBy(2_000)
+        assertEquals(0, count(R.string.player_error_title_signal))
+        screen.mainClock.advanceTimeBy(4_000)
+        assertEquals(1, count(R.string.player_error_title_signal))
+    }
+
+    @Test
+    fun `the words go with the first picture, and the next wait begins anew`() {
+        show(isLive = true)
+        screen.mainClock.advanceTimeBy(11_000)
+        assertEquals(1, count(R.string.player_error_title_signal))
+        isWaited = false
+        screen.mainClock.advanceTimeByFrame()
+        screen.mainClock.advanceTimeByFrame()
+        assertEquals(0, count(R.string.player_error_title_signal))
+        isWaited = true
+        screen.mainClock.advanceTimeBy(5_000)
+        assertEquals(0, count(R.string.player_error_title_signal))
     }
 
     @Test
