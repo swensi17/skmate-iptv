@@ -6,48 +6,44 @@ permissions:
   contents: read
 concurrency: { group: stend-potok, cancel-in-progress: true }
 jobs:
-  apk:
+  apk33:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { v: [ staraya, novaya ] } }
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-        with: { fetch-depth: 0 }
-      # The old one is the same branch before the work on the joints.
-      - if: matrix.v == 'staraya'
-        run: git checkout -q 2b2d8019 -- app engine
-      - id: k
-        uses: actions/cache@v5
-        with: { path: apk, key: "pauza-${{ matrix.v }}-${{ hashFiles('app/src/main/**', 'engine/*/src/main/**', 'app/build.gradle.kts') }}" }
-      - if: steps.k.outputs.cache-hit != 'true'
-        uses: actions/setup-java@v6
+        with: { ref: v2.9.33 }
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '21' }
-      - if: steps.k.outputs.cache-hit != 'true'
-        uses: gradle/actions/setup-gradle@v6
-      - if: steps.k.outputs.cache-hit != 'true'
-        run: |
-          if [ ${{ matrix.v }} = staraya ]; then rm -f engine/core/src/main/java/tv/own/owntv/core/timeshift/{SteadyTsInput,TsSteadyClock}.kt; fi
-          chmod +x gradlew; ./gradlew :app:assembleX86_64Debug
-          mkdir -p apk; cp $(find app/build/outputs/apk -name '*.apk' | head -1) apk/a.apk
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          chmod +x gradlew; ./gradlew :app:assembleX86_64Release
+          B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); mkdir apk; f=$(find app/build/outputs/apk -name '*.apk' | head -1); echo $f
+          keytool -genkeypair -keystore k.jks -storepass stendkey -keypass stendkey -alias k -dname CN=stend -keyalg RSA -validity 99
+          $B/zipalign -f -p 4 $f z.apk; $B/apksigner sign --ks k.jks --ks-pass pass:stendkey --out apk/a.apk z.apk
       - uses: actions/upload-artifact@v7
-        with: { name: "apk-${{ matrix.v }}", path: apk, retention-days: 3 }
+        with: { name: apk33, path: apk/a.apk, retention-days: 3 }
   ekran:
-    needs: apk
+    needs: apk33
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 75
     strategy:
       fail-fast: false
-      matrix: { v: [ novaya ], api: [ 34, 28 ], chast: [ nazad ] }
+      matrix: { v: [ '31', '32', '33', '31-32' ], api: [ 34, 28 ] }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
-        with: { name: "apk-${{ matrix.v }}" }
+      - if: matrix.v == '33'
+        uses: actions/download-artifact@v7
+        with: { name: apk33 }
       - run: |
+          R=https://github.com/swensi17/skmate-iptv/releases/download
+          v=${{ matrix.v }}; if [ $v != 33 ]; then curl -fsSL -o a.apk $R/v2.9.${v%-*}/SkMate-IPTV-v2.9.${v%-*}-x86_64.apk; fi
+          if [ $v = 31-32 ]; then curl -fsSL -o b.apk $R/v2.9.32/SkMate-IPTV-v2.9.32-x86_64.apk; fi
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
-          mkdir -p srv out; bash .github/potok/potok.sh; ls -l srv
-          nohup python3 -u .github/potok/srv.py > out/server.txt 2>&1 &
+          mkdir -p srv out; bash .github/fokus/potok.sh; ls -l srv *.apk
+          nohup python3 -u .github/fokus/srv.py > out/server.txt 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -56,7 +52,7 @@ jobs:
           profile: pixel_4
           disable-animations: false
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
-          script: python3 -u .github/potok/hod.py ${{ matrix.chast }}
+          script: python3 -u .github/fokus/hod.py ${{ matrix.v }}
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: "ekran-${{ matrix.v }}-${{ matrix.chast }}-${{ matrix.api }}", path: out }
+        with: { name: "ekran-${{ matrix.v }}-${{ matrix.api }}", path: out }
