@@ -54,10 +54,11 @@ it("a part that does not come is said, with a button under the remote; by hand i
 
 it("a newer version is out: the second refusal opens the app anew, but never without a line", async () => {
   online = false;
-  await show(async () => { throw new Error("404"); });
+  let asked = 0;
+  await show(async () => { asked++; throw new Error("404"); });
   await until(() => button(root));
   press();
-  await until(() => !button(root));
+  await until(() => asked === 4);
   await until(() => button(root));
   expect(reload).not.toHaveBeenCalled();
   online = true;
