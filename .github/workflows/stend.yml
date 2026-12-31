@@ -5,7 +5,8 @@ on:
     branches: [ zamer-skorost ]
     paths: [ ".github/tv/plan3" ]
 concurrency: { group: "stend-${{ github.run_id }}", cancel-in-progress: false }
-permissions: { contents: read, actions: read }
+# A draft is seen only by a token that may write; nothing here writes to a release.
+permissions: { contents: write, actions: read }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -34,6 +35,13 @@ jobs:
           for i in range(6):
               m=Image.effect_noise((400,600),60).convert('RGB'); d=ImageDraw.Draw(m); d.ellipse((60+i*20,140,340,460),fill=(200-i*30,i*40,90)); m.save(f'm{i}.png')
           "
+      - if: matrix.run.signed
+        run: |
+          H="Authorization: Bearer $GH_TOKEN"; A=https://api.github.com/repos/${{ github.repository }}/releases; mkdir -p out
+          take() { id=$(curl -sf -H "$H" $A/$1 | python3 -c "import json,sys; print(next(a['id'] for a in json.load(sys.stdin)['assets'] if a['name']=='$2'))"); curl -sfL -H "$H" -H 'Accept: application/octet-stream' -o $3 $A/assets/$id; }
+          case "${{ matrix.run.signed }}" in arm64) N=SkMate-Phone-arm64.apk; M=$N;; *) N=SkMate-IPTV-v2.9.33-x86_64.apk; M=SkMate-IPTV-v2.9.34-x86_64.apk;; esac
+          take tags/v2.9.33 $N a/s33.apk; take 505888319 $M a/s34.apk; B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for f in a/s33.apk a/s34.apk; do echo "$f $(sha256sum < $f)"; $B/apksigner verify --print-certs $f | grep SHA-256; $B/aapt dump badging $f | grep -E '^package|native-code|debuggable'; done | tee out/podpis.txt
       - name: Emulator
         run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH

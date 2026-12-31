@@ -405,11 +405,52 @@ def backtel_(v,look):
         for q in ('','ещё раз'): way_(v,f'телефон {look}, пролистано {n} {q}'.strip(),lambda:(slab.touch(f),time.sleep(6)),lambda:(key(4,wait=5))); snap(f'{v}-{look}-back-{n}')
     c=slab.spot('^Каналы[|]'); k=slab.spot('^Кино[|]')
     c and k and way_(v,f'телефон {look}, через каналы',lambda:(slab.touch(c),time.sleep(5)),lambda:(slab.touch(k),time.sleep(7))); snap(f'{v}-{look}-back-tab'); crash(v)
+def look_(n,want):
+    t=slab.names_(); ok=bool(re.search(want,t)) and on(); snap('s34-'+n); say('VIEW','да' if ok else 'НЕТ',n,'|',t[:260]); return ok
+def signed_(old,new):
+    # The signed files as a viewer gets them: the old one with its data, the new one over it, then every screen.
+    import slab as s_; globals()['slab']=s_; tel=os.environ.get('WHERE')=='phone'
+    say('abi',sh('getprop ro.product.cpu.abilist')); update_(old,new); say('installed',sh(f'dumpsys package {P} | grep -E "versionCode|versionName|primaryCpuAbi"')); sh('logcat -b crash -c'); a=None
+    if tel:
+        begin_=lambda:(sh(f'am force-stop {P}'),time.sleep(2),sh(f'am start -W -n {launcher()}'),time.sleep(18),'Позже' in slab.names_() and slab.press('^Позже',2))
+        begin_(); a=pid(); look_('список',r'Первый канал \d|Передача \d+ на канале'); f=slab.spot(r'Первый канал \d|Передача \d+ на канале')
+        if f: slab.touch(f); time.sleep(12); look_('канал','.'); q=slab.spot('Программа|Телепрограмма|Передачи',tries=2); q and (slab.touch(q),time.sleep(5)); look_('телегид','Передача'); key(4,4,wait=3)
+        begin_()
+        for w,n,x in (('^Кино[|]','медиатека','Медиатека'),('^Избранное[|]','избранное','Избранное'),('^Настройки[|]','настройки','Плейлисты')): m=slab.spot(w); m and slab.touch(m); time.sleep(9); look_(n,x)
+    else:
+        begin(); a=pid(); look_('список',r'Передача \d+ на канале'); key(20,wait=3); key(23,wait=9); key(23,wait=6); look_('канал','.'); say('playing',sh("dumpsys media_session | grep -m3 -E 'state=PlaybackState|state=3'"),sh('dumpsys media.codec 2>/dev/null | head -3'))
+        store('live_keys','OK=GUIDE'); full(); time.sleep(3); key(23,wait=8); look_('телегид','Передача'); store('live_keys','')
+        i=go_hall(); begin(); i and (to_rail(i),key(23,wait=12)); look_('медиатека','Медиатека'); begin(); to_rail(5); key(23,wait=9); look_('настройки','Плейлисты')
+    n=0
+    for k in range(2):
+        sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launcher()}'); time.sleep(18); n+=look_(f'повторный запуск {k}',r'Первый канал|Передача \d+ на канале')
+    c=sh('logcat -d -b crash'); say('VIEW','НЕТ' if P in c else 'да','без вылетов',c[-1500:] if P in c else ''); say('ANR',sh(f"logcat -d | grep -a 'ANR in {P}' | head -3"))
+def kadry_():
+    # Clean pictures of the signed build at full size, with the public playlist.
+    import slab as s_; globals()['slab']=s_
+    def pic(n):
+        for i in range(3):
+            b=adb('exec-out','screencap -p',out=True)
+            if len(b)>1000: break
+        open(f'out/p-{n}.png','wb').write(b); say('PIC',n,'|',slab.names_()[:600])
+    say('install',adb('install','-g','a/s34.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); dec26.fresh('https://nutrokstore.xyz/skmate/playlist.m3u8'); dec26.see('^(Ваши каналы|Все каналы)[|]',240); time.sleep(150); plavno.scale(True)
+    begin(); time.sleep(12); pic('list-0')
+    for i in range(1,9): key(20,wait=14); pic(f'list-{i}')
+    begin(); key(20,20,20,wait=2); key(23,wait=14); pic('play-1'); key(23,wait=12); pic('play-2'); key(23,wait=2); pic('play-3')
+    store('live_keys','OK=GUIDE'); full(); time.sleep(6); key(23,wait=14); pic('guide-0'); key(20,20,20,wait=2); time.sleep(8); pic('guide-1'); key(22,wait=6); pic('guide-2'); store('live_keys','')
+    i=go_hall(); begin(); i and (to_rail(i),key(23,wait=25)); pic('hall-0'); key(20,wait=8); pic('hall-1'); key(22,22,wait=2); time.sleep(8); pic('hall-2')
+    begin(); to_rail(5); key(23,wait=10); pic('set-0')
+    for i in range(1,5): key(20,wait=3); pic(f'set-{i}')
+    key(23,wait=5); pic('set-in')
 def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}')); time.sleep(3)
 if __name__=='__main__':
     if KIND=='import':
         for v in NAMES: part(lambda:import_(v))
         sys.exit()
+    if KIND=='signed':
+        still(False); part(lambda:signed_(*NAMES)); sys.exit()
+    if KIND=='kadry':
+        still(False); part(kadry_); sys.exit()
     if KIND=='update':
         still(False); part(lambda:update_(*NAMES)); sys.exit()
     if KIND in ('phone','backtel'):
