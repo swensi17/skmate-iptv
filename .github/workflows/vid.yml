@@ -19,15 +19,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-        with: { ref: "${{ needs.plan.outputs.proof }}", fetch-depth: 2 }
+        with: { ref: "${{ needs.plan.outputs.proof }}", fetch-depth: 12 }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v6
       - run: |
-          chmod +x gradlew; F=app/src/main/java/tv/own/owntv/ui/stage/FocusRing.kt; T="testStandardDebugUnitTest --tests *FocusRingChangeTest"
-          git show HEAD~1:$F > $F; git diff --stat; ./gradlew -q :app:$T -x verifyI18nLiterals > old.txt 2>&1 && echo "OLD PASSED" || echo "OLD FAILED"; tail -60 old.txt; python3 -c "
+          chmod +x gradlew; F=app/src/main/java/tv/own/owntv/ui/stage/FocusRing.kt; T="testStandardDebugUnitTest --tests *FocusRingChangeTest --tests *ReadOnlyComposableTest"
+          git show 967443de~1:$F > $F; git diff --stat; ./gradlew -q :app:$T -x verifyI18nLiterals > old.txt 2>&1 && echo "OLD PASSED" || echo "OLD FAILED"; tail -60 old.txt; python3 -c "
           import glob,re
-          for f in glob.glob('app/build/test-results/**/*FocusRingChange*.xml',recursive=True): print(open(f).read()[:9000])"
+          for f in glob.glob('app/build/test-results/**/*Composable*.xml',recursive=True)+glob.glob('app/build/test-results/**/*FocusRing*.xml',recursive=True): print(open(f).read()[:9000])"
           git checkout HEAD -- $F; ./gradlew -q :app:$T -x verifyI18nLiterals > new.txt 2>&1 && echo "NEW PASSED" || echo "NEW FAILED"; tail -40 new.txt
   apk:
     needs: plan
@@ -67,6 +67,7 @@ jobs:
       - run: |
           if [ -n '${{ matrix.run.rel }}' ]; then mkdir f; gh release download '${{ matrix.run.rel }}' -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; else
           gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n apk-${{ matrix.run.apk || matrix.run.name }} -D f; fi; ls -l f; sha256sum f/*
+          if [ -n '${{ matrix.run.next }}' ]; then gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n 'apk-${{ matrix.run.next }}' -D f2; mv f2/new.apk f/next.apk; fi
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh
       - name: Emulator
         run: |
