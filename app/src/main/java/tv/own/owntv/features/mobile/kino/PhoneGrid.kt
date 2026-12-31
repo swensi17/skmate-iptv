@@ -23,9 +23,11 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -34,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
 import tv.own.owntv.core.kino.KinoFilms
 import tv.own.owntv.core.kino.KinoGoing
@@ -120,13 +123,20 @@ internal fun ShelfGrid(rows: List<KinoRow>, going: List<KinoGoing>, shelf: Phone
     val keys = remember(rows, isGoing) { listOfNotNull(GOING.takeIf { isGoing }) + rows.map { it.key } }
     val shown = shelf.of(keys) ?: return
     val grid = shelf.grid(shown)
-    // Read further, the row stays the one shown when another comes in before it.
-    LaunchedEffect(shown, grid.isScrollInProgress) { if (grid.isScrollInProgress) shelf.pick(shown) }
-    val opens = ShelfActions(
-        onFilm = { shelf.pick(shown); actions.onFilm(it) },
-        onGoing = { shelf.pick(shown); actions.onGoing(it) },
-        onPick = { shelf.pick(shown); actions.onPick(it) },
-    )
+    // Read further, the row stays the one shown when another comes in before it. Waited for aside: asked in here, the
+    // start and the end of each scroll drew every card in sight anew.
+    LaunchedEffect(shown, grid) {
+        snapshotFlow { grid.isScrollInProgress }.first { it }
+        shelf.pick(shown)
+    }
+    val act by rememberUpdatedState(actions)
+    val opens = remember(shown, shelf) {
+        ShelfActions(
+            onFilm = { shelf.pick(shown); act.onFilm(it) },
+            onGoing = { shelf.pick(shown); act.onGoing(it) },
+            onPick = { shelf.pick(shown); act.onPick(it) },
+        )
+    }
     Column(Modifier.fillMaxSize()) {
         ShelfNames(keys, rows, keys.indexOf(shown)) { shelf.pick(it) }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {

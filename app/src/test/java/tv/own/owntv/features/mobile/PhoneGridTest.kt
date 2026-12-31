@@ -11,6 +11,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -93,6 +97,43 @@ class PhoneGridTest {
         val again = PhoneShelf.Saver.restore(checkNotNull(saved))
         assertEquals(war.key, again?.picked)
         assertEquals(stood, again?.grid(war.key)?.firstVisibleItemIndex)
+    }
+
+    /** The films of a row, counting how often a card asks for its own. */
+    private class Asked(private val films: List<KinoItem>) : AbstractList<KinoItem>() {
+        var times = 0
+        override val size get() = films.size
+        override fun get(index: Int): KinoItem = films[index].also { times++ }
+    }
+
+    /** A finger lies on the cards of the row and is taken off again. */
+    private fun touch(key: String) {
+        val finger = CompletableDeferred<Unit>()
+        screen.runOnIdle { CoroutineScope(Dispatchers.Main).launch { shelf.grid(key).scroll { finger.await() } } }
+        screen.waitForIdle()
+        assertTrue(shelf.grid(key).isScrollInProgress)
+        finger.complete(Unit)
+        screen.waitForIdle()
+        assertTrue(!shelf.grid(key).isScrollInProgress)
+    }
+
+    @Test
+    fun `a finger that starts and stops builds no card anew`() {
+        val asked = Asked(war.items)
+        show(KinoFilms(KinoRowId.WAR, KinoLook.POSTER, asked, title = "War"), love)
+        asked.times = 0
+        touch(war.key)
+        assertEquals(0, asked.times)
+    }
+
+    @Test
+    fun `the row read stays when another comes in before it`() {
+        show(war)
+        touch(war.key)
+        screen.runOnIdle { rows = listOf(love, war) }
+        screen.waitForIdle()
+        assertEquals(war.key, shelf.picked)
+        assertTrue(!isThere("Love 1"))
     }
 
     @Test
