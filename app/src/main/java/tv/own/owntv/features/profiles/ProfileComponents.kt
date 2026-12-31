@@ -159,7 +159,10 @@ internal fun ProfileEditorDialog(
         }
         tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.profiles_avatar).uppercase(), Modifier.padding(top = 18.mpx))
         val accent = stageAccent.accent
-        StepRow(horizontalArrangement = Arrangement.spacedBy(14.mpx), contentPadding = androidx.compose.foundation.layout.PaddingValues(6.mpx)) {
+        StepRow(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(6.mpx),
+            horizontalArrangement = Arrangement.spacedBy(14.mpx),
+        ) {
             items((0 until OwnTVAvatars.COUNT).toList()) { id ->
                 tv.own.owntv.ui.stage.StageSurface(
                     onClick = { avatarId = id },

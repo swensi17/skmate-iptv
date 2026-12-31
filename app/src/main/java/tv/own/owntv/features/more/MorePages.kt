@@ -469,7 +469,10 @@ internal fun FavouritesPage(
         }
         if (showLive && lists.live.isNotEmpty()) {
             RowHead(stringResource(R.string.common_nav_live_tv), stringResource(R.string.home_row_on_now), top = 34.mpx)
-            StepRow(horizontalArrangement = Arrangement.spacedBy(20.mpx), contentPadding = PaddingValues(end = 24.mpx)) {
+            StepRow(
+                contentPadding = PaddingValues(end = 24.mpx),
+                horizontalArrangement = Arrangement.spacedBy(20.mpx),
+            ) {
                 items(lists.live, key = { it.id }) { ch ->
                     val f = focusOf(MediaType.LIVE, ch.id)
                     OnNowCard(
@@ -489,7 +492,10 @@ internal fun FavouritesPage(
                 else -> stringResource(R.string.more_fav_movies_series)
             }
             RowHead(heading, null, top = if (showLive && lists.live.isNotEmpty()) 36.mpx else 34.mpx)
-            StepRow(horizontalArrangement = Arrangement.spacedBy(24.mpx), contentPadding = PaddingValues(end = 24.mpx, bottom = 24.mpx)) {
+            StepRow(
+                contentPadding = PaddingValues(end = 24.mpx, bottom = 24.mpx),
+                horizontalArrangement = Arrangement.spacedBy(24.mpx),
+            ) {
                 items(vodShown, key = { (t, item) -> t.name + ((item as? tv.own.owntv.core.database.entity.MovieEntity)?.id ?: (item as tv.own.owntv.core.database.entity.SeriesEntity).id) }) { (type, item) ->
                     val movie = item as? tv.own.owntv.core.database.entity.MovieEntity
                     val series = item as? tv.own.owntv.core.database.entity.SeriesEntity

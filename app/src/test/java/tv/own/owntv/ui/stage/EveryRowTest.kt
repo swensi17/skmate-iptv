@@ -5,6 +5,7 @@ import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import java.io.File
@@ -47,7 +48,10 @@ class EveryRowTest {
     }
 
     /** Where the card the row begins with is, though it may be out of sight. */
-    private fun at(name: String) = screen.onNodeWithText(name, useUnmergedTree = true).getUnclippedBoundsInRoot().left.value
+    private fun at(name: String) =
+        screen.onNodeWithText(name, useUnmergedTree = true).getUnclippedBoundsInRoot().left.value
+
+    private fun held() = screen.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes().map { it.id }
 
     @Test
     fun `the row of the player is there in an eighth of a second`() {
@@ -58,8 +62,10 @@ class EveryRowTest {
         screen.runOnIdle { first.requestFocus() }
         frames(REST)
         repeat(SEEN) {
+            val was = held()
             right()
             frames(REST)
+            assertNotEquals("the cursor is on the next card", was, held())
         }
         val before = at(MIDDLE)
         right()
