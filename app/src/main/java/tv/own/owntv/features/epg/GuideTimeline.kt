@@ -32,7 +32,7 @@ internal fun tilesEnd(width: Float, bleed: Float, direction: LayoutDirection): F
 @ReadOnlyComposable
 internal fun guideRowHeight(): Dp = roomFor(GuideGridDefaults.RowHeight, 22.mpxSp)
 
-/** The now-line, over every row. [modifier] is the hours' own place, [at] a moment's px in it; drawn only among them. */
+/** The now-line, over every row. [modifier] is the hours' own place, [at] its px in it; drawn only among them. */
 @Suppress("FunctionNaming")
 @Composable
 internal fun GuideNowLine(at: () -> Float, modifier: Modifier = Modifier) {

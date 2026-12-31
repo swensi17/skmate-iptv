@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Composer
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.CompositionTracer
 import androidx.compose.runtime.InternalComposeTracingApi
 import androidx.compose.runtime.SideEffect
@@ -73,7 +74,7 @@ class GuideHeldKeyTest {
 
     @Suppress("FunctionNaming")
     @Composable
-    private fun Guide() = androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides direction.value) {
+    private fun Guide() = CompositionLocalProvider(LocalLayoutDirection provides direction.value) {
         val columns = GuideColumns(label = 400.mpx, hours = 1200.mpx, number = 40.mpx)
         val look = rememberGuideLook(columns)
         val places = rememberGuidePlaces(columns)
@@ -143,14 +144,15 @@ class GuideHeldKeyTest {
             val picture = screen.drawn()
             // The lit tile is the one with the cursor, and it is on the hours' side.
             val x = if (way == LayoutDirection.Ltr) 420 else 20
-            assertTrue("$way: ${Integer.toHexString(picture.getPixel(x, 12))}", picture.getPixel(x, 12) != picture.getPixel(x, 112))
+            val lit = picture.getPixel(x, 12)
+            assertTrue("$way: ${Integer.toHexString(lit)}", lit != picture.getPixel(x, 112))
         }
     }
 
     private companion object {
         const val HELD = 40
-        val hour = 60
-        val row = List(10) { programme(it * hour, (it + 1) * hour, title = "${it * hour}") }
+        const val HOUR = 60
+        val row = List(10) { programme(it * HOUR, (it + 1) * HOUR) }
         val rows = GuideRows(List(1_000) { channel(it.toLong()) }, 0L, 600 * MINUTE, programmes = { row })
     }
 }

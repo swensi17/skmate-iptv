@@ -1,8 +1,5 @@
 package tv.own.owntv.features.epg
 
-import tv.own.owntv.ui.stage.ListFoot
-import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.stage.roomFor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +19,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,14 +28,15 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -51,35 +50,36 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
+import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.live.LiveCategories
 import tv.own.owntv.features.live.LiveViewModel
-import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.NumberingPrefs
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.textColumn
-import tv.own.owntv.ui.theme.stageText
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.collectLatest
-import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.ui.theme.fontGrowth
+import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.ui.theme.textColumn
 
 @Composable
 private fun epgMessageText(message: EpgMessage): String = when (message) {
@@ -256,6 +256,7 @@ fun EpgScreen(
     var inCellMode by remember { mutableStateOf(false) }
     // The cursor stands on what is on now, and goes along with the clock; false on a time the viewer chose.
     var cursorAtNow by remember { mutableStateOf(true) }
+
     // The cursor stays in view: scroll only when it reaches an edge, by one slot of room.
     fun keepCursorInView() {
         if (!grid.hasFocus || timelinePx <= 0 || grid.cursor <= 0L) return
@@ -401,7 +402,8 @@ fun EpgScreen(
     val logoContext = coil3.compose.LocalPlatformContext.current
     val logos = remember(logoContext) { GuideLogos(logoContext, scope) { grid.refresh() } }
     val guideRows = remember(state.channels, state.windowStart, state.windowEnd, rowName, logos) {
-        GuideRows(state.channels, state.windowStart, state.windowEnd, rowName, vm::guideRow) { logos.of(it.displayLogoUrl) }
+        val logo = { ch: ChannelEntity -> logos.of(ch.displayLogoUrl) }
+        GuideRows(state.channels, state.windowStart, state.windowEnd, rowName, vm::guideRow, logo)
     }
     SideEffect { grid.show(guideRows) }
     val marks = remember(reminderRows, recordingRows) {
@@ -457,27 +459,23 @@ fun EpgScreen(
         val timelineW = screenW - fx(48) - labelW - fx(64)
         LaunchedEffect(timelineW) { timelinePx = with(density) { timelineW.roundToPx() } }
 
+        val video: @Composable (ChannelEntity?) -> Unit = { top ->
+            val videoChannel = if (effectivePreview) previewChannel ?: top else top
+            GuideVideo(
+                channel = videoChannel,
+                channelLine = numbered(videoChannel)?.let {
+                    listOfNotNull(it.number?.toString(), ProviderTags.parse(it.name).name).joinToString(" · ")
+                },
+                nowTitle = videoChannel?.let { ch -> programmeAt(vm.cachedProgrammes(ch), liveNow)?.takeIf { liveNow < it.stopMs }?.title },
+                previewEngine = liveVm.previewEngine,
+                showVideo = effectivePreview && previewArmed,
+                modifier = Modifier.width(640.mpx),
+            )
+        }
         Column(Modifier.fillMaxSize()) {
         // Top (44 → 404): the video, and beside it the programme under the cursor.
         Row(Modifier.padding(start = fx(64), end = fx(64), top = 44.mpx).fillMaxWidth().height(360.mpx)) {
-            GuideTop(
-                grid = grid,
-                now = liveNow,
-                full = vm::programmeFull,
-                video = if (overlay) null else ({ top ->
-                    val videoChannel = if (effectivePreview) previewChannel ?: top else top
-                    GuideVideo(
-                        channel = videoChannel,
-                        channelLine = numbered(videoChannel)?.let {
-                            listOfNotNull(it.number?.toString(), ProviderTags.parse(it.name).name).joinToString(" · ")
-                        },
-                        nowTitle = videoChannel?.let { ch -> programmeAt(vm.cachedProgrammes(ch), liveNow)?.takeIf { liveNow < it.stopMs }?.title },
-                        previewEngine = liveVm.previewEngine,
-                        showVideo = effectivePreview && previewArmed,
-                        modifier = Modifier.width(640.mpx),
-                    )
-                }),
-            ) {
+            GuideTop(grid, liveNow, vm::programmeFull, video.takeUnless { overlay }) {
                 // The key hints at the bottom right of the top area, level with the video's bottom edge.
                 Box(Modifier.align(Alignment.BottomEnd)) {
                     GuideKeyHints(cellMode = inCellMode && grid.hasFocus, overPicture = overlay)
@@ -617,7 +615,8 @@ fun EpgScreen(
                     // one at once. Over the full-screen player the picture is the channel being watched: moving
                     // through the rows must not change it — only OK does.
                     LaunchedEffect(effectivePreview, previewEnabled, grid.hasFocus, state.channels) {
-                        if (!tv.own.owntv.features.live.guideRowIsChosen(overlay, !previewEnabled, grid.hasFocus)) return@LaunchedEffect
+                        val isChosen = tv.own.owntv.features.live.guideRowIsChosen(overlay, !previewEnabled, grid.hasFocus)
+                        if (!isChosen) return@LaunchedEffect
                         val rest = if (effectivePreview) PREVIEW_DWELL_MS else CHANNEL_REST_MS
                         snapshotFlow { grid.channel }.collectLatest { ch ->
                             if (ch == null || (previewArmed && previewChannel?.id == ch.id)) return@collectLatest
@@ -637,10 +636,11 @@ fun EpgScreen(
                     }
                     val clock = remember { GuideClock() }
                     val painter = remember(look, places, hours, marks, byPlace) {
-                        val number = { row: Int, ch: ChannelEntity -> if (byPlace) (row + 1).toString() else ch.number?.toString().orEmpty() }
-                        GuideRowPainter(
-                            places, GuideChannelPainter(look, places, number, clock), GuideTilePainter(look, hours, marks, clock), clock,
-                        )
+                        val number = { row: Int, ch: ChannelEntity ->
+                            (if (byPlace) row + 1 else ch.number)?.toString().orEmpty()
+                        }
+                        val label = GuideChannelPainter(look, places, number, clock)
+                        GuideRowPainter(places, label, GuideTilePainter(look, hours, marks, clock), clock)
                     }
                     val actions = GuideActions(
                         isInside = { inCellMode },
@@ -654,7 +654,10 @@ fun EpgScreen(
                         },
                         onTime = { cursorTo(it); cursorAtNow = false },
                         onOk = onOk,
-                        onMenu = { ch, p -> returnTo = null; if (p != null) menuFor = ch to p else channelMenuFor = ch },
+                        onMenu = { ch, p ->
+                            returnTo = null
+                            if (p != null) menuFor = ch to p else channelMenuFor = ch
+                        },
                     )
                     val keys = remember { GuideKeys(grid) }
                     SideEffect {

@@ -78,8 +78,8 @@ private fun guideColors(): GuideColors {
         dim = StageColors.Dim,
         chosen = liveAccent,
         bell = stageAccent.accent,
-        litFill = if (isLight) LitDark else Color.White,
-        litText = if (isLight) Color.White else LitInk,
+        litFill = if (isLight) Color(LIT_DARK) else Color.White,
+        litText = if (isLight) Color.White else Color(LIT_INK),
         logoFill = StageColors.ControlFill,
         surface = logoSurfaceLuminance(),
     )
@@ -92,7 +92,7 @@ internal fun rememberGuideLook(columns: GuideColumns): GuideLook {
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val title = stageText(TILE_TITLE, BOLD).copy(textDirection = TextDirection.Content)
     val none = stageText(TILE_NONE, SEMI_BOLD)
-    val number = stageText(NUMBER_TEXT, BOLD).copy(fontFeatureSettings = Tabular)
+    val number = stageText(NUMBER_TEXT, BOLD).copy(fontFeatureSettings = TABULAR)
     val name = stageText(NAME_TEXT, BOLD)
     val texts = remember(measurer, title, none, number, name, tag?.text) {
         GuideLook.Texts(
@@ -132,15 +132,15 @@ internal fun rememberGuidePlaces(columns: GuideColumns): GuidePlaces {
     }
 }
 
-private val LitDark = Color(0xFF1D2026)
-private val LitInk = Color(0xFF121418)
+private const val LIT_DARK = 0xFF1D2026
+private const val LIT_INK = 0xFF121418
 private const val TILE_TITLE = 22
 private const val TILE_NONE = 20
 private const val NUMBER_TEXT = 20
 private const val NAME_TEXT = 21
 private const val BOLD = 700
 private const val SEMI_BOLD = 600
-private const val Tabular = "tnum"
+private const val TABULAR = "tnum"
 
 /** From a name's end to the column's edge. */
 internal const val GUIDE_NAME_END = 12

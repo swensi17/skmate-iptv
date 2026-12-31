@@ -185,19 +185,21 @@ private fun logoPlate(ink: Int, surface: Float): Color? {
  */
 internal class LogoPicture(val painter: Painter? = null, private val ink: Int = LOGO_INK_NONE) {
     fun plate(surface: Float): Color? = logoPlate(ink, surface)
-}
 
-internal suspend fun loadLogo(context: PlatformContext, url: String): LogoPicture {
-    val result = SingletonImageLoader.get(context).execute(logoRequest(context, url))
-    if (result !is SuccessResult) {
-        // A file gone from the folder of logos gives way to the channel's usual logo.
-        EpgLogoStore.onLogoFailed(url)
-        return LogoPicture()
+    companion object {
+        suspend fun load(context: PlatformContext, url: String): LogoPicture {
+            val result = SingletonImageLoader.get(context).execute(logoRequest(context, url))
+            if (result !is SuccessResult) {
+                // A file gone from the folder of logos gives way to the channel's usual logo.
+                EpgLogoStore.onLogoFailed(url)
+                return LogoPicture()
+            }
+            val bitmap = (result.image as? BitmapImage)?.bitmap?.takeIf { canBeRead(it.config) }
+            if (bitmap != null && !logoInk.containsKey(url)) measureLogo(url, bitmap)
+            val painter = CroppedLogo(result.image.asPainter(context), mutableStateOf(logoCrops[url]))
+            return LogoPicture(painter, logoInk[url] ?: LOGO_INK_NONE)
+        }
     }
-    val bitmap = (result.image as? BitmapImage)?.bitmap?.takeIf { canBeRead(it.config) }
-    if (bitmap != null && !logoInk.containsKey(url)) measureLogo(url, bitmap)
-    val painter = CroppedLogo(result.image.asPainter(context), mutableStateOf(logoCrops[url]))
-    return LogoPicture(painter, logoInk[url] ?: LOGO_INK_NONE)
 }
 
 /** The side, in pixels, a logo is decoded to: more than a row or a tile ever shows. */

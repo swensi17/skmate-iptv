@@ -69,7 +69,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt">
         <error line="225" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="689" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="692" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -93,7 +93,7 @@
         <error line="43" column="15" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt">
-        <error line="108" column="19" source="standard:property-naming" />
+        <error line="109" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/home/HomeRowText.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -622,7 +622,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/ChannelLogoTile.kt">
-        <error line="204" column="19" source="standard:property-naming" />
+        <error line="206" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/DwellCountdown.kt">
         <error line="53" column="11" source="standard:property-naming" />

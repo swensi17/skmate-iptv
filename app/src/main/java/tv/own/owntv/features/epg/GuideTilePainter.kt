@@ -119,19 +119,23 @@ internal class GuideTilePainter(
         drawCircle(color, DOT_RADIUS * 1.mpx.toPx(), Offset(x, size.height / 2f))
     }
 
+    /** Returns how much of the room it took: nothing where it does not fit. */
+    private fun DrawScope.glyph(mark: OwnTVIcon, color: Color, from: Float, to: Float): Float {
+        val side = TILE_ICON.mpx.toPx()
+        if (from + side > to) return 0f
+        drawStageGlyph(mark, color, Offset(from, (size.height - side) / 2f), side, filled = mark == OwnTVIcon.REC)
+        return side + ICON_GAP.mpx.toPx()
+    }
+
     private fun DrawScope.words(programme: EpgProgrammeEntity, channel: Long, from: Float, to: Float, isLit: Boolean) {
         val fade = if (!isLit && programme.stopMs <= hours.now) HALF else 1f
-        val icon = TILE_ICON.mpx.toPx()
         var x = from
-        fun glyph(mark: OwnTVIcon, color: Color, isFilled: Boolean = false) {
-            if (x + icon > to) return
-            val shown = if (isLit) colors.litText else color.copy(alpha = fade)
-            drawStageGlyph(mark, shown, Offset(x, (size.height - icon) / 2f), icon, isFilled)
-            x += icon + ICON_GAP.mpx.toPx()
+        if (marks.isRecorded(channel, programme.startMs)) {
+            x += glyph(OwnTVIcon.REC, if (isLit) colors.litText else Color(REC_RED).copy(alpha = fade), x, to)
         }
-        if (marks.isRecorded(channel, programme.startMs)) glyph(OwnTVIcon.REC, RecRed, isFilled = true)
-        val isAhead = programme.startMs > hours.now
-        if (isAhead && marks.isReminded(channel, programme.startMs)) glyph(OwnTVIcon.BELL, colors.bell)
+        if (programme.startMs > hours.now && marks.isReminded(channel, programme.startMs)) {
+            x += glyph(OwnTVIcon.BELL, if (isLit) colors.litText else colors.bell.copy(alpha = fade), x, to)
+        }
         if (to - x <= LEAST_ROOM) return
         val whole = if (isLit) look.texts.title.whole(programme.title) else null
         if (whole != null && whole.size.width > to - x) {
@@ -179,4 +183,4 @@ private const val TITLE_GAP = 60
 private const val TITLE_SPEED = 60f
 private const val READING_PAD = 6
 private const val READING_ALPHA = 0.05f
-private val RecRed = Color(0xFFFF5B5B)
+private const val REC_RED = 0xFFFF5B5B

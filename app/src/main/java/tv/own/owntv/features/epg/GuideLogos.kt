@@ -6,7 +6,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tv.own.owntv.ui.components.LogoPicture
-import tv.own.owntv.ui.components.loadLogo
 
 /** The logos of the rows on screen and of those just passed. */
 internal class GuideLogos(context: PlatformContext, scope: CoroutineScope, onReady: () -> Unit) {
@@ -15,7 +14,7 @@ internal class GuideLogos(context: PlatformContext, scope: CoroutineScope, onRea
         scope,
         isKnown = { ready[it] != null },
         read = { url ->
-            val logo = withContext(Dispatchers.Default) { loadLogo(context, url) }
+            val logo = withContext(Dispatchers.Default) { LogoPicture.load(context, url) }
             ready.put(url, logo)
             true
         },

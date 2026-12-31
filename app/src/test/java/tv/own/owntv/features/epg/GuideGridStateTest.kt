@@ -10,9 +10,10 @@ class GuideGridStateTest {
     private var read = setOf<Long>()
     private val grid = GuideGridState()
 
-    private fun show(ids: List<Long>) = grid.show(
-        GuideRows(ids.map(::channel), 0L, 600 * MINUTE, programmes = { ch -> listOf(programme(0, 60)).takeIf { ch.id in read } }),
-    )
+    private fun show(ids: List<Long>) {
+        val row = listOf(programme(0, 60))
+        grid.show(GuideRows(ids.map(::channel), 0L, 600 * MINUTE, programmes = { ch -> row.takeIf { ch.id in read } }))
+    }
 
     private fun open(count: Long = 100) {
         show((0 until count).toList())
@@ -81,7 +82,9 @@ class GuideGridStateTest {
     fun `the rows stop whole however few fit`() {
         for (fit in 1..7) {
             val few = GuideMeasure(view = fit * STRIDE - GAP, row = STRIDE - GAP, gap = GAP)
-            for (row in 0 until 12) for (from in 0..11) {
+            for (step in 0 until 12 * 12) {
+                val row = step / 12
+                val from = step % 12
                 val top = few.topFor(row, from * STRIDE.toFloat(), count = 12)
                 assertEquals("$fit rows, row $row", 0f, top % STRIDE)
                 assertTrue("$fit rows, row $row from $from", row * STRIDE - top in 0f..(fit - 1f) * STRIDE)
