@@ -18,6 +18,7 @@ import { dropOldBuilds } from "./otaStore";
 import { onGuideLeaves, roomHeld } from "./updateRoom";
 import { fileDrop, filePut, fileRead, SHORT_GUIDE } from "./localFiles";
 import { scoped } from "./scope";
+import { busy } from "../platform/smooth";
 import type { PlaylistEntry } from "./playlists";
 import type { Settings } from "./settings";
 
@@ -188,6 +189,7 @@ function mark(name: string): void {
 export function useGuide(channels: Channel[], active: PlaylistEntry | null, headerGuides: string[], settings: Settings, laterMin = 0) {
   const [data, setData] = useState<GuideData>(() => loadLegacy(active?.id ?? null).withShift(settings.epgOffsetMin));
   const [status, setStatus] = useState<GuideStatus>({ kind: "restoring" });
+  useEffect(() => (status.kind === "idle" ? undefined : busy("download")), [status.kind === "idle"]);
   const [outcomes, setOutcomes] = useState<SourceOutcome[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [restored, setRestored] = useState(false);
@@ -677,8 +679,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       || (m !== null && persistent && m.chans !== undefined && (m.none ? manyNew(m, onAir) : m.chans !== channelsPrint(channels)) && Date.now() - data.updatedAt > RELINK_GAP);
     // A playlist no guide knows was downloaded for again every ten minutes: each miss in a row waits longer. "Update now" does not wait.
     if (!(stale || aged) || (misses.current.of === missKey && !missOver(misses.current.until, Date.now()))) return;
-    // The channels and the remote first: with a guide on screen a newer one can wait until the start is over.
-    const wait = startedAt + (linkedHere > 0 ? CALM_START_MS : FIRST_GUIDE_MS) - Date.now();
+    // The channels and the remote first: with a guide on screen a newer one can wait until the start is over. One that
+    // has run out shows nothing: it is renewed as soon as if there were none.
+    const wait = startedAt + (linkedHere > 0 && !over ? CALM_START_MS : FIRST_GUIDE_MS) - Date.now();
     if (wait <= 0 || wait > CALM_START_MS) { void sync(false, !stale && canAsk(m, Date.now())); return; }
     const timer = setTimeout(() => setHourTick((n) => n + 1), wait); // looked at anew: a download may have run meanwhile
     return () => clearTimeout(timer);

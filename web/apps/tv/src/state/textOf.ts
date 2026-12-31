@@ -1,6 +1,7 @@
 import { bigGet, cacheGet, cacheOld, cachePut, fetchPlaylist } from "./fetchPlaylist";
 import { playlistOpener } from "./guideTransport";
 import { desktop } from "./desktop";
+import { during } from "../platform/smooth";
 import { fileGet, isLocal } from "./localFiles";
 import { isStalker, type PlaylistEntry } from "./playlists";
 
@@ -14,7 +15,7 @@ export async function textOf(p: PlaylistEntry, fresh: boolean): Promise<{ text: 
     if (isLocal(p.url)) return { text: await fileGet(p.url), read: true };
     const address = isStalker(p.url) ? await (desktop()?.stalkerPlaylist(p.url) ?? Promise.resolve(null)) : p.url;
     if (!address) return await kept();
-    const text = await fetchPlaylist(address, playlistOpener());
+    const text = await during("download", fetchPlaylist(address, playlistOpener()));
     cachePut(p.id, text, text === cached && !cacheOld(p.id));
     return { text, read: true };
   } catch { return await kept(); }

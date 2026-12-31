@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shares, startOf, type Span } from "./wholeRows";
+import { holdRows, keepRowsWhole, shares, startOf, type Span } from "./wholeRows";
 
 /** Rows of the heights the settings have: one line, two and three lines, a heading between. */
 const heights = [92, 92, 120, 92, 40, 146, 92, 120, 174, 92, 40, 92, 92, 146, 92, 92];
@@ -45,4 +45,14 @@ describe("the end of a list", () => {
     }
   });
   it("leaves a list that is all in sight as it is", () => { expect(shares(of([80, 80, 80]), 500)).toEqual([0, 0, 0]); });
+});
+
+describe("a press on a row", () => {
+  it("does not move the list under the finger, or the press would be lost", () => {
+    const untouched = {} as HTMLElement;
+    holdRows(true);
+    expect(() => keepRowsWhole(untouched, untouched)).not.toThrow();
+    holdRows(false);
+    expect(() => keepRowsWhole(untouched, untouched)).toThrow();
+  });
 });

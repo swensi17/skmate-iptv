@@ -58,10 +58,10 @@
  *   .st-switch (.on)       56×32 switch, display only (the row owns focus); knob slides 200 ms, track fades
  *   .st-stepper            "− 90% +": .st-step (34×34) .st-step-value (18/700)
  *   .st-seg                segmented value: .st-seg-opt (.on = chosen, on --st-segment-on)
- *   .st-button             StageButton TV-box: grey slab radius 4, 64 high, 22/700 (.sm = 56 / 19); focus = plate
- *                          + lift 1.04. .round = square icon button. .st-button-trail = muted trailing part.
+ *   .st-button             StageButton TV-box: grey slab radius 4, 64 high, 22/700 (.sm = 56 / 19); focus = plate.
+ *                          .round = square icon button. .st-button-trail = muted trailing part.
  *   .st-pbutton            StagePopupButton (2.5.2): > .st-pbutton-in; .primary = white 86%, others text 12%; focus =
- *                          full white + 1.06, no plate; .compact. Preact: PopupButton.
+ *                          full white, no plate; .compact. Preact: PopupButton.
  *   .st-tool               toolbar chip (StageTool): 48 high, 18/700 muted, 20 icon; .boxed = grey slab;
  *                          .st-tool-value = the bold part in text colour
  *   .st-search             search field (StageSearchField): 48 high, grey slab, 20 icon, 18 px; lit = light plate
@@ -109,66 +109,59 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 
 /* ===== Layers ===== */
 .st-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; contain: paint; }
-/* A weak device (motion "auto" and slow frames measured, data-motion="off"): the sheets, side panels, popups and menus
-   still arrive with a short move or fade instead of cutting in (Android MotionPrefs.layerMs, 140 ms). They animate only
-   transform and opacity, a layer the compositor moves without laying anything out. "Off" chosen in the settings stays
-   instant. */
-:root[data-motion="off"][data-motion-pref="auto"] .st-sheet, :root[data-motion="off"][data-motion-pref="auto"] .st-sheet.out,
-:root[data-motion="off"][data-motion-pref="auto"] .st-panel-layer::before, :root[data-motion="off"][data-motion-pref="auto"] .st-panel-layer.closing::before,
-:root[data-motion="off"][data-motion-pref="auto"] .st-side-panel, :root[data-motion="off"][data-motion-pref="auto"] .st-side-panel.out,
-:root[data-motion="off"][data-motion-pref="auto"] .st-popup-layer, :root[data-motion="off"][data-motion-pref="auto"] .st-popup-layer.closing,
-:root[data-motion="off"][data-motion-pref="auto"] .st-menu-layer, :root[data-motion="off"][data-motion-pref="auto"] .st-menu-layer.closing {
-  animation-duration: 140ms !important;
-}
+/* What comes over the screen comes at once with its wash; only the panel, the card or the rows on it move, for 160 ms at most,
+   by transform and by opacity on a part of the screen: nothing is laid out or painted again on the way. Motion switched off,
+   by the viewer or by the page that dropped frames (motion.ts), stops all of it (tokens.css). "backwards", not "both": once in
+   place, no layer is kept. */
 @keyframes st-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes st-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes st-come { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-/* --- The Settings sheet (SettingsStage.kt SettingsSheet + OwnTVShell.kt's slide) --- */
-.st-sheet-layer { background: none; } /* no wash: the screen beside the sheet stays as it is; a click there is Back */
+/* --- The settings (SettingsStage.kt SettingsSheet): one solid screen, there and gone in the same frame, its rows arriving on it. One column
+   stands in the middle, clear of the menu (84) on both sides; the app's own settings have two (settings.css .cols). --- */
+.st-sheet-layer { background: none; }
 .st-sheet {
-  position: absolute; right: 0; top: 0; bottom: 0; width: 37%; min-width: 600px; max-width: 100%;
-  display: flex; flex-direction: column;
-  background: var(--st-sheet-fill); color: var(--st-text); font-family: var(--st-font);
-  border-radius: var(--st-r-focus) 0 0 var(--st-r-focus); overflow: hidden;
-  /* Its left edge is seen against a screen of the same colour: a thin light line along it and a soft shade outside. */
-  box-shadow: inset 2px 0 0 rgba(var(--st-ink-rgb), 0.16), -16px 0 40px rgba(0, 0, 0, 0.35);
-  /* Inside the sheet the accent is SkMate blue on white (switches, values), whatever the theme's accent. */
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0 128px;
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--st-sheet-fill); color: var(--st-text); font-family: var(--st-font); overflow: hidden;
+  /* Inside the settings the accent is SkMate blue on white (switches, values), whatever the theme's accent. */
   --st-accent: var(--st-blue);
   --st-on-accent: #ffffff;
   --st-accent-on-plate: var(--st-blue);
-  will-change: transform, opacity;
-  animation: st-sheet-in var(--st-sheet-ms) var(--st-ease) both;
 }
-.st-sheet.wide { width: 64%; }
-.st-sheet.out { animation: st-sheet-out var(--st-sheet-ms) var(--st-ease) both; }
-.st-sheet.instant { animation: none; }
-.st-sheet.instant.out { animation: none; opacity: 0; }
-/* It travels its own width and no more: over the whole stage's (1920) two thirds of the time went by with nothing to
-   see, and the sheet then came in a few steps. */
-@keyframes st-sheet-in { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes st-sheet-out { from { transform: none; opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+.st-sheet > * { width: 1040px; max-width: 100%; box-sizing: border-box; }
+/* Chromium 47-55 (Tizen 3, webOS 4; no "sticky"): what comes in while it is being drawn for the first time comes at once.
+   Measured there, the layer for it held the first frame back by 25-45 ms, as long again as the drawing. The menu and the
+   categories, drawn beforehand, cost the same moving or not: they keep their slide. */
+@supports (position: sticky) { .st-sheet > * { animation: st-come 140ms var(--st-ease) backwards; } }
+.st-sheet.wide > * { width: 100%; }
+/* The way back for the pointer and the finger: the remote has a key of its own and never comes here. */
+.st-sheet > .st-sheet-back { display: none; position: absolute; left: 56px; top: 28px; width: 56px; height: 56px; padding: 0; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--st-r-focus); outline: none; background: none; color: var(--st-text); cursor: pointer; }
+:root[data-input="mouse"] .st-sheet > .st-sheet-back, :root[data-input="touch"] .st-sheet > .st-sheet-back { display: flex; }
+.st-sheet > .st-sheet-back:hover { background: rgba(var(--st-ink-rgb), 0.06); }
+.st-sheet > .st-sheet-back:active { background: rgba(var(--st-ink-rgb), 0.12); }
 .st-sheet-head { flex: none; display: flex; align-items: center; padding: 36px 24px 14px 30px; }
 /* line-height 1.3: the title line Android lays out (measured on 10-nastroyki.png: first row at 103.5 design px). */
 .st-sheet-title { flex: 1 1 0%; min-width: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.0217em; line-height: 1.3; color: var(--st-text);
-  overflow-wrap: break-word; word-wrap: break-word; }
+  overflow-wrap: break-word; word-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .st-sheet-head > .st-sheet-tools { flex: none; display: flex; align-items: center; margin-left: 12px; }
 .st-sheet-body { flex: 1 1 0%; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 12px 0; scrollbar-width: none; }
 .st-sheet-body::-webkit-scrollbar { display: none; }
 
 /* --- StageSidePanel: short single-choice lists over a dimmed screen --- */
-.st-panel-layer::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--st-side-panel-scrim);
-  animation: st-fade-in var(--st-panel-ms) var(--st-ease) both; }
-.st-panel-layer.closing::before { animation: st-fade-out var(--st-panel-ms) var(--st-ease) both; }
+.st-panel-layer::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--st-side-panel-scrim); }
+.st-panel-layer.closing::before { display: none; }
 .st-side-panel {
   position: absolute; right: 0; top: 0; bottom: 0; width: 620px; max-width: 100%;
   display: flex; flex-direction: column; padding: 48px 0;
   background: var(--st-side-panel-fill); color: var(--st-text); font-family: var(--st-font);
-  will-change: transform, opacity;
-  animation: st-panel-in var(--st-panel-ms) var(--st-ease) both;
+  animation: st-panel-in 160ms var(--st-ease) backwards;
 }
-.st-side-panel.out { animation: st-panel-out var(--st-panel-ms) var(--st-ease) both; }
-@keyframes st-panel-in { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes st-panel-out { from { transform: none; opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+@supports not (position: sticky) { .st-side-panel { animation: none; } }
+.st-side-panel.out { animation: st-panel-out 160ms var(--st-ease) both; }
+@keyframes st-panel-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes st-panel-out { from { transform: none; } to { transform: translateX(100%); } }
 .st-panel-head { flex: none; }
 .st-panel-title { padding: 0 30px; margin-bottom: 24px; font-size: 34px; font-weight: 800; color: var(--st-text); }
 .st-panel-title.with-sub { margin-bottom: 8px; }
@@ -177,9 +170,11 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-panel-body::-webkit-scrollbar { display: none; }
 
 /* --- StagePopup (a dialog) --- */
-.st-popup-layer { z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--st-scrim);
-  animation: st-fade-in var(--st-popup-ms) linear both; }
-.st-popup-layer.closing { animation: st-fade-out var(--st-popup-ms) linear both; }
+.st-popup-layer { z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--st-scrim); }
+.st-popup-layer.closing, .st-menu-layer.closing { background: none; }
+.st-popup, .st-menu { animation: st-come 140ms var(--st-ease) backwards; }
+@supports not (position: sticky) { .st-popup, .st-menu { animation: none; } }
+.st-popup-layer.closing .st-popup, .st-menu-layer.closing .st-menu { animation: st-fade-out 100ms linear both; }
 /* While the TV keyboard is up Android moves the panel to the top (40 from the edge), so the field stays in view. */
 .st-popup-layer.top { align-items: flex-start; padding-top: 40px; }
 .st-popup {
@@ -207,7 +202,6 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-popup.stack .st-pbutton { display: flex; width: 100%; }
 .st-popup.stack .st-pbutton-in { flex: 1 1 0%; justify-content: flex-start; min-height: 76px; box-sizing: border-box; padding: 0 28px; font-size: 24px; }
 .st-popup.stack .st-pbutton-in > svg { width: 30px; height: 30px; margin-right: 18px; }
-.st-popup.stack .st-pbutton:focus > .st-pbutton-in { transform: scale(1.03); }
 /* In the column only the focused button is white, so the cursor is never mistaken for the main button. */
 .st-popup.stack .st-pbutton.primary:not(:focus) > .st-pbutton-in { background: rgba(241, 242, 243, 0.12); color: #f1f2f3; }
 :root[data-theme="light"] .st-popup.stack .st-pbutton.primary:not(:focus) > .st-pbutton-in { background: rgba(18, 18, 18, 0.12); color: #121212; }
@@ -216,8 +210,7 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-divider { height: 1px; margin: 18px 0; background: var(--st-divider); }
 
 /* --- StageMenu: ☰ menus, the channel menu, the playlist switcher --- */
-.st-menu-layer { z-index: 40; background: var(--st-scrim); animation: st-fade-in var(--st-popup-ms) linear both; }
-.st-menu-layer.closing { animation: st-fade-out var(--st-popup-ms) linear both; }
+.st-menu-layer { z-index: 40; background: var(--st-scrim); }
 .st-menu-layer.center { display: flex; align-items: center; justify-content: center; }
 .st-menu {
   display: flex; flex-direction: column; max-height: 965px; /* the screen less 64 dp, as Android keeps */
@@ -344,11 +337,10 @@ label.st-field { cursor: text; }
 .st-seg-opt + .st-seg-opt { margin-left: 2px; }
 .st-seg-opt.on { background: var(--st-segment-on); color: var(--st-text); }
 
-/* StageButton (TV-box): every button the same square grey slab; focus = the plate and a 1.04 lift. */
+/* StageButton (TV-box): every button the same square grey slab; focus = the plate. */
 .st-button { display: inline-flex; align-items: center; justify-content: center; flex: none; height: 64px; padding: 0 30px;
   border-radius: var(--st-r-focus); background: var(--st-control); color: var(--st-text);
-  font-size: 22px; font-weight: 700; white-space: nowrap; transition: transform var(--st-lift-ms) var(--st-ease); }
-.st-button:focus { transform: scale(1.04); }
+  font-size: 22px; font-weight: 700; white-space: nowrap; }
 .st-button.sm { height: 56px; font-size: 19px; }
 .st-button.round { width: 64px; padding: 0; }
 .st-button.sm.round { width: 56px; }
@@ -357,8 +349,7 @@ label.st-field { cursor: text; }
 .st-button-trail { font-weight: 600; color: var(--st-muted); }
 
 /* StagePopupButton (Android 2.5.2, 02e40d9 + af69acf), sized in dp (1 dp = 1.8 px here): no accent, no plate — the main
-   button white (86%) with dark ink, the others text at 12%; the focused one fully white and 1.06 larger, at once (no
-   animation, as graphicsLayer on focus). TV-box corners 4. On a light page white and ink swap. */
+   button white (86%) with dark ink, the others text at 12%; the focused one fully white. TV-box corners 4. On a light page white and ink swap. */
 .st-pbutton { display: inline-flex; align-items: center; justify-content: center; flex: none; padding: 0; background: none; color: var(--st-text); }
 .st-pbutton.st-focusable:focus { background: none; }
 .st-pbutton.off { opacity: 0.45; }
@@ -369,7 +360,7 @@ label.st-field { cursor: text; }
 .st-pbutton.compact > .st-pbutton-in > svg { margin-right: 10.8px; }
 .st-pbutton-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .st-pbutton.primary > .st-pbutton-in { background: rgba(255, 255, 255, 0.86); color: #16181b; }
-.st-pbutton:focus > .st-pbutton-in { background: var(--st-focus-plate, #fff); color: #16181b; transform: scale(1.06); }
+.st-pbutton:focus > .st-pbutton-in { background: var(--st-focus-plate, #fff); color: #16181b; }
 :root[data-theme="light"] .st-pbutton-in { background: rgba(18, 18, 18, 0.12); color: #121212; }
 :root[data-theme="light"] .st-pbutton.primary > .st-pbutton-in { background: rgba(22, 24, 27, 0.86); color: #ffffff; }
 :root[data-theme="light"] .st-pbutton:focus > .st-pbutton-in { background: #16181b; color: #ffffff; }
@@ -409,12 +400,10 @@ label.st-field { cursor: text; }
 .st-progress.flat > i { background: rgb(var(--st-ink-rgb)); }
 
 /* ===================================================================================================================
- * Older base classes the current screens still use (.rail, .row, .btn, .seg, the virtual list). Screen agents move
+ * Older base classes the current screens still use (.row, .btn, .seg, the virtual list). Screen agents move
  * their screens to the st-* classes above; these stay until nothing uses them.
  * =================================================================================================================== */
-.rail { position: absolute; left: 0; top: 0; bottom: 0; width: 120px; background: var(--panel); display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 48px; }
 .row:focus, .btn:focus { background: var(--focus-fill); color: var(--focus-text); outline: none; }
-.row, .btn { transition: background-color 120ms linear, color 120ms linear; }
 
 .row { display: flex; align-items: center; gap: 24px; height: 84px; padding: 0 28px; border-radius: var(--st-r-focus); color: var(--text); font-size: 28px; font-weight: 600; outline: none; border: 0; background: none; width: 100%; text-align: left; cursor: pointer; }
 .row .sub { color: var(--muted); font-size: 22px; font-weight: 500; }
@@ -430,7 +419,7 @@ label.st-field { cursor: text; }
 /* A row the edge of its list would cut in half (edges.ts). */
 .edge-cut { opacity: 0 !important; transition: none !important; pointer-events: none; }
 .vlist { position: relative; overflow: hidden; }
-.vinner { position: relative; height: 100%; transition: transform 140ms cubic-bezier(.2, 0, 0, 1); will-change: transform; }
+.vinner { position: relative; height: 100%; transition: transform 140ms cubic-bezier(.2, 0, 0, 1); }
 .vrow { position: absolute; left: 0; top: 0; right: 0; }
 
 /* Light theme, weak eyes: a focused button turns dark with a double ring (white gap, dark line), so where the focus is
@@ -439,7 +428,7 @@ label.st-field { cursor: text; }
 :root[data-theme="light"] .st-button:focus { background: #121212; color: #ffffff; box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #121212; }
 :root[data-theme="light"] .st-pbutton-in { box-shadow: inset 0 0 0 2px rgba(18, 18, 18, 0.35); }
 :root[data-theme="light"] .st-pbutton.primary > .st-pbutton-in { background: #121212; color: #ffffff; box-shadow: none; }
-:root[data-theme="light"] .st-pbutton:focus > .st-pbutton-in { background: #121212; color: #ffffff; box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #121212; transform: scale(1.06); }
+:root[data-theme="light"] .st-pbutton:focus > .st-pbutton-in { background: #121212; color: #ffffff; box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #121212; }
 
 /* ===== Compact layout and touch (see docs/responsive.md) ===== */
 /* The window itself: no stage, no scale, no scroll; it follows the software keyboard (the window shrinks, as Android does with adjustResize). */
@@ -459,8 +448,9 @@ label.st-field { cursor: text; }
 :root[data-layout="compact"] .st-popup-eyebrow { font-size: 12px; }
 :root[data-layout="compact"] .st-popup-body { font-size: var(--fs-body); }
 :root[data-layout="compact"] .st-popup-buttons { padding: 16px 16px 0; flex-wrap: wrap; }
-:root[data-layout="compact"] .st-sheet { width: 100%; min-width: 0; max-width: 480px; border-radius: var(--st-r-focus) 0 0 var(--st-r-focus); padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
-:root[data-layout="compact"][data-size="phone"] .st-sheet, :root[data-layout="compact"] .st-sheet.wide { max-width: 100%; border-radius: 0; }
+:root[data-layout="compact"] .st-sheet { padding: var(--safe-top) 0 var(--safe-bottom); align-items: center; }
+:root[data-layout="compact"] .st-sheet > * { width: 100%; max-width: 720px; }
+:root[data-layout="compact"] .st-sheet.wide > * { max-width: 100%; }
 :root[data-layout="compact"] .st-menu { max-height: 100%; }
 /* Anything a finger taps is at least --touch-min high. */
 :root[data-layout="compact"] .st-button, :root[data-layout="compact"] .st-button.sm, :root[data-layout="compact"] .st-tool, :root[data-layout="compact"] .st-search { min-height: var(--touch-min); height: auto; }
@@ -491,7 +481,6 @@ html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
   --st-danger: inherit; --st-accent: inherit; --st-on-accent: inherit;
   color: var(--st-text);
 }
-:root[data-input="touch"] .st-button:focus, :root[data-input="touch"] .st-pbutton:focus > .st-pbutton-in { transform: none; }
 /* The few controls that have a slab at rest keep it. */
 :root[data-input="touch"] .st-button:focus:not(.st-lit) { background-color: var(--st-control); }
 :root[data-input="touch"] .st-tool.boxed:focus:not(.st-lit) { background-color: var(--st-control-solid); }
@@ -575,7 +564,7 @@ button.card-stop:focus { background: rgba(255, 255, 255, .10); box-shadow: inset
 /* Phone and tablet: "to the top" over the list's lower right corner; it fades and rises in once the list is a screen
    and a half down, and goes the same way at the top. */
 .vlist-top { position: absolute; right: 14px; bottom: 14px; z-index: 3; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
-  border: 0; border-radius: var(--st-r-focus); background: var(--st-control-solid, #303336); color: var(--st-text, #fff); box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+  border: 0; border-radius: var(--st-r-focus); background: var(--st-control-solid, #303336); color: var(--st-text, #fff); box-shadow: 0 0 0 1px rgba(var(--st-ink-rgb), 0.16);
   opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; cursor: pointer; }
 .vlist-top.on { opacity: 1; transform: none; pointer-events: auto; }
 .vlist-top:active { transform: scale(.94); }

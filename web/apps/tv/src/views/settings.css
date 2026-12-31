@@ -175,15 +175,12 @@
 .hlp-topic { padding: 22px 16px 8px; font-size: 22px; font-weight: 800; color: var(--st-text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hlp-layer { z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--st-scrim);
-  --st-accent: var(--st-blue); --st-on-accent: #ffffff; --st-accent-on-plate: var(--st-blue);
-  animation: hlp-fade 220ms var(--st-ease) both; }
-@keyframes hlp-fade { from { opacity: 0; } to { opacity: 1; } }
-/* 1240 wide, radius 30, 40 inside, never closer than 40 to the screen's edge; grows from 0.94 as it fades in. Popup size and popup text size apply. */
+  --st-accent: var(--st-blue); --st-on-accent: #ffffff; --st-accent-on-plate: var(--st-blue); }
+/* 1240 wide, radius 30, 40 inside, never closer than 40 to the screen's edge. Popup size and popup text size apply. */
 /* 2.5.7: the answer's window in the middle of the screen: the question with ✕, then the text, 26 px, scrolled by ▲ ▼. */
 .hlp-card { --fs: var(--fs-popup, 1); --tl: var(--tl-popup, 1); --ic: var(--ic-popup, 1); zoom: var(--popup-zoom, 1); display: flex; flex-direction: column; width: 1180px; max-width: calc(100% - 80px);
   max-height: calc(100% - 120px); padding: 40px 44px 44px; border-radius: var(--st-r-focus); background: var(--st-page);
-  box-shadow: var(--st-card-shadow); font-family: var(--st-font); animation: hlp-grow 220ms var(--st-ease) both; }
-@keyframes hlp-grow { from { transform: scale(0.94); } to { transform: none; } }
+  box-shadow: var(--st-card-shadow); font-family: var(--st-font); animation: st-come 140ms var(--st-ease) backwards; }
 .hlp-head { flex: none; display: flex; align-items: flex-start; margin-bottom: 26px; }
 .hlp-title { flex: 1 1 0%; min-width: 0; font-size: 34px; font-weight: 800; line-height: 1.25; color: var(--st-text); }
 button.hlp-close { flex: none; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: -6px -8px 0 24px;
@@ -280,9 +277,9 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .src-go:focus { background: var(--st-blue); color: var(--st-on-blue); }
 /* One colour window for the accent and the focus highlight (ColorWindow.tsx, Android ColorPickerPopup): solid. */
 .cw-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
-  background: var(--st-scrim); animation: st-fade-in var(--st-popup-ms) linear both; }
+  background: var(--st-scrim); }
 .cw { width: 1120px; padding: 32px 36px 30px; box-sizing: border-box; border-radius: var(--st-r-focus); background: var(--st-card-fill);
-  color: var(--st-text); font-family: var(--st-font); box-shadow: var(--st-card-shadow); }
+  color: var(--st-text); font-family: var(--st-font); box-shadow: var(--st-card-shadow); animation: st-come 140ms var(--st-ease) backwards; }
 .cw-title { font-size: 36px; font-weight: 800; letter-spacing: -.5px; margin-bottom: 24px; }
 .cw-main { display: flex; align-items: flex-start; }
 .cw-grid { flex: none; width: 590px; display: flex; flex-wrap: wrap; justify-content: flex-start; }
@@ -305,7 +302,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
   background: linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00); }
 .cw-sv:focus, .cw-hue:focus { box-shadow: 0 0 0 4px var(--st-focus-plate, #fff); }
 .cw-sv.editing, .cw-hue.editing { box-shadow: 0 0 0 4px var(--st-blue); }
-.cw-knob { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 1px 6px rgba(0, 0, 0, .5); pointer-events: none; }
+.cw-knob { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(0, 0, 0, .5); pointer-events: none; }
 .cw-hue .cw-knob { top: 50%; }
 .cw-hint { margin-top: 18px; font-size: 18px; line-height: 1.4; color: var(--st-muted); }
 .cw-bottom { display: flex; align-items: center; margin-top: 28px; }
@@ -390,3 +387,24 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-trow { -webkit-user-select: none; user-select: none; }
 /* The accent's name is written in the accent itself; on the focused row in the row's ink. */
 .st-focusable:focus .set-hex, .srow:focus .set-hex { color: inherit !important; }
+@supports not (position: sticky) { .hlp-card, .cw { animation: none; } }
+/* Settings in two columns (settingsColumns.ts, Android SettingsColumns.kt): the sections 560 from 128, their page from 760, up to 1040 wide. */
+.st-sheet.cols { display: block; padding: 0; }
+.st-sheet.cols > .set-sections, .st-sheet.cols > .set-beside { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; }
+.st-sheet.cols > .set-sections { left: 128px; width: 560px; }
+.st-sheet.cols .hlp-topic { padding-left: 30px; }
+.st-sheet.cols > .set-beside { left: 760px; right: 64px; width: auto; max-width: 1040px; }
+.set-sections > .st-sheet-body { position: relative; }
+.st-line.open:not(:focus) { background: var(--st-marked); border-radius: var(--st-r-focus); }
+/* Its rows are on the right, not opened yet: under the remote the plate says so, a mouse and a finger leave none. */
+:root[data-layout][data-input="mouse"] .st-sheet.cols .set-sections .st-line[data-shown]:not(:focus), :root[data-layout][data-input="touch"] .st-sheet.cols .set-sections .st-line[data-shown] { background: var(--st-marked); border-radius: var(--st-r-focus); }
+/* A tablet lying on its side: both columns in its own sizes, each scrolled by the finger on its own. */
+:root[data-layout="compact"] .st-sheet.cols > .set-sections { left: var(--safe-left); width: 36%; max-width: 400px; }
+:root[data-layout="compact"] .st-sheet.cols > .set-beside { left: 36%; right: var(--safe-right); max-width: 720px; }
+:root[data-layout="compact"] .st-sheet.cols .st-sheet-head > .st-sheet-title { line-height: 44px; }
+:root[data-layout="compact"] .st-sheet.cols .st-line.open { background: var(--st-marked); }
+@media (min-width: 1112px) { :root[data-layout="compact"] .st-sheet.cols > .set-beside { left: 400px; } }
+/* A section before it is opened: its rows as its page has them, nothing to land on. A mouse and a finger scroll it. */
+:root[data-input="mouse"] .set-peek-rows, :root[data-input="touch"] .set-peek-rows { overflow-x: hidden; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.set-peek { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; cursor: pointer; }
+.set-peek-rows { flex: 1 1 0%; min-height: 0; padding: 12px 0; overflow: hidden; }

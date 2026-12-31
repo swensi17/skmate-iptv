@@ -1,5 +1,7 @@
 import { NO_BUFFER_S } from "@skmate/player/src/least";
 import { applyMotion, readMsx, setChNavConfig, setStageZoom, TV_WORDS, type MotionSetting } from "@skmate/ui";
+import { applyDeviceLook } from "../platform/look";
+import { motionRough } from "../platform/smooth";
 import { OLD_TV } from "../platform/oldTv";
 import { contrast, inkOn, legible } from "./contrast";
 import { applyLook, fontStack, setVar } from "./look";
@@ -304,8 +306,10 @@ const KEY = "skmate.settings.v1";
 const DAYS_KEY = "skmate.guideDays2932";
 /** A TV of 2017 and 2018 (Tizen 3 and 4, webOS 3 and 4: Chromium before 60): a week of guide for a large list is minutes of its one thread. */
 export const slowTv = (ua: string = typeof navigator === "undefined" ? "" : navigator.userAgent ?? ""): boolean => /tizen|web0s|webos/i.test(ua) && Number(/Chrome\/(\d+)/.exec(ua)?.[1] ?? 99) < 60;
-/** Days of guide such a TV begins with; Settings › days of guide gives more. */
-const SLOW_TV_DAYS = 2, WEEK = 7;
+/** Days of guide such a TV begins with: a weekend without the TV still leaves something to show. Settings › days of guide gives more. */
+const SLOW_TV_DAYS = 3, WEEK = 7;
+/** The days are the few a slow TV begins with, not the week it had. */
+export const fewDays = (days: number): boolean => slowTv() && days === SLOW_TV_DAYS;
 
 export const DEFAULTS: Settings = {
   theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
@@ -484,7 +488,8 @@ export function load(): Settings {
     // Once, as a saved 7 cannot be told from the usual one: the days chosen after this hold, a week too.
     if (!OLD_TV && stored && slowTv() && localStorage.getItem(DAYS_KEY) === null) {
       try { localStorage.setItem(DAYS_KEY, "1"); } catch { /* no storage */ }
-      if (got.guideDays === WEEK) { got = { ...got, guideDays: SLOW_TV_DAYS }; save(got); }
+      // Not where the mark did not stay: there it would come at every start and undo the viewer's own week.
+      if (localStorage.getItem(DAYS_KEY) !== null && got.guideDays === WEEK && got.epgEvery !== 0) { got = { ...got, guideDays: SLOW_TV_DAYS }; save(got); }
     }
     // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.
     let out = got;
@@ -512,6 +517,8 @@ const ONCE = [COLUMNS_RESET_KEY, PREVIEW_RESET_KEY, "skmate.dwell276", "skmate.o
 export function save(s: Settings): void {
   // Settings kept for the first time: there are no old defaults in them, and the second start must not undo what the viewer chose.
   try { if (localStorage.getItem(KEY) === null) for (const k of ONCE) localStorage.setItem(k, "1"); } catch { /* no storage */ }
+  // Days other than the kept ones are the viewer's choice: marked, so that it holds in a copy put on another TV as well.
+  try { const old = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Settings> | null; if (old && old.guideDays !== undefined && old.guideDays !== s.guideDays) localStorage.setItem(DAYS_KEY, "1"); } catch { /* no storage */ }
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* the setting just does not persist */ }
 }
 
@@ -560,7 +567,8 @@ export function applyAll(s: Settings, throttled: boolean): void {
   setVar(root, "--st-blue", hue);
   setVar(root, "--st-blue-rgb", hue ? rgbOf(hue) : null);
   if (hue) root.setAttribute("data-hue", ""); else root.removeAttribute("data-hue");
-  applyMotion(s.motion, throttled);
+  applyMotion(s.motion, throttled || motionRough()); // found out on an earlier day: off from the first frame
+  applyDeviceLook(root);
   // Remote buttons: the list paging keys (CH+/CH-, rewind/forward) follow Settings › Remote buttons in every list.
   setChNavConfig({ enabled: s.chNav, up: s.chNavUp, down: s.chNavDown });
   // settings functions (Android): fonts, popup size, animation speed, focus highlight colour (state/look.ts).

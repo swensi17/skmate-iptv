@@ -20,6 +20,7 @@ import { readyStreams } from "./state/streamLibrary";
 import { loadGuideView, loadWizard } from "./views/screens";
 import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
+import { openMotion } from "./platform/smooth";
 import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
 import { keepSpare } from "./state/fetchPlaylist";
@@ -65,6 +66,7 @@ installOtaCare();
 installPictureFallback();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => {
+  openMotion(); // whether the animations go here at all
   // The theme, the sizes and the colours before the first frame, not after it: the whole page was styled twice.
   try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
   setHaptics(load().haptics !== false);

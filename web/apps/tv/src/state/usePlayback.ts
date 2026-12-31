@@ -1,5 +1,6 @@
 import { leaveSecure } from "../platform/msxPlain";
 import { note } from "./journal";
+import { busy } from "../platform/smooth";
 import { isUnder, lies, under } from "./underPicture";
 import { cameThrough, canTake, give, lostOnTheWay, runs, take, want } from "./handOver";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
@@ -169,6 +170,7 @@ export function usePlayback(
   mirrors: readonly Channel[] = [],
 ) {
   const [state, setState] = useState<PlayState>(() => (o.takes && canTake(channel.url) ? "playing" : "loading"));
+  useEffect(() => (state === "loading" ? busy("channel") : undefined), [state, channel.url]);
   const [engine, setEngine] = useState<string | null>(null);
   /** The channel [state] and [engine] speak of: at the first draw of the next one they are still the last one's. */
   const about = useRef(channel.url);
