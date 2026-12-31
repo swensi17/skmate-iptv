@@ -29,7 +29,7 @@ export async function lab({ dist, set = {}, seedExtra = "", N = 300, cpu = 6, po
     if (p === "/films.m3u") { s.writeHead(200, C); return s.end(FILMS(port)); }
     if (p.startsWith("/poster/")) { n.logos++; return setTimeout(() => { s.writeHead(200, { ...C, "Content-Type": "image/png", "Cache-Control": "max-age=864000" }); s.end(POSTERS[parseInt(p.slice(8)) % 24]); }, 60); }
     if (p.startsWith("/v/")) { const F = process.env.CLIP, z = fs.statSync(F).size, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ""); const a = m ? +m[1] : 0, b = m && m[2] ? +m[2] : z - 1; s.writeHead(m ? 206 : 200, { ...C, "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Content-Length": b - a + 1, "Content-Range": `bytes ${a}-${b}/${z}` }); return fs.createReadStream(F, { start: a, end: b }).pipe(s); }
-    if (p === "/g.xml") { n.gid.push(Date.now()); s.writeHead(200, { ...C, "Last-Modified": new Date(n.stamp).toUTCString() }); return s.end(q.method === "HEAD" ? "" : g); }
+    if (p === "/g.xml") { n.gid.push(Date.now()); s.writeHead(200, { ...C, "Cache-Control": "no-cache", "Last-Modified": new Date(n.stamp).toUTCString() }); return s.end(q.method === "HEAD" ? "" : g); }
     if (p.startsWith("/tm/")) { s.writeHead(200, { ...C, "Content-Type": "application/json" }); return s.end(JSON.stringify(tmdb("http://x" + q.url.slice(3)))); }
     if (p.startsWith("/logo/")) { n.logos++; return setTimeout(() => { s.writeHead(200, { ...C, "Content-Type": "image/png", "Cache-Control": "max-age=864000" }); s.end(pics[parseInt(p.slice(6)) % 24]); }, 40); }
     if (p.startsWith("/live/")) { n.live.push(+p.slice(6)); const F = process.env.CLIP; s.writeHead(200, { ...C, "Content-Type": /webm$/.test(F) ? "video/webm" : "video/mp4" }); return fs.createReadStream(F).pipe(s); }
