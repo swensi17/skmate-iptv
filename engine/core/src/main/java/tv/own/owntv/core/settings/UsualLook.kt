@@ -20,38 +20,38 @@ import tv.own.owntv.core.theme.UiZoom
  */
 internal object UsualLook {
     /** Null: usually not stored at all. */
-    val values: Map<Preferences.Key<*>, Any?> = mapOf(
-        Keys.FOCUS_HIGHLIGHT to "",
-        Keys.FOCUS_HIGHLIGHT_WIDTH to FOCUS_WIDTH_DP,
-        Keys.THEME_MODE to ThemeMode.SYSTEM.name,
-        Keys.ACCENT to AccentColor.INK.name,
-        Keys.ACCENT_CUSTOM to "",
-        Keys.UI_ZOOM_PCT to UiZoom.DEFAULT,
-        Keys.FONT_SIZE_PCT to UiFontScale.DEFAULT,
-        Keys.POPUP_FONT_SIZE_PCT to PopupFontScale.DEFAULT,
-        Keys.POPUP_SIZE_PCT to PopupSizeScale.DEFAULT,
-        Keys.MAIN_FONT_FAMILY to AppFontFamily.PLUS_JAKARTA_SANS.name,
-        Keys.POPUP_FONT_FAMILY to AppFontFamily.PLUS_JAKARTA_SANS.name,
+    val values: Map<Preferences.Key<*>, Any?> = buildMap {
+        put(Keys.FOCUS_HIGHLIGHT, "")
+        put(Keys.FOCUS_HIGHLIGHT_WIDTH, FOCUS_WIDTH_DP)
+        put(Keys.THEME_MODE, ThemeMode.SYSTEM.name)
+        put(Keys.ACCENT, AccentColor.INK.name)
+        put(Keys.ACCENT_CUSTOM, "")
+        put(Keys.UI_ZOOM_PCT, UiZoom.DEFAULT)
+        put(Keys.FONT_SIZE_PCT, UiFontScale.DEFAULT)
+        put(Keys.POPUP_FONT_SIZE_PCT, PopupFontScale.DEFAULT)
+        put(Keys.POPUP_SIZE_PCT, PopupSizeScale.DEFAULT)
+        put(Keys.MAIN_FONT_FAMILY, AppFontFamily.PLUS_JAKARTA_SANS.name)
+        put(Keys.POPUP_FONT_FAMILY, AppFontFamily.PLUS_JAKARTA_SANS.name)
         // The picture's file stays, so its path among the kept values still leads to it.
-        Keys.BG_IMAGE_PATH to "",
-        Keys.BG_STYLE to BackgroundStyle.STAGE.name,
-        Keys.BG_LOOK to null,
-        Keys.BG_DIM to null,
-        Keys.BG_BLUR to null,
-        Keys.BG_ACCENT_LIGHT to null,
-        Keys.GLASS_SCOPE to GlassConfig.ON_BITS,
-        Keys.GLASS_ALPHA to SettingsRepository.GLASS_ALPHA_DEFAULT_PCT,
-        Keys.AMBIENT_GLOW_ENABLED to false,
-        Keys.AMBIENT_GLOW_PULSE to true,
-        Keys.FESTIVE to false,
-        Keys.ANIMATION_LEVEL to AnimationLevel.FULL.name,
-        Keys.LIST_LOGO_SCALE to LIST_LOGO_DEFAULT,
-        Keys.DESIGN to SettingsRepository.Design.SKMATE.name,
-        Keys.NAV_STYLE to SettingsRepository.NavStyle.DOCKED.name,
-        Keys.NAV_SIZE to SettingsRepository.NavSize.COMPACT.name,
-        Keys.NAV_LENGTH to SettingsRepository.NavLength.FIT.name,
-        Keys.NAV_WIDEN to null,
-    )
+        put(Keys.BG_IMAGE_PATH, "")
+        put(Keys.BG_STYLE, BackgroundStyle.STAGE.name)
+        put(Keys.BG_LOOK, null)
+        put(Keys.BG_DIM, null)
+        put(Keys.BG_BLUR, null)
+        put(Keys.BG_ACCENT_LIGHT, null)
+        put(Keys.GLASS_SCOPE, GlassConfig.ON_BITS)
+        put(Keys.GLASS_ALPHA, SettingsRepository.GLASS_ALPHA_DEFAULT_PCT)
+        put(Keys.AMBIENT_GLOW_ENABLED, false)
+        put(Keys.AMBIENT_GLOW_PULSE, true)
+        put(Keys.FESTIVE, false)
+        put(Keys.ANIMATION_LEVEL, AnimationLevel.FULL.name)
+        put(Keys.LIST_LOGO_SCALE, LIST_LOGO_DEFAULT)
+        put(Keys.DESIGN, SettingsRepository.Design.SKMATE.name)
+        put(Keys.NAV_STYLE, SettingsRepository.NavStyle.DOCKED.name)
+        put(Keys.NAV_SIZE, SettingsRepository.NavSize.COMPACT.name)
+        put(Keys.NAV_LENGTH, SettingsRepository.NavLength.FIT.name)
+        put(Keys.NAV_WIDEN, null)
+    }
 
     /**
      * What is stored now and is not the usual value, by name. Read past the keys' types: a number of another type

@@ -12,43 +12,43 @@ import tv.own.owntv.core.settings.SettingsRepository.Keys
 /** After crashes at the start every choice of the look goes back, and nothing else does. */
 class UsualLookTest {
     /** Something else than the usual value, for every key of the look. */
-    private val others: Map<Preferences.Key<*>, Any> = mapOf(
-        Keys.FOCUS_HIGHLIGHT to "#FF8800",
-        Keys.FOCUS_HIGHLIGHT_WIDTH to 1,
-        Keys.THEME_MODE to "LIGHT",
-        Keys.ACCENT to "TEAL",
-        Keys.ACCENT_CUSTOM to "#52DBC8",
-        Keys.UI_ZOOM_PCT to 120,
-        Keys.FONT_SIZE_PCT to 130,
-        Keys.POPUP_FONT_SIZE_PCT to 130,
-        Keys.POPUP_SIZE_PCT to 130,
-        Keys.MAIN_FONT_FAMILY to "SYSTEM_SANS",
-        Keys.POPUP_FONT_FAMILY to "SYSTEM_SANS",
-        Keys.BG_IMAGE_PATH to "/data/picture.jpg",
-        Keys.BG_STYLE to "PICTURE",
-        Keys.BG_LOOK to "DARK",
-        Keys.BG_DIM to 70,
-        Keys.BG_BLUR to 20,
-        Keys.BG_ACCENT_LIGHT to true,
-        Keys.GLASS_SCOPE to 0,
-        Keys.GLASS_ALPHA to 80,
-        Keys.AMBIENT_GLOW_ENABLED to true,
-        Keys.AMBIENT_GLOW_PULSE to false,
-        Keys.FESTIVE to true,
-        Keys.ANIMATION_LEVEL to "OFF",
-        Keys.LIST_LOGO_SCALE to 130,
-        Keys.DESIGN to "DRM",
-        Keys.NAV_STYLE to "FLOATING",
-        Keys.NAV_SIZE to "WIDE",
-        Keys.NAV_LENGTH to "FULL",
-        Keys.NAV_WIDEN to "OFF",
-    )
+    private val others: Map<Preferences.Key<*>, Any> = buildMap {
+        put(Keys.FOCUS_HIGHLIGHT, "#FF8800")
+        put(Keys.FOCUS_HIGHLIGHT_WIDTH, 1)
+        put(Keys.THEME_MODE, "LIGHT")
+        put(Keys.ACCENT, "TEAL")
+        put(Keys.ACCENT_CUSTOM, "#52DBC8")
+        put(Keys.UI_ZOOM_PCT, 120)
+        put(Keys.FONT_SIZE_PCT, 130)
+        put(Keys.POPUP_FONT_SIZE_PCT, 130)
+        put(Keys.POPUP_SIZE_PCT, 130)
+        put(Keys.MAIN_FONT_FAMILY, "SYSTEM_SANS")
+        put(Keys.POPUP_FONT_FAMILY, "SYSTEM_SANS")
+        put(Keys.BG_IMAGE_PATH, "/data/picture.jpg")
+        put(Keys.BG_STYLE, "PICTURE")
+        put(Keys.BG_LOOK, "DARK")
+        put(Keys.BG_DIM, 70)
+        put(Keys.BG_BLUR, 20)
+        put(Keys.BG_ACCENT_LIGHT, true)
+        put(Keys.GLASS_SCOPE, 0)
+        put(Keys.GLASS_ALPHA, 80)
+        put(Keys.AMBIENT_GLOW_ENABLED, true)
+        put(Keys.AMBIENT_GLOW_PULSE, false)
+        put(Keys.FESTIVE, true)
+        put(Keys.ANIMATION_LEVEL, "OFF")
+        put(Keys.LIST_LOGO_SCALE, 130)
+        put(Keys.DESIGN, "DRM")
+        put(Keys.NAV_STYLE, "FLOATING")
+        put(Keys.NAV_SIZE, "WIDE")
+        put(Keys.NAV_LENGTH, "FULL")
+        put(Keys.NAV_WIDEN, "OFF")
+    }
 
     @Test
     fun `each choice goes back by itself and is told before it goes`() {
         assertEquals("a value for every key", UsualLook.values.keys, others.keys)
         for ((key, other) in others) {
-            val prefs = stored(key to other)
+            val prefs = stored(mapOf(Pair(key, other)))
             assertEquals(key.name, mapOf(key.name to other), UsualLook.chosen(prefs))
             UsualLook.putBack(prefs)
             assertEquals(key.name, UsualLook.values[key], prefs.byName()[key.name])
@@ -61,7 +61,7 @@ class UsualLookTest {
         assertTrue(UsualLook.chosen(mutablePreferencesOf()).isEmpty())
         for ((key, usual) in UsualLook.values) {
             if (usual == null) continue
-            assertTrue(key.name, UsualLook.chosen(stored(key to usual)).isEmpty())
+            assertTrue(key.name, UsualLook.chosen(stored(mapOf(Pair(key, usual)))).isEmpty())
         }
     }
 
@@ -75,24 +75,24 @@ class UsualLookTest {
 
     @Test
     fun `profiles, playlists, codes and the player stay`() {
-        val own = mapOf<Preferences.Key<*>, Any>(
-            Keys.ACTIVE_PROFILE to 3L,
-            Keys.DEFAULT_SOURCE to 7L,
-            Keys.ADULT_LOCK to true,
-            Keys.ADULT_PIN to "hash",
-            Keys.HIDDEN_SOURCES to "{}",
-            Keys.TRUSTED_SOURCES to "{}",
-            Keys.NAV_MENU_HIDDEN to setOf("MOVIES"),
-            Keys.PLAYER_CLOCK to true,
-        )
-        val prefs = stored(*own.entries.map { it.key to it.value }.toTypedArray(), Keys.FOCUS_HIGHLIGHT_WIDTH to 1)
+        val own = buildMap<Preferences.Key<*>, Any> {
+            put(Keys.ACTIVE_PROFILE, 3L)
+            put(Keys.DEFAULT_SOURCE, 7L)
+            put(Keys.ADULT_LOCK, true)
+            put(Keys.ADULT_PIN, "hash")
+            put(Keys.HIDDEN_SOURCES, "{}")
+            put(Keys.TRUSTED_SOURCES, "{}")
+            put(Keys.NAV_MENU_HIDDEN, setOf("MOVIES"))
+            put(Keys.PLAYER_CLOCK, true)
+        }
+        val prefs = stored(own + Pair(Keys.FOCUS_HIGHLIGHT_WIDTH, 1))
         UsualLook.putBack(prefs)
         assertEquals(own.mapKeys { it.key.name } + (Keys.FOCUS_HIGHLIGHT_WIDTH.name to 2), prefs.byName())
         assertNull(prefs[Keys.FOCUS_HIGHLIGHT])
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun stored(vararg values: Pair<Preferences.Key<*>, Any>) = mutablePreferencesOf().apply {
+    private fun stored(values: Map<Preferences.Key<*>, Any>) = mutablePreferencesOf().apply {
         for ((key, value) in values) set(key as Preferences.Key<Any>, value)
     }
 
