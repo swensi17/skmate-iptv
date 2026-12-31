@@ -93,6 +93,21 @@ class SteadyClockTest {
     }
 
     @Test
+    fun `subtitles silent at the joint come back with the picture`() {
+        val words = clock.Track()
+        play(0, 30_000)
+        assertEquals(30_000L, ms(words, 30_000))
+        play(30_000, 60_000)
+        play(0, 40_000)
+        // Later in the piece than they fell silent, and by a little only.
+        assertEquals(ms(picture, 40_000), ms(words, 40_000))
+        play(40_000, 60_000)
+        play(0, 42_000)
+        assertEquals(ms(picture, 42_000), ms(words, 42_000))
+        assertEquals("the words are no jump", 2, jumps.size)
+    }
+
+    @Test
     fun `a stream read from another place starts over`() {
         play(0, 60_000)
         play(0, 1_000)
