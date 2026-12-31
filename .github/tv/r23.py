@@ -1716,7 +1716,8 @@ def ramka():
     for v in (0,3,99): store('focus_highlight_width',v); go_on(); time.sleep(6); fell(f'odd width {v}')
     long('focus_highlight_width',1); go_on(); time.sleep(8); fell('the width kept as a long')
     say('RAMKA',tag,'crashed:',[a for a,b in res if b] or 'none','of',len(res)); ok('nothing crashed',not any(b for _,b in res))
-def ramka3():
+def ramka4(): ramka3(only=True)
+def ramka3(only=False):
     # the published 2.9.33 over a 2.9.32 that went down: the start, the colour changed by the remote, a backup with its own colour, the guide
     import zipfile
     tag=os.environ.get('TV','x'); res=[]; CP=f'{D}/files/kopiya'
@@ -1738,8 +1739,8 @@ def ramka3():
     def restore(w,hx,width):
         json.dump({'version':25,'sections':['SETTINGS'],'settings':{'focus_highlight_color':hx,'focus_highlight_width':width}},open('backup.json','w'))
         zipfile.ZipFile('ramka.own','w').write('backup.json'); sh(f'mkdir -p {CP}'); adb('push','ramka.own',f'{CP}/ramka.own'); o=sh(f'stat -c %U:%G {D}'); sh(f'chown -R {o} {CP}; restorecon -R {CP}')
-        long('last_backup_at',int(time.time()*1000)); store('last_backup_path',f'{CP}/ramka.own'); goto(SET); key(*[19]*15,wait=.3); press('^Резервн',12); time.sleep(3)
-        a=press('^ramka',15); time.sleep(4); png('kopiya-'+w); b=press('^Восстановить$|^Восстановить[|]$',10); time.sleep(8); png('kopiya-posle-'+w); bad=fell(w+': the backup restored')
+        long('last_backup_at',int(time.time()*1000)); store('last_backup_path',f'{CP}/ramka.own'); goto(SET); key(*[19]*15,wait=.3); to('^Резервн'); key(23,wait=5); png('kopiya-stranica-'+w)
+        a=press('^ramka',15); time.sleep(4); see('^Что восстановить',4) or key(23,wait=4); png('kopiya-'+w); b=press('^Восстановить$|^Восстановить[|]$',10); time.sleep(8); png('kopiya-posle-'+w); bad=fell(w+': the backup restored')
         c=(kept('focus_highlight_color'),kept('focus_highlight_width')); say('KOPIYA',tag,w,'found',a,'pressed',b,'stored',c); return bad,c
     fresh(U+'rich.m3u'); time.sleep(30); sh('logcat -b crash -c; logcat -c'); flag('update_check_on_start',False); store('theme_mode','DARK')
     say('before',sh(f'dumpsys package {P} | grep -E "versionName"'))
@@ -1748,13 +1749,15 @@ def ramka3():
     store('focus_highlight_width',1); store('focus_highlight_color',''); down=walk('old, thin'); ok('2.9.32 went down before the update',down); res.clear()
     say('over it',adb('install','-r','f/next.apk')); v=sh(f'dumpsys package {P} | grep -E "versionName"'); say('version',v); ok('the published 2.9.33 is in place',os.environ.get('WANT','2.9.33') in v,v); sh('logcat -b crash -c; logcat -c')
     ok('opens with the settings that closed it',not walk('over it, thin') and kept('focus_highlight_width')==1,kept('focus_highlight_width')); png('poverh')
-    # the colour by the remote: the popup stands on the first circle, the next ones are to the right
-    def popup(): goto(SET); key(*[19]*15,wait=.3); a=to('^Внешний вид','^Подсветка фокуса'); key(23,wait=4); return a
-    ok('the popup is there',popup()); png('cvet-0'); was=None
-    for n,want in ((1,'yellow'),(2,'white'),(3,'the third')):
-        key(22,wait=.6); key(23,wait=2.5); got=kept('focus_highlight_color'); png(f'cvet-{n}'); fell(f'colour by hand {n}'); ok(f'colour {n} is written at once',bool(got) and got!=was,want,got); was=got
-    ok('the button is there',press('^Использовать этот цвет',10)); time.sleep(3); png('cvet-gotov'); fell('colour kept'); ok('the colour stays after the button',kept('focus_highlight_color')==was,was)
-    bad=walk('own colour, new start'); png('cvet-novyy-start'); ok('and after a new start',not bad and kept('focus_highlight_color')==was,kept('focus_highlight_color'),was)
+    was=None
+    if not only:
+        # the colour by the remote: the popup stands on the first circle, the next ones are to the right
+        def popup(): goto(SET); key(*[19]*15,wait=.3); a=to('^Внешний вид','^Подсветка фокуса'); key(23,wait=4); return a
+        ok('the popup is there',popup()); png('cvet-0')
+        for n,want in ((1,'yellow'),(2,'white'),(3,'the third')):
+            key(22,wait=.6); key(23,wait=2.5); got=kept('focus_highlight_color'); png(f'cvet-{n}'); fell(f'colour by hand {n}'); ok(f'colour {n} is written at once',bool(got) and got!=was,want,got); was=got
+        ok('the button is there',press('^Использовать этот цвет',10)); time.sleep(3); png('cvet-gotov'); fell('colour kept'); ok('the colour stays after the button',kept('focus_highlight_color')==was,was)
+        bad=walk('own colour, new start'); png('cvet-novyy-start'); ok('and after a new start',not bad and kept('focus_highlight_color')==was,kept('focus_highlight_color'),was)
     bad,c=restore('new','#F5B400',4); ok('the backup gives its own colour and width',c==('#F5B400',4),c); ok('no crash with it',not bad and not walk('after the backup')); start(); key(20,20,wait=1); png('kopiya-spisok')
     # the guide with the frame
     start(); time.sleep(4); a=press('^Вид телегида',12); time.sleep(8); key(20,20,22,wait=1); png('telegid'); fell('guide'); key(22,22,20,wait=1); png('telegid-2'); fell('guide, further'); ok('the guide is there',a)
