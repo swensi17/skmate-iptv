@@ -413,8 +413,8 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/setup/SetupViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="70" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="84" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="71" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="85" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt">
         <error line="3" column="1" source="standard:import-ordering" />
