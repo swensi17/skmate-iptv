@@ -2,7 +2,7 @@ name: Web (webOS / Tizen)
 on: { push: { branches: [ proverka-33-ploskiy ] } }
 jobs:
   gid:
-    strategy: { fail-fast: false, matrix: { m: [ prof, novyi-5000 ] } }
+    strategy: { fail-fast: false, matrix: { m: [ novyi-5000 ] } }
     runs-on: ubuntu-latest
     timeout-minutes: 200
     env: { M: "${{ matrix.m }}" }
@@ -20,7 +20,7 @@ jobs:
           case $M in
             prof) cd apps/tv; npx vite build --minify false --outDir /tmp/s/d-prof > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; };;
             postery) b build; cp -r apps/tv/dist /tmp/s/d-posle;;
-            *) S=build; D=dist; [ $M = staryi-47 ] && S=build:old && D=dist-old; b $S; cp -r apps/tv/$D /tmp/s/d-posle; git checkout -q -f v2.9.32; b $S; cp -r apps/tv/$D /tmp/s/d-do;;
+            *) S=build; D=dist; [ $M = staryi-47 ] && S=build:old && D=dist-old; b $S; cp -r apps/tv/$D /tmp/s/d-posle; git checkout -q -f 7df000d41; b $S; cp -r apps/tv/$D /tmp/s/d-do;;
           esac; ls /tmp/s
       - name: старый движок
         if: startsWith(matrix.m, 'staryi')
