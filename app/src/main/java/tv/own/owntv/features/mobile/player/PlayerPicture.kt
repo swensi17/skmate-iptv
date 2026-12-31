@@ -37,6 +37,7 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 
 private const val SMALL_SUBTITLES = 0.6f
 private const val NETWORK_CHECK_MS = 2_000L
+private const val SILENT_MS = 10_000L
 
 /**
  * The picture itself, at whatever size it is given. The same call in every layout, so moving it never restarts the
@@ -62,14 +63,27 @@ internal fun PlayerPicture(playback: MobilePlayback, small: Boolean, waits: Bool
         if (playback.face == PlayFace.WAIT && error == null && !small) {
             if (waits && start?.isOver != false) OwnTVSpinner(Modifier.align(Alignment.Center), sizeDp = 44, color = Color.White)
             // Under the circle or the button that stands in its place.
-            if (withoutNetwork(atOnce = false)) {
-                Text(
-                    stringResource(R.string.player_error_title_internet), style = MobileType.Body, color = Color.White,
-                    modifier = Modifier.align(Alignment.Center).padding(top = 96.dp),
-                )
-            }
+            WaitWords(withoutNetwork(atOnce = false), playback.live, Modifier.align(Alignment.Center).padding(top = 96.dp))
         }
     }
+}
+
+/**
+ * Why the circle turns: no network, or a channel that has been silent for [SILENT_MS]. A channel that dropped is tried
+ * for minutes before it is given up, and all that time the circle said nothing. The tries go on under the words.
+ */
+@Composable
+internal fun WaitWords(isOffline: Boolean, isLive: Boolean, modifier: Modifier = Modifier) {
+    val isLong by produceState(false) {
+        delay(SILENT_MS)
+        value = true
+    }
+    val words = when {
+        isOffline -> R.string.player_error_title_internet
+        isLive && isLong -> R.string.player_error_title_signal
+        else -> return
+    }
+    Text(stringResource(words), modifier, style = MobileType.Body, color = Color.White)
 }
 
 /**
