@@ -12,7 +12,7 @@ const PREFIX = "skmate.";
 const CACHES = ["skmate.cache.", "skmate.epg.", "skmate.kino.v1", "skmate.kinoSeen."];
 
 /** Of this installation or this run (the update shell's builds, the journal, a pairing): never moved to another TV, never put back. */
-const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather", "skmate.hlsdebug"];
+const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather", "skmate.hlsdebug", "skmate.restoreLeft"];
 /** Set by how the app was opened here, the folder of logos, whose pictures stay on this device, and the look, which goes by the device. */
 const HERE = ["skmate.msx", "skmate.startplay", "skmate.logoFolder", LOOK_KEY, ROUGH_KEY];
 

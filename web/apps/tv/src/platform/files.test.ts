@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrange, canPickFiles, canPickFolder, EXTENSIONS, readPicture, sizeText, wanted, type FsEntry } from "./files";
+import { arrange, canPickFiles, canPickFolder, EXTENSIONS, isPacked, readPacked, readPicture, sizeText, wanted, type FsEntry } from "./files";
 
 const f = (name: string, dir = false): FsEntry => ({ name, path: name, dir });
 
@@ -33,6 +33,16 @@ describe("files", () => {
     expect(await readPicture(file("a.jpg", 3, { readBytes: () => [1, 2, 3] }) as never)).toBe("data:image/jpeg;base64,AQID");
     await expect(readPicture(file("a.png", 9e6, {}) as never)).rejects.toThrow("big");
     await expect(readPicture(file("a.png", 3, {}) as never)).rejects.toThrow();
+  });
+  it("shows the Android app's copy on a drive and reads it as bytes (#6655)", async () => {
+    expect(arrange([f("owntv-backup.own"), f("Skmate-backup.JSON"), f("photo.jpg")], EXTENSIONS.backup).map((e) => e.name)).toEqual(["owntv-backup.own", "Skmate-backup.JSON"]);
+    expect([isPacked("backup", "owntv-backup.own"), isPacked("backup", "a.json"), isPacked("playlist", "a.m3u")]).toEqual([true, false, false]);
+    const whole = Uint8Array.from({ length: 700_001 }, (_, i) => (i * 7) & 255);
+    const file = (read: (from: number, n: number) => object) => { let pos = 0; return { name: "a.own", fullPath: "a.own", isDirectory: false, fileSize: whole.length, listFiles() {}, readAsText() {}, openStream: (_: string, ok: (s: never) => void) => ok({ close() {}, ...read(0, 0), ...Object.fromEntries(Object.entries(read(0, 0)).map(([k]) => [k, (n: number) => { const r = (read(pos, n) as Record<string, () => unknown>)[k]!(); pos += n; return r; }])) } as never) }; };
+    const want = `data:application/octet-stream;base64,${Buffer.from(whole).toString("base64")}`;
+    expect(await readPacked(file((at, n) => ({ readBytes: () => Array.from(whole.slice(at, at + n)).map((b) => (b > 127 ? b - 256 : b)) })) as never)).toBe(want);
+    expect(await readPacked(file((at, n) => ({ readBase64: () => Buffer.from(whole.slice(at, at + n)).toString("base64") })) as never)).toBe(want);
+    await expect(readPacked({ ...file(() => ({})), fileSize: 0 } as never)).rejects.toThrow();
   });
   it("offers a file row in a browser", () => {
     expect(canPickFiles()).toBe(true);

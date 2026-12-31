@@ -13,7 +13,8 @@ import { canPickFiles } from "../platform/files";
 import { backKey } from "../platform/android";
 import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
-import { parseBackup, restoreBackup } from "../state/backup";
+import { restoreCopy, unableWhy } from "../state/androidBackup";
+import { TextEntry } from "./TextEntry";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { AVATAR_COUNT } from "../avatars";
 import { Avatar } from "./AvatarPicker";
@@ -525,10 +526,13 @@ export function Wizard(p: Props) {
     else naming.ask(freeName(t("plMine"), pl.store.list), (nm) => addFile("playlist.m3u", got.text, undefined, nm));
   };
   // Restore a backup (a browser or the Windows app): what the file holds replaces this TV's, then a clean start.
-  const pickBackup = async (_name: string, text: string): Promise<string | null> => {
-    const backup = parseBackup(text);
-    if (!backup) { setFailure(t("bkBad")); go("restoreFailed"); return null; }
-    if (restoreBackup(backup, localStorage) === 0) { setFailure(t("bkBad")); go("restoreFailed"); return null; }
+  // An Android copy saved with a password waits for it.
+  const [locked, setLocked] = useState<{ name: string; text: string; wrong: boolean } | null>(null);
+  const unlockLater = () => { setLocked(null); setTimeout(() => focusFirst(document, page === "choice" ? "sw-card-restore" : "sw-card-import"), 0); };
+  const pickBackup = async (name: string, text: string, password?: string): Promise<string | null> => {
+    const n = await restoreCopy(text, localStorage, password);
+    if (n === "password" || n === "wrong") { setLocked({ name, text, wrong: n === "wrong" }); return null; }
+    if (typeof n === "string") { setFailure(t(n === "unable" ? unableWhy() : "bkBad")); go("restoreFailed"); return null; }
     location.reload();
     return null;
   };
@@ -711,6 +715,8 @@ export function Wizard(p: Props) {
       </div>
 
       {backupPick.node}
+      {locked ? <TextEntry key={String(locked.wrong)} title={t("sa_setup_password")} hint={locked.wrong ? t("bkWrong") : locked.name} value="" type="password" onCancel={unlockLater}
+        onDone={(v, how) => { const l = locked; if (!v || how === "back") { unlockLater(); return; } setLocked(null); void pickBackup(l.name, l.text, v); }} /> : null}
       {naming.node}
       {syncOpen ? <SyncDialog onClose={() => setSyncOpen(false)} /> : null}
 

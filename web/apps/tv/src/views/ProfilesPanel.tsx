@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Popup, PopupButton, Presence, Toggle, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import type { ProfileBook } from "../state/scope";
+import { isLocked } from "../state/scope";
 import { SHeading, SIcon, SRow, Tag, useSheet, OverSheet } from "./SettingsKit";
 import { TextEntry } from "./TextEntry";
 
@@ -35,13 +36,13 @@ export function profileFace(x: Profile, inUse: boolean) {
     line: [
       inUse ? t("sa_settings_profile_in_use") : null,
       x.kids ? t("sa_settings_profile_kids") : null,
-      t(x.pinHash ? "sa_settings_profile_pin_lock" : "sa_settings_profile_no_lock"),
+      t(isLocked(x) ? "sa_settings_profile_pin_lock" : "sa_settings_profile_no_lock"),
     ].filter(Boolean).join(t("sa_content_epg_bits_separator")),
     end: (
       <span class="set-tags">
         {inUse ? <Tag tint text={t("sa_settings_profile_in_use").toUpperCase()} /> : null}
         {x.kids ? <Tag text={t("sa_profiles_kids_tag").toUpperCase()} /> : null}
-        {x.pinHash ? <Tag text={t("sa_profiles_pin").toUpperCase()} /> : null}
+        {isLocked(x) ? <Tag text={t("sa_profiles_pin").toUpperCase()} /> : null}
         {!inUse ? <span class="set-chev-icon"><SIcon name="CHEVRON" size={20} /></span> : null}
       </span>
     ),

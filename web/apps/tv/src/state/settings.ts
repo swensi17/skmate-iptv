@@ -512,7 +512,7 @@ export function load(): Settings {
 }
 
 /** The one-time changes of old defaults [load] makes. */
-const ONCE = [COLUMNS_RESET_KEY, PREVIEW_RESET_KEY, "skmate.dwell276", "skmate.oldMotion275", "skmate.snow281", "skmate.quickZoom280", DAYS_KEY];
+export const ONCE = [COLUMNS_RESET_KEY, PREVIEW_RESET_KEY, "skmate.dwell276", "skmate.oldMotion275", "skmate.snow281", "skmate.quickZoom280", DAYS_KEY];
 
 export function save(s: Settings): void {
   // Settings kept for the first time: there are no old defaults in them, and the second start must not undo what the viewer chose.

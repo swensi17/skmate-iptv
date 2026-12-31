@@ -33,7 +33,7 @@ import { useReminders } from "./state/useReminders";
 import { ProgrammeDialog, ReminderNote, ReminderPrompt } from "./views/Reminders";
 import { desktop, useFullScreen, useRecordingEnd } from "./state/desktop";
 import { Avatar, AvatarPicker } from "./views/AvatarPicker";
-import { addProfile, firstBook, loadBook, purgeProfile, removeProfile, renameProfile, saveBook, setAvatar, setKids, setPinHash, switchProfile, type ProfileBook } from "./state/scope";
+import { addProfile, firstBook, isLocked, loadBook, purgeProfile, removeProfile, renameProfile, saveBook, setAvatar, setKids, setPinHash, switchProfile, type ProfileBook } from "./state/scope";
 import { usePlaylists } from "./state/usePlaylists";
 import { Confirm } from "./views/Confirm";
 import { PinDialog } from "./views/PinDialog";
@@ -41,6 +41,7 @@ import { UpdateDialog } from "./views/UpdateDialog";
 import { Festive, festiveSeason } from "./views/Festive";
 import { OLD_TV } from "./platform/oldTv";
 import { QrDialog } from "./views/QrDialog";
+import { RestoreLeft } from "./views/RestoreLeft";
 import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 // The wizard and the guide come later: the sheets they share with other screens keep their place in the cascade.
@@ -200,8 +201,10 @@ export function App() {
     const active = b?.profiles.find((p) => p.id === b.activeId);
     let just = false;
     try { just = sessionStorage.getItem(UNLOCKED_KEY) === b?.activeId; sessionStorage.removeItem(UNLOCKED_KEY); } catch { /* asked again */ }
-    return !active?.pinHash || just;
+    return !isLocked(active) || (just && !active?.pinLost);
   });
+  /** The lock screen of a profile whose PIN the copy did not have: the new PIN typed once, to be repeated. */
+  const [gatePin, setGatePin] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   // The avatar picker: long OK on the menu's avatar (Android StageRail.kt onPickAvatar). `avatarHold` times that press.
   const [pickingAvatar, setPickingAvatar] = useState(false);
@@ -336,7 +339,7 @@ export function App() {
   useEffect(() => { 
     if (!pl.loaded) return;
     const moved = new Map<string, string>();
-    const next = migrateFavorites(favorites, pl.channels, moved);
+    const next = migrateFavorites(favorites, pl.channels, moved, pl.store.activeId);
     if (!next) return;
     // Their order goes with them, before the screens read it again.
     const order = loadChannelOrder(), favs = followOrder(order[FAV_ORDER], moved);
@@ -791,8 +794,8 @@ export function App() {
   }, []);
   // Samsung's home screen: the recently watched channels as tiles, and the channel of the tile that was chosen there. A
   // profile with a PIN shows nothing outside of itself, and adult channels never stand there.
-  const homeRow = useMemo(() => (!pl.loaded || !book ? null : !settings.homeRow || me?.pinHash ? [] : recents.filter((c) => !isAdultFor(c, edits))),
-    [recents, pl.loaded, !book, settings.homeRow, me?.pinHash, edits]);
+  const homeRow = useMemo(() => (!pl.loaded || !book ? null : !settings.homeRow || isLocked(me) ? [] : recents.filter((c) => !isAdultFor(c, edits))),
+    [recents, pl.loaded, !book, settings.homeRow, isLocked(me), edits]);
   const tileNow = useRef<string | null>(null);
   const [tile, setTile] = useState<string | null>(null);
   useHomeRow(homeRow, !!(playing || vodPlay || multiview), t("groupRecent"), (mark) => { tileNow.current = mark; setTile(mark); });
@@ -970,7 +973,7 @@ export function App() {
   const switchTo = (id: string) => {
     const target = book?.profiles.find((p) => p.id === id);
     if (!target) return;
-    if (!target.pinHash) { goToProfile(id, false); return; }
+    if (!target.pinHash) { goToProfile(id, false); return; } // a lost PIN: its lock screen asks for a new one
     setPinAsk({ title: t("pinEnterFor", { name: target.name }), check: (pin) => verifyPin(pin, target.pinHash), onDone: () => goToProfile(id, true) });
   };
   // The latest book: a new name and kids mode saved together each start from what the other just wrote.
@@ -978,11 +981,11 @@ export function App() {
   bookNow.current = book;
   const updateBook = (b: ProfileBook) => { bookNow.current = b; saveBook(b); setBook(b); };
   /** The active profile's lock: a new PIN typed twice; removing it, or making it no longer a kids profile, takes the PIN. */
-  const askNewPin = () => {
+  const askNewPin = (id: string = book?.activeId ?? "", hint?: string) => {
     if (!book) return;
-    setPinAsk({ title: t("pinNew"), check: validPin, onDone: (first) => setPinAsk({
+    setPinAsk({ title: t("pinNew"), hint, check: validPin, onDone: (first) => setPinAsk({
       title: t("pinRepeat"), check: (again) => again === first,
-      onDone: () => { const b = bookNow.current ?? book; updateBook(setPinHash(b, b.activeId, hashPin(first))); setPinAsk(null); },
+      onDone: () => { const b = bookNow.current ?? book; updateBook(setPinHash(b, id, hashPin(first))); setPinAsk(null); },
     }) });
   };
   const withOwnPin = (then: () => void) => {
@@ -1093,12 +1096,20 @@ export function App() {
   ) : null;
 
   // The lock screen of a profile with a PIN: nothing of it shows before the PIN, another profile can be chosen.
-  if (book && !unlocked && me?.pinHash) {
+  if (book && !unlocked && me && isLocked(me)) {
     const others = book.profiles.filter((x) => x.id !== me.id);
+    const lost = me.pinLost === true;
     return (
       <PinDialog
-        title={t("pinEnterFor", { name: me.guest ? t("guestName") : me.name })}
-        check={(pin) => verifyPin(pin, me.pinHash)} onDone={() => setUnlocked(true)}
+        key={lost ? `new-${gatePin !== null}` : "pin"}
+        title={lost ? t(gatePin === null ? "pinNew" : "pinRepeat") : t("pinEnterFor", { name: me.guest ? t("guestName") : me.name })}
+        hint={lost ? t("bkPinGone", { name: me.guest ? t("guestName") : me.name }) : undefined}
+        check={(pin) => (!lost ? verifyPin(pin, me.pinHash) : gatePin === null ? validPin(pin) : pin === gatePin)}
+        onDone={(pin) => {
+          if (lost && gatePin === null) { setGatePin(pin); return; }
+          if (lost) { updateBook(setPinHash(book, me.id, hashPin(pin))); setGatePin(null); }
+          setUnlocked(true);
+        }}
         extra={others.map((o) => (
           <button class="btn" key={o.id} data-focus={`gate-${o.id}`} onClick={() => goToProfile(o.id, false)}>
             {t("pinOtherProfile")}: {o.guest ? t("guestName") : o.name}
@@ -1439,6 +1450,7 @@ export function App() {
       {update.dialog ? (
         <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} failed={update.failed} onInstall={update.press} onLater={update.later} />
       ) : null}
+      <RestoreLeft profiles={book?.profiles ?? []} onPin={(p) => askNewPin(p.id, p.name)} quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog} />
       <TelegramWelcome quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog && section === "live"} />
       <Presence show={pickingAvatar && !!me}>
         {(out) => (
