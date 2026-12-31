@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BESIDE_AT, BESIDE_END } from "../views/settingsColumns";
 
 const need = createRequire(import.meta.url);
 interface Rule { selector: string; toString(): string }
@@ -24,7 +25,8 @@ describe("what slides over the TV", () => {
   it("the settings are one solid screen, there and gone in the same frame, only their rows arrive", () => {
     const own = rules(UI, (s) => /(^|\s)\.st-sheet(\.[\w-]+)*$/.test(s));
     const main = rules(UI, (s) => s === ".st-sheet")[0]!;
-    expect(main).toMatch(/left: 0; top: 0; right: 0; bottom: 0; padding-left: 128px;/);
+    expect(main).toMatch(/left: 0; top: 0; right: 0; bottom: 0; padding: 0 128px;/);
+    expect(main).toMatch(/align-items: center/);
     expect(main).toMatch(/background: var\(--st-sheet-fill\)/);
     for (const r of own) expect(r).not.toMatch(/animation|transition|transform|opacity|box-shadow|will-change/);
     expect(css(UI)).not.toMatch(/st-sheet-(in|out)\b/);
@@ -43,10 +45,15 @@ describe("what slides over the TV", () => {
   it("their rows stand in a column: 1040 wide, as wide as the screen lets for a wide page, 720 in the middle of a tablet", () => {
     const of = (selector: string) => rules(UI, (s) => s === selector).join("\n");
     expect(of(".st-sheet > *")).toMatch(/width: 1040px; max-width: 100%/);
-    expect(of(".st-sheet.wide")).toMatch(/padding-right: 128px/);
     expect(of(".st-sheet.wide > *")).toMatch(/width: 100%/);
     expect(of(':root[data-layout="compact"] .st-sheet')).toMatch(/padding: var\(--safe-top\) 0 var\(--safe-bottom\); align-items: center/);
     expect(of(':root[data-layout="compact"] .st-sheet > *')).toMatch(/width: 100%; max-width: 720px/);
+  });
+  it("the app's own settings stand in two columns where both fit, neither of them moving anything", () => {
+    const of = (selector: string) => rules("../views/settings.css", (s) => s === selector).join("\n");
+    expect(of(".st-sheet.cols > .set-sections")).toMatch(/left: 128px; width: 560px/);
+    expect(of(".st-sheet.cols > .set-beside")).toMatch(new RegExp(`left: ${BESIDE_AT}px; right: ${BESIDE_END}px; width: auto; max-width: 1040px`));
+    for (const r of rules("../views/settings.css", (s) => /set-(sections|beside|peek)/.test(s))) expect(r).not.toMatch(/animation|transition|\bgap\b|inset/);
   });
   it("their arrow back is for a mouse and a finger only", () => {
     const back = rules(UI, (s) => s === ".st-sheet > .st-sheet-back")[0]!;
