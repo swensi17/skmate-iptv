@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: posle, sha: 9d6b986bb2c4aa75f45330cd210668f7b873eea5 }
+          - { n: posle, sha: 484f1438ebc65e3ff9ceb570a56578c2e2920742 }
     steps:
       - uses: actions/checkout@v7
         with: { ref: '${{ matrix.sha }}' }
