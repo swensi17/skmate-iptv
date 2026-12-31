@@ -20,13 +20,13 @@ jobs:
       - name: заплатка пк
         continue-on-error: true
         run: |
-          git worktree add -q /tmp/pk HEAD && cp -a web/node_modules /tmp/pk/web/ && cd /tmp/pk
+          git worktree add -q /tmp/pk HEAD && (cd /tmp/pk/web && npm ci > /dev/null) && cd /tmp/pk
           git show origin/desktop:ui/patches/0001-ekrany.patch > /tmp/p.patch; git apply /tmp/p.patch
-          cd web && (npm run typecheck; npx vitest run --reporter=dot; npm run build 2>&1 | tail -5; ls -l apps/tv/dist/assets | grep -E 'index-')
+          cd web && set +e; (npm run typecheck; npx vitest run --reporter=dot; npm run build 2>&1 | tail -5; ls -l apps/tv/dist/assets | grep -E 'index-')
       - name: сборки
         run: |
           openssl genpkey -algorithm ed25519 -out /tmp/k.pem; export SKMATE_OTA_KEY=/tmp/k.pem
-          git worktree add -q /tmp/do $BASE && cp -a web/node_modules /tmp/do/web/
+          git worktree add -q /tmp/do $BASE && (cd /tmp/do/web && npm ci > /dev/null)
           mkdir -p /tmp/s; cp -r web/proba/*.mjs /tmp/s/
           for x in do posle; do
             [ $x = do ] && W=/tmp/do/web || W=$GITHUB_WORKSPACE/web; cd $W
@@ -58,7 +58,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
-          cd /tmp/s; for x in do posle do posle; do
+          cd /tmp/s; for x in do posle; do
             CPU=4 RUNS=4 NET=8000 LAT=60 timeout 500 node start.mjs sait-8mbit-cpu4-$x web web-$x < /dev/null || true
             CPU=4 RUNS=3 NET=1600 LAT=150 timeout 600 node start.mjs sait-1.6mbit-cpu4-$x web web-$x < /dev/null || true
             CPU=6 RUNS=4 timeout 500 node start.mjs tv-cpu6-$x file tv-$x < /dev/null || true
@@ -72,7 +72,7 @@ jobs:
           for v in 47:352221 53:403382 56:433059; do n=${v%%:*}; p=${v##*:}
             for i in $(seq 0 300); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then echo "== chromium $n: $((p-i))"; curl -sfo c$n.zip $u; mkdir -p cr-$n; unzip -q c$n.zip -d cr-$n; break; fi; done; done
           printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
-          docker build -q -t staryi -f Dockerfile - < Dockerfile; mkdir -p dom
+          docker build -q -t staryi - < Dockerfile; mkdir -p dom
           printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi --network host --user %s:%s -e HOME=/tmp/s/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/s/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/s/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh
           export CHROME=/tmp/s/staryi.sh STOP="docker rm -f staryi" NOPLAY=1 RUNS=2 DPORT=9399
           for v in 53 56 47; do for x in do posle; do CRV=$v timeout 400 node start.mjs c$v-tv-$x file tv-$x < /dev/null || tail -5 cr-$v.log; docker rm -f staryi 2>/dev/null; done; done
