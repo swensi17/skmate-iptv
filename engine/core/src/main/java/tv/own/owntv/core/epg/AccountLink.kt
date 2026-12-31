@@ -19,7 +19,7 @@ object AccountLink {
     private val PART = Regex("[^/\\\\?&=#@:,;\\s\"'<>]+")
 
     /** A server address names its account before the host or in the query, never in the path. */
-    private val BEFORE_HOST = Regex("(?<=:(?:\\\\?/){2})[^/?#]*@")
+    private val BEFORE_HOST = Regex("(?<=:\\\\?/\\\\?/)[^/?#]*@")
 
     /** The two ways a panel writes an account into what it serves; `\/` stands for `/` in JSON kept inside JSON. */
     private val NAMED = Regex("(?i)(?<=[?&])(user(?:name)?|login|pass(?:word)?)=[^&#\\\\\\s]*")
