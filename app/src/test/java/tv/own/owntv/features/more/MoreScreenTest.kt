@@ -1,11 +1,14 @@
 package tv.own.owntv.features.more
 
+import android.app.ActivityManager
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.room.Room
+import androidx.work.Configuration
+import androidx.work.WorkManager
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -16,6 +19,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.R
@@ -37,6 +41,7 @@ class MoreScreenTest {
     @Before
     fun open() {
         stopKoin()
+        anOrdinaryBox()
         startKoin {
             androidContext(screen.activity.applicationContext)
             modules(coreModule, appModule, databaseModule, dataModule, playerModule, memory)
@@ -61,6 +66,15 @@ class MoreScreenTest {
         repeat(FRAMES) { screen.mainClock.advanceTimeByFrame() }
     }
 
+    /** How strong the box is gets remembered for all the tests after this one; no work is really started. */
+    private fun anOrdinaryBox() {
+        shadowOf(screen.activity.getSystemService(ActivityManager::class.java))
+            .setMemoryInfo(ActivityManager.MemoryInfo().apply { totalMem = MEMORY })
+        if (WorkManager.isInitialized()) return
+        val idle = Configuration.Builder().setExecutor { }.setTaskExecutor { }.build()
+        WorkManager.initialize(screen.activity.applicationContext, idle)
+    }
+
     @After
     fun close() = stopKoin()
 
@@ -78,5 +92,6 @@ class MoreScreenTest {
     private companion object {
         const val NAME = "Viewer of the old list"
         const val FRAMES = 20
+        const val MEMORY = 8L shl 30
     }
 }

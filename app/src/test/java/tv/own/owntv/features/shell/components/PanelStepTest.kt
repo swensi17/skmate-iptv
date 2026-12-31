@@ -89,9 +89,19 @@ class PanelStepTest {
         screen.waitForIdle()
     }
 
+    private val said = StringBuilder()
+    private operator fun StringBuilder.plusAssign(t: String) { append(t) }
+
+    private fun look(at: String) {
+        val on = screen.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes()
+            .map { n -> n.config.toString().take(160) }
+        val view = screen.activity.currentFocus
+        said.append("\n[$at] focus=$on view=$view touch=${view?.isInTouchMode} win=${screen.activity.hasWindowFocus()} walks=${channels.walks} chosen=$chosen\n")
+    }
+
     private fun press(code: Int) {
         for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-            screen.runOnUiThread { screen.activity.dispatchKeyEvent(KeyEvent(action, code)) }
+            screen.runOnUiThread { said += "$code/$action=${screen.activity.dispatchKeyEvent(KeyEvent(action, code))} " }
             screen.waitForIdle()
         }
         pass()
@@ -99,10 +109,12 @@ class PanelStepTest {
 
     private fun steps(code: Int, count: Int): Long {
         channels.walks = 0
-        repeat(count) { press(code) }
+        look("start")
+        repeat(count) { press(code); look("step") }
         assertEquals("the list gone through", 0, channels.walks)
         press(KeyEvent.KEYCODE_DPAD_CENTER)
-        assertTrue("OK is not heard", chosen.isNotEmpty())
+        look("ok")
+        assertTrue("OK is not heard $said", chosen.isNotEmpty())
         return chosen.last()
     }
 
