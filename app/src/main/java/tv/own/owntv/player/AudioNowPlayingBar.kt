@@ -435,7 +435,6 @@ private fun AudioBtn(
     favorite: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val a = stageAccent
     val d = if (big) 52.mpx else 44.mpx
     StageSurface(
         onClick = { if (enabled) onClick() },
@@ -453,7 +452,7 @@ private fun AudioBtn(
         OwnTVIcon(
             icon,
             tint = when {
-                focused -> a.onAccent
+                focused -> stageAccent.onAccent
                 favorite -> StageColors.Text
                 else -> stageTone(Color(0xFFE6EEEA), StageColors.ItemText)
             },

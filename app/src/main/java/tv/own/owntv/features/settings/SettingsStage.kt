@@ -1740,7 +1740,7 @@ fun StageActionColumn(actions: List<StageAction>, back: FocusRequester?, first: 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val c = when {
-                        focused -> a.onAccent
+                        focused -> stageAccent.onAccent
                         act.danger -> StageColors.Danger
                         else -> StageColors.Text
                     }

@@ -71,6 +71,7 @@ internal fun TimeWheel(
             },
         contentAlignment = Alignment.Center,
     ) { _ ->
+        val a = tv.own.owntv.ui.theme.stageAccent
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // Transparent rather than absent, so showing the arrows never reflows the row.
             Text("▲", style = tv.own.owntv.ui.theme.stageText(14, 700), color = if (editing) a.accent else Color.Transparent)

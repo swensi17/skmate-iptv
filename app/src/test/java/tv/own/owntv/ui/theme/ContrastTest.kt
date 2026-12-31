@@ -1,6 +1,7 @@
 package tv.own.owntv.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,6 +10,10 @@ import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.colours
 import tv.own.owntv.ui.stage.LightFocusFill
 import tv.own.owntv.ui.stage.SheetFocusFill
+import tv.own.owntv.ui.stage.focusBarFill
+import tv.own.owntv.ui.stage.hostRing
+import tv.own.owntv.ui.stage.onFocusBar
+import tv.own.owntv.ui.stage.usualFrame
 
 /** Every accent of the settings and of the Lite version, and the extremes of the palette, on every theme. */
 class ContrastTest {
@@ -34,8 +39,38 @@ class ContrastTest {
     }
 
     @Test
+    fun `the chosen button is told from the page and from the buttons beside it`() {
+        val dark = listOf(StagePalette.Dark, StagePalette.Oled) + grounds.map { StagePalette.coloured(it) }
+        (dark + StagePalette.Light).forEach { palette ->
+            val bar = focusBarFill(palette)
+            listOf(palette.page, palette.glassOff).forEach { ground ->
+                listOf(ground, palette.controlFill.compositeOver(ground), palette.segmentOn.compositeOver(ground)).forEach {
+                    reads("bar", bar, it, PLATE_CONTRAST)
+                }
+            }
+            val on = palette.onFocusBar()
+            listOf(on.text, on.itemText, on.body, on.muted, on.fxText, on.fxLine).forEach {
+                reads("words", it, bar, TEXT_CONTRAST)
+            }
+        }
+    }
+
+    @Test
+    fun `a frame of a chosen width alone shows on the bar and on the page`() {
+        listOf(StagePalette.Dark, StagePalette.Light).forEach { palette ->
+            reads("frame", usualFrame(palette.text, focusBarFill(palette)), focusBarFill(palette), PLATE_CONTRAST)
+        }
+        reads("frame", usualFrame(Color.Black, LightFocusFill), StagePalette.Light.page, PLATE_CONTRAST)
+    }
+
+    @Test
+    fun `a row lit for its own button is framed on a light page by what shows there`() = accents.forEach { accent ->
+        reads("row", checkNotNull(hostRing(accent, StagePalette.Light)), StagePalette.Light.page, PLATE_CONTRAST)
+    }
+
+    @Test
     fun `the name of the channel on air reads on the lit row of the player's list`() = accents.forEach { accent ->
-        listOf(SheetFocusFill, Color(0xFFDDE0E4)).forEach { bar ->
+        listOf(SheetFocusFill, LightFocusFill).forEach { bar ->
             reads("playing", accent.liveColour().legibleOn(bar), bar, TEXT_CONTRAST)
         }
     }
@@ -60,7 +95,7 @@ class ContrastTest {
     fun `a colour that reads is left as it is`() {
         val amber = Color(0xFFFFB95C)
         assertEquals(amber, amber.legibleOn(Color.Black))
-        assertEquals(Color(0xFF121212), Color(0xFF121212).onFocusBar(LightFocusFill))
+        assertEquals(Color(0xFF121212), Color(0xFF121212).onFocusBar(SheetFocusFill))
         assertEquals("the usual blue tag keeps its white", Color.White, SkMateBlue.plateInk())
     }
 

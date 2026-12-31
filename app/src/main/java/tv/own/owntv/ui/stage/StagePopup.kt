@@ -43,7 +43,9 @@ import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
@@ -368,6 +370,8 @@ fun StagePopupRadio(on: Boolean, focused: Boolean) {
 fun StagePopupCheck(on: Boolean, focused: Boolean) {
     val a = stageAccent
     val fill = if (focused) Color.White else a.accent
+    // The white box stands on a bar: dark on a light page, where the accent is white too.
+    val tick = if (!focused) a.onAccent else if (LocalStagePalette.current.isLight) a.accent else StagePalette.Light.text
     val dim = StageColors.Dim
     Box(
         Modifier.size(textIcon(24.mpx)).drawBehind {
@@ -377,7 +381,7 @@ fun StagePopupCheck(on: Boolean, focused: Boolean) {
         },
         contentAlignment = Alignment.Center,
     ) {
-        if (on) OwnTVIcon(OwnTVIcon.CHECK, if (focused) a.accent else a.onAccent, Modifier.size(textIcon(17.mpx)))
+        if (on) OwnTVIcon(OwnTVIcon.CHECK, tick, Modifier.size(textIcon(17.mpx)))
     }
 }
 

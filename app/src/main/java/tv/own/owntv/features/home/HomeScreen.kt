@@ -940,7 +940,7 @@ private fun TrendingHero(
                 )
             }
             Spacer(Modifier.height(36.mpx))
-            HeroButtons {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
                 val isMovie = item is TrendingHomeItem.Movie
                 // The labelled buttons get what the two round ones leave, as one group: long French or
                 // German labels otherwise took the whole row and Info and ♥ got none (#4). Inside the group
@@ -1037,7 +1037,6 @@ private fun TrendingPager(
     onNavigate: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val a = stageAccent
     StageSurface(
         onClick = {},
         radius = 4.mpx,
@@ -1054,9 +1053,10 @@ private fun TrendingPager(
                 trendingPagerTarget(activeIndex, count, delta)?.let { onNavigate(it); true } ?: false
             },
     ) { focused ->
+        val onBar = stageAccent
         Row(Modifier.padding(horizontal = 14.mpx, vertical = 12.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
             repeat(count) { i ->
-                val filled = if (focused && i == activeIndex) a.focus else a.accent
+                val filled = if (focused && i == activeIndex) onBar.focus else onBar.accent
                 Box(
                     Modifier
                         .size(if (i == activeIndex) 70.mpx else 34.mpx, 5.mpx)

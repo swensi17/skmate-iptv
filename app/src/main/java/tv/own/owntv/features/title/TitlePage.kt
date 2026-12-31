@@ -51,7 +51,6 @@ import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.ListColumn
-import tv.own.owntv.ui.stage.LocalInkFocus
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
@@ -152,7 +151,7 @@ private fun TitleWindow(onExit: () -> Unit, content: @Composable BoxScope.(Point
         val back = remember(onExit) { BackKey(onExit) }
         val pointer = remember { Pointer() }
         val sight = remember(pointer) { StillUnderPointer(pointer) }
-        CompositionLocalProvider(LocalInkFocus provides true, LocalBringIntoViewSpec provides sight) {
+        CompositionLocalProvider(LocalBringIntoViewSpec provides sight) {
             Box(
                 Modifier.fillMaxSize().background(titlePageColor).pointed(pointer).onPreviewKeyEvent(back::take)
                     .trapAllFocusExit(),

@@ -36,7 +36,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.ui.stage.StepRow
-import tv.own.owntv.ui.stage.chosenFocusRing
+import tv.own.owntv.ui.stage.heldFocusRing
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
@@ -65,7 +65,7 @@ private fun Person(member: CastMember, isOn: Boolean, onClick: (() -> Unit)?) {
     val focused by touch.collectIsFocusedAsState()
     Column(
         Modifier.width(176.mpx).background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(4.mpx))
-            .chosenFocusRing(focused, 4.mpx)
+            .heldFocusRing(focused, 4.mpx)
             .then(if (onClick == null) Modifier.focusable(interactionSource = touch) else Modifier.clickable(touch, indication = null, onClick = onClick))
             .padding(12.mpx),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.mpx),

@@ -6,6 +6,8 @@ import tv.own.owntv.ui.stage.FocusBar
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.PartText
 import tv.own.owntv.ui.stage.chosenFocusRing
+import tv.own.owntv.ui.stage.onFocusBar
+import tv.own.owntv.ui.stage.usualFrame
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.legibleOn
 import tv.own.owntv.ui.theme.mpxSp
@@ -1153,7 +1155,7 @@ private fun scheduleLine(
     Column(
         modifier.fillMaxWidth().bringIntoViewRequester(inView)
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
-            .chosenFocusRing(focused)
+            .chosenFocusRing(focused, plain = usualFrame(tv.own.owntv.ui.theme.stageAccent.accent, c.focus))
             .onFocusChanged { if (it.isFocused) onFocused() }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -1252,23 +1254,24 @@ private fun ChannelLine(
     val type = channelRowType(programmeFirst, withProgramme = fit.programme && now != null)
     val nameStyle = stageText((type.name * fit.text).toInt(), type.nameWeight)
     val programmeStyle = stageText((type.programme * fit.text).toInt(), type.programmeWeight)
-    // On the light bar the line, the countdown and the mark of a missing logo take the light theme's ink.
+    // On the bar the line, the countdown and the mark of a missing logo take the ink that reads there.
     val palette = tv.own.owntv.ui.theme.LocalStagePalette.current
     val live = tv.own.owntv.ui.theme.liveAccent
     val liveHere = if (focused) playingInk(c.focus) else live
     androidx.compose.runtime.CompositionLocalProvider(
         tv.own.owntv.ui.theme.LocalStagePalette provides
-            if (focused) tv.own.owntv.ui.theme.StagePalette.Light else palette,
+            if (focused) palette.onFocusBar() else palette,
         tv.own.owntv.ui.theme.LocalLiveAccent provides liveHere,
     ) {
     // The archive as on the channels screen: the blue tag in the row's top-right corner, the name stopping short of it.
     androidx.compose.foundation.layout.Box(modifier.fillMaxWidth()) {
+    val frame = usualFrame(tv.own.owntv.ui.theme.stageAccent.accent, c.focus)
     if (focused) FocusBar(c.focus)
     Row(
         Modifier
             .fillMaxWidth()
             .height(rowHeight ?: tv.own.owntv.ui.stage.fittedRow(channelRowHeight()))
-            .chosenFocusRing(focused)
+            .chosenFocusRing(focused, plain = frame)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = CHANNEL_LINE_INSET.mpx),
@@ -1416,7 +1419,7 @@ internal data class TvBoxPanelColors(val fill: Color, val text: Color, val soft:
 @Composable
 internal fun tvBoxPanelColors(): TvBoxPanelColors =
     if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) {
-        TvBoxPanelColors(Color(0xF2EEF1F4), Color(0xFF16181D), Color(0xCC16181D), Color(0x8C16181D), Color(0xFFDDE0E4), Color(0xFF16181D), Color(0x1A000000))
+        TvBoxPanelColors(Color(0xF2EEF1F4), Color(0xFF16181D), Color(0xCC16181D), Color(0x8C16181D), tv.own.owntv.ui.stage.LightFocusFill, tv.own.owntv.ui.theme.StagePalette.Dark.text, Color(0x1A000000))
     } else {
         // Dark: the side menu's grey (TvBoxMenuFill), the focus the same light bar as in the channels list.
         TvBoxPanelColors(

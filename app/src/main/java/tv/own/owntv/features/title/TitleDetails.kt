@@ -47,7 +47,7 @@ import tv.own.owntv.R
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.TextLines
-import tv.own.owntv.ui.stage.chosenFocusRing
+import tv.own.owntv.ui.stage.heldFocusRing
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.theme.StageColors
@@ -108,7 +108,7 @@ private fun Plot(text: String) {
         text,
         Modifier.offset(x = -PLOT_EDGE.mpx).fillMaxWidth()
             .background(if (focused) StageColors.Ink.copy(alpha = HELD) else StageColors.Ink.copy(alpha = 0f), RoundedCornerShape(4.mpx))
-            .chosenFocusRing(focused, 4.mpx)
+            .heldFocusRing(focused, 4.mpx)
             .clickable(touch, indication = null) { if (cut) open = !open }
             .padding(horizontal = PLOT_EDGE.mpx, vertical = 12.mpx).wholePart(lines),
         style = stageText(24, 400).copy(lineHeight = 1.5.em), color = StageColors.Body,

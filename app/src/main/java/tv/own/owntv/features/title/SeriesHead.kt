@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +26,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.min
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.stage.LocalInkFocus
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.mpx
@@ -68,7 +66,7 @@ internal fun BoxScope.SeriesHead(ui: TitleUi, seasons: Int, screenW: Dp, onHeigh
         FlowRow(
             Modifier.padding(top = (BUTTONS_UNDER - 8).mpx).focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalArrangement = Arrangement.spacedBy(10.mpx),
-        ) { CompositionLocalProvider(LocalInkFocus provides true) { buttons() } }
+        ) { buttons() }
     }
 }
 

@@ -105,8 +105,10 @@ fun StageSearchField(
     // TV-box look: a plain rectangle with small corners; focus fills it light instead of a ring.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     val r = radius
-    // Among the list's white focus cards the chosen field is one too: white, no ring.
-    val white = tvBox && LocalWhiteFocus.current
+    val palette = LocalStagePalette.current
+    // In a dark side panel the chosen field is white; elsewhere it is the bar of a chosen row.
+    val litFill = if (LocalWhiteFocus.current && !palette.isLight) Color.White else focusBarFill(palette)
+    val litText = palette.onFocusBar().text
     val lit = pillFocused || editing
     LaunchedEffect(editing) {
         onEditingChange(editing)
@@ -129,9 +131,9 @@ fun StageSearchField(
     Box(
         modifier
             .height(roomFor(height, textSize.mpxSp))
-            .background(if (lit && white) Color.White else if (tvBox && lit) SearchLitFill else StageColors.ControlFill, RoundedCornerShape(r))
+            .background(if (tvBox && lit) litFill else StageColors.ControlFill, RoundedCornerShape(r))
             .then(if (lit && !tvBox) Modifier.drawBehind { drawOuterRing(focus, 2.mpx.toPx(), r.toPx()) } else Modifier)
-            .chosenFocusRing(lit && tvBox, r)
+            .chosenFocusRing(lit && tvBox, r, plain = usualFrame(stageAccent.accent, litFill))
             .focusRequester(pillFocus)
             .clickable(interaction, null) { if (onActivate != null) onActivate() else editing = true },
         contentAlignment = Alignment.CenterStart,
@@ -143,12 +145,12 @@ fun StageSearchField(
         ) {
             OwnTVIcon(
                 OwnTVIcon.SEARCH,
-                if (tvBox && lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim,
+                if (tvBox && lit) litText else if (lit) StageColors.Text else StageColors.Dim,
                 Modifier.size(textIcon(iconSize)),
             )
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
-                    Text(placeholder, style = stageText(textSize, 400), color = if (tvBox && lit) SearchLitText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(placeholder, style = stageText(textSize, 400), color = if (tvBox && lit) litText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 BasicTextField(
                     value = query,
@@ -188,10 +190,10 @@ fun StageSearchField(
                                 else -> false
                             }
                         },
-                    textStyle = stageText(textSize, 500).copy(color = if (lit && (white || tvBox)) SearchLitText else StageColors.Text),
+                    textStyle = stageText(textSize, 500).copy(color = if (lit && tvBox) litText else StageColors.Text),
                     singleLine = true,
-                    // The caret follows the text: dark on the light fill the field takes while it is chosen, the accent otherwise.
-                    cursorBrush = SolidColor(if (lit && (white || tvBox)) SearchLitText else stageAccent.accent),
+                    // The caret follows the text: as it reads on the fill the field takes while it is chosen, the accent otherwise.
+                    cursorBrush = SolidColor(if (lit && tvBox) litText else stageAccent.accent),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = {
                         editing = false
@@ -343,5 +345,3 @@ fun StageProgress(fraction: Float, modifier: Modifier = Modifier, flat: Boolean 
 }
 
 /** The focused search field in the TV-box look, and its text. */
-private val SearchLitFill = androidx.compose.ui.graphics.Color(0xFFE0E2E4)
-private val SearchLitText = androidx.compose.ui.graphics.Color(0xFF121212)

@@ -105,7 +105,6 @@ internal fun OnNowCard(
     oneLine: Boolean = false,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val a = stageAccent
     StageSurface(
         onClick = onClick,
         radius = StageRadii.Row,
@@ -139,7 +138,7 @@ internal fun OnNowCard(
                         // A 5 px bar: small enough to stay a brush (see GradientTextures).
                         Box(
                             Modifier.fillMaxWidth(fraction).height(5.mpx).clip(RoundedCornerShape(3.mpx))
-                                .background(Brush.horizontalGradient(listOf(a.accent, a.focus))),
+                                .background(Brush.horizontalGradient(listOf(stageAccent.accent, stageAccent.focus))),
                         )
                     }
                 }

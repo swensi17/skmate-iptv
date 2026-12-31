@@ -7,8 +7,13 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import tv.own.owntv.ui.theme.LocalFocusFrame
+import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.PLATE_CONTRAST
+import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StagePalette
+import tv.own.owntv.ui.theme.contrast
 import tv.own.owntv.ui.theme.isGrey
+import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 
 /**
@@ -35,5 +40,21 @@ fun Modifier.chosenFocusRing(
     }
 }
 
-/** The frame's colour while the viewer chose the width alone: the accent, or dark where a grey one would not show. */
-internal fun usualFrame(accent: Color): Color = if (accent.isGrey()) StagePalette.Light.text else accent
+/** [chosenFocusRing] of a text or a face that only darkens a little under the cursor: a light page frames it always. */
+@Composable
+@ReadOnlyComposable
+internal fun Modifier.heldFocusRing(focused: Boolean, radius: Dp = FocusCorner): Modifier = chosenFocusRing(
+    focused, radius, plain = StageColors.Text, usual = HELD_RING.mpx.takeIf { LocalStagePalette.current.isLight },
+)
+
+/**
+ * The frame's colour while the viewer chose the width alone: the accent, or a grey that shows both on the [bar] and on
+ * the page round it.
+ */
+internal fun usualFrame(accent: Color, bar: Color = SheetFocusFill): Color = when {
+    !accent.isGrey() -> accent
+    contrast(StagePalette.Light.text, bar) >= PLATE_CONTRAST -> StagePalette.Light.text
+    else -> StagePalette.Light.dim
+}
+
+private const val HELD_RING = 3

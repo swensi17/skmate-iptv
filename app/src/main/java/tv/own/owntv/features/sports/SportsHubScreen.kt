@@ -443,7 +443,7 @@ internal fun SportsChip(
         } else Modifier.background(StageColors.ControlFill, RoundedCornerShape(r)),
     ) { focused ->
         val color = when {
-            focused -> a.onAccent
+            focused -> stageAccent.onAccent
             dim -> StageColors.Muted
             on -> StageColors.Text
             else -> StageColors.Body

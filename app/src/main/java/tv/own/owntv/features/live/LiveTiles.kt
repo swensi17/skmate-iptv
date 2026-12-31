@@ -124,7 +124,6 @@ private fun ChannelTile(
         onLongClick = { actions.onLongClick(channel) },
         radius = StageRadii.Row,
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-        pill = false,
         contentAlignment = Alignment.TopStart,
         modifier = modifier.fillMaxSize().then(actions.modifierFor(index, channel)).then(keys)
             .onFocusChanged { if (it.hasFocus) actions.onFocus(channel) },

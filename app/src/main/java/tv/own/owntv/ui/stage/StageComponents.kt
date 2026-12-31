@@ -68,8 +68,10 @@ import tv.own.owntv.ui.theme.BarInk
 import tv.own.owntv.ui.theme.LocalFocusFrame
 import tv.own.owntv.ui.theme.LocalLiveAccent
 import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.PLATE_CONTRAST
 import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.contrast
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 
@@ -106,7 +108,7 @@ private fun Modifier.framedFocus(style: StageFocus, radius: Dp, a: StageAccent):
         frame == null && style == StageFocus.POSTER -> posterFrame(radius, a)
         frame == null || style == StageFocus.NONE -> stageFocusDecor(style, radius, a, palette)
         style in BarStyles ->
-            background(if (palette.isLight) LightFocusFill else SheetFocusFill, FocusBarShape).chosenFocusRing(true)
+            background(if (palette.isLight) HostFocusFill else SheetFocusFill, FocusBarShape).chosenFocusRing(true)
         else -> {
             val color = frame.color ?: if (palette.isLight) a.accent else a.focus
             if (style == StageFocus.OUTLINE) {
@@ -136,15 +138,23 @@ private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAcce
         StageFocus.NONE, StageFocus.POSTER -> Unit
         StageFocus.OUTLINE -> drawInnerRing(if (palette.isLight) a.accent else Color.White, 2.5f * px, r)
         StageFocus.FX, StageFocus.FILLED, StageFocus.PRIMARY -> {
-            // One focus on the TV: the same grey bar, corners barely softened, whatever the row or button is made of.
+            // A row with buttons of its own keeps a grey bar on a light page: the button under the cursor is the dark
+            // one, and the row is told from its neighbours by a dark frame.
             drawRoundRect(
-                if (palette.isLight) LightFocusFill else SheetFocusFill,
+                if (palette.isLight) HostFocusFill else SheetFocusFill,
                 cornerRadius = CornerRadius(FocusCorner.toPx()),
             )
-            // A coloured accent rings the grey bar (the default ink keeps it plain).
-            if (!a.accent.isGrey()) drawInnerRing(a.accent, 3 * px, FocusCorner.toPx())
+            val ring = hostRing(a.accent, palette)
+            if (ring != null) drawInnerRing(ring, 3 * px, FocusCorner.toPx())
         }
     }
+}
+
+/** The frame of a chosen row with buttons of its own: a coloured accent, on a light page only where it shows there. */
+internal fun hostRing(accent: Color, palette: StagePalette): Color? = when {
+    !accent.isGrey() && (!palette.isLight || contrast(accent, palette.page) >= PLATE_CONTRAST) -> accent
+    palette.isLight -> palette.text
+    else -> null
 }
 
 /** The frame of a card under the cursor: how far from the picture it stands, and how wide it is. */
@@ -170,8 +180,6 @@ fun StageSurface(
     highlighted: Boolean = false,
     /** The focus colours; the player's chrome passes its on-video accent. */
     accent: StageAccent = stageAccent,
-    /** TV-box focus as a pill (round ends); off for list rows that keep softly rounded corners. */
-    pill: Boolean = true,
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -180,22 +188,9 @@ fun StageSurface(
     // A mouse or touch click focuses what it clicked, as the remote would have, so the highlight and the
     // next D-pad press both start from there instead of wherever focus was left.
     val self = remember { androidx.compose.ui.focus.FocusRequester() }
-    // The light grey bar of TV-box screens instead of a white ring: in the settings sheet, and on every
-    // dark screen while the TV-box look is on.
-    val tvBox = tv.own.owntv.features.shell.TvBoxNav
-    // Settings rows keep softly rounded corners, as everywhere in lists.
-    // One focus shape everywhere: the rounded rectangle of the side menu, never a round pill.
-    @Suppress("NAME_SHADOWING") val pill = false
-    val sheetFocus = focused && (
-        (focusStyle == StageFocus.FX && (tv.own.owntv.ui.theme.LocalInSettingsSheet.current || (tvBox && (!palette.isLight || !pill)))) ||
-            // TV-box look: list items and pills (FILLED) never turn solid black or white either.
-            (tvBox && (focusStyle == StageFocus.FILLED || focusStyle == StageFocus.PRIMARY))
-        )
-    // On a grey side panel (the menu, the categories) focus is a white card with softly rounded corners.
-    val whiteFocus = focused && tvBox && palette.isLight && LocalWhiteFocus.current &&
-        (focusStyle == StageFocus.FX || focusStyle == StageFocus.FILLED || focusStyle == StageFocus.PRIMARY)
-    val inkFocus = focused && tvBox && palette.isLight && LocalInkFocus.current
-    val whiteShape = if (pill) focusShape(radius) else androidx.compose.foundation.shape.RoundedCornerShape(WhiteFocusRadius)
+    // One focus everywhere, for rows and buttons alike: a plain bar, light on a dark page and dark on a light one.
+    val isLit = focused && focusStyle in BarStyles
+    val bar = focusBarFill(palette)
     Box(
         modifier = Modifier.wholePart().then(modifier)
             .focusRequester(self)
@@ -211,31 +206,25 @@ fun StageSurface(
             .stageLayer()
             .then(
                 when {
-                    // One focus everywhere: a plain grey bar, square, across the whole line. No card, no outline, no shadow.
-                    inkFocus || whiteFocus || sheetFocus -> Modifier
+                    isLit -> Modifier
                     focused -> Modifier.framedFocus(focusStyle, radius, accent)
                     else -> idle
                 },
             )
-            .chosenFocusRing(inkFocus || whiteFocus || sheetFocus)
+            .chosenFocusRing(isLit, plain = usualFrame(accent.accent, bar))
             .then(if (focusStyle == StageFocus.POSTER) Modifier.cardTouch(interaction, radius) else Modifier),
         contentAlignment = contentAlignment,
     ) {
-        // The light bar takes the light theme's dark text: the light palette, and an accent whose "on" colour is ink.
-        val onLightBar = sheetFocus || whiteFocus || inkFocus
-        val light = if (inkFocus) tv.own.owntv.ui.theme.StagePalette.Dark else tv.own.owntv.ui.theme.StagePalette.Light
-        // The accent as it reads on the light bar: amber or white on it was next to invisible.
-        val bar = if (inkFocus) palette.text else if (palette.isLight) LightFocusFill else SheetFocusFill
-        if (onLightBar) FocusBar(bar)
+        // What stands on the bar takes the other theme's colours, and the accent and the live colour as they read there.
+        val onBar = palette.onFocusBar()
+        if (isLit) FocusBar(bar)
         val live = tv.own.owntv.ui.theme.liveAccent
-        val liveOnBar = if (onLightBar) BarInk.live.of(live, bar) else live
-        val onBar = if (onLightBar) BarInk.accent.of(accent.accent, bar) else accent.accent
         // One call of [content] for both looks: two of them built the row anew, pictures and all, as focus moved.
         androidx.compose.runtime.CompositionLocalProvider(
-            LocalStagePalette provides if (onLightBar) light else palette,
-            LocalLiveAccent provides if (onLightBar) liveOnBar else LocalLiveAccent.current,
-            tv.own.owntv.ui.theme.LocalStageAccentOverride provides if (onLightBar) {
-                tv.own.owntv.ui.theme.StageAccent(onBar, light.text, light.text)
+            LocalStagePalette provides if (isLit) onBar else palette,
+            LocalLiveAccent provides if (isLit) BarInk.live.of(live, bar) else LocalLiveAccent.current,
+            tv.own.owntv.ui.theme.LocalStageAccentOverride provides if (isLit) {
+                StageAccent(BarInk.accent.of(accent.accent, bar), onBar.text, onBar.text)
             } else {
                 tv.own.owntv.ui.theme.LocalStageAccentOverride.current
             },
@@ -243,24 +232,27 @@ fun StageSurface(
     }
 }
 
-/** True inside a grey side panel (the menu, the categories): focus there is a white card, see [StageSurface]. */
+/** True inside a grey side panel (the menu, the categories): on a dark page the search field in it opens white. */
 val LocalWhiteFocus = androidx.compose.runtime.compositionLocalOf { false }
-
-/** True among buttons that are grey themselves: on a light page the grey bar would not show, so focus there is dark. */
-val LocalInkFocus = androidx.compose.runtime.compositionLocalOf { false }
-
-/** The white card's corners: softly rounded, not a pill. */
-internal val WhiteFocusRadius = 4.mpx
 
 /** The focus bar's corners: square, barely softened. */
 internal val FocusCorner = 4.mpx
 internal val FocusBarShape = androidx.compose.foundation.shape.RoundedCornerShape(FocusCorner)
 
-/** The focused row of the settings sheet. */
+/** The bar of the chosen row or button on a dark page. */
 internal val SheetFocusFill = Color(0xFFE0E2E4)
 
-/** Focus on a light page: a grey a step darker than the page, no ring. */
-internal val LightFocusFill = Color(0xFFE7E8EA)
+/** The same on a light page: a grey one was lost among the grey buttons beside it. */
+internal val LightFocusFill = StagePalette.Light.text
+
+/** On a light page, a row lit while one of its own buttons is chosen. */
+private val HostFocusFill = Color(0xFFE7E8EA)
+
+/** The bar under the chosen row or button of a page in [palette]. */
+internal fun focusBarFill(palette: StagePalette): Color = if (palette.isLight) LightFocusFill else SheetFocusFill
+
+/** The colours of what stands on that bar. */
+internal fun StagePalette.onFocusBar(): StagePalette = if (isLight) StagePalette.Dark else StagePalette.Light
 
 /**
  * A layer of its own, so that a scroll moves the card without drawing it anew. Nothing grows under the cursor. It comes
@@ -444,11 +436,9 @@ fun StageTool(
     // TV-box look: the same softly rounded rectangle as the list rows and the categories.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     val r = StageRadii.Tool
-    val white = tvBox && LocalWhiteFocus.current
     StageSurface(
         onClick = onClick,
         radius = r,
-        pill = !tvBox,
         modifier = modifier.height(roomFor(height, textSize.mpxSp)),
         idle = if (boxed) Modifier.background(StageColors.ControlFill, if (tvBox) FocusBarShape else RoundedCornerShape(r)) else Modifier,
     ) { focused ->
@@ -488,6 +478,7 @@ fun StageTab(
 ) {
     val a = stageAccent
     StageSurface(onClick = onClick, radius = 4.mpx, modifier = modifier) { focused ->
+        val onBar = stageAccent.onAccent
         Row(
             Modifier
                 .then(if (centered) Modifier.fillMaxWidth() else Modifier)
@@ -514,7 +505,7 @@ fun StageTab(
                             val bar = Rect(0f, size.height - h, size.width, size.height)
                             val r = 2.mpx.toPx()
                             drawRoundRect(
-                                if (focused) a.onAccent else a.accent, topLeft = bar.topLeft, size = bar.size,
+                                if (focused) onBar else a.accent, topLeft = bar.topLeft, size = bar.size,
                                 cornerRadius = CornerRadius(r),
                             )
                         }
@@ -703,8 +694,6 @@ fun StageRow(
         modifier = modifier.height(height),
         focusStyle = StageFocus.FX,
         onLongClick = onLongClick,
-        // List rows: softly rounded corners, not a pill.
-        pill = false,
     ) { focused ->
         Row(
             Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
@@ -927,8 +916,6 @@ fun StageSheetItem(
         onLongClick = onLongClick,
         radius = StageRadii.SheetItem,
         highlighted = LocalLitAhead.current,
-        // Category rows: softly rounded corners, not a pill.
-        pill = false,
         modifier = modifier.sheetBleed().fillMaxWidth().then(if (maxLines > 1) Modifier.heightIn(min = fittedRow(56.mpx)) else Modifier.height(fittedRow(roomFor(56.mpx, 20.mpxSp))))
             // TV-box look: a hairline under each row.
             .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.drawBehind {
@@ -1401,31 +1388,8 @@ fun Modifier.solidCard(radius: Dp): Modifier {
         .drawBehind { drawInnerRing(line, 1.mpx.toPx(), radius.toPx()) }
 }
 
-/**
- * TV-box focus follows the element's own shape: a row or button (up to [PillMaxHeight] tall) gets round
- * ends; anything bigger — a card, a round avatar — keeps exactly its own corner radius.
- */
-private val PillMaxHeight = 100.mpx
-
-private fun focusCornerPx(height: Float, ownRadius: Float, pillMaxHeight: Float): Float = when {
-    // TV-box look: every button and field has the same barely rounded corners, never a pill.
-    tv.own.owntv.features.shell.TvBoxNav -> minOf(ownRadius, pillMaxHeight * TV_CORNER_SHARE)
-    height <= pillMaxHeight -> maxOf(height / 2f, ownRadius)
-    else -> ownRadius
-}
-
 /** A TV-box button's corner: the focus bar's ([FocusBarShape]), square as in Settings. */
 internal val TV_BUTTON_RADIUS = 4.mpx
-
-/** 4 of the 100 px [PillMaxHeight]: the focus bar's corner ([FocusBarShape]). */
-private const val TV_CORNER_SHARE = 0.04f
-
-private fun focusShape(radius: Dp) = object : androidx.compose.ui.graphics.Shape {
-    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.Outline {
-        val r = with(density) { focusCornerPx(size.height, radius.toPx(), PillMaxHeight.toPx()) }
-        return androidx.compose.ui.graphics.Outline.Rounded(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, CornerRadius(r)))
-    }
-}
 
 /** A menu row on a TV box is as tall, and its text as large, as a popup row. */
 private const val MENU_ROW_TV_BOX = 76

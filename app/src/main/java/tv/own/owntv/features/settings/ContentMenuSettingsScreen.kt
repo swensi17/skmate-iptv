@@ -265,7 +265,7 @@ private fun ArrangeMenuRow(
             Text(
                 if (picked) stringResource(R.string.setup_move_indicator) else number.toString(),
                 style = tv.own.owntv.ui.theme.stageText(17, 700),
-                color = if (picked) a.accent else tv.own.owntv.ui.theme.StageColors.Dim,
+                color = if (picked) tv.own.owntv.ui.theme.stageAccent.accent else tv.own.owntv.ui.theme.StageColors.Dim,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(26.textColumn()),
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.mpx)) {

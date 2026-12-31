@@ -15,6 +15,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.chosenFocusRing
+import tv.own.owntv.ui.stage.focusBarFill
+import tv.own.owntv.ui.stage.onFocusBar
+import tv.own.owntv.ui.stage.usualFrame
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.textIcon
@@ -189,6 +193,7 @@ internal fun WizardFrame(
                     else highlight.snapTo(target)
                     wasInRow = rowFocused
                 }
+                val barFill = focusBarFill(LocalStagePalette.current)
                 val highlightX = (each + gap) * highlight.value
                 val highlightAlpha by animateFloatAsState(if (rowFocused) 1f else 0f, tween(tv.own.owntv.ui.theme.MotionPrefs.dur(HighlightMs)), label = "wizardHighlightAlpha")
                 Row(Modifier.padding(top = 28.mpx), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
@@ -199,8 +204,8 @@ internal fun WizardFrame(
                             .offset(x = highlightX)
                             .size(width = each, height = roomFor(76.mpx, 24.mpxSp))
                             .graphicsLayer { alpha = highlightAlpha }
-                            .background(WizardFocusFill, WizardButtonShape)
-                            .chosenFocusRing(true),
+                            .background(barFill, WizardButtonShape)
+                            .chosenFocusRing(true, plain = usualFrame(stageAccent.accent, barFill)),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
                         buttons.forEachIndexed { i, (action, primary) ->
@@ -246,9 +251,8 @@ private fun WizardButton(action: WizardAction, width: Dp, primary: Boolean, modi
         modifier = modifier.width(width)
             .height(roomFor(76.mpx, 24.mpxSp)).then(action.focus?.let { Modifier.focusRequester(it) } ?: Modifier),
     ) { focused ->
-        // Focused: transparent, so the row's sliding white highlight shows through behind the text.
-        // The highlight is light grey in both themes, so the focused label is dark to stay readable.
-        val base = if (focused) WIZARD_FOCUS_TEXT else StageColors.Text
+        // Focused: transparent, so the row's sliding highlight shows through behind the text.
+        val base = if (focused) LocalStagePalette.current.onFocusBar().text else StageColors.Text
         val color = base.copy(alpha = if (action.enabled) 1f else DISABLED_ALPHA)
         Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
             // Back says where it goes: an arrow pointing left before the word.
@@ -318,12 +322,6 @@ private const val HighlightMs = 200
 /** The same softly squared corners as every focus bar on the TV. */
 private val WizardButtonShape = RoundedCornerShape(4.mpx)
 
-/** The light grey bar that slides under the focused button. */
-private val WizardFocusFill = Color(0xFFDADCDF)
-
-/** Label on [WizardFocusFill]. */
-private val WIZARD_FOCUS_TEXT = Color(WIZARD_FOCUS_TEXT_ARGB)
-private const val WIZARD_FOCUS_TEXT_ARGB = 0xFF1B1E22
 private const val DISABLED_ALPHA = 0.4f
 
 /** The setup backdrop: the theme's flat page colour (cream paper in the Family light theme). */
