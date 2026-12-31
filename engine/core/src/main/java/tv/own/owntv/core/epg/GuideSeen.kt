@@ -2,6 +2,13 @@ package tv.own.owntv.core.epg
 
 import android.content.Context
 
+/** How a file read before is recognised. */
+internal interface SeenFile {
+    val etag: String
+    val lastModified: String
+    val sum: String
+}
+
 /**
  * A guide file read whole at [readAt]: how to recognise it ([etag], [lastModified], [sum]) and how far it was used.
  * The same file for the same channels holds nothing new until the days move on to what was left out of it.
@@ -9,16 +16,16 @@ import android.content.Context
 internal data class GuideSeen(
     /** The address, the channels and days asked for, and the guides standing above this one. */
     val wants: String,
-    val etag: String,
-    val lastModified: String,
-    val sum: String,
+    override val etag: String,
+    override val lastModified: String,
+    override val sum: String,
     val readAt: Long,
     /** The first programme beyond the days kept, and the first whose text was left out. */
     val programmesUntil: Long,
     val textsUntil: Long,
     /** When finished programmes were last cleared away. */
     val tidiedAt: Long,
-) {
+) : SeenFile {
     /** Reading the same file again now would store nothing. [aheadMs] is how far the guide is kept. */
     fun isEnough(wants: String?, now: Long, aheadMs: Long, textsTo: Long): Boolean =
         wants == this.wants && now - readAt in 0 until TRUST_MS &&

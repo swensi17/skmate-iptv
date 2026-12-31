@@ -6655,6 +6655,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	/
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U categories flush sourceId=${s.id} rows=${pendingCategories.size} ms=${SystemClock.elapsedRealtime() - start}
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U channel flush sourceId=${s.id} rows=${channels.size} dbInserted=${upsert.inserted}
+1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U file unchanged sourceId=${s.id} ms=${SystemClock.elapsedRealtime() - elapsedStart}
 3	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U live
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U movie flush sourceId=${s.id} rows=${movies.size} dbInserted=${upsert.inserted}
 3	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U movies
@@ -6684,6 +6685,9 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	m3uVodResort check failed
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	m3uVodResort sourceId=${source.id} — episodes among the films, re-syncing
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uVodResort.kt	m3uVodResort sourceId=${source.id} — video files in Live TV, re-syncing
+1	empty	core/src/main/java/tv/own/owntv/core/sync/PlaylistFile.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/sync/PlaylistFile.kt	playlist-${source.id}.tmp
+1	technical	core/src/main/java/tv/own/owntv/core/sync/PlaylistFile.kt	playlist_seen
 2	empty	core/src/main/java/tv/own/owntv/core/sync/StalkerSyncer.kt	\0
 1	log	core/src/main/java/tv/own/owntv/core/sync/StalkerSyncer.kt	$label backfill cat=${row.categoryRemoteId} page=$p
 1	log	core/src/main/java/tv/own/owntv/core/sync/StalkerSyncer.kt	$label backfill cat=${row.categoryRemoteId} page=$p failed (${e.message})

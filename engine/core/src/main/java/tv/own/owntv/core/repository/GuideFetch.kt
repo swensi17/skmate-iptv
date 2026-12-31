@@ -9,7 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import okhttp3.Headers
-import tv.own.owntv.core.epg.GuideSeen
+import tv.own.owntv.core.epg.SeenFile
 import tv.own.owntv.core.network.HttpClient
 
 /** How a guide file is recognised next time: the server's marks and a sum of its bytes. */
@@ -28,7 +28,7 @@ internal class FeedMarks {
     }
 }
 
-/** What a download for an automatic refresh brought. */
+/** What a download for an automatic refresh, of a guide or a playlist, brought. */
 internal sealed interface FetchedGuide {
     val marks: FeedMarks
 
@@ -44,13 +44,20 @@ internal sealed interface FetchedGuide {
  * the connection is over by the time the reading pauses for the viewer.
  */
 internal class GuideFetch(private val http: HttpClient) {
-    /** [seen] when the stored guide still answers for that very file. */
-    suspend fun download(url: String, userAgent: String?, attempts: Int, seen: GuideSeen?, to: File): FetchedGuide {
+    /** [seen] when what is stored still answers for that very file. */
+    suspend fun download(
+        url: String,
+        userAgent: String?,
+        attempts: Int,
+        seen: SeenFile?,
+        to: File,
+        headers: Map<String, String> = emptyMap(),
+    ): FetchedGuide {
         val marks = FeedMarks()
         var received = 0L
         try {
             GzipCacheStream(to.outputStream()).use { out ->
-                http.get(url, userAgent, maxAttempts = attempts, headers = conditions(seen), onHeaders = marks::read) { input ->
+                http.get(url, userAgent, maxAttempts = attempts, headers = headers + conditions(seen), onHeaders = marks::read) { input ->
                     val summed = SummedStream(input)
                     val buffer = ByteArray(BUFFER)
                     while (true) {
@@ -80,7 +87,7 @@ internal class GuideFetch(private val http: HttpClient) {
         return if (seen != null && marks.sum == seen.sum) FetchedGuide.Same(marks) else FetchedGuide.Fresh(marks, null)
     }
 
-    private fun conditions(seen: GuideSeen?): Map<String, String> =
+    private fun conditions(seen: SeenFile?): Map<String, String> =
         if (seen == null) emptyMap() else mapOf("If-None-Match" to seen.etag, "If-Modified-Since" to seen.lastModified)
 
     private companion object {

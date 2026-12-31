@@ -3,6 +3,12 @@
 package tv.own.owntv.core.parser
 
 import android.app.Application
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.nio.charset.Charset
+import java.util.Random
+import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,12 +17,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.InputStream
-import java.nio.charset.Charset
-import java.util.Random
-import java.util.zip.GZIPOutputStream
 
 /** The quick guide reading answers exactly as the XML reader it replaced ([XmltvPullReference]). */
 @RunWith(RobolectricTestRunner::class)

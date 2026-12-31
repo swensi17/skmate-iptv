@@ -102,7 +102,7 @@ class EpgSyncWorker(
             // Channels without a tvg-id get this guide by name now (GuideAutoLink); never fails the sync.
             withContext(turn.pauses) {
                 yieldToViewer()
-                autoLink.run(force = false, guideCame = true)
+                if (!epgRepository.cameUnchanged(source.id)) autoLink.run(force = false, guideCame = true)
             }
             runCatching { recordings.applyRules() }
                 .onFailure { Log.w(TAG, "series rules not applied after EPG sync: ${it.message}") }

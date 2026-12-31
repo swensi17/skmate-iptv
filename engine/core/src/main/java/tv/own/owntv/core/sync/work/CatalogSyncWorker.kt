@@ -113,7 +113,7 @@ class CatalogSyncWorker(
                 }
                 val finalizeStartedAt = SystemClock.elapsedRealtime()
                 val deferIndexes = source.lastSyncAt == null
-                runCatching { importFinalizer.finalize(source, deferIndexes = deferIndexes) }
+                runCatching { importFinalizer.finalize(source, deferIndexes = deferIndexes || result.unchanged) }
                     .onSuccess { Log.i(TAG, "Import finalizer sourceId=${source.id} counts=$it ms=${SystemClock.elapsedRealtime() - finalizeStartedAt}") }
                     .onFailure { Log.w(TAG, "Import finalizer failed sourceId=${source.id} ms=${SystemClock.elapsedRealtime() - finalizeStartedAt}", it) }
                 if (deferIndexes) {
@@ -123,17 +123,18 @@ class CatalogSyncWorker(
                 // so channels this pass just added have no programmes. Repair them from the cached
                 // feed (no network). A no-op for the usual case where nothing new appeared.
                 val gapFillStartedAt = SystemClock.elapsedRealtime()
+                // The same channels as before have no new gaps and no new names.
                 runCatching {
                     withContext(turn.pauses) {
                         yieldToViewer()
-                        epgRepository.fillGuideGapsForSource(source.id)
+                        if (result.unchanged) 0 else epgRepository.fillGuideGapsForSource(source.id)
                     }
                 }
                     .onSuccess { if (it > 0) Log.i(TAG, "Guide gap fill sourceId=${source.id} channels=$it ms=${SystemClock.elapsedRealtime() - gapFillStartedAt}") }
                     .onFailure { Log.w(TAG, "Guide gap fill failed sourceId=${source.id}", it) }
                 // New channels without a guide id of their own are matched by name now, not at the next start:
                 // until then they showed no programme, or the old links no longer fitted the refreshed list.
-                withContext(turn.pauses) { guideAutoLink.run(force = false) }
+                if (!result.unchanged) withContext(turn.pauses) { guideAutoLink.run(force = false) }
                 sourceDao.profileIdsForSource(source.id).forEach { profileId ->
                     val launcherStartedAt = SystemClock.elapsedRealtime()
                     runCatching { launcherIntegrationRepository.refreshProfile(profileId) }

@@ -62,6 +62,8 @@ sealed interface SyncResult {
         /** Category churn on a resync (always 0 on a source's first sync, where everything is "new"). */
         val categoriesAdded: Int = 0,
         val categoriesRemoved: Int = 0,
+        /** The provider's file is the one stored: no row was touched, and nothing is to be done after it. */
+        val unchanged: Boolean = false,
     ) : SyncResult
 
     data object Cancelled : SyncResult

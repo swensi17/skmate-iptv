@@ -380,6 +380,11 @@ class EpgRepository(
      */
     private val refreshLock = kotlinx.coroutines.sync.Mutex()
 
+    private val unchanged = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
+
+    /** The last refresh of this guide brought the file already stored, so there is nothing to do after it either. */
+    fun cameUnchanged(storeId: Long): Boolean = storeId in unchanged
+
     private val seen by lazy { GuideSeenNotes(context) }
     private val fetch = GuideFetch(http)
 
@@ -404,6 +409,7 @@ class EpgRepository(
         }
         val now = System.currentTimeMillis()
         val startedAt = SystemClock.elapsedRealtime()
+        unchanged.remove(storeId)
         val from = now - WINDOW_BACK_MS
         val aheadMs = guideAheadMs()
         val to = now + aheadMs
@@ -435,6 +441,7 @@ class EpgRepository(
         }
         if (known != null && fetched is FetchedGuide.Same) {
             keepStored(storeId, known, fetched.marks, now)
+            unchanged.add(storeId)
             Log.i("EpgRepository", "EPG file unchanged sourceId=$storeId ms=${SystemClock.elapsedRealtime() - startedAt}")
             return@withContext 0
         }
@@ -824,6 +831,7 @@ class EpgRepository(
                         description = EpgDescriptionWindow.description(it.description, it.startMs, it.stopMs, now),
                     )
                 },
+                rewritten = emptyList(),
             )
             written += batch.size
             batch.forEach {

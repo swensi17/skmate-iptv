@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
@@ -118,7 +119,7 @@ class ViewerFirst(
             val from = clock()
             withTimeoutOrNull(minOf(left, PAUSE_MS)) {
                 // Whichever comes first: a calm screen, or somebody who waits for this refresh to be over.
-                merge(flow { emit(awaitCalm()) }, asked.filter { it > 0 }).first()
+                merge(flow { emit(awaitCalm()) }, asked.filter { it > 0 }.map { }).first()
             }
             spent.addAndGet(clock() - from)
         }

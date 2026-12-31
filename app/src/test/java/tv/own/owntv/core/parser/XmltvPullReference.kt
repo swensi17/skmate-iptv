@@ -1,17 +1,20 @@
-@file:Suppress("MaxLineLength")
+@file:Suppress(
+    "MaxLineLength", "LongMethod", "CyclomaticComplexMethod", "NestedBlockDepth", "ComplexCondition", "SwallowedException", "ReturnCount",
+    "LoopWithTooManyJumpStatements",
+)
 
 package tv.own.owntv.core.parser
 
 import android.os.SystemClock
 import android.util.Log
 import android.util.Xml
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import org.xmlpull.v1.XmlPullParser
 import java.io.IOException
 import java.io.InputStream
 import java.io.PushbackInputStream
 import java.util.zip.GZIPInputStream
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import org.xmlpull.v1.XmlPullParser
 
 /**
  * Streaming XMLTV guide parser. XMLTV files are large (and often gzipped), so this pulls events with
