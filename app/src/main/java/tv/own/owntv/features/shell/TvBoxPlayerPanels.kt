@@ -214,7 +214,7 @@ internal fun TvBoxPlayerPanels(
     if (categoriesOpen) {
         TapBeside { liveVm.hideCategoryBrowser() }
         TvBoxCategoryColumn(
-            modifier = Modifier.besideMenu().slideInFromLeft(categoriesOpen, fades = false),
+            modifier = Modifier.slideInFromLeft(categoriesOpen, over = categoriesWidth),
             railItems = railItems,
             railCounts = railCounts,
             currentKey = categoryKey,
@@ -383,12 +383,13 @@ private val DockAnimMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smooth
 
 /**
  * A panel over the picture slides in from the left when it appears (and again when [key] changes), at the one
- * motion setting the side menu and a channel opening use; at once when that setting is off.
+ * motion setting the side menu and a channel opening use; at once when that setting is off. A solid panel comes in
+ * whole, from [over] past the edge; without it the way is a quarter of the screen, and the panel fades in.
  */
 @Composable
-private fun Modifier.slideInFromLeft(key: Any, fades: Boolean = true): Modifier {
+private fun Modifier.slideInFromLeft(key: Any, over: Dp? = null): Modifier {
     val time = tv.own.owntv.ui.theme.MotionPrefs.layerMs(PANEL_SLIDE_MS)
-    val isFading = fades && tv.own.owntv.ui.theme.MotionPrefs.active
+    val isFading = tv.own.owntv.ui.theme.MotionPrefs.active
     val shift = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(if (time > 0) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(shift) {
         shift.animateTo(
@@ -399,10 +400,11 @@ private fun Modifier.slideInFromLeft(key: Any, fades: Boolean = true): Modifier 
             ),
         )
     }
+    if (over != null) return slidOverEnd { -shift.value * over.toPx() / size.width }
     return slidOverEnd { -shift.value * 0.25f }.graphicsLayer {
         compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
         alpha = if (isFading) 1f - shift.value else 1f
     }
 }
 
-internal const val PANEL_SLIDE_MS = 170
+internal const val PANEL_SLIDE_MS = 160

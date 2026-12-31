@@ -1333,7 +1333,6 @@
     <string name="settings_search_keywords_live_layout">намуд эфири зинда каналҳо гурӯҳҳо панел панелҳо саҳна</string>
     <string name="settings_panel_width_live_sheet">Панели гурӯҳҳо</string>
     <string name="settings_panel_width_live_sheet_hint">Бо тугмаи чап гурӯҳҳо болои рӯйхат то чӣ андоза васеъ кушода мешаванд. Ба 100%% дохил нест.</string>
-    <string name="settings_panel_width_summary_stage">Панели гурӯҳҳо <xliff:g id="sheet">%1$d</xliff:g>%% · Рӯйхат <xliff:g id="list">%2$d</xliff:g>%% · Пешнамоиш <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Эфири зинда кушода мешавад дар намуди</string>
     <string name="settings_live_opens_in_description">Эфири зиндаро бо рӯйхати каналҳо ё тӯри барномаи ТВ кушодан. Тугмаи Намуди барномаи ТВ ҳам инро иваз мекунад.</string>
     <string name="settings_reminders">Ёдрасии барномаҳо</string>

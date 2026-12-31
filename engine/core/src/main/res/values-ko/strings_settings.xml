@@ -1304,7 +1304,6 @@
     <string name="settings_search_keywords_live_layout">레이아웃 실시간 TV 채널 카테고리 시트 패널 스테이지</string>
     <string name="settings_panel_width_live_sheet">카테고리 시트</string>
     <string name="settings_panel_width_live_sheet_hint">왼쪽을 누르면 목록 위로 열리는 카테고리의 너비입니다. 100%%에 포함되지 않습니다.</string>
-    <string name="settings_panel_width_summary_stage">카테고리 시트 <xliff:g id="sheet">%1$d</xliff:g>%% · 목록 <xliff:g id="list">%2$d</xliff:g>%% · 미리보기 <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">실시간 TV 시작 화면</string>
     <string name="settings_live_opens_in_description">실시간 TV를 채널 목록 또는 편성표 그리드로 엽니다. 실시간 TV의 편성표 보기 버튼으로도 바뀝니다.</string>
     <string name="settings_reminders">프로그램 알림</string>

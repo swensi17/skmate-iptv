@@ -92,6 +92,8 @@ class MotionPrefsTest {
         for (ms in listOf(RAIL_SLIDE_MS, SHEET_SLIDE_MS, SHEET_HIDE_MS, PANEL_SLIDE_MS, PANEL_ENTER_MS)) {
             assertTrue("$ms", ms in 120..180)
         }
+        assertEquals("the categories go with the menu", RAIL_SLIDE_MS, SHEET_SLIDE_MS)
+        assertEquals("and leave with it", RAIL_SLIDE_MS, SHEET_HIDE_MS)
         assertTrue(FOCUS_BAR_MS <= 120)
         assertTrue(ARRIVAL_MS <= 150)
     }

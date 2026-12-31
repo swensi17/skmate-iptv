@@ -138,7 +138,12 @@ fun PanelWidthSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) 
                     },
                     title = title,
                     desc = if (stageWidths != null) {
-                        stringResource(R.string.settings_panel_width_summary_stage, stageWidths.sheet, stageWidths.list, stageWidths.preview)
+                        listOf(
+                            listLabel(section, false) to stageWidths.list,
+                            previewLabel(section) to stageWidths.preview,
+                        )
+                            .map { (name, share) -> name + " " + stringResource(R.string.common_percent, share) }
+                            .joinToString(sep)
                     } else if (vodCinematic) {
                         // Stage Cinematic: the categories are a sheet over the full-width titles.
                         stringResource(R.string.settings_panel_width_summary_cinematic, sheetWidths.getValue(section), detailsHeights.getValue(section))
@@ -228,8 +233,8 @@ private fun PanelWidthDialog(
 
     var enabled by remember { mutableStateOf(savedEnabled) }
     var draft by remember { mutableStateOf(savedShares ?: stock) }
-    // Live TV in the Stage layout sizes a different thing: the sheet over the list, on its own scale,
-    // and a row of list + preview that totals 100. Seeded once, like `draft`.
+    // Live TV in the Stage layout sizes a different thing:
+    // a row of list + preview that totals 100. Seeded once, like `draft`.
     val liveLayout by vm.liveLayout.collectAsStateWithLifecycle()
     val stage = section == PanelSection.LIVE && liveLayout == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE
     val savedStage by vm.liveStageWidths.collectAsStateWithLifecycle()
@@ -341,15 +346,6 @@ private fun PanelWidthDialog(
                     color = if (valid) tv.own.owntv.ui.theme.stageAccent.accent else tv.own.owntv.ui.theme.StageColors.Danger,
                 )
             }
-            if (stage) {
-                // Below the total: the sheet slides over the row and takes no part in its 100%.
-                tv.own.owntv.ui.stage.StagePopupDivider()
-                StepRow(
-                    stringResource(R.string.settings_panel_width_live_sheet), stageDraft.sheet,
-                    minimum = tv.own.owntv.core.settings.LiveStageWidths.LIVE_SHEET_MIN,
-                    maximum = tv.own.owntv.core.settings.LiveStageWidths.LIVE_SHEET_MAX,
-                ) { stageDraft = stageDraft.copy(sheet = it) }
-            }
             if (showDetailsHeight) {
                 // Below the total on purpose: it takes no part in the row's 100%.
                 tv.own.owntv.ui.stage.StagePopupDivider()
@@ -382,7 +378,7 @@ private fun PanelWidthDialog(
     }
 }
 
-/** Live TV, Stage layout: the list and the preview across the row, the categories sheet drawn over its left edge. */
+/** Live TV, Stage layout: the list and the preview across the row. The categories open over the whole list. */
 @Composable
 private fun StageWidthDiagram(w: tv.own.owntv.core.settings.LiveStageWidths) {
     Box(
@@ -399,13 +395,6 @@ private fun StageWidthDiagram(w: tv.own.owntv.core.settings.LiveStageWidths) {
                 Box(Modifier.weight(w.preview.toFloat()).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.12f)))
             }
         }
-        Box(
-            Modifier
-                .fillMaxWidth(w.sheet / 100f)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(4.dp))
-                .background(tv.own.owntv.ui.theme.stageAccent.accent.copy(alpha = 0.55f)),
-        )
     }
 }
 

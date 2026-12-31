@@ -52,6 +52,8 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import tv.own.owntv.features.shell.components.TvBoxPanels
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -982,7 +984,7 @@ fun OwnTVShell(
     }
     // The open TV-box menu lies over the screen's start: this much of it.
     val menuWidth = if (TvBoxNav && railState == tv.own.owntv.features.shell.components.RailState.OPEN) {
-        tv.own.owntv.features.shell.components.tvBoxMenuWidth(navSize)
+        tv.own.owntv.features.shell.components.TvBoxMenuWidth
     } else {
         0.dp
     }
@@ -1733,7 +1735,7 @@ fun OwnTVShell(
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .drawnWhile(channelsHere)
+                                .drawnWhile(channelsHere, plays = channelPlays(here = false))
                                 .then(
                                     if (channelsHere) Modifier
                                     else androidx.compose.ui.Modifier.focusProperties { canFocus = false; onEnter = { cancelFocusChange() } }.focusGroup(),
@@ -1747,6 +1749,8 @@ fun OwnTVShell(
                                 previewEnabled = playerMode == PlayerMode.NONE && channelPlays(channelsHere),
                                 restoreFocus = channelsHere && restoreFocus,
                                 onRestored = { if (channelsHere) restoreFocus = false },
+                                menuOpen = channelsHere && menuWidth > 0.dp && playerMode != PlayerMode.FULLSCREEN,
+                                onMenuLeft = { menuTappedAway = true },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
@@ -2110,7 +2114,8 @@ fun OwnTVShell(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .offset(x = menuWidth)
+                        // The categories open with the menu take their own taps.
+                        .offset { IntOffset(maxOf(menuWidth, TvBoxPanels.besideWidth).roundToPx(), 0) }
                         .pointerInput(entry) {
                             detectTapGestures {
                                 menuTappedAway = true
@@ -2732,7 +2737,7 @@ fun OwnTVShell(
                             railItems = browserRailItems,
                             railCounts = browserRailCounts,
                             categoriesOpen = showCategoryBrowser,
-                            categoriesWidth = CategoriesColumnWidth,
+                            categoriesWidth = tv.own.owntv.features.shell.components.PanelListWidth,
                             dockProgress = { playerDock.value },
                             onClose = { showChannelList = false },
                             // The picture first comes back from its corner, then shrinks into the preview:
@@ -3122,9 +3127,6 @@ private val FullShrinkMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smoo
 
 /** After leaving full screen for the app menu: long enough for the channels screen to take its focus first. */
 private val MenuAfterExitMs: Long get() = if (tv.own.owntv.ui.theme.DevicePerf.lite) 60L else 450L
-
-/** The categories column beside the player's channel panel. */
-internal val CategoriesColumnWidth = tv.own.owntv.features.shell.components.CATEGORIES_WIDTH.mpx
 
 /** The picture moving into the corner beside the channel panel, and back. */
 
