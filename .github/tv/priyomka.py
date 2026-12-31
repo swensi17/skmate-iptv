@@ -235,6 +235,26 @@ def touchmode_(v):
         for how in ('после касания','после пульта'):
             sh(f'am force-stop {P}'); time.sleep(2); key(3,wait=2); sh('input tap 960 200') if how=='после касания' else key(20,19,wait=1)
             time.sleep(1); sh(f'am start -W -n {launcher()}'); time.sleep(15); d=dump(); t='' if d is None else texts(d); rec('OPEN',v,how,i,'категории' if 'Недавно просмотренные' in t else 'без категорий','список виден' if 'Поставщик' in t else 'список закрыт',t[:160]); i==0 and snap(f'{v}-open-{len(how)}')
+def frames_():
+    # Each frame since the last reset: when it was wanted, the main thread's work in it, the whole of it, ms.
+    r=rows_(); return [[round((x['IntendedVsync']-r[0]['IntendedVsync'])/1e6),round((x['SyncQueued']-x['HandleInputStart'])/1e6,1),round((x['FrameCompleted']-x['IntendedVsync'])/1e6)] for x in r]
+def tri_():
+    # Three places only: cold start, a step down, holding. The apks take turns on one machine, the order turns over every round, the first start after an install is not counted.
+    how=os.environ.get('HOW','speed-profile'); state='повтор, '+how; t=time.time()
+    for q in range(int(os.environ.get('ROUNDS','6'))):
+        if time.time()-t>float(os.environ.get('TILL','2300')): break
+        for v in (NAMES if q%2==0 else NAMES[::-1]):
+            adb('install','-r','-d',f'a/{v}.apk'); obnova.back(); begin(); time.sleep(6); dex(how)
+            if q==0: say('dexopt',v,sh(f'dumpsys package {P} | grep -A6 -m1 "Dexopt state"; dumpsys package dexopt | grep -A5 {P}')[-500:])
+            def round_():
+                for i in range(2):
+                    cold(v,state); rec('PERF',v,q,i,json.dumps(re.findall(r'OwnTVPerf\s*:\s*([\w-]+)[^@\n]*@(\d+)ms',sh('logcat -d'))))
+                begin()
+                for i in range(4): answer(v,state,'список: шаг вниз',lambda:one_(DOWN),1); rec('STEP',v,q,i,json.dumps(frames_()))
+                held(v,state,'удержание: список',DOWN); held(v,state,'удержание: список',UP)
+            part(round_)
+        rec('ROUND',q,round(time.time()-t))
+    for v in NAMES: crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -283,7 +303,7 @@ if __name__=='__main__':
         sys.exit()
     if KIND=='phone':
         import slab
-        os.system('cp w/big.m3u w/vse.m3u'); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(OLD); obnova.base()
+        os.system('cp w/big.m3u w/vse.m3u'); OLD=next((x for x in ('p31','p32') if x in NAMES),NAMES[-1]); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(OLD); obnova.base()
         for v in NAMES:
             say(v,adb('install','-r','-d',f'a/{v}.apk'))
             obnova.back()
@@ -292,9 +312,10 @@ if __name__=='__main__':
                 dex(how); part(lambda:phone(v,state))
             crash(v)
         sys.exit()
-    still(False); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
+    still(False); OLD=next((x for x in ('p31','p32') if x in NAMES),NAMES[-1]); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
     if KIND in ('settings','quiet','avatar','touch'):
         for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:{'settings':settings_,'quiet':quiet_,'avatar':avatar_,'touch':touchmode_}[KIND](v))
+    elif KIND=='tri': tri_()
     elif KIND=='refresh':
         for v in NAMES: part(lambda:refresh(v))
     elif KIND=='memory':
