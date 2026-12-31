@@ -14,17 +14,20 @@
 
 /* ---------- TV-box live HUD (PlayerHud.kt:857-917, TvBoxPlayerInfo.kt) ---------- */
 
-.tb-hud { position: absolute; left: 0; right: 0; bottom: 0; top: 0; z-index: 4; pointer-events: none;
-  animation: tb-in 220ms cubic-bezier(.4, 0, .2, 1) both; }
-.tb-hud.out { animation: tb-out 220ms cubic-bezier(.4, 0, .2, 1) both; }
+.tb-hud { position: absolute; left: 0; right: 0; bottom: 0; top: 0; z-index: 4; pointer-events: none; }
+/* What stands on the picture moves, never a sheet as large as the screen. */
+.tb-hud .tb-col { animation: tb-in 160ms cubic-bezier(.2, 0, 0, 1); }
+.tb-hud .tb-top { animation: st-fade-in 160ms linear; }
+.tb-hud.out .tb-col { animation: tb-out 160ms cubic-bezier(.4, 0, 1, 1) both; }
+.tb-hud.out .tb-top { animation: st-fade-out 160ms linear both; }
 /* Fade + a slide of 1/6 of its height from below (the info column is about 300 high). */
-@keyframes tb-in { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: none; } }
-@keyframes tb-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(50px); } }
+@keyframes tb-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes tb-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
 /* No shade over the picture: the info with its keys lies on one flat strip as high as they are, the middle stays clear. */
 .tb-shade { display: none; }
 /* Padding 44 dp (79) at the sides, 36 dp (65) at the bottom, 22 dp (40) between the info and the tiles. */
 .tb-col { position: absolute; left: 79px; right: 79px; bottom: 65px; }
-.tb-col::before { content: ""; position: absolute; left: -79px; right: -79px; top: -28px; bottom: -65px; z-index: -1; background: rgba(0, 0, 0, .6); }
+.tb-col::before { content: ""; position: absolute; left: -79px; right: -79px; top: -24px; bottom: -65px; z-index: -1; background: rgba(0, 0, 0, .6); }
 .tb-col > .tb-tiles { margin-top: 40px; }
 
 .tb-row { display: flex; align-items: center; }
@@ -38,7 +41,7 @@
 /* A film: the small length stands on the same line of writing as the words before it. */
 .vod-player .tb-line { align-items: baseline; }
 /* Winding with the controls hidden: how far, at the side it goes to. */
-.vod-wound { position: absolute; top: 50%; z-index: 3; width: 184px; height: 184px; margin-top: -92px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .55); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font: 500 20px/1.3 var(--st-font); animation: st-fade-in 120ms linear both; }
+.vod-wound { position: absolute; top: 50%; z-index: 3; width: 184px; height: 184px; margin-top: -92px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .55); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font: 500 20px/1.3 var(--st-font); animation: st-fade-in 120ms linear; }
 .vod-wound.out { animation: st-fade-out 200ms linear both; }
 .vod-wound.left { left: 14%; }
 .vod-wound.right { right: 14%; }
@@ -132,7 +135,7 @@
 /* Paused: one calm mark, 96 dp (173) on #66000000, the 44 dp (79) glyph. */
 /* The controls show the pause themselves. */
 .tb-hud:not(.out) ~ .pv-paused { display: none; }
-.pv-paused { position: absolute; left: 50%; top: 50%; z-index: 3; width: 173px; height: 173px; margin: -86px 0 0 -86px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .4); display: flex; align-items: center; justify-content: center; color: #fff; animation: st-fade-in 160ms linear both; }
+.pv-paused { position: absolute; left: 50%; top: 50%; z-index: 3; width: 173px; height: 173px; margin: -86px 0 0 -86px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .4); display: flex; align-items: center; justify-content: center; color: #fff; animation: st-fade-in 160ms linear; }
 
 /* Opening: a quiet white spinner, 48 dp (86). The line after 10 s of a stall. */
 .pv-loading { position: absolute; left: 50%; top: 50%; z-index: 3; width: 0; height: 0; pointer-events: none; }
@@ -183,7 +186,7 @@
 .pv-error-quiet-title { margin-top: 0.55em; max-width: 90%; font-size: var(--err-title, 47px); font-weight: 700; line-height: 1.25; color: #fff; }
 
 /* Skip the ad or the intro, or watch it: two buttons over any picture and over the controls; the line of the first fills until it goes by itself. */
-.vod-skips { position: absolute; right: 50px; bottom: 64px; z-index: 6; display: flex; animation: fade var(--enter-ms) linear both; }
+.vod-skips { position: absolute; right: 50px; bottom: 64px; z-index: 6; display: flex; animation: st-fade-in 140ms linear; }
 .vod-skips.up { right: 80px; bottom: 330px; }
 .vod-skip + .vod-skip { margin-left: 16px; }
 .vod-skip { position: relative; height: 76px; padding: 0 34px; border: 0; border-radius: var(--st-r-focus); overflow: hidden; background: rgba(24, 26, 29, .9); color: #fff; font: 600 26px/1 var(--st-font); cursor: pointer; }
@@ -207,7 +210,7 @@
 
 /* Next episode (NextEpisodeCard): bottom-end 28 dp / 120 dp, max 360 dp, radius 16 dp, padding 18 × 14 dp. */
 .ch-next { position: absolute; right: 50px; bottom: 216px; z-index: 6; max-width: 648px; padding: 25px 32px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .55); color: #fff; }
-.vod-upnext.ch-next { left: 0; top: 0; right: 0; bottom: 0; max-width: none; padding: 0; border-radius: 0; background: rgba(12, 13, 15, .94); display: flex; align-items: center; justify-content: center; text-align: center; animation: fade var(--enter-ms) linear both; }
+.vod-upnext.ch-next { left: 0; top: 0; right: 0; bottom: 0; max-width: none; padding: 0; border-radius: 0; background: rgba(12, 13, 15, .94); display: flex; align-items: center; justify-content: center; text-align: center; }
 .vod-upnext-in { width: 640px; max-width: calc(100% - 48px); }
 .vod-upnext-pic { display: block; position: relative; padding-top: 56.25%; border-radius: var(--st-r-focus); overflow: hidden; background: #24272b; }
 .vod-upnext-pic > img { position: absolute; left: 0; top: -16.67%; width: 100%; height: 133.34%; }
@@ -237,14 +240,14 @@
 /* ---------- The panels over the picture (TvBoxChannelPanel.kt, TvBoxPlayerPanels.kt) ---------- */
 
 .tp { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; overflow: hidden; color: #fff; }
-/* On a TV the list stands at once: sliding in, it left the picture, small already, alone on black (#5696). */
+/* On a TV the panel and the clear corner for the picture stand at once: sliding in, they left the picture, small already, alone on black (#5696). The columns of words alone come in by a step. */
+.tp-in .tp-list { animation: tp-step 140ms cubic-bezier(.2, 0, 0, 1); }
+.tp-in.from-right .tp-list { animation-name: tp-step-right; }
+@keyframes tp-step { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+@keyframes tp-step-right { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
 .tp-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-:root[data-layout="compact"] .tp-in { animation: tp-enter 260ms cubic-bezier(.4, 0, .2, 1) both; }
-:root[data-layout="compact"] .tp-in.from-right { animation-name: tp-enter-right; }
-.tp.out .tp-in, :root[data-layout="compact"] .tp.out .tp-in { animation: st-fade-out 160ms linear both; }
-/* PanelEnter(±48 dp = 86) + slideInFromLeft (a quarter of the panel's width), as one motion. */
-@keyframes tp-enter { from { opacity: 0; transform: translateX(-160px); } to { opacity: 1; transform: none; } }
-@keyframes tp-enter-right { from { opacity: 0; transform: translateX(86px); } to { opacity: 1; transform: none; } }
+/* Back answers at once: nothing fades on the way out. */
+.tp.out { visibility: hidden; }
 /* The side menu and the categories lie over the list: neither it nor the picture moves or gives up its width. */
 .tp-group { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* Dark glass over everything but the picture's corner: a clear box at the dock rect whose spread shadow is the fill. */
@@ -298,10 +301,12 @@
 .tp-under { position: absolute; left: 680px; bottom: 36px; overflow: hidden; }
 .tp-none { margin-top: 22px; font-size: 21px; font-weight: 500; color: rgba(255, 255, 255, .55); }
 
-/* The categories: 440 at the left edge over the list, solid, a line on the right, padding 16 × 30, title 26/800. They come at once. */
+/* The categories: 440 at the left edge over the list, solid, a line on the right, padding 16 × 30, title 26/800. */
 .tp-cats { position: absolute; left: 0; top: 0; bottom: 0; width: 440px; padding: 30px 16px 0; box-sizing: border-box; background: #232629; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .16); }
 /* The menu covers the edge: the categories stand beside it. */
 .tp-group.menu .tp-cats { left: 84px; }
+/* A step from the edge on opening; the menu coming beside them moves them at once. */
+.tp-cats { animation: tp-step 140ms cubic-bezier(.2, 0, 0, 1); }
 /* A press beside them closes them and does nothing else. */
 .tp-away { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .tp-cats-title { padding: 0 14px 16px; font-size: 26px; font-weight: 800; line-height: 1.3; }
@@ -312,7 +317,7 @@
 
 /* The side menu over the picture (StageRail.kt, TV-box strip): 84 wide, #232629, 58 items with 32 icons, 6 apart. */
 .tp-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; z-index: 2; padding: 48px 0; box-sizing: border-box; background: #232629; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .16);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; animation: tp-rail-in 300ms cubic-bezier(.4, 0, .2, 1) both; }
+  display: flex; flex-direction: column; align-items: center; justify-content: center; animation: tp-rail-in 150ms cubic-bezier(.2, 0, 0, 1); }
 @keyframes tp-rail-in { from { transform: translateX(-84px); } to { transform: none; } }
 .tp-rail > * + * { margin-top: 6px; }
 .tp-rail-item { width: 58px; height: 58px; padding: 0; border: 0; border-radius: 4px; background: none; color: #a9adb2; display: flex; align-items: center; justify-content: center; outline: none; cursor: pointer; }
@@ -336,9 +341,10 @@
 .multiview.mv .mv-caption svg { color: #f2f0ed; }
 .multiview.mv .mv-spin { left: 50%; top: 50%; width: 79px; height: 79px; margin: -40px 0 0 -40px; }
 
-/* The first picture comes out of black: 250 ms after it plays, over 320 ms (OwnTVShell.kt:1900-1925). */
+/* The first picture stands 250 ms after it plays: a black sheet that grows clear over a playing film is a layer as large as the screen. */
 .pv-cover { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 1; background: #000; pointer-events: none; }
-.pv-cover.off { opacity: 0; transition: opacity 320ms cubic-bezier(.4, 0, .2, 1) 250ms; }
+.pv-cover.off { visibility: hidden; transition: visibility 0s linear 250ms; }
+:root[data-motion="off"] .pv-cover.off { transition: none; }
 .tp-row-text, .tp-row-prog, .tp-row-bar { display: block; }
 .tp .vrow::after { display: none; }
 .tp .vrow > .tp-row { height: 100%; }
@@ -371,12 +377,11 @@
 .pa-poster img.in { opacity: 1; }
 /* programmePosterViewer: 86 % of the screen high, rounded 18, over a 90 % black; a 180 ms fade and grow from .94. */
 .pa-viewer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, .9); animation: pa-fade 180ms linear both; }
-.pa-viewer-frame { position: relative; width: 557px; height: 836px; border-radius: var(--st-r-focus); overflow: hidden; animation: pa-grow 180ms cubic-bezier(.4, 0, .2, 1) both; }
+  background: rgba(0, 0, 0, .9); }
+.pa-viewer-frame { position: relative; width: 557px; height: 836px; border-radius: var(--st-r-focus); overflow: hidden; animation: pa-grow 140ms cubic-bezier(.2, 0, 0, 1); }
 .pa-viewer-frame img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 .pa-viewer-frame img + img { opacity: 0; transition: opacity 180ms linear; }
 .pa-viewer-frame img + img.in { opacity: 1; }
-@keyframes pa-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pa-grow { from { transform: scale(.94); } to { transform: none; } }
 
 /* TvBoxPlayerInfo 2.5.3: a poster (120 wide) in the logo's place, level with the title; the story under the times. */
@@ -393,7 +398,7 @@
 /* 2.5.9: every figure in the same thin white frame, as the preview's LIVE mark. */
 .tb-tag { padding: 1px 7px; border: 1px solid rgba(255, 255, 255, .5); border-radius: var(--st-r-focus); font-size: 15px; font-weight: 600; line-height: 1.3; color: rgba(255, 255, 255, .85); font-feature-settings: "tnum"; }
 /* TvBoxStreamCorner: top 32 dp, end 44 dp (58, 79 here); the clock 44/700 and the date 18/500, on a plate of their own. */
-.tb-corner { position: absolute; top: 50px; right: 65px; padding: 8px 14px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .6); text-align: right; white-space: nowrap; }
+.tb-corner { position: absolute; top: 50px; right: 65px; padding: 16px 24px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .6); text-align: right; white-space: nowrap; }
 /* Settings › Clock position: on the left, or at the right above the info, which it moves with. */
 .tb-corner.left { left: 65px; right: auto; text-align: left; }
 .tb-corner.above { position: static; margin-bottom: 14px; padding: 0; background: none; }
@@ -588,7 +593,7 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
 :root[data-layout="compact"] .tb-tiles { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 :root[data-layout="compact"] .tb-tiles::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .tb-tile { flex: 0 0 25%; }
-:root[data-layout="compact"] .tb-disc { width: 48px; height: 48px; background: rgba(255, 255, 255, .22); color: #fff; transition: background-color 120ms, transform 120ms; }
+:root[data-layout="compact"] .tb-disc { width: 48px; height: 48px; background: rgba(255, 255, 255, .22); color: #fff; transition: transform 120ms; }
 :root[data-layout="compact"] .tb-tile { color: #fff; -webkit-tap-highlight-color: transparent; }
 :root[data-layout="compact"] .tb-tile:active .tb-disc { background: #fff; color: #16181d; transform: scale(.94); }
 :root[data-layout="compact"][data-input="touch"] .tb-tile:focus .tb-disc, :root[data-layout="compact"][data-input="mouse"] .tb-tile:focus:not(:active) .tb-disc { background: rgba(255, 255, 255, .22); color: #fff; }
@@ -624,13 +629,12 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
 /* Phone shutters: the top one (back, clock) slides down from the top edge, the bottom one (info, timeline, tiles)
    up from the bottom edge, and back out the same ways. On a TV the top wrapper is inert and the button hidden. */
 .tb-back { display: none; }
-:root[data-layout="compact"] .tb-hud, :root[data-layout="compact"] .tb-hud.out { animation: none; }
 :root[data-layout="compact"] .tb-top { position: absolute; left: 0; right: 0; top: 0; height: calc(72px + var(--safe-top, 0px));
   background: rgba(0, 0, 0, .6); pointer-events: auto;
-  animation: tb-top-in 240ms cubic-bezier(.2, 0, 0, 1) both; }
-:root[data-layout="compact"] .tb-hud.out .tb-top { animation: tb-top-out 200ms cubic-bezier(.4, 0, 1, 1) both; }
-:root[data-layout="compact"] .tb-col { animation: tb-bottom-in 240ms cubic-bezier(.2, 0, 0, 1) both; }
-:root[data-layout="compact"] .tb-hud.out .tb-col { animation: tb-bottom-out 200ms cubic-bezier(.4, 0, 1, 1) both; }
+  animation: tb-top-in 160ms cubic-bezier(.2, 0, 0, 1); }
+:root[data-layout="compact"] .tb-hud.out .tb-top { animation: tb-top-out 160ms cubic-bezier(.4, 0, 1, 1) both; }
+:root[data-layout="compact"] .tb-col { animation: tb-bottom-in 160ms cubic-bezier(.2, 0, 0, 1); }
+:root[data-layout="compact"] .tb-hud.out .tb-col { animation: tb-bottom-out 160ms cubic-bezier(.4, 0, 1, 1) both; }
 @keyframes tb-top-in { from { transform: translateY(-100%); } to { transform: none; } }
 @keyframes tb-top-out { from { transform: none; } to { transform: translateY(-100%); } }
 @keyframes tb-bottom-in { from { transform: translateY(100%); } to { transform: none; } }
@@ -676,11 +680,11 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
 .tb-play { display: none; }
 :root[data-layout="compact"] .tb-play { position: absolute; left: 50%; top: 50%; z-index: 2; display: flex; align-items: center; justify-content: center;
   width: 72px; height: 72px; margin: -36px 0 0 -36px; padding: 0; border: 0; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .45); color: #fff;
-  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: st-fade-in 200ms linear both; }
+  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: st-fade-in 160ms linear; }
 /* A phone on its side: the lines about the channel reach the middle, the button stands over them. */
 :root[data-layout="compact"][data-orient="landscape"][data-size="phone"] .tb-play { top: 25%; }
 :root[data-layout="compact"] .tb-play:active { background: rgba(255, 255, 255, .3); transform: scale(.94); }
-:root[data-layout="compact"] .tb-hud.out .tb-play { animation: st-fade-out 200ms linear both; }
+:root[data-layout="compact"] .tb-hud.out .tb-play { animation: st-fade-out 160ms linear both; }
 :root[data-layout="compact"] .player:has(.tb-play) .pv-paused { display: none; }
 /* Phone: the info's lines as marquees (ChannelRow Marquee): block boxes so a line cut with "…" can run sideways. */
 :root[data-layout="compact"] span.tb-title { display: block; }

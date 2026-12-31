@@ -23,6 +23,11 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-cap > span { color: #ececec; font-weight: 600; }
 
+/* The guide stands at once: a sheet as large as the screen does not move. The words of the programme come in by a step. */
+.gd-block { animation: gd-step 140ms cubic-bezier(.2, 0, 0, 1); }
+@keyframes gd-step { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.screen.gd { animation: none; }
+
 /* The group of channels the grid shows, on the picture's top line (#5898). */
 .gd-group { position: absolute; left: 743.6px; top: 44px; max-width: 560px; height: 52px; padding: 0 18px; display: flex; align-items: center; border: 0; border-radius: var(--st-r-focus);
   background: var(--st-control-solid); color: var(--st-text); font: 700 19px var(--st-font); white-space: nowrap; cursor: pointer; }
