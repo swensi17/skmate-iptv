@@ -49,7 +49,9 @@ class StageClockTest {
             val view = screen.activity.findViewById<View>(android.R.id.content)
             val picture = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
             view.draw(Canvas(picture))
-            IntArray(view.width * view.height).also { picture.getPixels(it, 0, view.width, 0, 0, view.width, view.height) }
+            IntArray(view.width * view.height).also {
+                picture.getPixels(it, 0, view.width, 0, 0, view.width, view.height)
+            }
         }
         val page = Page.toArgb()
         assertTrue("the clock is there", pixels.any { it != page })
