@@ -745,9 +745,10 @@ private fun TrendingBackdrop(item: TrendingHomeItem, folded: Boolean, modifier: 
     val url = trendingBackdrop(item) ?: return
     BoxWithConstraints(modifier.fillMaxWidth(1500f / 1920f)) {
         val height = if (folded) maxWidth * (560f / 1500f) else minOf(maxWidth * (844f / 1500f), HeroHeight)
-        Box(Modifier.fillMaxWidth().height(height)) {
-            MeltedPicture(url, Shade.Wide, heroVeil(folded).alpha, maxWidth / height, focus = BiasAlignment(0f, 0f))
-        }
+        MeltedPicture(
+            url, Shade.Wide, heroVeil(folded).alpha, maxWidth / height,
+            Modifier.fillMaxWidth().height(height), focus = BiasAlignment(0f, 0f),
+        )
     }
 }
 

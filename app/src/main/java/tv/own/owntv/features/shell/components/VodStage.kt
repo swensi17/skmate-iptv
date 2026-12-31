@@ -216,7 +216,7 @@ internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modif
     // object-position 30% 40% (Movies) / 100% 40% (Series), as drawn.
     val focus = BiasAlignment(if (series) 1f else -0.4f, -0.2f)
     Box(modifier.fillMaxWidth(1400f / 1920f).aspectRatio(1400f / 720f)) {
-        settled?.let { MeltedPicture(it, Shade.Wide, cinematicVeil().alpha, 1400f / 720f, focus = focus) }
+        settled?.let { MeltedPicture(it, Shade.Wide, cinematicVeil().alpha, 1400f / 720f, Modifier.fillMaxSize(), focus) }
     }
 }
 

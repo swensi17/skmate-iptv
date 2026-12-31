@@ -6,7 +6,6 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,7 +82,7 @@ internal fun MeltedPicture(
             .placeholderMemoryCacheKey(shown).build()
     }
     AsyncImage(
-        request, contentDescription = null, modifier.fillMaxSize(),
+        request, contentDescription = null, modifier,
         onSuccess = { shown = it.result.memoryCacheKey }, contentScale = ContentScale.Crop,
     )
 }

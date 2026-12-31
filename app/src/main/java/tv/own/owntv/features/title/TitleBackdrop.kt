@@ -50,7 +50,7 @@ internal fun TitleBackdrop(
     if (url.isNullOrBlank()) return
     if (page == null) {
         val dense = pictureVeil(titlePageColor, StageColors.Body, LEAST_DENSE).alpha
-        BoxWithConstraints(modifier) { MeltedPicture(url, shade, dense, maxWidth / maxHeight) }
+        BoxWithConstraints(modifier) { MeltedPicture(url, shade, dense, maxWidth / maxHeight, Modifier.fillMaxSize()) }
         return
     }
     val over by rememberSoftShade(shade, page)
