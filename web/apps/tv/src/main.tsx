@@ -16,7 +16,6 @@ import { installWebBack } from "./platform/webBack";
 import { plainAddress, takeCarried } from "./platform/msxPlain";
 import { installObservers } from "./platform/observers";
 import { loadBook } from "./state/scope";
-import { afterFirstScreen } from "./platform/idle";
 import { loadGuideView, loadWizard } from "./views/screens";
 import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
@@ -29,7 +28,6 @@ import { installKeep, restoreKept } from "./state/keep";
 import { watchShellStore } from "./state/room";
 import { installJournal, note } from "./state/journal";
 import { applyAll, load } from "./state/settings";
-import { preloadHls } from "@skmate/player";
 
 // First of all: an engine without Intl (webOS 1-2).
 installIntlStub();
@@ -93,5 +91,3 @@ if (!plain) void restoreKept().then((back) => {
   try { firstScreen(); } catch { /* storage off */ }
   void finishClearing().then(language, language).then(stylesheetReady, stylesheetReady).then(start, start);
 });
-// The stream library in a free moment after the first screen, not when OK is pressed on the first channel.
-if (!OLD_TV) afterFirstScreen(preloadHls); // the old TVs play through their own decoder

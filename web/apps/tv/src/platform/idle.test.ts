@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { afterFirstScreen } from "./idle";
+import { afterFirstScreen, QUIET_MS, whenQuiet } from "./idle";
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -38,4 +38,32 @@ it("a first screen without channels does not hold it back for good", () => {
   expect(run).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1000);
   expect(run).toHaveBeenCalledTimes(1);
+});
+
+const remote = () => {
+  const heard = new Map<string, () => void>();
+  return { on: { addEventListener: (k: string, f: () => void) => { heard.set(k, f); }, removeEventListener: (k: string) => { heard.delete(k); } } as unknown as Window, press: () => heard.get("keydown")?.(), left: () => heard.size };
+};
+
+it("heavy work waits until the remote is silent, and each press puts it off", () => {
+  const run = vi.fn(), r = remote();
+  vi.stubGlobal("requestIdleCallback", undefined);
+  whenQuiet(run, r.on);
+  for (let i = 0; i < 20; i++) { vi.advanceTimersByTime(QUIET_MS - 100); r.press(); }
+  expect(run).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(QUIET_MS);
+  expect(run).toHaveBeenCalledTimes(1);
+  expect(r.left()).toBe(0);
+});
+
+it("a press between the silence and the free moment puts it off too; called off, it never runs", () => {
+  const idle: Array<() => void> = [], run = vi.fn(), r = remote();
+  vi.stubGlobal("requestIdleCallback", (f: () => void) => idle.push(f));
+  const stop = whenQuiet(run, r.on);
+  vi.advanceTimersByTime(QUIET_MS);
+  r.press(); idle.shift()?.();
+  expect(run).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(QUIET_MS);
+  stop(); idle.shift()?.();
+  expect(run).not.toHaveBeenCalled();
 });

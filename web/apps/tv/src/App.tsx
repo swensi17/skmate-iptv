@@ -86,6 +86,7 @@ import { forgetPlace, loadPlace, savePlace } from "./state/place";
 import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
 import { note as journalNote } from "./state/journal";
 import { warmNameIndex } from "./state/nameIndex";
+import { prepareStreams } from "./state/streamLibrary";
 import { DrmGate } from "./drm/DrmGate";
 import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
@@ -592,6 +593,7 @@ export function App() {
   const allChannels = useMemo(() => pl.channels.filter((c) => !c.media && !(hideAdult && isAdultFor(c, edits))), [pl.channels, hideAdult, edits]);
   const edited = useMemo(() => applyEdits(allChannels, edits), [allChannels, edits]);
   const channels = edited.shown;
+  useEffect(() => prepareStreams(channels, settings.engine), [channels, settings.engine]);
   // Search's index of names (state/nameIndex.ts) and the player's copies of each channel (core/mirrors.ts), made in the
   // background a little after the whole list is in: built at the first press, each was a freeze on a TV.
   useEffect(() => {
