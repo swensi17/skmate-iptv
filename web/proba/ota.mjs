@@ -158,9 +158,11 @@ const steps = {
   },
   /** Библиотека плеера прежней версии пропала с сайта: сообщение, кнопка, новая версия. */
   async pleer() {
+    // Свой плеер потоков у браузера стенда выключен, как в прежних Chrome.
+    const js = `;(function(){var P=HTMLMediaElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");Object.defineProperty(P,"src",{configurable:true,enumerable:true,get:d.get,set:function(v){d.set.call(this,/m3u8/.test(String(v))?"data:video/mp4;base64,AAAA":v)}})})();`;
     const NOV = path.resolve(process.env.NOV);
     for (const nov of [true, false]) await shag("библиотека плеера, " + (nov ? "вышла новая версия" : "та же версия"), async (start) => {
-      webdir = dir; gone = /\/hls-/; const L = await start({}); await L.until(CH, "каналы"); await sleep(4000); await L.ev("window.__byla=1"); await L.ev(`document.querySelector('[data-focus^="ch-"]').click()`);
+      webdir = dir; gone = /\/hls-/; const L = await start({ js }); await L.until(CH, "каналы"); await sleep(4000); await L.ev("window.__byla=1"); await L.ev(`document.querySelector('[data-focus^="ch-"]').click()`);
       const t = `(function(){var e=document.querySelector(".pv-error-title,.pv-error-quiet-title");return e?e.innerText:""})()`; if (nov) webdir = NOV; await L.until(`${t}!==""`, "ошибка плеера", 60000); const text = await L.ev(t); gone = null; await L.ev("__m.press=performance.now()"); await L.ev(click("pl-retry"));
       if (nov) { await L.until("!window.__byla", "новая страница", 20000); await L.until(CH, "каналы"); await L.ev(`document.querySelector('[data-focus^="ch-"]').click();__m.press=performance.now()`); }
       await L.until("__m.play>0", "картинка", 30000); say(nov ? await L.ev(VER) === V.C : await L.ev("!!window.__byla"), `«${text}», кнопка: ${nov ? "страница открыта заново, " + await L.ev(VER) : "без перезагрузки"}, канал играет`); });

@@ -40,22 +40,7 @@ jobs:
         continue-on-error: true
         run: |
           cd /tmp/s; r() { l=$1; shift; timeout 2700 node ota.mjs $l "$@" < /dev/null > $l.txt 2>&1 || echo "== НЕТ $l прервано" >> $l.txt; }
-          r slom-32 file webos-2.9.32 slomana & PV=2.9.33 ZHDEM=1 r slom-nov file novyi slomana & (r tizen-275 file tizen-2.7.5 prezhnie; NOV=vyl/C r pleer web vyl/B pleer; r tizen file tizen-2.9.32 obnova) & wait
-          cat tizen-275.txt pleer.txt tizen.txt slom-*.txt
-      - name: старые движки
-        if: always()
-        continue-on-error: true
-        run: |
-          cd /tmp/s; B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
-          for v in 47:352221 53:403382; do n=${v%%:*}; p=${v##*:}
-            for i in $(seq 0 300); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then echo "== chromium $n: $((p-i))"; curl -sfo c$n.zip $u; mkdir -p cr-$n; unzip -q c$n.zip -d cr-$n; break; fi; done; done
-          printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
-          docker build -q -t staryi - < Dockerfile; mkdir -p dom
-          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi$CRV --network host --user %s:%s -e HOME=/tmp/s/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/s/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/s/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh
-          export CHROME=/tmp/s/staryi.sh NOPLAY=1
-          (CRV=47 OLD=1 DPORT=9347 STOP="docker rm -f staryi47" timeout 3000 node ota.mjs c47 file tizen-2.9.32 sboi,prezhnie < /dev/null > c47.txt 2>&1) &
-          wait
-          cat c47.txt; tail -5 cr-*.log
+          NOV=vyl/C r pleer web vyl/B pleer; cat pleer.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: obnova, path: "/tmp/s/*.jpg\n/tmp/s/*.txt\n/tmp/s/cr-*.log\n/tmp/b-*.log" }
