@@ -26,10 +26,19 @@ export function forgetFailed(system: object | undefined = typeof System === "und
   return gone;
 }
 
-/** A stylesheet that failed is never asked for again by its importer, and the screen came bare: it is linked anew here. */
+/** The stylesheets that did not come: their importer asks for each only once, and the screen would open bare. */
+const lost = new Set<HTMLLinkElement>();
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("error", (e) => {
+  const l = e.target as HTMLLinkElement | null;
+  if (l && l.tagName === "LINK" && l.rel === "stylesheet") lost.add(l);
+}, true);
+
+/** They are linked anew, each in its place; one that fails again is a failure. */
 function relinkStyles(): Promise<unknown> {
-  if (typeof document === "undefined" || !document.querySelectorAll) return Promise.resolve();
-  return Promise.all(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).filter((l) => !l.sheet).map((l) => new Promise<void>((done, fail) => {
+  const links: HTMLLinkElement[] = [];
+  lost.forEach((l) => links.push(l));
+  lost.clear();
+  return Promise.all(links.filter((l) => l.parentNode).map((l) => new Promise<void>((done, fail) => {
     const again = l.cloneNode() as HTMLLinkElement;
     again.addEventListener("load", () => done());
     again.addEventListener("error", () => fail(new Error(`stylesheet not loaded: ${l.href}`)));
@@ -42,6 +51,7 @@ export async function loadTwice<T>(load: () => Promise<T>, wait = AGAIN_MS): Pro
   // What failed ahead of time (a preload) is cleared first, so that both attempts here are real ones.
   forgetFailed();
   try {
+    await relinkStyles();
     return await load();
   } catch {
     await new Promise<void>((r) => setTimeout(r, wait));

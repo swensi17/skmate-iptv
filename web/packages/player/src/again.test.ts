@@ -23,21 +23,28 @@ describe("a part of the app that did not load", () => {
   });
 
   it("gets its stylesheet linked anew; one that fails again is a failure, not a bare screen", async () => {
-    const page = (ok: boolean) => {
-      const good = { sheet: {} };
-      const swapped: unknown[] = [];
-      const bad = { sheet: null, href: "a.css", cloneNode: () => ({ addEventListener: (type: string, f: () => void) => { if (type === (ok ? "load" : "error")) setTimeout(f, 0); } }),
-        parentNode: { replaceChild: (to: unknown, from: unknown) => swapped.push([to, from]) } };
-      vi.stubGlobal("document", { querySelectorAll: () => [good, bad] });
-      return swapped;
-    };
-    let asked = 0;
-    const load = async () => { if (++asked === 1) throw new Error("css"); return 1; };
-    const swapped = page(true);
-    await expect(loadTwice(load, 0)).resolves.toBe(1);
-    expect(swapped).toHaveLength(1);
-    asked = 0;
-    page(false);
-    await expect(loadTwice(load, 0)).rejects.toThrow("stylesheet not loaded: a.css");
+    let failed: ((e: unknown) => void) | undefined, there = false;
+    vi.stubGlobal("document", { addEventListener: (_: string, f: (e: unknown) => void) => { failed = f; } });
+    vi.resetModules();
+    const { loadTwice: load2 } = await import("./again");
+    const on: string[] = [];
+    const link = (): Record<string, unknown> => ({ tagName: "LINK", rel: "stylesheet", href: "a.css", parentNode: { replaceChild: () => on.push("again") }, cloneNode: () => {
+      const copy = link(), heard: Record<string, () => void> = {};
+      copy.addEventListener = (type: string, f: () => void) => { heard[type] = f; };
+      setTimeout(() => { if (there) heard.load?.(); else { failed?.({ target: copy }); heard.error?.(); } }, 0);
+      return copy;
+    } });
+    const screen = async () => "screen";
+    failed?.({ target: { tagName: "IMG" } });
+    await expect(load2(screen, 0)).resolves.toBe("screen");
+    expect(on).toHaveLength(0);
+    // the script itself is there, only its stylesheet is not: twice asked, then said
+    failed?.({ target: link() });
+    await expect(load2(screen, 0)).rejects.toThrow("stylesheet not loaded: a.css");
+    expect(on).toHaveLength(2);
+    // asked for by hand later: the stylesheet comes before the screen does
+    there = true;
+    await expect(load2(screen, 0)).resolves.toBe("screen");
+    expect(on).toHaveLength(3);
   });
 });
