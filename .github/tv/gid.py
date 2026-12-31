@@ -33,7 +33,35 @@ def look(v):
         sh(f'settings put system font_scale {f}'); dec26.lang(l); opened(v); snap(f'{v}-{w}-open'); key(20,20,20,wait=.6); time.sleep(2); snap(f'{v}-{w}-down'); key(21 if l=='ar' else 22,wait=1); key(22,wait=.6); time.sleep(5); snap(f'{v}-{w}-in')
         sh('input keyevent --longpress 23'); time.sleep(2); snap(f'{v}-{w}-menu'); key(4,wait=2); say(v,w,'focus back',str(dec26.focused())[:160]); key(4,wait=2)
     crash(v)
+def shells(f,M):
+    # How many times the shell's own body ran while the trace was on: frames of the main thread that go into it.
+    import struct
+    b=open(f,'rb').read(); e=b.index(b'*end\n')+5; meth={}; main=None; sec=''
+    for l in b[:e].decode('utf8','replace').split('\n'):
+        if l.startswith('*'): sec=l[1:]; continue
+        if sec=='threads' and l.endswith('\tmain'): main=int(l.split('\t')[0])
+        if sec=='methods' and l.startswith('0x'): c=l.split('\t'); meth[int(c[0],16)]=(c[1].replace('/','.'),c[2])
+    m,k=M; name=lambda x:m.get(meth.get(x,('?','?')),'.'.join(meth.get(x,('?','?')))); d=b[e:]; ver,off=struct.unpack_from('<HH',d,4); rs=struct.unpack_from('<H',d,16)[0] if ver>=3 else 14
+    ids={x for x in meth if 'OwnTVShellKt.OwnTVShell' in name(x)}; tick={x for x in meth if name(x).endswith('Choreographer.doFrame')}; inside=False; frames=n=0
+    for p in range(off,len(d)-rs+1,rs):
+        t,mid=struct.unpack_from('<HI',d,p)
+        if t!=main or mid&3: continue
+        x=mid&~3
+        if x in tick: frames+=1; inside=False
+        elif x in ids and not inside: inside=True; n+=1
+    return frames,n
+def steps(v):
+    # Forty presses sideways on three screens; the shell must not be made anew for any.
+    import skorprof; M=skorprof.names(v)
+    def go(what,act):
+        skorprof.prof(v,M,v+' steps '+what,act); say('SHELL',v,what,'frames, shell made: %s %s'%shells('t.trace',M))
+    taps=lambda k,n:sh(f"for i in $(seq 1 {n}); do input keyevent {k}; done")
+    opened(v); key(22,wait=2); go('guide',lambda:(taps(22,20),taps(21,20))); snap(f'{v}-steps-guide'); key(4,wait=2)
+    start(); key(20,20); go('list',lambda:taps(22,40)); snap(f'{v}-steps-list')
+    i=Y.go_hall()
+    if i: Y.begin(); to_rail(i); key(23,wait=6); key(20,wait=2); go('hall',lambda:(taps(22,20),taps(21,18))); snap(f'{v}-steps-hall')
+    crash(v)
 if __name__=='__main__':
     still(False); OLD=NAMES[0]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; Y.wizard(OLD); obnova.base()
     for v in NAMES:
-        say(v,adb('install','-r','-d',f'a/{v}.apk')); obnova.back(); Y.dex('speed-profile'); part(lambda:{'hold':laps,'prof':prof,'look':look}[KIND](v))
+        say(v,adb('install','-r','-d',f'a/{v}.apk')); obnova.back(); Y.dex('speed-profile'); part(lambda:{'hold':laps,'prof':prof,'look':look,'steps':steps}[KIND](v))
