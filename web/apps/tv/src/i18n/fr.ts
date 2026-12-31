@@ -934,6 +934,7 @@ export const fr: Record<keyof typeof en, string> = {
   bkFrom: "Sauvegarde du {when}",
   bkAsk: "Restaurer la sauvegarde du {when} ?",
   bkAskBody: "Les playlists, favoris et réglages de la sauvegarde remplaceront les actuels et l'application redémarrera.",
+  bkWrong: "Mot de passe de la sauvegarde incorrect",
   sa_settings_bg_accent_light: "Lumière d’accent",
   sa_settings_bg_background: "Arrière-plan",
   sa_settings_bg_blur: "Flou",

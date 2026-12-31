@@ -934,6 +934,7 @@ export const bn: Record<keyof typeof en, string> = {
   bkFrom: "{when}-এর ব্যাকআপ",
   bkAsk: "{when}-এর ব্যাকআপ ফিরিয়ে আনবেন?",
   bkAskBody: "ব্যাকআপের প্লেলিস্ট, পছন্দ ও সেটিংস এখনকারগুলোর জায়গা নেবে এবং অ্যাপ আবার চালু হবে।",
+  bkWrong: "ব্যাকআপের পাসওয়ার্ড ভুল",
   sa_settings_bg_accent_light: "অ্যাকসেন্ট আলো",
   sa_settings_bg_background: "ব্যাকগ্রাউন্ড",
   sa_settings_bg_blur: "ঝাপসা",

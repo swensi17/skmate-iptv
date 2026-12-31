@@ -934,6 +934,7 @@ export const sv: Record<keyof typeof en, string> = {
   bkFrom: "Säkerhetskopia från {when}",
   bkAsk: "Återställa säkerhetskopian från {when}?",
   bkAskBody: "Spellistor, favoriter och inställningar i kopian ersätter de nuvarande och appen startar om.",
+  bkWrong: "Fel lösenord för säkerhetskopian",
   sa_settings_bg_accent_light: "Accentljus",
   sa_settings_bg_background: "Bakgrund",
   sa_settings_bg_blur: "Oskärpa",

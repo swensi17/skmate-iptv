@@ -934,6 +934,7 @@ export const cs: Record<keyof typeof en, string> = {
   bkFrom: "Záloha z {when}",
   bkAsk: "Obnovit zálohu z {when}?",
   bkAskBody: "Playlisty, oblíbené a nastavení ze zálohy nahradí současné a aplikace se restartuje.",
+  bkWrong: "Nesprávné heslo zálohy",
   sa_settings_bg_accent_light: "Akcentní světlo",
   sa_settings_bg_background: "Pozadí",
   sa_settings_bg_blur: "Rozmazání",

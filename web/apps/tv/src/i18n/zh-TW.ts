@@ -934,6 +934,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   bkFrom: "{when} 的備份",
   bkAsk: "還原 {when} 的備份？",
   bkAskBody: "備份中的播放清單、最愛和設定將取代目前內容，應用程式會重新啟動。",
+  bkWrong: "備份密碼錯誤",
   sa_settings_bg_accent_light: "強調色光暈",
   sa_settings_bg_background: "背景",
   sa_settings_bg_blur: "模糊",

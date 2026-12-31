@@ -304,7 +304,7 @@ export function App() {
   useEffect(() => { 
     if (!pl.loaded) return;
     const moved = new Map<string, string>();
-    const next = migrateFavorites(favorites, pl.channels, moved);
+    const next = migrateFavorites(favorites, pl.channels, moved, pl.store.activeId);
     if (!next) return;
     // Their order goes with them, before the screens read it again.
     const order = loadChannelOrder(), favs = followOrder(order[FAV_ORDER], moved);

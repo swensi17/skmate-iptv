@@ -931,6 +931,7 @@ export const uz: Record<keyof typeof en, string> = {
   bkFrom: "{when} dagi nusxa",
   bkAsk: "{when} dagi nusxa tiklansinmi?",
   bkAskBody: "Nusxadagi pleylist, sevimli va sozlamalar hozirgilarini almashtiradi, ilova qayta ishga tushadi.",
+  bkWrong: "Nusxa paroli notoʻgʻri",
   sa_settings_bg_accent_light: "Aksent yorugʻi",
   sa_settings_bg_background: "Fon",
   sa_settings_bg_blur: "Xiralashtirish",

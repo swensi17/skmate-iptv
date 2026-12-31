@@ -934,6 +934,7 @@ export const ar: Record<keyof typeof en, string> = {
   bkFrom: "نسخة {when}",
   bkAsk: "استعادة نسخة {when}؟",
   bkAskBody: "ستحل القوائم والمفضلة والإعدادات من النسخة محل الحالية، وسيُعاد تشغيل التطبيق.",
+  bkWrong: "كلمة مرور النسخة غير صحيحة",
   sa_settings_bg_accent_light: "ضوء التمييز",
   sa_settings_bg_background: "الخلفية",
   sa_settings_bg_blur: "تمويه",

@@ -934,6 +934,7 @@ export const hu: Record<keyof typeof en, string> = {
   bkFrom: "Mentés: {when}",
   bkAsk: "Visszaállítja ezt a mentést: {when}?",
   bkAskBody: "A mentés lejátszási listái, kedvencei és beállításai lecserélik a mostaniakat, és az alkalmazás újraindul.",
+  bkWrong: "Hibás a mentés jelszava",
   sa_settings_bg_accent_light: "Kiemelő fény",
   sa_settings_bg_background: "Háttér",
   sa_settings_bg_blur: "Elmosás",

@@ -934,6 +934,7 @@ export const nb: Record<keyof typeof en, string> = {
   bkFrom: "Sikkerhetskopi fra {when}",
   bkAsk: "Gjenopprette sikkerhetskopien fra {when}?",
   bkAskBody: "Spillelister, favoritter og innstillinger fra kopien erstatter de nåværende, og appen starter på nytt.",
+  bkWrong: "Feil passord for sikkerhetskopien",
   sa_settings_bg_accent_light: "Aksentlys",
   sa_settings_bg_background: "Bakgrunn",
   sa_settings_bg_blur: "Uskarphet",

@@ -1,0 +1,201 @@
+import { fileInZip } from "@skmate/epg";
+import { type Backup, buildBackup, parseBackup } from "./backup";
+import { androidFavorite } from "./favorites";
+import { gcmOpen } from "./gcm";
+import { nameFromUrl, normalizeUrl, type PlaylistEntry, stalkerSource, xtreamUrl } from "./playlists";
+import type { Profile, ProfileBook } from "./scope";
+import { fromAndroidSettings } from "./androidSettings";
+
+/*
+ * The Android app's backup, owntv-backup.own (#6655): a ZIP with backup.json in it, or, saved with a password, the mark
+ * OWNTV…, the length of a header, the header (how the key is made) and the ZIP sealed whole (BackupContainer.kt).
+ *
+ * What comes over: profiles, playlists by link and Xtream logins, guides, the favourite channels and the settings both
+ * apps have. The rest is passed over. A copy without a password holds no passwords (the Android app leaves them out),
+ * so an Xtream login in it cannot be used. Nothing here is taken away: what the copy holds is put to what is here.
+ */
+
+type Json = Record<string, unknown>;
+const obj = (v: unknown): Json => (v && typeof v === "object" && !Array.isArray(v) ? v as Json : {});
+const list = (v: unknown): Json[] => (Array.isArray(v) ? v.map(obj) : []);
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+
+/** What [readCopy] says of a copy that opens with a password alone; "wrong": not with this one. */
+export type Locked = "password" | "wrong";
+
+const DATA = /^data:[^,]*;base64,/;
+
+function bytesOf(b64: string): Uint8Array {
+  const s = atob(b64), out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+const ascii = (b: Uint8Array, from: number, to: number): string => { let s = ""; for (let i = from; i < to; i++) s += String.fromCharCode(b[i] as number); return s; };
+/** By hand: the 2016 Samsung has no TextDecoder. */
+function utf8(b: Uint8Array): string {
+  if (typeof TextDecoder !== "undefined") return new TextDecoder().decode(b);
+  let s = "";
+  for (let i = 0; i < b.length; i += 8192) s += ascii(b, i, Math.min(b.length, i + 8192));
+  return decodeURIComponent(escape(s));
+}
+
+/** The mark of a copy saved with a password. */
+const MARK = "OWNTVBK1";
+
+async function keyFrom(password: string, crypto_: Json): Promise<Uint8Array | null> {
+  try {
+    const rounds = Number(crypto_.iterations) || 210_000;
+    if (rounds > 2_000_000) return null;
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytesOf(str(crypto_.salt)), iterations: rounds }, base, 256));
+  } catch { return null; }
+}
+
+async function unseal(key: Uint8Array, iv: Uint8Array, box: Uint8Array): Promise<Uint8Array | null> {
+  try {
+    const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["decrypt"]);
+    return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv, tagLength: 128 }, k, box));
+  } catch { return box.length < 200_000 ? gcmOpen(key, iv, new Uint8Array(0), box) : null; }
+}
+
+/** The JSON inside the file [bytes] is. */
+async function jsonOf(bytes: Uint8Array, password: string | undefined): Promise<Json | Locked | null> {
+  let zip = bytes;
+  if (ascii(bytes, 0, Math.min(MARK.length, bytes.length)) === MARK) {
+    if (!password) return "password";
+    const at = MARK.length, size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(at), end = at + 4 + size;
+    if (size < 1 || size > 8192 || end + 12 > bytes.length) return null;
+    const key = await keyFrom(password, obj(JSON.parse(utf8(bytes.subarray(at + 4, end)))));
+    if (!key) return null;
+    const open = await unseal(key, bytes.slice(end, end + 12), bytes.slice(end + 12));
+    if (!open) return "wrong";
+    zip = open;
+  }
+  const inside = zip[0] === 0x50 && zip[1] === 0x4b ? fileInZip(zip, "backup.json") : zip; // before 4.2 the JSON alone
+  return inside ? obj(JSON.parse(utf8(inside).replace(/^\ufeff/, ""))) : null;
+}
+
+/** Whether [o] is what the Android app writes. */
+const isAndroid = (o: Json): boolean => typeof o.version === "number" && o.app === undefined && (Array.isArray(o.profiles) || Array.isArray(o.sources) || typeof o.settings === "object");
+
+/** Whether [text] looks like a copy of either app: a copy of the Android app is read whole later ([readCopy]). */
+export function copyLike(text: string): boolean {
+  if (parseBackup(text)) return true;
+  if (DATA.test(text)) return true;
+  try { return isAndroid(obj(JSON.parse(text))); } catch { return false; }
+}
+
+/**
+ * The copy in [text]: this app's own JSON, the Android app's JSON, or its .own file as a data address. Null when it is
+ * neither. [store] is what is here now: a copy of the Android app is put to it.
+ */
+export async function readCopy(text: string, store: Pick<Storage, "length" | "key" | "getItem">, password?: string): Promise<{ copy: Backup; android: boolean; left: number } | Locked | null> {
+  const own = parseBackup(text);
+  if (own) return { copy: own, android: false, left: 0 };
+  try {
+    const o = DATA.test(text) ? await jsonOf(bytesOf(text.slice(text.indexOf(",") + 1)), password) : obj(JSON.parse(text));
+    if (o === null || typeof o === "string") return o;
+    const again = parseBackup(JSON.stringify(o)); // this app's own copy under the other name
+    if (again) return { copy: again, android: false, left: 0 };
+    if (!isAndroid(o)) return null;
+    const secrets = password && o.crypto ? await keyFrom(password, obj(o.crypto)) : null;
+    const open = async (v: unknown): Promise<string | null> => {
+      if (typeof v === "string") return v || null; // the oldest copies kept them plain
+      const s = obj(v);
+      if (!secrets || typeof s.iv !== "string" || typeof s.ct !== "string") return null;
+      const plain = await unseal(secrets, bytesOf(s.iv), bytesOf(s.ct));
+      return plain ? utf8(plain) : null;
+    };
+    return { ...(await fromAndroid(o, buildBackup(store).items, open)), android: true };
+  } catch { return null; }
+}
+
+const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+function read<T>(items: Record<string, string>, key: string, none: T): T {
+  try { return (JSON.parse(items[key] ?? "null") as T | null) ?? none; } catch { return none; }
+}
+
+/** [o] put to [now], what this app keeps; [left]: the playlists that cannot be used here. */
+async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unknown) => Promise<string | null>): Promise<{ copy: Backup; left: number }> {
+  const items = { ...now };
+
+  // Profiles: the one of the same name here, the only one of each app is the same person, else a new one.
+  const people = list(o.profiles).filter((p) => typeof p.id === "number" && str(p.name).trim() !== "");
+  if (people.length === 0) people.push({ id: Number(obj(list(o.links)[0]).profileId ?? 1), name: "" });
+  const had = read<Partial<ProfileBook>>(items, "skmate.profiles.v1", {});
+  const book: Profile[] = Array.isArray(had.profiles) ? had.profiles.filter((p) => !!p && typeof p.id === "string" && typeof p.name === "string") : [];
+  if (book.length === 0) book.push({ id: "main", name: str((people[0] as Json).name) || "SkMate", ...((people[0] as Json).isKids === true ? { kids: true } : {}) });
+  const taken: string[] = [], who: Record<string, string> = {};
+  for (const p of people) {
+    const name = str(p.name).trim();
+    let to = book.filter((x) => taken.indexOf(x.id) < 0 && same(x.name, name))[0];
+    if (!to && people.length === 1 && book.length === 1) to = book[0];
+    if (!to) {
+      let n = book.length;
+      while (book.some((x) => x.id === `p${n}`)) n++;
+      to = { id: `p${n}`, name };
+      book.push(to);
+      if (p.isKids === true) to.kids = true;
+      const pin = await open(p.pinHash);
+      if (pin && /^[^:]+:[0-9a-f]{64}$/i.test(pin)) to.pinHash = pin;
+    }
+    taken.push(to.id);
+    who[String(p.id)] = to.id;
+  }
+  const activeWas = who[String(o.activeProfileId)] ?? (typeof had.activeId === "string" ? had.activeId : taken[0]) as string;
+  items["skmate.profiles.v1"] = JSON.stringify({ profiles: book, activeId: activeWas });
+  const of = (base: string, id: string) => (id === "main" ? base : `${base}@${id}`);
+
+  // Playlists: those of each profile. The same address is the same playlist.
+  const urls: Record<string, { name: string; url: string }> = {}, sources = list(o.sources);
+  let left = 0;
+  for (const s of sources) {
+    const url = str(s.url), user = str(s.username);
+    let to: string | null = null;
+    if (s.type === "M3U") to = /^https?:/i.test(url.trim()) ? normalizeUrl(url) : null;
+    else if (s.type === "XTREAM") to = xtreamUrl(url, user, (await open(s.password)) ?? "");
+    else if (s.type === "STALKER") to = stalkerSource(url, (await open(s.mac)) ?? "");
+    if (to) urls[String(s.id)] = { name: str(s.name).trim() || nameFromUrl(to), url: to }; else left++;
+  }
+  const links = Array.isArray(o.links) ? list(o.links) : sources.map((s) => ({ profileId: (people[0] as Json).id, sourceId: s.id }));
+  /** The playlist here, by profile and number there. */
+  const here: Record<string, string> = {};
+  for (const pid of Object.keys(who)) {
+    const id = who[pid] as string, key = of("skmate.playlists.v1", id), store = read<{ list?: PlaylistEntry[]; activeId?: string | null }>(items, key, {});
+    const have = Array.isArray(store.list) ? store.list.slice() : [];
+    let last = Math.max(Number(items[of("skmate.playlistSeq.v1", id)]) || 0, ...have.map((p) => Number(p.id) || 0)), first: string | null = null, added = false;
+    for (const l of links) {
+      const src = String(l.sourceId), from = urls[src];
+      if (String(l.profileId) !== pid || !from) continue;
+      let entry = have.filter((p) => p.url === from.url)[0];
+      if (!entry) { entry = { id: String(++last), name: from.name, url: from.url }; have.push(entry); added = true; }
+      here[`${pid}|${src}`] = entry.id;
+      if (first === null || src === String(o.defaultSourceId)) first = entry.id;
+    }
+    if (added) items[key] = JSON.stringify({ list: have, activeId: store.activeId ?? first });
+  }
+
+  // Favourite channels: by the channel's name in that playlist, set to the channel once the playlist is in (migrateFavorites).
+  const favs = list(o.userData).filter((e) => e.kind === "fav" && e.t === "LIVE" && str(e.name) !== "").sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
+  const more: Record<string, string[]> = {};
+  for (const e of favs) {
+    const playlist = here[`${String(e.p)}|${String(e.src)}`];
+    if (playlist) (more[String(e.p)] ??= []).push(androidFavorite(playlist, str(e.rid), str(e.name)));
+  }
+  for (const pid of Object.keys(more)) {
+    const key = of("skmate.favorites.v1", who[pid] as string), old = read<string[]>(items, key, []), next = Array.isArray(old) ? old.slice() : [];
+    for (const k of more[pid] as string[]) if (next.indexOf(k) < 0) next.push(k);
+    items[key] = JSON.stringify(next);
+  }
+
+  // Guides: the viewer's own and those set to a playlist.
+  let guides: Json[] = [];
+  try { guides = list(JSON.parse(str(o.epgSources) || "[]")); } catch { /* none */ }
+  for (const s of sources) if (urls[String(s.id)] && str(s.epgUrl)) guides.push({ url: s.epgUrl, name: "" });
+  const feeds = guides.map((g) => ({ url: /^https?:/i.test(str(g.url).trim()) ? normalizeUrl(str(g.url)) : null, name: str(g.name).trim() }))
+    .filter((g): g is { url: string; name: string } => g.url !== null);
+  fromAndroidSettings(items, obj(o.settings), feeds.map((g) => ({ id: `own:${g.url}`, name: g.name || nameFromUrl(g.url), url: g.url })));
+  return { copy: { app: "skmate-web", version: 1, at: Date.now(), items }, left };
+}

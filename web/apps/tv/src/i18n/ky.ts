@@ -931,6 +931,7 @@ export const ky: Record<keyof typeof en, string> = {
   bkFrom: "Көчүрмө: {when}",
   bkAsk: "{when} көчүрмөсү кайтарылсынбы?",
   bkAskBody: "Көчүрмөдөгү плейлисттер, тандалмалар жана жөндөөлөр азыркыларды алмаштырат, колдонмо кайра ачылат.",
+  bkWrong: "Көчүрмөнүн сырсөзү туура эмес",
   sa_settings_bg_accent_light: "Акцент жарыгы",
   sa_settings_bg_background: "Фон",
   sa_settings_bg_blur: "Бүдөмүктөө",

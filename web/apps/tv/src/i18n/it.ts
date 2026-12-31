@@ -934,6 +934,7 @@ export const it: Record<keyof typeof en, string> = {
   bkFrom: "Backup del {when}",
   bkAsk: "Ripristinare il backup del {when}?",
   bkAskBody: "Playlist, preferiti e impostazioni del backup sostituiranno quelli attuali e l'app si riavvierà.",
+  bkWrong: "Password del backup errata",
   sa_settings_bg_accent_light: "Luce d’accento",
   sa_settings_bg_background: "Sfondo",
   sa_settings_bg_blur: "Sfocatura",

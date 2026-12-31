@@ -934,6 +934,7 @@ export const ml: Record<keyof typeof en, string> = {
   bkFrom: "{when}-ലെ ബാക്കപ്പ്",
   bkAsk: "{when}-ലെ ബാക്കപ്പ് പുനഃസ്ഥാപിക്കണോ?",
   bkAskBody: "ബാക്കപ്പിലെ പ്ലേലിസ്റ്റുകളും പ്രിയപ്പെട്ടവയും ക്രമീകരണങ്ങളും ഇപ്പോഴുള്ളവയ്ക്ക് പകരം വരും, ആപ്പ് വീണ്ടും തുടങ്ങും.",
+  bkWrong: "ബാക്കപ്പിന്റെ പാസ്‌വേഡ് തെറ്റാണ്",
   sa_settings_bg_accent_light: "ആക്സന്റ് വെളിച്ചം",
   sa_settings_bg_background: "പശ്ചാത്തലം",
   sa_settings_bg_blur: "മങ്ങൽ",

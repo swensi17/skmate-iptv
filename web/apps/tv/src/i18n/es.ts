@@ -934,6 +934,7 @@ export const es: Record<keyof typeof en, string> = {
   bkFrom: "Copia del {when}",
   bkAsk: "¿Restaurar la copia del {when}?",
   bkAskBody: "Las listas, los favoritos y los ajustes de la copia sustituirán a los actuales y la aplicación se reiniciará.",
+  bkWrong: "Contraseña de la copia incorrecta",
   sa_settings_bg_accent_light: "Luz de acento",
   sa_settings_bg_background: "Fondo",
   sa_settings_bg_blur: "Desenfoque",

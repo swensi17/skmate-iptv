@@ -4,6 +4,7 @@ import { t } from "../i18n";
 import { desktop } from "../state/desktop";
 import { canSeal } from "../state/pairCrypto";
 import { buildBackup, parseBackup, restoreBackup } from "../state/backup";
+import { readCopy } from "../state/androidBackup";
 import { copyFault, copyTime, saveCopy, savedCopies, type SavedCopy } from "../state/savedCopies";
 import { loadFavorites } from "../state/favorites";
 import { loadHistory } from "../state/history";
@@ -14,6 +15,7 @@ import { Confirm } from "./Confirm";
 import { pl, SRow, tf } from "./SettingsKit";
 import { PhoneCopy } from "./PhoneCopy";
 import { SyncDialog } from "./SyncDialog";
+import { TextEntry } from "./TextEntry";
 import { useFilePicker } from "./useFilePicker";
 
 /** How many playlists a copy holds, in every profile. */
@@ -74,9 +76,15 @@ export function BackupPanel({ playlists }: { playlists: number }) {
     }
   };
 
-  const load = async (_name: string, text: string): Promise<string | null> => {
+  /** An Android copy saved with a password: its file waits for it. */
+  const [locked, setLocked] = useState<{ name: string; text: string; wrong: boolean } | null>(null);
+
+  const load = async (name: string, text: string, password?: string): Promise<string | null> => {
     setStatus({ text: t("sa_settings_backup_working") });
-    const backup = parseBackup(text);
+    const read = await readCopy(text, localStorage, password);
+    if (read === "password" || read === "wrong") { setStatus(null); setLocked({ name, text, wrong: read === "wrong" }); return null; }
+    if (read && read.left > 0) note("backup", `android copy: ${read.left} playlists not usable here`);
+    const backup = read?.copy;
     if (!backup) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
     const n = restoreBackup(backup, localStorage);
     if (n === 0) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
@@ -117,6 +125,9 @@ export function BackupPanel({ playlists }: { playlists: number }) {
       {picker.node}
       {asked ? <Confirm title={t("bkAsk", { when: copyTime(asked.at) })} body={t("bkAskBody")} confirm={t("sa_settings_backup_restore_action")}
         onConfirm={() => { const c = asked; setAsked(null); void load("", c.text); }} onCancel={() => setAsked(null)} /> : null}
+      {locked ? <TextEntry key={String(locked.wrong)} title={t("sa_setup_password")} hint={locked.wrong ? t("bkWrong") : locked.name} value="" type="password"
+        onCancel={() => { setLocked(null); setTimeout(() => focusFirst(document, "bk-load"), 0); }}
+        onDone={(v, how) => { const l = locked; setLocked(null); if (v && how !== "back") void load(l.name, l.text, v); else setTimeout(() => focusFirst(document, "bk-load"), 0); }} /> : null}
       {phone ? <PhoneCopy way={phone} onClose={() => { const id = phone === "save" ? "bk-phone" : "bk-phone-load"; setPhone(null); setTimeout(() => focusFirst(document, id), 0); }} /> : null}
       {sync ? <SyncDialog onClose={() => setSync(false)} /> : null}
     </>

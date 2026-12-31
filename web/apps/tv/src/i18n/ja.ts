@@ -934,6 +934,7 @@ export const ja: Record<keyof typeof en, string> = {
   bkFrom: "{when} のバックアップ",
   bkAsk: "{when} のバックアップを復元しますか？",
   bkAskBody: "バックアップのプレイリスト、お気に入り、設定が現在のものと置き換わり、アプリが再起動します。",
+  bkWrong: "バックアップのパスワードが違います",
   sa_settings_bg_accent_light: "アクセントライト",
   sa_settings_bg_background: "背景",
   sa_settings_bg_blur: "ぼかし",

@@ -934,6 +934,7 @@ export const tr: Record<keyof typeof en, string> = {
   bkFrom: "Yedek: {when}",
   bkAsk: "{when} tarihli yedek geri yüklensin mi?",
   bkAskBody: "Yedekteki listeler, favoriler ve ayarlar şimdikilerin yerini alır, uygulama yeniden başlar.",
+  bkWrong: "Yedek parolası yanlış",
   sa_settings_bg_accent_light: "Vurgu ışığı",
   sa_settings_bg_background: "Arka plan",
   sa_settings_bg_blur: "Bulanıklık",

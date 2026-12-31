@@ -934,6 +934,7 @@ export const da: Record<keyof typeof en, string> = {
   bkFrom: "Sikkerhedskopi fra {when}",
   bkAsk: "Gendan sikkerhedskopien fra {when}?",
   bkAskBody: "Playlister, favoritter og indstillinger fra kopien erstatter de nuværende, og appen genstarter.",
+  bkWrong: "Forkert adgangskode til sikkerhedskopien",
   sa_settings_bg_accent_light: "Accentlys",
   sa_settings_bg_background: "Baggrund",
   sa_settings_bg_blur: "Sløring",

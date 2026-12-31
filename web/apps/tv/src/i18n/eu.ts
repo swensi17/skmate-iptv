@@ -934,6 +934,7 @@ export const eu: Record<keyof typeof en, string> = {
   bkFrom: "Babeskopia: {when}",
   bkAsk: "Babeskopia hau leheneratu: {when}?",
   bkAskBody: "Babeskopiako zerrendek, gogokoek eta ezarpenek oraingoak ordezkatuko dituzte, eta aplikazioa berrabiaraziko da.",
+  bkWrong: "Babeskopiaren pasahitza okerra da",
   sa_settings_bg_accent_light: "Azentu-argia",
   sa_settings_bg_background: "Atzealdea",
   sa_settings_bg_blur: "Lausotu",

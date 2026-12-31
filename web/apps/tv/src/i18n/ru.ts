@@ -932,6 +932,7 @@ export const ru = {
   bkFrom: "Копия от {when}",
   bkAsk: "Восстановить копию от {when}?",
   bkAskBody: "Плейлисты, избранное и настройки из копии заменят нынешние, приложение перезапустится.",
+  bkWrong: "Неверный пароль копии",
   sa_settings_bg_accent_light: "Акцентный свет",
   sa_settings_bg_background: "Фон",
   sa_settings_bg_blur: "Размытие",

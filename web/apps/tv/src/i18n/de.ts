@@ -934,6 +934,7 @@ export const de: Record<keyof typeof en, string> = {
   bkFrom: "Sicherung vom {when}",
   bkAsk: "Sicherung vom {when} wiederherstellen?",
   bkAskBody: "Playlists, Favoriten und Einstellungen aus der Sicherung ersetzen die jetzigen, die App startet neu.",
+  bkWrong: "Falsches Passwort der Sicherung",
   sa_settings_bg_accent_light: "Akzentlicht",
   sa_settings_bg_background: "Hintergrund",
   sa_settings_bg_blur: "Unschärfe",

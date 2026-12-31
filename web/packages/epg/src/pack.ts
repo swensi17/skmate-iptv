@@ -1,4 +1,4 @@
-import { Deflate, deflateSync, Inflate, inflateSync, strFromU8, strToU8 } from "fflate";
+import { Deflate, deflateSync, Inflate, inflateSync, strFromU8, strToU8, unzipSync } from "fflate";
 import { breathe } from "./yielder";
 
 /*
@@ -14,6 +14,11 @@ const TABLE = 2;
 export const packRecord = (v: unknown): Uint8Array => deflateSync(strToU8(JSON.stringify(v)), { level: 6, mem: TABLE });
 export const unpackNow = (b: Uint8Array): string => strFromU8(inflateSync(b));
 export const unpackRecord = (b: Uint8Array): unknown => JSON.parse(unpackNow(b)) as unknown;
+
+/** The file [name] of a ZIP, the others left packed; null when it is not there or is larger than a backup can be. */
+export function fileInZip(zip: Uint8Array, name: string): Uint8Array | null {
+  return unzipSync(zip, { filter: (f) => f.name === name && f.originalSize <= 64 * 1024 * 1024 })[name] ?? null;
+}
 
 /** A whole playlist packed a piece at a time, the remote answered in between. */
 export async function packText(text: string): Promise<Uint8Array> {

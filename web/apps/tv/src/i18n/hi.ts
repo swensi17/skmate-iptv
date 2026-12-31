@@ -934,6 +934,7 @@ export const hi: Record<keyof typeof en, string> = {
   bkFrom: "{when} का बैकअप",
   bkAsk: "{when} का बैकअप बहाल करें?",
   bkAskBody: "बैकअप की प्लेलिस्ट, पसंदीदा और सेटिंग मौजूदा की जगह लेंगी और ऐप फिर से शुरू होगा।",
+  bkWrong: "बैकअप का पासवर्ड गलत है",
   sa_settings_bg_accent_light: "एक्सेंट रोशनी",
   sa_settings_bg_background: "बैकग्राउंड",
   sa_settings_bg_blur: "धुंधलापन",

@@ -931,6 +931,7 @@ export const tg: Record<keyof typeof en, string> = {
   bkFrom: "Нусха аз {when}",
   bkAsk: "Нусхаи {when} барқарор карда шавад?",
   bkAskBody: "Плейлистҳо, дӯстдоштаҳо ва танзимоти нусха ҷойи ҳозираро мегиранд, барнома аз нав оғоз мешавад.",
+  bkWrong: "Пароли нусха нодуруст аст",
   sa_settings_bg_accent_light: "Нури ранги асосӣ",
   sa_settings_bg_background: "Замина",
   sa_settings_bg_blur: "Хирагӣ",

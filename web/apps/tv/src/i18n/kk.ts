@@ -931,6 +931,7 @@ export const kk: Record<keyof typeof en, string> = {
   bkFrom: "{when} көшірмесі",
   bkAsk: "{when} көшірмесі қайтарылсын ба?",
   bkAskBody: "Көшірмедегі плейлисттер, таңдаулы және баптаулар қазіргісін алмастырады, қолданба қайта іске қосылады.",
+  bkWrong: "Көшірме құпиясөзі қате",
   sa_settings_bg_accent_light: "Екпінді жарық",
   sa_settings_bg_background: "Фон",
   sa_settings_bg_blur: "Бұлдырату",

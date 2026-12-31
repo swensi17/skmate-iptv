@@ -934,6 +934,7 @@ export const ko: Record<keyof typeof en, string> = {
   bkFrom: "{when} 백업",
   bkAsk: "{when} 백업을 복원할까요?",
   bkAskBody: "백업의 재생목록, 즐겨찾기, 설정이 현재 항목을 대체하고 앱이 다시 시작됩니다.",
+  bkWrong: "백업 비밀번호가 올바르지 않습니다",
   sa_settings_bg_accent_light: "강조색 조명",
   sa_settings_bg_background: "배경",
   sa_settings_bg_blur: "흐림",

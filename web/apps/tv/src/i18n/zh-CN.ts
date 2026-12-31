@@ -934,6 +934,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   bkFrom: "{when} 的备份",
   bkAsk: "恢复 {when} 的备份？",
   bkAskBody: "备份中的播放列表、收藏和设置将替换当前内容，应用会重新启动。",
+  bkWrong: "备份密码错误",
   sa_settings_bg_accent_light: "强调色光晕",
   sa_settings_bg_background: "背景",
   sa_settings_bg_blur: "模糊",

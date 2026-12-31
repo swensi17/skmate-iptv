@@ -934,6 +934,7 @@ export const pl: Record<keyof typeof en, string> = {
   bkFrom: "Kopia z {when}",
   bkAsk: "Przywrócić kopię z {when}?",
   bkAskBody: "Playlisty, ulubione i ustawienia z kopii zastąpią obecne, a aplikacja uruchomi się ponownie.",
+  bkWrong: "Błędne hasło kopii",
   sa_settings_bg_accent_light: "Światło akcentu",
   sa_settings_bg_background: "Tło",
   sa_settings_bg_blur: "Rozmycie",

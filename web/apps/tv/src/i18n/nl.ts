@@ -934,6 +934,7 @@ export const nl: Record<keyof typeof en, string> = {
   bkFrom: "Back-up van {when}",
   bkAsk: "Back-up van {when} terugzetten?",
   bkAskBody: "Afspeellijsten, favorieten en instellingen uit de back-up vervangen de huidige en de app start opnieuw.",
+  bkWrong: "Verkeerd wachtwoord van de back-up",
   sa_settings_bg_accent_light: "Accentlicht",
   sa_settings_bg_background: "Achtergrond",
   sa_settings_bg_blur: "Vervaging",
