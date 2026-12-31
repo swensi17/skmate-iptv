@@ -1629,12 +1629,17 @@ def dve():
     for th in ('DARK','LIGHT'):
         t=th.lower(); store('theme_mode',th); start(); away(-2); time.sleep(1); png(f'{t}-n1-bystrye'); a=focused()
         key(20,20,wait=.7); png(f'{t}-n2-pleylisty'); r=shown(); ok(f'{t}: the rows stand beside the list','Плейлисты' in r and 'EPG' in r,r[:300])
-        key(20,20,20,wait=.7); png(f'{t}-n3-vid'); f=focused(); key(22,wait=4); png(f'{t}-n4-vid-otkryt'); g=focused(); ok(f'{t}: right goes into the section',g not in ('','?',f),f[:60],'|',g[:60]); r=shown(); ok(f'{t}: the list stays on the left','Плейлисты' in r,r[:200])
+        key(20,20,20,wait=.7); png(f'{t}-n3-vid'); f=focused(); r=shown(); v={'DARK':'Тёмная','LIGHT':'Светлая'}[th]; ok(f'{t}: the values are seen before it is opened',v in r and '#' in r,r[-400:]); key(22,wait=4); png(f'{t}-n4-vid-otkryt'); g=focused(); ok(f'{t}: right goes into the section',g not in ('','?',f),f[:60],'|',g[:60]); r=shown(); ok(f'{t}: the list stays on the left','Плейлисты' in r,r[:200])
         key(20,wait=.6); key(21,wait=3); h=focused(); ok(f'{t}: left goes back onto the same line',h==f,f[:60],'|',h[:60]); png(f'{t}-n5-nazad')
         key(21,wait=2.5); png(f'{t}-n6-menu'); key(4,wait=2); h=focused(); ok(f'{t}: the menu and back',h==f,h[:60])
         key(20,20,20,wait=.7); png(f'{t}-n7-pleer'); key(23,wait=4); png(f'{t}-n8-pleer-otkryt'); key(4,wait=3)
         key(*[20]*9,wait=.4); time.sleep(1); png(f'{t}-n9-pomosch'); key(23,wait=3); png(f'{t}-n10-pomosch-otkryta'); key(4,wait=2)
     store('theme_mode','DARK'); start(); away(-2); key(20,20,wait=.6); key(23,wait=3); f=focused(); key(23,wait=4); png('dark-n11-vtoroy-uroven'); key(21,wait=3); g=focused(); ok('left on a deeper page is one step back',f==g,f[:60],'|',g[:60]); key(4,wait=2)
+    # the pages beside the list ask for the focus themselves (the design, the profile): it stays on the list
+    start(); away(-2); time.sleep(1)
+    for i,w in enumerate(('Быстрые','Мой профиль','Плейлисты','Телегид','Дизайн','Внешний вид','Вид экрана','Категории','Настройки плеера','Качество','Аудио','Эфир','Мультиэкран','Общие','Резервные','Синхронизация','Пульт','Как польз','О прилож')):
+        time.sleep(2); f=focused(); png(f'ryad-{i:02d}'); ok(f'the cursor stays on the list: {w}',f.startswith(w[:6]) or w[:6] in f,f[:80]); key(20,wait=.5)
+    start(); away(-2); key(20,20,wait=.6); key(23,wait=3)
     # a mouse: a section on the left opens at once, then the picture on the right of the list does
     key(23,wait=3); sh('input mouse swipe 1500 700 1500 720 100'); r=dump(); n=find(r,'^Дизайн') if r is not None else None; ok('mouse: the section is there',n is not None)
     if n is not None: tap(n); time.sleep(3); png('mysh-n1-dizayn'); t=shown(); ok('finger: a tap on the left opens that section','Простой список каналов' in t,t[-300:])
@@ -1659,12 +1664,14 @@ def spisok():
     def held(code,ms):
         d=sh('getevent -pl 2>/dev/null | grep -B30 -m1 KEY_DOWN | grep -oE "/dev/input/event[0-9]+" | tail -1').strip(); ev={20:108,19:103}[code]
         sh(f'sendevent {d} 1 {ev} 1; sendevent {d} 0 0 0; sleep {ms/1000}; sendevent {d} 1 {ev} 0; sendevent {d} 0 0 0')
-    fresh(U+'rich.m3u'); time.sleep(30); sh('settings put global animator_duration_scale 1'); store('theme_mode','DARK'); put('look','<string name="interface_look">LIGHT</string>'); res={}
-    for turn in range(4):
-        start(); away(-2); time.sleep(2)
-        m={'steps':hist(lambda: key(*[20]*12,wait=.7)),'back steps':hist(lambda: key(*[19]*12,wait=.7)),'held':hist(lambda: held(20,3500))}
-        time.sleep(1); held(19,4000); m['pages']=hist(lambda: [key(23,wait=2) or key(4,wait=1.5) for i in range(4)])
-        for k,h in m.items(): res.setdefault(k,[]).append(h)
+    fresh(U+'rich.m3u'); time.sleep(30); sh('settings put global animator_duration_scale 1'); store('theme_mode','DARK'); put('look','<string name="interface_look">'+('FULL' if 'full' in tag else 'LIGHT')+'</string>'); res={}
+    ways=[(l,a) for l in ('LIGHT','FULL') for a in ('OFF','FULL')]
+    for turn in range(2):
+        for look,an in (ways if turn else ways[::-1]):
+            put('look',f'<string name="interface_look">{look}</string>'); store('animation_level',an); put('motion',''); start(); away(-2); time.sleep(2); w=f'{look} anim {an}'
+            m={'steps':hist(lambda: key(*[20]*12,wait=.7)),'held':hist(lambda: held(20,3500))}
+            time.sleep(1); held(19,4000); m['pages']=hist(lambda: [key(23,wait=2) or key(4,wait=1.5) for i in range(4)])
+            for k,h in m.items(): res.setdefault(k+' '+w,[]).append(h)
     for k,r in res.items(): say('SPISOK',tag,k,'frames',[len(h) for h in r],'median',[S.median(h) if h else 0 for h in r],'90%',[sorted(h)[int(len(h)*.9)] if h else 0 for h in r],'max',[max(h,default=0) for h in r],'over 32 ms, n',[sum(x>32 for x in h) for h in r],'sum ms',[sum(h) for h in r])
     ok('alive at the end',alive())
 def sboku():
