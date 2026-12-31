@@ -24,7 +24,10 @@ async function round(name, pass) {
   out[`${name} виден, лишнего нет`] = !(await L.ev(`document.body.innerText.indexOf("photo.jpg")>=0`));
   await press(by(name), name);
   if (pass) for (const p of ["не тот", pass]) { await until(`document.querySelector('input[type="password"]')`, "ввод пароля"); await sleep(600); await L.shot(`${tag}-parol.jpg`); await L.send("Input.insertText", { text: p }); await sleep(300); await L.key("Enter", 1500); }
-  await until(`JSON.parse(localStorage.getItem("skmate.settings.v1")).theme==="light"&&JSON.parse(localStorage.getItem("skmate.playlists.v1")).list.length===3`, "плейлист и тема в памяти"); await sleep(6000);
+  await until(`JSON.parse(localStorage.getItem("skmate.settings.v1")).theme==="light"&&JSON.parse(localStorage.getItem("skmate.playlists.v1")).list.length===3`, "плейлист и тема в памяти");
+  await until(`document.querySelector('[data-focus="bkl-ok"]')`, "окно о том, что не перенеслось", 30000); await sleep(500); await L.shot(`${tag}-ostalos.jpg`);
+  out[`${name}: окно`] = await L.ev(`document.querySelector('[data-focus="bkl-ok"]').closest("[data-modal]").innerText.replace(/\\s+/g," ")`); out[`${name}: фокус на Готово`] = (await L.focus()).startsWith("bkl-ok");
+  await L.key("Enter", 800); out[`${name}: окно закрыто`] = await L.ev(`!document.querySelector('[data-focus="bkl-ok"]')&&localStorage.getItem("skmate.restoreLeft")===null`); await sleep(4000);
 }
 try {
   await until("document.readyState==='complete'", "страница"); await round("owntv-backup.own");
@@ -34,6 +37,6 @@ try {
   await sleep(8000); out["избранное после открытия"] = await store("skmate.favorites.v1"); await L.shot(`${tag}-posle.jpg`);
   await L.ev(`(function(){var s=JSON.parse(localStorage.getItem("skmate.settings.v1"));s.theme="dark";localStorage.setItem("skmate.settings.v1",JSON.stringify(s));setTimeout(function(){location.reload()},50);return 0})()`); await sleep(6000);
   await round("parol.own", PASS); out["с паролем прочитан"] = true;
-  const f = out["избранное после открытия"]; out["итог"] = out["owntv-backup.own виден, лишнего нет"] && out["тема"] === "light" && out["логин без пароля пропущен"] && f.length === 2 && f.every((k) => k.startsWith("f3|"));
+  const f = out["избранное после открытия"]; out["итог"] = out["owntv-backup.own виден, лишнего нет"] && out["тема"] === "light" && out["логин без пароля пропущен"] && f.length === 2 && f.every((k) => k.startsWith("f3|")) && Object.keys(out).every((k) => !/фокус|закрыто/.test(k) || out[k]) && /Логин/.test(out["owntv-backup.own: окно"]);
 } catch (e) { out["сбой"] = String(e.message); }
 out["ошибки"] = L.errors.slice(0, 5); await L.close(); console.log("==СВОД", JSON.stringify(out, null, 1)); process.exit(out["итог"] ? 0 : 1);
