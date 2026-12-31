@@ -70,7 +70,7 @@ class ReportsHoldNoSecretsTest {
         val out = stored.readText()
         assertClean(leak, out)
         assertTrue(out, "Caused by: java.lang.IllegalArgumentException: " in out)
-        assertTrue(out, Regex("at tv\\.own\\.\\S*ReportsHoldNoSecretsTest\\S*\\(ReportsHoldNoSecretsTest\\.kt:\\d+\\)") in out)
+        assertTrue(out, Regex("at tv\\.own\\.\\S+\\(ReportsHoldNoSecretsTest\\.kt:\\d+\\)") in out)
     }
 
     @Test
