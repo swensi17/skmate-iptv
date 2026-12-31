@@ -3,6 +3,9 @@ import { lab, sleep } from "./lab.mjs";
 const [dist, tag] = process.argv.slice(2);
 const early = `(function(){var T0=Date.now();window.__sled=[];var im=function(e){return e&&e.getAttribute?(e.getAttribute("data-focus")||e.className||e.tagName):String(e)};["focusin","focusout"].forEach(function(k){document.addEventListener(k,function(e){window.__sled.push((Date.now()-T0)+" "+k.slice(5)+" "+String(im(e.target)).slice(0,30))},true)});var l0=0;setInterval(function(){var l=document.querySelector(".st-sheet-layer")?1:0;if(l!==l0){l0=l;window.__sled.push((Date.now()-T0)+" НАСТРОЙКИ "+l)}},20);})();`;
 const L = await lab({ dist, N: 300, port: 8963, early, boot: 0 });
+// OKNO=1: у страницы есть фокус окна, как у приложения на экране телевизора. Без него Chrome не рисует :focus.
+if (process.env.OKNO) await L.send("Emulation.setFocusEmulationEnabled", { enabled: true });
+const vid = () => L.ev(`(function(){var a=document.activeElement;return {okno:document.hasFocus(),podsvetka:!!a&&a!==document.body&&a.matches(":focus"),fon:a?getComputedStyle(a).backgroundColor:""}})()`);
 const until = async (e, what, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await L.ev(`!!(${e})`)) return; } catch {} await sleep(150); } await L.shot(`${tag}-net.jpg`); throw new Error(`не дождались: ${what}; окно: ${await L.ev("document.body.innerText.slice(0,600)")}`); };
 const foc = () => L.ev(`(function(){var e=document.activeElement;return e?(e.getAttribute("data-focus")||e.className||e.tagName):""})()`);
 const text = (s) => L.ev(`document.body.innerText.indexOf(${JSON.stringify(s)})>=0`);
@@ -27,8 +30,8 @@ const metka = () => L.ev("window.__do=1"), zhdem = (what) => until("!window.__do
 async function smotri(what, n) {
   const way = []; for (const ms of [500, 1500, 3000, 4000]) { await sleep(ms); way.push(await foc()); }
   const sled = await L.ev(`window.__sled.join(" | ")`), mesto = await L.ev(`sessionStorage.getItem("skmate.place.v1")`); await L.shot(`${tag}-kursor-${n}.jpg`);
-  const est = (f) => /^(sheet-|row-|bk-|set-|find-)/.test(f), keys = []; for (const k of ["ArrowDown", "ArrowDown", "ArrowLeft", "Escape"]) { await L.key(k, 700); keys.push(`${k} ${await foc()}`); }
-  console.log(tag, what, "место:", mesto, "| след:", String(sled).slice(0, 1600)); say(what + ": курсор на строке", est(way[3]), `${way.join(" > ")}; кнопки: ${keys.join(", ")}`);
+  const v0 = await vid(); const est = (f) => /^(sheet-|row-|bk-|set-|find-)/.test(f), keys = []; for (const k of ["ArrowDown", "ArrowDown", "ArrowLeft", "Escape"]) { await L.key(k, 700); const v = await vid(); keys.push(`${k} ${await foc()} ${v.podsvetka ? "виден" : "НЕ ВИДЕН"}`); if (keys.length === 1) await L.shot(`${tag}-kursor-${n}-vniz.jpg`); }
+  console.log(tag, what, "место:", mesto, "| след:", String(sled).slice(0, 1600)); say(what + ": курсор виден на строке", est(way[3]) && v0.podsvetka, `${JSON.stringify(v0)} ${way.join(" > ")}; кнопки: ${keys.join(", ")}`);
 }
 const part = async (name, f) => { try { await f(); } catch (e) { say(name, false, e.message.slice(0, 900)); await L.shot(`${tag}-kursor-net-${Object.keys(da).length}.jpg`); } };
 await until("document.readyState==='complete'", "страница");
