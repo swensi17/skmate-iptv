@@ -73,7 +73,7 @@ fun CategoryBrowserOverlay(
     /** Back, where it means something else than [onDismiss] (▶ uses that too). */
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    /** The sheet's width: 440 beside the channel panel, the same everywhere else. */
+    /** The sheet's width: over the whole list in the channel panel, 440 everywhere else. */
     width: androidx.compose.ui.unit.Dp = 440.mpx,
     onLongSelect: (LiveRailItem) -> Unit = {},
     /** ◀ opens the app menu instead of going back to the channels (the player's panel). */
@@ -134,6 +134,8 @@ fun CategoryBrowserOverlay(
             onRowFocused = { focusRow = null },
             onRowFocus = { focusedIndex = it },
             onSearchEditingChange = { typing = it },
+            // Where ◀ opens the menu, it slides out over an empty strip of the sheet.
+            contentStart = if (onOpenMenu != null) TvBoxMenuWidth else 0.mpx,
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 // TV-box look: flush with the left edge, the full height.

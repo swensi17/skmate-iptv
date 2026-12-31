@@ -18,9 +18,12 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +50,7 @@ class OverScreenTest {
             )
             TapBeside { closed++ }
             Box(
-                Modifier.besideMenu().width(100.dp).fillMaxHeight().testTag(PANEL)
+                Modifier.width(100.dp).fillMaxHeight().testTag(PANEL)
                     .panelEndLine(Color.White).keepsTaps(),
             )
         }
@@ -75,12 +78,30 @@ class OverScreenTest {
     }
 
     @Test
-    fun `the open menu moves the panel at once, the screen not at all`() {
+    fun `the open menu moves neither the panel nor the screen`() {
         screen.mainClock.autoAdvance = false
         screen.runOnUiThread { TvBoxPanels.menuWidth = 84.dp }
         repeat(2) { screen.mainClock.advanceTimeByFrame() }
-        screen.onNodeWithTag(PANEL).assertLeftPositionInRootIsEqualTo(84.dp)
+        screen.onNodeWithTag(PANEL).assertLeftPositionInRootIsEqualTo(0.dp)
         screen.onNodeWithTag(LIST).assertLeftPositionInRootIsEqualTo(0.dp)
+    }
+
+    @Test
+    fun `the categories reach the end of the list and never a pixel short`() {
+        with(Density(1f)) {
+            assertEquals(946.dp, categoriesWidth(28.dp, 918.dp))
+            assertEquals(515.dp, categoriesWidth(28.dp, 486.4.dp))
+            assertEquals("a rounding error is not a pixel", 946.dp, categoriesWidth(28.dp, 918.001.dp))
+        }
+        with(Density(1.5f)) { assertEquals(100.dp, categoriesWidth(20.dp, 79.6.dp)) }
+    }
+
+    @Test
+    fun `the menu over the channels brings the categories where there are any`() {
+        assertTrue(categoriesShown(isOpen = true, isMenuOpen = false, hasPanel = true))
+        assertTrue(categoriesShown(isOpen = false, isMenuOpen = true, hasPanel = true))
+        assertFalse(categoriesShown(isOpen = false, isMenuOpen = false, hasPanel = true))
+        assertFalse("a list of its own column", categoriesShown(isOpen = false, isMenuOpen = true, hasPanel = false))
     }
 
     @Test

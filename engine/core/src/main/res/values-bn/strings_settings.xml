@@ -1331,7 +1331,6 @@
     <string name="settings_search_keywords_live_layout">বিন্যাস লাইভ টিভি চ্যানেল বিভাগ শিট প্যানেল স্টেজ</string>
     <string name="settings_panel_width_live_sheet">বিভাগের শিট</string>
     <string name="settings_panel_width_live_sheet_hint">বাঁ চাপলে তালিকার ওপরে বিভাগগুলো কতটা চওড়া খোলে। ১০০%%-এর অংশ নয়।</string>
-    <string name="settings_panel_width_summary_stage">বিভাগের শিট <xliff:g id="sheet">%1$d</xliff:g>%% · তালিকা <xliff:g id="list">%2$d</xliff:g>%% · প্রিভিউ <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">লাইভ টিভি খোলে</string>
     <string name="settings_live_opens_in_description">লাইভ টিভি চ্যানেলের তালিকায় বা গাইড গ্রিডে খুলুন। লাইভ টিভির গাইড ভিউ বোতামও এটি বদলায়।</string>
     <string name="settings_reminders">অনুষ্ঠানের রিমাইন্ডার</string>

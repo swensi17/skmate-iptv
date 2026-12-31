@@ -2,6 +2,7 @@ package tv.own.owntv.features.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -48,7 +49,7 @@ internal fun LayoutDirection.leftOf(start: Float, width: Float, across: Float): 
 
 /** Slides the content by [part] of its width out over the end of the line, where the settings sheet comes from. */
 @Composable
-internal fun Modifier.slidOverEnd(part: () -> Float): Modifier {
+internal fun Modifier.slidOverEnd(part: GraphicsLayerScope.() -> Float): Modifier {
     val sign = LocalLayoutDirection.current.sign()
     return graphicsLayer { translationX = part() * size.width * sign }
 }

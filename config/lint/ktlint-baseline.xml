@@ -428,10 +428,10 @@
         <error line="316" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
-        <error line="2574" column="35" source="standard:wrapping" />
-        <error line="3129" column="1" source="standard:kdoc" />
-        <error line="3135" column="19" source="standard:property-naming" />
-        <error line="3136" column="19" source="standard:property-naming" />
+        <error line="2579" column="35" source="standard:wrapping" />
+        <error line="3131" column="1" source="standard:kdoc" />
+        <error line="3137" column="19" source="standard:property-naming" />
+        <error line="3138" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -491,7 +491,7 @@
         <error line="405" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
-        <error line="6" column="1" source="standard:import-ordering" />
+        <error line="5" column="1" source="standard:import-ordering" />
         <error line="191" column="9" source="standard:property-naming" />
         <error line="192" column="9" source="standard:property-naming" />
     </file>
@@ -804,7 +804,7 @@
         <error line="91" column="27" source="standard:wrapping" />
         <error line="92" column="18" source="standard:wrapping" />
         <error line="99" column="15" source="standard:wrapping" />
-        <error line="163" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="161" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StagePopup.kt">
         <error line="3" column="1" source="standard:import-ordering" />

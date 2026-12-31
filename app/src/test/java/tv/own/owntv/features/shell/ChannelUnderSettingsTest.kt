@@ -71,6 +71,24 @@ class ChannelUnderSettingsTest {
         assertEquals(Color.Red.toArgb(), middle())
     }
 
+    @Test
+    fun `the picture that plays under Settings is asked for its frames and stays out of sight`() {
+        var plays by mutableStateOf(true)
+        var drawn = 0
+        screen.setContent {
+            Box(Modifier.fillMaxSize().drawnWhile(seen = false, plays = plays)) {
+                Box(Modifier.fillMaxSize().drawBehind { drawn++; drawRect(Color.Red) })
+            }
+        }
+        assertTrue("shows", middle() != Color.Red.toArgb())
+        assertTrue("the decoder waits for a picture nobody draws", drawn > 0)
+        screen.runOnUiThread { plays = false }
+        middle()
+        val before = drawn
+        middle()
+        assertEquals("a stopped channel is not drawn", before, drawn)
+    }
+
     private fun middle(): Int {
         screen.waitForIdle()
         return screen.runOnUiThread {
