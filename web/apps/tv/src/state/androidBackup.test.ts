@@ -3,9 +3,10 @@ import { createCipheriv, pbkdf2Sync, webcrypto } from "node:crypto";
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it, vi } from "vitest";
 import type { Channel } from "@skmate/core";
-import { copyLike, readCopy } from "./androidBackup";
+import { copyLike, keepLeft, keptLeft, readCopy } from "./androidBackup";
 import { buildBackup, restoreBackup } from "./backup";
 import { migrateFavorites } from "./favorites";
+import { leftLines } from "../views/RestoreLeft";
 
 if (typeof crypto === "undefined" || !crypto.subtle) vi.stubGlobal("crypto", webcrypto);
 
@@ -68,7 +69,7 @@ describe("a backup of the Android app", () => {
   it("puts its playlists, favourites, guides and settings on an empty TV; what cannot be used is passed over", async () => {
     const r = await good(own(zip(json()))), here = store();
     expect(r.android).toBe(true);
-    expect(r.left).toBe(3); // no password in the copy for the login, a file of that device, a kind not known here
+    expect(r.left).toEqual({ xtream: ["Логин"], other: [] }); // those no profile has are not missed
     expect(restoreBackup(r.copy, here)).toBeGreaterThan(3);
     const b = buildBackup(here);
     expect(at(b, "skmate.profiles.v1")).toEqual({ profiles: [{ id: "main", name: "Дом" }, { id: "p1", name: "Дети", kids: true }], activeId: "main" });
@@ -103,15 +104,33 @@ describe("a backup of the Android app", () => {
     expect(await readCopy(text, store())).toBe("password");
     expect(await readCopy(text, store(), "не та")).toBe("wrong");
     const r = await good(text, store(), PASS);
-    expect(r.left).toBe(2);
+    expect(r.left).toEqual({ xtream: [], other: [] });
     expect(at(r.copy, "skmate.playlists.v1").list[2]).toEqual({ id: "3", name: "Логин", url: "http://portal.example:8080/get.php?username=u&password=p%261&type=m3u_plus&output=m3u8" });
   });
   it("reads the JSON of the oldest Android copies, this app's own copy under any name, and nothing else", async () => {
     expect((await good(JSON.stringify(json()))).android).toBe(true);
     expect((await good(own(strToU8(JSON.stringify(json()))))).android).toBe(true);
     const mine = '{"app":"skmate-web","version":1,"at":5,"items":{"skmate.settings.v1":"{}"}}';
-    for (const text of [mine, own(strToU8(mine))]) expect(await good(text)).toEqual({ copy: JSON.parse(mine), android: false, left: 0 });
+    for (const text of [mine, own(strToU8(mine))]) expect(await good(text)).toEqual({ copy: JSON.parse(mine), android: false, left: { xtream: [], other: [] } });
     for (const text of ["", "нет", "{}", '{"version":1}', own(new Uint8Array([1, 2, 3])), own(zipSync({ "a.txt": strToU8("x") })), own(zip(json()).slice(0, 200)), own(strToU8("OWNTVBK1"))]) expect(await readCopy(text, store(), "x"), text.slice(0, 60)).toBeNull();
+  });
+  it("names what did not come after the restart, until it is read, and is silent when all came (#6655)", async () => {
+    const o = json();
+    o.links.push({ profileId: 3, sourceId: 14 });
+    const r = await good(own(zip(o))), here = store();
+    keepLeft(r.left, here);
+    expect(leftLines(keptLeft(here))).toEqual(["Add Xtream again, the backup has no password: Логин", "Will not open here: С устройства"]);
+    expect(buildBackup(here).items).toEqual({}); // not a part of a copy, and a restore does not take it away
+    keepLeft({ xtream: [], other: [] }, here);
+    expect(here.length).toBe(0);
+    expect(leftLines(keptLeft(here))).toEqual([]);
+    for (const bad of ["", "{", "[]", '{"xtream":5}']) expect(keptLeft(store({ "skmate.restoreLeft": bad }))).toBeNull();
+    // The login added again by hand: the same copy finds it, with its favourite, and nothing is missed.
+    const url = "http://portal.example:8080/get.php?username=u&password=mine&type=m3u_plus&output=m3u8";
+    const again = await good(own(zip(json())), store({ "skmate.playlists.v1": JSON.stringify({ list: [{ id: "1", name: "Дом", url }], activeId: "1" }) }));
+    expect(again.left).toEqual({ xtream: [], other: [] });
+    expect(at(again.copy, "skmate.playlists.v1").list.filter((p: { url: string }) => p.url === url)).toHaveLength(1);
+    expect(at(again.copy, "skmate.favorites.v1")).toContain("a1|1|5|Спорт");
   });
   it("lives through a copy with odd values in it", async () => {
     const o = { version: 25, profiles: [null, { id: "x" }], sources: [null, { id: 1, type: "M3U" }, { id: 2, type: "M3U", name: 5, url: "http://a.example/x.m3u" }], links: 5, userData: [null, { kind: "fav", t: "LIVE", name: "А", src: 2, p: 1 }], epgSources: "{", settings: [] };

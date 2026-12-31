@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { Button, focusFirst } from "@skmate/ui";
 import { t } from "../i18n";
 import { buildBackup, type Backup } from "../state/backup";
-import { copyLike, readCopy } from "../state/androidBackup";
+import { copyLike, keepLeft, type Left, readCopy } from "../state/androidBackup";
 import { exchangeCopy, TooBig } from "../state/phoneCopy";
 import { CodeCard } from "./CodeCard";
 import { apply, Coming, Note, SAY_AFTER_MS, StepWindow } from "./TvSync";
@@ -12,10 +12,11 @@ import { TextEntry } from "./TextEntry";
 export function PhoneCopy({ way, onClose }: { way: "save" | "load"; onClose: () => void }) {
   const [code, setCode] = useState<{ link: string; until: number } | null>(null);
   const [fault, setFault] = useState<string | null>(null);
-  const [came, setCame] = useState<{ copy: Backup; android: boolean } | null>(null);
+  const [came, setCame] = useState<{ copy: Backup; android: boolean; left: Left } | null>(null);
   const [locked, setLocked] = useState<{ text: string; wrong: boolean } | null>(null);
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const [round, setRound] = useState(0);
+  const restore = (c: { copy: Backup; left: Left }) => { const ok = apply(c.copy); if (ok) keepLeft(c.left); return ok; };
   /** Not a copy after all: a new code. */
   const reopen = () => { setCame(null); setLocked(null); setNote(null); setRound((n) => n + 1); };
   const take = async (text: string, live: () => boolean, password?: string) => {
@@ -49,7 +50,7 @@ export function PhoneCopy({ way, onClose }: { way: "save" | "load"; onClose: () 
     const again = reopen;
     return (
       <StepWindow title={t("syncConfirmTitle")} {...(came.android ? {} : { body: t("bkAskBody") })} onClose={again}
-        buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={again} /><Button small id="ts-yes" text={t("sa_settings_backup_restore_action")} onClick={() => setNote(apply(came.copy) ? { text: t("syncDone") } : { text: t("syncFailed"), error: true })} /></>}>
+        buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={again} /><Button small id="ts-yes" text={t("sa_settings_backup_restore_action")} onClick={() => setNote(restore(came) ? { text: t("syncDone") } : { text: t("syncFailed"), error: true })} /></>}>
         <Coming backup={came.copy} />
         {note ? <Note {...note} /> : null}
       </StepWindow>
