@@ -31,19 +31,19 @@ class GuideTopTest : GuideGridScreen() {
         GuideTop(grid, 0L, read, video = { SideEffect { channels += it?.id } }) { }
     }
 
-    private fun wait(ms: Long) {
+    private fun pass(ms: Long) {
         screen.mainClock.advanceTimeBy(ms)
         screen.waitForIdle()
     }
 
     private fun hold(code: Int, steps: Int) {
         press(code)
-        wait(SLOW_FRAME)
+        pass(SLOW_FRAME)
         channels.clear()
         programmes.clear()
         for (step in 1..steps) {
             press(code, step)
-            wait(SLOW_FRAME)
+            pass(SLOW_FRAME)
         }
     }
 
@@ -52,7 +52,7 @@ class GuideTopTest : GuideGridScreen() {
         hold(KeyEvent.KEYCODE_DPAD_DOWN, HELD)
         assertEquals(emptyList<Long?>(), channels)
         letGo(KeyEvent.KEYCODE_DPAD_DOWN)
-        wait(SLOW_FRAME)
+        pass(SLOW_FRAME)
         assertEquals(HELD + 1L, channels.last())
     }
 
@@ -64,14 +64,14 @@ class GuideTopTest : GuideGridScreen() {
         assertTrue(grid.need.isHeld)
         assertEquals(emptyList<Long>(), programmes)
         letGo(KeyEvent.KEYCODE_DPAD_RIGHT)
-        wait(SLOW_FRAME)
+        pass(SLOW_FRAME)
         assertEquals(listOf(4 * HOUR + 1L), programmes)
     }
 
     @Test
     fun `a release that never came is taken for one`() {
         hold(KeyEvent.KEYCODE_DPAD_DOWN, HELD)
-        wait(1_000)
+        pass(1_000)
         assertEquals(false, grid.need.isHeld)
         assertEquals(HELD + 1L, channels.last())
     }
