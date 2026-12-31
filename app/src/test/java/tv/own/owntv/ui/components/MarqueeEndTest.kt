@@ -75,6 +75,8 @@ class MarqueeEndTest {
         screen.mainClock.advanceTimeByFrame()
         assertTrue("it stands", isCut())
         screen.runOnIdle { window.isWindowFocused = true }
+        // Nothing moved, so no frame was asked for until the page has heard of it.
+        screen.waitForIdle()
         screen.mainClock.advanceTimeBy(100)
         assertFalse("it goes again", isCut())
     }

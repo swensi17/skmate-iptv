@@ -93,7 +93,9 @@ class EveryRowTest {
         const val MIDDLE = "К9"
         const val IN_TIME = 9
         const val REST = 60
-        const val NEAR = 1.5f
+
+        /** What is left of a step of 110 after its time cannot be seen: a thirtieth, and it goes on slowing down. */
+        const val NEAR = 4f
 
         /** The step itself, the phone's rows, the path over the files and the pages a server draws. */
         val Known = setOf(
