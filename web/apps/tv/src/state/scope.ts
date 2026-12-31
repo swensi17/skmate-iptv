@@ -11,6 +11,8 @@ export interface Profile {
   kids?: boolean;
   /** The profile's PIN as `salt:sha256(salt+pin)`, the Android app's form; absent when it is not locked. */
   pinHash?: string;
+  /** It was locked where it came from, and the copy had no PIN: closed until a new one is set. */
+  pinLost?: true;
   /** The picture chosen in the avatar picker (long OK on the menu's avatar): 0..6, -1 or absent = none (Android avatarId). */
   avatar?: number;
 }
@@ -76,11 +78,14 @@ export function purgeProfile(id: string): void {
   } catch { /* nothing to purge */ }
 }
 
+/** Whether [p] opens only after a PIN: its own, or a new one in place of the lost one. */
+export const isLocked = (p: Profile | undefined): boolean => !!p && (!!p.pinHash || p.pinLost === true);
+
 /** [id] locked with [pinHash], or unlocked when it is null. */
 export function setPinHash(book: ProfileBook, id: string, pinHash: string | null): ProfileBook {
   return { ...book, profiles: book.profiles.map((p) => {
     if (p.id !== id) return p;
-    const { pinHash: _old, ...rest } = p;
+    const { pinHash: _old, pinLost: _lost, ...rest } = p;
     return pinHash ? { ...rest, pinHash } : rest;
   }) };
 }
