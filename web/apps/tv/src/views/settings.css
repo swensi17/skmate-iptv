@@ -387,3 +387,4 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-trow { -webkit-user-select: none; user-select: none; }
 /* The accent's name is written in the accent itself; on the focused row in the row's ink. */
 .st-focusable:focus .set-hex, .srow:focus .set-hex { color: inherit !important; }
+@supports not (position: sticky) { .hlp-card, .cw { animation: none; } }

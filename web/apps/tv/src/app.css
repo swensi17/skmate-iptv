@@ -480,3 +480,5 @@ html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days) * { color: #fff !
 .code-qr-say { margin-top: 24px; font-size: 24px; font-weight: 600; line-height: 1.35; color: var(--st-text); }
 .code-card.waiting .code-digits { color: var(--st-muted); }
 .code-qr-text { padding: 40px 20px; font-size: 32px; font-weight: 700; line-height: 1.3; color: #121212; }
+/* Before Chromium 56 these come at once (ui.css, .st-sheet > *). */
+@supports not (position: sticky) { .screen, .guide, .dialog, .drawer-right, .drawer-left { animation: none; } }

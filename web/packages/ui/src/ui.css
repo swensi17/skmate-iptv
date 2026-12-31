@@ -130,8 +130,9 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
   --st-accent-on-plate: var(--st-blue);
 }
 .st-sheet > * { width: 1040px; max-width: 100%; box-sizing: border-box; }
-/* Not on Chromium 47-55 (Tizen 3, webOS 4), which has no "sticky": measured there, the layer for this held back the first
-   frame of the settings by 24 ms, as long again as it takes to draw them. The menu and the categories cost the same moving or not. */
+/* Chromium 47-55 (Tizen 3, webOS 4; no "sticky"): what comes in while it is being drawn for the first time comes at once.
+   Measured there, the layer for it held the first frame back by 25-45 ms, as long again as the drawing. The menu and the
+   categories, drawn beforehand, cost the same moving or not: they keep their slide. */
 @supports (position: sticky) { .st-sheet > * { animation: st-come 140ms var(--st-ease) backwards; } }
 .st-sheet.wide { padding-right: 128px; }
 .st-sheet.wide > * { width: 100%; }
@@ -158,6 +159,7 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
   background: var(--st-side-panel-fill); color: var(--st-text); font-family: var(--st-font);
   animation: st-panel-in 160ms var(--st-ease) backwards;
 }
+@supports not (position: sticky) { .st-side-panel { animation: none; } }
 .st-side-panel.out { animation: st-panel-out 160ms var(--st-ease) both; }
 @keyframes st-panel-in { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes st-panel-out { from { transform: none; } to { transform: translateX(100%); } }
@@ -172,6 +174,7 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-popup-layer { z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--st-scrim); }
 .st-popup-layer.closing, .st-menu-layer.closing { background: none; }
 .st-popup, .st-menu { animation: st-come 140ms var(--st-ease) backwards; }
+@supports not (position: sticky) { .st-popup, .st-menu { animation: none; } }
 .st-popup-layer.closing .st-popup, .st-menu-layer.closing .st-menu { animation: st-fade-out 100ms linear both; }
 /* While the TV keyboard is up Android moves the panel to the top (40 from the edge), so the field stays in view. */
 .st-popup-layer.top { align-items: flex-start; padding-top: 40px; }
