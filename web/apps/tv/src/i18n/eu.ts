@@ -933,6 +933,7 @@ export const eu: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Zurekin geratzen da aplikazioa kenduta ere",
   bkPhoneLoad: "Berreskuratu kopia telefonotik",
   bkPhoneSaveHint: "Eskaneatu telefonoarekin eta gorde fitxategia. Telefonoko deskargetan geratuko da",
+  bkPasswords: "Fitxategiak pasahitzak ditu, ez bidali inori",
   bkPhoneLoadHint: "Eskaneatu telefonoarekin eta aukeratu babeskopiaren fitxategia",
   bkPhoneBig: "Babeskopia handiegia da telefonora bidaltzeko",
   bkSavedHere: "Babeskopia aplikazioaren barruan gorde da telebista honetan",

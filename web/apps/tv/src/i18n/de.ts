@@ -933,6 +933,7 @@ export const de: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Bleibt erhalten, auch wenn die App gelöscht wird",
   bkPhoneLoad: "Sicherung vom Handy zurückholen",
   bkPhoneSaveHint: "Mit dem Handy scannen und die Datei speichern. Sie liegt dann in den Downloads des Handys",
+  bkPasswords: "Die Datei enthält Passwörter, senden Sie sie niemandem",
   bkPhoneLoadHint: "Mit dem Handy scannen und die Sicherungsdatei auswählen",
   bkPhoneBig: "Die Sicherung ist zu groß für das Senden ans Handy",
   bkSavedHere: "Sicherung in der App auf diesem Fernseher gespeichert",

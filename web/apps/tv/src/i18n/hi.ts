@@ -933,6 +933,7 @@ export const hi: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "ऐप हटाने पर भी आपके पास रहेगी",
   bkPhoneLoad: "फ़ोन से कॉपी वापस लाएँ",
   bkPhoneSaveHint: "फ़ोन से स्कैन करें और फ़ाइल सहेजें। वह फ़ोन के डाउनलोड में जाएगी",
+  bkPasswords: "फ़ाइल में पासवर्ड हैं, इसे किसी को न भेजें",
   bkPhoneLoadHint: "फ़ोन से स्कैन करें और बैकअप फ़ाइल चुनें",
   bkPhoneBig: "बैकअप फ़ोन पर भेजने के लिए बहुत बड़ा है",
   bkSavedHere: "बैकअप इस टीवी पर ऐप के अंदर सहेजा गया",

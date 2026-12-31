@@ -930,6 +930,7 @@ export const uz: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Ilova oʻchirilsa ham sizda qoladi",
   bkPhoneLoad: "Nusxani telefondan qaytarish",
   bkPhoneSaveHint: "Telefon kamerasini tuting va faylni saqlang",
+  bkPasswords: "Faylda parollar bor, uni hech kimga yubormang",
   bkPhoneLoadHint: "Telefon kamerasini tuting va nusxa faylini tanlang",
   bkPhoneBig: "Nusxa juda katta, telefonga yuborib boʻlmaydi",
   bkSavedHere: "Nusxa shu televizorda ilova ichiga saqlandi",

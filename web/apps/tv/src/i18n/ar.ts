@@ -933,6 +933,7 @@ export const ar: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "تبقى معك حتى لو حُذف التطبيق",
   bkPhoneLoad: "استعادة نسخة من الهاتف",
   bkPhoneSaveHint: "امسح الرمز بالهاتف واحفظ الملف. ستجده في تنزيلات الهاتف",
+  bkPasswords: "يحتوي الملف على كلمات مرور، فلا ترسله إلى أحد",
   bkPhoneLoadHint: "امسح الرمز بالهاتف واختر ملف النسخة",
   bkPhoneBig: "النسخة أكبر من أن تُرسل إلى الهاتف",
   bkSavedHere: "حُفظت النسخة داخل التطبيق على هذا التلفاز",

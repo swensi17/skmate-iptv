@@ -933,6 +933,7 @@ export const ja: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "アプリを削除しても手元に残ります",
   bkPhoneLoad: "スマホからコピーを戻す",
   bkPhoneSaveHint: "スマホで読み取り、ファイルを保存してください。スマホのダウンロードに入ります",
+  bkPasswords: "ファイルにはパスワードが含まれています。誰にも送らないでください",
   bkPhoneLoadHint: "スマホで読み取り、バックアップのファイルを選んでください",
   bkPhoneBig: "バックアップが大きすぎてスマホに送れません",
   bkSavedHere: "このテレビのアプリ内にバックアップを保存しました",

@@ -933,6 +933,7 @@ export const cs: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Zůstane vám i po odstranění aplikace",
   bkPhoneLoad: "Obnovit zálohu z telefonu",
   bkPhoneSaveHint: "Naskenujte telefonem a uložte soubor. Najdete ho ve stažených souborech telefonu",
+  bkPasswords: "V souboru jsou hesla, nikomu ho neposílejte",
   bkPhoneLoadHint: "Naskenujte telefonem a vyberte soubor zálohy",
   bkPhoneBig: "Záloha je na odeslání do telefonu příliš velká",
   bkSavedHere: "Záloha uložena uvnitř aplikace v této televizi",

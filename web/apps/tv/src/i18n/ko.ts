@@ -933,6 +933,7 @@ export const ko: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "앱을 삭제해도 남아 있습니다",
   bkPhoneLoad: "휴대폰에서 사본 되돌리기",
   bkPhoneSaveHint: "휴대폰으로 스캔하고 파일을 저장하세요. 휴대폰의 다운로드에 저장됩니다",
+  bkPasswords: "파일에 비밀번호가 들어 있으니 아무에게도 보내지 마세요",
   bkPhoneLoadHint: "휴대폰으로 스캔하고 백업 파일을 고르세요",
   bkPhoneBig: "백업이 너무 커서 휴대폰으로 보낼 수 없습니다",
   bkSavedHere: "이 TV의 앱 안에 백업을 저장했습니다",

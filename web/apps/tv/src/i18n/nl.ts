@@ -933,6 +933,7 @@ export const nl: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Blijft bestaan, ook als je de app verwijdert",
   bkPhoneLoad: "Kopie van je telefoon terugzetten",
   bkPhoneSaveHint: "Scan met je telefoon en bewaar het bestand. Het komt bij de downloads van je telefoon",
+  bkPasswords: "Het bestand bevat wachtwoorden, stuur het naar niemand",
   bkPhoneLoadHint: "Scan met je telefoon en kies het back-upbestand",
   bkPhoneBig: "De back-up is te groot om naar je telefoon te sturen",
   bkSavedHere: "Back-up opgeslagen in de app op deze tv",

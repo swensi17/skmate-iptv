@@ -2,6 +2,7 @@ import { fileInZip } from "@skmate/epg";
 import { type Backup, buildBackup, parseBackup, restoreBackup } from "./backup";
 import { androidFavorite } from "./favorites";
 import { gcmOpen } from "./gcm";
+import { filmMarkOf } from "./filmMarks";
 import { forgetPlace } from "./place";
 import { nameFromUrl, normalizeUrl, type PlaylistEntry, stalkerSource, xtreamUrl } from "./playlists";
 import type { Profile, ProfileBook } from "./scope";
@@ -11,7 +12,7 @@ import { fromAndroidSettings } from "./androidSettings";
  * The Android app's backup, owntv-backup.own (#6655): a ZIP with backup.json in it, or, saved with a password, the mark
  * OWNTV…, the length of a header, the header (how the key is made) and the ZIP sealed whole (BackupContainer.kt).
  *
- * What comes over: profiles, playlists by link and Xtream logins, guides, the favourite channels and the settings both
+ * What comes over: profiles, playlists by link and Xtream logins, guides, the favourite channels, an Xtream login's favourite films and shows, and the settings both
  * apps have. The rest is passed over. A copy without a password holds no passwords (the Android app leaves them out),
  * so an Xtream login in it cannot be used. Nothing here is taken away: what the copy holds is put to what is here.
  */
@@ -245,6 +246,19 @@ async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unkno
   for (const pid of Object.keys(more)) {
     const key = of("skmate.favorites.v1", who[pid] as string), old = read<string[]>(items, key, []), next = Array.isArray(old) ? old.slice() : [];
     for (const k of more[pid] as string[]) if (next.indexOf(k) < 0) next.push(k);
+    items[key] = JSON.stringify(next);
+  }
+
+  // Favourite films and shows of an Xtream login: the provider's own numbers, the same in both apps (parseXtreamMovies).
+  // Those of a playlist by link go by a number made here from the whole list, which is not read yet: passed over.
+  const xtream = sources.filter((s) => s.type === "XTREAM").map((s) => String(s.id)), films: Record<string, string[]> = {};
+  for (const e of list(o.userData).filter((x) => x.kind === "fav" && (x.t === "MOVIE" || x.t === "SERIES")).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))) {
+    const playlist = here[`${String(e.p)}|${String(e.src)}`], rid = str(e.rid);
+    if (playlist && xtream.indexOf(String(e.src)) >= 0 && /^\d+$/.test(rid)) (films[String(e.p)] ??= []).push(filmMarkOf(playlist, e.t === "MOVIE" ? "movie" : "series", rid));
+  }
+  for (const pid of Object.keys(films)) {
+    const key = of("skmate.vodFavorites.v1", who[pid] as string), old = read<string[]>(items, key, []), next = Array.isArray(old) ? old.slice() : [];
+    for (const k of films[pid] as string[]) if (next.indexOf(k) < 0) next.push(k);
     items[key] = JSON.stringify(next);
   }
 

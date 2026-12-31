@@ -108,7 +108,7 @@ export function BackupPanel({ playlists }: { playlists: number }) {
         <SRow id="bk-phone" icon="PHONE" title={t("bkPhoneSave")} line={t("bkPhoneSaveLine")} onOk={() => setPhone("save")} />
         <SRow id="bk-phone-load" icon="REFRESH" title={t("bkPhoneLoad")} onOk={() => setPhone("load")} />
       </> : null}
-      <SRow id="bk-save" icon="FOLDER" title={t("sa_more_backup_save_here")} onOk={() => void save()} />
+      <SRow id="bk-save" icon="FOLDER" title={t("sa_more_backup_save_here")} line={t("bkPasswords")} onOk={() => void save()} />
       {copies.map((c, i) => {
         const held = parseBackup(c.text);
         return <SRow key={c.at} id={`bk-copy-${i}`} icon="REFRESH" title={t("bkFrom", { when: copyTime(c.at) })}

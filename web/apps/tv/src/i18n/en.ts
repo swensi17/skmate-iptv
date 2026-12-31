@@ -933,6 +933,7 @@ export const en: Record<keyof typeof ru, string> = {
   bkPhoneSaveLine: "Stays with you even if the app is removed",
   bkPhoneLoad: "Restore a copy from your phone",
   bkPhoneSaveHint: "Scan with your phone and save the file. It goes to the phone's downloads",
+  bkPasswords: "The file has passwords in it, do not send it to anyone",
   bkPhoneLoadHint: "Scan with your phone and pick the backup file",
   bkPhoneBig: "The backup is too large to send to a phone",
   bkSavedHere: "Backup saved inside the app on this TV",

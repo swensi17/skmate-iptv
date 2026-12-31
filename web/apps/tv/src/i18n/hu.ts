@@ -933,6 +933,7 @@ export const hu: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Az alkalmazás törlése után is megmarad",
   bkPhoneLoad: "Mentés visszahozása a telefonról",
   bkPhoneSaveHint: "Olvassa be a telefonnal, és mentse a fájlt. A telefon letöltései közé kerül",
+  bkPasswords: "A fájl jelszavakat tartalmaz, ne küldje el senkinek",
   bkPhoneLoadHint: "Olvassa be a telefonnal, és válassza ki a mentés fájlját",
   bkPhoneBig: "A mentés túl nagy ahhoz, hogy a telefonra küldjük",
   bkSavedHere: "A mentés az alkalmazáson belül elkészült ezen a tévén",

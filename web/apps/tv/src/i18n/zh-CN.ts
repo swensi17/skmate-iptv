@@ -933,6 +933,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "卸载应用后仍会保留",
   bkPhoneLoad: "从手机恢复备份",
   bkPhoneSaveHint: "用手机扫码并保存文件，文件会在手机的下载里",
+  bkPasswords: "文件中含有密码，请勿发送给任何人",
   bkPhoneLoadHint: "用手机扫码并选择备份文件",
   bkPhoneBig: "备份太大，无法发送到手机",
   bkSavedHere: "备份已保存在这台电视的应用内",

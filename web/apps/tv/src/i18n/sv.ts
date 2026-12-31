@@ -933,6 +933,7 @@ export const sv: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Finns kvar även om appen tas bort",
   bkPhoneLoad: "Hämta en kopia från telefonen",
   bkPhoneSaveHint: "Skanna med telefonen och spara filen. Den hamnar bland telefonens hämtade filer",
+  bkPasswords: "Filen innehåller lösenord, skicka den inte till någon",
   bkPhoneLoadHint: "Skanna med telefonen och välj kopians fil",
   bkPhoneBig: "Kopian är för stor för att skickas till telefonen",
   bkSavedHere: "Säkerhetskopian sparades i appen på den här TV:n",

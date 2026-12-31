@@ -933,6 +933,7 @@ export const fr: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Elle reste même si l'application est supprimée",
   bkPhoneLoad: "Récupérer une copie du téléphone",
   bkPhoneSaveHint: "Scannez avec le téléphone et enregistrez le fichier. Il ira dans les téléchargements du téléphone",
+  bkPasswords: "Le fichier contient des mots de passe, ne l'envoyez à personne",
   bkPhoneLoadHint: "Scannez avec le téléphone et choisissez le fichier de sauvegarde",
   bkPhoneBig: "La sauvegarde est trop volumineuse pour l'envoyer au téléphone",
   bkSavedHere: "Sauvegarde enregistrée dans l'application sur ce téléviseur",

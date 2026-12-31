@@ -209,6 +209,16 @@ describe("a backup of the Android app", () => {
     expect([url, xtreamGuide(url)]).toEqual(["http://panel.example:8080/get.php?username=ulogin&password=psecret&type=m3u_plus&output=m3u8", "http://panel.example:8080/xmltv.php?username=ulogin&password=psecret"]);
     expect(at(full, "skmate.settings.v1").epgSources).toHaveLength(2);
   });
+  it("brings the favourite films and shows of an Xtream login by their numbers, those of a playlist by link are passed over", async () => {
+    const fav = (t: string, src: number, rid: string | null, p: number, at: number) => ({ t, src, rid, name: "Н", p, kind: "fav", at });
+    const o = { version: 25, profiles: [{ id: 1, name: "Дом" }, { id: 2, name: "Дача" }], sources: [{ id: 1, type: "M3U", name: "M", url: "http://list.example/a.m3u" }, { id: 2, type: "XTREAM", name: "X", url: "http://panel.example", username: "u", password: "p" }],
+      links: [{ profileId: 1, sourceId: 1 }, { profileId: 1, sourceId: 2 }, { profileId: 2, sourceId: 2 }],
+      userData: [fav("MOVIE", 2, "3", 1, 1), fav("SERIES", 2, "44", 1, 2), fav("MOVIE", 1, "Фильм\u0001Группа", 1, 3), fav("MOVIE", 2, null, 1, 4), fav("MOVIE", 2, "9", 2, 5), { ...fav("MOVIE", 2, "8", 1, 6), kind: "hist" }] };
+    const here = store({ "skmate.vodFavorites.v1": '["7|movie|1"]' });
+    for (let i = 0; i < 2; i++) restoreBackup((await good(own(zip(o)), here)).copy, here);
+    const b = buildBackup(here);
+    expect([at(b, "skmate.vodFavorites.v1"), at(b, "skmate.vodFavorites.v1@p1")]).toEqual([["7|movie|1", "2|series|44", "2|movie|3"], ["1|movie|9"]]);
+  });
   it("lives through a copy with odd values in it", async () => {
     const o = { version: 25, profiles: [null, { id: "x" }], sources: [null, { id: 1, type: "M3U" }, { id: 2, type: "M3U", name: 5, url: "http://a.example/x.m3u" }], links: 5, userData: [null, { kind: "fav", t: "LIVE", name: "А", src: 2, p: 1 }], epgSources: "{", settings: [] };
     expect(at((await good(own(zip(o)))).copy, "skmate.playlists.v1").list).toEqual([{ id: "1", name: "a.example", url: "http://a.example/x.m3u" }]);

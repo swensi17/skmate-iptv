@@ -933,6 +933,7 @@ export const tr: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "Uygulama silinse bile sizde kalır",
   bkPhoneLoad: "Yedeği telefondan geri al",
   bkPhoneSaveHint: "Telefonla tarayın ve dosyayı kaydedin. Telefonun indirilenlerine gider",
+  bkPasswords: "Dosyada şifreler var, kimseye göndermeyin",
   bkPhoneLoadHint: "Telefonla tarayın ve yedek dosyasını seçin",
   bkPhoneBig: "Yedek telefona gönderilemeyecek kadar büyük",
   bkSavedHere: "Yedek, bu TV'de uygulamanın içine kaydedildi",

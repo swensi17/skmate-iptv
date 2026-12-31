@@ -933,6 +933,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   bkPhoneSaveLine: "移除應用程式後仍會保留",
   bkPhoneLoad: "從手機還原備份",
   bkPhoneSaveHint: "用手機掃碼並儲存檔案，檔案會在手機的下載項目裡",
+  bkPasswords: "檔案中含有密碼，請勿傳送給任何人",
   bkPhoneLoadHint: "用手機掃碼並選擇備份檔案",
   bkPhoneBig: "備份太大，無法傳送到手機",
   bkSavedHere: "備份已儲存在這台電視的應用程式內",
