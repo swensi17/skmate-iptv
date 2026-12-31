@@ -72,8 +72,8 @@ def again():
         N=[b for s,b,_,_ in nodes() if re.search(r'M3U / M3U8|^Xtream',s)] or [b for s,b,_,_ in nodes() if 'spisok' in s.lower()]
         if N: hit(N[0]); time.sleep(2)
         return tap('Обновить сейчас',after=3)
-    # Меню сбоку: влево до упора, вниз до последней строки.
-    start(16); [key(LEFT,1.2) for _ in range(4)]; [key(UP,.4) for _ in range(8)]; [key(DOWN,.5) for _ in range(6)]; shot('menyu'); names('меню'); key(OK,4)
+    # Меню сбоку: влево до упора, вниз до профиля, над ним Настройки.
+    start(16); [key(LEFT,1.2) for _ in range(4)]; [key(DOWN,.4) for _ in range(9)]; key(UP,.8); shot('menyu'); names('меню'); key(OK,4)
     if not any('Плейлисты' in x for x,_,_,_ in nodes()): shot('ne-nastroyki'); names('не настройки')
     for _ in range(14):
         if any('Плейлисты' in x for x,_,_,_ in nodes()): break
@@ -114,13 +114,14 @@ def one(v,kto='vse'):
         GZ[kto]=(len(b['kanaly']),round(time.time()-a)); time.sleep(3); b=base(); print('gz без длины',kto,'каналов и секунд',GZ[kto],b); shot('beskgz-'+kto); names('beskgz '+kto); print('\n'.join(lines()))
         if len(GZ)==2 and (GZ['vse'][0]<GZ['do'][0] or GZ['vse'][1]>GZ['do'][1]+10): print('!!! ХУЖЕ ПРЕЖНЕГО',GZ); BAD.append('beskgz')
         return
-    a=time.time(); good=check(f'pervyi-{v}-{kto}',WAS); print('каналы в базе через',round(time.time()-a),'с после нажатия')
+    a=time.time(); good=check(f'pervyi-{v}-{kto}',WAS); print('каналы в базе через',round(time.time()-a),'с после нажатия'); open(f'out/log-pervyi-{v}-{kto}-{n[0]}.txt','wb').write(adb('logcat','-d')); print('\n'.join(l[:200] for l in adb('logcat','-d').decode('utf8','ignore').splitlines() if re.search('SyncManager|XtreamSync|guardStep|CatalogSync|SourceRepository',l)) if v=='xtream' else '')
     if not good: return
     if v=='potomvis':
         ver(4); again(); time.sleep(35); shot('potomvis'); names('обновление, соединение висит'); print('\n'.join(lines())); check('potomvis-kanaly-na-meste',WAS,10); ver(2); again(); check('potomvis-snova-spisok',NEW); return
     if v=='potom':
         ver(3); again(); said('potom-stranitsa',20); check('potom-kanaly-na-meste',WAS,10); ver(2); again(); check('potom-snova-spisok',NEW); return
     if v=='avto': return auto()
+    if kto=='do': return
     ver(2)
     if v=='fayl' and gde=='tv': push()
     # Телефон держит у себя копию выбранного файла: повторное обновление читает её же.
@@ -136,6 +137,7 @@ def auto():
 ready(); 
 if gde=='tv': sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0')
 for v in vidy:
+    print('--- случай',v)
     if ':' in v: part(one,*v.split(':'))
     else: part(one,v)
 print('ИТОГ',gde,vidy,'НЕВЕРНО: '+', '.join(BAD) if BAD else 'всё верно'); open('out/itog','w').write('bad' if BAD else 'ok')
