@@ -1018,6 +1018,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} 個來源",
   sa_settings_epg_feed_count_other: "{1} 個來源",
   sa_settings_epg_guide_days: "保留的節目表天數",
+  guideWeekHere: "可在此恢復為一週",
   sa_settings_epg_guide_days_value_one: "{1} 天",
   sa_settings_epg_guide_days_value_few: "{1} 天",
   sa_settings_epg_guide_days_value_many: "{1} 天",

@@ -152,4 +152,25 @@ describe("the days of guide a slow TV begins with", () => {
     save({ ...load(), guideDays: 7 });
     expect(load().guideDays).toBe(7);
   });
+  it("are never changed again after a choice: at every start, for any number, after another setting", async () => {
+    const { load, save } = await start(TIZEN4, 7)();
+    expect(load().guideDays).toBe(3);
+    for (const days of [7, 1, 14, 7]) {
+      save({ ...load(), guideDays: days });
+      for (let i = 0; i < 3; i++) { expect(load().guideDays).toBe(days); save({ ...load(), theme: i % 2 ? "dark" : "light" }); }
+    }
+  });
+  it("hold in a copy put on a slow TV when they were chosen on a TV that keeps a week", async () => {
+    const { load, save, DEFAULTS } = await start(WEBOS5, 5)();
+    save({ ...load(), guideDays: 7 });
+    vi.stubGlobal("navigator", { userAgent: TIZEN4, language: "ru" });
+    expect(DEFAULTS.guideDays).toBe(7);
+    expect(load().guideDays).toBe(7);
+  });
+  it("are left alone where the mark cannot be kept", async () => {
+    const { load } = await start(TIZEN4, 7)();
+    const kept = localStorage;
+    vi.stubGlobal("localStorage", { getItem: (k: string) => kept.getItem(k), removeItem: () => undefined, setItem: () => { throw new Error("full"); } });
+    expect(load().guideDays).toBe(7);
+  });
 });

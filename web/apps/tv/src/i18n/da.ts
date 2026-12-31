@@ -1018,6 +1018,7 @@ export const da: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} kilder",
   sa_settings_epg_feed_count_other: "{1} kilder",
   sa_settings_epg_guide_days: "Dage med programoversigt",
+  guideWeekHere: "Ugen kan slås til igen her",
   sa_settings_epg_guide_days_value_one: "{1} dag",
   sa_settings_epg_guide_days_value_few: "{1} dage",
   sa_settings_epg_guide_days_value_many: "{1} dage",

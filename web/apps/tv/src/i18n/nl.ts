@@ -1018,6 +1018,7 @@ export const nl: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} bronnen",
   sa_settings_epg_feed_count_other: "{1} bronnen",
   sa_settings_epg_guide_days: "Aantal dagen gids bewaren",
+  guideWeekHere: "Zet hier terug op een week",
   sa_settings_epg_guide_days_value_one: "{1} dag",
   sa_settings_epg_guide_days_value_few: "{1} dagen",
   sa_settings_epg_guide_days_value_many: "{1} dagen",

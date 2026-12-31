@@ -1018,6 +1018,7 @@ export const hu: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} forrás",
   sa_settings_epg_feed_count_other: "{1} forrás",
   sa_settings_epg_guide_days: "Megőrzött műsorújság-napok",
+  guideWeekHere: "Itt visszaállítható egy hétre",
   sa_settings_epg_guide_days_value_one: "{1} nap",
   sa_settings_epg_guide_days_value_few: "{1} nap",
   sa_settings_epg_guide_days_value_many: "{1} nap",

@@ -1018,6 +1018,7 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} ഫീഡുകൾ",
   sa_settings_epg_feed_count_other: "{1} ഫീഡുകൾ",
   sa_settings_epg_guide_days: "സൂക്ഷിക്കേണ്ട ഗൈഡ് ദിവസങ്ങൾ",
+  guideWeekHere: "ഇവിടെ ഒരാഴ്ചയിലേക്ക് മടങ്ങാം",
   sa_settings_epg_guide_days_value_one: "{1} ദിവസം",
   sa_settings_epg_guide_days_value_few: "{1} ദിവസം",
   sa_settings_epg_guide_days_value_many: "{1} ദിവസം",

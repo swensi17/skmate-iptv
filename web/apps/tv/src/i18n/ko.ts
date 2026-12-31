@@ -1018,6 +1018,7 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "피드 {1}개",
   sa_settings_epg_feed_count_other: "피드 {1}개",
   sa_settings_epg_guide_days: "편성표 보관 일수",
+  guideWeekHere: "여기서 일주일로 되돌릴 수 있습니다",
   sa_settings_epg_guide_days_value_one: "{1}일",
   sa_settings_epg_guide_days_value_few: "{1}일",
   sa_settings_epg_guide_days_value_many: "{1}일",

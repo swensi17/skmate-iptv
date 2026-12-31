@@ -1018,6 +1018,7 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} फ़ीड",
   sa_settings_epg_feed_count_other: "{1} फ़ीड",
   sa_settings_epg_guide_days: "गाइड के कितने दिन रखें",
+  guideWeekHere: "यहाँ फिर से एक हफ़्ता चुनें",
   sa_settings_epg_guide_days_value_one: "{1} दिन",
   sa_settings_epg_guide_days_value_few: "{1} दिन",
   sa_settings_epg_guide_days_value_many: "{1} दिन",

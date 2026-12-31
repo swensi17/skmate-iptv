@@ -1018,6 +1018,7 @@ export const pl: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} źródeł",
   sa_settings_epg_feed_count_other: "{1} źródeł",
   sa_settings_epg_guide_days: "Dni programu do zachowania",
+  guideWeekHere: "Tydzień można przywrócić tutaj",
   sa_settings_epg_guide_days_value_one: "{1} dzień",
   sa_settings_epg_guide_days_value_few: "{1} dni",
   sa_settings_epg_guide_days_value_many: "{1} dni",

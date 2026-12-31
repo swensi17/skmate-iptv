@@ -1015,6 +1015,7 @@ export const uz: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} ta manba",
   sa_settings_epg_feed_count_other: "{1} ta manba",
   sa_settings_epg_guide_days: "Teledastur necha kun saqlansin",
+  guideWeekHere: "Haftani shu yerda qaytarish mumkin",
   sa_settings_epg_guide_days_value_one: "{1} kun",
   sa_settings_epg_guide_days_value_few: "{1} kun",
   sa_settings_epg_guide_days_value_many: "{1} kun",

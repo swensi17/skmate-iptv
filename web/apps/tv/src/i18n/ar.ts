@@ -1018,6 +1018,7 @@ export const ar: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} مصدرًا",
   sa_settings_epg_feed_count_other: "{1} مصدر",
   sa_settings_epg_guide_days: "أيام الدليل المحفوظة",
+  guideWeekHere: "يمكن إعادة الأسبوع هنا",
   sa_settings_epg_guide_days_value_one: "{1} يوم",
   sa_settings_epg_guide_days_value_few: "{1} أيام",
   sa_settings_epg_guide_days_value_many: "{1} يومًا",

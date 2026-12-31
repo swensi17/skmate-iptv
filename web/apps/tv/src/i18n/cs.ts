@@ -1018,6 +1018,7 @@ export const cs: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} zdrojů",
   sa_settings_epg_feed_count_other: "{1} zdrojů",
   sa_settings_epg_guide_days: "Počet dnů programu k uchování",
+  guideWeekHere: "Týden lze vrátit zde",
   sa_settings_epg_guide_days_value_one: "{1} den",
   sa_settings_epg_guide_days_value_few: "{1} dny",
   sa_settings_epg_guide_days_value_many: "{1} dní",

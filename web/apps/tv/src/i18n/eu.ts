@@ -1018,6 +1018,7 @@ export const eu: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} jario",
   sa_settings_epg_feed_count_other: "{1} jario",
   sa_settings_epg_guide_days: "Gordetzeko gida-egunak",
+  guideWeekHere: "Hemen itzul daiteke astebetera",
   sa_settings_epg_guide_days_value_one: "{1} egun",
   sa_settings_epg_guide_days_value_few: "{1} egun",
   sa_settings_epg_guide_days_value_many: "{1} egun",

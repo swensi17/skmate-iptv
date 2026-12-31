@@ -1015,6 +1015,7 @@ export const ky: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} булак",
   sa_settings_epg_feed_count_other: "{1} булак",
   sa_settings_epg_guide_days: "Телепрограмманы канча күн сактоо",
+  guideWeekHere: "Жуманы ушул жерден кайтарса болот",
   sa_settings_epg_guide_days_value_one: "{1} күн",
   sa_settings_epg_guide_days_value_few: "{1} күн",
   sa_settings_epg_guide_days_value_many: "{1} күн",

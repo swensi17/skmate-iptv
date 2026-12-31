@@ -27,7 +27,7 @@ import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import { hasHomeRow, homeRowAnswer } from "../state/homeRow";
 import type { PlaylistEntry } from "../state/playlists";
-import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings, TONES, type UpdateCheck, updateCheckOf, withUpdateCheck } from "../state/settings";
+import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, fewDays, type ChannelRows, type ChannelView, type Settings, TONES, type UpdateCheck, updateCheckOf, withUpdateCheck } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
@@ -211,7 +211,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "reminder_lead", icon: "CLOCK", title: t("sa_settings_reminder_lead"), line: leadLabel(s.reminderLead),
     editor: choice(([0, 1, 5] as const).map((n) => ({ value: n, label: leadLabel(n) })), s.reminderLead, (v) => set({ reminderLead: v })) });
   add({
-    key: "guide_days", icon: "EPG", title: t("sa_settings_epg_guide_days"), line: pl("sa_settings_epg_guide_days_value", s.guideDays),
+    key: "guide_days", icon: "EPG", title: t("sa_settings_epg_guide_days"),
+    // A slow TV begins with fewer days than it had: said where the week is turned back on.
+    line: pl("sa_settings_epg_guide_days_value", s.guideDays) + (fewDays(s.guideDays) ? `. ${t("guideWeekHere")}` : ""),
     editor: () => <BigStepper value={pl("sa_settings_epg_guide_days_value", s.guideDays)} onDone={close}
       onStep={(d) => set({ guideDays: Math.max(1, Math.min(14, s.guideDays + d)) })} />,
   });

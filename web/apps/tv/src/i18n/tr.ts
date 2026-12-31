@@ -1018,6 +1018,7 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} kaynak",
   sa_settings_epg_feed_count_other: "{1} kaynak",
   sa_settings_epg_guide_days: "Saklanacak rehber günü",
+  guideWeekHere: "Bir haftaya buradan dönülebilir",
   sa_settings_epg_guide_days_value_one: "{1} gün",
   sa_settings_epg_guide_days_value_few: "{1} gün",
   sa_settings_epg_guide_days_value_many: "{1} gün",

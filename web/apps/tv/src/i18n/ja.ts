@@ -1018,6 +1018,7 @@ export const ja: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} 件のフィード",
   sa_settings_epg_feed_count_other: "{1} 件のフィード",
   sa_settings_epg_guide_days: "番組表を保持する日数",
+  guideWeekHere: "ここで1週間に戻せます",
   sa_settings_epg_guide_days_value_one: "{1} 日",
   sa_settings_epg_guide_days_value_few: "{1} 日",
   sa_settings_epg_guide_days_value_many: "{1} 日",

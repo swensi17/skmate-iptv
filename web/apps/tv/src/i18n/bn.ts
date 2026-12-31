@@ -1018,6 +1018,7 @@ export const bn: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1}টি ফিড",
   sa_settings_epg_feed_count_other: "{1}টি ফিড",
   sa_settings_epg_guide_days: "গাইডের কত দিন রাখা হবে",
+  guideWeekHere: "এখানে আবার এক সপ্তাহ করা যায়",
   sa_settings_epg_guide_days_value_one: "{1} দিন",
   sa_settings_epg_guide_days_value_few: "{1} দিন",
   sa_settings_epg_guide_days_value_many: "{1} দিন",

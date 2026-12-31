@@ -1015,6 +1015,7 @@ export const tg: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} манбаъ",
   sa_settings_epg_feed_count_other: "{1} манбаъ",
   sa_settings_epg_guide_days: "Барномаи ТВ-ро чанд рӯз нигоҳ доштан",
+  guideWeekHere: "Ҳафтаро аз ин ҷо баргардондан мумкин",
   sa_settings_epg_guide_days_value_one: "{1} рӯз",
   sa_settings_epg_guide_days_value_few: "{1} рӯз",
   sa_settings_epg_guide_days_value_many: "{1} рӯз",

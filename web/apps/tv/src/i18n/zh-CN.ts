@@ -1018,6 +1018,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_epg_feed_count_many: "{1} 个来源",
   sa_settings_epg_feed_count_other: "{1} 个来源",
   sa_settings_epg_guide_days: "保留的节目单天数",
+  guideWeekHere: "可在此恢复为一周",
   sa_settings_epg_guide_days_value_one: "{1} 天",
   sa_settings_epg_guide_days_value_few: "{1} 天",
   sa_settings_epg_guide_days_value_many: "{1} 天",

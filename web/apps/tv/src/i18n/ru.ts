@@ -1016,6 +1016,7 @@ export const ru = {
   sa_settings_epg_feed_count_many: "{1} источников",
   sa_settings_epg_feed_count_other: "{1} источников",
   sa_settings_epg_guide_days: "Сколько дней телепрограммы хранить",
+  guideWeekHere: "Неделю можно вернуть здесь",
   sa_settings_epg_guide_days_value_one: "{1} день",
   sa_settings_epg_guide_days_value_few: "{1} дня",
   sa_settings_epg_guide_days_value_many: "{1} дней",
