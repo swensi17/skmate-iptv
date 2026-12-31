@@ -1653,6 +1653,21 @@ def dve():
         key(22,wait=4); png(f'legkiy-{t}-2-otkryt'); g=focused(); ok(f'light look, {t}: right opens the page',g not in ('','?',f),g[:60]); q=shown(); ok(f'light look, {t}: the page alone','Поиск по всем настройкам' not in q,q[-200:])
         key(4,wait=3); ok(f'light look, {t}: Back onto the same line',focused()==f,focused()[:60]); key(21,wait=2.5); png(f'legkiy-{t}-3-menu')
     ok('alive',alive())
+def para():
+    # every section beside the list and the same section opened: nothing but the cursor may differ
+    tag=os.environ.get('TV','x')
+    def png(n): time.sleep(1.2); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); return cv2.imread(f'out/{n}-{tag}.png')
+    fresh(U+'rich.m3u'); time.sleep(20); store('theme_mode','DARK'); put('look','<string name="interface_look">FULL</string>'); start(); away(-2); time.sleep(3)
+    for i in range(19):
+        a=png(f'p{i:02d}-ryadom'); f=focused(); key(22,wait=4); b=png(f'p{i:02d}-otkryt'); d=(abs(a.astype(int)-b.astype(int)).max(2)>25)[60:,740:]
+        y=[int(v)+60 for v in d.any(1).nonzero()[0]]; g=[]
+        for v in y:
+            if g and v-g[-1][1]<12: g[-1][1]=v
+            else: g.append([v,v])
+        say('PARA',i,f[:30],'differs at',g); key(4,wait=3); same=focused()==f
+        if not same: say('PARA',i,'the cursor is on',focused()[:40]); start(); away(-2); key(*[20]*i,wait=.6); time.sleep(1)
+        key(20,wait=1.5)
+    ok('alive at the end',alive())
 def spisok():
     # what the right column costs: the list of settings walked by single presses and with the key held
     import statistics as S
