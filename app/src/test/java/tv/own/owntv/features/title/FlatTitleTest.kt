@@ -152,7 +152,8 @@ class FlatTitleTest {
             isAt(1, 250, ground, "no line at its start")
             isAt(600, 495, ground, "no line at its foot")
             val dense = veilOver(page, StagePalette.Dark.body, 0.72f).alpha
-            for (x in listOf(700, 1245)) isAt(x, 262, ground.copy(alpha = dense).compositeOver(Picture), "even to its end")
+            val even = ground.copy(alpha = dense).compositeOver(Picture)
+            for (x in listOf(700, 1245)) isAt(x, 262, even, "even to its end")
         }
     }
 
