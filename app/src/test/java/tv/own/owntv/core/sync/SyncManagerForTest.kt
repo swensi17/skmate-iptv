@@ -41,7 +41,7 @@ internal fun syncManager(context: Context, db: OwnTVDatabase): SyncManager {
     )
 }
 
-private inline fun <reified T> neverAsked(): T {
+internal inline fun <reified T> neverAsked(): T {
     val unsafe = Class.forName("sun.misc.Unsafe")
     val instance = unsafe.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
     return unsafe.getMethod("allocateInstance", Class::class.java).invoke(instance, T::class.java) as T

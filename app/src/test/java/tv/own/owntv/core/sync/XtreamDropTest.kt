@@ -23,7 +23,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
 
 /** A panel with two channels, two films and two shows in one group each, that may hang up instead of answering. */
-private class Panel {
+internal class Panel {
     private val socket = ServerSocket(0, BACKLOG, InetAddress.getLoopbackAddress())
     val url = "http://127.0.0.1:${socket.localPort}"
 
