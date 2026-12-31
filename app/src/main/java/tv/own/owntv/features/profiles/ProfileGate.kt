@@ -120,9 +120,14 @@ private fun ProfileTile(profile: ProfileEntity, modifier: Modifier = Modifier, o
             modifier = modifier.size(TileSize),
             focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
             contentAlignment = Alignment.Center,
-        ) { _ ->
+        ) { focused ->
             Box(contentAlignment = Alignment.TopEnd) {
-                OwnTVAvatar(avatarId = profile.avatarId, imagePath = profile.avatarPath.orEmpty(), modifier = Modifier.size(AvatarSize))
+                OwnTVAvatar(
+                    avatarId = profile.avatarId,
+                    imagePath = profile.avatarPath.orEmpty(),
+                    modifier = Modifier.size(AvatarSize),
+                    isChosen = focused,
+                )
                 if (profile.pinHash != null) {
                     Box(Modifier.size(26.dp).clip(CircleShape).background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
                         OwnTVIcon(OwnTVIcon.SETTINGS, tint = tv.own.owntv.ui.theme.StageColors.Text, modifier = Modifier.size(14.dp))
