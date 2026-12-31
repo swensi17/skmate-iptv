@@ -2,7 +2,7 @@ name: Web (webOS / Tizen)
 on: { push: { branches: [ proverka-33-ploskiy ] } }
 jobs:
   gid:
-    strategy: { fail-fast: false, matrix: { m: [ otkr, staryi-47 ] } }
+    strategy: { fail-fast: false, matrix: { m: [ prof, otkr ] } }
     runs-on: ubuntu-latest
     timeout-minutes: 200
     env: { M: "${{ matrix.m }}" }
@@ -33,8 +33,8 @@ jobs:
         run: |
           cd /tmp/s; export CLIP=/tmp/s/clip.mp4
           case $M in
-            prof) curl -sf -o v1.json https://skmate.uz/zal/kino/v1.json; curl -sf -o known.json https://skmate.uz/zal/kino/known.json; echo '{"v":"1"}' > version; for i in 1 2 3 4 5; do REAL=1 timeout 400 node derzhat.mjs d-posle derzhat$i 8953 < /dev/null || true; done; PROF=1 timeout 1500 node gid.mjs d-prof prof5000 5000 1 < /dev/null || true; PROF=1 timeout 2400 node gid.mjs d-prof prof20000 20000 1 < /dev/null || true;;
-            otkr) for i in 1 2 3 4; do o() { OTKR=1 timeout 400 node gid.mjs d-$1 $2 $3 1 < /dev/null || true; }; o do do-otkr 5000; o posle kak-est 5000; STIL='.tp-in .tp-list{animation:none!important}' o posle bez-dvizheniya 5000; STIL='@keyframes tp-step{from{transform:translateX(-32px)}to{transform:none}}' o posle tolko-sdvig 5000; STIL='@keyframes tp-step{from{opacity:0}to{opacity:1}}' o posle tolko-proyavlenie 5000; done;;
+            prof) echo проверки;;
+            otkr) for n in 5000 20000; do for i in 1 2 3 4; do for x in do posle; do OTKR=1 timeout 400 node gid.mjs d-$x $x-otkr-$n $n 1 < /dev/null || true; done; done; done; for h in tv ar tel; do timeout 400 node func.mjs d-posle $h < /dev/null || true; done;;
             novyi-*) n=${M##*-}; for x in do posle; do timeout 5000 node gid.mjs d-$x $x-new-$n $n 3 < /dev/null || true; done;;
             staryi-*) v=${M##*-}; export CRV=$v DPORT=93$v PART=el-$v/ CHROME=/tmp/s/staryi.sh; for n in 5000 20000; do for x in do posle; do timeout 2800 node gid.mjs d-$x $x-$v-$n $n 2 < /dev/null || tail -5 cr-$v.log; pkill -f medl.py || true; docker rm -f staryi$v > /dev/null 2>&1 || true; sleep 2; done; done;;
           esac

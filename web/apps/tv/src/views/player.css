@@ -240,9 +240,9 @@
 /* ---------- The panels over the picture (TvBoxChannelPanel.kt, TvBoxPlayerPanels.kt) ---------- */
 
 .tp { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; overflow: hidden; color: #fff; }
-/* On a TV the panel and the clear corner for the picture stand at once: sliding in, they left the picture, small already, alone on black (#5696). The columns of words alone come in by a step. */
-.tp-in .tp-list { animation: tp-step 140ms cubic-bezier(.2, 0, 0, 1); }
-.tp-in.from-right .tp-list { animation-name: tp-step-right; }
+/* On a TV the panel and the clear corner for the picture stand at once: sliding in, they left the picture, small already, alone on black (#5696). The channel list with them: moved or faded in, seven frames of every opening came late, against two standing still. A phone keeps its step. */
+:root[data-layout="compact"] .tp-in .tp-list { animation: tp-step 140ms cubic-bezier(.2, 0, 0, 1); }
+:root[data-layout="compact"] .tp-in.from-right .tp-list { animation-name: tp-step-right; }
 @keyframes tp-step { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
 @keyframes tp-step-right { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
 .tp-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
