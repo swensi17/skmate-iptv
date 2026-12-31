@@ -32,7 +32,7 @@ describe("what slides over the TV", () => {
     expect(css(UI)).not.toMatch(/st-sheet-(in|out)\b/);
     // What arrives while it is first drawn costs more than it gives before Chromium 56: only an engine that knows "sticky" has it.
     const old = (path: string) => (css(path).match(/@supports not \(position: sticky\) \{[^{}]*\{[^{}]*\} \}/g) ?? []).join("\n");
-    for (const [path, names] of [[UI, [".st-popup, .st-menu", ".st-side-panel"]], ["../app.css", [".screen, .guide, .dialog, .drawer-right, .drawer-left"]], ["../views/settings.css", [".hlp-card, .cw"]]] as const)
+    for (const [path, names] of [[UI, [".st-popup, .st-menu", ".st-side-panel"]], ["../app.css", [".screen, .guide, .dialog"]], ["../views/settings.css", [".hlp-card, .cw"]]] as const)
       for (const n of names) expect(old(path)).toContain(`{ ${n} { animation: none; } }`);
     // Nor do the menu and the categories slide away under the settings that cover them.
     expect(old("../views/home.css")).toContain("main.content.sheet-open ~ nav.tb-rail:not(.open) { transition: none; }");

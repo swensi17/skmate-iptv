@@ -129,7 +129,6 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 /* --fs-l: the font size setting for sizes that already carry a factor of their own (the build scales only plain px). */
 .lrow-name { font-size: calc(26px * var(--lt, 1) * var(--fs-l, 1)); font-weight: 700; color: var(--st-text); }
 /* 2.7.2: the archive tag sits in the row's top corner; the name stops short of it (LiveStage.kt ARCHIVE_TAG_ROOM 70). */
-.lrow.has-arch .lrow-name { margin-right: 70px; }
 .lrow-prog { margin-top: 2px; font-size: calc(20px * var(--lt, 1) * var(--fs-l, 1)); font-weight: 400; color: var(--st-muted); }
 .lrow:focus .lrow-prog { color: var(--st-fx-line); font-weight: 600; }
 .mq-tail { opacity: 0.86; }
@@ -366,7 +365,6 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .gs-bar { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .2); }
 .gs-bar i { display: block; height: 100%; border-radius: 2px; background: currentColor; }
 /* No padding at the bottom: a clamped line would show through it (#878); the gap below is a margin. */
-.gs-about { padding: 4px 20px 0 20px; margin-bottom: 12px; }
 
 /* 2.6.7: the programme as a column in the preview's place, the days right of the programmes */
 .gs-body { flex: 1; min-height: 0; display: flex; }
@@ -696,11 +694,9 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .gs-left { font-size: 13px; }
 :root[data-layout="compact"] .gs-lines { padding: 4px 8px 24px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 :root[data-layout="compact"] .gs-lines::-webkit-scrollbar { display: none; }
-:root[data-layout="compact"] .gs-dayhead { padding: 12px 12px 4px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .gs-line { min-height: 52px; padding: 8px 12px; }
 :root[data-layout="compact"] .gs-at { flex: none; min-width: 52px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .gs-t { font-size: var(--fs-body); }
-:root[data-layout="compact"] .gs-about { padding: 2px 12px 10px 78px; font-size: 15px; }
 :root[data-layout="compact"] .gs-none { font-size: var(--fs-body); }
 :root[data-layout="compact"][data-input="touch"] .gs-line:focus { background: none; color: rgba(255, 255, 255, .86); }
 :root[data-layout="compact"][data-input="touch"] .gs-line.gs-gone:focus { color: rgba(255, 255, 255, .4); }
