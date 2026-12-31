@@ -147,14 +147,14 @@ def import_(v):
         except Exception as e: say('no base',v,e); a=(0,0,0)
         put(v,state,'обновление вручную',**{'прошло, 1 да':int(a[2]>at and a[0]==want)}); say('by hand',v,a,at)
         # A thin frame around the focused item: kept in the settings, met when the app is opened again.
-        for how,colour in (('рамка 1 и свой цвет','#FF6D00'),('рамка 1, цвет обычный','')):
-            store('focus_highlight_color',colour); store('focus_highlight_width',1); sh('logcat -b crash -c')
+        for how,colour,wide in (('рамка 1 и свой цвет','#FF6D00',1),('рамка 1, цвет обычный','',1),('рамка 4 и свой цвет','#FF6D00',4),('рамка 6 и свой цвет','#FF6D00',6)):
+            store('focus_highlight_color',colour); store('focus_highlight_width',wide); sh('logcat -b crash -c')
             for k in range(2):
                 # The keys below may change the group, so any row of a channel is the list.
                 sh(f'am force-stop {P}'); time.sleep(2); tel or key(3,20,19,wait=1); sh(f'am start -W -n {launcher()}'); time.sleep(12); a=pid(); there=slab.spot(r'Первый канал|Передача \d+ на канале',10,8)
                 if tel: sh('input swipe 500 1300 500 600 400')
                 else: key(20,20,21,20,wait=1)
-                time.sleep(3); b=pid(); bad=sh('logcat -d -b crash'); ok=int(bool(a) and a==b and on() and there is not None and P not in bad); say('frame',v,how,k,a,b,on(),there,bad[-1200:]); snap(f'{v}-frame-{len(colour)}-{k}'); put(v,state,how,**{'открылось и живо, 1 да':ok})
+                time.sleep(3); b=pid(); bad=sh('logcat -d -b crash'); ok=int(bool(a) and a==b and on() and there is not None and P not in bad); say('frame',v,how,k,a,b,on(),there,bad[-1200:]); snap(f'{v}-frame{wide}-{len(colour)}-{k}'); put(v,state,how,**{'открылось и живо, 1 да':ok})
         store('focus_highlight_color',''); store('focus_highlight_width',2)
     crash(v)
 def seconds_(secs):
@@ -266,6 +266,28 @@ def tri_():
             part(round_)
         rec('ROUND',q,round(time.time()-t))
     for v in NAMES: crash(v)
+def update_(old,new):
+    # The new build over the published one, with everything a viewer had: favourites, what was watched, a frame and a look of their own.
+    import slab
+    tel=os.environ.get('WHERE')=='phone'; state='телефон, обновление' if tel else 'обновление'; what='запуск поверх 2.9.33'
+    if tel: os.system('cp w/big.m3u w/vse.m3u'); slab.setup(old)
+    else: wizard(old)
+    sh(f'am force-stop {P}'); time.sleep(2); c=obnova.pull(); q=lambda x:c.execute(x).fetchall(); now=int(time.time()*1000); pr=q('select id from profiles')[0][0]
+    for (i,) in q('select id from channels order by id limit 5 offset 3'): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
+    c.commit(); c.execute('pragma wal_checkpoint(TRUNCATE)'); c.close(); d=obnova.DD+'/databases'; sh(f'rm -f {d}/owntv.db-wal {d}/owntv.db-shm'); adb('push','db/owntv.db',f'{d}/owntv.db'); obnova.own(d)
+    store('focus_highlight_color','#FF6D00'); store('focus_highlight_width',1 if tel else 4); store('theme_mode','DARK')
+    if not tel: full(); key(20,wait=6); key(20,wait=6)
+    f=f'{obnova.DD}/files/datastore/owntv_settings.preferences_pb'
+    def have():
+        sh(f'am force-stop {P}'); time.sleep(3); c=obnova.pull(); t=[x[0] for x in c.execute("select name from sqlite_master where type='table' and name not like '%fts%' and name not like 'sqlite%'")]; o={x:c.execute(f'select count(*) from `{x}`').fetchone()[0] for x in t}; o['version']=c.execute('pragma user_version').fetchone()[0]; c.close(); return o,adb('exec-out',f'cat {f}',out=True)
+    a,sa=have(); say('install over',old,new,adb('install','-r','-d',f'a/{new}.apk')); sh('logcat -b crash -c'); alive=0
+    for k in range(3):
+        sh(f'am force-stop {P}'); time.sleep(2); tel or key(3,20,19,wait=1); sh(f'am start -W -n {launcher()}'); time.sleep(20); i=pid(); there=slab.spot(r'Первый канал|Передача \d+ на канале',10,8)
+        sh('input swipe 500 1300 500 600 400') if tel else key(20,20,20,19,wait=1)
+        time.sleep(2); fine=bool(i) and i==pid() and on() and there is not None and P not in sh('logcat -d -b crash'); alive+=fine; say('over',k,i,pid(),on(),there); snap(f'{new}-over-{k}')
+    b,sb=have(); lost={x:(a[x],b.get(x)) for x in a if x!='version' and b.get(x)!=a[x]}; say('tables',json.dumps(a)); say('changed',json.dumps(lost),'version',a['version'],b['version'])
+    kept=all(a.get(x)==b.get(x) for x in ('profiles','sources','favorites','channels')); same=all(x in sb for x in (b'#FF6D00',b'focus_highlight_width',b'DARK'))
+    put(new,state,what,**{'открылось и живо, из 3':alive,'данные на месте, 1 да':int(kept),'настройки на месте, 1 да':int(same)}); crash(new)
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -312,6 +334,8 @@ if __name__=='__main__':
     if KIND=='import':
         for v in NAMES: part(lambda:import_(v))
         sys.exit()
+    if KIND=='update':
+        still(False); part(lambda:update_(*NAMES)); sys.exit()
     if KIND=='phone':
         import slab
         os.system('cp w/big.m3u w/vse.m3u'); OLD=next((x for x in ('p31','p32') if x in NAMES),NAMES[-1]); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(OLD); obnova.base()
