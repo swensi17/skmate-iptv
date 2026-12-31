@@ -831,7 +831,7 @@
     <string name="settings_backup_device_settings">Hardware-Einstellungen des anderen Geräts</string>
     <string name="settings_backup_device_settings_desc">Player-Engine, Hardware-Decodierung, Bildrate, HDR und Surround. Nur übernehmen, wenn beide Geräte dieselbe Hardware haben.</string>
     <string name="settings_backup_saved_to">Unter <xliff:g id="path">%1$s</xliff:g> gespeichert.</string>
-    <string name="settings_backup_saved_to_without_passwords">Unter <xliff:g id="path">%1$s</xliff:g> gespeichert. Kennwörter und PINs wurden nicht aufgenommen.</string>
+    <string name="settings_backup_saved_to_without_passwords">Unter <xliff:g id="path">%1$s</xliff:g> gespeichert. Logins, Kennwörter und PINs sind nicht enthalten, Playlist-Links schon.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> Element wiederhergestellt.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> Elemente wiederhergestellt.</item>

@@ -319,7 +319,8 @@ class EpgRepository(
 
     /** The guide URL for a source, or null if it has no EPG feed. A manual EPG URL always wins. */
     fun guideUrl(source: SourceEntity): String? = when (source.type) {
-        SourceType.XTREAM -> source.epgUrl?.takeIf { it.isNotBlank() } ?: xtream.xmltvUrl(source)
+        SourceType.XTREAM -> source.epgUrl?.takeIf { it.isNotBlank() }
+            ?.let { tv.own.owntv.core.epg.AccountLink.fill(it, source.username, source.password) } ?: xtream.xmltvUrl(source)
         SourceType.M3U -> source.epgUrl?.takeIf { it.isNotBlank() }
         SourceType.LOCAL_BACKUP -> null
         // Stalker: user-pasted XMLTV, or the portal-advertised one adopted into epgUrl at sync
@@ -363,6 +364,8 @@ class EpgRepository(
         automatic: Boolean = false,
         onProgress: (channels: Int, programmes: Int) -> Unit = { _, _ -> },
     ): Int {
+        // The playlist it belongs to came from a backup without a password: there is nothing to ask the server with yet.
+        check(!tv.own.owntv.core.epg.AccountLink.isOpen(url)) { "HTTP 401: the playlist has no login yet" }
         val askedAt = SystemClock.elapsedRealtime()
         // Asked for by hand, it does not wait out the pauses of an automatic one that came first.
         if (automatic) refreshLock.lock() else viewerFirst.asked { refreshLock.lock() }

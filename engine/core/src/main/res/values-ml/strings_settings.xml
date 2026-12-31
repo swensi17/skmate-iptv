@@ -831,7 +831,7 @@
     <string name="settings_backup_device_settings">മറ്റേ ഉപകരണത്തിലെ ഹാർഡ്‌വെയർ ക്രമീകരണങ്ങൾ</string>
     <string name="settings_backup_device_settings_desc">പ്ലെയർ എഞ്ചിൻ, ഹാർഡ്‌വെയർ ഡീകോഡിംഗ്, ഫ്രെയിം റേറ്റ്, HDR, സറൗണ്ട്. രണ്ട് ഉപകരണങ്ങൾക്കും ഒരേ ഹാർഡ്‌വെയർ ആണെങ്കിൽ മാത്രം പുനഃസ്ഥാപിക്കുക.</string>
     <string name="settings_backup_saved_to"><xliff:g id="path">%1$s</xliff:g>-ൽ സംരക്ഷിച്ചു.</string>
-    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g>-ൽ സംരക്ഷിച്ചു. പാസ്‌വേഡുകളും പിന്നുകളും ഉൾപ്പെടുത്തിയിട്ടില്ല.</string>
+    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g>-ൽ സംരക്ഷിച്ചു. ലോഗിൻ, പാസ്‌വേഡ്, പിൻ എന്നിവ ഉൾപ്പെടുത്തിയിട്ടില്ല; പ്ലേലിസ്റ്റ് ലിങ്കുകൾ ഉണ്ട്.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> ഇനം പുനഃസ്ഥാപിച്ചു.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> ഇനങ്ങൾ പുനഃസ്ഥാപിച്ചു.</item>

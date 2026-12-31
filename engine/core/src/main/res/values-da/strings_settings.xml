@@ -831,7 +831,7 @@
     <string name="settings_backup_device_settings">Hardwareindstillinger fra den anden enhed</string>
     <string name="settings_backup_device_settings_desc">Afspillermotor, hardwareafkodning, billedhastighed, HDR og surround. Gendan kun, hvis begge enheder har samme hardware.</string>
     <string name="settings_backup_saved_to">Gemt i <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Gemt i <xliff:g id="path">%1$s</xliff:g>. Adgangskoder og PIN-koder blev ikke medtaget.</string>
+    <string name="settings_backup_saved_to_without_passwords">Gemt i <xliff:g id="path">%1$s</xliff:g>. Logins, adgangskoder og PIN-koder er ikke med, det er links til playlister.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> element gendannet.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> elementer gendannet.</item>

@@ -831,7 +831,7 @@
     <string name="settings_backup_device_settings">Maskinvaruinställningar från den andra enheten</string>
     <string name="settings_backup_device_settings_desc">Spelarmotor, maskinvaruavkodning, bildfrekvens, HDR och surround. Återställ bara om båda enheterna har samma maskinvara.</string>
     <string name="settings_backup_saved_to">Sparad i <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Sparad i <xliff:g id="path">%1$s</xliff:g>. Lösenord och PIN-koder inkluderades inte.</string>
+    <string name="settings_backup_saved_to_without_passwords">Sparad i <xliff:g id="path">%1$s</xliff:g>. Inloggningar, lösenord och PIN-koder är inte med, men länkar till spellistor är det.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> objekt återställt.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> objekt återställda.</item>

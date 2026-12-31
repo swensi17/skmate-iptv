@@ -1685,7 +1685,7 @@
     <!-- Translators: Status text when backup is saved. 'path' is the file path. -->
     <string name="settings_backup_saved_to">Saved to <xliff:g id="path">%1$s</xliff:g>.</string>
     <!-- Translators: Status text when backup is saved without passwords. 'path' is the file path. -->
-    <string name="settings_backup_saved_to_without_passwords">Saved to <xliff:g id="path">%1$s</xliff:g>. Passwords and PINs were not included.</string>
+    <string name="settings_backup_saved_to_without_passwords">Saved to <xliff:g id="path">%1$s</xliff:g>. Logins, passwords and PINs are not included; playlist links are.</string>
     <!-- Translators: Plural text when restore completes. 'items' is the number of restored items. -->
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> item restored.</item>

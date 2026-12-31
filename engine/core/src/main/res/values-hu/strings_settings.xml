@@ -870,7 +870,7 @@
     <string name="settings_backup_device_settings">A másik eszköz hardverbeállításai</string>
     <string name="settings_backup_device_settings_desc">Lejátszómotor, hardveres dekódolás, képkockasebesség, HDR és térhatású hang. Csak akkor állítsa vissza, ha a két eszköz hardvere azonos.</string>
     <string name="settings_backup_saved_to">Mentve ide: <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Mentve ide: <xliff:g id="path">%1$s</xliff:g>. A jelszavak és PIN-kódok nem kerültek bele.</string>
+    <string name="settings_backup_saved_to_without_passwords">Mentve ide: <xliff:g id="path">%1$s</xliff:g>. A belépési nevek, jelszavak és PIN-kódok nincsenek benne, a lejátszási listák linkjei igen.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> elem visszaállítva.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> elem visszaállítva.</item>

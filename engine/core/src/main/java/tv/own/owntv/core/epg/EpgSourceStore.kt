@@ -22,6 +22,7 @@ data class EpgSource(
     val lastError: String? = null,
     val retryAt: Long? = null, // the server asked for a pause until then (EpgBackoff)
     val refusals: Int = 0, // pauses asked for in a row
+    val playlist: Long? = null, // whose account the address waits for (AccountLink), after a backup without a password
 )
 
 private val Context.epgStore: DataStore<Preferences> by preferencesDataStore(name = "owntv_epg_sources")
@@ -82,7 +83,9 @@ class EpgSourceStore(private val context: Context) {
                 ?.let { prefs[Keys.DISMISSED] = prefs[Keys.DISMISSED].orEmpty() + it.url }
             prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map { old ->
                 // A new address is another server: it owes no pause.
-                if (old.id != source.id) old else if (old.url == source.url) source else source.copy(retryAt = null, refusals = 0)
+                if (old.id != source.id) return@map old
+                val kept = source.copy(playlist = source.playlist.takeIf { AccountLink.isOpen(source.url) })
+                if (old.url == source.url) kept else kept.copy(retryAt = null, refusals = 0)
             })
         }
     }
@@ -135,6 +138,29 @@ class EpgSourceStore(private val context: Context) {
         }
     }
 
+    /**
+     * The guides and the removed guides that waited for this playlist's account get it, in their places and with
+     * their settings. Returns the guides that can be downloaded now.
+     */
+    suspend fun giveAccount(playlist: Long, login: String?, password: String?): List<Long> {
+        if (login.isNullOrBlank()) return emptyList()
+        val before = context.epgStore.data.first()
+        val waits = EpgSourceJson.parse(before[Keys.LIST]).any { it.playlist == playlist } ||
+            before[Keys.DISMISSED].orEmpty().any { WaitingGuide.playlistOf(it) == playlist }
+        if (!waits) return emptyList()
+        var given = emptyList<Long>()
+        context.epgStore.edit { prefs ->
+            val list = EpgSourceJson.parse(prefs[Keys.LIST])
+            val filled = WaitingGuide.filled(list, playlist, login, password)
+            given = list.filter { it.playlist == playlist && it.id in filled.map(EpgSource::id) }.map { it.id }
+            prefs[Keys.LIST] = EpgSourceJson.write(filled)
+            prefs[Keys.DISMISSED] = prefs[Keys.DISMISSED].orEmpty().mapTo(HashSet()) { gone ->
+                if (WaitingGuide.playlistOf(gone) == playlist) WaitingGuide.filled(gone, login, password) else gone
+            }
+        }
+        return given
+    }
+
     private fun sameGuide(a: String, b: String): Boolean = GuideKey.of(a) == GuideKey.of(b)
 
     /** Stamp a source after a sync attempt (success → error null; failure → error message). */
@@ -179,8 +205,6 @@ class EpgSourceStore(private val context: Context) {
 
     // --- backup / restore (the raw JSON list rides inside the sources section) ---
 
-    suspend fun exportJson(): String = context.epgStore.data.first()[Keys.LIST] ?: "[]"
-
     suspend fun importJson(raw: String?) {
         context.epgStore.edit { prefs ->
             val list = EpgSourceJson.parse(raw)
@@ -196,8 +220,7 @@ class EpgSourceStore(private val context: Context) {
      * backup's guide priority ([mergeEpgSources]). Returns the id mapping
      * (backup id → device id) so the caller can remap the per-source auto-refresh selections.
      */
-    suspend fun mergeJson(raw: String?): Map<Long, Long> {
-        val incoming = EpgSourceJson.parse(raw)
+    suspend fun merge(incoming: List<EpgSource>): Map<Long, Long> {
         if (incoming.isEmpty()) return emptyMap()
         var idMap: Map<Long, Long> = emptyMap()
         context.epgStore.edit { prefs ->
