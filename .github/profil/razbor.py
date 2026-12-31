@@ -26,5 +26,5 @@ def razbor(path,out=print,top=70):
             while st and st.pop()!=m: pass
     f=lambda D,k,flt=lambda n:True: [out(f'{v/1000:8.0f} мс {100*v/total:5.1f}%  {M.get(m,hex(m))}') for m,v in [x for x in sorted(D.items(),key=lambda x:-x[1]) if flt(M.get(x[0],''))][:k]]
     out(f'ВСЕГО главный поток {total/1000:.0f} мс, кадров {frames}'); out('--- с вложенными: приложение и загрузка картинок'); f(inc,top,lambda n: n.startswith(('tv.own','coil3')))
-    out('--- с вложенными: всё'); f(inc,130); out('--- сам метод'); f(own,60)
+    out('--- с вложенными: всё'); f(inc,int(__import__("os").environ.get("N","130"))); out('--- сам метод'); f(own,60)
 if __name__=='__main__': razbor(sys.argv[1])

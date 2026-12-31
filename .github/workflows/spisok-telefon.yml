@@ -36,7 +36,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    strategy: { fail-fast: false, matrix: { include: [ { vid: profil posle, raz: 1 } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { vid: krugi do novoe novoe do novoe do, raz: 1 }, { vid: krugi novoe do do novoe do novoe, raz: 2 }, { vid: krugi do novoe novoe do novoe do, raz: 3 }, { vid: profil novoe, raz: 4 } ] } }
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: .github }
@@ -64,7 +64,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    strategy: { fail-fast: false, matrix: { include: [ { vid: posle }, { vid: novoe } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { vid: novoe } ] } }
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: .github }

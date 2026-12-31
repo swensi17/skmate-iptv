@@ -17,7 +17,7 @@ def watch(sek,tag,back=False):
         if back and now[1]=='3' and not T: print(f'ИТОГ {tag}: видео вернулось само через {t:.0f} с'); return
         time.sleep(1)
     if back: print(f'ИТОГ {tag}: само НЕ вернулось за {sek} с')
-def log(tag): t=adb('logcat','-d').decode('utf8','ignore'); print('\n'.join('    '+l[6:150] for l in t.splitlines() if re.search(r'reconnect \d|gave up|after the drop',l))); alive(tag)
+def log(tag): t=adb('logcat','-d').decode('utf8','ignore'); open(f'out/polnyi-{tag}.txt','w').write(t); print('\n'.join('    '+l[6:150] for l in t.splitlines() if re.search(r'reconnect \d+,|gave up|probe after|play\(\)',l))); alive(tag)
 def play(name): begin(); return tap(name,after=.5)
 def broken(): play('Второй сломанный'); watch(60,'сломанный'); log('broken')
 def server_short(): play('Первый'); time.sleep(12); server(False); watch(45,'канал молчит'); server(True); watch(60,'канал ожил',True); log('server_short')
