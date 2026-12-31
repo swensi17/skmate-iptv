@@ -24,11 +24,12 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v6
       - run: |
-          chmod +x gradlew; F=app/src/main/java/tv/own/owntv/ui/stage/FocusRing.kt; T="testStandardDebugUnitTest --tests *FocusRingChangeTest --tests *ReadOnlyComposableTest"
-          git show 967443de~1:$F > $F; git diff --stat; ./gradlew -q :app:$T -x verifyI18nLiterals > old.txt 2>&1 && echo "OLD PASSED" || echo "OLD FAILED"; tail -60 old.txt; python3 -c "
-          import glob,re
-          for f in glob.glob('app/build/test-results/**/*Composable*.xml',recursive=True)+glob.glob('app/build/test-results/**/*FocusRing*.xml',recursive=True): print(open(f).read()[:9000])"
-          git checkout HEAD -- $F; ./gradlew -q :app:$T -x verifyI18nLiterals > new.txt 2>&1 && echo "NEW PASSED" || echo "NEW FAILED"; tail -40 new.txt
+          git fetch -q --depth 1 origin ${{ github.sha }}; mkdir -p keep; T=app/src/test/java/tv/own/owntv/ui/components
+          chmod +x gradlew; ./gradlew -q :app:testStandardDebugUnitTest --tests '*OwnTVAvatarTest' --tests '*ProfileGate*' --tests '*Setup*' > keep/tests.txt 2>&1 && echo "TESTS PASSED" || echo "TESTS FAILED"; tail -60 keep/tests.txt
+          git show ${{ github.sha }}:.github/tv/proof/LottieSheetTest.kt > $T/LottieSheetTest.kt; ./gradlew -q :app:testStandardDebugUnitTest --tests '*LottieSheetTest' -x verifyI18nLiterals 2>&1 | tail -30; cp app/build/sheet.png keep/; cp app/build/test-results/testStandardDebugUnitTest/*Avatar*.xml keep/ || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "proof", path: "keep/*" }
   apk:
     needs: plan
     if: ${{ needs.plan.outputs.refs != '[]' }}
