@@ -43,11 +43,10 @@ internal fun rowPartsFor(wide: Dp): RowParts {
 }
 
 /** What the guide's channel column this [wide] has room for, its numbers taking [numberWidth]. */
-@Composable
-internal fun guidePartsFor(wide: Dp, numberWidth: Dp, tag: Dp): RowParts {
+internal fun guidePartsFor(wide: Dp, numberWidth: Dp, tag: Dp, font: Float): RowParts {
     val number = numberWidth / 1.mpx + GUIDE_GAP
     val name = wide / 1.mpx - GUIDE_SIDES - number - GUIDE_LOGO - tag / 1.mpx
-    return RowParts.of(name, number, fontGrowth())
+    return RowParts.of(name, number, font)
 }
 
 internal const val ROW_NUMBER_WIDTH = 50

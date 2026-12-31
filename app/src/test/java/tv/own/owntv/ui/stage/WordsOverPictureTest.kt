@@ -19,9 +19,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import tv.own.owntv.features.epg.guideNowLine
+import tv.own.owntv.features.epg.GuideNowLine
 import tv.own.owntv.ui.theme.TEXT_CONTRAST
 import tv.own.owntv.ui.theme.contrast
+import tv.own.owntv.ui.theme.liveAccent
 import tv.own.owntv.ui.theme.mpx
 
 /** Words over a video or a picture stand on an even plate or strip, and nothing else of the picture is darkened. */
@@ -68,15 +69,17 @@ class WordsOverPictureTest {
 
     @Test
     fun `the line of now does not glow`() {
+        var line = Color.Unspecified
         screen.setContent {
             Stage {
+                line = liveAccent
                 Box(Modifier.fillMaxSize().background(Color.White)) {
-                    Box(Modifier.offset(100.mpx).size(3.mpx, 300.mpx).guideNowLine(Color.Red))
+                    GuideNowLine({ 101.5f }, Modifier.size(300.mpx))
                 }
             }
         }
         screen.drawn().run {
-            isAt(101, 150, Color.Red, "the line")
+            isAt(101, 150, line, "the line")
             for (x in listOf(94, 97, 107, 112)) isAt(x, 150, Color.White, "beside the line")
         }
     }

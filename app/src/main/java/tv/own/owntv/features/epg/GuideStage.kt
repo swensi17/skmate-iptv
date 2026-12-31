@@ -1,6 +1,7 @@
 package tv.own.owntv.features.epg
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,8 +37,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -47,11 +48,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
@@ -62,16 +63,12 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.home.durationText
 import tv.own.owntv.features.live.LivePlate
-import tv.own.owntv.features.live.LocalNarrowRows
-import tv.own.owntv.features.live.archiveTagRoom
-import tv.own.owntv.features.live.guidePartsFor
 import tv.own.owntv.features.shell.components.clearOfClock
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
-import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.pageView
@@ -230,7 +227,8 @@ internal fun GuideProgrammeBlock(
 
 /**
  * The ruler above the grid: a time every half hour (17/700 muted, tabular), none within 12 minutes of
- * now, and the accent chip on the now-line ("19:07"). Drawn from the shared scroll position.
+ * now, and the accent chip on the now-line ("19:07"). Drawn from the shared scroll position: a step of the hours
+ * composes and lays out nothing.
  */
 @Composable
 internal fun GuideRuler(
@@ -241,125 +239,44 @@ internal fun GuideRuler(
     modifier: Modifier = Modifier,
 ) {
     val formatTime = rememberSystemTimeFormatter()
-    val a = stageAccent
-    val chipFill = if (tv.own.owntv.features.shell.TvBoxNav) tv.own.owntv.ui.theme.liveAccent else a.accent
-    val chipText = if (tv.own.owntv.features.shell.TvBoxNav) remember(chipFill) { chipFill.plateInk() } else a.onAccent
+    val chipFill = tv.own.owntv.ui.theme.liveAccent
+    val chipText = remember(chipFill) { chipFill.plateInk() }
     val slotMs = GuideGridDefaults.SlotMin * 60_000L
     val first = windowStart + (slotMs - windowStart % slotMs) % slotMs
-    // Only the hours on screen are laid out: the guide holds up to two weeks of them, and every step of the
-    // timeline measured them all.
     val pxPerMs = with(LocalDensity.current) { GuideGridDefaults.PxPerMin.toPx() } / 60_000f
-    val firstShown by remember(windowStart, pxPerMs) {
-        derivedStateOf { rulerFirstSlot(scrollPx(), pxPerMs, first - windowStart, slotMs) }
-    }
-    val times = (firstShown until firstShown + RULER_SLOTS).map { first + it * slotMs }
-        .filter { it < windowEnd && kotlin.math.abs(it - now) > 12 * 60_000L }
-    val nowIn = now in windowStart..windowEnd
-    Layout(
-        modifier = modifier,
-        content = {
-            times.forEach { t ->
-                androidx.compose.runtime.key(t) {
-                    Text(
-                        formatTime(t), style = stageText(17, 700).copy(fontFeatureSettings = Tabular),
-                        color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            if (nowIn) {
-                Text(
-                    formatTime(now), style = stageText(15, 800).copy(fontFeatureSettings = Tabular), color = chipText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.background(chipFill, RoundedCornerShape(4.mpx)).padding(horizontal = 9.mpx, vertical = 3.mpx),
-                )
-            }
-        },
-    ) { measurables, constraints ->
-        val chipShift = 34.mpx.toPx()
-        val placeables = measurables.map { it.measure(Constraints()) }
-        layout(constraints.maxWidth, constraints.maxHeight) {
-            // Read here, so a step of the timeline only moves the labels.
-            val scroll = scrollPx()
-            placeables.forEachIndexed { i, pl ->
-                val isChip = nowIn && i == placeables.lastIndex
-                val t = if (isChip) now else times[i]
-                val x = ((t - windowStart) * pxPerMs - scroll - if (isChip) chipShift else 0f).toInt()
-                if (x + pl.width < 0 || x > constraints.maxWidth) return@forEachIndexed
-                // The chip sits 4 higher than the labels (top 518 against 522).
-                pl.place(IntOffset(x, if (isChip) 0 else 4.mpx.roundToPx()))
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val hourStyle = stageText(17, 700).copy(fontFeatureSettings = Tabular)
+    val chipStyle = stageText(15, 800).copy(fontFeatureSettings = Tabular)
+    val hours = remember(measurer, hourStyle) { GuideTexts(measurer, hourStyle) }
+    val chips = remember(measurer, chipStyle) { GuideTexts(measurer, chipStyle) }
+    val color = StageColors.Muted
+    Canvas(modifier) {
+        val scroll = scrollPx()
+        fun xOf(t: Long) = ((t - windowStart) * pxPerMs - scroll).toInt().toFloat()
+        var t = first + rulerFirstSlot(scroll, pxPerMs, first - windowStart, slotMs) * slotMs
+        while (t < windowEnd && xOf(t) <= size.width) {
+            // The chip sits 4 higher than the labels (top 518 against 522).
+            val isClear = kotlin.math.abs(t - now) > 12 * 60_000L
+            if (isClear) drawText(hours.whole(formatTime(t)), color, Offset(xOf(t), 4.mpx.toPx()))
+            t += slotMs
+        }
+        if (now in windowStart..windowEnd) {
+            val chip = chips.whole(formatTime(now))
+            val from = xOf(now) - 34.mpx.toPx()
+            val side = 9.mpx.toPx()
+            val foot = 3.mpx.toPx()
+            val room = Size(chip.size.width + 2 * side, chip.size.height + 2 * foot)
+            if (from + room.width >= 0f && from <= size.width) {
+                drawRoundRect(chipFill, Offset(from, 0f), room, CornerRadius(4.mpx.toPx()))
+                drawText(chip, chipText, Offset(from + side, foot))
             }
         }
     }
 }
-
-/** Labels laid out at once: a screen's width of half hours and one to slide in. */
-private const val RULER_SLOTS = 12
 
 /** The first half hour still (partly) on screen at [scrollPx]; [leadMs] is how far into the window hour marks start. */
 internal fun rulerFirstSlot(scrollPx: Int, pxPerMs: Float, leadMs: Long, slotMs: Long): Int =
     kotlin.math.floor((scrollPx / pxPerMs - leadMs) / slotMs).toInt().coerceAtLeast(0)
-
-/**
- * A channel's label column: the number (20/700 dim), the logo 64 × 44, the name 21 running to its end on the chosen
- * row, and the archive as the same blue corner tag as in the channel lists, its days alone: the column is narrow. The
- * row the focus is in has its number and name in accent. At a large font the name keeps its letters and the number,
- * then the logo, give way.
- */
-@Suppress("FunctionNaming")
-@Composable
-internal fun GuideChannelLabel(
-    channel: ChannelEntity,
-    name: String,
-    selected: Boolean,
-    numberWidth: Dp,
-    width: Dp,
-) {
-    val accent = tv.own.owntv.ui.theme.liveAccent
-    CompositionLocalProvider(LocalNarrowRows provides true) {
-        val tagRoom = if (channel.catchup) archiveTagRoom(channel.catchupDays, taken = GUIDE_NAME_END) else 0.mpx
-        val parts = guidePartsFor(width, numberWidth, tagRoom)
-        Box(Modifier.width(width)) {
-            Row(
-                Modifier.padding(start = 8.mpx, end = GUIDE_NAME_END.mpx),
-                horizontalArrangement = Arrangement.spacedBy(12.mpx),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (parts.number) {
-                    Text(
-                        channel.number?.toString().orEmpty(),
-                        style = stageText(20, 700).copy(fontFeatureSettings = Tabular),
-                        color = if (selected) accent else StageColors.Dim,
-                        // Always whole: the column fits the longest number in the list; only the name is cut.
-                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.width(numberWidth),
-                    )
-                }
-                if (parts.logo) {
-                    LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 4.mpx)
-                    Spacer(Modifier.width(2.mpx))
-                }
-                Text(
-                    name, style = stageText(21, 700), color = if (selected) accent else StageColors.Text, maxLines = 1,
-                    overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
-                    modifier = Modifier.weight(1f).padding(end = tagRoom).focusMarquee(selected),
-                )
-            }
-            if (channel.catchup) {
-                tv.own.owntv.features.live.ArchiveCornerTag(
-                    channel.catchupDays, Modifier.align(Alignment.TopEnd), small = true,
-                )
-            }
-        }
-    }
-}
-
-/** From a name's end to the column's edge. */
-private const val GUIDE_NAME_END = 12
-
-/** The 3 px accent now-line, over the rows. */
-internal fun Modifier.guideNowLine(accent: Color): Modifier = drawBehind {
-    val w = 3.mpx.toPx()
-    drawRoundRect(accent, cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2f))
-}
 
 // ---------------------------------------------------------------------------------------------
 // Menus

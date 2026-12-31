@@ -425,8 +425,52 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
     }
 }
 
-/** The channel rows stand in a narrow column, where there is little room for a name. */
-internal val LocalNarrowRows = androidx.compose.runtime.compositionLocalOf { false }
+/** The small tag of [ArchiveCornerTag] as rows without a node for each part draw it. */
+internal class ArchiveTagLook(
+    val plate: Color,
+    val ink: Color,
+    val text: androidx.compose.ui.text.TextStyle,
+    /** The clock's side; null where the tag is the word alone. */
+    val clock: androidx.compose.ui.unit.Dp?,
+    private val word: String?,
+    private val fontScale: Float,
+) {
+    /** "Archive 7", or only the days beside the clock. */
+    fun label(days: Int): String? {
+        val shown = days.takeIf { it > 0 }?.toString()
+        return listOfNotNull(word, shown).joinToString(" ").takeIf { it.isNotEmpty() }
+    }
+
+    /** What a name keeps free for it, see [archiveTagRoom]. */
+    fun room(days: Int, taken: Int): androidx.compose.ui.unit.Dp =
+        ChannelRowFit.archiveRoom(label(days).orEmpty(), clock != null, taken, fontScale).mpx
+
+    companion object {
+        val Side = 7.mpx
+        val Foot = 1.mpx
+        val Gap = 4.mpx
+        val Corner = ARCHIVE_TAG_RADIUS.mpx
+    }
+}
+
+/** For a narrow column, where the clock and the days are enough; null when the tag is switched off. */
+@Composable
+internal fun rememberArchiveTag(): ArchiveTagLook? {
+    val prefs = tv.own.owntv.ui.theme.ArchiveTagPrefs
+    if (prefs.look == prefs.OFF) return null
+    val plate = when (prefs.color) {
+        prefs.GREY -> ARCHIVE_TAG_GREY
+        prefs.PLAIN -> Color.Transparent
+        else -> tv.own.owntv.ui.theme.liveAccent
+    }
+    val ink = if (prefs.color == prefs.PLAIN) StageColors.Muted else remember(plate) { plate.plateInk() }
+    val text = stageText(ARCHIVE_TAG_SMALL_TEXT, 600)
+    val isWord = prefs.look == prefs.WORD
+    val word = stringResource(R.string.content_catchup).takeIf { isWord }
+    val scale = rowFontScale()
+    val clock = textIcon((ARCHIVE_TAG_SMALL_TEXT + ARCHIVE_TAG_CLOCK_EXTRA).mpx).takeUnless { isWord }
+    return remember(plate, ink, text, clock, word, scale) { ArchiveTagLook(plate, ink, text, clock, word, scale) }
+}
 
 /** What the archive mark says: "Archive 7", or only the days beside the clock. */
 @Composable
@@ -435,7 +479,7 @@ private fun archiveTagLabel(days: Int): String? {
     val word = stringResource(R.string.content_catchup)
     val full = if (days > 0) "$word $days" else word
     // Where the word would take the channel's name away, the clock says it alone.
-    val tight = LocalNarrowRows.current || ChannelRowFit.tagTooLong(full, rowFontScale())
+    val tight = ChannelRowFit.tagTooLong(full, rowFontScale())
     return if (prefs.look == prefs.CLOCK || (tight && prefs.look != prefs.WORD)) {
         days.takeIf { it > 0 }?.toString()
     } else {

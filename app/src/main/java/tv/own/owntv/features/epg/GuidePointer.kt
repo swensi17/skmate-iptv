@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 
 /** How long after the start of the hours the moment [x] px along them is. */
@@ -15,12 +16,11 @@ internal fun guideTime(x: Float, pxPerMin: Float): Long = (x / pxPerMin * MS_PER
  * held one opens its menu, and letting go then does nothing more.
  */
 @Composable
-internal fun Modifier.guidePointer(timeAt: (Float) -> Long, onPick: (Long) -> Unit, onHold: (Long) -> Unit): Modifier {
-    val time by rememberUpdatedState(timeAt)
+internal fun Modifier.guidePointer(onPick: (Offset) -> Unit, onHold: (Offset) -> Unit): Modifier {
     val pick by rememberUpdatedState(onPick)
     val hold by rememberUpdatedState(onHold)
     return pointerInput(Unit) {
-        detectTapGestures(onLongPress = { hold(time(it.x)) }, onTap = { pick(time(it.x)) })
+        detectTapGestures(onLongPress = { hold(it) }, onTap = { pick(it) })
     }
 }
 

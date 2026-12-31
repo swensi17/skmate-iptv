@@ -173,9 +173,9 @@ fun OwnTVShell(
     var playerMenuOpen by remember { mutableStateOf(false) }
     // When focus was last sent to the rail on purpose: ◀ / ▶ from the content, or the app itself
     // ([focusRail]). A rail visit that follows neither does not open the floating rail (#7.1).
-    var railKeyAt by remember { mutableLongStateOf(0L) }
+    val menuVisits = remember { MenuVisits() }
     val focusRail = {
-        railKeyAt = android.os.SystemClock.uptimeMillis()
+        menuVisits.onSent()
         runCatching { sidebarFocus.requestFocus() }
         Unit
     }
@@ -942,13 +942,11 @@ fun OwnTVShell(
     // Whether the rail *looks* focused. Focus also lands on the rail by itself — for a moment while a
     // page swaps, or for as long as a series is still loading and has nothing to focus — and showing
     // those visits opened the floating rail and restarted its hide delay, so it popped up on every
-    // page (#7.1). So a visit opens it only when it was meant: within [RAIL_KEY_WINDOW_MS] of ◀ / ▶ or
+    // page (#7.1). So a visit opens it only when it was meant: just after ◀ / ▶ or
     // of [focusRail], or once a key is pressed while the rail holds focus.
-    var railFocused by remember { mutableStateOf(false) }
-    // Keyed on [railKeyAt] too: at start-up focus already counts as on the rail before [focusRail] runs.
-    LaunchedEffect(railHasFocus, railKeyAt) {
-        railFocused = railHasFocus && android.os.SystemClock.uptimeMillis() - railKeyAt <= RAIL_KEY_WINDOW_MS
-    }
+    val railFocused = menuVisits.isMeant
+    // Keyed on [MenuVisits.sent] too: at start-up focus already counts as on the rail before [focusRail] runs.
+    LaunchedEffect(railHasFocus, menuVisits.sent) { menuVisits.onFocus(railHasFocus) }
     // The player's menu closes with the focus that left it (▶ back to the categories, Back, a pick).
     LaunchedEffect(railFocused, menuPending) { if (!railFocused && !menuPending) playerMenuOpen = false }
     LaunchedEffect(railFocused, navStyle, navHideAfterMs) {
@@ -964,15 +962,11 @@ fun OwnTVShell(
     // keeps the compact room, so nothing behind it moves).
     val widenDocked = navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.DOCKED && navSize == tv.own.owntv.core.settings.SettingsRepository.NavSize.COMPACT && navWiden != null && railFocused
     val railSize = if (widenDocked) navWiden ?: navSize else navSize
-    // A tap beside the open TV-box menu closes it even where touch mode keeps focus on it; the next ◀ / ▶
-    // (a new rail key time) opens it again.
-    var menuTappedAway by remember { mutableStateOf(false) }
-    LaunchedEffect(railKeyAt) { menuTappedAway = false }
     val railState = when {
         // As TV boxes do it: no side menu on screen until ◀ brings focus to it.
         // Opens in the very frame focus reaches it after ◀, not one effect later: the frame in between showed
         // nothing lit and the screen moved after it, which read as a jerk with a dark flash.
-        TvBoxNav -> if (tvBoxMenuOpen(railFocused, railHasFocus, railKeyAt) && !menuTappedAway) {
+        TvBoxNav -> if (menuVisits.isOpen(railHasFocus)) {
             tv.own.owntv.features.shell.components.RailState.OPEN
         } else {
             tv.own.owntv.features.shell.components.RailState.HIDDEN
@@ -1442,9 +1436,9 @@ fun OwnTVShell(
         modifier = modifier.fillMaxSize().then(Modifier.shellFill(shellBase))
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown) {
-                    if (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) railKeyAt = android.os.SystemClock.uptimeMillis()
+                    if (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) menuVisits.onSideKey()
                     // A key pressed on the rail is the user using it, however focus got there.
-                    if (railHasFocus) railFocused = true
+                    if (railHasFocus) menuVisits.onKeyInside()
                 }
                 val leaves = tv.own.owntv.player.secondBackLeaves(e, playerMode == PlayerMode.FULLSCREEN) {
                     if (showChannelList || showHistoryList || showGuideOverlay) exitPlayerNow() else exitPlayer()
@@ -1751,7 +1745,7 @@ fun OwnTVShell(
                                 restoreFocus = channelsHere && restoreFocus,
                                 onRestored = { if (channelsHere) restoreFocus = false },
                                 menuOpen = channelsHere && menuWidth > 0.dp && playerMode != PlayerMode.FULLSCREEN,
-                                onMenuLeft = { menuTappedAway = true },
+                                onMenuLeft = { menuVisits.onTappedAway() },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
@@ -2137,7 +2131,7 @@ fun OwnTVShell(
                         .offset { IntOffset(maxOf(menuWidth, TvBoxPanels.besideWidth).roundToPx(), 0) }
                         .pointerInput(entry) {
                             detectTapGestures {
-                                menuTappedAway = true
+                                menuVisits.onTappedAway()
                                 if (entry?.invoke() != true) runCatching { contentAreaFocus.requestFocus() }
                             }
                         },
@@ -3114,16 +3108,6 @@ private fun railDetail(section: MainSection, d: RailDetails): String? = when (se
     MainSection.MORE -> stringResource(R.string.shell_rail_detail_more)
     else -> null
 }
-
-/** How recently ◀ / ▶ or [focusRail] must have happened for a rail visit to open the rail. */
-private const val RAIL_KEY_WINDOW_MS = 400L
-
-/**
- * The TV-box menu is open once the user brought focus to it: already counted, or arriving right now just after
- * ◀ / ▶ (focus landing on the menu at start-up does not open it).
- */
-private fun tvBoxMenuOpen(counted: Boolean, hasFocus: Boolean, keyAt: Long): Boolean =
-    counted || (hasFocus && android.os.SystemClock.uptimeMillis() - keyAt <= RAIL_KEY_WINDOW_MS)
 
 /**
  * The side menu as TV boxes show it: hidden, nothing at the screen edge, until ◀ from the content's

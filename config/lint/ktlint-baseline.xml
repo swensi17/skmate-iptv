@@ -68,38 +68,31 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="289" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="384" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="601" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="821" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="1051" column="29" source="standard:keyword-spacing" />
+        <error line="226" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="702" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="334" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="334" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="337" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="338" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="698" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="805" column="27" source="standard:wrapping" />
-        <error line="812" column="17" source="standard:wrapping" />
-        <error line="1060" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1187" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="346" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="346" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="349" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="350" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="695" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="802" column="27" source="standard:wrapping" />
+        <error line="809" column="17" source="standard:wrapping" />
+        <error line="1057" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1184" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1189" column="9" source="standard:spacing-between-declarations-with-comments" />
         <error line="1191" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1195" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1197" column="9" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/GuideCore.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="54" column="15" source="standard:property-naming" />
-        <error line="55" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="58" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="60" column="15" source="standard:property-naming" />
-        <error line="222" column="6" source="standard:wrapping" />
+        <error line="37" column="15" source="standard:property-naming" />
+        <error line="38" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="41" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="43" column="15" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt">
-        <error line="112" column="19" source="standard:property-naming" />
+        <error line="109" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/home/HomeRowText.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -427,10 +420,10 @@
         <error line="316" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
-        <error line="2598" column="35" source="standard:wrapping" />
-        <error line="3150" column="1" source="standard:kdoc" />
-        <error line="3156" column="19" source="standard:property-naming" />
-        <error line="3157" column="19" source="standard:property-naming" />
+        <error line="2592" column="35" source="standard:wrapping" />
+        <error line="3134" column="1" source="standard:kdoc" />
+        <error line="3140" column="19" source="standard:property-naming" />
+        <error line="3141" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -628,7 +621,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/ChannelLogoTile.kt">
-        <error line="172" column="19" source="standard:property-naming" />
+        <error line="208" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/DwellCountdown.kt">
         <error line="53" column="11" source="standard:property-naming" />
