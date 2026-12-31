@@ -155,6 +155,38 @@ def import_(v):
                 time.sleep(3); b=pid(); bad=sh('logcat -d -b crash'); ok=int(bool(a) and a==b and on() and there is not None and P not in bad); say('frame',v,how,k,a,b,on(),there,bad[-1200:]); snap(f'{v}-frame-{len(colour)}-{k}'); put(v,state,how,**{'открылось и живо, 1 да':ok})
         store('focus_highlight_color',''); store('focus_highlight_width',2)
     crash(v)
+def seconds_(secs):
+    # Frames by the second after now, with the work of the main thread in them: the system keeps 120 of a window, so they are asked for often.
+    up=lambda:float(sh('cat /proc/uptime').split()[0])*1e9; t0=up(); got={}
+    while (up()-t0)/1e9<secs: [got.__setitem__((x['IntendedVsync'],x['FrameCompleted']),x) for x in rows_()]; time.sleep(.5)
+    out=[]
+    for i in range(int(secs)):
+        f=[x for x in got.values() if t0+i*1e9<=x['IntendedVsync']<t0+(i+1)*1e9]; out.append([len(f),round(sum(x['SyncQueued']-x['HandleInputStart'] for x in f)/1e6)])
+    return out
+def moves_(name):
+    # Which part of the screen is changing: pictures taken one after another and compared.
+    import cv2,numpy as n
+    g=[]
+    for i in range(6): g.append(cv2.imdecode(n.frombuffer(adb('exec-out','screencap -p',out=True),n.uint8),1)); time.sleep(.3)
+    out=[]
+    for a,b in zip(g,g[1:]):
+        m=(n.abs(a.astype(int)-b.astype(int)).max(2)>6); m[:45]=False; y,x=n.nonzero(m); out.append([int(x.min()),int(y.min()),int(x.max()),int(y.max()),int(m.sum())] if len(x) else None)
+    cv2.imwrite(f'out/m-{name}.png',cv2.resize(g[-1],(960,540))); return out
+def settings_(v):
+    # What draws after the settings are open. The menu alone, the settings, the settings with the animations of the system off.
+    import perf
+    perf.ready(); dex('speed')
+    for how in ('список без меню','меню без нажатия','все настройки','все настройки, анимации выключены','все настройки через 20 с'):
+        begin(); plavno.scale('выключены' not in how)
+        if how!='список без меню': to_rail(5)
+        if how.startswith('все'): sh(tap1(OK))
+        if '20 с' in how: time.sleep(20)
+        fresh0(); a=threads(); r=seconds_(12); b=threads(); rec('SEC',v,how,'кадров и мс главного потока по секундам',json.dumps(r),'всего мс',{k:b[k]-a.get(k,0) for k in b})
+        begin(); how=='список без меню' or to_rail(5)
+        if how.startswith('все'): sh(tap1(OK))
+        time.sleep(1.5); rec('MOVES',v,how,json.dumps(moves_(f'{v}-{len(how)}')))
+    plavno.scale(True); begin(); to_rail(5); perf.prof(v,'открытие настроек',lambda:sh(tap1(OK)),1.5)
+    perf.prof(v,'после открытия настроек',lambda:None,5); crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -213,7 +245,9 @@ if __name__=='__main__':
             crash(v)
         sys.exit()
     still(False); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
-    if KIND=='refresh':
+    if KIND=='settings':
+        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:settings_(v))
+    elif KIND=='refresh':
         for v in NAMES: part(lambda:refresh(v))
     elif KIND=='memory':
         for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); dex('speed-profile'); part(lambda:memory_(v))
