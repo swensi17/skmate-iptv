@@ -124,7 +124,8 @@ def import_(v):
     except Exception as e: say('no base',v,e); ch=pr=at=0
     put(v,state,what,**{'прошёл, 1 да':int(ch==want and at>0),'каналов сохранено':ch,'каналов в файле':want,'передач сохранено':pr})
     import slab
-    still(True); sh(f'am start -W -n {launcher()}'); time.sleep(20); there=slab.spot('Первый канал',10,10); put(v,state,'список после перезапуска',**{'есть, 1 да':int(there is not None)}); snap(f'{v}-import-again')
+    # A tap leaves the whole system in touch mode, where the app opens otherwise: a key first, as the remote has it.
+    still(True); tel or key(3,20,19,wait=1); sh(f'am start -W -n {launcher()}'); time.sleep(20); there=slab.spot('Первый канал',10,10); put(v,state,'список после перезапуска',**{'есть, 1 да':int(there is not None)}); snap(f'{v}-import-again')
     if at:
         # The same way of reading the file, asked for by hand in the settings: Playlists, the playlist, sync again.
         c=obnova.pull(); name=c.execute('select name from sources').fetchone()[0]; c.close(); sh('logcat -c')
@@ -149,7 +150,8 @@ def import_(v):
         for how,colour in (('рамка 1 и свой цвет','#FF6D00'),('рамка 1, цвет обычный','')):
             store('focus_highlight_color',colour); store('focus_highlight_width',1); sh('logcat -b crash -c')
             for k in range(2):
-                sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launcher()}'); time.sleep(12); a=pid(); there=slab.spot('Первый канал',10,8)
+                # The keys below may change the group, so any row of a channel is the list.
+                sh(f'am force-stop {P}'); time.sleep(2); tel or key(3,20,19,wait=1); sh(f'am start -W -n {launcher()}'); time.sleep(12); a=pid(); there=slab.spot(r'Первый канал|Передача \d+ на канале',10,8)
                 if tel: sh('input swipe 500 1300 500 600 400')
                 else: key(20,20,21,20,wait=1)
                 time.sleep(3); b=pid(); bad=sh('logcat -d -b crash'); ok=int(bool(a) and a==b and on() and there is not None and P not in bad); say('frame',v,how,k,a,b,on(),there,bad[-1200:]); snap(f'{v}-frame-{len(colour)}-{k}'); put(v,state,how,**{'открылось и живо, 1 да':ok})
@@ -226,6 +228,13 @@ def avatar_(v):
             for name,go in (('список',lambda:None),('меню открыто',lambda:to_rail(0)),('настройки открыты',lambda:(to_rail(5),sh(tap1(OK))))):
                 begin(); go(); time.sleep(20); fresh0(); a=threads(); time.sleep(30); b=threads(); rec('REST',v,BOX,how,k,name,'за 30 с кадров',gfx().get('drawn'),{x:b[x]-a.get(x,0) for x in b}); k<2 and snap(f'{v}-ava{k}-{name[:4]}')
     crash(v)
+def touchmode_(v):
+    # Opened after a tap and after a key: what is on the screen, with nothing pressed since.
+    still(True)
+    for i in range(3):
+        for how in ('после касания','после пульта'):
+            sh(f'am force-stop {P}'); time.sleep(2); key(3,wait=2); sh('input tap 960 200') if how=='после касания' else key(20,19,wait=1)
+            time.sleep(1); sh(f'am start -W -n {launcher()}'); time.sleep(15); d=dump(); t='' if d is None else texts(d); rec('OPEN',v,how,i,'категории' if 'Недавно просмотренные' in t else 'без категорий','список виден' if 'Поставщик' in t else 'список закрыт',t[:160]); i==0 and snap(f'{v}-open-{len(how)}')
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -284,8 +293,8 @@ if __name__=='__main__':
             crash(v)
         sys.exit()
     still(False); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
-    if KIND in ('settings','quiet','avatar'):
-        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:{'settings':settings_,'quiet':quiet_,'avatar':avatar_}[KIND](v))
+    if KIND in ('settings','quiet','avatar','touch'):
+        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:{'settings':settings_,'quiet':quiet_,'avatar':avatar_,'touch':touchmode_}[KIND](v))
     elif KIND=='refresh':
         for v in NAMES: part(lambda:refresh(v))
     elif KIND=='memory':
