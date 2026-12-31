@@ -5,7 +5,7 @@ import { openedAt } from "./views/archiveSeek";
 import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
-import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView, loadKinoView } from "./views/screens";
+import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView, loadKinoView, loadGuideView, loadWizard, loadFilmClip } from "./views/screens";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, canResume, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -43,8 +43,14 @@ import { OLD_TV } from "./platform/oldTv";
 import { QrDialog } from "./views/QrDialog";
 import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
-import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
-import { GuideView, openGuideAt } from "./views/GuideView";
+// The wizard and the guide come later: the sheets they share with other screens keep their place in the cascade.
+import "./views/textEntry.css";
+import "./views/compact.css";
+import "./views/explorer.css";
+import { Terms } from "./views/Terms";
+import type { WizardResult } from "./views/Wizard";
+import { withWizardProfile } from "./views/wizardProfile";
+import { openGuideAt } from "./state/guidePlace";
 import { leftOn } from "./state/panelList";
 import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, turnPlaylist, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
@@ -65,6 +71,8 @@ const VodDetails = lazyView(loadVodDetails);
 const VodPlayer = lazyView(loadVodPlayer);
 const VodView = lazyView(loadVodView);
 const KinoView = lazyView(loadKinoView);
+const Wizard = lazyView(loadWizard);
+const GuideView = lazyView(loadGuideView);
 import { vodKindsOf, fromEntries, vodSourceOf } from "./state/library";
 import { useCinema } from "./state/useCinema";
 import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
@@ -85,7 +93,7 @@ import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHer
 import { clipQueue } from "./state/clipQueue";
 import { lookTube, pictureOn, useSitesHere, whenCalm } from "./state/rutube";
 import { tryRutube } from "./state/kino";
-import { FilmClip } from "./views/TrailerPlayer";
+const FilmClip = lazyView(loadFilmClip);
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
 import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
@@ -281,7 +289,7 @@ export function App() {
   useEffect(() => { setHaptics(settings.haptics !== false); }, [settings.haptics]);
   useEffect(() => { factsBy(settings); }, [settings.metadataOn, settings.tmdbKey, settings.tmdbLanguage]);
   // The rarely opened screens are separate chunks; fetch them quietly once the start has settled.
-  useEffect(() => { preloadViews([SettingsSheet, SearchView, VodView, VodDetails, VodPlayer, SportView, MultiviewScreen]); }, []);
+  useEffect(() => { preloadViews([GuideView, SettingsSheet, SearchView, VodView, VodDetails, VodPlayer, SportView, MultiviewScreen]); }, []);
   useEffect(() => { void loadLanguage(settings.language).then((other) => { if (other) setLangReady((n) => n + 1); }); }, [settings.language]);
 
   useEffect(() => { applyAll(settings, throttled); save(settings); }, [settings, throttled]);

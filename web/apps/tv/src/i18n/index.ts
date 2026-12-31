@@ -1,15 +1,20 @@
 import { en } from "./en";
 import { isRtl, resolveLanguage, type LanguageCode } from "./languages";
 import { ru } from "./ru";
+import { loadTwice } from "@skmate/player";
 
 export type Key = keyof typeof ru;
 
 type Table = Record<Key, string>;
 
-// Every language of the Android app (see languages.ts); a test keeps each table complete. Russian and English are in
-// the app itself; any other is a file of its own, fetched when chosen, so a TV parses one language, not twenty-eight.
-const loaded: Partial<Record<LanguageCode, Table>> = { ru, en };
-const loaders: Record<Exclude<LanguageCode, "ru" | "en">, () => Promise<Table>> = {
+// Every language of the Android app (see languages.ts); a test keeps each table complete. Russian is in the
+// app itself (the light build of the oldest TVs has English too, the ordinary one takes en.web.ts for it: vite.config.ts); any other is a file of its own, fetched
+// when chosen, so a TV parses one language, not twenty-eight.
+const loaded: Partial<Record<LanguageCode, Table>> = en ? { ru, en } : { ru };
+/** Shown while the chosen one is on its way or did not come. */
+const spare: Table = en || ru;
+const loaders: Record<Exclude<LanguageCode, "ru">, () => Promise<Table>> = {
+  en: () => import("../i18n/en").then((m) => m.en),
   de: () => import("./de").then((m) => m.de), fr: () => import("./fr").then((m) => m.fr), es: () => import("./es").then((m) => m.es),
   it: () => import("./it").then((m) => m.it), pt: () => import("./pt").then((m) => m.pt), nl: () => import("./nl").then((m) => m.nl),
   sv: () => import("./sv").then((m) => m.sv), da: () => import("./da").then((m) => m.da), nb: () => import("./nb").then((m) => m.nb),
@@ -24,7 +29,7 @@ const loaders: Record<Exclude<LanguageCode, "ru" | "en">, () => Promise<Table>> 
 
 const tvLanguage = (): string => (typeof navigator !== "undefined" ? navigator.language : "ru");
 
-let table: Table = en;
+let table: Table = spare;
 
 /** Whether there is a table for [code]. */
 export function hasLanguage(code: string): boolean {
@@ -42,7 +47,7 @@ export async function loadLanguage(choice: string): Promise<boolean> {
   const before = table;
   const code = codeOf(choice);
   if (!loaded[code]) {
-    try { loaded[code] = await loaders[code as keyof typeof loaders](); } catch { /* not reachable: English meanwhile */ }
+    try { loaded[code] = await loadTwice(loaders[code as keyof typeof loaders]); } catch { /* not reachable: the one in the app meanwhile */ }
   }
   applyLanguage(choice);
   return table !== before;
@@ -50,13 +55,13 @@ export async function loadLanguage(choice: string): Promise<boolean> {
 
 /** For tests and the language switch: [lang] is a code of ours or a TV's tag; English when we have none. */
 export function setLanguage(lang: string): void {
-  table = loaded[codeOf(lang)] ?? en;
+  table = loaded[codeOf(lang)] ?? spare;
 }
 
 /** "auto" follows the TV; anything else is a language of ours, once loaded. Sets the page language (and direction). */
 export function applyLanguage(choice: string): void {
   const code = codeOf(choice);
-  table = loaded[code] ?? en; // a language still being fetched shows English for that moment (loadLanguage)
+  table = loaded[code] ?? spare; // a language still being fetched shows the one in the app for that moment (loadLanguage)
   if (typeof document !== "undefined") {
     const root = document.documentElement;
     // Only when it changes: this runs at every render of the app, and a browser answers the attribute, even the same

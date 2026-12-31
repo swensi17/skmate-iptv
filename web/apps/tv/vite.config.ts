@@ -198,7 +198,9 @@ export default defineConfig(({ mode }) => {
   base: "./",
   // One Preact for the whole bundle. The workspaces hold different copies (10.x beside the app, another one at the
   // root); two copies in one bundle break hooks ("Cannot read properties of undefined (reading '__H')").
-  resolve: { dedupe: ["preact"], alias: old ? [{ find: /^\.\/views\/screens$/, replacement: here("./src/views/screens.old.ts") }] : [] },
+  resolve: { dedupe: ["preact"], alias: old ? [{ find: /^\.\/views\/screens$/, replacement: here("./src/views/screens.old.ts") }]
+    // English is a file of its own; the light build keeps it inside, as its screens.
+    : [{ find: /^\.\/en$/, replacement: here("./src/i18n/en.web.ts") }] },
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old), __SKMATE_TMDB_KEY__: JSON.stringify(tmdbKey()) },
   plugins: [devProxy(), versionFile(), preact(), old
     ? [legacy({ targets: ["ie >= 11"], renderModernChunks: false }), lazyChunks()]

@@ -1,7 +1,8 @@
 import type Hls from "hls.js";
+import { loadTwice } from "../again";
 import { playWithSound } from "../autoplay";
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
-import { isDenyClip } from "../diagnose";
+import { isDenyClip, LIBRARY_LOST } from "../diagnose";
 import { codecName, type EngineFacts } from "../facts";
 import { hlsTracks, type HlsTrackApi, type TrackSource } from "../tracks";
 import { leastBuffer, mostAhead } from "../least";
@@ -144,7 +145,7 @@ export class HlsJsEngine implements PlayerEngine {
   async start(video: HTMLVideoElement, source: Source): Promise<void> {
     this.stopped = false;
     this.video = video;
-    const { default: HlsLib } = await import("hls.js");
+    const { default: HlsLib } = await loadTwice(() => import("hls.js")).catch(() => { throw new PlayFailure(this.id, "error", LIBRARY_LOST); });
     if (this.stopped || !HlsLib.isSupported()) throw new PlayFailure(this.id, "unsupported");
     for (let attempt = 0; ; attempt++) {
       try {

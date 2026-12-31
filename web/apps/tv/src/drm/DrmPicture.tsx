@@ -15,6 +15,7 @@ import { usePlayback } from "../state/usePlayback";
 import { warmNext, warmOnly } from "../state/warmNext";
 import { openedAt, pieceAfter } from "../views/archiveSeek";
 import { REASON_TEXT, trackLabels, useZoomStyle, ZOOM_LABELS } from "../views/PlayerChrome";
+import { loadWords } from "../views/loadWords";
 import type { Picture } from "./webHost";
 
 interface Props {
@@ -86,7 +87,7 @@ export function DrmPicture(p: Props) {
     play: {
       phase: play.state, id: channel.id, paused: play.paused, size,
       archive: archive ? { start: archive.programme.start, stop: archive.programme.stop, title: archive.programme.title, archive: true } : null,
-      error: play.state === "failed" && play.reason ? t(REASON_TEXT[play.reason]) : undefined,
+      error: play.state === "failed" && play.reason ? (play.reason === "library" ? loadWords().player : t(REASON_TEXT[play.reason])) : undefined,
     },
     url: archive ? archive.url : null,
     moment: () => (archive ? from + (video.current?.currentTime ?? 0) * 1000 : pausedAt.current > 0 ? pausedAt.current : Date.now() - behind.current),
