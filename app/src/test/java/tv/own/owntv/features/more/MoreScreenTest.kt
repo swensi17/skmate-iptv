@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.room.Room
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -13,10 +14,12 @@ import org.junit.runner.RunWith
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.R
+import tv.own.owntv.core.database.OwnTVDatabase
 import tv.own.owntv.core.di.coreModule
 import tv.own.owntv.core.di.dataModule
 import tv.own.owntv.core.di.databaseModule
@@ -36,7 +39,7 @@ class MoreScreenTest {
         stopKoin()
         startKoin {
             androidContext(screen.activity.applicationContext)
-            modules(coreModule, appModule, databaseModule, dataModule, playerModule)
+            modules(coreModule, appModule, databaseModule, dataModule, playerModule, memory)
         }
         screen.mainClock.autoAdvance = false
         screen.setContent {
@@ -65,6 +68,11 @@ class MoreScreenTest {
     fun `the settings have no second list behind the edge`() {
         screen.onAllNodesWithText(screen.activity.getString(R.string.common_nav_settings)).onFirst().assertExists()
         screen.onAllNodesWithText(NAME).fetchSemanticsNodes().let { check(it.isEmpty()) { "the old list is drawn" } }
+    }
+
+    /** The app's own SQLite is built for Android and does not load here. */
+    private val memory = module {
+        single { Room.inMemoryDatabaseBuilder(androidContext(), OwnTVDatabase::class.java).build() }
     }
 
     private companion object {
