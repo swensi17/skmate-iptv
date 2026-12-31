@@ -19,6 +19,7 @@ class BackupViewModel(
     private val profileDao: tv.own.owntv.core.database.dao.ProfileDao,
     private val settings: tv.own.owntv.core.settings.SettingsRepository,
     private val companion: tv.own.owntv.core.companion.CompanionController,
+    private val restored: tv.own.owntv.core.setup.RestoredPlaylists,
 ) : ViewModel() {
 
     // ---- Remote restore: another device uploads a backup JSON to the TV over the LAN companion server. ----
@@ -91,6 +92,8 @@ class BackupViewModel(
             val passwordsOmitted: Boolean = false,
             val skippedSources: Int = 0,
             val invalidLocale: Boolean = false,
+            /** The playlists that came back empty are already loading by themselves. */
+            val isFetching: Boolean = false,
         ) : State
         data class Error(val kind: BackupError) : State
 
@@ -179,10 +182,13 @@ class BackupViewModel(
         viewModelScope.launch {
             _state.value = State.Working
             // Not cut off when the app is closed: half a restore is playlists without their favourites.
-            val restored = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                backup.import(file, sections, backupPassword, deviceSettings = deviceSettings)
+            var fetching = 0
+            val outcome = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                backup.import(file, sections, backupPassword, deviceSettings = deviceSettings).onSuccess {
+                    if (BackupManager.Section.SOURCES in sections) fetching = restored.fetch()
+                }
             }
-            restored.fold(
+            outcome.fold(
                 onSuccess = { summary ->
                     _restoredIcon.value = settings.appIcon.first()
                     _state.value = State.Done(
@@ -191,6 +197,7 @@ class BackupViewModel(
                         passwordsOmitted = backupPassword.isNullOrBlank(),
                         skippedSources = summary.skippedSources,
                         invalidLocale = summary.invalidLocale,
+                        isFetching = fetching > 0,
                     )
                 },
                 onFailure = {
