@@ -8,7 +8,7 @@ P='    tv.own.owntv.probe.ScrollProbe("%s", %s)\n'
 put('features/kino/KinoScreen.kt','    val place = vm.place\n',P%('зал','place.list'),'private fun KinoHallRows(')
 put('features/kino/KinoScreen.kt','    ClipsAhead(vm, view, vm.place.grid)\n',P%('жанр','vm.place.grid'))
 put('features/kino/KinoRows.kt','    LaunchedEffect(head) { place.begun(id, head) }\n',P%('ряд','place.strip(id)'),'private fun <T> kinoStrip(')
-put('features/movies/PickRows.kt','    val place = shelf.place\n',P%('подборка','place.state(row.key)'),'private fun <T> pickLine(')
+put('features/movies/PickRows.kt','    val place = shelf.place\n',P%('подборка','place.strip(row.key)' if 'fun strip(' in open(R+'features/movies/PickRows.kt',encoding='utf8').read() else 'place.state(row.key)'),'private fun <T> pickLine(')
 for f in ('features/movies/MoviesScreen.kt','features/series/SeriesScreen.kt'): put(f,'CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {\n',P%('сетка','effectiveGridState'),'Spacer(Modifier.height(VodFit.GRID_GAP.mpx))')
 # The app's own check of texts: the words of the probe are declared for the log, in this checkout alone.
 import subprocess
