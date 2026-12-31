@@ -1,0 +1,3 @@
+refs=[]
+runs=[{"name":"tv34-33","rel":"v2.9.32","nextrel":"v2.9.33","nextfile":"SkMate-IPTV-v2.9.33-x86_64.apk","part":"ramka3","api":34},{"name":"tv28-33","rel":"v2.9.32","nextrel":"v2.9.33","nextfile":"SkMate-IPTV-v2.9.33-x86_64.apk","part":"ramka3","api":28},{"name":"arm34-33","rel":"v2.9.32","file":"SkMate-Phone-arm64.apk","nextrel":"v2.9.33","nextfile":"SkMate-Phone-arm64.apk","part":"ramka3","api":34}]
+proof=

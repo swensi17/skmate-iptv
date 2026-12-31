@@ -1716,6 +1716,51 @@ def ramka():
     for v in (0,3,99): store('focus_highlight_width',v); go_on(); time.sleep(6); fell(f'odd width {v}')
     long('focus_highlight_width',1); go_on(); time.sleep(8); fell('the width kept as a long')
     say('RAMKA',tag,'crashed:',[a for a,b in res if b] or 'none','of',len(res)); ok('nothing crashed',not any(b for _,b in res))
+def ramka3():
+    # the published 2.9.33 over a 2.9.32 that went down: the start, the colour changed by the remote, a backup with its own colour, the guide
+    import zipfile
+    tag=os.environ.get('TV','x'); res=[]; CP=f'{D}/files/kopiya'
+    def png(n): b=adb('exec-out','screencap -p',out=True); i=cv2.imdecode(np.frombuffer(b,np.uint8),1); cv2.imwrite(f'out/{n}-{tag}.jpg',i) if i is not None else say('no picture',n)
+    def kept(k):
+        # the value as it lies in the settings file, the last one written
+        b=adb('exec-out',f'cat {D}/files/datastore/owntv_settings.preferences_pb',out=True); i=b.rfind(b'\x0a'+bytes([len(k)])+k.encode()+b'\x12')
+        if i<0: return None
+        i+=3+len(k); n=b[i]; v=b[i+1:i+1+n]; return v[2:].decode('utf8','replace') if v[:1]==b'\x2a' else v[1] if v[:1]==b'\x18' else v.hex()
+    def fell(what):
+        c=sh('logcat -d -b crash'); a=sh(f'logcat -d | grep -E "ANR in {P}" | head -5'); bad=P in c or bool(a) or not alive()
+        if bad: open(f'out/crash-{len(res)}-{tag}.txt','a').write(what+'\n'+c+'\n'+a); say('CRASH',tag,what,(c or a)[:1500]); png(f'crash-{len(res)}'); sh('logcat -b crash -c; logcat -c')
+        res.append((what,bad)); say('STEP',tag,what,'CRASH' if bad else 'ok'); return bad
+    def walk(w):
+        for what,act in (('start',lambda:(start(),time.sleep(6))),('list',lambda:key(20,20,20,19,wait=.6)),('categories',lambda:key(21,20,20,wait=1)),('menu',lambda:key(21,20,20,19,wait=1)),('back',lambda:key(4,4,wait=1.5)),('preview',lambda:key(20,23,wait=5)),('player',lambda:key(23,wait=6)),('player hud',lambda:key(23,22,22,21,20,20,wait=1.2)),('player list',lambda:key(4,21,20,21,20,wait=1.5))):
+            act()
+            if fell(w+': '+what): return True
+        return False
+    def restore(w,hx,width):
+        json.dump({'version':25,'sections':['SETTINGS'],'settings':{'focus_highlight_color':hx,'focus_highlight_width':width}},open('backup.json','w'))
+        zipfile.ZipFile('ramka.own','w').write('backup.json'); sh(f'mkdir -p {CP}'); adb('push','ramka.own',f'{CP}/ramka.own'); o=sh(f'stat -c %U:%G {D}'); sh(f'chown -R {o} {CP}; restorecon -R {CP}')
+        long('last_backup_at',int(time.time()*1000)); store('last_backup_path',f'{CP}/ramka.own'); goto(SET); key(*[19]*15,wait=.3); press('^Резервн',12); time.sleep(3)
+        a=press('^ramka',15); time.sleep(4); png('kopiya-'+w); b=press('^Восстановить$|^Восстановить[|]$',10); time.sleep(8); png('kopiya-posle-'+w); bad=fell(w+': the backup restored')
+        c=(kept('focus_highlight_color'),kept('focus_highlight_width')); say('KOPIYA',tag,w,'found',a,'pressed',b,'stored',c); return bad,c
+    fresh(U+'rich.m3u'); time.sleep(30); sh('logcat -b crash -c; logcat -c'); flag('update_check_on_start',False); store('theme_mode','DARK')
+    say('before',sh(f'dumpsys package {P} | grep -E "versionName"'))
+    bad,c=restore('old','#F5B400',4); bad=bad or walk('old, after the backup')
+    say('OLD WITH THE BACKUP',tag,'CRASH' if bad else 'no crash')
+    store('focus_highlight_width',1); store('focus_highlight_color',''); down=walk('old, thin'); ok('2.9.32 went down before the update',down); res.clear()
+    say('over it',adb('install','-r','f/next.apk')); v=sh(f'dumpsys package {P} | grep -E "versionName"'); say('version',v); ok('the published 2.9.33 is in place',os.environ.get('WANT','2.9.33') in v,v); sh('logcat -b crash -c; logcat -c')
+    ok('opens with the settings that closed it',not walk('over it, thin') and kept('focus_highlight_width')==1,kept('focus_highlight_width')); png('poverh')
+    # the colour by the remote: the popup stands on the first circle, the next ones are to the right
+    def popup(): goto(SET); key(*[19]*15,wait=.3); a=to('^Внешний вид','^Подсветка фокуса'); key(23,wait=4); return a
+    ok('the popup is there',popup()); png('cvet-0'); was=None
+    for n,want in ((1,'yellow'),(2,'white'),(3,'the third')):
+        key(22,wait=.6); key(23,wait=2.5); got=kept('focus_highlight_color'); png(f'cvet-{n}'); fell(f'colour by hand {n}'); ok(f'colour {n} is written at once',bool(got) and got!=was,want,got); was=got
+    ok('the button is there',press('^Использовать этот цвет',10)); time.sleep(3); png('cvet-gotov'); fell('colour kept'); ok('the colour stays after the button',kept('focus_highlight_color')==was,was)
+    bad=walk('own colour, new start'); png('cvet-novyy-start'); ok('and after a new start',not bad and kept('focus_highlight_color')==was,kept('focus_highlight_color'),was)
+    bad,c=restore('new','#F5B400',4); ok('the backup gives its own colour and width',c==('#F5B400',4),c); ok('no crash with it',not bad and not walk('after the backup')); start(); key(20,20,wait=1); png('kopiya-spisok')
+    # the guide with the frame
+    start(); time.sleep(4); a=press('^Вид телегида',12); time.sleep(8); key(20,20,22,wait=1); png('telegid'); fell('guide'); key(22,22,20,wait=1); png('telegid-2'); fell('guide, further'); ok('the guide is there',a)
+    say('RAMKA',tag,'crashed:',[a for a,b in res if b] or 'none','of',len(res)); ok('nothing crashed after the update',not any(b for _,b in res))
+    # the crashes of the old one are not of the new one
+    sh('logcat -b crash -c')
 def ramka2():
     # the frame around the chosen item in another width or colour: every start and every screen, on the published apk
     tag=os.environ.get('TV','x'); isphone='phone' in tag; res=[]

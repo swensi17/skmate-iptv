@@ -65,9 +65,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: |
-          if [ -n '${{ matrix.run.rel }}' ]; then mkdir f; gh release download '${{ matrix.run.rel }}' -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; else
+          if [ -n '${{ matrix.run.rel }}' ]; then mkdir f; gh release download '${{ matrix.run.rel }}' -R ${{ github.repository }} -p '${{ matrix.run.file || '*x86_64.apk' }}' -O f/new.apk; else
           gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n apk-${{ matrix.run.apk || matrix.run.name }} -D f; fi; ls -l f; sha256sum f/*
           if [ -n '${{ matrix.run.next }}' ]; then gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n 'apk-${{ matrix.run.next }}' -D f2; mv f2/new.apk f/next.apk; fi
+          if [ -n '${{ matrix.run.nextrel }}' ]; then
+            R=https://github.com/${{ github.repository }}/releases/download/${{ matrix.run.nextrel }}; mkdir pub; for x in SkMate-IPTV.apk SkMate-Phone-arm64.apk SkMate-IPTV-${{ matrix.run.nextrel }}-x86_64.apk SHA256SUMS.txt; do curl -fsSL -o pub/$x $R/$x; done; cat pub/SHA256SUMS.txt; (cd pub; sha256sum *.apk)
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); for x in pub/*.apk f/new.apk; do echo "APK $x"; $BT/aapt2 dump badging $x | grep -E "^package|native-code"; $BT/apksigner verify --print-certs $x | grep 'SHA-256 digest' | head -1; done
+            cp pub/${{ matrix.run.nextfile }} f/next.apk; fi
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh
       - name: Emulator
         run: |
