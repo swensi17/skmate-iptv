@@ -1597,14 +1597,6 @@ def vid_(half):
     for share in (65,75):
         flag('panel_w_live_on',True); store('live_stage_sheet',25); store('live_stage_list',100-share); store('live_stage_preview',share); start(); key(20,20,wait=2); time.sleep(6); png(f'okno-{share}-1-kanaly'); key(21,wait=3); png(f'okno-{share}-2-kategorii'); key(21,wait=3); png(f'okno-{share}-3-menu')
     flag('panel_w_live_on',False)
-    # a finger: the menu with nothing open brings the categories, a tap on a group opens it, a tap beside closes both
-    start(); key(20,20,wait=2); sh('input tap 1400 1000'); time.sleep(3); png('palec-01-kanaly'); r=dump(); n=find(r,'[|]Меню$') if r is not None else None
-    if n is not None:
-        tap(n); png('palec-02-menu'); t=texts(dump()); say('with the menu',t[:160]); r=dump(); g=find(r,'^Спорт[|]') if r is not None else None
-        if tag!='do': ok('finger: the menu brings the categories',g is not None)
-        if g is not None: tap(g); time.sleep(2); png('palec-03-sport'); t=texts(dump()); ok('finger: a group picked beside the menu closes both','Избранное' not in t,t[:160])
-        r=dump(); n=find(r,'[|]Меню$') if r is not None else None
-        if n is not None: tap(n); key(22,wait=2); png('palec-04-vpravo'); say('right from the menu',focused()[:120])
     # a mouse: Back beside the title, a click beside the panels
     store('theme_mode','DARK'); start(); away(-2); sh('input mouse swipe 1500 700 1500 720 100'); time.sleep(1.5); png('mysh-01-nastroiki'); sh('input mouse tap 81 99'); time.sleep(5); png('mysh-02-posle-strelki')
     if tag!='do': r=dump(); ok('mouse: the arrow leads back to the channels',r is not None and 'Поиск по всем настройкам' not in texts(r))
@@ -1615,6 +1607,83 @@ def vid_(half):
     sh('settings put global animator_duration_scale 1'); start(); key(20,20,wait=2); time.sleep(8)
     frames('categories x20',20,lambda: key(21,22,wait=.7)); key(21,wait=1.5); frames('menu x20',20,lambda: key(21,22,wait=.7)); key(4,4,wait=2); start(); away(-2); frames('menu over settings x20',20,lambda: key(21,22,wait=.7))
     ok('no crash',not lost(),lost()); ok('alive at the end',alive())
+def palec():
+    tag=os.environ.get('TV','x')
+    def png(n): time.sleep(1.5); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); say('png',n)
+    fresh(U+'rich.m3u'); time.sleep(30); store('theme_mode','DARK')
+    # a finger: the menu with nothing open brings the categories, a tap on a group opens it, a tap beside closes both
+    start(); key(20,20,wait=2); sh('input tap 1000 110'); time.sleep(3); png('palec-01-kanaly'); r=dump(); ok('finger: the buttons are there',r is not None and find(r,'[|]Меню$') is not None); n=find(r,'[|]Меню$') if r is not None else None
+    if n is not None:
+        tap(n); png('palec-02-menu'); t=texts(dump()); say('with the menu',t[:160]); r=dump(); g=find(r,'^Спорт[|]') if r is not None else None
+        if tag!='do': ok('finger: the menu brings the categories',g is not None)
+        if g is not None: tap(g); time.sleep(2); png('palec-03-sport'); t=texts(dump()); ok('finger: a group picked beside the menu closes both','Избранное' not in t,t[:160])
+        r=dump(); n=find(r,'[|]Меню$') if r is not None else None
+        if n is not None: tap(n); key(22,wait=2); png('palec-04-vpravo'); f=focused(); ok('finger: right from the menu is back on a channel',bool(re.match(r'\d+ ',f)),f[:120])
+    ok('alive',alive())
+def dve():
+    # Settings in two columns: the list on the left, the section under the cursor on the right
+    tag=os.environ.get('TV','x')
+    def png(n): time.sleep(1.2); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); say('png',n)
+    def shown(): return texts(still_dump())
+    fresh(U+'rich.m3u'); time.sleep(20)
+    for th in ('DARK','LIGHT'):
+        t=th.lower(); store('theme_mode',th); start(); away(-2); time.sleep(1); png(f'{t}-n1-bystrye'); a=focused()
+        key(20,20,wait=.7); png(f'{t}-n2-pleylisty'); r=shown(); ok(f'{t}: the rows stand beside the list','Плейлисты' in r and 'EPG' in r,r[:300])
+        key(20,20,20,wait=.7); png(f'{t}-n3-vid'); f=focused(); key(22,wait=4); png(f'{t}-n4-vid-otkryt'); g=focused(); ok(f'{t}: right goes into the section',g not in ('','?',f),f[:60],'|',g[:60]); r=shown(); ok(f'{t}: the list stays on the left','Плейлисты' in r,r[:200])
+        key(20,wait=.6); key(21,wait=3); h=focused(); ok(f'{t}: left goes back onto the same line',h==f,f[:60],'|',h[:60]); png(f'{t}-n5-nazad')
+        key(21,wait=2.5); png(f'{t}-n6-menu'); key(4,wait=2); h=focused(); ok(f'{t}: the menu and back',h==f,h[:60])
+        key(20,20,20,wait=.7); png(f'{t}-n7-pleer'); key(23,wait=4); png(f'{t}-n8-pleer-otkryt'); key(4,wait=3)
+        key(*[20]*9,wait=.4); time.sleep(1); png(f'{t}-n9-pomosch'); key(23,wait=3); png(f'{t}-n10-pomosch-otkryta'); key(4,wait=2)
+    store('theme_mode','DARK'); start(); away(-2); key(20,20,wait=.6); key(23,wait=3); f=focused(); key(23,wait=4); png('dark-n11-vtoroy-uroven'); key(21,wait=3); g=focused(); ok('left on a deeper page is one step back',f==g,f[:60],'|',g[:60]); key(4,wait=2)
+    # a mouse: a section on the left opens at once, then the picture on the right of the list does
+    key(23,wait=3); sh('input mouse swipe 1500 700 1500 720 100'); r=dump(); n=find(r,'^Дизайн') if r is not None else None; ok('mouse: the section is there',n is not None)
+    if n is not None: tap(n); time.sleep(3); png('mysh-n1-dizayn'); t=shown(); ok('mouse: a click on the left opens that section','DRM' in t or 'SkMate' in t,t[:300])
+    key(4,wait=3); say('after Back',focused()[:80]); png('mysh-n2-spisok')
+    lang('ar'); start(); away(-2); key(20,20,wait=.7); png('ar-n1-spisok'); a=focused(); key(21,wait=4); png('ar-n2-otkryt'); key(22,wait=3); ok('arabic: the sides are swapped',focused()==a,focused()[:60]); ok('alive',alive())
+def spisok():
+    # what the right column costs: the list of settings walked by single presses and with the key held
+    import statistics as S
+    tag=os.environ.get('TV','x')
+    def hist(go):
+        sh(f'dumpsys gfxinfo {P} reset >/dev/null'); go(); g=sh(f'dumpsys gfxinfo {P}'); h=[]
+        for ms,n in re.findall(r'(\d+)ms=(\d+)',(re.search(r'^HISTOGRAM:(.*)$',g,re.M) or [0,''])[1]): h+=[int(ms)]*int(n)
+        return h
+    def held(code,ms):
+        d=sh('getevent -pl 2>/dev/null | grep -B30 -m1 KEY_DOWN | grep -oE "/dev/input/event[0-9]+" | tail -1').strip(); ev={20:108,19:103}[code]
+        sh(f'sendevent {d} 1 {ev} 1; sendevent {d} 0 0 0; sleep {ms/1000}; sendevent {d} 1 {ev} 0; sendevent {d} 0 0 0')
+    fresh(U+'rich.m3u'); time.sleep(30); sh('settings put global animator_duration_scale 1'); store('theme_mode','DARK'); put('look','<string name="interface_look">LIGHT</string>'); res={}
+    for turn in range(4):
+        start(); away(-2); time.sleep(2)
+        m={'steps':hist(lambda: key(*[20]*12,wait=.7)),'back steps':hist(lambda: key(*[19]*12,wait=.7)),'held':hist(lambda: held(20,3500))}
+        time.sleep(1); held(19,4000); m['pages']=hist(lambda: [key(23,wait=2) or key(4,wait=1.5) for i in range(4)])
+        for k,h in m.items(): res.setdefault(k,[]).append(h)
+    for k,r in res.items(): say('SPISOK',tag,k,'frames',[len(h) for h in r],'median',[S.median(h) if h else 0 for h in r],'90%',[sorted(h)[int(len(h)*.9)] if h else 0 for h in r],'max',[max(h,default=0) for h in r],'over 32 ms, n',[sum(x>32 for x in h) for h in r],'sum ms',[sum(h) for h in r])
+    ok('alive at the end',alive())
+def sboku():
+    # the menu beside the library, the guide and the search: they make room, their places come back, the channels stand
+    tag=os.environ.get('TV','x')
+    def png(n): time.sleep(1.2); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); say('png',n)
+    def places(): r=still_dump(); return {} if r is None else {label(n):box(n)[0] for n in r.iter('node') if label(n)!='|' and n.get('class','')!=''}
+    def frames(what,go):
+        sh(f'dumpsys gfxinfo {P} reset >/dev/null')
+        for i in range(12): go()
+        g=sh(f'dumpsys gfxinfo {P}'); h=[]
+        for ms,n in re.findall(r'(\d+)ms=(\d+)',(re.search(r'^HISTOGRAM:(.*)$',g,re.M) or [0,''])[1]): h+=[int(ms)]*int(n)
+        h.sort(); say('SBOKU',tag,what,'frames',len(h),'median',h[len(h)//2] if h else 0,'90%',h[int(len(h)*.9)] if h else 0,'over 32 ms',sum(x>32 for x in h),'work ms',sum(h))
+    fresh(U+'rich.m3u'); time.sleep(20); sh('settings put global animator_duration_scale 1')
+    for th in ('DARK','LIGHT'):
+        t=th.lower(); store('theme_mode',th)
+        for n in range(5):
+            start(); away(n); time.sleep(4); a=places(); f=focused(); png(f'{t}-b{n}-ekran')
+            for i in range(6):
+                key(21,wait=1.2); b=places(); both=[k for k in a if k in b and a[k]<1500]; d=[b[k]-a[k] for k in both]
+                if d and max(set(d),key=d.count)!=0: break
+            png(f'{t}-b{n}-menu'); say(t,n,'moved by',max(set(d),key=d.count) if d else None,'nodes',len(d),'heading',list(a)[:6])
+            key(4,wait=2.5); c=places(); e=[c[k]-a[k] for k in a if k in c and a[k]<1500]; ok(f'{t} {n}: Back puts it where it was',not e or max(set(e),key=e.count)==0,e[:8]); say('focus',f[:60],'|',focused()[:60]); ok(f'{t} {n}: alive',alive())
+    store('theme_mode','DARK')
+    for look in ('LIGHT','FULL'):
+        put('look',f'<string name="interface_look">{look}</string>'); start(); away(1); time.sleep(6); key(*[21]*4,wait=.8); key(22,wait=1.5); frames(look+' menu x12',lambda: key(21,22,wait=.7))
+    lang('ar'); start(); key(*[22]*4,wait=1.2); key(*[19]*14,wait=.3); key(20,wait=.6); key(23,wait=8); png('ar-b1-ekran'); key(*[22]*4,wait=1.2); png('ar-b1-menu'); lang('ru')
 def moves():
     # the picture is another one three seconds later: a clock in the corner is too small to count
     x=picture(); time.sleep(3); y=picture(); return float((abs(x.astype(int)-y.astype(int))>25).mean())

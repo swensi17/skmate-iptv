@@ -1,2 +1,2 @@
-refs=[]
-runs=[{"name":"nposle","apk":"posle","from":"52866463185","part":"nastr"},{"name":"a7","apk":"posle","from":"52866463185","api":24,"part":"nastr"}]
+refs=[{"name":"novaya","sha":"f0159202755c36b8aa63127157226ca86c109b99"}]
+runs=[{"name":"dve","apk":"novaya","part":"dve"},{"name":"spis-novaya","apk":"novaya","part":"spisok","cores":2,"mem":2048},{"name":"spis-staraya","apk":"posle","from":"52866463185","part":"spisok","cores":2,"mem":2048},{"name":"sboku","apk":"novaya","part":"sboku"},{"name":"palec","apk":"novaya","part":"palec"},{"name":"a7","apk":"novaya","api":24,"mem":2048,"part":"nastr"}]

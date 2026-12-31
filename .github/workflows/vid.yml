@@ -58,5 +58,7 @@ jobs:
           nohup $ANDROID_HOME/emulator/emulator -avd tv -memory ${{ matrix.run.mem || 4096 }} -cores ${{ matrix.run.cores || 4 }} -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
       - run: bash .github/tv/r23.sh ${{ matrix.run.part || 'vid' }}
       - if: always()
+        run: mkdir -p out; tail -c 20000 emu.log > out/emu.txt || true
+      - if: always()
         uses: actions/upload-artifact@v7
         with: { name: "snimki-${{ matrix.run.name }}", path: "out/*" }
