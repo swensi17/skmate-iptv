@@ -2,6 +2,7 @@ package tv.own.owntv.features.epg
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 class GuideCellsTest {
@@ -44,5 +45,13 @@ class GuideCellsTest {
         fun step(from: Int, dir: Int) = cursorStep(row, from * MINUTE, dir, 0L, 600 * MINUTE) / MINUTE
         assertEquals(listOf(60L, 100L, 130L, 160L), listOf(step(30, 1), step(70, 1), step(110, 1), step(130, 1)))
         assertEquals(listOf(270L, 60L, 0L), listOf(step(310, -1), step(105, -1), step(70, -1)))
+    }
+
+    /** An equal new list was compared with the old one channel by channel at every step. */
+    @Test
+    fun `a list read again with nothing new in it stays the same one`() {
+        val old = List(20) { channel(it.toLong()) }
+        assertSame(old, List(20) { channel(it.toLong()) }.orSame(old))
+        assertEquals(19, old.drop(1).orSame(old).size)
     }
 }

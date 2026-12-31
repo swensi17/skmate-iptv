@@ -1025,7 +1025,7 @@ class EpgViewModel(
                     }
                     else -> sorted.filter { it.id in memberIds.orEmpty() }
                 }
-            }
+            }.orSame(_state.value.channels)
         }
         val stored = epgDao.countForSources(ids)
 

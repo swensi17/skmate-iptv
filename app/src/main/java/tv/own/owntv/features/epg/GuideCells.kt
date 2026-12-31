@@ -57,3 +57,9 @@ internal class GuideCells(val programmes: List<EpgProgrammeEntity>, val windowSt
         return since.coerceAtLeast(windowStart)..until.coerceAtMost(windowEnd)
     }
 }
+
+/**
+ * [old] itself when nothing has changed in it. The screen keeps what it has made for a list for as long as the list is
+ * equal, and an equal but new one of 20 000 channels was gone through to its end at every drawing of the screen.
+ */
+internal fun <T> List<T>.orSame(old: List<T>): List<T> = if (this == old) old else this
