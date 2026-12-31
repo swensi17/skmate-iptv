@@ -4,6 +4,9 @@ import android.app.Application
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -48,7 +51,6 @@ class PanelStepTest {
     @Before
     fun open() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         val shape = arrayOf(MetadataProvider::class.java)
         val nobody = Proxy.newProxyInstance(javaClass.classLoader, shape) { _, _, _ -> null }
         startKoin {
@@ -64,9 +66,11 @@ class PanelStepTest {
         if (!NumberingPrefs.perCategory) NumberingPrefs.toggle()
         screen.mainClock.autoAdvance = false
         screen.setContent {
-            mode = androidx.compose.ui.platform.LocalInputModeManager.current
             Stage {
-                CompositionLocalProvider(LocalOnAirAsk provides { asked += it.map(ChannelEntity::id) }) {
+                CompositionLocalProvider(
+                    LocalInputModeManager provides Remote,
+                    LocalOnAirAsk provides { asked += it.map(ChannelEntity::id) },
+                ) {
                     TvBoxChannelPanel(
                         channels = channels, currentId = PLAYING, title = "All", nowProgrammes = emptyMap(),
                         scheduleFor = { null }, playingGuide = null, onSelect = { chosen += it.id }, onDismiss = {},
@@ -74,15 +78,9 @@ class PanelStepTest {
                 }
             }
         }
-        look("drawn")
-        repeat(6) { screen.mainClock.advanceTimeByFrame(); screen.waitForIdle(); look("frame $it") }
         pass()
-        look("rest")
-        val row = screen.onAllNodes(hasClickAction() and hasText(channels[PLAYING.toInt() - 1].name))
-        said.append("rows=${row.fetchSemanticsNodes().map { it.config.toString().take(300) }}")
-        row[0].requestFocus()
-        look("asked")
-        repeat(30) { screen.mainClock.advanceTimeByFrame(); screen.waitForIdle(); look("after $it") }
+        screen.onAllNodes(hasClickAction() and hasText(channels[PLAYING.toInt() - 1].name))[0].requestFocus()
+        pass()
     }
 
     @After
@@ -96,20 +94,9 @@ class PanelStepTest {
         screen.waitForIdle()
     }
 
-    private val said = StringBuilder()
-    private var mode: androidx.compose.ui.input.InputModeManager? = null
-    private operator fun StringBuilder.plusAssign(t: String) { append(t) }
-
-    private fun look(at: String) {
-        val on = screen.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes()
-            .map { n -> n.config.toString().take(160) }
-        val view = screen.activity.currentFocus
-        said.append("\n[$at] focus=$on view=$view mode=${mode?.inputMode} touch=${screen.activity.window.decorView.isInTouchMode} win=${screen.activity.hasWindowFocus()} walks=${channels.walks} chosen=$chosen\n")
-    }
-
     private fun press(code: Int) {
         for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-            screen.runOnUiThread { said += "$code/$action=${screen.activity.dispatchKeyEvent(KeyEvent(action, code))} " }
+            screen.runOnUiThread { screen.activity.dispatchKeyEvent(KeyEvent(action, code)) }
             screen.waitForIdle()
         }
         pass()
@@ -117,12 +104,10 @@ class PanelStepTest {
 
     private fun steps(code: Int, count: Int): Long {
         channels.walks = 0
-        look("start")
-        repeat(count) { press(code); look("step") }
+        repeat(count) { press(code) }
         assertEquals("the list gone through", 0, channels.walks)
         press(KeyEvent.KEYCODE_DPAD_CENTER)
-        look("ok")
-        assertTrue("OK is not heard $said", chosen.isNotEmpty())
+        assertTrue("OK is not heard", chosen.isNotEmpty())
         return chosen.last()
     }
 
@@ -137,6 +122,13 @@ class PanelStepTest {
         val near = (PLAYING - 30)..(PLAYING + 30)
         assertTrue("$asked", asked.containsAll(near.toList()))
         assertTrue("${asked.size} rows", asked.size <= MOST_ROWS)
+    }
+
+    /** The screen of a test takes itself for a touched one, and rows are not given the cursor there. */
+    private object Remote : InputModeManager {
+        override val inputMode = InputMode.Keyboard
+
+        override fun requestInputMode(inputMode: InputMode) = inputMode == InputMode.Keyboard
     }
 
     private companion object {
