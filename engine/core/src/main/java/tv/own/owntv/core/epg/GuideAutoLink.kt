@@ -16,8 +16,10 @@ import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.live.workDispatcher
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.EpgRepository
+import tv.own.owntv.core.repository.programmeKey
 import tv.own.owntv.core.settings.SettingsRepository
 
 /**
@@ -41,6 +43,7 @@ class GuideAutoLink(
     private val epgSources: EpgSourceStore,
     private val spare: SpareGuide,
     private val categoryDao: CategoryDao,
+    private val missedNames: MissedNames = MissedNames(null),
 ) {
     private fun guideCandidates() = GuideCandidates(epgDao) { epgSources.priority() }
 
@@ -128,9 +131,14 @@ class GuideAutoLink(
 
     private suspend fun linkByName(lists: Lists, cust: SectionCustomizations): Int {
         val pid = lists.pid
+        // A new version may match better, and so may a guide given another place in the list.
+        val guides = programmeKey(CoreBuildInfo.versionCode.toString(), LinkKey.ofGuides(lists.candidates()))
+        val missed = HashSet(missedNames.of(guides))
+        val known = missed.size
         val outcome = EpgAutoMatcher(channelDao, guideCandidates()).match(
-            cust, lists.channels(), lists.candidates(), applyWithoutProgrammes = true, minScore = EpgMatcher.AUTO_THRESHOLD,
+            cust, lists.channels(), lists.candidates(), applyWithoutProgrammes = true, minScore = EpgMatcher.AUTO_THRESHOLD, missed = missed,
         )
+        if (missed.size != known) missedNames.keep(guides, missed)
         val matches = outcome.applied.mapNotNull { (key, epgId) ->
             epgId.trim().lowercase().takeIf { it.isNotEmpty() }?.let { key to it }
         }.toMap()
@@ -160,7 +168,7 @@ class GuideAutoLink(
         val asked = state.channels.mapNotNullTo(HashSet()) { state.guideId(it) }
         state.channels.mapNotNullTo(asked) { it.epgChannelId?.trim()?.lowercase() }
         val pool = state.candidates.filter { it.hasProgrammes || it.epgChannelId.trim().lowercase() !in asked }
-        val standIns = withContext(Dispatchers.Default) { GuideGaps.standIns(dry, pool) }
+        val standIns = withContext(workDispatcher(Dispatchers.Default)) { GuideGaps.standIns(dry, pool) }
         if (standIns.isEmpty()) return 0
         lists.fill(standIns.values.flatten().toSet())
         val full = lists.filled()
@@ -181,7 +189,7 @@ class GuideAutoLink(
         val zones = state.candidates.associate {
             it.epgChannelId.trim().lowercase() to EpgMatcher.tzShift(it.displayName ?: it.epgChannelId)
         }
-        val links = withContext(Dispatchers.Default) {
+        val links = withContext(workDispatcher(Dispatchers.Default)) {
             ZoneCopies.links(state.channels.filter(state::mayRelink), { groups[it.categoryId] }) { ch, copy ->
                 state.guideId(ch)?.takeIf { id ->
                     // Linked here by name to the network itself: right programme, wrong hours.

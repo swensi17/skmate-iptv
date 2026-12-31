@@ -108,7 +108,10 @@ val dataModule = module {
         }
     }
     // settings, sourceDao, customize, channelDao, epgDao, epgRepository, profileDao, epgSources, spare, categoryDao
-    single { tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single {
+        val missed = tv.own.owntv.core.epg.MissedNames(java.io.File(androidContext().filesDir, "names-without-guide"))
+        tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), missed)
+    }
     single { tv.own.owntv.core.epg.EpgSourceStore(androidContext()) }
     // The screen layout an AI assistant set through MCP (empty = the standard look).
     single { tv.own.owntv.core.uispec.UiSpecStore(androidContext()) }

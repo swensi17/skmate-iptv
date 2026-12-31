@@ -9,6 +9,7 @@ import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.matchName
+import tv.own.owntv.core.live.workDispatcher
 
 /** A guide channel proposed for a channel the matcher was not confident enough to link on its own. */
 data class AutoMatchSuggestion(
@@ -86,6 +87,8 @@ class EpgAutoMatcher(
         candidates: List<GuideCandidate>,
         applyWithoutProgrammes: Boolean,
         minScore: Double,
+        /** Names known to be like nothing in [candidates] at this [minScore] are not compared again; the rest join them. */
+        missed: MutableSet<Long>? = null,
     ): AutoMatchOutcome {
         val startedAt = SystemClock.elapsedRealtime()
         if (candidates.isEmpty()) {
@@ -97,17 +100,19 @@ class EpgAutoMatcher(
             .mapTo(HashSet()) { it.epgChannelId.trim().lowercase() }
         val hasProgrammesById = candidates.associate { it.epgChannelId to it.hasProgrammes }
 
-        return withContext(Dispatchers.Default) {
-            val prepared = prepareWithProgrammesFirst(candidates)
+        return withContext(workDispatcher(Dispatchers.Default)) {
+            val prepared by lazy { prepareWithProgrammesFirst(candidates) }
             // Narrow before scoring: the scan is channels × candidates, which is millions of
             // comparisons on a full lineup and minutes of spinner on TV silicon if it runs unfiltered.
             val unmatched = channels.filter { needsMatch(it, cust, idsWithProgrammes) }
             val exact = GuideCandidates.exactIndex(candidates)
             val sure = unmatched.map { exactResult(exact, it.matchName) }
             // Only the channels no guide names to the letter are compared with every name in it.
-            val rest = unmatched.filterIndexed { i, _ -> sure[i] == null }
-            val scored = EpgMatcher.bestEpgMatchBulk(rest.map { it.matchName }, prepared, minScore).iterator()
-            val best = sure.map { it ?: scored.next() }
+            val rest = unmatched.filterIndexed { i, _ -> sure[i] == null }.map { it.matchName }
+                .filterTo(LinkedHashSet()) { missed == null || MissedNames.key(it) !in missed }.toList()
+            val scored = if (rest.isEmpty()) emptyMap() else rest.zip(EpgMatcher.bestEpgMatchBulk(rest, prepared, minScore)).toMap()
+            if (missed != null) rest.forEach { if (scored[it] == null) missed.add(MissedNames.key(it)) }
+            val best = sure.mapIndexed { i, exactly -> exactly ?: scored[unmatched[i].matchName] }
 
             val applied = mutableListOf<Pair<String, String>>()
             val review = mutableListOf<AutoMatchSuggestion>()
