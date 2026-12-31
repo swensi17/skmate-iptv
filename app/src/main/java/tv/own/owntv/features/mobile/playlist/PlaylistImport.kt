@@ -23,7 +23,7 @@ internal sealed interface ImportView {
     data object Idle : ImportView
     data class Running(val line: String?, val detail: String?) : ImportView
 
-    /** [more]: films and shows go on loading after the channels. [lost]: what did not load, and can be asked for again. */
+    /** [more]: films and shows go on loading after the channels. [lost]: what did not load and can be asked for again. */
     data class Done(val summary: String?, val more: Boolean, val lost: String? = null) : ImportView
 
     /** [offersTrust]: only the server's certificate is in the way, and it may be let through. */
@@ -59,7 +59,8 @@ internal class SettingsImport(private val vm: SettingsViewModel) : PlaylistImpor
         return when (val s = state) {
             SettingsViewModel.ImportState.Idle -> ImportView.Idle
             SettingsViewModel.ImportState.Running -> ImportView.Running(display?.primaryText(), display?.detailText())
-            is SettingsViewModel.ImportState.Success -> ImportView.Done(s.counts.summaryText(), s.remainder.hasAny, s.warnings.notLoadedText())
+            is SettingsViewModel.ImportState.Success ->
+                ImportView.Done(s.counts.summaryText(), s.remainder.hasAny, s.warnings.notLoadedText())
             is SettingsViewModel.ImportState.Failed -> ImportView.Failed(s.failure.displayText(), s.offersTrust)
         }
     }
@@ -93,7 +94,8 @@ internal class SetupImport(private val vm: SetupViewModel) : PlaylistImport {
             SourceImporter.ImportState.Idle -> ImportView.Idle
             SourceImporter.ImportState.Running, is SourceImporter.ImportState.NeedPassword ->
                 ImportView.Running(display?.primaryText(), display?.detailText())
-            is SourceImporter.ImportState.Success -> ImportView.Done(s.counts?.summaryText(), s.remainder.hasAny, s.warnings.notLoadedText())
+            is SourceImporter.ImportState.Success ->
+                ImportView.Done(s.counts?.summaryText(), s.remainder.hasAny, s.warnings.notLoadedText())
             is SourceImporter.ImportState.Failed -> ImportView.Failed(s.failure.displayText(), s.offersTrust)
         }
     }

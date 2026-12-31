@@ -836,9 +836,11 @@ private fun ImportProgressStep(
                 title = stringResource(R.string.setup_all_set),
                 sub = lines.joinToString("\n"),
                 back = null,
-                extraLeft = listOfNotNull(
-                    WizardAction(stringResource(R.string.common_retry), onLoadRest).takeIf { state.warnings.notLoaded().hasAny },
-                ),
+                extraLeft = if (state.warnings.notLoaded().hasAny) {
+                    listOf(WizardAction(stringResource(R.string.common_retry), onLoadRest))
+                } else {
+                    emptyList()
+                },
                 next = WizardAction(stringResource(R.string.setup_continue), onContinue, rememberFirstFocus()),
                 onBack = onContinue,
             ) {

@@ -185,7 +185,7 @@ class XtreamDropTest {
 
     @Test
     fun `groups that did not come are no empty section either`() {
-        for (action in listOf("get_live_categories", "get_vod_categories", "get_series_categories")) panel.drops[action] = 2
+        listOf("get_live_categories", "get_vod_categories", "get_series_categories").forEach { panel.drops[it] = 2 }
         assertClean("the third time", read())
         panel.drops["get_vod_categories"] = ALWAYS
         assertEquals(SyncContentTypes(live = false, movies = true, series = false), lost(read()))

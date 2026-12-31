@@ -298,7 +298,8 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             Spacer(Modifier.height(30.mpx))
                             Row(horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
                                 if (s.warnings.notLoaded().hasAny) {
-                                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_retry), onClick = vm::loadTheRest)
+                                    val again = stringResource(R.string.common_retry)
+                                    tv.own.owntv.ui.stage.StageButton(again, onClick = vm::loadTheRest)
                                 }
                                 tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_done), onClick = { showAdd = false; vm.resetImport() }, tinted = true)
                             }

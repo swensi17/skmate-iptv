@@ -209,9 +209,11 @@ private fun ImportRunning(view: ImportView.Running, onBackground: () -> Unit, on
 private fun ImportDone(view: ImportView.Done, onRetry: () -> Unit, onDone: () -> Unit) {
     val title = stringResource(R.string.setup_all_set)
     if (view.lost != null) {
-        ImportPage(stringResource(R.string.settings_sources_import_title), listOf(view.summary, view.lost), art = MobileArt.LINK) {
+        val imported = stringResource(R.string.settings_sources_import_title)
+        ImportPage(imported, listOf(view.summary, view.lost), art = MobileArt.LINK) {
             MobileButton(stringResource(R.string.common_retry), onRetry, Modifier.fillMaxWidth())
-            MobileButton(stringResource(R.string.common_done), onDone, Modifier.fillMaxWidth().padding(top = 12.dp), filled = false)
+            val below = Modifier.fillMaxWidth().padding(top = 12.dp)
+            MobileButton(stringResource(R.string.common_done), onDone, below, filled = false)
         }
         return
     }
