@@ -1,1 +1,1 @@
-runs=[{"name": "chasy-prof-p32", "script": "obnova", "args": "prof p32", "env": "BASE=p31 LIMIT=2100", "from": "52861901504"}]
+runs=[{"name": "chasy-tsc", "script": "chasy", "args": "-", "env": "KERNEL=clocksource=tsc+tsc=reliable LIMIT=300", "from": "52861901504"}, {"name": "chasy-kvm", "script": "chasy", "args": "-", "env": "KERNEL=clocksource=kvm-clock+kvmclock LIMIT=300", "from": "52861901504"}, {"name": "chasy-odno", "script": "chasy", "args": "-", "env": "LIMIT=300", "cores": 1, "from": "52861901504"}]
