@@ -101,6 +101,31 @@ def wizard(v):
         if 'linked' in sh("logcat -d | grep -aE 'linked [0-9]+ channels'"): break
         time.sleep(5)
     time.sleep(40); plavno.scale(True)
+def import_(v):
+    # The very first thing a viewer does: this build alone on a clean device, the playlist by its address. The other parts start from a base made by an older build and never see it.
+    tel=os.environ.get('WHERE')=='phone'; state='телефон, чистая установка' if tel else 'чистая установка'; what='импорт по ссылке'; want=open('w/big.m3u',encoding='utf8').read().count('#EXTINF')
+    adb('uninstall',P); sh('logcat -G 16M; logcat -c'); t=time.time()
+    if tel: import slab; os.system('cp w/big.m3u w/vse.m3u'); slab.setup(v)
+    else:
+        say('install',v,adb('install','-g',f'a/{v}.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); dec26.fresh('http://10.0.2.2:8000/big.m3u'); dec26.see('^(Ваши каналы|Все каналы)[|]',120)
+        for i in range(36):
+            if 'linked' in sh("logcat -d | grep -aE 'linked [0-9]+ channels'"): break
+            time.sleep(5)
+        time.sleep(20)
+    snap(f'{v}-import'); log=sh("logcat -d | grep -aE 'M3U phase|sync failed|sync finished|IOException|closed|NotAPlaylist|incremental sync|full sync|FATAL'"); say('import log',v,log[-2500:])
+    def base_():
+        sh(f'am force-stop {P}'); time.sleep(2); c=obnova.pull(); n=lambda q:c.execute(q).fetchone()[0]; x=(n('select count(*) from channels'),n('select count(*) from epg_programmes'),n('select max(coalesce(lastSyncAt,0)) from sources') or 0); c.close(); return x
+    try: ch,pr,at=base_()
+    except Exception as e: say('no base',v,e); ch=pr=at=0
+    put(v,state,what,**{'прошёл, 1 да':int(ch==want and at>0),'каналов сохранено':ch,'каналов в файле':want,'передач сохранено':pr})
+    sh(f'am start -W -n {launcher()}'); time.sleep(20); r=dump(); put(v,state,'список после перезапуска',**{'есть, 1 да':int(bool(r is not None and find(r,'Первый канал 1')))}); snap(f'{v}-import-again')
+    if not tel and at:
+        # The same way of reading the file, asked for by hand: the last button above the list.
+        obnova.on_list(v,'import'); key(*[19]*3,wait=.7); key(*[22]*5,wait=.7); say('button',v,dec26.focused()); key(23,wait=45); snap(f'{v}-import-hand')
+        try: a=base_()
+        except Exception as e: say('no base',v,e); a=(0,0,0)
+        put(v,state,'обновление вручную',**{'прошло, 1 да':int(a[2]>at and a[0]==want)}); say('by hand',v,a,at)
+    crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -144,6 +169,9 @@ def phone(v,state):
     wake(); m=slab.spot('^Настройки|^Ещё|^Меню|^Профиль',10); m and finger(v,state,'настройки открыты',m,4); shot_('settings')
 def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}')); time.sleep(3)
 if __name__=='__main__':
+    if KIND=='import':
+        for v in NAMES: part(lambda:import_(v))
+        sys.exit()
     if KIND=='phone':
         import slab
         os.system('cp w/big.m3u w/vse.m3u'); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(OLD); obnova.base()

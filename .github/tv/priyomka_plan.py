@@ -8,4 +8,6 @@ for r in range(3):
     for p in pairs:
         q=p.split(',')[0]; tv+=[j(f'shagi{a}-{s}-{q}-{r}','steps',p,r,f'PART={a} STATE={s}') for a in (1,2) for s in (1,2)]+[j(f'gid-{q}-{r}','refresh',p,r)]; tel+=[j(f'telefon-{s}-{q}-{r}','phone',p,r,f'STATE={s} {T}') for s in (1,2)]
 rest=[j(f'pamyat-{x}','memory',x,env='LIMIT=2900') for x in N]+[j(f'android8-{p.split(",")[0]}','steps',p,env='PART=1 STATE=2',api=26) for p in pairs]+[j(f'android7-{p.split(",")[0]}','short',p,env='STATE=1',api=24) for p in pairs]
-print('refs='+json.dumps(refs)); print('names='+','.join(N)); print('runs='+json.dumps(tv+rest+tel))
+last=[N[-1]]+([ref] if ref!=N[-1] else [])
+first=[j('import-tv','import',','.join(last)),j('import-tv7','import',','.join(last),api=24),j('import-telefon','import',','.join(last),env='WHERE=phone '+T)]
+print('refs='+json.dumps(refs)); print('names='+','.join(N)); print('runs='+json.dumps(first+tv+rest+tel))

@@ -20,4 +20,7 @@ for k in sorted(r,key=lambda k:(k[0],k[1],k[2])):
             m=lambda v:{f:statistics.median([x for q,x in r[k][v] if q==f]) for f,_ in r[k].get(v,[])}; x,y=m(last),m(prev); c=sorted(set(x)&set(y)); up=sum(x[f]>y[f] for f in c); dn=sum(x[f]<y[f] for f in c)
             j+=[f'мало прогонов ({len(c)})' if len(c)<3 else f'хуже на всех {len(c)} машинах' if up==len(c) else f'лучше на всех {len(c)} машинах' if dn==len(c) else 'в разбросе']
     o.append(f'| {k[2]} | {k[3]} | '+' | '.join(cell(s(v)) for v in V)+f' | {"до "+str(g) if g is not None else ""} | {", ".join(j)} |')
+# Without the first import by the build itself nothing else counts.
+imp=[(k,[x for _,x in r[k].get(last,[])]) for k in r if 'чистая установка' in k[1] and k[2]=='импорт по ссылке' and k[3].startswith('прошёл')]; fail=[f'Android API {k[0]}, {k[1]}' for k,a in imp if not a or min(a)<1]
+o[2:2]=['**Чистая установка и импорт по ссылке: '+('не проверены, приёмка не пройдена' if not imp else 'НЕ ПРОШЛИ ('+'; '.join(fail)+'), приёмка не пройдена' if fail else 'прошли')+'.**','']
 o+=['','Удержание судим по главному потоку. Плавность на живой приставке этим не доказана.','','Падений и зависаний в журналах: '+(str(len(bad)) if bad else 'нет')]+bad[:10]; open('itog.md','w',encoding='utf8').write('\n'.join(o)+'\n'); print('\n'.join(o))
