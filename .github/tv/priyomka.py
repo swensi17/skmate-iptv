@@ -119,13 +119,27 @@ def import_(v):
     try: ch,pr,at=base_()
     except Exception as e: say('no base',v,e); ch=pr=at=0
     put(v,state,what,**{'прошёл, 1 да':int(ch==want and at>0),'каналов сохранено':ch,'каналов в файле':want,'передач сохранено':pr})
-    sh(f'am start -W -n {launcher()}'); time.sleep(20); r=dump(); put(v,state,'список после перезапуска',**{'есть, 1 да':int(bool(r is not None and find(r,'Первый канал 1')))}); snap(f'{v}-import-again')
-    if not tel and at:
-        # The same way of reading the file, asked for by hand: the last button above the list.
-        obnova.on_list(v,'import'); key(*[19]*3,wait=.7); key(*[22]*5,wait=.7); say('button',v,dec26.focused()); key(23,wait=45); snap(f'{v}-import-hand')
+    import slab
+    still(True); sh(f'am start -W -n {launcher()}'); time.sleep(20); there=slab.spot('Первый канал',10,10); put(v,state,'список после перезапуска',**{'есть, 1 да':int(there is not None)}); snap(f'{v}-import-again')
+    if at:
+        # The same way of reading the file, asked for by hand in the settings: Playlists, the playlist, sync again.
+        c=obnova.pull(); name=c.execute('select name from sources').fetchone()[0]; c.close(); sh('logcat -c')
+        if tel: way=['^Настройки','^Плейлисты[|]',re.escape(name),'^(Обновить сейчас|Повторная синхр)']
+        else: store('live_keys','OK=SETTINGS'); full(); time.sleep(2); key(23,wait=4); way=['^Плейлисты[|]',re.escape(name),'^Повторная синхр','^Повторно синхронизировать сейчас']
+        for n,w in enumerate(way):
+            m=None
+            for k in range(4):
+                m=slab.spot(w,10,3)
+                if m: break
+                sh('input swipe 500 1300 500 600 400') if tel else key(20,20,20,wait=.5)
+            say('way',v,w,m); snap(f'{v}-hand-{n}')
+            if not m: break
+            slab.touch(m); time.sleep(4)
+        time.sleep(60); snap(f'{v}-import-hand'); say('hand log',v,sh("logcat -d | grep -aE 'SyncManager|HttpClient|enqueue'")[-1800:])
         try: a=base_()
         except Exception as e: say('no base',v,e); a=(0,0,0)
         put(v,state,'обновление вручную',**{'прошло, 1 да':int(a[2]>at and a[0]==want)}); say('by hand',v,a,at)
+        if not tel: store('live_keys','')
     crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.

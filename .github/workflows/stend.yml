@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v7
       - env: { SKMATE_TMDB_KEY: "${{ secrets.SKMATE_TMDB_KEY }}" }
         run: |
-          for s in $SETS; do echo "$s" >> $GITHUB_ENV; done
+          for s in $SETS; do echo "$s" >> $GITHUB_ENV; export "$s"; done
           mkdir -p a g; for r in $(echo '${{ matrix.run.from || github.run_id }}' | tr , ' '); do gh run download $r -R ${{ github.repository }} -p 'proba-*' -D g; done; cp g/*/* a/; ls -l a
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh; cd w; python3 ../.github/tv/films.py; python3 ../.github/tv/big.py; { cat big.m3u; tail -n +2 films.m3u; } > vse.m3u
           python3 -c "
