@@ -16,9 +16,9 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import kotlin.math.ceil
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.mpx
-import kotlin.math.ceil
 
 /**
  * The menu and the categories lie over a screen that stands still. The thin line on a panel's open side is all that
