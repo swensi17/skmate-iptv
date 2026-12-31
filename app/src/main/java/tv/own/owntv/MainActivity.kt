@@ -441,7 +441,13 @@ open class MainActivity : ComponentActivity() {
         // Every engine: mpv, the Live engine (its audio must stop too), each Multiview tile and the hero.
         // Another window of the app already in front (a new one opened over this) keeps what it plays.
         if (!isChangingConfigurations && resumed == null) {
-            if (isFinishing) closePlayback() else if (!away.leave()) engines.onAppBackgrounded().also { viewerFirst.left() }
+            when {
+                isFinishing -> closePlayback()
+                !away.leave() -> {
+                    engines.onAppBackgrounded()
+                    viewerFirst.left()
+                }
+            }
         }
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
