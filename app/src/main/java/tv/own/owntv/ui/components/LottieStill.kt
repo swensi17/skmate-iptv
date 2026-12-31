@@ -20,6 +20,7 @@ import tv.own.owntv.ui.theme.MotionPrefs
  * and comes back to the same picture, only where everything moves ([MotionPrefs.active]). It never loops: each step
  * redraws the screen, also one that hides it.
  */
+@Suppress("FunctionNaming")
 @Composable
 internal fun LottieStill(
     @RawRes file: Int,
