@@ -17,16 +17,13 @@ const one = (key: keyof Settings, all: readonly unknown[]): To => (v) => (all.in
 const by = <K extends keyof Settings>(key: K, names: Record<string, Settings[K]>): To => (v) => (typeof v === "string" && Object.prototype.hasOwnProperty.call(names, v) ? { [key]: names[v] } as unknown as Partial<Settings> : null);
 const color = (key: keyof Settings, also: readonly string[] = [""]): To => (v) => (typeof v === "string" && (also.indexOf(v) >= 0 || /^#[0-9a-f]{6}$/i.test(v)) ? { [key]: v } as Partial<Settings> : null);
 
-const FONTS: Record<string, string> = {};
-for (const f of ["LORA", "SYSTEM_SANS", "MONOSPACE", "PLAYFAIR_DISPLAY", "DANCING_SCRIPT", "POPPINS", "PLUS_JAKARTA_SANS"]) FONTS[f] = f;
-
 const MAP: Record<string, To> = {
   theme_mode: by("theme", { SYSTEM: "system", DARK: "dark", LIGHT: "light", OLED: "black", MIDNIGHT: "midnight", VIOLET: "violet", FOREST: "forest", COFFEE: "coffee" }),
   accent_color: by("accent", { TEAL: "teal", BLUE: "blue", VIOLET: "violet", GREEN: "green", AMBER: "amber", INK: "ink" }),
   accent_custom: color("accentHex"),
   focus_highlight_color: color("focusColor"),
   animation_level: by("motion", { FULL: "auto", OFF: "off" }),
-  main_font_family: by("fontFamily", FONTS),
+  main_font_family: one("fontFamily", ["LORA", "SYSTEM_SANS", "MONOSPACE", "PLAYFAIR_DISPLAY", "DANCING_SCRIPT", "POPPINS", "PLUS_JAKARTA_SANS"]),
   font_size_percent: num("fontSize", 60, 140),
   popup_font_size_percent: num("popupFontSize", 50, 120),
   popup_size_percent: num("popupSize", 50, 120),
