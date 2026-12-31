@@ -27,16 +27,24 @@ m.go=()=>{m.fr=[];m.blank=m.wait=0;const id=++m.run;let row=null,ry=0,card=null,
 m.stop=()=>{m.run++;return{up:m.up,keys:m.keys,fr:m.fr,blank:m.blank,wait:m.wait}};
 document.addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style");s.textContent="html[data-glide] .kn-page,html[data-glide] .kn-strip{scroll-behavior:smooth}";document.head.appendChild(s)})})();`;
 fs.copyFileSync(new URL("./v1.json", import.meta.url), "v1.json"); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
-const L = await lab({ ...(process.env.LOOK ? { seedExtra: `localStorage.setItem('skmate.look','${process.env.LOOK}');` } : {}), dist, N: 300, port: 8951, boot: 100, first: 1, early, set: { preview: false } }), q = L.ev;
+const L = await lab({ ...(process.env.LOOK ? { seedExtra: `localStorage.setItem('skmate.look','${process.env.LOOK}');` } : {}), dist, N: 300, port: 8951, boot: 100, first: 1, early, set: { preview: false, ...(process.env.MOTION ? { motion: process.env.MOTION } : {}) } }), q = L.ev;
 // Второе подключение к той же вкладке: lab.mjs не отдаёт моменты кадров.
 const prof = fs.readdirSync(".").filter((x) => x.startsWith("prof-") && fs.existsSync(`${x}/DevToolsActivePort`)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
 const dp = fs.readFileSync(`${prof}/DevToolsActivePort`, "utf8").split("\n")[0], tab = (await (await fetch(`http://127.0.0.1:${dp}/json`)).json()).find((t) => t.type === "page");
-const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r; }); let n = 0, cc = { DrawFrame: 0, DroppedFrame: 0 }, ended;
-ws.onmessage = (e) => { const d = JSON.parse(e.data); if (d.method === "Tracing.dataCollected") for (const x of d.params.value) { if (x.name in cc) cc[x.name]++; } else if (d.method === "Tracing.tracingComplete") ended?.(); };
+const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r; }); let evs = null; let n = 0, cc = { DrawFrame: 0, DroppedFrame: 0 }, ended;
+ws.onmessage = (e) => { const d = JSON.parse(e.data); if (d.method === "Tracing.dataCollected") for (const x of d.params.value) { if (evs) evs.push(x); if (x.name in cc) cc[x.name]++; } else if (d.method === "Tracing.tracingComplete") ended?.(); };
 const two = (method, params = {}) => ws.send(JSON.stringify({ id: ++n, method, params }));
-const trace = async (on) => { if (on) { cc = { DrawFrame: 0, DroppedFrame: 0 }; two("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["devtools.timeline.frame", "disabled-by-default-devtools.timeline.frame"] } }); await sleep(150); } else { const p = new Promise((r) => { ended = r; }); two("Tracing.end"); await Promise.race([p, sleep(5000)]); } };
+const trace = async (on) => { if (on) { cc = { DrawFrame: 0, DroppedFrame: 0 }; two("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["devtools.timeline.frame", "disabled-by-default-devtools.timeline.frame"].concat(evs ? ["devtools.timeline", "disabled-by-default-devtools.timeline", "toplevel", "disabled-by-default-v8.gc"] : []) } }); await sleep(150); } else { const p = new Promise((r) => { ended = r; }); two("Tracing.end"); await Promise.race([p, sleep(5000)]); } };
 /** Процессор всех процессов Chrome, мс: главный поток, композитор, растеризация. */
 const chrome = () => { let s = 0; for (const p of fs.readdirSync("/proc")) if (/^\d+$/.test(p)) try { const t = fs.readFileSync(`/proc/${p}/stat`, "utf8"); if (/\(chrome/.test(t)) { const a = t.slice(t.lastIndexOf(")") + 2).split(" "); s += (+a[11] + +a[12]) * 10; } } catch {} return s; };
+/** Самая долгая задача главного потока на отрезке и что в ней: имя, мс вместе с вложенным. */
+const worst = (es) => {
+  const run = es.filter((e) => e.ph === "X" && /RunTask$/.test(e.name) && e.dur > 20000), names = /^(FunctionCall|EventDispatch|TimerFire|FireAnimationFrame|RunMicrotasks|UpdateLayoutTree|Layout|PrePaint|Paint|Layerize|Commit|HitTest|MinorGC|MajorGC|V8\.GC\w*|BlinkGC\w*|IntersectionObserverController::computeIntersections|Decode Image|ImageDecodeTask|Decode LazyPixelRef|RasterTask|ParseHTML)$/;
+  const mainT = es.filter((e) => e.name === "UpdateLayoutTree").map((e) => `${e.pid}:${e.tid}`).sort((a, b) => 0)[0];
+  const best = run.filter((e) => `${e.pid}:${e.tid}` === mainT).sort((a, b) => b.dur - a.dur).slice(0, 2), sum = (a) => { const o = {}; for (const e of a) o[e.name] = (o[e.name] || 0) + e.dur / 1000; return Object.fromEntries(Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 7).map(([k, v]) => [k, Math.round(v)])); };
+  const other = sum(es.filter((e) => e.ph === "X" && /Decode|RasterTask|GC/.test(e.name)));
+  return { "задачи": best.map((b) => ({ "мс": Math.round(b.dur / 1000), "в ней": sum(es.filter((e) => e.ph === "X" && e.pid === b.pid && e.tid === b.tid && names.test(e.name) && e.ts >= b.ts && e.ts + e.dur <= b.ts + b.dur)) })), "за отрезок": other };
+};
 const task = async () => Object.fromEntries((await L.send("Performance.getMetrics")).metrics.map((x) => [x.name, x.value]));
 const until = async (s) => { for (let i = 0; i < 1200; i++) { try { if (await q(`!!document.querySelector(${JSON.stringify(s)})`)) return; } catch {} await sleep(50); } throw new Error("нет " + s); };
 const at = async (t0, ms) => { const d = t0 + ms - Date.now(); if (d > 0) await sleep(d); };
@@ -82,10 +90,11 @@ async function pass(mode, kind) {
   for (const [name, start, act, ax, way] of SEGS) {
     const o = ((R[mode] ??= {})[name] ??= {}); if (start) await place(start);
     // Замедление Chrome крутит процессор вхолостую: нагрузку мерить без него и без чтения раскладки по кадрам.
-    await L.slow(kind === "ход" ? 4 : 1); await q(`document.documentElement.toggleAttribute("data-glide",${mode === "плавно"});__s.layer=${mode === "слой"};0`); await sleep(500);
+    await L.slow(kind !== "нагрузка" ? 4 : 1); await q(`document.documentElement.toggleAttribute("data-glide",${mode === "плавно"});__s.layer=${mode === "слой"};0`); await sleep(500);
     const a0 = await q(`(()=>{const r=document.activeElement&&document.activeElement.closest(".kn-row");return r?Array.prototype.indexOf.call(document.querySelectorAll(".kn-row"),r)+1:0})()`); if (!a0 || start && a0 !== start) throw new Error(`${name}: пульт на ряду ${a0}, ждали ${start}`);
     await q("__s.begin();0"); from = L.n.img;
-    if (kind === "ход") {
+    if (kind === "разбор") { evs = []; await trace(true); await act(); await trace(false); o["разбор"] = worst(evs); evs = null; console.log(`== ${tag} РАЗБОР ${name}: ${JSON.stringify(o["разбор"])}`); }
+    else if (kind === "ход") {
       await trace(true); await q("__s.go();0"); await act(); const s = await q("__s.stop()"); await trace(false);
       Object.assign(o, rough(s.fr, ax, way), walk(s, ax, mode !== "сразу"), { "пустых рядов": s.blank, "пустых картинок": s.wait, "нарисовано": cc.DrawFrame, "сорвано композитором": cc.DrawFrame ? cc.DroppedFrame : null, ...holes(s) });
     } else {
@@ -99,7 +108,7 @@ async function pass(mode, kind) {
 try {
   await until('[data-focus="nav-kino"]'); await L.send("Performance.enable"); await L.send("Network.enable"); await sleep(2000);
   const t = Date.now(), turn = Number(process.env.TURN || 0) % MODES.length, order = MODES.slice(turn).concat(MODES.slice(0, turn));
-  for (const mode of order) for (const kind of ["ход", "нагрузка"]) await pass(mode, kind);
+  for (const mode of order) for (const kind of ["ход", "нагрузка", "разбор"]) await pass(mode, kind);
   // Проверка самого замера: сдвиг ряда через transform на 10 px за кадр должен быть виден как 20 движений по 10, при неподвижном scrollTop.
   await place(10); const own = await q(`new Promise(done=>{__s.go();let i=0;const r=document.activeElement.closest(".kn-row");const f=()=>{if(++i>25){r.style.transform="";done(__s.stop().fr);return}if(i<=20)r.style.transform="translateY("+(-10*i)+"px)";requestAnimationFrame(f)};requestAnimationFrame(f)})`);
   console.log(`== ${tag} САМОПРОВЕРКА движения ${own.slice(1).map((x, i) => Math.round(x[1] - own[i][1])).join(" ")} | scrollTop изменился на ${own[own.length - 1][4] - own[0][4]}`);
@@ -108,6 +117,6 @@ try {
   console.log(`== ${tag} замер шёл ${Math.round((Date.now() - t) / 1000)} с, ошибок ${L.errors.length} ${L.errors[0] ?? ""}`);
   await L.shot(`${out.replace(".json", "")}-plavno.jpg`);
   // Память: шесть кругов по всем рядам, на каждом круге после покоя.
-  await place(1); for (let k = 0; k < 6; k++) { await hold("ArrowDown", 45, 90); await sleep(2500); await hold("ArrowUp", 40, 90); await sleep(3500); const m = await L.heap(); console.log(`== ${tag} ПАМЯТЬ круг ${k + 1}: ${m.mb} МБ, узлов ${m.nodes}, собрано рядов ${await q(`Array.prototype.filter.call(document.querySelectorAll(".kn-row"),r=>r.querySelector(".kn-card")).length`)}`); (R["память"] ??= []).push(m); await place(1); }
+  await place(1); for (let k = 0; k < 12; k++) { await hold("ArrowDown", 45, 90); await sleep(2500); await hold("ArrowUp", 40, 90); await sleep(3500); const m = await L.heap(); console.log(`== ${tag} ПАМЯТЬ круг ${k + 1}: ${m.mb} МБ, узлов ${m.nodes}, собрано рядов ${await q(`Array.prototype.filter.call(document.querySelectorAll(".kn-row"),r=>r.querySelector(".kn-card")).length`)}, в документе ${await q(`document.getElementsByTagName("*").length`)}`); (R["память"] ??= []).push(m); await place(1); }
 } catch (e) { console.log(tag, "ERR", e.stack); process.exitCode = 1; } finally { fs.writeFileSync(out, JSON.stringify(R)); ws.close(); await L.close(); }
 process.exit(process.exitCode ?? 0);

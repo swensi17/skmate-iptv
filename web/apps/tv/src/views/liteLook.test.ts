@@ -12,7 +12,7 @@ describe("the light look", () => {
     look("light"); expect(stillUrl("/a.jpg", false)).toContain("/w780/a.jpg");
   });
   it("keeps fewer rows made on a weak TV, and there too more than stand around the window", () => {
-    expect([keptOf(false), keptOf(true)]).toEqual([28, 14]);
+    expect([keptOf(false), keptOf(true)]).toEqual([32, 20]);
   });
   it("opens a phone's library on the row chosen before, or on the first one when that is empty", () => {
     const all = [{ id: "cont" }, { id: "top" }, { id: "g1" }];

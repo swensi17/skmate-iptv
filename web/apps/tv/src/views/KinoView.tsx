@@ -13,7 +13,8 @@ import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
 import { createRowKeeper } from "../state/rowKeeper";
-import { whenNear } from "../state/whenNear";
+import { createPictureTurn, PictureTurnContext } from "../state/pictureTurn";
+import { whenNear, whileNear } from "../state/whenNear";
 import { useGatedImage } from "./gatedImage";
 import { KinoGrid } from "./KinoGrid";
 import { kinoKeys } from "./kinoKeys";
@@ -113,7 +114,7 @@ const moreInside = (row: KinoRow): boolean => { const x = row.tube; if (!x) retu
 
 /** A row is made so far before the window comes to it. Made once it stays, up to so many: a weak TV keeps fewer (rowKeeper.ts). */
 const NEAR = 700;
-export const keptOf = (weak: boolean): number => (weak ? 14 : 28);
+export const keptOf = (weak: boolean): number => (weak ? 20 : 32);
 const kept = createRowKeeper(() => keptOf(weakDevice()));
 /** As a row comes near it gets the cards the window shows of it; the rest once ▲ ▼ are let go. */
 const SHOWN = 9;
@@ -127,6 +128,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
   const [near, setNear] = useState(p.near);
   const [whole, setWhole] = useState(p.near);
   const high = useRef(0);
+  const turn = useMemo(() => createPictureTurn(), []);
   useEffect(() => (near && !whole ? runGate.wait(() => setWhole(true)) : undefined), [near, whole]);
   const upTo = <T,>(all: readonly T[]) => (whole ? all : all.slice(0, SHOWN));
   useEffect(() => {
@@ -138,12 +140,13 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
       el.addEventListener(MAKE, make);
       return () => { stop(); el.removeEventListener(MAKE, make); };
     }
-    return page ? kept.add(el, page, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return false; high.current = el.offsetHeight; setNear(false); return true; }) : undefined;
+    const off = whileNear(el, page, NEAR, turn.set), out = page ? kept.add(el, page, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return false; high.current = el.offsetHeight; setNear(false); return true; }) : undefined;
+    return () => { off(); out?.(); };
   }, [near]);
   return (
     <section class={`kn-row ${LOOK[p.row.look]}`} data-row={p.row.id} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>
       <h3>{p.row.name}</h3>
-      <Strip id={p.row.id} name={p.row.name} full={near}>
+      <PictureTurnContext.Provider value={turn}><Strip id={p.row.id} name={p.row.name} full={near}>
         {!near ? null : "tiles" in p.row ? upTo(p.row.tiles).map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
           : upTo(p.row.items).map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
         {near && whole && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
@@ -153,7 +156,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
             </span>
           </button>
         ) : null}
-      </Strip>
+      </Strip></PictureTurnContext.Provider>
     </section>
   );
 }
