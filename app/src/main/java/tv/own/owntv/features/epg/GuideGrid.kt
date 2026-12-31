@@ -80,8 +80,9 @@ internal fun GuideGrid(
             .focusRequester(focus)
             .onFocusChanged { state.onFocus(it.isFocused); if (it.isFocused) keys.actions.onRow() }
             .onPreviewKeyEvent(keys::on)
-            .scrollable(scroll, Orientation.Vertical)
             .focusable()
+            // After the focus: it brings a focus part of its own, which never has the cursor.
+            .scrollable(scroll, Orientation.Vertical)
             .guidePointer(
                 onPick = { keys.onPress(it, focus, isHeld = false) },
                 onHold = { keys.onPress(it, focus, isHeld = true) },

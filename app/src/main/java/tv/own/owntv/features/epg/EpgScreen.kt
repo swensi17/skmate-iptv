@@ -63,6 +63,7 @@ import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.live.LiveCategories
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.live.guideRowIsChosen
 import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.features.shell.sideKey
@@ -615,7 +616,7 @@ fun EpgScreen(
                     // one at once. Over the full-screen player the picture is the channel being watched: moving
                     // through the rows must not change it — only OK does.
                     LaunchedEffect(effectivePreview, previewEnabled, grid.hasFocus, state.channels) {
-                        val isChosen = tv.own.owntv.features.live.guideRowIsChosen(overlay, !previewEnabled, grid.hasFocus)
+                        val isChosen = guideRowIsChosen(overlay, !previewEnabled, grid.hasFocus)
                         if (!isChosen) return@LaunchedEffect
                         val rest = if (effectivePreview) PREVIEW_DWELL_MS else CHANNEL_REST_MS
                         snapshotFlow { grid.channel }.collectLatest { ch ->

@@ -67,7 +67,8 @@ internal class GuideChannelPainter(
         val whole = look.texts.name.whole(name)
         val isCut = whole.size.width > room
         val over = if (isLit && isCut) marqueeMs(room.toInt(), whole.size.width, NAME_SPEED.toPx(), NAME_PASSES) else 0L
-        if (clock.ms < over) {
+        // Asked for the time only by the one line that runs: the rest are not drawn anew on its every step.
+        if (over > 0L && clock.ms < over) {
             clock.isLong = true
             runningName(whole, from, room, color)
         } else {
