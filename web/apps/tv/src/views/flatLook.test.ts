@@ -68,6 +68,14 @@ describe("words over a white picture", () => {
     }
     for (const sel of [".screen.vod .poster-year", ".screen.vod .poster-channel", ".sr-vod-title"]) expect(contrast(WHITE, over(BLACK, alpha(of("./screens.css", sel, "background")), WHITE))).toBeGreaterThanOrEqual(4.5);
   });
+  it("are read on the player's dark lists in the light theme", () => {
+    const both = ':root[data-theme="light"] .tp-in, :root[data-theme="light"] .tp-cats';
+    const page = hex(of("./player.css", ".tp-cats", "background") as string);
+    for (const name of ["--st-text", "--st-muted", "--st-dim", "--st-item", "--st-body", "--st-tag-text", "--st-accent"]) {
+      expect(contrast(hex(of("./player.css", both, name) as string), page), name).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(of("./player.css", ".tp-cats-head", "color")).toBe("var(--st-muted)");
+  });
   it("are read on the player's strip, the quiet ones too", () => {
     const strip = over(BLACK, alpha(of("./player.css", ".tb-col::before", "background")), WHITE);
     for (const sel of [".tb-line", ".tb-next", ".tb-tile-label", ".tb-about", ".tb-corner-date", ".tr-title"]) {
