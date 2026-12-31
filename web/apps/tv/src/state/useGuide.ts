@@ -18,6 +18,7 @@ import { dropOldBuilds } from "./otaStore";
 import { onGuideLeaves, roomHeld } from "./updateRoom";
 import { fileDrop, filePut, fileRead, SHORT_GUIDE } from "./localFiles";
 import { scoped } from "./scope";
+import { busy } from "../platform/smooth";
 import type { PlaylistEntry } from "./playlists";
 import type { Settings } from "./settings";
 
@@ -188,6 +189,7 @@ function mark(name: string): void {
 export function useGuide(channels: Channel[], active: PlaylistEntry | null, headerGuides: string[], settings: Settings, laterMin = 0) {
   const [data, setData] = useState<GuideData>(() => loadLegacy(active?.id ?? null).withShift(settings.epgOffsetMin));
   const [status, setStatus] = useState<GuideStatus>({ kind: "restoring" });
+  useEffect(() => (status.kind === "idle" ? undefined : busy("download")), [status.kind === "idle"]);
   const [outcomes, setOutcomes] = useState<SourceOutcome[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [restored, setRestored] = useState(false);

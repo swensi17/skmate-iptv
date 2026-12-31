@@ -6,6 +6,7 @@ import { playlistOpener } from "./guideTransport";
 import { fileDrop, fileGet, fileKeep, isLocal, localUrl, readPlaylistFile } from "./localFiles";
 import { desktop } from "./desktop";
 import { note } from "./journal";
+import { during } from "../platform/smooth";
 import { textOf } from "./textOf";
 import { printOf, samePrint, type TextPrint } from "./textPrint";
 import { saveHas } from "./films";
@@ -140,6 +141,7 @@ export function usePlaylists(every = -1) {
       setLoaded(true);
       return true;
     })();
+    void during("download", done);
     reading.current = { text, live, done, progressive };
     void done.then(() => { if (reading.current?.done === done) reading.current = null; });
     return done;
@@ -174,7 +176,7 @@ export function usePlaylists(every = -1) {
         const read = new Set<string>();
         /** One playlist's channels put in its place among the others; false when another choice was made meanwhile. */
         const take = async (p: PlaylistEntry, text: string): Promise<boolean> => {
-          const channels = await parseM3UChunked(text, { cancelled: () => !live });
+          const channels = await during("download", parseM3UChunked(text, { cancelled: () => !live }));
           if (!channels || !live) return false;
           const own = xtreamGuide(p.url);
           guides.set(p.id, own ? [...guidesInHeader(text), own] : guidesInHeader(text));
@@ -275,7 +277,7 @@ export function usePlaylists(every = -1) {
     // A Stalker portal is read by the Windows app, which hands back an ordinary M3U on this computer.
     const stalker = isStalker(active.url);
     const link = () => { const address = stalker ? (desktop()?.stalkerPlaylist(active.url) ?? Promise.resolve(null)) : Promise.resolve(active.url);
-    return address.then((u) => (u ? fetchPlaylist(u, playlistOpener()) : Promise.reject(new PlaylistError("network")))).then(
+    return address.then((u) => (u ? during("download", fetchPlaylist(u, playlistOpener())) : Promise.reject(new PlaylistError("network")))).then(
       (text) => {
         if (!live) return;
         fromLink = true;
