@@ -15,6 +15,7 @@ import tv.own.owntv.features.more.groupOfLine
 import tv.own.owntv.features.more.lineOfGroup
 import tv.own.owntv.features.more.lineOpens
 import tv.own.owntv.features.more.startOfLine
+import tv.own.owntv.features.settings.VIDEO_QUICK_ROWS
 import tv.own.owntv.features.shell.components.PEEK_REST_MS
 import tv.own.owntv.features.shell.components.RootRefs
 import tv.own.owntv.features.shell.components.SettingsGroup
@@ -76,6 +77,21 @@ class SettingsPeekTest {
         val rows = groupPeek(SettingsGroup.APP, emptyList()) { it != "device_mode" }.map { it.title }
         assertFalse(R.string.settings_device_mode in rows)
         assertEquals(emptyList<Int>(), groupPeek(SettingsGroup.APP, emptyList()) { false }.map { it.title })
+    }
+
+    @Test
+    fun `the player's rows are named in the order the page draws them`() {
+        val page = File("src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt").readText()
+            .substringAfter("            sections.forEach { section ->")
+        // Two rows are functions of their own and stand in the page by name.
+        val row = Regex("quickKey = \"(vp_\\w+)\"|(ChannelSpinnerRow|panelDwellRow)\\(")
+        val named = mapOf("ChannelSpinnerRow" to "vp_channel_spinner", "panelDwellRow" to "vp_panel_dwell")
+        val drawn = row.findAll(page).map { named[it.value.dropLast(1)] ?: it.groupValues[1] }.toList()
+        VIDEO_QUICK_ROWS.groupBy { it.section }.forEach { (section, rows) ->
+            val keys = rows.map { it.key }
+            // The last place counts: "switch on focus" stands in the live section too, listed under the channel list.
+            assertEquals("section $section", drawn.filter { it in keys }.asReversed().distinct().asReversed(), keys)
+        }
     }
 
     @Test

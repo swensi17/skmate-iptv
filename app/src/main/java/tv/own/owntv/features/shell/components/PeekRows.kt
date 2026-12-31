@@ -44,7 +44,7 @@ private fun recordingPeek(group: SettingsGroup): List<PeekRow> {
 
 private fun videoPeek(video: VideoGroup, heading: Boolean, shown: (String) -> Boolean): List<PeekRow> =
     video.parts.flatMap { (title, sections) ->
-        val rows = VIDEO_QUICK_ROWS.filter { it.section in sections && shown(it.key) }
+        val rows = sections.flatMap { part -> VIDEO_QUICK_ROWS.filter { it.section == part && shown(it.key) } }
             .map { PeekRow(it.icon, SETTING_TITLE[it.key] ?: it.titleRes) }
         if (heading && rows.isNotEmpty()) listOf(PeekRow(null, title)) + rows else rows
     }

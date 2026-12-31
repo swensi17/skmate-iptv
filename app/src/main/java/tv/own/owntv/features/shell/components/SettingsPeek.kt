@@ -142,7 +142,7 @@ private fun peekNote(extra: ExtraLine): String? = when (extra) {
 @Composable
 private fun peekRows(line: Int, settingsVm: SettingsViewModel): List<PeekRow> =
     when (val group = groupOfLine(line)?.let(SettingsGroup.entries::get)) {
-        null -> extraOfLine(line)?.let(::extraPeek).orEmpty()
+        null -> extraOfLine(line)?.let { extraPeek(it) }.orEmpty()
         SettingsGroup.PROFILE -> profilePeek()
         else -> sectionPeek(group, settingsVm)
     }
@@ -170,6 +170,7 @@ private fun sectionPeek(group: SettingsGroup, settingsVm: SettingsViewModel): Li
     }
 }
 
+@Composable
 private fun extraPeek(extra: ExtraLine): List<PeekRow> = when (extra) {
     ExtraLine.BACKUP -> listOf(
         PeekRow(OwnTVIcon.DOWNLOADS, R.string.more_backup_save_here),
