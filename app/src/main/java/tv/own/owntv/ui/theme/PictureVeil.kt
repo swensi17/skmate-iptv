@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 /**
@@ -22,10 +23,29 @@ internal fun veilOver(page: Color, ink: Color, least: Float): Color {
 internal fun worstUnder(veil: Color, ink: Color): Color =
     listOf(Color.White, Color.Black).map { veil.compositeOver(it) }.minBy { contrast(ink, it) }
 
-/** [veilOver] worked out once for a theme. */
+/** Each veil is worked out once while the app runs: the page of the next film takes a ready one. */
+internal class Veils(private val work: (Color, Color, Float) -> Color = ::veilOver) {
+    private val ready = ConcurrentHashMap<Triple<Color, Color, Float>, Color>()
+
+    fun of(page: Color, ink: Color, least: Float): Color {
+        val key = Triple(page, ink, least)
+        ready[key]?.let { return it }
+        // A theme has two or three; the bound is for a colour somebody may set in motion.
+        if (ready.size >= MANY) ready.clear()
+        return work(page, ink, least).also { ready[key] = it }
+    }
+
+    private companion object {
+        const val MANY = 32
+    }
+}
+
+private val veils = Veils()
+
+/** The veil over a picture: a plain colour, so nothing is painted for it when a page opens. */
 @Composable
 internal fun pictureVeil(page: Color, ink: Color, least: Float): Color =
-    remember(page, ink, least) { veilOver(page, ink, least) }
+    remember(page, ink, least) { veils.of(page, ink, least) }
 
 /** This colour as it reads on a picture under a [veil]; one that reads is left as it is. */
 @Composable

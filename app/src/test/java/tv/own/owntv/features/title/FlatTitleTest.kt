@@ -29,6 +29,7 @@ import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.ui.stage.Stage
 import tv.own.owntv.ui.stage.drawn
 import tv.own.owntv.ui.stage.isAt
+import tv.own.owntv.ui.stage.picturesDrawn
 import tv.own.owntv.ui.stage.plainPictures
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StagePalette
@@ -80,6 +81,14 @@ class FlatTitleTest {
 
     @Test
     fun `the veil is even in the light theme`() = evenVeil(StagePalette.Light)
+
+    @Test
+    fun `the page of a film paints no picture of its own as it opens`() {
+        open(StagePalette.Dark) {
+            TitleBackdrop("still", StagePalette.Dark.page, Shade.Wide, Modifier.size(1260.mpx, 700.mpx))
+        }
+        assertEquals("the still alone", 1, screen.picturesDrawn().size)
+    }
 
     @Test
     fun `the light look has a small clear picture in the corner`() {

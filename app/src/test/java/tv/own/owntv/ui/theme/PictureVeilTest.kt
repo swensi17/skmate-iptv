@@ -31,10 +31,23 @@ class PictureVeilTest {
     }
 
     @Test
+    fun `the next film takes the veil that is ready`() {
+        var worked = 0
+        val veils = Veils { page, ink, least -> veilOver(page, ink, least).also { worked++ } }
+        val seen = List(FILMS) { palettes.map { veils.of(it.page, it.body, 0.72f) } }
+        assertEquals(palettes.distinctBy { it.page to it.body }.size, worked)
+        assertEquals(palettes.map { veilOver(it.page, it.body, 0.72f) }, seen.last())
+    }
+
+    @Test
     fun `an accent is made to read under the veil`() {
         val theme = StagePalette.Dark
         val ground = worstUnder(veilOver(theme.page, theme.body, 0.6f), theme.body)
         assertTrue(contrast(SkMateBlue.legibleOn(ground), ground) >= TEXT_CONTRAST)
         assertEquals(theme.text, theme.text.legibleOn(ground))
+    }
+
+    private companion object {
+        const val FILMS = 5
     }
 }

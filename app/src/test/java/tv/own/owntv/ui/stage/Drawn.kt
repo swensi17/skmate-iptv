@@ -2,6 +2,8 @@ package tv.own.owntv.ui.stage
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
@@ -39,6 +41,25 @@ internal fun AndroidComposeTestRule<*, out ComponentActivity>.leaveTouch() {
 
 internal fun AndroidComposeTestRule<*, out ComponentActivity>.byTouch(): Boolean =
     activity.findViewById<View>(android.R.id.content).isInTouchMode
+
+/** The pictures the screen is drawn with: one more than was asked for is one worked out by the page itself. */
+internal fun AndroidComposeTestRule<*, out ComponentActivity>.picturesDrawn(): Set<Bitmap> {
+    waitForIdle()
+    val seen = mutableSetOf<Bitmap>()
+    return runOnIdle {
+        val content = activity.findViewById<View>(android.R.id.content)
+        val paper = Bitmap.createBitmap(content.width, content.height, Bitmap.Config.ARGB_8888)
+        content.draw(
+            object : Canvas(paper) {
+                override fun drawBitmap(bitmap: Bitmap, src: Rect?, dst: Rect, paint: Paint?) {
+                    seen += bitmap
+                    super.drawBitmap(bitmap, src, dst, paint)
+                }
+            },
+        )
+        seen
+    }
+}
 
 /** One pixel of the design is one of the screen. */
 @Composable
