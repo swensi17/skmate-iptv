@@ -41,6 +41,7 @@ import { UpdateDialog } from "./views/UpdateDialog";
 import { Festive, festiveSeason } from "./views/Festive";
 import { OLD_TV } from "./platform/oldTv";
 import { QrDialog } from "./views/QrDialog";
+import { RestoreLeft } from "./views/RestoreLeft";
 import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
@@ -1388,6 +1389,7 @@ export function App() {
       {update.dialog ? (
         <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} failed={update.failed} onInstall={update.press} onLater={update.later} />
       ) : null}
+      <RestoreLeft quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog} />
       <TelegramWelcome quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog && section === "live"} />
       <Presence show={pickingAvatar && !!me}>
         {(out) => (

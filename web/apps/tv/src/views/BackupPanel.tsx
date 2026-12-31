@@ -4,7 +4,7 @@ import { t } from "../i18n";
 import { desktop } from "../state/desktop";
 import { canSeal } from "../state/pairCrypto";
 import { buildBackup, parseBackup, restoreBackup } from "../state/backup";
-import { readCopy } from "../state/androidBackup";
+import { keepLeft, readCopy } from "../state/androidBackup";
 import { copyFault, copyTime, saveCopy, savedCopies, type SavedCopy } from "../state/savedCopies";
 import { loadFavorites } from "../state/favorites";
 import { loadHistory } from "../state/history";
@@ -83,11 +83,11 @@ export function BackupPanel({ playlists }: { playlists: number }) {
     setStatus({ text: t("sa_settings_backup_working") });
     const read = await readCopy(text, localStorage, password);
     if (read === "password" || read === "wrong") { setStatus(null); setLocked({ name, text, wrong: read === "wrong" }); return null; }
-    if (read && read.left > 0) note("backup", `android copy: ${read.left} playlists not usable here`);
     const backup = read?.copy;
     if (!backup) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
     const n = restoreBackup(backup, localStorage);
     if (n === 0) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
+    if (read) keepLeft(read.left);
     setStatus({ text: pl("sa_settings_backup_restored", n), ok: true });
     setTimeout(() => location.reload(), 900); // the restored profile, playlists and settings take effect from a clean start
     return null;

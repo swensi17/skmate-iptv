@@ -20,6 +20,22 @@ const obj = (v: unknown): Json => (v && typeof v === "object" && !Array.isArray(
 const list = (v: unknown): Json[] => (Array.isArray(v) ? v.map(obj) : []);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
+/** The playlists of a copy that cannot be used here, by name: Xtream logins whose password is not in it, and the rest. */
+export interface Left { xtream: string[]; other: string[] }
+
+/** Kept through the restart a restore ends with, until the viewer has read it. */
+const LEFT_KEY = "skmate.restoreLeft";
+export function keepLeft(left: Left, store: Pick<Storage, "setItem" | "removeItem"> = localStorage): void {
+  try { if (left.xtream.length + left.other.length > 0) store.setItem(LEFT_KEY, JSON.stringify(left)); else store.removeItem(LEFT_KEY); } catch { /* not said */ }
+}
+export function keptLeft(store: Pick<Storage, "getItem"> = localStorage): Left | null {
+  try {
+    const o = obj(JSON.parse(store.getItem(LEFT_KEY) ?? "null")), names = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+    const left = { xtream: names(o.xtream), other: names(o.other) };
+    return left.xtream.length + left.other.length > 0 ? left : null;
+  } catch { return null; }
+}
+
 /** What [readCopy] says of a copy that opens with a password alone; "wrong": not with this one. */
 export type Locked = "password" | "wrong";
 
@@ -90,14 +106,14 @@ export function copyLike(text: string): boolean {
  * The copy in [text]: this app's own JSON, the Android app's JSON, or its .own file as a data address. Null when it is
  * neither. [store] is what is here now: a copy of the Android app is put to it.
  */
-export async function readCopy(text: string, store: Pick<Storage, "length" | "key" | "getItem">, password?: string): Promise<{ copy: Backup; android: boolean; left: number } | Locked | null> {
+export async function readCopy(text: string, store: Pick<Storage, "length" | "key" | "getItem">, password?: string): Promise<{ copy: Backup; android: boolean; left: Left } | Locked | null> {
   const own = parseBackup(text);
-  if (own) return { copy: own, android: false, left: 0 };
+  if (own) return { copy: own, android: false, left: { xtream: [], other: [] } };
   try {
     const o = DATA.test(text) ? await jsonOf(bytesOf(text.slice(text.indexOf(",") + 1)), password) : obj(JSON.parse(text));
     if (o === null || typeof o === "string") return o;
     const again = parseBackup(JSON.stringify(o)); // this app's own copy under the other name
-    if (again) return { copy: again, android: false, left: 0 };
+    if (again) return { copy: again, android: false, left: { xtream: [], other: [] } };
     if (!isAndroid(o)) return null;
     const secrets = password && o.crypto ? await keyFrom(password, obj(o.crypto)) : null;
     const open = async (v: unknown): Promise<string | null> => {
@@ -118,7 +134,7 @@ function read<T>(items: Record<string, string>, key: string, none: T): T {
 }
 
 /** [o] put to [now], what this app keeps; [left]: the playlists that cannot be used here. */
-async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unknown) => Promise<string | null>): Promise<{ copy: Backup; left: number }> {
+async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unknown) => Promise<string | null>): Promise<{ copy: Backup; left: Left }> {
   const items = { ...now };
 
   // Profiles: the one of the same name here, the only one of each app is the same person, else a new one.
@@ -150,14 +166,23 @@ async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unkno
 
   // Playlists: those of each profile. The same address is the same playlist.
   const urls: Record<string, { name: string; url: string }> = {}, sources = list(o.sources);
-  let left = 0;
+  const left: Left = { xtream: [], other: [] }, linked = Array.isArray(o.links) ? list(o.links).map((l) => String(l.sourceId)) : null;
+  const owned: string[] = [];
+  for (const p of book) for (const x of read<{ list?: PlaylistEntry[] }>(items, of("skmate.playlists.v1", p.id), {}).list ?? []) if (x && typeof x.url === "string") owned.push(x.url);
   for (const s of sources) {
     const url = str(s.url), user = str(s.username);
     let to: string | null = null;
     if (s.type === "M3U") to = /^https?:/i.test(url.trim()) ? normalizeUrl(url) : null;
-    else if (s.type === "XTREAM") to = xtreamUrl(url, user, (await open(s.password)) ?? "");
+    else if (s.type === "XTREAM") {
+      const password = (await open(s.password)) ?? "";
+      // No password in the copy: the same login added here already has it.
+      const mine = password ? null : xtreamUrl(url, user, "-")?.split("&password=")[0];
+      to = mine ? owned.filter((x) => x.indexOf(`${mine}&password=`) === 0)[0] ?? null : xtreamUrl(url, user, password);
+      if (!to && mine) { if (!linked || linked.indexOf(String(s.id)) >= 0) left.xtream.push(str(s.name).trim() || nameFromUrl(url)); continue; }
+    }
     else if (s.type === "STALKER") to = stalkerSource(url, (await open(s.mac)) ?? "");
-    if (to) urls[String(s.id)] = { name: str(s.name).trim() || nameFromUrl(to), url: to }; else left++;
+    if (to) urls[String(s.id)] = { name: str(s.name).trim() || nameFromUrl(to), url: to };
+    else if (!linked || linked.indexOf(String(s.id)) >= 0) left.other.push(str(s.name).trim() || "?");
   }
   const links = Array.isArray(o.links) ? list(o.links) : sources.map((s) => ({ profileId: (people[0] as Json).id, sourceId: s.id }));
   /** The playlist here, by profile and number there. */
