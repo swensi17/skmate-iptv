@@ -474,9 +474,9 @@ fun OwnTVShell(
     // Current programme per channel for the in-player channel list overlay (small subtitle under each row).
     // Only resolved while the overlay is actually open. Keyed on the channel set so a zap-list change re-resolves.
     // Shares the Live list's resolved titles, so opening the overlay over a list already on screen
-    // asks for nothing, and only genuinely new channels cost a query.
+    // asks for nothing, and only genuinely new channels cost a query. The TV-box panel asks for its own rows.
     LaunchedEffect(showChannelList, zapChannels) {
-        if (showChannelList && zapChannels.size > 1) liveVm.ensureNowPlaying(zapChannels)
+        if (!TvBoxNav && showChannelList && zapChannels.size > 1) liveVm.ensureNowPlaying(zapChannels)
     }
     // Recently-watched channels for the right-hand history overlay — re-read each time it opens (and
     // after a zap, since tuning writes a new history row) so the newest channel is always on top.

@@ -3,11 +3,16 @@ package tv.own.owntv.features.shell.components
 import android.app.Application
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.requestFocus
 import androidx.test.platform.app.InstrumentationRegistry
 import java.lang.reflect.Proxy
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -18,6 +23,7 @@ import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.metadata.MetadataProvider
 import tv.own.owntv.core.metadata.ProgrammeArtLookup
@@ -37,13 +43,14 @@ class PanelStepTest {
 
     private val channels = CountedChannels()
     private val chosen = mutableListOf<Long>()
+    private val asked = mutableSetOf<Long>()
 
     @Before
     fun open() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
-        val asked = arrayOf(MetadataProvider::class.java)
-        val nobody = Proxy.newProxyInstance(javaClass.classLoader, asked) { _, _, _ -> null }
+        val shape = arrayOf(MetadataProvider::class.java)
+        val nobody = Proxy.newProxyInstance(javaClass.classLoader, shape) { _, _, _ -> null }
         startKoin {
             modules(
                 module {
@@ -58,12 +65,16 @@ class PanelStepTest {
         screen.mainClock.autoAdvance = false
         screen.setContent {
             Stage {
-                TvBoxChannelPanel(
-                    channels = channels, currentId = PLAYING, title = "All", nowProgrammes = emptyMap(),
-                    scheduleFor = { null }, playingGuide = null, onSelect = { chosen += it.id }, onDismiss = {},
-                )
+                CompositionLocalProvider(LocalOnAirAsk provides { asked += it.map(ChannelEntity::id) }) {
+                    TvBoxChannelPanel(
+                        channels = channels, currentId = PLAYING, title = "All", nowProgrammes = emptyMap(),
+                        scheduleFor = { null }, playingGuide = null, onSelect = { chosen += it.id }, onDismiss = {},
+                    )
+                }
             }
         }
+        pass()
+        screen.onAllNodes(hasClickAction() and hasText(channels[PLAYING.toInt() - 1].name))[0].requestFocus()
         pass()
     }
 
@@ -91,6 +102,7 @@ class PanelStepTest {
         repeat(count) { press(code) }
         assertEquals("the list gone through", 0, channels.walks)
         press(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertTrue("OK is not heard", chosen.isNotEmpty())
         return chosen.last()
     }
 
@@ -100,7 +112,15 @@ class PanelStepTest {
         assertEquals(PLAYING - 2, steps(KeyEvent.KEYCODE_DPAD_UP, 7))
     }
 
+    @Test
+    fun `only the rows near the screen are asked what is on`() {
+        val near = (PLAYING - 30)..(PLAYING + 30)
+        assertTrue("$asked", asked.containsAll(near.toList()))
+        assertTrue("${asked.size} rows", asked.size <= MOST_ROWS)
+    }
+
     private companion object {
+        const val MOST_ROWS = 600
         const val PLAYING = 12_000L
         const val REST = 400L
     }

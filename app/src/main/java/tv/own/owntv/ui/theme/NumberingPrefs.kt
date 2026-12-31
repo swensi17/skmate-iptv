@@ -47,8 +47,11 @@ object NumberingPrefs {
 
     /** [numbered], counted when the channel, its list or the setting changes and not whenever the screen is drawn. */
     @Composable
-    internal fun rememberNumbered(channel: ChannelEntity?, places: ChannelPlaces, key: LiveKey? = null): ChannelEntity? =
-        remember(channel, places, byPlace(key)) { numbered(channel, places, key) }
+    internal fun rememberNumbered(
+        channel: ChannelEntity?,
+        places: ChannelPlaces,
+        key: LiveKey? = null,
+    ): ChannelEntity? = remember(channel, places, byPlace(key)) { numbered(channel, places, key) }
 
     private const val FILE = "numbering"
     private const val KEY_PER_CATEGORY = "per_category"

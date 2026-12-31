@@ -154,6 +154,27 @@ internal val LocalRowPlaylists = androidx.compose.runtime.compositionLocalOf<Map
 internal val LocalChannelRowAction =
     androidx.compose.runtime.staticCompositionLocalOf { { _: RemoteShortcutAction, _: ChannelEntity -> false } }
 
+/** Asks what is on now for the rows given; the programmes come back with the others. */
+internal val LocalOnAirAsk =
+    androidx.compose.runtime.staticCompositionLocalOf<(List<ChannelEntity>) -> Unit> { {} }
+
+/**
+ * What is on now, asked for the rows near the screen, a block ahead of the remote both ways. For the whole list
+ * at once, twenty thousand channels were gone through and read as the panel opened over the picture.
+ */
+@Suppress("FunctionNaming")
+@Composable
+private fun OnAirNearby(list: androidx.compose.foundation.lazy.LazyListState, places: ChannelPlaces) {
+    val ask = LocalOnAirAsk.current
+    LaunchedEffect(list, places) {
+        val rows = places.channels
+        androidx.compose.runtime.snapshotFlow { list.firstVisibleItemIndex / ON_AIR_BLOCK }.collect { block ->
+            val from = ((block - 1) * ON_AIR_BLOCK).coerceIn(0, rows.size)
+            ask(rows.subList(from, ((block + 2) * ON_AIR_BLOCK).coerceAtMost(rows.size)))
+        }
+    }
+}
+
 /**
  * The TV-box player's channel panel (◀ for the category, ▶ for history): dark glass columns over the
  * picture, which shrinks into [TvBoxDock]. Left, the channels with what is on; in the middle, the guide
@@ -208,6 +229,7 @@ fun TvBoxChannelPanel(
     // screen gone through again on every step.
     val focusedRow = androidx.compose.runtime.rememberUpdatedState(focusedIndex)
     val listState = rememberLazyListState()
+    OnAirNearby(listState, places)
     val firstFocus = remember { FocusRequester() }
     val prefs = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val paging by prefs.chNavEnabled.collectAsStateWithLifecycle(true)
@@ -1442,6 +1464,7 @@ private const val LINE_GAP = 5
 private const val CHANNEL_ROW_GAP = 4
 
 private const val WRAP_ROWS_ABOVE = 3
+private const val ON_AIR_BLOCK = 100
 private const val WRAP_SETTLE_MS = 32L
 
 private const val PLAYING_MARK_ROOM = 46

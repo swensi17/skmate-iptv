@@ -5,9 +5,9 @@ import androidx.compose.runtime.remember
 import tv.own.owntv.core.database.entity.ChannelEntity
 
 /**
- * Where the channels of one list stand. A step goes to a neighbour of the channel asked about last, and a row that takes
- * the focus tells its own place ([at]), so the list is looked through only for a channel nobody has named a place for: once
- * as a list opens, not on every press. For the interface thread.
+ * Where the channels of one list stand. A step goes to a neighbour of the channel asked about last, and a row that
+ * takes the focus tells its own place ([at]), so the list is looked through only for a channel nobody has named
+ * a place for: once as a list opens, not on every press. For the interface thread.
  */
 internal class ChannelPlaces(val channels: List<ChannelEntity>) {
     private var near = 0
