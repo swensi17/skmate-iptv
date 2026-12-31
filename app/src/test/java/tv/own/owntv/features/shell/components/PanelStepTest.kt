@@ -64,6 +64,7 @@ class PanelStepTest {
         if (!NumberingPrefs.perCategory) NumberingPrefs.toggle()
         screen.mainClock.autoAdvance = false
         screen.setContent {
+            mode = androidx.compose.ui.platform.LocalInputModeManager.current
             Stage {
                 CompositionLocalProvider(LocalOnAirAsk provides { asked += it.map(ChannelEntity::id) }) {
                     TvBoxChannelPanel(
@@ -73,9 +74,15 @@ class PanelStepTest {
                 }
             }
         }
+        look("drawn")
+        repeat(6) { screen.mainClock.advanceTimeByFrame(); screen.waitForIdle(); look("frame $it") }
         pass()
-        screen.onAllNodes(hasClickAction() and hasText(channels[PLAYING.toInt() - 1].name))[0].requestFocus()
-        pass()
+        look("rest")
+        val row = screen.onAllNodes(hasClickAction() and hasText(channels[PLAYING.toInt() - 1].name))
+        said.append("rows=${row.fetchSemanticsNodes().map { it.config.toString().take(300) }}")
+        row[0].requestFocus()
+        look("asked")
+        repeat(30) { screen.mainClock.advanceTimeByFrame(); screen.waitForIdle(); look("after $it") }
     }
 
     @After
@@ -90,13 +97,14 @@ class PanelStepTest {
     }
 
     private val said = StringBuilder()
+    private var mode: androidx.compose.ui.input.InputModeManager? = null
     private operator fun StringBuilder.plusAssign(t: String) { append(t) }
 
     private fun look(at: String) {
         val on = screen.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes()
             .map { n -> n.config.toString().take(160) }
         val view = screen.activity.currentFocus
-        said.append("\n[$at] focus=$on view=$view touch=${view?.isInTouchMode} win=${screen.activity.hasWindowFocus()} walks=${channels.walks} chosen=$chosen\n")
+        said.append("\n[$at] focus=$on view=$view mode=${mode?.inputMode} touch=${screen.activity.window.decorView.isInTouchMode} win=${screen.activity.hasWindowFocus()} walks=${channels.walks} chosen=$chosen\n")
     }
 
     private fun press(code: Int) {

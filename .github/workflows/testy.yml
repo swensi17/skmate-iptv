@@ -13,5 +13,5 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v6
       - run: |
-          chmod +x gradlew; ./gradlew -q :app:testStandardDebugUnitTest --tests '*MoreScreenTest' --tests '*FlatBackdropTest' --tests '*PanelStepTest' -x verifyI18nLiterals > o.txt 2>&1 || true; tail -40 o.txt
-          cd app/build/test-results/testStandardDebugUnitTest; head -c 9000 *PanelStepTest.xml; for f in *MoreScreen*.xml *FlatBack*.xml; do head -c 1800 $f; done
+          chmod +x gradlew; ./gradlew -q :app:testStandardDebugUnitTest --tests '*PanelStepTest' -x verifyI18nLiterals > o.txt 2>&1 || true; tail -40 o.txt
+          cd app/build/test-results/testStandardDebugUnitTest; head -c 30000 *PanelStepTest.xml
