@@ -6,11 +6,23 @@ def ready():
     # Before the apk is compiled: the names of the compiled code stay in it.
     say('ndk',NDK); adb('push',NDK[0]+'/bin/android/x86_64/simpleperf',TOOL); sh(f'chmod 755 {TOOL}; setprop security.perf_harden 0; setprop dalvik.vm.dex2oat-flags --generate-mini-debug-info; echo 0 > /proc/sys/kernel/perf_event_paranoid; echo 100 > /proc/sys/kernel/perf_cpu_time_max_percent; echo 4000 > /proc/sys/kernel/perf_event_max_sample_rate'); say(sh(f'{TOOL} list sw'))
 OURS=re.compile(r'tv\.own\.')
+HOME={}
+def home(path):
+    # R8 moves functions into other classes; the report then names the class they were moved to and one letter.
+    if path not in HOME:
+        d=HOME[path]={}; c=''
+        for l in open(path,encoding='utf8',errors='replace'):
+            if l[0] not in ' #': c=l.split(' -> ')[0]
+            elif c.startswith('tv.own.') and ' -> ' in l:
+                m=re.match(r'\s+(?:\d+:\d+:)?\S+ (tv\.own\.[\w.$]+)\(.*\)\S* -> ([\w$]+)$',l.rstrip())
+                if m: d.setdefault(c+'.'+m[2],m[1])
+    return HOME[path]
+def named(path,n): return home(path).get(n.replace(' [DEDUPED]',''),n) if n.startswith('tv.own.') else n
 def stacks(v):
     r=subprocess.run(['python3',NDK[0]+'/report_sample.py','-i','perf.data','--proguard-mapping-file',f'a/{v}.map'],capture_output=True,text=True,errors='replace'); r.stderr and say(r.stderr[-600:]); out=[]; cur=None
     for l in r.stdout.splitlines():
         if l and not l[0].isspace(): cur=[]; out.append(cur)
-        elif l.strip() and cur is not None: m=re.match(r'\s+[0-9a-f]+ (.*) \((.*)\)$',l); m and cur.append((re.sub(r'\+0x[0-9a-f]+$','',m[1]),m[2]))
+        elif l.strip() and cur is not None: m=re.match(r'\s+[0-9a-f]+ (.*) \((.*)\)$',l); m and cur.append((named(f'a/{v}.map',re.sub(r'\+0x[0-9a-f]+$','',m[1])),m[2]))
     return [s for s in out if s]
 def prof(v,title,act,secs=1.0):
     p=pid(); q=subprocess.Popen(['adb','shell',f'{TOOL} record -t {p} -e cpu-clock -f 1000 --call-graph dwarf,16384 --duration 60 -o /data/local/tmp/perf.data'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT); time.sleep(2); a=threads(); act(); time.sleep(secs); b=threads(); sh('pkill -2 simpleperf'); o=q.communicate(timeout=90)[0].decode('utf8','replace'); adb('pull','/data/local/tmp/perf.data','.'); s=stacks(v); own=collections.Counter(); inc=collections.Counter(); first=collections.Counter()
@@ -31,7 +43,7 @@ def heads():
         if l and not l[0].isspace():
             if cur and cur[1]: yield cur
             cur=(re.sub(r'\s+\d+(/\d+)?\s.*','',l).split('\t')[0].strip(),[])
-        elif l.strip() and cur: m=re.match(r'\s+[0-9a-f]+ (.*) \((.*)\)$',l); m and cur[1].append((re.sub(r'\+0x[0-9a-f]+$','',m[1]),m[2]))
+        elif l.strip() and cur: m=re.match(r'\s+[0-9a-f]+ (.*) \((.*)\)$',l); m and cur[1].append((named(M_,re.sub(r'\+0x[0-9a-f]+$','',m[1])),m[2]))
     if cur and cur[1]: yield cur
 def kind(n): return 'main' if n.startswith(('uz.skmate','z.skmate')) else 'сборка мусора' if re.match('HeapTask|Finalizer|ReferenceQ',n) else 'отрисовка' if n.startswith('Render') else 'jit' if n.startswith('Jit') else 'работа' if re.match('quiet-refresh|DefaultDisp|arch_disk|pool|WM|Okio|fh6|OkHttp|Thread',n) else 'другое'
 def whole(v,title,act):
