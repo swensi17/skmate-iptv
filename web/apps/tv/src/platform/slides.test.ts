@@ -56,6 +56,7 @@ describe("what slides over the TV", () => {
     const pad = (name: string) => rules("../views/settings.css", (s) => s === `:root[data-layout="compact"] .st-sheet.cols > .${name}`).join("\n");
     expect(pad("set-sections")).toMatch(/width: 36%; max-width: 400px/);
     expect(pad("set-beside")).toMatch(/left: 36%/);
+    expect(rules("../views/settings.css", (s) => s === ':root[data-layout="compact"] .st-sheet.cols .st-line.open')[0]).toMatch(/background: var\(--st-marked\)/);
     for (const r of rules("../views/settings.css", (s) => /set-(sections|beside|peek)/.test(s))) expect(r).not.toMatch(/animation|transition|\bgap\b|inset/);
   });
   it("their arrow back is for a mouse and a finger only", () => {

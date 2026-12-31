@@ -400,6 +400,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 :root[data-layout="compact"] .st-sheet.cols > .set-sections { left: var(--safe-left); width: 36%; max-width: 400px; }
 :root[data-layout="compact"] .st-sheet.cols > .set-beside { left: 36%; right: var(--safe-right); max-width: 720px; }
 :root[data-layout="compact"] .st-sheet.cols .st-sheet-head > .st-sheet-title { line-height: 44px; }
+:root[data-layout="compact"] .st-sheet.cols .st-line.open { background: var(--st-marked); }
 @media (min-width: 1112px) { :root[data-layout="compact"] .st-sheet.cols > .set-beside { left: 400px; } }
 /* A section before it is opened: its rows as its page has them, nothing to land on. A mouse and a finger scroll it. */
 :root[data-input="mouse"] .set-peek-rows, :root[data-input="touch"] .set-peek-rows { overflow-x: hidden; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
