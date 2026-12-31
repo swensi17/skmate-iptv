@@ -6,4 +6,5 @@
     <string name="look_now_light">Most könnyű</string>
     <string name="look_now_full">Most teljes</string>
     <string name="motion_auto_short">Gyenge eszközön rövid, akadozáskor kikapcsol</string>
+    <string name="look_put_back">Visszaállt a szokásos megjelenés</string>
 </resources>

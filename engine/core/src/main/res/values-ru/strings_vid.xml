@@ -6,4 +6,5 @@
     <string name="look_now_light">Сейчас лёгкий</string>
     <string name="look_now_full">Сейчас полный</string>
     <string name="motion_auto_short">На слабой приставке короткие, при рывках выключены</string>
+    <string name="look_put_back">Вид возвращён к обычному</string>
 </resources>

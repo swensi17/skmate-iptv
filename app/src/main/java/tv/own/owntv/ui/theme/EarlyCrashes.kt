@@ -7,9 +7,9 @@ import android.os.SystemClock
 import java.io.File
 
 /**
- * Counts starts that ended in a crash within [EARLY_MS]. A look of the channel list that cannot be drawn is read again
- * at the next start and closes the app again, before the viewer can reach the setting: after [REPEATED] such starts in
- * a row the list goes back to its usual look ([ChannelViewPrefs]). A start that lived longer clears the count.
+ * Counts starts that ended in a crash within [EARLY_MS]. A look that cannot be drawn is read again at the next start and
+ * closes the app again, before the viewer can reach the setting: after [REPEATED] such starts in a row the usual look
+ * comes back ([LookReset]). A start that lived longer clears the count.
  */
 internal object EarlyCrashes {
     /** From `Application.onCreate`, once the crash recorder is in place. */

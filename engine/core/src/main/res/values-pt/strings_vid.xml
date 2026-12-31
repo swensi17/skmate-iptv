@@ -6,4 +6,5 @@
     <string name="look_now_light">Agora leve</string>
     <string name="look_now_full">Agora completa</string>
     <string name="motion_auto_short">Curtas em aparelho fraco, desligadas se travar</string>
+    <string name="look_put_back">A aparência voltou ao normal</string>
 </resources>

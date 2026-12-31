@@ -6,4 +6,5 @@
     <string name="look_now_light">現在は軽量</string>
     <string name="look_now_full">現在はフル</string>
     <string name="motion_auto_short">低性能の端末では短く、カクつくとオフ</string>
+    <string name="look_put_back">表示を通常の状態に戻しました</string>
 </resources>

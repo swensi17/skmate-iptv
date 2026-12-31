@@ -497,6 +497,10 @@ open class MainActivity : ComponentActivity() {
             return
         }
         resetLayoutOnQuickRelaunch()
+        if (tv.own.owntv.ui.theme.LookReset.afterCrashes(this, settings, uiSpec)) {
+            val told = getString(tv.own.owntv.R.string.look_put_back)
+            android.widget.Toast.makeText(this, told, android.widget.Toast.LENGTH_LONG).show()
+        }
         tv.own.owntv.ui.theme.MotionPrefs.init(this)
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
         tv.own.owntv.ui.theme.NumberingPrefs.init(this)

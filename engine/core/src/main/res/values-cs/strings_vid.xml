@@ -6,4 +6,5 @@
     <string name="look_now_light">Teď lehký</string>
     <string name="look_now_full">Teď plný</string>
     <string name="motion_auto_short">Na slabém zařízení krátké, při trhání vypnuté</string>
+    <string name="look_put_back">Vzhled je zpět na obvyklém</string>
 </resources>

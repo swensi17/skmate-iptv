@@ -6,4 +6,5 @@
     <string name="look_now_light">目前為輕量</string>
     <string name="look_now_full">目前為完整</string>
     <string name="motion_auto_short">效能弱的裝置上縮短，卡頓時關閉</string>
+    <string name="look_put_back">外觀已恢復為預設</string>
 </resources>

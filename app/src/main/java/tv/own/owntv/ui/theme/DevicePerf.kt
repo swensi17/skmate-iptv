@@ -22,8 +22,8 @@ object DevicePerf {
     /** Below this much memory the device is treated as weak. */
     private const val WEAK_MEMORY_BYTES = 3L * 1024 * 1024 * 1024
     private const val WEAK_CORES = 2
-    private const val FILE = "look"
-    private const val KEY_LOOK = "interface_look"
+    const val FILE = "look"
+    const val KEY_LOOK = "interface_look"
 
     @Volatile
     var weak: Boolean = false

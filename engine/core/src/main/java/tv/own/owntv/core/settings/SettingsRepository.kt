@@ -3344,6 +3344,14 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         oldPicture?.takeIf { it.isNotBlank() }?.let { runCatching { java.io.File(it).delete() } }
     }
 
+    /** Every choice of [UsualLook] back to its usual value; [keep] gets the ones it replaces, before they go. */
+    suspend fun putUsualLookBack(keep: (Map<String, Any>) -> Unit) {
+        context.dataStore.edit { prefs ->
+            keep(UsualLook.chosen(prefs))
+            UsualLook.putBack(prefs)
+        }
+    }
+
     /**
      * The phone app's start for a new user: the Stage background and glass on every surface
      * at [alphaPct]. Written only on a fresh install — no profile yet and neither glass nor background ever set —

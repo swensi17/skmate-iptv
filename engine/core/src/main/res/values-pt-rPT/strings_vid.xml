@@ -6,4 +6,5 @@
     <string name="look_now_light">Agora leve</string>
     <string name="look_now_full">Agora completo</string>
     <string name="motion_auto_short">Curtas numa box lenta, desligadas se houver soluços</string>
+    <string name="look_put_back">O aspeto voltou ao habitual</string>
 </resources>
