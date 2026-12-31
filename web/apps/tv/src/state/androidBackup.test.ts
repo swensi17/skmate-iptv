@@ -7,6 +7,7 @@ import { copyLike, keepLeft, keptLeft, readCopy, restoreCopy, unableWhy } from "
 import { buildBackup, restoreBackup } from "./backup";
 import { migrateFavorites } from "./favorites";
 import { hashPin } from "@skmate/core";
+import { loadPlace, savePlace } from "./place";
 import { isLocked, setPinHash } from "./scope";
 import { leftLines, pinless } from "../views/RestoreLeft";
 
@@ -116,6 +117,16 @@ describe("a backup of the Android app", () => {
     for (const text of [mine, own(strToU8(mine))]) expect(await good(text)).toEqual({ copy: JSON.parse(mine), android: false, left: { xtream: [], other: [], pin: [] } });
     for (const text of ["", "нет", "{}", '{"version":1}', own(new Uint8Array([1, 2, 3])), own(zipSync({ "a.txt": strToU8("x") })), own(zip(json()).slice(0, 200)), own(strToU8("OWNTVBK1"))]) expect(await readCopy(text, store(), "x"), text.slice(0, 60)).toBeNull();
   });
+  it("restarts on the channels, not in the settings, when something is left to say", () => {
+    vi.stubGlobal("sessionStorage", store());
+    savePlace({ section: "live", guideAsLive: false, sheet: "backup" });
+    keepLeft({ xtream: [], other: [], pin: [] }, store());
+    expect(loadPlace()?.sheet).toBe("backup"); // all came over: back where the viewer was
+    keepLeft({ xtream: ["A"], other: [], pin: [] }, store());
+    expect(loadPlace()).toBeNull();
+    vi.stubGlobal("sessionStorage", undefined);
+  });
+
   it("names what did not come after the restart, until it is read, and is silent when all came (#6655)", async () => {
     const o = json();
     o.links.push({ profileId: 3, sourceId: 14 });
