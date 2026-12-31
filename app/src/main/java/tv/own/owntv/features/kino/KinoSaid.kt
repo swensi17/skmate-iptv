@@ -81,7 +81,9 @@ internal fun wholeMinutes(seconds: Int): Int = (seconds / 60f).roundToInt().coer
 @Composable
 private fun clipDay(cameOut: String): String? {
     val locale = LocalConfiguration.current.locales[0]
-    return remember(cameOut, locale) { clipDay(cameOut, DateFormat.getBestDateTimePattern(locale, "yMMMMd"), locale) }
+    return remember(cameOut, locale) {
+        cameOut.ifEmpty { null }?.let { clipDay(it, DateFormat.getBestDateTimePattern(locale, "yMMMMd"), locale) }
+    }
 }
 
 /** "2026-12-29" by [pattern], without the Russian word for a year at its end. */

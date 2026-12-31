@@ -35,6 +35,17 @@ class KinoClipsTest {
     }
 
     @Test
+    fun `a month is worked out once for all its clips and anew in another language`() {
+        var asked = 0
+        val pattern = { asked++; "LLLL y" }
+        repeat(5) { assertEquals("март 2024", clipDateOnce("2024-03", russian, pattern)) }
+        assertEquals(1, asked)
+        assertEquals("March 2024", clipDateOnce("2024-03", Locale.ENGLISH, pattern))
+        assertNull(clipDateOnce("", russian, pattern))
+        assertEquals(2, asked)
+    }
+
+    @Test
     fun `the page of a clip has its day, whole minutes and the views in short`() {
         assertEquals("29 декабря 2026", clipDay("2026-12-29", "d MMMM y 'г'.", russian))
         assertEquals("December 29, 2026", clipDay("2026-12-29", "MMMM d, y", Locale.ENGLISH))

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -35,6 +34,7 @@ import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.ui.components.OwnTVAvatar
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.components.OwnTVIcon
 
@@ -80,7 +80,7 @@ fun ProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit, modifier: Mod
             Text(stringResource(R.string.profiles_gate_title), style = tv.own.owntv.ui.theme.stageText(54, 700), color = tv.own.owntv.ui.theme.StageColors.Text)
             Spacer(Modifier.height(48.mpx))
             // Centred while the profiles fit; a longer row scrolls, never running off the screen.
-            LazyRow(
+            StepRow(
                 horizontalArrangement = Arrangement.spacedBy(40.mpx, Alignment.CenterHorizontally),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 96.mpx, vertical = 16.mpx),
                 modifier = Modifier.fillMaxWidth().onFocusChanged { rowHasFocus = it.hasFocus }.focusGroup(),

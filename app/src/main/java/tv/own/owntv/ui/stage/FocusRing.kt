@@ -26,11 +26,13 @@ fun Modifier.chosenFocusRing(
     usual: Dp? = null,
 ): Modifier {
     val frame = LocalFocusFrame.current
-    val width = (frame?.width ?: usual).takeIf { focused } ?: return this
+    val width = frame?.width ?: usual ?: return this
     val color = frame?.color ?: plain ?: usualFrame(stageAccent.accent)
+    // There without focus too: a part that comes and goes between the others made the element lose the focus it had
+    // just been given, and the cursor went to and fro.
     return drawWithContent {
         drawContent()
-        drawInnerRing(color, width.toPx(), radius.toPx())
+        if (focused) drawInnerRing(color, width.toPx(), radius.toPx())
     }
 }
 

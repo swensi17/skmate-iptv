@@ -1,6 +1,7 @@
 package tv.own.owntv.features.profiles
 
 import androidx.compose.foundation.border
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.StageColors
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -159,7 +159,10 @@ internal fun ProfileEditorDialog(
         }
         tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.profiles_avatar).uppercase(), Modifier.padding(top = 18.mpx))
         val accent = stageAccent.accent
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.mpx), contentPadding = androidx.compose.foundation.layout.PaddingValues(6.mpx)) {
+        StepRow(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(6.mpx),
+            horizontalArrangement = Arrangement.spacedBy(14.mpx),
+        ) {
             items((0 until OwnTVAvatars.COUNT).toList()) { id ->
                 tv.own.owntv.ui.stage.StageSurface(
                     onClick = { avatarId = id },

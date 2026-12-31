@@ -35,14 +35,12 @@ class SoftShadeTest {
             val y = row / ROWS.toFloat()
             for (x in listOf(0f, 0.2f, 0.4f, 0.69f)) {
                 reads(theme, Shade.Film, x, y)
-                reads(theme, Shade.Show, x, y)
             }
             for (x in listOf(0f, 0.5f, 1f)) {
                 reads(theme, Shade.Wide, x, y)
                 reads(theme, Shade.Tall, x, y)
             }
         }
-        for (x in listOf(0.7f, 0.85f, 1f)) reads(theme, Shade.Show, x, CLOCK)
     }
 
     @Test
@@ -57,14 +55,18 @@ class SoftShadeTest {
     fun `its end is clear`() = palettes.forEach { theme ->
         near(0.1f, theme.shade(Shade.Film).at(1f, 0f))
         near(0.1f, theme.shade(Shade.Film).at(0.95f, 0.5f))
-        near(0.1f, theme.shade(Shade.Show).at(0.95f, 0.5f))
         near(0f, theme.shade(Shade.Side).at(0.5f, 0.5f))
+    }
+
+    @Test
+    fun `behind a show it is even, without a bright spot under the clock`() = palettes.forEach { theme ->
+        val shade = theme.shade(Shade.Wide)
+        for (x in listOf(0.5f, 0.75f, 1f)) for (y in listOf(0f, 0.3f, 0.5f)) near(shade.at(0.4f, 0f), shade.at(x, y))
     }
 
     private fun near(asked: Float, seen: Float) = assertEquals(asked, seen, 0.001f)
 
     private companion object {
         const val ROWS = 10
-        const val CLOCK = 0.15f
     }
 }

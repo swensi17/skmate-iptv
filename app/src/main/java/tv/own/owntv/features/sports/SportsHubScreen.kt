@@ -2,6 +2,7 @@ package tv.own.owntv.features.sports
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.stage.textExtra
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -217,7 +217,7 @@ fun SportsHubScreen(
             }
             if (!simple) item(key = "chips") {
                 val shownSports = if (showAllSports) followedSports else followedSports.take(SPORT_CHIPS)
-                LazyRow(
+                StepRow(
                     // Nothing above the chips takes focus; without this, focus search found the rail.
                     Modifier.padding(top = 24.mpx).focusRestorer().focusProperties { up = FocusRequester.Cancel }.focusGroup(),
                     contentPadding = PaddingValues(start = contentStart, end = 64.mpx),
@@ -238,7 +238,7 @@ fun SportsHubScreen(
 
             if (!simple && sportLeagues.size > 1) {
                 item(key = "leagues") {
-                    LazyRow(
+                    StepRow(
                         Modifier.padding(top = 12.mpx).focusRestorer().focusGroup(),
                         contentPadding = PaddingValues(start = contentStart, end = 64.mpx),
                         horizontalArrangement = Arrangement.spacedBy(12.mpx),
@@ -287,7 +287,7 @@ fun SportsHubScreen(
                 item(key = "live") {
                     Column {
                         RowHeader(contentStart, stringResource(R.string.sports_live_now), null, live = true)
-                        LazyRow(
+                        StepRow(
                             Modifier.focusRestorer().focusGroup(),
                             contentPadding = PaddingValues(start = contentStart, end = 64.mpx, top = 6.mpx, bottom = 6.mpx),
                             horizontalArrangement = Arrangement.spacedBy(18.mpx),
@@ -333,7 +333,7 @@ fun SportsHubScreen(
                         // A new filter starts the row at its first card, not where the old list was scrolled.
                         val soonState = androidx.compose.foundation.lazy.rememberLazyListState()
                         androidx.compose.runtime.LaunchedEffect(chips, leagues) { soonState.scrollToItem(0) }
-                        LazyRow(
+                        StepRow(
                             state = soonState,
                             modifier = Modifier.focusRestorer().focusGroup(),
                             contentPadding = PaddingValues(start = contentStart, end = 64.mpx, top = 6.mpx, bottom = 6.mpx),

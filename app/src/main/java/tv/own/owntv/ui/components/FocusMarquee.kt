@@ -14,6 +14,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -22,10 +23,11 @@ import tv.own.owntv.ui.theme.mpx
 /**
  * A line cut short scrolls to its end while its row has focus, so a long name is read on the TV
  * without opening anything. Idle rows keep their "…"; a line that fits does not move. It goes round [passes] times and
- * stands with its "…" again: without an end it kept the screen redrawn for as long as the remote lay still.
+ * stands with its "…" again: without an end it kept the screen redrawn for as long as the remote lay still. Under a
+ * window over the page, a film's or a menu's, it stands: nobody reads it there, and the page was redrawn for it.
  */
 fun Modifier.focusMarquee(focused: Boolean, passes: Int = PASSES): Modifier =
-    if (focused) composed { running(passes) } else this
+    if (focused) composed { if (LocalWindowInfo.current.isWindowFocused) running(passes) else Modifier } else this
 
 /** The line gives no word of its end, so that is reckoned from the way it goes. */
 @Composable
@@ -95,4 +97,3 @@ private const val SECOND_MS = 1_000
 /** The last frame of the way is shown before the line stands. */
 private const val END_MS = 100L
 private const val MARQUEE_DELAY_MS = 900
-

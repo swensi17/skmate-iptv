@@ -2,7 +2,6 @@
 
 package tv.own.owntv.features.kino
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,22 +14,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlinx.coroutines.flow.first
 import tv.own.owntv.R
 import tv.own.owntv.core.kino.KinoItem
@@ -107,26 +101,6 @@ internal fun BoxScope.ClipTime(film: KinoItem, style: TextStyle, edge: Dp, inner
     )
 }
 
-/** When a clip came out, under its name. */
-@Composable
-internal fun clipDate(film: KinoItem): String? {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(film.cameOut, locale) { clipDate(film.cameOut, DateFormat.getBestDateTimePattern(locale, "yLLLL"), locale) }
-}
-
-/** "2026-12" by [pattern], without the Russian word for a year at its end; an old clip has the year alone. */
-internal fun clipDate(cameOut: String, pattern: String, locale: Locale): String? {
-    val month = try {
-        SimpleDateFormat("yyyy-MM", Locale.ROOT).parse(cameOut)
-    } catch (_: ParseException) {
-        null
-    }
-    return if (month == null) cameOut.ifEmpty { null } else SimpleDateFormat(pattern.withoutYearWord(), locale).format(month)
-}
-
-internal fun String.withoutYearWord(): String = replace(YearWord, "")
-
-private val YearWord = Regex("""\s*'?г'?\.?'?$""")
 private const val SCREENS_AHEAD = 2
 private const val ALL = 28
 private const val ALL_NUMBER = 22

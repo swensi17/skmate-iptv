@@ -33,7 +33,9 @@ fun Map<String, KinoTubePages.Had>.tubeOf(tubes: List<KinoTube>, film: KinoItem,
 /** Of the clips [all] of a channel those around [key]: the ones that came out before it, then the newer ones. */
 fun clipsAround(all: List<KinoItem>, key: String): List<KinoItem> {
     val at = all.indexOfFirst { it.key == key }
-    return (all.drop(at + 1) + all.take(at.coerceAtLeast(0))).take(AROUND)
+    // A channel may have thousands: they are not copied for the twenty that are shown.
+    val before = all.subList(at + 1, all.size).take(AROUND)
+    return before + all.subList(0, at.coerceAtLeast(0)).take(AROUND - before.size)
 }
 
 private val AddedKey = Regex("x[0-9a-f]{10}")
