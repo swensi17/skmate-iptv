@@ -8,8 +8,10 @@ var B=${JSON.stringify(B)},re=function(u){u=String(u&&u.url||u);if(/nutrokstore/
 if(window.fetch){var of=window.fetch;window.fetch=function(u,o){return of.call(window,re(u)===String(u&&u.url||u)?u:re(u),o)}}var op=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(a,u){arguments[1]=re(u);return op.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{configurable:true,enumerable:true,get:d.get,set:function(u){d.set.call(this,re(u))}});var sa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){return sa.call(this,k,this.tagName==="IMG"&&k==="src"?re(v):v)};
 var p=window.__p={list:0,run:0,fr:[],a:null,w:[],errs:[]};window.addEventListener("error",function(e){p.errs.push(String(e.message))});
+${/noworker/.test(process.env.VAR || "") ? "window.Worker=undefined;" : ""}
 try{var W=window.Worker;if(W){var P=function(u,o){var w=o?new W(u,o):new W(u);p.w.push("создан");w.addEventListener("error",function(e){p.w.push("ошибка: "+e.message)});return w};P.prototype=W.prototype;window.Worker=P}}catch(e){}
 var born=function(){if(document.querySelector('[data-focus^="ch-"]')){p.list=performance.now();return}requestAnimationFrame(born)};requestAnimationFrame(born);
+p.metka=function metka(){var t=Date.now();while(Date.now()-t<60);return t};
 p.go=function(){var id=++p.run,last=0;p.fr=[];var f=function(t){if(id!==p.run)return;if(last)p.fr.push(t-last);last=t;requestAnimationFrame(f)};requestAnimationFrame(f);return 0};
 p.stop=function(){p.run++;return p.fr};
 p.arm=function(js){var a=p.a={key:0,first:0,done:0,dirty:false,off:false},ok=js?new Function("return ("+js+")"):null,ch=new MessageChannel(),q=[];
@@ -55,8 +57,20 @@ const part = async (name, f) => { const t = Date.now(); try { await f(); } catch
 const again = async (js = "0") => { await q(js); await L.send("Page.navigate", { url: "about:blank" }); await sleep(500); await L.send("Page.navigate", { url: B + "/" }); };
 const live = async () => { await nav("live", has(CH)); await sleep(400); await q(`(document.querySelector('.home-rows ${CH}')||document.querySelector('${CH}')).focus();0`); await sleep(500); };
 const FILMS = `Array.prototype.slice.call(document.querySelectorAll('.kn-row .kn-card')).filter(function(e){var f=e.getAttribute("data-focus")||"",b=e.getBoundingClientRect();return !/^kn-(f-|search|studios|genres|years|places)/.test(f)&&!/kn-f|kn-all|kn-s|kn-c/.test(e.className)&&b.top>150&&b.bottom<1080&&b.left>0&&b.right<1900})`;
+/** Память вкладки, МБ: сейчас и наибольшая за прогон. */
+const ram = () => { let now = 0, top = 0; for (const [p, r] of procs()) if (r) try { const x = fs.readFileSync(`/proc/${p}/status`, "utf8"), g = (k) => +(new RegExp(k + ":\\s+(\\d+)").exec(x)?.[1] ?? 0) / 1024; now = Math.max(now, Math.round(g("VmRSS"))); top = Math.max(top, Math.round(g("VmHWM"))); } catch {} return { now, top }; };
 try {
   await until(has(CH), "список каналов", 120000);
+  if (process.env.GID) { // только первый запуск и гид: GID=1 без кнопок, GID=2 с нажатиями, пока гид читается
+    const t = Date.now(); R["до списка"] = Math.round(await q("__p.list")); while (!L.n.gid.length && Date.now() - t < 60000) await sleep(100); const c0 = cpu(), g = Date.now(); R["память до гида, МБ"] = ram().now;
+    let metka = 0; if (process.env.PROF) { await L.send("Profiler.enable"); await L.send("Profiler.setSamplingInterval", { interval: 1000 }); await L.send("Profiler.start"); metka = await q("__p.metka()"); }
+    if (process.env.GID === "2") { await q(`document.querySelector('${CH}').focus();0`); while (Date.now() - g < 30000) { const w = Date.now(), r = await press("ArrowDown", "кнопка", null, 1000, 8000); add("когда", [w, r[0]]); }
+      const h = await q(`(function(){var a=performance.getEntriesByType("resource").filter(function(e){return /\\/hls[-.]/.test(e.name)})[0];return a?performance.timing.navigationStart+a.responseEnd:0})()`); R["плеер загружен, от первой кнопки"] = h ? Math.round(h - R["когда"][0][0]) : null;
+      const hit = ([w, ms]) => h && h > w - 400 && h < w + ms; R["кнопка, худшая без плеера"] = Math.max(...R["когда"].filter((x) => !hit(x)).map((x) => x[1])); R["кнопка с плеером"] = R["когда"].filter(hit).map((x) => x[1])[0] ?? null; R["кнопок дольше 200"] = R["кнопка"].filter((x) => x > 200).length; }
+    if (metka) { const r = await L.send("Profiler.stop"); fs.writeFileSync(`prof-${tag}.json`, JSON.stringify({ metka, gid: g, press: R["когда"], profile: r.profile })); }
+    await quiet(9500, 200000); const c = cpu(), m = ram(); R["главный, мс"] = c.main - c0.main; R["весь Chrome, мс"] = c.all - c0.all; R["гид готов за, мс"] = Date.now() - g - 9500; R["память после, МБ"] = m.now; R["память наибольшая, МБ"] = m.top; R.worker = await q("__p.w"); R["с передачей"] = await q(`document.querySelectorAll('${CH}').length`); await L.shot(`${tag}.jpg`);
+    if (R["кнопка"]) { const a = R["кнопка"].slice().sort((x, y) => x - y); R["кнопка, медиана"] = a[a.length >> 1]; R["кнопка, худшая"] = a[a.length - 1]; } console.log(`== ${tag} ${JSON.stringify(R)}`); fs.writeFileSync(out, JSON.stringify(R)); clearInterval(pins); for (const b of brakes) b.kill(); try { execFileSync("sudo", ["pkill", "-x", "tormoz"]); } catch {} await L.close(); process.exit(0);
+  }
   if (MEM) {
     const said = async (m) => { const h = await L.heap(); add("память", [m, h.mb, h.nodes]); console.log(`== ${tag} ${m} мин: ${h.mb} МБ, узлов ${h.nodes}`); }; await sleep(25000);
     const hold = async (k, n) => { for (let i = 0; i < n; i++) { void L.down(k, i > 0); await sleep(80); } await L.up(k); await sleep(400); }; const t0 = Date.now(); let next = 0, rounds = 0;
