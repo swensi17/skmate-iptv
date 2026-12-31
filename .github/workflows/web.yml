@@ -24,3 +24,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: kopiya, path: "web/*.jpg" }
+  kursor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { v: [ "kopiya:0dd42aa7a8c9315e65e0753a8aac7bcfad1fd875", "vid:83a480b62a3a62ccff4748fb370bfad1a8d3d861" ] } }
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: курсор после перезапуска
+        run: |
+          v="${{ matrix.v }}"; n=${v%%:*}; cp -r proba /tmp/proba; git checkout -q -f ${v##*:}; mkdir -p proba; cp /tmp/proba/* proba/; npm ci > /dev/null; echo x > /tmp/clip.mp4; export CLIP=/tmp/clip.mp4; r=0
+          npm run build > /tmp/b1.log 2>&1 && npm run build:old > /tmp/b2.log 2>&1 || { tail -30 /tmp/b1.log /tmp/b2.log; exit 1; }
+          for d in dist dist-old; do timeout 900 node proba/kursor.mjs apps/tv/$d $n-$d || r=1; done; exit $r
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "kursor-${{ strategy.job-index }}", path: "web/*.jpg" }
