@@ -66,6 +66,7 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.guideRowIsChosen
 import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.live.liveEpgShiftLabel
+import tv.own.owntv.features.live.rememberPlaces
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
@@ -187,7 +188,8 @@ fun EpgScreen(
     val categoryKey: LiveKey? = if (liveMode) liveKey.takeUnless { it == LiveKey.All } else categoryFilter
     // The numbers are those of the channel list: places in the group shown, when that is what the settings say.
     val byPlace = NumberingPrefs.byPlace(categoryKey)
-    val numbered = { ch: ChannelEntity? -> NumberingPrefs.numbered(ch, state.channels, categoryKey) }
+    val channelPlaces = rememberPlaces(state.channels)
+    val numbered = { ch: ChannelEntity? -> NumberingPrefs.numbered(ch, channelPlaces, categoryKey) }
     // The guide over the player borrows the section's filter: given back on the way out.
     if (overlay) {
         androidx.compose.runtime.DisposableEffect(Unit) {

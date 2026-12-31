@@ -73,12 +73,14 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.settings.RemoteShortcutAction
+import tv.own.owntv.features.live.ChannelPlaces
 import tv.own.owntv.features.live.LocalChosenRowHeight
 import tv.own.owntv.features.live.LogoCell
 import tv.own.owntv.features.live.channelRowHeight
 import tv.own.owntv.features.live.channelRowScale
 import tv.own.owntv.features.live.channelRowType
 import tv.own.owntv.features.live.chosenRowHeight
+import tv.own.owntv.features.live.rememberPlaces
 import tv.own.owntv.features.live.rowMark
 import tv.own.owntv.features.live.rowMarkPlace
 import tv.own.owntv.features.live.tableRule
@@ -134,16 +136,15 @@ internal fun panelPictureShift(threeColumns: Boolean): Int = if (threeColumns) C
  * place; another list goes to the playing channel, else to its start: what was watched last does not move it.
  */
 internal fun panelFallbackIndex(
-    old: List<Long>,
-    new: List<Long>,
+    old: ChannelPlaces,
+    new: ChannelPlaces,
     lastIndex: Int,
     playingId: Long?,
 ): Int {
-    val sameList = old != new && kotlin.math.abs(old.size - new.size) <= 1 &&
-        listOf(lastIndex + 1, lastIndex - 1).any { i -> old.getOrNull(i)?.let { it in new } == true }
-    val target = playingId?.takeIf { it in new }
-    val index = if (sameList) lastIndex else target?.let { new.indexOf(it) } ?: 0
-    return index.coerceIn(0, maxOf(new.lastIndex, 0))
+    val sameList = old !== new && kotlin.math.abs(old.channels.size - new.channels.size) <= 1 &&
+        listOf(lastIndex + 1, lastIndex - 1).any { i -> old.channels.getOrNull(i)?.let { it.id in new } == true }
+    val index = if (sameList) lastIndex else new.of(playingId)
+    return index.coerceIn(0, maxOf(new.channels.lastIndex, 0))
 }
 
 /** The playlists' names by their ids, said in the rows while the list holds channels of more than one. */
@@ -152,6 +153,27 @@ internal val LocalRowPlaylists = androidx.compose.runtime.compositionLocalOf<Map
 /** A remote's key with a job for the channel under the cursor; false where the panel has no such job. */
 internal val LocalChannelRowAction =
     androidx.compose.runtime.staticCompositionLocalOf { { _: RemoteShortcutAction, _: ChannelEntity -> false } }
+
+/** Asks what is on now for the rows given; the programmes come back with the others. */
+internal val LocalOnAirAsk =
+    androidx.compose.runtime.staticCompositionLocalOf<(List<ChannelEntity>) -> Unit> { {} }
+
+/**
+ * What is on now, asked for the rows near the screen, a block ahead of the remote both ways. For the whole list
+ * at once, twenty thousand channels were gone through and read as the panel opened over the picture.
+ */
+@Suppress("FunctionNaming")
+@Composable
+private fun OnAirNearby(list: androidx.compose.foundation.lazy.LazyListState, places: ChannelPlaces) {
+    val ask = LocalOnAirAsk.current
+    LaunchedEffect(list, places) {
+        val rows = places.channels
+        androidx.compose.runtime.snapshotFlow { list.firstVisibleItemIndex / ON_AIR_BLOCK }.collect { block ->
+            val from = ((block - 1) * ON_AIR_BLOCK).coerceIn(0, rows.size)
+            ask(rows.subList(from, ((block + 2) * ON_AIR_BLOCK).coerceAtMost(rows.size)))
+        }
+    }
+}
 
 /**
  * The TV-box player's channel panel (◀ for the category, ▶ for history): dark glass columns over the
@@ -190,27 +212,24 @@ fun TvBoxChannelPanel(
     val c = tvBoxPanelColors()
     val Soft = c.soft
     val Faint = c.faint
-    val playingIndex = remember(channels, currentId) { channels.indexOfFirst { it.id == currentId } }
+    val places = rememberPlaces(channels)
+    val playingIndex = remember(places, currentId) { places.of(currentId) }
     // Focus is kept by channel, not by row: previewing a channel can rebuild the list around it, and a
     // row number would then point at another channel.
     var focusedId by remember { mutableStateOf(currentId) }
     // A channel hidden or taken out of the list: the remote stays where it was, on the neighbour that moved up.
     // Another category's list starts on the playing channel, else at the top.
     var lastIndex by remember { mutableStateOf(0) }
-    val shownList = remember { arrayOf(channels) }
-    val focusedIndex = remember(channels, focusedId) {
-        val found = channels.indexOfFirst { it.id == focusedId }
-        if (found >= 0) {
-            found
-        } else {
-            panelFallbackIndex(shownList[0].map { it.id }, channels.map { it.id }, lastIndex, currentId)
-        }
+    val shownList = remember { arrayOf(places) }
+    val focusedIndex = remember(places, focusedId) {
+        places.of(focusedId).takeIf { it >= 0 } ?: panelFallbackIndex(shownList[0], places, lastIndex, currentId)
     }
-    androidx.compose.runtime.SideEffect { lastIndex = focusedIndex; shownList[0] = channels }
+    androidx.compose.runtime.SideEffect { lastIndex = focusedIndex; shownList[0] = places }
     // For the rows: each asks only whether it is this one. The number itself, taken into the list, had every row on
     // screen gone through again on every step.
     val focusedRow = androidx.compose.runtime.rememberUpdatedState(focusedIndex)
     val listState = rememberLazyListState()
+    OnAirNearby(listState, places)
     val firstFocus = remember { FocusRequester() }
     val prefs = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val paging by prefs.chNavEnabled.collectAsStateWithLifecycle(true)
@@ -234,13 +253,13 @@ fun TvBoxChannelPanel(
     // Back from a channel's menu: that channel, wherever it stands now.
     val menuOpen = remember { booleanArrayOf(false) }
     LaunchedEffect(active) {
-        if (active && !menuOpen[0] && channels.any { it.id == currentId }) focusedId = currentId
+        if (active && !menuOpen[0] && currentId in places) focusedId = currentId
         if (active) menuOpen[0] = false
     }
     LaunchedEffect(channels, active, tv.own.owntv.ui.theme.ChannelViewPrefs.rows) {
         // Only scroll when the focused row is off screen: the list re-emits as programmes load.
         // A list that no longer holds the focused channel is another one: its rows on screen say nothing.
-        val visible = channels.any { it.id == focusedId } &&
+        val visible = focusedId in places &&
             listState.layoutInfo.visibleItemsInfo.any { it.index == focusedIndex }
         if (!visible) runCatching { listState.scrollToItem((focusedIndex - 3).coerceAtLeast(0)) }
         if (!active || look?.isHere == true) return@LaunchedEffect
@@ -443,6 +462,7 @@ fun TvBoxChannelPanel(
                             },
                             onJump = {
                                 pagedTop[0] = listState.pageView().firstAfter(lastIndex, it)
+                                places.at(it)
                                 focusedId = channels[it].id
                                 wrapTick++
                             },
@@ -463,7 +483,9 @@ fun TvBoxChannelPanel(
                             // The list's ends are walls: never out of it into the programme or the picture.
                             // Looping lists: one press goes to the far end. Else, and with ▲ held, the button is above.
                             if (cyclic && channels.size > 1 && e.nativeKeyEvent.repeatCount == 0) {
-                                focusedId = channels[if (e.key == Key.DirectionDown) 0 else channels.lastIndex].id
+                                val end = if (e.key == Key.DirectionDown) 0 else channels.lastIndex
+                                places.at(end)
+                                focusedId = channels[end].id
                                 wrapTick++
                             } else if (e.key == Key.DirectionUp) {
                                 runCatching { look?.button?.requestFocus() }
@@ -505,7 +527,7 @@ fun TvBoxChannelPanel(
                         val isFocused by remember(ch.id) { derivedStateOf { focusedId == ch.id } }
                         val takesFocus by remember(index) { derivedStateOf { focusedRow.value == index } }
                         val isLit by remember(ch.id) { derivedStateOf { sideFor?.id == ch.id } }
-                        val onFocus = remember(ch.id) { { focusedId = ch.id } }
+                        val onFocus = remember(places, index, ch.id) { { places.at(index); focusedId = ch.id } }
                         ChannelLine(
                             channel = if (tv.own.owntv.ui.theme.NumberingPrefs.perCategory) {
                                 ch.copy(number = index + 1)
@@ -549,7 +571,7 @@ fun TvBoxChannelPanel(
                 .width(dockW).fillMaxHeight(),
         ) {
             val head = shown
-            val numberedHead = head?.let { tv.own.owntv.ui.theme.NumberingPrefs.numbered(it, channels) ?: it }
+            val numberedHead = tv.own.owntv.ui.theme.NumberingPrefs.rememberNumbered(head, places)
             // The guide is open on the left: no second schedule here, only the channel, a larger poster with what it
             // is about, and what is on now.
             if (head != null && sideFor != null) {
@@ -1442,6 +1464,7 @@ private const val LINE_GAP = 5
 private const val CHANNEL_ROW_GAP = 4
 
 private const val WRAP_ROWS_ABOVE = 3
+private const val ON_AIR_BLOCK = 100
 private const val WRAP_SETTLE_MS = 32L
 
 private const val PLAYING_MARK_ROOM = 46

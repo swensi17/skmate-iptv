@@ -2021,6 +2021,7 @@
 1	regex	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	(Кинопоиск|КиноПоиск|IMDb|IMDB)\\s*:?\\s*\\[?\\s*(\\d{1,2}(?:[.,]\\d)?)(?![\\d.,]*\\d)\\s*(?:/\\s*10)?\\s*\\]?\\.?
 2	regex	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	.
 1	regex	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	:
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	FunctionNaming
 1	regex	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	I
 2	regex	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	IMDb
 1	regex	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	\\s{2,}

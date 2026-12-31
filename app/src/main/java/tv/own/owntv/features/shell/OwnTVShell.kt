@@ -474,9 +474,9 @@ fun OwnTVShell(
     // Current programme per channel for the in-player channel list overlay (small subtitle under each row).
     // Only resolved while the overlay is actually open. Keyed on the channel set so a zap-list change re-resolves.
     // Shares the Live list's resolved titles, so opening the overlay over a list already on screen
-    // asks for nothing, and only genuinely new channels cost a query.
+    // asks for nothing, and only genuinely new channels cost a query. The TV-box panel asks for its own rows.
     LaunchedEffect(showChannelList, zapChannels) {
-        if (showChannelList && zapChannels.size > 1) liveVm.ensureNowPlaying(zapChannels)
+        if (!TvBoxNav && showChannelList && zapChannels.size > 1) liveVm.ensureNowPlaying(zapChannels)
     }
     // Recently-watched channels for the right-hand history overlay — re-read each time it opens (and
     // after a zap, since tuning writes a new history row) so the newest channel is always on top.
@@ -2647,7 +2647,9 @@ fun OwnTVShell(
                             val shownEpg = tv.own.owntv.features.live.archiveOrLiveGuide(offset, archiveEpg, epg, clock)
                             androidx.compose.foundation.layout.Box(Modifier.sduiZone("info")) {
                             tv.own.owntv.features.shell.components.TvBoxPlayerInfo(
-                                tv.own.owntv.ui.theme.NumberingPrefs.numbered(previewChannel, zapChannels, zapListKey),
+                                tv.own.owntv.ui.theme.NumberingPrefs.rememberNumbered(
+                                    previewChannel, tv.own.owntv.features.live.rememberPlaces(zapChannels), zapListKey,
+                                ),
                                 shownEpg, offset, clock,
                             )
                             }
@@ -2780,7 +2782,9 @@ fun OwnTVShell(
                         // First Left — the channels of the current category. A browsed-to category may
                         // hold a single channel, so this renders for any non-empty list.
                         tv.own.owntv.features.shell.components.ChannelListOverlay(
-                            channels = tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, zapListKey),
+                            channels = remember(zapChannels, zapListKey) {
+                                tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, zapListKey)
+                            },
                             currentId = previewChannel?.id,
                             nowProgrammes = overlayProgrammes,
                             favoriteIds = overlayFavoriteIds,

@@ -32,6 +32,7 @@ import tv.own.owntv.features.live.headerLabel
 import tv.own.owntv.features.live.rememberListLook
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.shell.components.LocalChannelRowAction
+import tv.own.owntv.features.shell.components.LocalOnAirAsk
 import tv.own.owntv.features.shell.components.LocalPanelLook
 import tv.own.owntv.features.shell.components.LocalRowPlaylists
 import tv.own.owntv.features.shell.components.PanelLook
@@ -150,6 +151,7 @@ internal fun TvBoxPlayerPanels(
             LocalChannelRowAction provides remember(liveVm) { starKey(liveVm) },
             LocalRowPlaylists provides rowPlaylists(liveVm, zapChannels),
             LocalPanelLook provides look,
+            LocalOnAirAsk provides remember(liveVm) { { rows -> liveVm.ensureNowPlaying(rows) } },
         ) {
         TvBoxChannelPanel(
             channels = remember(zapChannels, categoryKey) {
