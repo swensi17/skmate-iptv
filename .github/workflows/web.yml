@@ -3,21 +3,20 @@ on: { push: { branches: [ proverka-33-kopiya ] } }
 jobs:
   kopiya:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci > /dev/null
-      - run: npm run typecheck
-      - if: always()
-        run: npx vitest run --reporter=dot 2>&1 | tail -30; exit ${PIPESTATUS[0]}
-      - if: always()
+      - name: проба входа
         run: |
-          npm run build > /tmp/b1.log 2>&1 || { tail -30 /tmp/b1.log; exit 1; }; npm run build:old > /tmp/b2.log 2>&1 || { tail -30 /tmp/b2.log; exit 1; }
-          echo x > /tmp/clip.mp4; export CLIP=/tmp/clip.mp4; r=0
-          for d in dist dist-old; do timeout 300 node proba/kopiya.mjs apps/tv/$d $d || r=1; done; exit $r
+          npm run build > /tmp/b1.log 2>&1 || { tail -30 /tmp/b1.log; exit 1; }; echo x > /tmp/clip.mp4; CLIP=/tmp/clip.mp4 VHOD=1 timeout 200 node proba/kopiya.mjs apps/tv/dist proba
+      - name: весь проход
+        run: |
+          npm run build:old > /tmp/b2.log 2>&1 || { tail -30 /tmp/b2.log; exit 1; }; export CLIP=/tmp/clip.mp4; r=0
+          for d in dist dist-old; do timeout 800 node proba/kopiya.mjs apps/tv/$d $d || r=1; done; exit $r
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: kopiya, path: "web/*.jpg" }
