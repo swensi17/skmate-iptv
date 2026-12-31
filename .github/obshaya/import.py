@@ -43,7 +43,7 @@ def telefon(v):
         tap('Локальный файл',after=5); shot('vybor-fayla')
         if not tap('spisok.m3u',wait=6,must=False,exact=True): tap('Show roots',wait=5); tap('Downloads',wait=5,after=3); tap('spisok.m3u',wait=8,exact=True)
         time.sleep(4)
-    elif v in('xtream','sboy'):
+    elif v in('xtream','sboy','dalshe'):
         tap('Xtream',after=2)
         for i,t in enumerate((A+'x','user','pass')):
             E=[b for s,b,c,_ in nodes() if 'EditText' in c]
@@ -53,7 +53,7 @@ def telefon(v):
     if not tap('Начать импорт',after=4): swipe(1700,700); tap('Начать импорт',after=4)
 def tv(v):
     mode('TV'); start(18); drive.still(False)
-    if v not in('xtream','sboy'): sys.argv=['drive','x']; print('дошёл',drive.walk(LINK[v])); return
+    if v not in('xtream','sboy','dalshe'): sys.argv=['drive','x']; print('дошёл',drive.walk(LINK[v])); return
     sys.argv=['drive','x','stop']; print('форма',drive.walk('Начать импорт')); tap('Xtream',exact=True,after=2,must=False)
     E=lambda: [(x,b) for x,b,c,_ in nodes() if 'EditText' in c]
     for i,t in enumerate((A+'x','user','pass')):
@@ -66,7 +66,7 @@ def tv(v):
             sh(f'input text {t}'); time.sleep(1.5); key(66,1)
             if b'mInputShown=true' in adb('shell','dumpsys input_method'): key(BACK,1)
     shot('forma-xtream'); names('форма xtream'); tap('Начать импорт',after=10)
-    if v=='sboy': return
+    if v in('sboy','dalshe'): return
     sys.argv=['drive','x']; print('дошёл',drive.walk('Начать импорт'))
 def again():
     """Повторное обновление рукой, как у зрителя."""
@@ -102,12 +102,27 @@ def said(tag,wait=25,word='Не удалось'):
 def one(v,kto='vse'):
     print(f'===== {gde}: {v}'); ver(1); sh(f'pm clear {P}'); adb('uninstall',P); r=adb('install','-g',f'apk/{kto}.apk',t=280); print('установка с нуля',kto,r[-40:])
     if v=='fayl': push()
-    sboy('get_live_streams,get_series' if v=='sboy' else '')
+    sboy('get_live_streams,get_series' if v in('sboy','dalshe') else '')
     (telefon if gde=='telefon' else tv)(v)
-    if v=='sboy':
+    if v=='sboy' and gde=='telefon':
+        # Телефон сначала берёт одни каналы: не пришли они, значит, не пришло ничего.
+        ok=said('prervalas',120,'Загрузка прервалась'); b=base(); good=ok and not b['kanaly']; print('ВЕРНО' if good else '!!! НЕВЕРНО','первый импорт с обрывом',b)
+        if not good: BAD.append('sboy-stroka')
+        sboy(); tap('Повторить',after=3); tap('Начать импорт',after=6)
+        if not check('sboy-posle-povtora',WAS): return
+        ver(2); sboy('get_vod_streams,get_series'); again(); ok=said('sboy-obnovlenie',60,'Не загрузилось'); check('sboy-prezhnie-na-meste',NEW)
+        if not ok: BAD.append('sboy-obnovlenie-stroka')
+        sboy(); return
+    if v in('sboy','dalshe'):
         ok=said('ne-zagruzilos',120,'Не загрузилось'); b=base(); T=[s for s,_,_,_ in nodes()]; knopka=any('Повторить' in s for s in T)
         good=ok and knopka and not b['kanaly'] and b['filmy']==3; print('ВЕРНО' if good else '!!! НЕВЕРНО','первый импорт с обрывом: строка',ok,'кнопка',knopka,b)
         if not good: BAD.append('sboy-stroka')
+        time.sleep(20); T=[s for s,_,_,_ in nodes()]; stoit=any('Не загрузилось' in s for s in T); print('ВЕРНО' if stoit else '!!! НЕВЕРНО','страница стоит через 20 с'); shot('stoit')
+        if not stoit: BAD.append(v+'-ne-stoit')
+        if v=='dalshe':
+            tap('Продолжить',exact=True,after=8); names('после Продолжить'); shot('dalshe'); T=[s for s,_,_,_ in nodes()]; b=base(); good=not any('Всё готово' in s for s in T) and b['filmy']==3 and not b['kanaly']; print('ВЕРНО' if good else '!!! НЕВЕРНО','продолжил без раздела',b)
+            if not good: BAD.append('dalshe')
+            sboy(); again(); check('dalshe-obnovlenie',WAS); return
         sboy(); tap('Повторить',after=3); time.sleep(6); shot('posle-povtora'); names('после повтора')
         if gde=='tv': sys.argv=['drive','x']; print('дошёл',drive.walk('Начать импорт'))
         if not check('sboy-posle-povtora',WAS): return
