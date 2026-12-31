@@ -1,6 +1,6 @@
 import { logoGate } from "@skmate/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { kinoKeys as keysOf, ROW_AIR, STEP } from "./kinoKeys";
+import { kinoKeys as keysOf, ROW_AIR, SHIFT, SHIFT_MS, STEP } from "./kinoKeys";
 
 const kinoKeys = () => keysOf(() => null, () => false);
 const press = (keyCode: number, repeat = false) => ({ keyCode, repeat }) as KeyboardEvent;
@@ -75,6 +75,41 @@ describe("the step of the page from row to row", () => {
     page.scrollTop = 90;
     expect(go(40, 0)).toBe(0);
     expect(stand(true).go(40, 3)).toBe(0);
+  });
+});
+
+describe("the short move of the page to its row", () => {
+  let motion: string | null = null;
+  beforeEach(() => { vi.useFakeTimers(); motion = null; vi.stubGlobal("document", { documentElement: { getAttribute: () => motion } }); });
+  afterEach(() => { vi.runAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+  const rows = Array.from({ length: 6 }, (_, i) => ({ offsetTop: i * 400 }));
+  const stand = () => {
+    const cancel = vi.fn(), animate = vi.fn((_: Keyframe[], __: KeyframeAnimationOptions) => ({ cancel }));
+    const page = { scrollTop: 0, offsetTop: 0, animate, ...marks() } as unknown as HTMLElement, keys = keysOf(() => page, () => false);
+    const go = (code: number, to: number, repeat = false) => { keys.onKeyDown(press(code, repeat)); keys.onFocusIn({ target: { closest: () => rows[to] } } as unknown as FocusEvent); vi.runAllTimers(); };
+    return { go, animate, cancel };
+  };
+
+  it("goes the way of the arrow by transform alone, and is short", () => {
+    const { go, animate } = stand();
+    go(40, 2); go(38, 1);
+    expect(animate.mock.calls.map((c) => c[0])).toEqual([SHIFT, -SHIFT].map((px) => [{ transform: `translateY(${px}px)` }, { transform: "none" }]));
+    expect(SHIFT_MS).toBeLessThanOrEqual(180);
+  });
+  it("is ended by the next press and by a held arrow, which has none", () => {
+    const { go, animate, cancel } = stand();
+    go(40, 1); go(40, 2);
+    expect(cancel).toHaveBeenCalledTimes(1);
+    go(40, 3, true); go(40, 4, true);
+    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledTimes(2);
+  });
+  it("is not made where the page did not move, nor once the TV is found too slow for it", () => {
+    const { go, animate } = stand();
+    go(40, 0);
+    motion = "off";
+    go(40, 1);
+    expect(animate).not.toHaveBeenCalled();
   });
 });
 
