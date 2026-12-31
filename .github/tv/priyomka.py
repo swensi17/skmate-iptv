@@ -47,14 +47,18 @@ def go_hall():
     if not i: plavno.go('Медиатека'); plavno.scale(True); i=plavno.WAY.get('Медиатека')
     return i
 def begin(): sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launcher()}'); time.sleep(13); obnova.on_list('-','-')
+PART=os.environ.get('PART','')
 def steps(v,state,short=False):
+    if PART=='2': return steps2(v,state)
     for i in range(1 if short else 3): cold(v,state)
     begin(); shot_=lambda n:ROUND==0 and snap(f'{v}-{state[:5]}-{n}')
     for i in range(3): answer(v,state,'список: шаг вниз',lambda:one_(DOWN),1)
     held(v,state,'удержание: список',DOWN); held(v,state,'удержание: список',UP); idle(v,state,'список')
     for i in range(3): answer(v,state,'категории открыты',lambda:one_(LEFT),1.5); i==0 and shot_('cat'); answer(v,state,'меню открыто',lambda:one_(LEFT),1.5); i==0 and shot_('menu'); key(22,wait=1.2); key(22,wait=1.2)
-    if short: return
-    i=go_hall()
+    if PART=='1' or short: return
+    steps2(v,state)
+def steps2(v,state):
+    shot_=lambda n:ROUND==0 and snap(f'{v}-{state[:5]}-{n}'); i=go_hall()
     if i:
         for j in range(2): begin(); to_rail(i); answer(v,state,'медиатека открыта',lambda:one_(OK),6)
         shot_('hall'); key(20,wait=2); held(v,state,'удержание: медиатека вниз',DOWN,3); held(v,state,'удержание: медиатека вверх',UP,3); held(v,state,'удержание: медиатека вправо',RIGHT,2); idle(v,state,'медиатека')
@@ -124,7 +128,9 @@ if __name__=='__main__':
         os.system('cp w/big.m3u w/vse.m3u'); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(NAMES[0]); snap('phone-begin')
         for v in NAMES:
             say(v,adb('install','-r','-d',f'a/{v}.apk'))
-            for how,state in (('reset','телефон, после установки'),('speed-profile','телефон, профиль')): dex(how); part(lambda:phone(v,state))
+            for how,state in (('reset','телефон, после установки'),('speed-profile','телефон, профиль')):
+                if os.environ.get('STATE') and (os.environ['STATE']=='1')!=(how=='reset'): continue
+                dex(how); part(lambda:phone(v,state))
             crash(v)
         sys.exit()
     still(False); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); base0='p31' if 'p31' in NAMES else NAMES[0]; wizard(base0); snap('begin')
@@ -135,6 +141,7 @@ if __name__=='__main__':
         for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); dex('speed-profile'); part(lambda:memory_(v))
     else:
         for v in NAMES:
-            say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('reset'); begin(); time.sleep(30); part(lambda:steps(v,'после установки',KIND=='short'))
-            if KIND=='steps': dex('speed-profile'); part(lambda:steps(v,'профиль'))
+            say(v,adb('install','-r','-d',f'a/{v}.apk')); S=os.environ.get('STATE','')
+            if S!='2': dex('reset'); begin(); time.sleep(20); part(lambda:steps(v,'после установки',KIND=='short'))
+            if KIND=='steps' and S!='1': dex('speed-profile'); part(lambda:steps(v,'профиль'))
             crash(v)
