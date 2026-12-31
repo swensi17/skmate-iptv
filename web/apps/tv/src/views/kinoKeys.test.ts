@@ -1,6 +1,6 @@
 import { logoGate } from "@skmate/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { kinoKeys as keysOf, ROW_AIR, SHIFT, SHIFT_MS, STEP } from "./kinoKeys";
+import { kinoKeys as keysOf, MAKE, ROW_AIR, SHIFT, SHIFT_MS, STEP } from "./kinoKeys";
 
 const kinoKeys = () => keysOf(() => null, () => false);
 const press = (keyCode: number, repeat = false) => ({ keyCode, repeat }) as KeyboardEvent;
@@ -110,6 +110,48 @@ describe("the short move of the page to its row", () => {
     motion = "off";
     go(40, 1);
     expect(animate).not.toHaveBeenCalled();
+  });
+});
+
+describe("an arrow from card to card", () => {
+  /** Rows 400 px high, cards 200 wide; the page is scrolled so that row [top] stands under its edge, all above it out of sight. */
+  const hall = (made: readonly number[], top: number) => {
+    const log: string[] = [];
+    interface El { row: number; name: string }
+    const rows: Array<Record<string, unknown>> = made.map((n, i) => {
+      const cards: unknown[] = [];
+      const fill = (count: number) => { for (let c = 0; c < count; c++) cards.push({ row: i, name: `${i}:${c}`, focus: () => { log.push(`${i}:${c}`); (document as unknown as { activeElement: unknown }).activeElement = cards[c]; }, closest: (q: string) => (q === ".kn-card" ? cards[c] : rows[i]), getBoundingClientRect: () => ({ left: 40 + c * 220, top: 240 + (i - top) * 400, width: 200, height: 330 }) }); };
+      fill(n);
+      return { classList: { contains: () => true }, querySelectorAll: () => cards, dispatchEvent: (e: Event) => { log.push(e.type); void Promise.resolve().then(() => fill(5)); return true; }, cards };
+    });
+    rows.forEach((r, i) => { r.previousElementSibling = rows[i - 1] ?? null; r.nextElementSibling = rows[i + 1] ?? null; });
+    const keys = keysOf(() => null, () => false), on = { stop: vi.fn() };
+    const go = (code: number, from: string) => { const [r, c] = from.split(":").map(Number) as [number, number], el = (rows[r]!.cards as El[])[c]; (document as unknown as { activeElement: unknown }).activeElement = el; keys.onKeyDown({ keyCode: code, repeat: false, target: el, preventDefault: () => undefined, stopPropagation: on.stop } as unknown as KeyboardEvent); return log.splice(0).join(" "); };
+    return { go, stop: on.stop, log };
+  };
+  beforeEach(() => { vi.stubGlobal("document", { activeElement: null, documentElement: { getAttribute: () => null } }); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it("▲ goes to the row above from every column, though that row is out of sight: never to the search field", () => {
+    const { go, stop } = hall([5, 5, 5], 1);
+    expect([0, 1, 2, 3, 4].map((c) => go(38, `1:${c}`))).toEqual(["0:0", "0:1", "0:2", "0:3", "0:4"]);
+    expect(go(40, "1:3")).toBe("2:3");
+    expect(stop).toHaveBeenCalledTimes(6);
+  });
+  it("goes to the last card of a shorter row, and along its own row", () => {
+    const { go } = hall([2, 5], 1);
+    expect([go(38, "1:4"), go(39, "1:1"), go(37, "1:1")]).toEqual(["0:1", "1:2", "1:0"]);
+  });
+  it("leaves the rows at their ends as before", () => {
+    const { go, stop } = hall([5, 5], 0);
+    expect([go(38, "0:1"), go(40, "1:1"), go(37, "0:0")]).toEqual(["", "", ""]);
+    expect(stop).not.toHaveBeenCalled();
+  });
+  it("is not lost on a row whose cards were let go: they are made and it goes there", async () => {
+    const { go, log } = hall([0, 5], 1);
+    expect(go(38, "1:2")).toBe(MAKE);
+    await new Promise((r) => setTimeout(r, 5));
+    expect(log).toEqual(["0:2"]);
   });
 });
 
