@@ -36,7 +36,8 @@ describe("the flat look", () => {
       if (/box-shadow|card-shadow/.test(d.prop) && blurred(d.value)) bad.push(`${f} ${d.sel} ${d.value}`);
       if (d.prop === "text-shadow" && d.value !== "none") bad.push(`${f} ${d.sel} text-shadow`);
       if (/blur\(|drop-shadow|skew/.test(d.value) || /mask/.test(d.prop)) bad.push(`${f} ${d.sel} ${d.prop}`);
-      if (/gradient\(/.test(d.value)) bad.push(`${f} ${d.sel} gradient`);
+      // The one gradient there is lies over the film's still and never moves.
+      if (/gradient\(/.test(d.value) && !/\.film-art::after$/.test(d.sel)) bad.push(`${f} ${d.sel} gradient`);
     }
     expect(bad).toEqual([]);
   });
@@ -74,9 +75,16 @@ describe("words over a white picture", () => {
     }
   });
   it("are read on the film's still, in the dark and the light theme", () => {
-    const wash = parseFloat(of("./film.css", ".film-art::after", "opacity") as string);
-    expect(wash).toBe(0.72);
-    const dark = over(hex("#232629"), wash, WHITE), bright = over(hex("#fbfaf9"), wash, BLACK);
+    const at = [26, 66, 84, 100], thick = [1, ...((of("./film.css", ".film-art::after", "background") as string).match(/, ([\d.]+)\) \d+%/g) ?? []).map((x) => parseFloat(x.slice(2)))];
+    expect(thick).toEqual([1, 0.74, 0.5, 0.67]);
+    /** How thick the wash is over a point of the 1920x1080 page: a gradient to a corner has its middle on the other diagonal. */
+    const wash = (x: number, y: number) => { const t = (x / 1920 + 1 - y / 1080) * 50; if (t <= at[0]!) return 1; const i = at.findIndex((v) => t <= v); return thick[i - 1]! + (thick[i]! - thick[i - 1]!) * (t - at[i - 1]!) / (at[i]! - at[i - 1]!); };
+    // The name is drawn 48 to 84 high (3:1 is enough for it), the end of its longest line is the thinnest place it stands on.
+    for (const [page, under, name] of [["#131619", WHITE, "#f1f2f3"], ["#fbfaf9", BLACK, "#121212"]] as const) expect(contrast(hex(name), over(hex(page), wash(1853, 440), under))).toBeGreaterThanOrEqual(3);
+    // The clock's own place.
+    expect(contrast(hex("#f1f2f3"), over(hex("#131619"), wash(1880, 50), WHITE))).toBeGreaterThanOrEqual(4.5);
+    // The end of the longest line of the plot and the year.
+    const thin = Math.min(wash(1560, 660), wash(1200, 380)), dark = over(hex("#131619"), thin, WHITE), bright = over(hex("#fbfaf9"), thin, BLACK);
     for (const name of ["--st-item", "--st-body", "--st-muted"]) {
       expect(contrast(hex(of("./film.css", ".film:not(.low)", name) as string), dark), name).toBeGreaterThanOrEqual(4.5);
       expect(contrast(hex(of("./film.css", ':root[data-theme="light"] .film:not(.low)', name) as string), bright), name).toBeGreaterThanOrEqual(4.5);
@@ -98,11 +106,13 @@ describe("the player's strip", () => {
 
 describe("the library's plates", () => {
   const px = (sel: string, prop: string) => parseFloat(of("./kino.css", sel, prop) ?? "NaN");
-  it("hold three posters of one size with a step of 6, in the middle", () => {
+  it("hold three whole posters as high as the plate, with one margin around and between them", () => {
     const pic = ".kn-card.kn-f .kn-pic", w = px(`${pic} img`, "width"), at = [".f1", ".f0", ".f2"].map((x) => px(`${pic} ${x}`, "left"));
-    expect([w, px(`${pic} img`, "height"), px(`${pic} img`, "top")]).toEqual([104, 172, 25]);
-    expect(at).toEqual([6, 6 + w + 6, 6 + 2 * (w + 6)]);
-    expect(at[2]! + w).toBe(px(".kn-card.kn-f", "width") - 6);
+    expect([w, px(`${pic} img`, "height"), px(`${pic} img`, "top")]).toEqual([132, 198, 12]);
+    expect(at).toEqual([12, 12 + w + 12, 12 + 2 * (w + 12)]);
+    expect(at[2]! + w).toBe(px(".kn-card.kn-f", "width") - 12);
+    expect(12 + px(`${pic} img`, "height") + 12).toBe(px(pic, "height"));
+    expect(px(`${pic} img`, "height") / w).toBe(1.5);
   });
   it("carry the name on a flat strip and keep their sizes", () => {
     expect(alpha(of("./kino.css", ".kn-over", "background"))).toBe(0.72);
@@ -122,7 +132,7 @@ describe("the film's page in the light look", () => {
   it("stands the still beside the words, 48 apart, over a page of 1728", () => {
     expect([px(".film-art", "width"), px(".film-art", "height"), px(".film-art", "right"), px(".film-art", "top")]).toEqual([640, 360, 96, 96]);
     expect(1728 - 96 - 640 - 48 - 96).toBe(px(".film-text", "max-width"));
-    expect(of("./film.css", ':root[data-look="lite"] .film-art::after', "display")).toBe("none");
+    expect(parseFloat(of("./film.css", ':root[data-look="lite"]:not([data-layout="compact"]) .film-art::after', "width") as string)).toBeLessThanOrEqual(240);
   });
   it("draws no still once the page is read further down, in either look", () => {
     expect(of("./film.css", ".film.low .film-art", "visibility")).toBe("hidden");
