@@ -1,6 +1,7 @@
 package tv.own.owntv.features.shell
 
 import android.os.SystemClock
+import android.view.View
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,3 +61,9 @@ internal class MenuVisits(private val clock: () -> Long = SystemClock::uptimeMil
         const val KEY_WINDOW_MS = 400L
     }
 }
+
+/**
+ * The app opened after a tap: the list does not take the focus from the menu then, and the menu sent for would stand
+ * open over the channels with the categories beside it. It keeps the focus and stays shut.
+ */
+internal fun staysShutAtStart(view: View): Boolean = view.isInTouchMode
