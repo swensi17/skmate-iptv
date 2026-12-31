@@ -31,9 +31,6 @@ internal enum class Shade {
     /** The page of a film: the words end at [WORDS_END], and the end of the picture is clear. */
     Film,
 
-    /** The page of a show: the same, but for the corner under the clock. */
-    Show,
-
     /** The page of a phone upright: the foot alone goes into the page. */
     Tall,
 
@@ -45,7 +42,7 @@ internal enum class Shade {
 internal data class SoftShade(val shade: Shade, val page: Color, val dense: Float, val isRtl: Boolean) {
     private val start: FloatArray = when (shade) {
         Shade.Wide -> floatArrayOf(0f, 1f, 0.16f, max(dense, NEAR_START), 0.36f, dense)
-        Shade.Film, Shade.Show ->
+        Shade.Film ->
             floatArrayOf(0f, 1f, 0.16f, max(dense, NEAR_START), 0.36f, dense, WORDS_END, dense, 0.94f, CLEAR)
         Shade.Tall -> floatArrayOf(0f, dense)
         Shade.Side -> floatArrayOf(0f, 1f, 0.34f, 0f)
@@ -54,9 +51,8 @@ internal data class SoftShade(val shade: Shade, val page: Color, val dense: Floa
     /** How dense it is at [x] from the reading start and [y] from the top, both 0..1. */
     fun at(x: Float, y: Float): Float {
         val across = along(start, x)
-        val sides = if (shade == Shade.Show) max(across, dense * along(ClockX, x) * along(ClockY, y)) else across
         val foot = if (shade == Shade.Side) 0f else along(Foot, y)
-        return 1f - (1f - sides) * (1f - foot)
+        return 1f - (1f - across) * (1f - foot)
     }
 
     /** One small picture, stretched over the large one. */
@@ -73,9 +69,6 @@ internal data class SoftShade(val shade: Shade, val page: Color, val dense: Floa
     private companion object {
         val Foot = floatArrayOf(0.55f, 0f, 0.82f, 0.6f, 1f, 1f)
 
-        /** The clock of the shell: full where it stands, gone a good way before. */
-        val ClockX = floatArrayOf(0.5f, 0f, 0.68f, 1f)
-        val ClockY = floatArrayOf(0.24f, 1f, 0.48f, 0f)
         const val NEAR_START = 0.92f
         const val CLEAR = 0.1f
         const val ACROSS = 128

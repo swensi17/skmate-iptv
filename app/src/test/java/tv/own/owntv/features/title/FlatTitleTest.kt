@@ -143,7 +143,7 @@ class FlatTitleTest {
         val ground = Color(0xFF3060A0)
         open(StagePalette.Dark) {
             Box(Modifier.size(1260.mpx, 496.mpx).background(ground)) {
-                TitleBackdrop("still", null, Shade.Show, Modifier.size(1260.mpx, 496.mpx))
+                TitleBackdrop("still", null, Shade.Wide, Modifier.size(1260.mpx, 496.mpx))
             }
         }
         screen.drawn().run {

@@ -72,13 +72,16 @@ internal fun BoxScope.SeriesHead(ui: TitleUi, seasons: Int, screenW: Dp, onHeigh
     }
 }
 
-/** The picture behind it, ending over the seasons; it does not move, only the episodes do. The light look has none. */
+/**
+ * The picture behind it, ending over the seasons; it does not move, only the episodes do. The light look has none.
+ * One even shade to its end: a clear place between the clock and the seasons was a bright spot on the page.
+ */
 @Composable
 internal fun BoxScope.SeriesBackdrop(url: String?, screenW: Dp) {
     if (DevicePerf.lite) return
     val across = screenW * PICTURE_WIDTH
     TitleBackdrop(
-        url, page = null, Shade.Show, Modifier.align(Alignment.TopEnd).size(across, min(across / PICTURE_RATIO, SEASONS.mpx)),
+        url, page = null, Shade.Wide, Modifier.align(Alignment.TopEnd).size(across, min(across / PICTURE_RATIO, SEASONS.mpx)),
     )
 }
 
