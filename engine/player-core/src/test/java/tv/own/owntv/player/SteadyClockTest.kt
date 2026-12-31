@@ -28,7 +28,7 @@ class SteadyClockTest {
 
     @Test
     fun `a clock without jumps is left as it is`() {
-        val (seen, heard) = play(0, 90_000, behind = 700)
+        val (seen, heard) = play(0, 90_000, behind = 720)
         assertEquals((0L until 90_000L step FRAME).toList(), seen)
         assertEquals(seen.take(heard.size), heard)
         assertEquals(emptyList<Long>(), jumps)
