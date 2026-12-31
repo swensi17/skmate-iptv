@@ -256,8 +256,15 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 onContinue = { vm.finish(onDone) }, // playlist + its EPG synced (auto)
                 // "Add a TV guide": finish setup, then the shell opens Settings › EPG sources › Add.
                 onAddGuide = { PendingShellRequest.addEpg = true; vm.finish(onDone) },
-                onRetry = { vm.reset(); step = importOrigin },
-                onLoadRest = vm::loadTheRest,
+                onRetry = {
+                    // With the playlist added, only what did not load is asked for again.
+                    if (importState is SourceImporter.ImportState.Success) {
+                        vm.loadTheRest()
+                    } else {
+                        vm.reset()
+                        step = importOrigin
+                    }
+                },
                 onCancel = { vm.cancelImport(); step = importOrigin },
                 onBackground = { vm.continueInBackground(onDone) }, // enter the app; sync keeps running
             )
@@ -787,7 +794,6 @@ private fun ImportProgressStep(
     onContinue: () -> Unit,
     onAddGuide: () -> Unit,
     onRetry: () -> Unit,
-    onLoadRest: () -> Unit,
     onCancel: () -> Unit,
     onBackground: () -> Unit,
 ) {
@@ -837,7 +843,7 @@ private fun ImportProgressStep(
                 sub = lines.joinToString("\n"),
                 back = null,
                 extraLeft = if (state.warnings.notLoaded().hasAny) {
-                    listOf(WizardAction(stringResource(R.string.common_retry), onLoadRest))
+                    listOf(WizardAction(stringResource(R.string.common_retry), onRetry))
                 } else {
                     emptyList()
                 },
