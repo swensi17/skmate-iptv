@@ -90,23 +90,28 @@ class GuideWaysInTest : GuideGridScreen() {
     @Test
     fun `the rows are drawn in both directions and with large letters`() {
         repeat(LONG.toInt()) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
-        for (way in LayoutDirection.entries) for (size in listOf(1f, 1.3f)) {
-            screen.runOnIdle {
-                direction.value = way
-                font.floatValue = size
-            }
-            screen.waitForIdle()
-            assertTrue("$way $size", grid.hasFocus)
-            assertEquals("whole rows", 0f, grid.top % grid.stride)
-            val picture = screen.drawn()
-            // The lit tile is the one with the cursor, and it is on the hours' side, to their end.
-            val row = grid.stride * grid.focused - grid.top.toInt()
-            for (x in listOf(20, 1100)) {
-                val at = x + if (way == LayoutDirection.Ltr) 400 else 0
-                val lit = picture.getPixel(at, row + 12)
-                val other = picture.getPixel(at, row - grid.stride + 12)
-                assertTrue("$way $size at $at: ${Integer.toHexString(lit)}", lit != other)
-            }
+        for (way in LayoutDirection.entries) {
+            isDrawn(way, 1f)
+            isDrawn(way, 1.3f)
+        }
+    }
+
+    private fun isDrawn(way: LayoutDirection, size: Float) {
+        screen.runOnIdle {
+            direction.value = way
+            font.floatValue = size
+        }
+        screen.waitForIdle()
+        assertTrue("$way $size", grid.hasFocus)
+        assertEquals("whole rows", 0f, grid.top % grid.stride)
+        val picture = screen.drawn()
+        // The lit tile is the one with the cursor, and it is on the hours' side, to their end.
+        val row = grid.stride * grid.focused - grid.top.toInt()
+        for (x in listOf(20, 1100)) {
+            val at = x + if (way == LayoutDirection.Ltr) 400 else 0
+            val lit = picture.getPixel(at, row + 12)
+            val other = picture.getPixel(at, row - grid.stride + 12)
+            assertTrue("$way $size at $at: ${Integer.toHexString(lit)}", lit != other)
         }
     }
 }
