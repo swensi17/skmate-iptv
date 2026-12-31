@@ -79,9 +79,14 @@ def again():
         if any('Плейлисты' in x for x,_,_,_ in nodes()): break
         key(DOWN,.5)
     tap('Плейлисты',after=3); shot('pleylisty'); names('плейлисты')
-    N=[b for s,b,_,_ in nodes() if re.search(r'10\.0\.2\.2|spisok|каналов',s) and b[1]>150]
-    if N: hit(N[0]); time.sleep(2)
-    ok=tap('Повторная синхронизация',after=2) ; shot('vybor-obnovleniya'); names('выбор обновления')
+    N=[b for x,b,_,_ in nodes() if re.search(r'^\d+ плейлист',x)]
+    if N: hit(N[0]); time.sleep(3); shot('spisok'); names('список')
+    see=lambda: any('Повторная синхронизация' in x for x,_,_,_ in nodes())
+    if not see():
+        N=[b for x,b,_,_ in nodes() if re.search(r'10\.0\.2\.2|spisok|M3U|Xtream|канал',x) and b[0]>900 and b[1]>150]
+        if N: hit(N[0]); time.sleep(2)
+        if not see(): key(OK,2)
+    ok=tap('Повторная синхронизация',after=2); shot('vybor-obnovleniya'); names('выбор обновления')
     tap('синхронизировать сейчас',after=3); return ok
 def said(tag,wait=25):
     """Отказ назван словами, а не молчанием."""

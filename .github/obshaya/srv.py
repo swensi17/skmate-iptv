@@ -41,7 +41,7 @@ def between(k,a,b):
 class S(H.BaseHTTPRequestHandler):
     def log_message(s,*a): pass
     def out(s,b,t,code=200,enc=None):
-        s.send_response(code); s.send_header('Content-Type',t); s.send_header('Content-Length',str(len(b)))
+        s.send_response(code); s.send_header('Content-Type',t); s.send_header('Content-Length',str(len(b))); s.send_header('Connection','close')
         if enc: s.send_header('Content-Encoding',enc)
         s.end_headers()
         try: s.wfile.write(b)

@@ -40,9 +40,9 @@ jobs:
       matrix:
         include:
           - { imya: import-tv-1, profil: tv_1080p, hod: "import.py tv ssylka gz gzip" }
-          - { imya: import-tv-2, profil: tv_1080p, hod: "import.py tv xtream:do xtream:do xtream" }
+          - { imya: import-tv-2, profil: tv_1080p, hod: "import.py tv xtream xtream:do xtream" }
           - { imya: import-tv-3, profil: tv_1080p, hod: "import.py tv derzhit potom" }
-          - { imya: import-tv-4, profil: tv_1080p, hod: "import.py tv fayl xtream xtream" }
+          - { imya: import-tv-4, profil: tv_1080p, hod: "import.py tv fayl xtream" }
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: .github }
