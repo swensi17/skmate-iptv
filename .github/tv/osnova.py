@@ -11,7 +11,7 @@ def remote():
     for l in sh('getevent -lp').splitlines():
         m=re.search(r'add device \d+: (\S+)',l); dev=m[1] if m else dev
         if re.search(r'\bKEY_DOWN\b',l): return dev
-BOX=f"{int(re.search(r'\d+',sh('grep MemTotal /proc/meminfo'))[0])/1048576:.1f} ГБ, ядер {sh('nproc')}"
+BOX=f"{int(re.search(r'\d+',sh('grep MemTotal /proc/meminfo'))[0])/1048576:.1f} ГБ, ядер {sh('grep -c ^processor /proc/cpuinfo')}"
 D=remote(); say('keys go through',D)
 one=lambda k,v:f'sendevent {D} 1 {k} {v}; sendevent {D} 0 0 0; '
 def tap1(k): return one(k,1)+'sleep 0.05; '+one(k,0)
