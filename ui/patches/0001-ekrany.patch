@@ -1,8 +1,8 @@
 diff --git a/web/apps/tv/src/App.tsx b/web/apps/tv/src/App.tsx
-index 108399f8..26943728 100644
+index 0fe754fd5..1a4054362 100644
 --- a/web/apps/tv/src/App.tsx
 +++ b/web/apps/tv/src/App.tsx
-@@ -56,6 +56,7 @@ import { setCategoriesPlaylist } from "./state/categories";
+@@ -64,6 +64,7 @@ import { setCategoriesPlaylist } from "./state/categories";
  import { PlayerView } from "./views/PlayerView";
  const SearchView = lazyView(loadSearchView);
  import type { Page } from "./views/SettingsSheet";
@@ -10,7 +10,7 @@ index 108399f8..26943728 100644
  const SettingsSheet = lazyView(loadSettingsSheet);
  const SportView = lazyView(loadSportView);
  const MultiviewScreen = lazyView(loadMultiviewScreen);
-@@ -79,6 +80,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
+@@ -89,6 +90,7 @@ import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
  import { note as journalNote } from "./state/journal";
  import { warmNameIndex } from "./state/nameIndex";
  import { DrmGate } from "./drm/DrmGate";
@@ -18,7 +18,7 @@ index 108399f8..26943728 100644
  import type { VodSource } from "./state/library";
  import { factsBy } from "./state/filmFacts";
  import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
-@@ -159,7 +161,7 @@ export function App() {
+@@ -173,7 +175,7 @@ export function App() {
    const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
    const openMultiview = (c: Channel) => {
      // Said before a channel is picked for the other half: that half stayed empty (#5427, #5465).
@@ -27,7 +27,7 @@ index 108399f8..26943728 100644
      const max = clampTiles(settings.multiviewTiles);
      setPlaying(null);
      setMultiview({ grid: openGrid(c, max), limit: 0 });
-@@ -234,7 +236,7 @@ export function App() {
+@@ -270,7 +272,7 @@ export function App() {
    const { compact, orient } = useLayout();
    const bottomBar = compact && orient === "portrait";
    // Updates wait for the picture to end: nothing interrupts a channel.
@@ -36,7 +36,7 @@ index 108399f8..26943728 100644
    const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
    useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
    // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
-@@ -291,8 +293,12 @@ export function App() {
+@@ -337,8 +339,12 @@ export function App() {
        if (e.movementX === 0 && e.movementY === 0) return;
        const nav = document.querySelector(".tb-rail");
        const inside = nav?.contains(document.activeElement);
@@ -51,7 +51,7 @@ index 108399f8..26943728 100644
      };
      document.addEventListener("mousemove", onMove, { passive: true });
      return () => document.removeEventListener("mousemove", onMove);
-@@ -382,13 +388,15 @@ export function App() {
+@@ -425,13 +431,15 @@ export function App() {
      // The guide goes back to the menu it was opened from; any other place to the channels.
      if (section === "guide") { focusRail(); return true; }
      if (section !== "live") { setSection("live"); return true; }
@@ -68,7 +68,7 @@ index 108399f8..26943728 100644
  
    // Whether Back has something to do here besides windows and players: platform/webBack.ts asks, Media Station X closes the
    // app on a Back nobody waits for. From the menu over the guide it leaves: there Back would only go round.
-@@ -441,6 +449,11 @@ export function App() {
+@@ -491,6 +499,11 @@ export function App() {
      try { if (v && localStorage.getItem("skmate.ota.told") === v) v = null; else if (v) localStorage.setItem("skmate.ota.told", v); } catch { /* none */ }
      if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v: v! }) }), 1500);
    }, []);
@@ -80,10 +80,10 @@ index 108399f8..26943728 100644
    useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(null), 5000); return () => clearTimeout(id); }, [flash]);
    // A playlist that has just loaded after being added from the settings: say so, and take the viewer to the channels.
    const wasLoading = useRef(false);
-@@ -456,6 +469,13 @@ export function App() {
-     }
-     wasLoading.current = loading;
+@@ -508,6 +521,13 @@ export function App() {
    }, [pl.status.kind]);
+   // After it: "so many channels" is not what is said of a list that came empty and left the old ones standing.
+   useEffect(() => { if (pl.cameEmpty > 0) setFlash({ icon: "warning", text: t("playlistErrEmpty") }); }, [pl.cameEmpty]);
 +  // The computer's own sound level (the wheel over the picture, + and −, M): said the way every short note is.
 +  useEffect(() => {
 +    if (!desktop()) return;
@@ -94,7 +94,7 @@ index 108399f8..26943728 100644
    const recEnd = useRecordingEnd();
    useEffect(() => {
      const e = recEnd.end;
-@@ -1082,9 +1102,10 @@ export function App() {
+@@ -1167,9 +1187,10 @@ export function App() {
      </>
    );
    // What Settings asks: its sheet opens over a playing channel too, so its questions must be drawn there as well.
@@ -106,7 +106,7 @@ index 108399f8..26943728 100644
        {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
        {doomedProfile ? (
          <Confirm
-@@ -1370,7 +1391,7 @@ export function App() {
+@@ -1458,7 +1479,7 @@ export function App() {
          ) : null}
        </nav>
        {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
@@ -117,7 +117,7 @@ index 108399f8..26943728 100644
        <Presence show={picking}>
 diff --git a/web/apps/tv/src/i18n/desktop.ts b/web/apps/tv/src/i18n/desktop.ts
 new file mode 100644
-index 00000000..76a6d19c
+index 000000000..76a6d19c2
 --- /dev/null
 +++ b/web/apps/tv/src/i18n/desktop.ts
 @@ -0,0 +1,106 @@
@@ -228,7 +228,7 @@ index 00000000..76a6d19c
 +}
 +export const linesOfTheTv = (): string[] => [...OF_THE_TV];
 diff --git a/web/apps/tv/src/i18n/index.ts b/web/apps/tv/src/i18n/index.ts
-index e1571d6f..5e3aa30e 100644
+index 4014adb9b..a9abb7afc 100644
 --- a/web/apps/tv/src/i18n/index.ts
 +++ b/web/apps/tv/src/i18n/index.ts
 @@ -1,3 +1,5 @@
@@ -237,7 +237,7 @@ index e1571d6f..5e3aa30e 100644
  import { en } from "./en";
  import { isRtl, resolveLanguage, type LanguageCode } from "./languages";
  import { ru } from "./ru";
-@@ -69,8 +71,11 @@ export function applyLanguage(choice: string): void {
+@@ -74,8 +76,11 @@ export function applyLanguage(choice: string): void {
    }
  }
  
@@ -252,7 +252,7 @@ index e1571d6f..5e3aa30e 100644
  }
 diff --git a/web/apps/tv/src/i18n/keys.test.ts b/web/apps/tv/src/i18n/keys.test.ts
 new file mode 100644
-index 00000000..4ccb2fa4
+index 000000000..4ccb2fa41
 --- /dev/null
 +++ b/web/apps/tv/src/i18n/keys.test.ts
 @@ -0,0 +1,11 @@
@@ -269,7 +269,7 @@ index 00000000..4ccb2fa4
 +});
 diff --git a/web/apps/tv/src/i18n/keys.ts b/web/apps/tv/src/i18n/keys.ts
 new file mode 100644
-index 00000000..5d9c41ff
+index 000000000..5d9c41ff7
 --- /dev/null
 +++ b/web/apps/tv/src/i18n/keys.ts
 @@ -0,0 +1,45 @@
@@ -319,7 +319,7 @@ index 00000000..5d9c41ff
 +}
 +export const KEY_WORD_COUNT = NAMES.length;
 diff --git a/web/apps/tv/src/main.tsx b/web/apps/tv/src/main.tsx
-index ba84b145..39cd53c9 100644
+index 4a22e886a..4e2a8bf52 100644
 --- a/web/apps/tv/src/main.tsx
 +++ b/web/apps/tv/src/main.tsx
 @@ -9,7 +9,7 @@ import "./app.css";
@@ -331,7 +331,7 @@ index ba84b145..39cd53c9 100644
  import { detectPlatform, registerRemoteKeys } from "./platform";
  import { installAndroidBack } from "./platform/android";
  import { installWebBack } from "./platform/webBack";
-@@ -25,6 +25,10 @@ import { installOtaCare } from "./state/otaCare";
+@@ -29,6 +29,10 @@ import { installOtaCare } from "./state/otaCare";
  import { installKeep, restoreKept } from "./state/keep";
  import { watchShellStore } from "./state/room";
  import { installJournal, note } from "./state/journal";
@@ -342,7 +342,7 @@ index ba84b145..39cd53c9 100644
  import { applyAll, load } from "./state/settings";
  import { preloadHls } from "@skmate/player";
  
-@@ -46,7 +50,9 @@ installLegacySupport();
+@@ -50,7 +54,9 @@ installLegacySupport();
  installObservers();
  registerRemoteKeys(detectPlatform());
  installIconMarks(); // every icon in the Solar set, as on Android
@@ -352,7 +352,7 @@ index ba84b145..39cd53c9 100644
  fitStage();
  installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
  installAndroidBack();
-@@ -66,6 +72,12 @@ const start = () => {
+@@ -71,6 +77,12 @@ const start = () => {
    try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
    setHaptics(load().haptics !== false);
    render(<App />, document.getElementById("app") as HTMLElement);
@@ -366,7 +366,7 @@ index ba84b145..39cd53c9 100644
  const language = () => loadLanguage(load().language);
  /** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */
 diff --git a/web/apps/tv/src/platform/index.ts b/web/apps/tv/src/platform/index.ts
-index 92beb926..022df37e 100644
+index 92beb926d..022df37e6 100644
 --- a/web/apps/tv/src/platform/index.ts
 +++ b/web/apps/tv/src/platform/index.ts
 @@ -1,3 +1,4 @@
@@ -390,7 +390,7 @@ index 92beb926..022df37e 100644
    const w = window as unknown as { tizen?: TizenApp; webOS?: WebOsApi; PalmSystem?: PalmSystemApi; parent?: Window; top?: Window };
    // The page may sit in a frame of another app (Media Station X opens a site in one): the Tizen API is then on the frame above.
 diff --git a/web/apps/tv/src/platform/videoPlane.test.ts b/web/apps/tv/src/platform/videoPlane.test.ts
-index 8a044697..e4a367f5 100644
+index 8a0446972..e4a367f5b 100644
 --- a/web/apps/tv/src/platform/videoPlane.test.ts
 +++ b/web/apps/tv/src/platform/videoPlane.test.ts
 @@ -10,7 +10,7 @@ function page() {
@@ -435,7 +435,7 @@ index 8a044697..e4a367f5 100644
      vi.useFakeTimers();
      const p = page();
 diff --git a/web/apps/tv/src/platform/videoPlane.ts b/web/apps/tv/src/platform/videoPlane.ts
-index 14ce5207..b6264355 100644
+index 14ce52070..b62643555 100644
 --- a/web/apps/tv/src/platform/videoPlane.ts
 +++ b/web/apps/tv/src/platform/videoPlane.ts
 @@ -1,5 +1,5 @@
@@ -484,7 +484,7 @@ index 14ce5207..b6264355 100644
      // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
      // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).
 diff --git a/web/apps/tv/src/state/desktop.ts b/web/apps/tv/src/state/desktop.ts
-index da7fcce2..90640cdb 100644
+index da7fcce25..90640cdb2 100644
 --- a/web/apps/tv/src/state/desktop.ts
 +++ b/web/apps/tv/src/state/desktop.ts
 @@ -11,6 +11,12 @@ export interface RecordingUpdate {
@@ -536,10 +536,10 @@ index da7fcce2..90640cdb 100644
 +  return mpv ? { mute, toggle: () => mpv.setMute(!mpv.sound().mute) } : null;
 +}
 diff --git a/web/apps/tv/src/state/fetchPlaylist.ts b/web/apps/tv/src/state/fetchPlaylist.ts
-index 01501bd8..389a5e86 100644
+index 1c98ec7ab..275bb5e62 100644
 --- a/web/apps/tv/src/state/fetchPlaylist.ts
 +++ b/web/apps/tv/src/state/fetchPlaylist.ts
-@@ -117,6 +117,9 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
+@@ -130,6 +130,9 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
      const plain = failed ? plainOwn(url) : null;
      if (plain) { try { return await readText(plain, fetchFn, timeoutMs); } catch { /* the first failure stands */ } }
      if (e instanceof PlaylistError) throw e;
@@ -550,10 +550,10 @@ index 01501bd8..389a5e86 100644
      // it cannot be read, but it succeeds when the server is there, so then the server only refuses the browser.
      if (await reachable(url, fetchFn)) {
 diff --git a/web/apps/tv/src/state/guideTransport.ts b/web/apps/tv/src/state/guideTransport.ts
-index e617c8df..37de58a2 100644
+index 3ecdf44f7..401e3958a 100644
 --- a/web/apps/tv/src/state/guideTransport.ts
 +++ b/web/apps/tv/src/state/guideTransport.ts
-@@ -53,7 +53,8 @@ export function guideOpener(proxy: string, follow = true): (url: string, init?:
+@@ -71,7 +71,8 @@ export function guideOpener(proxy: string, follow = true, anew = false): (url: s
      } catch (e) {
        if (init?.signal?.aborted) throw e;
        // An address that is only a signpost (a redirect without CORS headers): ask our server where it ends, read it there.
@@ -564,7 +564,7 @@ index e617c8df..37de58a2 100644
          if (end && !init?.signal?.aborted) {
            try { return await fetch(pageUrl(end), init); } catch { /* the proxy, if there is one, then the first failure */ }
 diff --git a/web/apps/tv/src/state/playerTiles.ts b/web/apps/tv/src/state/playerTiles.ts
-index 1f7ec02f..8637021a 100644
+index 1f7ec02f4..8637021af 100644
 --- a/web/apps/tv/src/state/playerTiles.ts
 +++ b/web/apps/tv/src/state/playerTiles.ts
 @@ -1,7 +1,7 @@
@@ -595,7 +595,7 @@ index 1f7ec02f..8637021a 100644
  const KNOWN = PLAYER_TILES.map((x) => x.id);
 diff --git a/web/apps/tv/src/state/settingsPlace.ts b/web/apps/tv/src/state/settingsPlace.ts
 new file mode 100644
-index 00000000..b4ed714d
+index 000000000..b4ed714d5
 --- /dev/null
 +++ b/web/apps/tv/src/state/settingsPlace.ts
 @@ -0,0 +1,4 @@
@@ -604,7 +604,7 @@ index 00000000..b4ed714d
 +export const openSubNext = (key: string): void => { next = key; };
 +export const takeSubNext = (): string | null => { const k = next; next = null; return k; };
 diff --git a/web/apps/tv/src/state/speed.ts b/web/apps/tv/src/state/speed.ts
-index 1f8a541a..8e03366b 100644
+index 1f8a541af..8e03366bd 100644
 --- a/web/apps/tv/src/state/speed.ts
 +++ b/web/apps/tv/src/state/speed.ts
 @@ -13,9 +13,10 @@ const refused = new Set<string>();
@@ -621,10 +621,10 @@ index 1f8a541a..8e03366b 100644
  /** How long the picture runs before it is judged. */
  export const SPEED_LOOK_MS = 4_000;
 diff --git a/web/apps/tv/src/state/usePlayback.ts b/web/apps/tv/src/state/usePlayback.ts
-index fad76df1..3459f1c5 100644
+index 64652e33a..e86409d79 100644
 --- a/web/apps/tv/src/state/usePlayback.ts
 +++ b/web/apps/tv/src/state/usePlayback.ts
-@@ -14,7 +14,7 @@ import type { Channel } from "@skmate/core";
+@@ -15,7 +15,7 @@ import type { Channel } from "@skmate/core";
  import {
    agentOf, fetchRenditions, namedBy, SoundChoice, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
    type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
@@ -633,7 +633,7 @@ index fad76df1..3459f1c5 100644
    pictureMoved,
  } from "@skmate/player";
  
-@@ -256,7 +256,7 @@ export function usePlayback(
+@@ -258,7 +258,7 @@ export function usePlayback(
      const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
      // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
      // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
@@ -642,7 +642,7 @@ index fad76df1..3459f1c5 100644
      const engines = defaultEngines({ preference: byPage ? "auto" : o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
      // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
      const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
-@@ -290,7 +290,7 @@ export function usePlayback(
+@@ -292,7 +292,7 @@ export function usePlayback(
        if (twin) { if (o.explain) leaveSecure(window); setReason("mixed"); return; }
        const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
        if (known) { setReason(known); return; }
@@ -651,7 +651,7 @@ index fad76df1..3459f1c5 100644
        if (offlineNow()) return; // the screen says "no internet" already
        const url = source0.url;
        void probeFailure(url).then((r) => {
-@@ -517,7 +517,7 @@ export function usePlayback(
+@@ -519,7 +519,7 @@ export function usePlayback(
        }
      };
  
@@ -661,7 +661,7 @@ index fad76df1..3459f1c5 100644
      if (!over) lastTuneAt = Date.now(); // nothing is opened: the next channel need not wait for it
      const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
 diff --git a/web/apps/tv/src/state/warmNext.ts b/web/apps/tv/src/state/warmNext.ts
-index b4793f3f..7ec1dfe8 100644
+index b4793f3fc..7ec1dfe82 100644
 --- a/web/apps/tv/src/state/warmNext.ts
 +++ b/web/apps/tv/src/state/warmNext.ts
 @@ -1,5 +1,5 @@
@@ -682,7 +682,7 @@ index b4793f3f..7ec1dfe8 100644
      void mayWarm(next.url).then((ok) => { if (ok && !off) void warmUp({ url: next.url, ...(next.headers ? { headers: next.headers } : {}) }); });
 diff --git a/web/apps/tv/src/state/windowBar.test.ts b/web/apps/tv/src/state/windowBar.test.ts
 new file mode 100644
-index 00000000..af958bbf
+index 000000000..af958bbfe
 --- /dev/null
 +++ b/web/apps/tv/src/state/windowBar.test.ts
 @@ -0,0 +1,33 @@
@@ -721,7 +721,7 @@ index 00000000..af958bbf
 +});
 diff --git a/web/apps/tv/src/state/windowBar.ts b/web/apps/tv/src/state/windowBar.ts
 new file mode 100644
-index 00000000..1e7c4757
+index 000000000..1e7c47578
 --- /dev/null
 +++ b/web/apps/tv/src/state/windowBar.ts
 @@ -0,0 +1,59 @@
@@ -785,7 +785,7 @@ index 00000000..1e7c4757
 +  }
 +}
 diff --git a/web/apps/tv/src/views/AddSource.tsx b/web/apps/tv/src/views/AddSource.tsx
-index 42a9bdc8..85345392 100644
+index 42a9bdc81..853453922 100644
 --- a/web/apps/tv/src/views/AddSource.tsx
 +++ b/web/apps/tv/src/views/AddSource.tsx
 @@ -9,7 +9,7 @@ import { backKey } from "../platform/android";
@@ -836,7 +836,7 @@ index 42a9bdc8..85345392 100644
      setCopied(link);
 diff --git a/web/apps/tv/src/views/Bring.tsx b/web/apps/tv/src/views/Bring.tsx
 new file mode 100644
-index 00000000..16e00b8d
+index 000000000..16e00b8dd
 --- /dev/null
 +++ b/web/apps/tv/src/views/Bring.tsx
 @@ -0,0 +1,90 @@
@@ -931,7 +931,7 @@ index 00000000..16e00b8d
 +  };
 +}
 diff --git a/web/apps/tv/src/views/FilmHud.tsx b/web/apps/tv/src/views/FilmHud.tsx
-index f03a0ecf..8f305334 100644
+index f03a0ecf0..8f3053341 100644
 --- a/web/apps/tv/src/views/FilmHud.tsx
 +++ b/web/apps/tv/src/views/FilmHud.tsx
 @@ -1,13 +1,19 @@
@@ -974,7 +974,7 @@ index f03a0ecf..8f305334 100644
              </button>
            ))}
 diff --git a/web/apps/tv/src/views/GuideView.tsx b/web/apps/tv/src/views/GuideView.tsx
-index 00ef62a1..da305f0c 100644
+index b82f55583..0e03247ce 100644
 --- a/web/apps/tv/src/views/GuideView.tsx
 +++ b/web/apps/tv/src/views/GuideView.tsx
 @@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
@@ -986,7 +986,7 @@ index 00ef62a1..da305f0c 100644
  import { t } from "../i18n";
  import { channelKey } from "../state/favorites";
  import { channelNumbers, placesInGroups } from "../state/channelNumbers";
-@@ -67,8 +67,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
+@@ -71,8 +71,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
    return Math.round(Math.max(LABEL_MIN, Math.min(LABEL_MAX, 8 + numLeft + 78 + widest + 14)));
  }
  const LEFT = fx(48);
@@ -997,7 +997,7 @@ index 00ef62a1..da305f0c 100644
  /** Android clips the strip 40 past its right edge, so the last cell runs a little under the screen's margin. */
  const CLIP_EXTRA = 40;
  /** Cells are kept this far beyond the view, so a step of the cursor rarely has to build new ones. */
-@@ -120,7 +120,6 @@ function GuideGrid(p: Props) {
+@@ -119,7 +119,6 @@ function GuideGrid(p: Props) {
    const { settings, channels, favorites, status } = p;
    const { data, now } = useContext(GuideContext);
    const pvSize = previewSizeOf(settings);
@@ -1005,9 +1005,9 @@ index 00ef62a1..da305f0c 100644
    const ui = useContext(UiContext);
    const marks = ui.marks;
    const onLogo = ui.numbers && ui.onLogo !== false;
-@@ -157,7 +156,8 @@ function GuideGrid(p: Props) {
-     return guideWindow(now, Math.max(last, data.horizon));
-   }, [rows, data, halfHour]);
+@@ -158,7 +157,8 @@ function GuideGrid(p: Props) {
+     return guideWindow(now, last);
+   }, [rows, data.horizon > 0 ? data.horizon : data, halfHour]);
    const maxX = Math.max(0, Math.round(pxAt(win.end, win.start) - TIMELINE_W));
 -  const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H);
 +  const viewH = viewHeight(useStageHeight(), pvSize);
@@ -1015,7 +1015,7 @@ index 00ef62a1..da305f0c 100644
  
    // --- Focus, cursor and the two scrolls (refs mirror them, so a held key counts from where the last press went) ---
    const startRow = Math.max(0, lastTuned ? rows.findIndex((c) => c.id === lastTuned) : 0);
-@@ -166,7 +166,8 @@ function GuideGrid(p: Props) {
+@@ -167,7 +167,8 @@ function GuideGrid(p: Props) {
    const [gridFocused, setGridFocused] = useState(false);
    const [cursor, setCursor] = useState(0);
    const [scrollX, setScrollX] = useState(0);
@@ -1025,7 +1025,7 @@ index 00ef62a1..da305f0c 100644
    const [menu, setMenu] = useState<MenuFor>(null);
    const [tick, setTick] = useState(0);
    const st = useRef({ row, cursor, scrollX, scrollY, cellMode });
-@@ -202,7 +203,7 @@ function GuideGrid(p: Props) {
+@@ -203,7 +204,7 @@ function GuideGrid(p: Props) {
      regrouped.current = false;
      if (at < 0 && anew) { st.current.row = 0; st.current.scrollY = 0; setRow(0); setScrollY(0); }
      else if (at >= 0 && at !== st.current.row) {
@@ -1034,7 +1034,7 @@ index 00ef62a1..da305f0c 100644
        st.current.row = at;
        st.current.scrollY = y;
        setRow(at);
-@@ -261,7 +262,7 @@ function GuideGrid(p: Props) {
+@@ -262,7 +263,7 @@ function GuideGrid(p: Props) {
      logoGate.busy();
      st.current.row = to;
      setRow(to);
@@ -1043,7 +1043,7 @@ index 00ef62a1..da305f0c 100644
      st.current.scrollY = y;
      setScrollY(y);
    };
-@@ -401,6 +402,16 @@ function GuideGrid(p: Props) {
+@@ -402,6 +403,16 @@ function GuideGrid(p: Props) {
      if (prog) { stepped.current = true; setCellMode(true); setCursor(Math.max(prog.start, win.start)); }
      setMenu({ channel: c, programme: prog ?? programmeAt(listOf(i), Date.now()) });
    };
@@ -1060,7 +1060,7 @@ index 00ef62a1..da305f0c 100644
    latest.current = { reminded: p.reminded, clickCell, menuCell };
  
    // --- What the top shows: the programme under the cursor on the focused row (Android: `selected`) ---
-@@ -429,7 +440,7 @@ function GuideGrid(p: Props) {
+@@ -430,7 +441,7 @@ function GuideGrid(p: Props) {
  
    // --- Rows and cells in view ---
    const first = Math.max(0, Math.floor(scrollY / ROW_STEP) - 1);
@@ -1069,7 +1069,7 @@ index 00ef62a1..da305f0c 100644
    const shownRows: number[] = [];
    for (let i = first; i <= last; i++) shownRows.push(i);
    const nowX = pxAt(now, win.start) - scrollX;
-@@ -477,12 +488,12 @@ function GuideGrid(p: Props) {
+@@ -478,12 +489,12 @@ function GuideGrid(p: Props) {
            <div class="gd-day" style={{ width: `${labelW - 24}px` }}>{dayLabel(dayAt)}</div>
            {syncing ? <div class="gd-sync" role="status"><span class="gd-sync-spin"><Ticks /></span>{status.text}</div> : null}
            <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W} />
@@ -1084,7 +1084,7 @@ index 00ef62a1..da305f0c 100644
                      onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); menuCell(i, null); }}>
                      {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
                      {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
-@@ -502,8 +513,8 @@ function GuideGrid(p: Props) {
+@@ -503,8 +514,8 @@ function GuideGrid(p: Props) {
            {/* A soft edge where the strips go under the channel column: one still gradient over them, never repainted with a scroll. */}
            <div class="gd-fade" aria-hidden="true" style={{ left: `${GX}px` }} />
            <div
@@ -1096,7 +1096,7 @@ index 00ef62a1..da305f0c 100644
                setGridFocused(true);
                if (st.current.cursor < win.start || st.current.cursor >= win.end) { stepped.current = false; setCursor(0); }
 diff --git a/web/apps/tv/src/views/HelpPages.tsx b/web/apps/tv/src/views/HelpPages.tsx
-index ad94d8c9..d6373ec0 100644
+index 5c7e68333..0455c622e 100644
 --- a/web/apps/tv/src/views/HelpPages.tsx
 +++ b/web/apps/tv/src/views/HelpPages.tsx
 @@ -1,6 +1,10 @@
@@ -1120,7 +1120,7 @@ index ad94d8c9..d6373ec0 100644
  const q = (n: number) => t(`sa_help_q${n}` as Key);
  const a = (n: number) => t(`sa_help_a${n}` as Key);
  const d = (n: number) => t(`sa_help_d${n}` as Key);
-@@ -42,11 +49,14 @@ const lang = () => (typeof document !== "undefined" && document.documentElement.
+@@ -46,11 +53,14 @@ export const helpNames = (): Array<{ icon?: string; title: string }> => TOPICS.s
  export function HelpPage() {
    const sheet = useSheet();
    const [open, setOpen] = useState<{ topic: Topic; item: Item } | null>(null);
@@ -1136,7 +1136,7 @@ index ad94d8c9..d6373ec0 100644
        {topics.map(({ tp, items }) => [
          <div key={tp.label} class="hlp-topic">{t(tp.label)}</div>,
          ...items.map(({ it, title }) => (
-@@ -66,7 +76,7 @@ export function HelpPage() {
+@@ -70,7 +80,7 @@ export function HelpPage() {
   * at the top right, what this is in one paragraph, where to go, the steps numbered 1, 2, 3 and one closing paragraph.
   * ▲ ▼ scroll a long answer; OK on ✕, Back or a click beside it close it and the focus returns to the question.
   */
@@ -1145,7 +1145,7 @@ index ad94d8c9..d6373ec0 100644
    const root = useRef<HTMLDivElement>(null);
    const text = useRef<HTMLDivElement>(null);
    useOwnBack(root, p.onClose);
-@@ -93,6 +103,7 @@ function HelpCard(p: { question: string; about: string; answer: string; onClose:
+@@ -97,6 +107,7 @@ function HelpCard(p: { question: string; about: string; answer: string; onClose:
              <div class="hlp-text" ref={text}>
                {p.about ? <div class="hlp-line plain">{p.about}</div> : null}
                {parts.lines.map((l, i) => <Line key={i} line={l} />)}
@@ -1154,7 +1154,7 @@ index ad94d8c9..d6373ec0 100644
            </div>
          </div>
 diff --git a/web/apps/tv/src/views/HomeStatus.tsx b/web/apps/tv/src/views/HomeStatus.tsx
-index f60e0a49..31a0afe2 100644
+index f60e0a498..31a0afe24 100644
 --- a/web/apps/tv/src/views/HomeStatus.tsx
 +++ b/web/apps/tv/src/views/HomeStatus.tsx
 @@ -206,14 +206,14 @@ function Rolling({ text, class: cls, style }: { text: string; class: string; sty
@@ -1176,7 +1176,7 @@ index f60e0a49..31a0afe2 100644
          <Rolling class="home-status-sub" text={dateText(now)} style={color(look?.clockDateColor)} />
 diff --git a/web/apps/tv/src/views/Keys.tsx b/web/apps/tv/src/views/Keys.tsx
 new file mode 100644
-index 00000000..ba921595
+index 000000000..ba9215957
 --- /dev/null
 +++ b/web/apps/tv/src/views/Keys.tsx
 @@ -0,0 +1,49 @@
@@ -1230,7 +1230,7 @@ index 00000000..ba921595
 +  }, true);
 +}
 diff --git a/web/apps/tv/src/views/LinkDialog.tsx b/web/apps/tv/src/views/LinkDialog.tsx
-index dd4e7403..a8bdef51 100644
+index dd4e74035..a8bdef513 100644
 --- a/web/apps/tv/src/views/LinkDialog.tsx
 +++ b/web/apps/tv/src/views/LinkDialog.tsx
 @@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
@@ -1356,7 +1356,7 @@ index dd4e7403..a8bdef51 100644
    );
  }
 diff --git a/web/apps/tv/src/views/LiveView.tsx b/web/apps/tv/src/views/LiveView.tsx
-index 42b89cab..c3d8db25 100644
+index c72851546..20dbff679 100644
 --- a/web/apps/tv/src/views/LiveView.tsx
 +++ b/web/apps/tv/src/views/LiveView.tsx
 @@ -13,9 +13,10 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
@@ -1371,7 +1371,7 @@ index 42b89cab..c3d8db25 100644
  import { moveIn } from "../state/moveIn";
  import { arrangeCategories, besideCategory, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
  import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
-@@ -62,7 +63,6 @@ const ROW_C = 64;
+@@ -63,7 +64,6 @@ const ROW_C = 64;
  const WIDE_MIN = 900;
  /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
  const LIST_TOP = 186;
@@ -1379,7 +1379,7 @@ index 42b89cab..c3d8db25 100644
  /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
  const DWELL_MS = 1000;
  const TYPING_PAUSE_MS = 180;
-@@ -383,7 +383,8 @@ export function LiveView(p: Props) {
+@@ -386,7 +386,8 @@ export function LiveView(p: Props) {
    const pvSize = compact ? 0 : previewSizeOf(p.settings);
    const rowsBox = useRef<HTMLDivElement>(null);
    const chipsBox = useRef<HTMLDivElement>(null);
@@ -1389,7 +1389,7 @@ index 42b89cab..c3d8db25 100644
    const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
    // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
    const [order, setOrder] = useState(loadChannelOrder);
-@@ -462,13 +463,14 @@ export function LiveView(p: Props) {
+@@ -465,13 +466,14 @@ export function LiveView(p: Props) {
    const textK = textScale(p.settings.fontSize);
    /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
    const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
@@ -1406,7 +1406,7 @@ index 42b89cab..c3d8db25 100644
    const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
    const [lineProg, setLineProg] = useState<Programme | null>(null);
    // The list stays shrunk only while the focus is in the programme column (its days included).
-@@ -857,7 +859,7 @@ export function LiveView(p: Props) {
+@@ -869,7 +871,7 @@ export function LiveView(p: Props) {
      // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
      if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
      if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
@@ -1415,7 +1415,7 @@ index 42b89cab..c3d8db25 100644
      if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
    };
    // A row: ◀ the categories, ▶ the schedule under the preview, ▼ past the last row nowhere (▲ past the first: the toolbar).
-@@ -983,6 +985,12 @@ export function LiveView(p: Props) {
+@@ -997,6 +999,12 @@ export function LiveView(p: Props) {
          <h1 class="home-title">{groupLabel}</h1>
          <div class="home-list">
            <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
@@ -1428,7 +1428,7 @@ index 42b89cab..c3d8db25 100644
              <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
                entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
                results=".home-rows .vlist"
-@@ -1016,7 +1024,7 @@ export function LiveView(p: Props) {
+@@ -1030,7 +1038,7 @@ export function LiveView(p: Props) {
              ) : tiles ? (
                // A list of its own per category: the one before it must not leave its scroll behind (#3229).
                <VirtualList key={`${group}.${landed}`}
@@ -1437,7 +1437,7 @@ index 42b89cab..c3d8db25 100644
                  idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                  renderRow={(row, r) => (
                    <div class="ltiles">
-@@ -1030,7 +1038,7 @@ export function LiveView(p: Props) {
+@@ -1044,7 +1052,7 @@ export function LiveView(p: Props) {
                />
              ) : (
                <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
@@ -1447,7 +1447,7 @@ index 42b89cab..c3d8db25 100644
                  idOf={(c) => `ch-${c.id}`}
                  renderRow={(c, i) => (
 diff --git a/web/apps/tv/src/views/PlayerChrome.tsx b/web/apps/tv/src/views/PlayerChrome.tsx
-index 72605ee7..88f3b93e 100644
+index f1970c028..f434a2e2b 100644
 --- a/web/apps/tv/src/views/PlayerChrome.tsx
 +++ b/web/apps/tv/src/views/PlayerChrome.tsx
 @@ -1,3 +1,4 @@
@@ -1455,7 +1455,7 @@ index 72605ee7..88f3b93e 100644
  import { offlineNow } from "../platform/oldTv";
  import { useEffect, useMemo, useRef, useState } from "preact/hooks";
  import { onlyLanguage, saidLanguage, soundCodecName, trackLanguage, ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
-@@ -261,13 +262,21 @@ export function AspectDialog(p: { value: Aspect; onPick: (a: Aspect) => void; on
+@@ -263,13 +264,21 @@ export function AspectDialog(p: { value: Aspect; onPick: (a: Aspect) => void; on
   * The <video> style of a zoom mode: `object-fit` and, for Fill/Crop, 1:1 and the forced shapes, one static scale.
   * Measured only when the mode, the picture's size or the window changes (never per frame, no layout of its own).
   */
@@ -1478,7 +1478,7 @@ index 72605ee7..88f3b93e 100644
    const [size, setSize] = useState<{ w: number; h: number } | null>(null);
    const [win, setWin] = useState(0);
    useEffect(() => {
-@@ -284,7 +293,11 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode:
+@@ -286,7 +295,11 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode:
      return () => { ["loadedmetadata", "resize", "emptied"].forEach((e) => el.removeEventListener(e, read)); window.removeEventListener("resize", onWin); };
    }, []);
    return useMemo(() => {
@@ -1491,7 +1491,7 @@ index 72605ee7..88f3b93e 100644
      if (mode === "stretch") return { objectFit: "fill" };
      // The full-screen box is the player's own (the element may still sit in the docked corner while this runs).
      const host = video.current?.parentElement;
-@@ -300,7 +313,7 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode:
+@@ -302,7 +315,7 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode:
        return { objectFit: look.objectFit, left: px((box.w - w) / 2), top: px((box.h - h) / 2), width: px(w), height: px(h) };
      }
      return { objectFit: look.objectFit, transform };
@@ -1501,7 +1501,7 @@ index 72605ee7..88f3b93e 100644
  
  /** TrackOptionText.kt displayLabel: the stream's label, else the language's name, else "Audio N" / "Subtitle N". */
 diff --git a/web/apps/tv/src/views/PlayerPanel.tsx b/web/apps/tv/src/views/PlayerPanel.tsx
-index 15bc85a9..52ac4729 100644
+index 1c0a23fdd..b72d04dc8 100644
 --- a/web/apps/tv/src/views/PlayerPanel.tsx
 +++ b/web/apps/tv/src/views/PlayerPanel.tsx
 @@ -3,17 +3,17 @@ import { COMPACT_ROWS, type Settings } from "../state/settings";
@@ -1524,7 +1524,7 @@ index 15bc85a9..52ac4729 100644
  import { t, type Key } from "../i18n";
  import { channelKey } from "../state/favorites";
  import { GuideContext } from "../state/GuideContext";
-@@ -59,13 +59,12 @@ const MENU_W = 84;
+@@ -57,13 +57,12 @@ const DOCK_TOP = 36;
  /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 10 below). */
  const ROW = 92;
  /** The room the list has; it holds whole rows, taller ones for a large text size. */
@@ -1540,7 +1540,7 @@ index 15bc85a9..52ac4729 100644
  /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
  const CHANNEL_QUIET_MS = 1500;
  const CATEGORY_FOLLOW_MS = 450;
-@@ -173,6 +172,8 @@ export function PlayerPanel(p: {
+@@ -167,6 +166,8 @@ export function PlayerPanel(p: {
    /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
    columns?: boolean;
  }) {
@@ -1549,7 +1549,7 @@ index 15bc85a9..52ac4729 100644
    const saved = p.settings;
    const [sort, setSort] = useSort();
    const [look, setLook] = useState<LookStep | null>(null);
-@@ -182,8 +183,10 @@ export function PlayerPanel(p: {
+@@ -176,8 +177,10 @@ export function PlayerPanel(p: {
    // Settings › channels on screen: the same number here as on the channels screen (#5976).
    const wantRows = phone() ? 0 : saved.channelRows || (saved.channelView === "compact" && !p.columns && !OLD_TV ? COMPACT_ROWS : 0);
    const textK = textScale(saved.fontSize);
@@ -1561,7 +1561,7 @@ index 15bc85a9..52ac4729 100644
    const ui = useContext(UiContext);
    const { data } = useContext(GuideContext);
    const now = useTick(30_000);
-@@ -556,7 +559,7 @@ export function PlayerPanel(p: {
+@@ -546,7 +549,7 @@ export function PlayerPanel(p: {
              <div class={`tp-rows${fit?.tight ? " rows-tight" : ""}`}>
                {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                  <VirtualList
@@ -1570,7 +1570,7 @@ index 15bc85a9..52ac4729 100644
                    initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                    idOf={(c) => `pc-${c.id}`}
                    renderRow={(c, i) => {
-@@ -588,7 +591,7 @@ export function PlayerPanel(p: {
+@@ -579,7 +582,7 @@ export function PlayerPanel(p: {
            <div class="tp-cats">
              <div class="tp-cats-title">{t("tbCategories")}</div>
              <VirtualList
@@ -1579,7 +1579,7 @@ index 15bc85a9..52ac4729 100644
                initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
                idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
                renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
-@@ -666,7 +669,7 @@ const PanelRow = memoRow(function PanelRow(p: {
+@@ -657,7 +660,7 @@ const PanelRow = memoRow(function PanelRow(p: {
    const settled = useSettled(); // under a held ▲ ▼ the words alone, the logo and the archive tag after (see runGate)
    const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
    return (
@@ -1589,7 +1589,7 @@ index 15bc85a9..52ac4729 100644
        {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
        {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
 diff --git a/web/apps/tv/src/views/PlayerView.tsx b/web/apps/tv/src/views/PlayerView.tsx
-index f8e77ff9..809011ab 100644
+index c682c2187..9539fcd03 100644
 --- a/web/apps/tv/src/views/PlayerView.tsx
 +++ b/web/apps/tv/src/views/PlayerView.tsx
 @@ -28,7 +28,8 @@ const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() ==
@@ -1703,7 +1703,7 @@ index f8e77ff9..809011ab 100644
                    {tiles.map((x) => (
                      <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
 diff --git a/web/apps/tv/src/views/SettingsPages.tsx b/web/apps/tv/src/views/SettingsPages.tsx
-index 7d396d2f..30c4921a 100644
+index 7d396d2f6..30c4921a4 100644
 --- a/web/apps/tv/src/views/SettingsPages.tsx
 +++ b/web/apps/tv/src/views/SettingsPages.tsx
 @@ -4,6 +4,8 @@ import { useState } from "preact/hooks";
@@ -1716,7 +1716,7 @@ index 7d396d2f..30c4921a 100644
  import { FONTS, fontName } from "./SettingsRows";
  import { BigStepper, ChoiceList, InfoCard, SHeading, SIcon, SNote, SRow, tf, useSheet, useSheetBack, EditorLayer, type RowProps } from "./SettingsKit";
 diff --git a/web/apps/tv/src/views/SettingsRows.tsx b/web/apps/tv/src/views/SettingsRows.tsx
-index 16833387..bfc05f30 100644
+index f825f720a..3eb3e0d2c 100644
 --- a/web/apps/tv/src/views/SettingsRows.tsx
 +++ b/web/apps/tv/src/views/SettingsRows.tsx
 @@ -1,6 +1,8 @@
@@ -1728,7 +1728,7 @@ index 16833387..bfc05f30 100644
  import { picksHere, trailerHere } from "../state/filmExtras";
  import { rollbackTarget } from "../state/rollback";
  import { RollbackList } from "./RollbackList";
-@@ -174,6 +176,16 @@ function PerPlaylist<V>(p: {
+@@ -176,6 +178,16 @@ function PerPlaylist<V>(p: {
    );
  }
  
@@ -1745,7 +1745,7 @@ index 16833387..bfc05f30 100644
  /** Every row, by key. Built on each render from the current settings (a few dozen small objects). */
  export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef> {
    const { s, set } = c;
-@@ -362,6 +374,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+@@ -375,6 +387,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
    add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize"), hidden: true });
    // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
    add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t(s.metadataOn ? "sa_settings_metadata_provider_plus_tmdb" : "sa_settings_metadata_provider_only") });
@@ -1753,7 +1753,7 @@ index 16833387..bfc05f30 100644
  
    // Each only where it works (state/filmExtras.ts): no collections in the light build, no trailer in an installed package.
    add({ key: "film_trailer", icon: "PLAY", title: t("setFilmTrailer"), find: "tmdb youtube", end: sw(s.filmTrailer), hidden: !trailerHere(), ok: () => set({ filmTrailer: !s.filmTrailer }) });
-@@ -592,6 +605,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
+@@ -605,6 +618,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
  
    const out: Record<string, RowDef> = {};
    for (const r of list) out[r.key] = r;
@@ -1762,7 +1762,7 @@ index 16833387..bfc05f30 100644
  }
  
 diff --git a/web/apps/tv/src/views/SettingsSheet.tsx b/web/apps/tv/src/views/SettingsSheet.tsx
-index a9174752..af86439d 100644
+index 323cf333f..7a241b3ac 100644
 --- a/web/apps/tv/src/views/SettingsSheet.tsx
 +++ b/web/apps/tv/src/views/SettingsSheet.tsx
 @@ -1,9 +1,10 @@
@@ -1777,19 +1777,18 @@ index a9174752..af86439d 100644
  import type { PlaylistEntry, PlaylistStore } from "../state/playlists";
  import type { ProfileBook } from "../state/scope";
  import type { Settings } from "../state/settings";
-@@ -221,8 +222,9 @@ export function SettingsSheet(p: Props) {
+@@ -228,7 +229,9 @@ export function SettingsSheet(p: Props) {
  
    // A page opens on its first control; back on the list, the focus is on the line just left.
    useEffect(() => {
 -    setSub(null); setEditor(null); setQuery("");
--    if (!p.show) return;
-+    const straight = p.show ? takeSubNext() : null;
++    const straight = takeSubNext();
 +    setSub(straight); setEditor(null); setQuery("");
-+    if (!p.show || straight) return;
++    if (straight) return;
      if (page) left.current = page === "playlists" ? left.current : page;
      setTimeout(() => {
        if (body.current) body.current.scrollTop = 0;
-@@ -334,7 +336,7 @@ export function SettingsSheet(p: Props) {
+@@ -334,7 +337,7 @@ export function SettingsSheet(p: Props) {
            onToggleAdultLock={p.onToggleAdultLock} onChangeAdultPin={p.onChangeAdultPin} onCancelAdultReset={p.onCancelAdultReset} />
        );
        case "backup": return <BackupPanel playlists={p.store.list.length} />;
@@ -1799,7 +1798,7 @@ index a9174752..af86439d 100644
        case "about": return <AboutPanel onQr={p.onQr} />;
        case "playlists": return playlists();
 diff --git a/web/apps/tv/src/views/StreamCorner.tsx b/web/apps/tv/src/views/StreamCorner.tsx
-index b77ed1fe..6243d6b1 100644
+index b77ed1fec..6243d6b18 100644
 --- a/web/apps/tv/src/views/StreamCorner.tsx
 +++ b/web/apps/tv/src/views/StreamCorner.tsx
 @@ -59,7 +59,7 @@ export function factParts(f: StreamFacts): string[] {
@@ -1812,7 +1811,7 @@ index b77ed1fe..6243d6b1 100644
  
  /** Each figure of the stream in the same thin white frame (2.5.9), figures of even width so the tags keep their place. */
 diff --git a/web/apps/tv/src/views/SyncDialog.tsx b/web/apps/tv/src/views/SyncDialog.tsx
-index 02c9df93..04bfc3dc 100644
+index 02c9df937..04bfc3dc1 100644
 --- a/web/apps/tv/src/views/SyncDialog.tsx
 +++ b/web/apps/tv/src/views/SyncDialog.tsx
 @@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
@@ -1843,7 +1842,7 @@ index 02c9df93..04bfc3dc 100644
      if (!address.trim() || !/^\d{6}$/.test(pin.trim())) { setNote({ text: t("syncUnauthorized"), error: true }); return; }
      setBusy(true);
 diff --git a/web/apps/tv/src/views/VodPlayer.tsx b/web/apps/tv/src/views/VodPlayer.tsx
-index aec60171..f3e32d50 100644
+index 4133b4239..6d96343a0 100644
 --- a/web/apps/tv/src/views/VodPlayer.tsx
 +++ b/web/apps/tv/src/views/VodPlayer.tsx
 @@ -7,6 +7,8 @@ import type { Settings } from "../state/settings";
@@ -1855,7 +1854,7 @@ index aec60171..f3e32d50 100644
  import { playerFor, rememberPlayer, useSoundAsk } from "../state/soundPlayer";
  import { usePlayback } from "../state/usePlayback";
  import { useSite } from "../state/useSite";
-@@ -313,6 +315,11 @@ export function VodPlayer(p: Props) {
+@@ -327,6 +329,11 @@ export function VodPlayer(p: Props) {
    const dismiss = () => { setDismissed(true); if (shown) show("vod-play"); };
    const pick = (ms: number) => { const el = video.current; if (el) seek(ms / 1000 - el.currentTime); wake(); };
    const leave = () => { setVodSleep(null); report(); p.onExit(); };
@@ -1867,7 +1866,7 @@ index aec60171..f3e32d50 100644
  
    useEffect(() => {
      const onKey = (e: KeyboardEvent) => {
-@@ -362,7 +369,9 @@ export function VodPlayer(p: Props) {
+@@ -383,7 +390,9 @@ export function VodPlayer(p: Props) {
    useEffect(() => { if (state === "failed") { const id = setTimeout(() => focusFirst(document, "vod-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state]);
    useEffect(() => () => { clearTimeout(hide.current); clearTimeout(windEnd.current); report(); }, []);
  
@@ -1878,7 +1877,7 @@ index aec60171..f3e32d50 100644
    const words = pcWords();
    const failed = state === "failed" && !p.onFailed;
    // As on a channel: the sound with a choice to make, the subtitles with any.
-@@ -371,12 +380,15 @@ export function VodPlayer(p: Props) {
+@@ -392,12 +401,15 @@ export function VodPlayer(p: Props) {
    const tiles: FilmTile[] = [
      ...(p.series && p.series.episodes.length > 1 ? [{ id: "vod-episodes", icon: "list" as const, label: t("sa_content_episodes"), run: () => setDialog("episodes") }] : []),
      ...(p.onFavorite ? [{ id: "vod-fav", icon: p.favorite ? "favorite_fill" as const : "favorite" as const, label: t(p.favorite ? "tbFavorited" : "tbFavorite"), active: p.favorite, run: () => { p.onFavorite?.(); wake(); } }] : []),
@@ -1897,7 +1896,7 @@ index aec60171..f3e32d50 100644
      { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
      ...(p.item && p.kind && !p.trailer && !phone ? [{ id: "vod-about", icon: "info" as const, label: t("vodAbout"), run: openAbout }] : []),
      ...(p.onOpenSettings && !phone ? [{ id: "vod-settings", icon: "settings" as const, label: t("navSettings"), run: () => { clearTimeout(hide.current); setShown(false); p.onOpenSettings?.(); } }] : []),
-@@ -385,9 +397,10 @@ export function VodPlayer(p: Props) {
+@@ -406,9 +418,10 @@ export function VodPlayer(p: Props) {
    const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
    // A mouse or an air remote: moving it brings the controls, a click on the picture itself shows or hides them.
    const free = !failed && !card && dialog === null && !p.suspended && !site?.ad;
@@ -1910,7 +1909,7 @@ index aec60171..f3e32d50 100644
    };
    return (
 diff --git a/web/apps/tv/src/views/VodView.tsx b/web/apps/tv/src/views/VodView.tsx
-index cc20a0bb..606f5667 100644
+index cc20a0bb6..606f56676 100644
 --- a/web/apps/tv/src/views/VodView.tsx
 +++ b/web/apps/tv/src/views/VodView.tsx
 @@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
@@ -1968,7 +1967,7 @@ index cc20a0bb..606f5667 100644
              />
 diff --git a/web/apps/tv/src/views/WindowBar.tsx b/web/apps/tv/src/views/WindowBar.tsx
 new file mode 100644
-index 00000000..47af3b57
+index 000000000..47af3b577
 --- /dev/null
 +++ b/web/apps/tv/src/views/WindowBar.tsx
 @@ -0,0 +1,81 @@
@@ -2054,7 +2053,7 @@ index 00000000..47af3b57
 +  );
 +}
 diff --git a/web/apps/tv/src/views/guide.css b/web/apps/tv/src/views/guide.css
-index 0a787621..b4c513c7 100644
+index 019bcf149..dee3d4293 100644
 --- a/web/apps/tv/src/views/guide.css
 +++ b/web/apps/tv/src/views/guide.css
 @@ -5,7 +5,7 @@
@@ -2068,7 +2067,7 @@ index 0a787621..b4c513c7 100644
  
 diff --git a/web/apps/tv/src/views/keys.css b/web/apps/tv/src/views/keys.css
 new file mode 100644
-index 00000000..dbeb5f49
+index 000000000..dbeb5f496
 --- /dev/null
 +++ b/web/apps/tv/src/views/keys.css
 @@ -0,0 +1,6 @@
@@ -2080,17 +2079,17 @@ index 00000000..dbeb5f49
 +  font: 700 22px/1.4 var(--st-font); text-align: center; white-space: nowrap; }
 diff --git a/web/apps/tv/src/views/pinMark.ts b/web/apps/tv/src/views/pinMark.ts
 new file mode 100644
-index 00000000..96fa61ea
+index 000000000..96fa61ea6
 --- /dev/null
 +++ b/web/apps/tv/src/views/pinMark.ts
 @@ -0,0 +1,2 @@
 +/** Keep on top: a pin on a 16 by 16 field, in lines. */
 +export const PIN = "M5.6 2.2h4.8M6.4 2.2v4L4.3 8.6v1.1h7.4V8.6L9.6 6.2v-4M8 9.7v4.1";
 diff --git a/web/apps/tv/src/views/player.css b/web/apps/tv/src/views/player.css
-index 7dc81b75..8f2daf71 100644
+index ce65cd45e..bec934ad3 100644
 --- a/web/apps/tv/src/views/player.css
 +++ b/web/apps/tv/src/views/player.css
-@@ -696,3 +696,6 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
+@@ -699,3 +699,6 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
  :root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; font-size: 15px; }
  :root[data-layout="compact"] .tb-ch-name, :root[data-layout="compact"] span.tb-next-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
  :root[data-layout="compact"] .tb-ch-name.mq-run, :root[data-layout="compact"] span.tb-title.mq-run, :root[data-layout="compact"] span.tb-next-title.mq-run { text-overflow: clip; }
@@ -2098,7 +2097,7 @@ index 7dc81b75..8f2daf71 100644
 +.stage-wide #app:has(.player.pv), .stage-wide #app:has(.film), .stage-wide .film { overflow: visible; }
 +.stage-wide .player.pv, .stage-wide .film-art { left: calc(var(--stage-side, 0px) * -1); right: auto; width: calc(100% + var(--stage-side, 0px) * 2); }
 diff --git a/web/apps/tv/src/views/screens.css b/web/apps/tv/src/views/screens.css
-index 2eb7f6e9..dfd9b5c3 100644
+index 6f093c803..f99e383f7 100644
 --- a/web/apps/tv/src/views/screens.css
 +++ b/web/apps/tv/src/views/screens.css
 @@ -13,7 +13,7 @@
@@ -2119,7 +2118,7 @@ index 2eb7f6e9..dfd9b5c3 100644
  .screen.vod .vod-cats { scrollbar-width: none; padding-bottom: 0; }
  .screen.vod .vod-cats::-webkit-scrollbar { display: none; }
  .screen.vod .vod-cat { flex: none; }
-@@ -100,7 +100,7 @@
+@@ -99,7 +99,7 @@
  .screen.vod .vod-continue { flex: none; }
  /* A computer: the heading, the tools and the posters are one page under the wheel. The clock leaves with the heading. */
  .screen.vod.whole { position: absolute; left: 0; top: 0; right: 0; bottom: 0; height: auto; box-sizing: border-box; padding: 56px 54px 0 64px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: rgba(128, 128, 128, .5) transparent; animation: fade-in 200ms linear; }
@@ -2128,7 +2127,7 @@ index 2eb7f6e9..dfd9b5c3 100644
  .screen.vod.whole .poster-page { position: relative; flex: none; margin: 0 -8px 24px; }
  /* "Continue watching" stands on the same eight columns as the posters under it. */
  .screen.vod.whole .vod-strip { gap: 8px; margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
-@@ -186,7 +186,7 @@
+@@ -187,7 +187,7 @@
  
  /* ===== Search (Android TV-box Search, features/search/SearchScreen.kt). Stage 1728×972: list x fx(64) = 57.6, list
     width fx(846) = 761.4, centred x 483.3, panel x fx(944) = 849.6, panel width fx(912) = 820.8; mpx = px. ===== */
@@ -2137,7 +2136,7 @@ index 2eb7f6e9..dfd9b5c3 100644
  /* Before anything is typed: the rolling caption over the field, both in the middle of the screen. */
  .sr-caption { position: absolute; left: 483.3px; top: 322px; width: 761.4px; height: 64px; overflow: hidden; }
  .sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: calc(64px * 1); text-align: center; font-size: calc(40px * var(--fs-h, 1)); font-weight: 800;
-@@ -225,7 +225,7 @@
+@@ -226,7 +226,7 @@
  /* Four words side by side: with large text they grow as far as the row holds them, instead of ending in "…". */
  :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab { padding: 13px 6px; }
  :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-l, :root[data-big-text]:not([data-layout="compact"]) .sr-kinds .sp-tab-n { font-size: calc(25px * 1); }
@@ -2146,7 +2145,7 @@ index 2eb7f6e9..dfd9b5c3 100644
  .sr-list::-webkit-scrollbar { display: none; }
  .sr-list .sr-group { padding: 18px 0 8px 20px; font-size: 15px; color: var(--st-text); }
  .sr-row { position: relative; }
-@@ -244,7 +244,7 @@
+@@ -245,7 +245,7 @@
  .sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 1.278; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
  .sr-all { margin: 2px 0 8px; }
  /* Nothing found and the spinner stand in the middle of the space the results would fill (under the kinds, above the bottom). */
@@ -2155,7 +2154,7 @@ index 2eb7f6e9..dfd9b5c3 100644
    display: flex; flex-direction: column; justify-content: center; text-align: center; }
  .sr-none-t { font-size: 30px; font-weight: 800; line-height: 1.267; max-height: 2.533em; overflow: hidden; overflow-wrap: break-word; }
  .sr-none-b { margin-top: 10px; font-size: 19px; line-height: 1.55; color: var(--st-muted); }
-@@ -301,7 +301,7 @@
+@@ -303,7 +303,7 @@
  .sr-sched::-webkit-scrollbar { display: none; }
  
  /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
@@ -2165,7 +2164,7 @@ index 2eb7f6e9..dfd9b5c3 100644
  .sr-loading .state-spin { transform: scale(0.8); }
  
 diff --git a/web/apps/tv/src/views/settingsPages.test.ts b/web/apps/tv/src/views/settingsPages.test.ts
-index 7d5f59f8..54fb6244 100644
+index 7d5f59f86..54fb6244a 100644
 --- a/web/apps/tv/src/views/settingsPages.test.ts
 +++ b/web/apps/tv/src/views/settingsPages.test.ts
 @@ -3,7 +3,8 @@ import { GROUP_ITEMS } from "./SettingsRows";
@@ -2180,7 +2179,7 @@ index 7d5f59f8..54fb6244 100644
    it("list every row that is made: a row on no page is never seen (seek posters, info clock and text size, user-agent were)", () => {
 diff --git a/web/apps/tv/src/views/windowBar.css b/web/apps/tv/src/views/windowBar.css
 new file mode 100644
-index 00000000..0e139d2d
+index 000000000..0e139d2d3
 --- /dev/null
 +++ b/web/apps/tv/src/views/windowBar.css
 @@ -0,0 +1,30 @@
@@ -2215,7 +2214,7 @@ index 00000000..0e139d2d
 +.home-status.press:hover { background: rgba(var(--st-ink-rgb), .09); }
 +.home-status.press:active { background: rgba(var(--st-ink-rgb), .15); }
 diff --git a/web/apps/tv/src/views/wizard.css b/web/apps/tv/src/views/wizard.css
-index 8583fe81..bf798fbb 100644
+index 8583fe81d..bf798fbb7 100644
 --- a/web/apps/tv/src/views/wizard.css
 +++ b/web/apps/tv/src/views/wizard.css
 @@ -184,6 +184,8 @@ html.sw-open .loading { display: none; }
@@ -2228,7 +2227,7 @@ index 8583fe81..bf798fbb 100644
  .terms-title { flex: none; font-size: 40px; font-weight: 800; color: var(--st-text); }
  .terms-text { flex: 1 1 0%; min-height: 0; width: 100%; margin-top: 28px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; text-align: left; }
 diff --git a/web/packages/player/src/engine.ts b/web/packages/player/src/engine.ts
-index 6cd5044f..c7ebb65c 100644
+index 6cd5044f3..c7ebb65c4 100644
 --- a/web/packages/player/src/engine.ts
 +++ b/web/packages/player/src/engine.ts
 @@ -10,6 +10,8 @@ export interface Source {
@@ -2241,7 +2240,7 @@ index 6cd5044f..c7ebb65c 100644
     * The sound track to begin with, asked as soon as the engine knows the list: before the first of it is heard. null: as it
     * is. [anew]: the stream has just been opened, whatever was tried on it before.
 diff --git a/web/packages/player/src/engines/avplay.ts b/web/packages/player/src/engines/avplay.ts
-index a8ca8f41..6da5181b 100644
+index 7bd6dbdd5..03b1f02ee 100644
 --- a/web/packages/player/src/engines/avplay.ts
 +++ b/web/packages/player/src/engines/avplay.ts
 @@ -1,6 +1,6 @@
@@ -2288,7 +2287,7 @@ index a8ca8f41..6da5181b 100644
  /** What the TV tells of the stream it plays: the page's element is empty meanwhile, and the info named the player alone (#5843). */
  export function avFacts(current: readonly AvTrack[] | null | undefined): EngineFacts | null {
    const of = (type: string, name: string): string =>
-@@ -163,7 +174,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -173,7 +184,7 @@ export class AvPlayEngine implements PlayerEngine {
      // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
      // asks for one is opened here. Other headers (Referer) it cannot send: such a stream is left to the others.
      const keys = Object.keys(source.headers ?? {}).map((k) => k.toLowerCase());
@@ -2297,7 +2296,7 @@ index a8ca8f41..6da5181b 100644
    }
  
    async start(video: HTMLVideoElement, source: Source): Promise<void> {
-@@ -177,6 +188,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -187,6 +198,7 @@ export class AvPlayEngine implements PlayerEngine {
      const av = avplay();
      if (!av) throw new PlayFailure(this.id, "unsupported", "no webapis.avplay");
      this.video = video;
@@ -2305,7 +2304,7 @@ index a8ca8f41..6da5181b 100644
      const host = video.parentElement;
      if (!host) throw new PlayFailure(this.id, "unsupported", "no box");
      if (owner && owner !== this) owner.stop();
-@@ -192,7 +204,8 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -202,7 +214,8 @@ export class AvPlayEngine implements PlayerEngine {
        try {
          av.open(source.url);
          const agent = agentOf(source.headers);
@@ -2315,7 +2314,7 @@ index a8ca8f41..6da5181b 100644
          // Only before prepare, and only the start: after a stall the TV loads as much as it always did.
          if (this.startSeconds) { try { av.setBufferingParam?.("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", this.startSeconds); } catch { /* refused: its own amount */ } }
          av.setListener({
-@@ -201,6 +214,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -211,6 +224,7 @@ export class AvPlayEngine implements PlayerEngine {
            onbufferingstart: () => { if (plays) { this.buffering = true; this.tell("waiting"); } },
            onbufferingprogress: (percent: unknown) => { if (!plays && !this.stopped) { try { this.video?.dispatchEvent(new CustomEvent("skmate-come", { detail: percent })); } catch { /* the oldest TVs: the name stands as it is */ } } },
            onbufferingcomplete: () => { if (this.buffering) { this.buffering = false; this.tell("playing"); } },
@@ -2323,7 +2322,7 @@ index a8ca8f41..6da5181b 100644
            onstreamcompleted: () => { if (this.stopped) return; this.over = true; this.tell("ended"); },
            // About twice a second; the page's own element says it four times, once is enough for a clock.
            oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
-@@ -212,7 +226,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -222,7 +236,7 @@ export class AvPlayEngine implements PlayerEngine {
            if (this.stopped) { reject(new PlayFailure(this.id, "error", "replaced by a newer request")); return; }
            try {
              // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
@@ -2332,7 +2331,7 @@ index a8ca8f41..6da5181b 100644
              av.play();
              plays = true;
              // The TV takes a sound track only once it plays (AVPlay API): asked at once, before the first of it is heard.
-@@ -229,6 +243,7 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -239,6 +253,7 @@ export class AvPlayEngine implements PlayerEngine {
              this.mirror(video, av);
              this.unfollow = onPictureMoved(() => this.follow());
              this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
@@ -2340,7 +2339,7 @@ index a8ca8f41..6da5181b 100644
              resolve();
              // What the page's element would say by itself: a film goes on from its saved place at the first, the spinner
              // goes at the second, its clock follows the time, the next episode or piece of an archive starts at the end.
-@@ -260,6 +275,13 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -270,6 +285,13 @@ export class AvPlayEngine implements PlayerEngine {
        set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
      });
      own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
@@ -2354,7 +2353,7 @@ index a8ca8f41..6da5181b 100644
      own("paused", { get: () => state() === "PAUSED" || held && gone() });
      own("pause", { value: () => { this.at = video.currentTime || this.at; held = true; try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
      own("play", { value: () => {
-@@ -273,13 +295,26 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -283,13 +305,26 @@ export class AvPlayEngine implements PlayerEngine {
      this.mirrored = video;
    }
  
@@ -2382,7 +2381,7 @@ index a8ca8f41..6da5181b 100644
    private toldAt = 0;
    private buffering = false;
    private tell(name: string): void { if (!this.stopped) this.video?.dispatchEvent(new Event(name)); }
-@@ -349,14 +384,14 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -359,14 +394,14 @@ export class AvPlayEngine implements PlayerEngine {
      const obj = this.object;
      const fill = v ? getComputedStyle(v).objectFit === "fill" : false;
      const k = 1920 / Math.max(1, window.innerWidth || 1920);
@@ -2399,7 +2398,7 @@ index a8ca8f41..6da5181b 100644
      if (held) box = held;
      else if (fill !== this.filled) {
        try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); this.filled = fill; } catch { /* older models */ }
-@@ -374,7 +409,11 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -384,7 +419,11 @@ export class AvPlayEngine implements PlayerEngine {
      }
      // Kept only once the TV took it: refused (not ready), the same box is asked for again.
      this.stood = r;
@@ -2412,7 +2411,7 @@ index a8ca8f41..6da5181b 100644
      // A picture grown past the screen (a crop) is refused for its negative corner: then the part on the screen.
      const x = Math.max(0, box[0]), y = Math.max(0, box[1]);
      if (this.show(av, [x, y, Math.min(1920, box[0] + box[2]) - x, Math.min(1080, box[1] + box[3]) - y])) this.rect = key;
-@@ -424,10 +463,13 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -434,10 +473,13 @@ export class AvPlayEngine implements PlayerEngine {
    }
  
    facts(): EngineFacts | null {
@@ -2426,7 +2425,7 @@ index a8ca8f41..6da5181b 100644
      const read = (): TrackOption[] => {
        const av = avplay();
        if (!av) return [];
-@@ -438,16 +480,22 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -448,16 +490,22 @@ export class AvPlayEngine implements PlayerEngine {
          try { current = (av.getCurrentStreamInfo?.() || []).find((t) => t.type === "AUDIO")?.index ?? null; } catch { current = null; }
        }
        const audio = all.filter((t) => t.type === "AUDIO");
@@ -2451,7 +2450,7 @@ index a8ca8f41..6da5181b 100644
        watch: (fn) => {
          this.listeners.push(fn);
          const t = setTimeout(fn, 1500); // some models list the tracks a moment after playing starts
-@@ -465,6 +513,8 @@ export class AvPlayEngine implements PlayerEngine {
+@@ -496,6 +544,8 @@ export class AvPlayEngine implements PlayerEngine {
      this.stood = null;
      clearInterval(this.looking);
      this.looking = undefined;
@@ -2461,10 +2460,10 @@ index a8ca8f41..6da5181b 100644
      this.filled = false;
      this.chosen = null;
 diff --git a/web/packages/player/src/index.ts b/web/packages/player/src/index.ts
-index ad8a46d6..0d841ea6 100644
+index 6317e294a..d8cc2d104 100644
 --- a/web/packages/player/src/index.ts
 +++ b/web/packages/player/src/index.ts
-@@ -54,10 +54,14 @@ export interface EngineOptions {
+@@ -55,10 +55,14 @@ export interface EngineOptions {
  /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
  export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
    const all = enginesFor(options);
@@ -2481,7 +2480,7 @@ index ad8a46d6..0d841ea6 100644
    const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight });
    if (options.liveBehindSeconds) return [hls];
 diff --git a/web/packages/player/src/wake.ts b/web/packages/player/src/wake.ts
-index 23e63d91..a920c028 100644
+index 23e63d914..a920c028d 100644
 --- a/web/packages/player/src/wake.ts
 +++ b/web/packages/player/src/wake.ts
 @@ -112,6 +112,7 @@ export class StreamWarmer {
@@ -2493,10 +2492,10 @@ index 23e63d91..a920c028 100644
      this.timer = setTimeout(() => this.go(url), Math.max(after, this.lastAt + WARM_GAP_MS - this.now()));
    }
 diff --git a/web/packages/ui/src/VirtualList.tsx b/web/packages/ui/src/VirtualList.tsx
-index a5370ce5..c60b630a 100644
+index 6b4da2097..be410d489 100644
 --- a/web/packages/ui/src/VirtualList.tsx
 +++ b/web/packages/ui/src/VirtualList.tsx
-@@ -49,7 +49,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
+@@ -52,7 +52,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
    // A pixel less where there is more below: on a scaled stage the edge falls between pixels, and a line of the next row showed.
    const shownH = !p.peek && p.items.length * p.rowHeight > viewH ? viewH - 1 : viewH;
    const [rawTop, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
@@ -2510,10 +2509,10 @@ index a5370ce5..c60b630a 100644
    const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
    const box = useRef<HTMLDivElement>(null);
 diff --git a/web/packages/ui/src/edges.ts b/web/packages/ui/src/edges.ts
-index 611666b9..2ddce735 100644
+index 25472770b..a269b865d 100644
 --- a/web/packages/ui/src/edges.ts
 +++ b/web/packages/ui/src/edges.ts
-@@ -11,7 +11,7 @@ import { fitRows, keepRowsWhole } from "./wholeRows";
+@@ -11,7 +11,7 @@ import { fitRows, holdRows, keepRowsWhole } from "./wholeRows";
   */
  export const EDGE_BOXES = [
    ".hp-pane", ".home-cats-list", ".gs-lines", ".gs-days", ".home-move-list", ".ch-menu-list", ".gc-list", ".sp-grid", ".sr-list", ".sr-sched", ".sr-idle",
@@ -2523,7 +2522,7 @@ index 611666b9..2ddce735 100644
  ].join(",");
  
 diff --git a/web/packages/ui/src/index.ts b/web/packages/ui/src/index.ts
-index d5dc3781..cb2aa5ce 100644
+index 083a0bc69..a0cdb5546 100644
 --- a/web/packages/ui/src/index.ts
 +++ b/web/packages/ui/src/index.ts
 @@ -1,5 +1,6 @@
@@ -2534,7 +2533,7 @@ index d5dc3781..cb2aa5ce 100644
  export * from "./msx";
  export * from "./edges";
 diff --git a/web/packages/ui/src/logoGate.ts b/web/packages/ui/src/logoGate.ts
-index 48330e8b..32a987fd 100644
+index 48330e8bb..32a987fda 100644
 --- a/web/packages/ui/src/logoGate.ts
 +++ b/web/packages/ui/src/logoGate.ts
 @@ -100,4 +100,4 @@ export function createLogoGate(
@@ -2544,7 +2543,7 @@ index 48330e8b..32a987fd 100644
 -export const logoGate: LogoGate = createLogoGate(undefined, undefined, undefined, runGate.isRunning);
 +export const logoGate: LogoGate = createLogoGate(undefined, undefined, typeof window !== "undefined" && "skmateDesktop" in window ? 12 : undefined, runGate.isRunning);
 diff --git a/web/packages/ui/src/stage.test.ts b/web/packages/ui/src/stage.test.ts
-index f5b46ffd..94700da2 100644
+index f5b46ffdb..94700da2f 100644
 --- a/web/packages/ui/src/stage.test.ts
 +++ b/web/packages/ui/src/stage.test.ts
 @@ -1,5 +1,5 @@
@@ -2579,7 +2578,7 @@ index f5b46ffd..94700da2 100644
    it("centres the box on whole pixels, so an odd window does not blur it", () => {
      expect(stageOffset(1728, 972)).toEqual({ left: 0, top: 0 });
 diff --git a/web/packages/ui/src/stage.ts b/web/packages/ui/src/stage.ts
-index 147bc3f2..72001dae 100644
+index 147bc3f2c..72001dae8 100644
 --- a/web/packages/ui/src/stage.ts
 +++ b/web/packages/ui/src/stage.ts
 @@ -1,10 +1,34 @@
@@ -2665,7 +2664,7 @@ index 147bc3f2..72001dae 100644
        const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;
 diff --git a/web/packages/ui/src/stageHeight.ts b/web/packages/ui/src/stageHeight.ts
 new file mode 100644
-index 00000000..f28e6668
+index 000000000..f28e66685
 --- /dev/null
 +++ b/web/packages/ui/src/stageHeight.ts
 @@ -0,0 +1,12 @@
@@ -2682,7 +2681,7 @@ index 00000000..f28e6668
 +  return h;
 +}
 diff --git a/web/packages/ui/src/tokens.css b/web/packages/ui/src/tokens.css
-index fdbb4dee..bc25139a 100644
+index 9630b1ac5..9292c276d 100644
 --- a/web/packages/ui/src/tokens.css
 +++ b/web/packages/ui/src/tokens.css
 @@ -196,7 +196,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; color: var(
