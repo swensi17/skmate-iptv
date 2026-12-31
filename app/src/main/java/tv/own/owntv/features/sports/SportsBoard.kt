@@ -103,6 +103,12 @@ internal fun SportsBoard(
         if (!active) return@LaunchedEffect
         // The list may still be on its way; a programme that has ended is not in it, and the search field takes over.
         val index = withTimeoutOrNull(RETURN_WAIT_MS) { snapshotFlow { order.indexOf(key) }.first { it >= 0 } }
+        // The board is drawn anew where it stood: only then it is known whether the card is in sight.
+        if (index != null) {
+            withTimeoutOrNull(RETURN_WAIT_MS) {
+                snapshotFlow { memory.grid.layoutInfo.visibleItemsInfo.any { it.key in order } }.first { it }
+            }
+        }
         val onScreen = memory.grid.layoutInfo.visibleItemsInfo.any { it.key == key }
         if (index != null && !onScreen) memory.grid.scrollToItem(index)
         repeat(15) {
@@ -175,7 +181,7 @@ internal fun SportsBoard(
             }
             ListGrid(
                 columns = GridCells.Fixed(2),
-                state = memory.grid,
+                state = memory.cards.shown(),
                 modifier = Modifier.weight(1f).fillMaxWidth().focusGroup(),
                 contentPadding = PaddingValues(start = side, end = side, top = 14.mpx, bottom = ListFoot),
                 horizontalArrangement = Arrangement.spacedBy(20.mpx),

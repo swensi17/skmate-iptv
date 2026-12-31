@@ -172,7 +172,9 @@ private fun Films(
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     LaunchedEffect(view.pick, view.query) { vm.place.shows(view.pick to view.query) }
     val columns = if (view.isWide) clipsAcross(maxWidth) else postersAcross(maxWidth, maxHeight)
-    MobileGrid(columns, Modifier.fillMaxSize(), vm.place.grid, PaddingValues(Edge, if (view.isLong) UnderJumps else 8.dp, Edge, Edge), Gap, Edge) {
+    val state = vm.place.films.shown()
+    val edges = PaddingValues(Edge, if (view.isLong) UnderJumps else 8.dp, Edge, Edge)
+    MobileGrid(columns, Modifier.fillMaxSize(), state, edges, Gap, Edge) {
         items(films, key = { it.key }) { film ->
             if (view.isWide) WideCard(film, Modifier) { onOpen(film) } else PhonePoster(film, Modifier) { onOpen(film) }
         }

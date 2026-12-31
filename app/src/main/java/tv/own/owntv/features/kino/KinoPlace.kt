@@ -2,6 +2,7 @@ package tv.own.owntv.features.kino
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -9,13 +10,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
+import tv.own.owntv.ui.stage.KeptRows
+import tv.own.owntv.ui.stage.keptGrid
+import tv.own.owntv.ui.stage.keptList
 
 /** Where the viewer stands in the hall: how far it is scrolled, and the card the cursor comes back to. */
 @Stable
 internal class KinoPlace {
-    val list = LazyListState()
-    var grid by mutableStateOf(LazyGridState())
+    val hall = keptList()
+    val list: LazyListState get() = hall.state
+    var films by mutableStateOf(keptGrid())
         private set
+    val grid: LazyGridState get() = films.state
+
+    /** How much room there was under the last row: with less of it the list would not come back as far as it was. */
+    var foot: Float? = null
 
     /** The card the cursor was on last, "row|film". */
     var at by mutableStateOf<String?>(null)
@@ -50,16 +59,17 @@ internal class KinoPlace {
 
     /** The first card of each row as it was drawn last. */
     private val heads = HashMap<String, String>()
-    private val strips = HashMap<String, LazyListState>()
+    private val strips = KeptRows()
 
     /** What the grid shows: the filters and the words looked for. */
     private var shown: Any? = null
 
-    fun strip(row: String): LazyListState = strips.getOrPut(row) { LazyListState() }
+    @Composable
+    fun strip(row: String): LazyListState = strips.of(row).shown()
 
     /** Other films are shown: from their beginning. */
     fun turned() {
-        grid = LazyGridState()
+        films = keptGrid()
         at = null
         isTouched = false
         isPut = false
@@ -136,7 +146,7 @@ internal class KinoPlace {
     suspend fun begun(row: String, now: String?) {
         val was = heads[row]
         if (now != null) heads[row] = now
-        val strip = strip(row)
+        val strip = strips.of(row).state
         val isAtStart = strip.beginsWith(was)
         val isHere = isTouched && at?.startsWith(row + DIVIDER) == true
         val isMoved = was != null && was != now && isAtStart

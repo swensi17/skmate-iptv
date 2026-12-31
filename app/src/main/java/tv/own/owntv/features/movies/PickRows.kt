@@ -45,6 +45,7 @@ import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.title.shownName
 import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.KeptRows
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.stage.rememberAlongRow
@@ -105,7 +106,7 @@ internal class PickPlace {
 
     private var at by mutableStateOf<Pair<String, Long>?>(null)
     private var rows by mutableStateOf<List<Pair<String, List<Long>>>>(emptyList())
-    private val states = HashMap<String, LazyListState>()
+    val strips = KeptRows()
 
     /** The title the cursor comes back to: the one it left, or the first when that is gone. */
     val target: Pair<String, Long>? by derivedStateOf {
@@ -113,7 +114,8 @@ internal class PickPlace {
             ?: rows.firstOrNull()?.let { (row, ids) -> row to ids.first() }
     }
 
-    fun state(row: String): LazyListState = states.getOrPut(row) { LazyListState() }
+    @Composable
+    fun strip(row: String): LazyListState = strips.of(row).shown()
 
     fun stand(row: String, item: Long) {
         last = true
@@ -189,7 +191,7 @@ private fun <T> pickLine(
     CompositionLocalProvider(LocalBringIntoViewSpec provides rememberAlongRow(frame.start, frame.end)) {
         StepRow(
             Modifier.over(frame.start, frame.end),
-            state = place.state(row.key),
+            state = place.strip(row.key),
             contentPadding = PaddingValues(start = frame.start, end = frame.end),
             horizontalArrangement = Arrangement.spacedBy(GAP.mpx),
         ) {

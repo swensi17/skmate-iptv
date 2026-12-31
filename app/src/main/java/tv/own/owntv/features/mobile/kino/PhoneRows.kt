@@ -83,7 +83,7 @@ internal fun PhoneRows(vm: KinoViewModel, rows: List<KinoRow>, onFilm: (KinoItem
     LaunchedEffect(head) { place.headed(head) }
     val onTube = { tube: KinoTube -> vm.choose(tube.asPick()) }
     val onTile = { tile: KinoTile -> vm.choose(tile.asPick()) }
-    MobileList(Modifier.fillMaxSize(), place.list, PaddingValues(top = 4.dp, bottom = 24.dp)) {
+    MobileList(Modifier.fillMaxSize(), place.hall.shown(), PaddingValues(top = 4.dp, bottom = 24.dp)) {
         if (going.isNotEmpty()) {
             item(key = GOING, contentType = KinoLook.WIDE) {
                 Strip(GOING, stringResource(R.string.search_continue), place, going.first().item.key) {

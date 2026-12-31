@@ -313,10 +313,11 @@ private fun KinoHallRows(
     val pointer = remember { Pointer() }
     val density = LocalDensity.current
     val over = with(density) { (RowHead + LIST_TOP.mpx).toPx() }
-    val foot by rememberFoot(place.list)
+    val list = place.hall.shown()
+    val foot by rememberFoot(list, place)
     CompositionLocalProvider(LocalBringIntoViewSpec provides remember(over, pointer) { RowOnTop(over, pointer) }) {
         ListColumn(
-            Modifier.fillMaxSize().shownByList().pointed(pointer), place.list,
+            Modifier.fillMaxSize().shownByList().pointed(pointer), list,
             contentPadding = PaddingValues(top = LIST_TOP.mpx, bottom = with(density) { foot.toDp() }),
             verticalArrangement = Arrangement.spacedBy(ROWS_GAP.mpx), large = true,
         ) { kinoRows(going, rows, keys, edges) }
@@ -325,21 +326,25 @@ private fun KinoHallRows(
 
 /** See [footUnder]; till the last row is in sight nobody sees the foot. */
 @Composable
-private fun rememberFoot(list: LazyListState): State<Float> {
+private fun rememberFoot(list: LazyListState, place: KinoPlace): State<Float> {
     val density = LocalDensity.current
     val lead = with(density) { LIST_TOP.mpx.toPx() }
     val least = with(density) { LIST_FOOT.mpx.toPx() }
-    return remember(list, lead, least) {
+    val foot = remember(list, lead, least) {
         derivedStateOf {
             val info = list.layoutInfo
             val rows = info.visibleItemsInfo
-            if (rows.lastOrNull()?.index != info.totalItemsCount - 1) {
+            if (info.totalItemsCount == 0) {
+                place.foot ?: least
+            } else if (rows.lastOrNull()?.index != info.totalItemsCount - 1) {
                 least
             } else {
                 footUnder(rows.map { it.size.toFloat() }, info.mainAxisItemSpacing.toFloat(), lead, info.viewportSize.height.toFloat(), least)
             }
         }
     }
+    DisposableEffect(foot) { onDispose { place.foot = foot.value } }
+    return foot
 }
 
 /** The films of a filter or a search, going by whole rows as those of a playlist do. */
@@ -362,7 +367,7 @@ internal fun KinoGrid(
     val width: Dp = (room - gap * (columns - 1)) / columns
     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
         ListGrid(
-            GridCells.Fixed(columns), Modifier.fillMaxSize().shownByList(), place.grid,
+            GridCells.Fixed(columns), Modifier.fillMaxSize().shownByList(), place.films.shown(),
             contentPadding = PaddingValues(edges.start, LIST_TOP.mpx, edges.end, ListFoot),
             verticalArrangement = Arrangement.spacedBy(30.mpx), horizontalArrangement = Arrangement.spacedBy(gap),
         ) {

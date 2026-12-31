@@ -25,6 +25,8 @@ import tv.own.owntv.core.picks.MoreRow
 import tv.own.owntv.core.picks.MoreScope
 import tv.own.owntv.core.picks.PageOf
 import tv.own.owntv.core.picks.PickScope
+import tv.own.owntv.ui.stage.KeptRows
+import tv.own.owntv.ui.stage.keptList
 
 /** The viewer's library beyond the page on screen, and the way to another title's own page in its section. */
 @Stable
@@ -53,7 +55,8 @@ internal fun rememberTitleDoor(
  */
 @Stable
 internal class MorePlace {
-    val list = LazyListState()
+    val page = keptList()
+    val list: LazyListState get() = page.state
 
     /** The poster another page was opened from. */
     var at by mutableStateOf<String?>(null)
@@ -72,9 +75,10 @@ internal class MorePlace {
     var rows by mutableStateOf<List<MoreRow>>(emptyList())
         private set
     private var found: Pair<Int?, Boolean>? = null
-    private val strips = HashMap<String, LazyListState>()
+    private val strips = KeptRows()
 
-    fun strip(row: String): LazyListState = strips.getOrPut(row) { LazyListState() }
+    @Composable
+    fun strip(row: String): LazyListState = strips.of(row).shown()
 
     /** The same face again hides what it showed. */
     fun press(person: CastMember) {
@@ -112,6 +116,13 @@ internal class MorePlace {
 /** The rows of [place] and where a poster of them leads; [hasActors]: a face can be pressed. */
 @Stable
 internal class MoreUi(val place: MorePlace, val hasActors: Boolean, val open: (LibraryTitle) -> Unit)
+
+/** The list of a title's page, standing where the page was left; its own when there are no rows under it. */
+@Composable
+internal fun MoreUi?.rememberPageList(): LazyListState {
+    val kept = remember { this?.place?.page }
+    return kept?.shown() ?: remember { LazyListState() }
+}
 
 /** What stands under the page [page] of a title, looked for off the main thread. [isTmdb]: TMDB may be asked. */
 @Composable

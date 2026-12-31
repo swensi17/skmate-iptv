@@ -88,7 +88,7 @@ internal fun TitlePage(
     val clip = rememberFilmTrailer(trailerKey.takeIf { actions.goOn == null && ui.backdrop != null }, touch = false)
     TitleWindow(onExit) { pointer ->
         val page = titlePageColor
-        val list = remember { more?.place?.list ?: LazyListState() }
+        val list = more.rememberPageList()
         val moves = rememberScreenMoves(list, pointer)
         val isCovered = more?.place?.isCovered == true
         LaunchedEffect(isCovered) { if (!isCovered) landOn(more.cardLeft, play) }
@@ -141,7 +141,7 @@ internal fun TitleDetailsPage(ui: TitleUi, more: MoreUi?, onExit: () -> Unit) = 
     LaunchedEffect(Unit) { landOn(more.cardLeft, first) }
     BoxWithConstraints(Modifier.fillMaxSize().focusRequester(first).focusGroup()) {
         val edge = maxWidth * EDGE
-        TitleList(remember { more?.place?.list ?: LazyListState() }) { titleDetails(ui, edge, more) {} }
+        TitleList(more.rememberPageList()) { titleDetails(ui, edge, more) {} }
     }
 }
 

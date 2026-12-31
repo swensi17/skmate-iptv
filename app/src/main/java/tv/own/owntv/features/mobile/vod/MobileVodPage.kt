@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -86,6 +85,7 @@ import tv.own.owntv.features.title.isScrolled
 import tv.own.owntv.features.title.marks
 import tv.own.owntv.features.title.playLabel
 import tv.own.owntv.features.title.rememberFilmTrailer
+import tv.own.owntv.features.title.rememberPageList
 import tv.own.owntv.features.title.waitingMarks
 import tv.own.owntv.features.title.watchedLabel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -156,7 +156,7 @@ internal fun VodPage(
     MobileFullPage("", onBack) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val shape = if (DevicePerf.lite) plainShape(maxWidth, maxHeight) else shapeFor(maxWidth, maxHeight, picture)
-            val list = remember { more?.place?.list ?: LazyListState() }
+            val list = more.rememberPageList()
             holdTrailer(clip) { list.isScrolled }
             if (!DevicePerf.lite) {
                 BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall, clip)

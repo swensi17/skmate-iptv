@@ -102,7 +102,7 @@ class WholeRowsTest {
         }
         screen.runOnIdle { place.card.requestFocus() }
         rest()
-        val state = place.state(row.key)
+        val state = place.strips.of(row.key).state
         fun at() = screen.runOnIdle {
             val first = state.layoutInfo.visibleItemsInfo.first()
             first.index * (first.size + state.layoutInfo.mainAxisItemSpacing) - first.offset
