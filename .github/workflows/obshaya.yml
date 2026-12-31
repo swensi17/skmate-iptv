@@ -5,7 +5,7 @@ on:
     paths: [ '.github/obshaya/**' ]
 permissions:
   contents: read
-concurrency: { group: obshaya-33, cancel-in-progress: true }
+concurrency: { group: obshaya-import, cancel-in-progress: true }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -39,13 +39,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { imya: metki, profil: pixel_4, hod: "nadpis.py skachok:110 nazad:110 rovno:60" }
-          - { imya: dorozhki, profil: pixel_4, hod: "nadpis.py dorozhki:110 smena:110" }
-          - { imya: pusto, profil: pixel_4, hod: "nadpis.py pusto12:110 pusto60:150 mig:150" }
-          - { imya: tishina, profil: pixel_4, hod: "nadpis.py tish5:100 tish15:100" }
-          - { imya: yazyki, profil: pixel_4, hod: "nadpis.py yazyki" }
-          - { imya: ryady, profil: pixel_4, hod: "ryady.py" }
-          - { imya: tv, profil: tv_1080p, hod: "tv.py" }
+          - { imya: import-telefon-1, profil: pixel_4, hod: "import.py telefon ssylka gz gzip" }
+          - { imya: import-telefon-2, profil: pixel_4, hod: "import.py telefon xtream fayl" }
+          - { imya: import-telefon-3, profil: pixel_4, hod: "import.py telefon avto" }
+          - { imya: import-telefon-4, profil: pixel_4, hod: "import.py telefon derzhit oshibka potom beskonca beskonca:do" }
+          - { imya: import-tv-1, profil: tv_1080p, hod: "import.py tv ssylka gz gzip" }
+          - { imya: import-tv-2, profil: tv_1080p, hod: "import.py tv xtream fayl" }
+          - { imya: import-tv-3, profil: tv_1080p, hod: "import.py tv derzhit oshibka potom" }
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: .github }
@@ -65,6 +65,8 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           script: PYTHONIOENCODING=utf8 python3 -u .github/obshaya/${{ matrix.hod }} 2>&1 | tee out/hod.txt
+      - if: startsWith(matrix.imya, 'import')
+        run: grep -qx ok out/itog
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: "obsh-${{ matrix.imya }}", path: out }

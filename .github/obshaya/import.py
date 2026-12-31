@@ -1,0 +1,115 @@
+# Обязательный шаг: первый импорт новой сборкой с нуля и повторное обновление. import.py telefon|tv вид...
+import sys; sys.path[:0]=['.github/stend','.github/obshaya']
+from obsh import *
+import sqlite3, urllib.request
+gde,*vidy=sys.argv[1:]; sys.argv=['drive','x','stop']; import drive
+A='http://10.0.2.2:8000/imp/'; AP='/sdcard/Download/spisok.m3u' if gde=='telefon' else f'/sdcard/Android/data/{P}/files/spisok.m3u'
+LINK={'ssylka':A+'list.m3u','gz':A+'list.m3u.gz','gzip':A+'ce.m3u','fayl':AP,'avto':A+'list.m3u','derzhit':A+'derzhit.m3u','beskonca':A+'beskonca.m3u','oshibka':A+'oshibka.m3u','potom':A+'potom.m3u'}
+BAD=[]
+def ver(n): urllib.request.urlopen(f'http://127.0.0.1:8000/ver?{n}').read()
+def base():
+    """Что лежит в базе: имена каналов, число фильмов, сериалов и серий."""
+    D=f'/data/data/{P}/databases/'; f=[x for x in sh(f'ls {D}').split() if re.fullmatch(r'\w+\.db',x) and 'owntv' in x] or ['owntv.db']
+    for s in ('','-wal','-shm'):
+        if os.path.exists('b.db'+s): os.remove('b.db'+s)
+        d=adb('exec-out',f'cat {D}{f[0]}{s} 2>/dev/null')
+        if d: open('b.db'+s,'wb').write(d)
+    try:
+        c=sqlite3.connect('b.db'); q=lambda t: c.execute(t).fetchall()
+        r=dict(kanaly=sorted(x[0] for x in q('select name from channels')),filmy=q('select count(*) from movies')[0][0],serialy=q('select count(*) from series')[0][0],oshibka=[x[0] for x in q('select lastSyncAt from sources')]); c.close(); return r
+    except Exception as e: return dict(kanaly=[],beda=repr(e))
+WAS=[f'Канал {i}' for i in range(1,7)]; NEW=sorted([f'Канал {i}' for i in (1,2,4,5,6)]+['Канал новый','Канал второй новый'])
+def check(tag,want,sec=60):
+    end=time.time()+sec; b={}
+    while time.time()<end:
+        b=base()
+        if b['kanaly']==want: break
+        time.sleep(3)
+    ok=b['kanaly']==want and b.get('filmy')==3 and (b.get('serialy')==1)
+    print('ВЕРНО' if ok else '!!! НЕВЕРНО',tag,json.dumps(b,ensure_ascii=False)); shot(tag)
+    if not ok: BAD.append(tag); names(tag)
+    return ok
+def field(word,text):
+    for s,b,c,_ in nodes():
+        if word.lower() in s.lower(): hit(b); break
+    time.sleep(1); sh(f'input text {text}'); time.sleep(1)
+def push():
+    open('spisok.m3u','wb').write(urllib.request.urlopen('http://127.0.0.1:8000/imp/list.m3u').read()); sh(f'mkdir -p {AP.rsplit("/",1)[0]}'); adb('push','spisok.m3u',AP)
+    if gde=='tv': sh(f'chown -R $(stat -c %u /data/data/{P}) {AP.rsplit("/",1)[0]}; chmod 666 {AP}')
+    else: sh(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://{AP}'); time.sleep(3)
+def telefon(v):
+    mode('PHONE'); start(18); tap('Принять',wait=40); tap('Добавить плейлист',wait=25)
+    if v=='fayl':
+        tap('Локальный файл',after=5); shot('vybor-fayla')
+        if not tap('spisok',wait=6,must=False): tap('Show roots',wait=5); tap('Downloads',wait=5,after=3); tap('spisok',wait=8)
+        time.sleep(4)
+    elif v=='xtream':
+        tap('Xtream',after=2)
+        for i,t in enumerate((A+'x','user','pass')):
+            E=[b for s,b,c,_ in nodes() if 'EditText' in c]
+            if len(E)>i: hit(E[i]); time.sleep(1); sh(f'input text {t}'); time.sleep(1); key(BACK,1)
+    else: tap('Ссылка на плейлист'); tap('#edit'); sh(f'input text {LINK[v]}'); time.sleep(1); key(BACK,1)
+    shot('forma-'+v)
+    if not tap('Начать импорт',after=4): swipe(1700,700); tap('Начать импорт',after=4)
+def tv(v):
+    mode('TV'); start(18); drive.still(False)
+    if v!='xtream': sys.argv=['drive','x']; print('дошёл',drive.walk(LINK[v])); return
+    sys.argv=['drive','x','stop']; print('форма',drive.walk('Начать импорт')); tap('Xtream',exact=True,after=2,must=False)
+    for w,t in (('URL-адрес сервера',A+'x'),('Имя пользователя','user'),('Пароль','pass')):
+        field(w,t); key(66,1)
+        if b'mInputShown=true' in adb('shell','dumpsys input_method'): key(BACK,1)
+    shot('forma-xtream'); names('форма xtream'); tap('Начать импорт',after=10); sys.argv=['drive','x']; print('дошёл',drive.walk('Начать импорт'))
+def again():
+    """Повторное обновление рукой, как у зрителя."""
+    if gde=='telefon':
+        begin(); nav(4); time.sleep(3); tap('Плейлисты',after=3); shot('pleylisty')
+        N=[b for s,b,_,_ in nodes() if re.search(r'M3U / M3U8|^Xtream',s)] or [b for s,b,_,_ in nodes() if 'spisok' in s.lower()]
+        if N: hit(N[0]); time.sleep(2)
+        return tap('Обновить сейчас',after=3)
+    start(16); key(BACK,2); key(LEFT,1.5); shot('menyu'); 
+    if not tap('Настройки',wait=5,must=False): key(LEFT,1.5); tap('Настройки',wait=8)
+    time.sleep(2); tap('Плейлисты',after=3); shot('pleylisty'); names('плейлисты')
+    N=[b for s,b,_,_ in nodes() if re.search(r'10\.0\.2\.2|spisok|каналов',s) and b[1]>150]
+    if N: hit(N[0]); time.sleep(2)
+    ok=tap('Повторная синхронизация',after=2) ; shot('vybor-obnovleniya'); names('выбор обновления')
+    tap('синхронизировать сейчас',after=3); return ok
+def said(tag,wait=25):
+    """Отказ назван словами, а не молчанием."""
+    end=time.time()+wait; T=[]
+    while time.time()<end:
+        T=[s for s,_,_,_ in nodes()]
+        if any('Не удалось' in s for s in T): break
+        time.sleep(1.5)
+    print('на экране',tag,T[:14]); shot(tag); return any('Не удалось' in s for s in T)
+def one(v,kto='vse'):
+    print(f'===== {gde}: {v}'); ver(1); sh(f'pm clear {P}'); adb('uninstall',P); r=adb('install','-g',f'apk/{kto}.apk',t=280); print('установка с нуля',kto,r[-40:])
+    if v=='fayl': push()
+    (telefon if gde=='telefon' else tv)(v)
+    if v=='oshibka':
+        ok=said('oshibka'); b=base(); print('ВЕРНО' if ok and not b['kanaly'] else '!!! НЕВЕРНО','страница ошибки вместо плейлиста',b)
+        if not ok or b['kanaly']: BAD.append('oshibka')
+        return
+    a=time.time(); good=check(f'pervyi-{v}-{kto}',WAS,150 if v=='beskonca' else 60); print('каналы в базе через',round(time.time()-a),'с после нажатия')
+    if v=='beskonca': shot('beskonca-ekran'); names('beskonca'); print('\n'.join(lines()))
+    if not good: return
+    if v=='potom':
+        ver(3); again(); said('potom-stranitsa',20); check('potom-kanaly-na-meste',WAS,10); ver(2); again(); check('potom-snova-spisok',NEW); return
+    if v=='avto': return auto()
+    ver(2)
+    if v=='fayl' and gde=='tv': push()
+    # Телефон держит у себя копию выбранного файла: повторное обновление читает её же.
+    adb('logcat','-c'); again(); time.sleep(8 if v=='fayl' else 0); check(f'povtor-{v}',WAS if v=='fayl' and gde=='telefon' else NEW)
+def lines(): return [l[:170] for l in adb('logcat','-d').decode('utf8','ignore').splitlines() if re.search(r'M3U file unchanged|M3U phase|checkAutoRefresh playlist|SyncManager',l)]
+def auto():
+    """Само при запуске: тот же файл и изменившийся. Ждёт зрителя две с половиной минуты."""
+    sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',pref('playlist_auto_refresh','{"1":"STARTUP"}'))
+    for n,want in ((1,WAS),(2,NEW)):
+        ver(n); adb('logcat','-c'); start(20); end=time.time()+240
+        while time.time()<end and not any('unchanged' in l or 'Result' in l for l in lines()): time.sleep(8)
+        print('\n'.join(lines())); check(f'avto-{n}',want,40)
+ready(); 
+if gde=='tv': sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0; settings put secure show_ime_with_hard_keyboard 0')
+for v in vidy:
+    if ':' in v: part(one,*v.split(':'))
+    else: part(one,v)
+print('ИТОГ',gde,vidy,'НЕВЕРНО: '+', '.join(BAD) if BAD else 'всё верно'); open('out/itog','w').write('bad' if BAD else 'ok')
