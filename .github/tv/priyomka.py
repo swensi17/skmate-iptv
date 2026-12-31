@@ -300,6 +300,21 @@ def after_(v):
     w=time.time()-t; came=len(obnova.asked(t0))>1; time.sleep(240 if came else 0); g=obnova.guide_state(v,'after'); say(v,'asked',at,obnova.asked(t0),json.dumps(g,ensure_ascii=False,default=str))
     [say('log',x[:200]) for x in sh("logcat -d | grep -aE 'puts itself off|sync finished|sync failed|file unchanged|incremental sync'").splitlines()[-14:]]
     put(v,'список просрочен','после просмотра, приложение убрано',**{'обновление пришло, 1 да':int(came),'через, с':round(w)}); crash(v)
+def launch_():
+    # Every launch is timed from the press itself: the app's own marks count from the birth of the process, which a background job may have started earlier.
+    T=lambda l:sum(float(x)*k for x,k in zip(l[6:18].split(':'),(3600,60,1)))
+    for k in range(5):
+        for v in (NAMES if (k+ROUND)%2==0 else NAMES[::-1]):
+            adb('install','-r','-d',f'a/{v}.apk'); begin()
+            for n in range(2):
+                sh(f'am force-stop {P}'); time.sleep(3); sh('logcat -c'); m=re.search(r'TotalTime: (\d+)',sh(f'am start -W -n {launcher()}')); time.sleep(12); L=sh("logcat -d -v threadtime | grep -aE 'START u0|Start proc|OwnTVPerf|Displayed uz|Compiler|dexopt|SystemJobService|puts itself off|sync (finished|failed)'").splitlines()
+                open(f'out/launch-{v}-{k}-{n}.txt','w',encoding='utf8').write('\n'.join(L)); go=[T(l) for l in L if 'START u0' in l and P in l]; mark={}; born=[(T(l),l) for l in L if re.search(rf'Start proc \d+:{P}/',l)]
+                for l in L:
+                    q=re.search(r'OwnTVPerf\s*:\s*([\w-]+)[^@]*@(\d+)ms',l)
+                    if q and go and T(l)>=go[0]: mark.setdefault(q[1],(round((T(l)-go[0])*1000),int(q[2])))
+                g=lambda w,i:mark.get(w,(-1,-1))[i]; early=round((go[0]-born[0][0])*1000) if go and born else None
+                rec('LAUNCH',v,k,n,'кадр',m and m[1],'от нажатия',json.dumps({w:x[0] for w,x in mark.items()}),'раньше',early,re.findall(r'for (\S+)',born[0][1])[:1] if born else None)
+                put(v,'запуск',"от нажатия",**{'первый кадр, мс':int(m[1]) if m else -1,'оболочка готова, мс':g('shell-composed',0),'список, мс':g('home-data',0),'список по меткам процесса, мс':g('home-data',1),'процесс поднят заданием, 1 да':int(bool(early and early>500))}); crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -363,6 +378,7 @@ if __name__=='__main__':
     if KIND in ('settings','quiet','avatar','touch'):
         for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:{'settings':settings_,'quiet':quiet_,'avatar':avatar_,'touch':touchmode_}[KIND](v))
     elif KIND=='tri': tri_()
+    elif KIND=='launch': launch_()
     elif KIND=='after':
         for v in NAMES: part(lambda:after_(v))
     elif KIND=='refresh':
