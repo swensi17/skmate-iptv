@@ -4,27 +4,58 @@ on:
     branches: [ proverka-33-and-ploskiy ]
 permissions: { contents: read }
 jobs:
-  tv:
+  apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
-    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: do, sha: 533ad8648e75eb914898993a53cc577f0a1ba27a }
+          - { n: posle, sha: d72e3534dfbdd16fc65fa6a7929e4330680a29a6 }
     steps:
       - uses: actions/checkout@v7
-        with: { path: s }
-      - uses: actions/checkout@v7
-        with: { ref: dec31-and-ploskiy, fetch-depth: 0, path: a }
+        with: { ref: '${{ matrix.sha }}' }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '21' }
       - run: |
-          mkdir -p s/apk; cd a; chmod +x gradlew
-          for x in do:533ad864 posle:2cc7f676462883e34bde883b946545ff6d6105d5; do
-            git checkout -q -f ${x#*:}; git log -1 --oneline; chmod +x gradlew; rm -rf app/build/outputs/apk
-            ./gradlew -q :app:assembleX86_64Debug -x verifyI18nLiterals; cp app/build/outputs/apk/x86_64/debug/*.apk ../s/apk/${x%:*}.apk
-          done; ./gradlew --stop; ls -l ../s/apk
-      - working-directory: s
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Debug -x verifyI18nLiterals
+          mkdir o; cp app/build/outputs/apk/x86_64/debug/*.apk o/${{ matrix.n }}.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: 'apk-${{ matrix.n }}', path: o }
+  part:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tv: do-dark, apk: do, part: dark, scen: ploskiy, mem: 4096, cores: 4 }
+          - { tv: posle-dark, apk: posle, part: dark, scen: ploskiy, mem: 4096, cores: 4 }
+          - { tv: do-light, apk: do, part: light, scen: ploskiy, mem: 4096, cores: 4 }
+          - { tv: posle-light, apk: posle, part: light, scen: ploskiy, mem: 4096, cores: 4 }
+          - { tv: posle-extra, apk: posle, part: extra, scen: ploskiy, mem: 4096, cores: 4 }
+          - { tv: vremya-1, apk: do, part: '', scen: vremya, mem: 2048, cores: 2, order: do posle }
+          - { tv: vremya-2, apk: posle, part: '', scen: vremya, mem: 2048, cores: 2, order: posle do }
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
+      TV: ${{ matrix.tv }}
+      APK: ${{ matrix.apk }}
+      PART: ${{ matrix.part }}
+      SCEN: ${{ matrix.scen }}
+      MEM: ${{ matrix.mem }}
+      CORES: ${{ matrix.cores }}
+      ORDER: ${{ matrix.order }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'apk-*', merge-multiple: true, path: apk }
+      - name: The TV
+        timeout-minutes: 22
         run: |
-          sudo chmod 666 /dev/kvm; sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh
-          bash .github/tv/three.sh
+          sudo chmod 666 /dev/kvm; sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null
+          bash .github/tv/serve.sh; bash .github/tv/part.sh
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: snimki, path: "s/all/*" }
+        with: { name: 'snimki-${{ matrix.tv }}', path: out }

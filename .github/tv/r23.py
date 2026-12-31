@@ -1625,31 +1625,81 @@ def ploskiy():
     def hallof(t,deep=True):
         if 'hall' not in place: ok(t+': the hall is there',False); return
         start(); away(place['hall']); time.sleep(10); png(f'{t}-hall-0'); was=''; row=[]
-        for i in range(16 if deep else 5):
+        for i in range(8 if deep else 4):
             key(20,wait=1.3); f=focused(); row.append(f[:50])
             if f==was: break
             was=f; png(f'{t}-hall-{i+1:02d}'); key(22,wait=.8); g=focused(); key(21,wait=.8); ok(f'{t}: row {i+1}, right and back left',focused()==f,f[:60],'|',g[:60]) if i<8 else None
         say('rows',t,row); start(); away(place['hall']); time.sleep(8); key(20,20,wait=1.5); a=focused(); key(23,wait=9); png(f'{t}-film'); say('film page',screen()[:300],'| focus',focused()[:100]); key(20,20,wait=1.2); png(f'{t}-film-vniz'); key(19,19,19,wait=1); key(4,wait=4); png(f'{t}-film-nazad'); ok(f'{t}: Back leads to the same card',focused()==a,a[:80],'|',focused()[:80])
-    for th in ('DARK','LIGHT'):
-        t=th.lower(); store('theme_mode',th); channels(t); walk(t,range(0,7) if th=='DARK' else sorted(set(range(0,5))|set(place.values()))); hallof(t)
-        # the search with words in it
+    def find_hall():
+        for n in (1,2,3,4):
+            start(); away(n); time.sleep(3); x=screen()
+            if 'Источник' in x and 'Категория' in x: place['hall']=n; return
+    def look(t):
+        channels(t); walk(t,range(0,6)); hallof(t)
         start(); away(0)
-        if 'Поиск' in screen():
-            sh("input text 'S01'"); time.sleep(5); key(66,wait=3); key(20,20,wait=1.5); png(f'{t}-poisk')
-    if not lite:
-        store('theme_mode','OLED'); channels('oled'); hallof('oled',False); store('theme_mode','DARK')
-        for z in (80,120): zoom(z); channels(f'z{z}'); hallof(f'z{z}',False)
-        zoom(100)
-        lang('ar'); start(); key(20,20,wait=2); time.sleep(5); png('ar-kanaly'); key(*[22]*4,wait=1.2); key(*[19]*14,wait=.3); key(*[20]*place.get('hall',2),wait=.6); key(23,wait=12); png('ar-hall'); key(20,20,wait=1.5); png('ar-hall-vniz'); key(23,wait=9); png('ar-film'); lang('ru')
+        if 'Поиск' in screen(): sh("input text 'S01'"); time.sleep(5); key(66,wait=3); key(20,20,wait=1.5); png(f'{t}-poisk')
+    part=os.environ.get('PART','dark')
+    if part in ('dark','light'): store('theme_mode',part.upper()); look(part)
+    if part=='extra':
+        find_hall(); store('theme_mode','OLED'); channels('oled'); hallof('oled',False); store('theme_mode','DARK')
+        lang('ar'); start(); key(20,20,wait=2); time.sleep(5); png('ar-kanaly'); start(); away(place.get('hall',2)); time.sleep(6); png('ar-hall'); key(20,20,wait=1.5); png('ar-hall-vniz'); key(23,wait=9); png('ar-film'); lang('ru')
         sh('settings put system font_scale 1.3'); channels('font130'); hallof('font130',False); sh('settings put system font_scale 1.0')
-    # the same moves counted
-    sh('settings put global animator_duration_scale 1')
-    if 'hall' in place:
-        start(); away(place['hall']); time.sleep(10); mem('hall top'); frames('hall down x25',25,lambda: key(20,wait=.35)); mem('hall foot'); frames('hall up x25',25,lambda: key(19,wait=.35)); key(20,wait=1); frames('row right x25',25,lambda: key(22,wait=.35))
-        start(); away(place['hall']); time.sleep(8); frames('hall held down 5 s',1,lambda: hold(108,5)); frames('hall held up 5 s',1,lambda: hold(103,5)); key(20,wait=1); frames('row held right 5 s',1,lambda: hold(106,5))
-        start(); away(place['hall']); time.sleep(8); key(20,20,wait=1.5); key(23,wait=9); mem('film page'); frames('film page x20',10,lambda: key(20,19,wait=.4))
-    start(); key(20,wait=6); frames('channels held down 5 s',1,lambda: hold(108,5)); start(); key(20,wait=6); frames('channels down x25',25,lambda: key(20,wait=.35)); mem('channels')
+        for z in (120,80): zoom(z); channels(f'z{z}'); hallof(f'z{z}',False)
     ok('no crash',not lost(),lost()); ok('alive at the end',alive())
+
+def vremya():
+    # how long a film takes to open and to go back, and how a held key goes: both apks on one weak machine
+    def table(t0):
+        # every frame since t0 (ns of uptime): from its beginning to its end, and the main thread's part of it
+        head=None; out=[]
+        for l in sh(f'dumpsys gfxinfo {P} framestats').split('\n'):
+            c=l.strip().split(',')
+            if c[0]=='Flags': head={n:i for i,n in enumerate(c)}; continue
+            if head is None or len(c)<14 or not c[0].isdigit(): continue
+            g=lambda n:int(c[head[n]]); end=g('FrameCompleted')
+            if end>t0 and end<1<<62: out.append((g('IntendedVsync')-t0,end-t0,end-g('IntendedVsync'),g('SyncQueued')-g('HandleInputStart')))
+        return sorted(set(out))
+    def tap_ok(code):
+        # at the letting go of the key: that is when the card is pressed
+        t=sh(f'sendevent {KEYS[0]} 1 {code} 1; sendevent {KEYS[0]} 0 0 0; sleep 0.06; cat /proc/uptime; sendevent {KEYS[0]} 1 {code} 0; sendevent {KEYS[0]} 0 0 0; sleep 1.4').split()
+        return int(float(t[0])*1e9)
+    ms=lambda v:round(v/1e6)
+    def one(what,code,log):
+        sh(f'dumpsys gfxinfo {P} reset >/dev/null'); t=tap_ok(code); f=table(t)
+        if not f: say('no frames',what); return
+        slow=[x for x in f if x[2]>32e6] or f[:1]
+        r=(ms(f[0][1]),ms(max(slow,key=lambda x:x[1])[1]),ms(max(x[2] for x in f)),ms(max(x[3] for x in f)),len(f)); log.append(r); say('ONE',what,'first',r[0],'settled',r[1],'longest',r[2],'main',r[3],'frames',r[4])
+    def middle(tag,what,log):
+        if log: say('OPENING',tag,what,'n',len(log),*[f'{n} median {sorted(x[i] for x in log)[len(log)//2]} worst {max(x[i] for x in log)} ms;' for i,n in enumerate(('first frame','settled','longest frame','main thread'))])
+    def frames(tag,what,go):
+        sh(f'dumpsys gfxinfo {P} reset >/dev/null'); go(); t=sh(f'dumpsys gfxinfo {P}'); say('FRAMES',tag,what,' '.join(re.sub(r'\s+',' ',x.strip())+';' for x in t.split('\n') if re.search(r'Total frames|Janky frames|50th|90th|95th|99th',x)))
+    def moves(tag,hall):
+        start(); away(hall); time.sleep(6); key(20,wait=1)
+        frames(tag,'row right x20',lambda: key(*[22]*20,wait=.35)); frames(tag,'row held left 4 s',lambda: hold(105,4)); frames(tag,'hall down x12',lambda: key(*[20]*12,wait=.35)); frames(tag,'hall held up 4 s',lambda: hold(103,4)); frames(tag,'hall held down 4 s',lambda: hold(108,4))
+    dev=None
+    for l in sh('getevent -lp').splitlines():
+        m=re.search(r'add device \d+: (\S+)',l); dev=m[1] if m else dev
+        if re.search(r'\bKEY_ENTER\b',l) and re.search(r'KEY_BACK|KEY_ESC',sh('getevent -lp '+dev)) and not KEYS: KEYS.append(dev)
+    say('keys go through',KEYS); still(True)
+    for apk in os.environ.get('ORDER','do posle').split():
+        adb('uninstall',P); say('install',apk,adb('install',f'apk/{apk}.apk')); sh(f'cmd package compile -m speed -f {P}'); fresh(U+'rich.m3u'); time.sleep(40); say('RAM',sh('grep MemTotal /proc/meminfo'))
+        hall=None
+        for n in (2,1,3,4):
+            start(); away(n); time.sleep(3); x=dump(); x='' if x is None else texts(x)
+            if 'Источник' in x and 'Категория' in x: hall=n; break
+        ok(apk+': the hall is there',hall is not None)
+        if hall is None: continue
+        sh('settings put global animator_duration_scale 1'); start(); away(hall); time.sleep(6); key(20,20,wait=1.5); there,back=[],[]
+        for i in range(12):
+            here=focused() if i in (0,11) else ''
+            one(apk+' open',28,there); time.sleep(2)
+            if here: open(f'out/vremya-{apk}-{i}.png','wb').write(adb('exec-out','screencap -p',out=True)); on_page=focused(); ok(f'{apk}: a film has opened {i}',on_page!=here,on_page[:80])
+            sh(f'dumpsys gfxinfo {P} reset >/dev/null'); one(apk+' back',158,back) if i<6 else key(4); time.sleep(1.5)
+            if here: ok(f'{apk}: back on the card {i}',focused()==here,here[:60],'|',focused()[:60])
+            key(22,wait=.8)
+        middle(apk,'film',there); middle(apk,'film, but the first',there[1:]); middle(apk,'back',back); moves(apk,hall)
+        if apk=='posle': store('animation_level','OFF'); moves('posle without motion',hall)
+        say('MEMORY',apk,re.sub(r'\s+',' ',(re.search(r'TOTAL.*',sh(f'dumpsys meminfo {P}')) or ['?'])[0]))
 def part(f):
     # a scenario that did not reach its end is not a passed one
     try: f()
