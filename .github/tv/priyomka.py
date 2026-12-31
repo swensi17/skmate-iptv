@@ -80,13 +80,20 @@ def refresh(v):
     key(4,wait=2); key(4,wait=2); obnova.on_list(v,'after'); a=threads(); z=0; t=time.time()
     while time.time()-t<360 and z<3: held(v,s,'удержание: список после канала',DOWN,3); hold(UP,3); time.sleep(1); c=threads()['all']; time.sleep(4); z=z+1 if threads()['all']-c<300 and len(obnova.asked(t0))>1 else 0
     put(v,s,'после канала',**{'процессор до тишины, мс':threads()['all']-a['all'],'до тишины, с':round(time.time()-t),'обновление прошло, 1 да':int(len(obnova.asked(t0))>1)}); obnova.guide_state(v,'refresh'); crash(v)
+def home_(v):
+    # Back to the channels in the same process: one Back leads there from any screen, a second one soon after would close the app.
+    for i in range(3):
+        r=dump(); s='' if r is None else texts(r)
+        if 'Вид телегида' in s: return
+        say('not home yet',v,i,s[:200]); key(4,wait=4)
+    say('NOT HOME',v); begin()
 def memory_(v):
     # Half an hour of turning over the same screens; after every lap the garbage is collected and the memory read.
     begin(); i=go_hall(); begin(); t=time.time(); n=0; first=None
     while time.time()-t<1800:
-        n+=1; [ (hold(DOWN,6),hold(UP,6)) for _ in range(3) ]; key(21,wait=1.5); key(20,wait=1); key(23,wait=3); start()
-        if i: to_rail(i); key(23,wait=5); hold(DOWN,3); hold(UP,3); [ (key(23,wait=4),key(4,wait=3),key(22,wait=.6)) for _ in range(4) ]; start()
-        key(20,wait=1); key(23,wait=2); key(23,wait=6); key(4,wait=3); start(); p=pid(); sh(f'kill -10 {p}'); time.sleep(6); m=sh(f'dumpsys meminfo {P}'); g=lambda q:int((re.search(q,m) or [0,'0'])[1])//1024; x={'всего, МБ':g(r'TOTAL[: ]+(\d+)'),'java, МБ':g(r'Java Heap: +(\d+)'),'native, МБ':g(r'Native Heap: +(\d+)')}; rec('LAP',v,n,round(time.time()-t),p,json.dumps(x,ensure_ascii=False)); first=first or (n>=2 and (x,p)) or None
+        n+=1; [ (hold(DOWN,6),hold(UP,6)) for _ in range(3) ]; key(21,wait=1.5); key(20,wait=1); key(23,wait=3); home_(v)
+        if i: to_rail(i); key(23,wait=5); hold(DOWN,3); hold(UP,3); [ (key(23,wait=4),key(4,wait=3),key(22,wait=.6)) for _ in range(4) ]; key(4,wait=5); home_(v)
+        key(20,wait=1); key(23,wait=2); key(23,wait=6); key(4,wait=4); home_(v); p=pid(); sh(f'kill -10 {p}'); time.sleep(6); m=sh(f'dumpsys meminfo {P}'); g=lambda q:int((re.search(q,m) or [0,'0'])[1])//1024; x={'всего, МБ':g(r'TOTAL[: ]+(\d+)'),'java, МБ':g(r'Java Heap: +(\d+)'),'native, МБ':g(r'Native Heap: +(\d+)')}; rec('LAP',v,n,round(time.time()-t),p,json.dumps(x,ensure_ascii=False)); first=first or (n>=2 and (x,p)) or None
     put(v,'профиль','память, 30 минут',**{'кругов':n,**x,**{'рост '+k:x[k]-first[0][k] for k in x},'процесс тот же, 1 да':int(first[1]==p)}); crash(v)
 def wizard(v):
     say('install',v,adb('install','-r','-d',f'a/{v}.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh('logcat -c'); dec26.fresh('http://10.0.2.2:8000/big.m3u'); dec26.see('^(Ваши каналы|Все каналы)[|]',240)
@@ -110,7 +117,7 @@ def tap_at(p):
     d,mx,my=GLASS; w=int(os.environ.get('SIZE','1920x1080').split('x')[0]); h=int(os.environ.get('SIZE','1920x1080').split('x')[1]); e=lambda *q:''.join(f'sendevent {d} {a}; ' for a in q)
     o=sh(e('3 47 0','3 57 7',f'3 53 {p[0]*mx//w}',f'3 54 {p[1]*my//h}','3 58 50','1 330 1','0 0 0')+'sleep 0.05; '+e('3 57 4294967295','1 330 0')+f'cat /proc/uptime; sendevent {d} 0 0 0'); return float(o.split()[0])*1e9
 def finger(v,state,what,p,secs=2.5):
-    fresh0(); a=threads(); t=tap_at(p); time.sleep(secs); b=threads(); f=[x for x in rows_() if x['IntendedVsync']>=t-2e7]
+    fresh0(); a=threads(); t=tap_at(p); time.sleep(secs); b=threads(); f=[x for x in rows_() if x['HandleInputStart']>=t]
     if not f: say('no frames after the touch',what); return
     last=f[0]
     for x in f[1:]:
