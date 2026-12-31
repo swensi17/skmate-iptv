@@ -73,6 +73,9 @@ sealed interface SyncResult {
 sealed interface SyncWarningKind {
     data object GENERIC : SyncWarningKind
     data object PAGE_FAILURE : SyncWarningKind
+
+    /** Nothing of this section came. It is not empty: what was stored before is still there. */
+    data object NOT_LOADED : SyncWarningKind
     data class CATALOG_SHRINK(val stored: Int, val percentFewer: Int) : SyncWarningKind
 
     /**
@@ -98,6 +101,16 @@ data class SyncWarning(
     val kind: SyncWarningKind = SyncWarningKind.GENERIC,
     val count: Int = 0,
 )
+
+/** The sections of which nothing came. */
+fun List<SyncWarning>.notLoaded(): SyncContentTypes {
+    val lost = filter { it.kind == SyncWarningKind.NOT_LOADED }.map { it.phase }
+    return SyncContentTypes(
+        live = SyncPhase.LIVE.name in lost,
+        movies = SyncPhase.MOVIES.name in lost,
+        series = SyncPhase.SERIES.name in lost,
+    )
+}
 
 data class SyncContentTypes(
     val live: Boolean = true,

@@ -55,6 +55,7 @@
     <string name="sync_counts_success">同步成功</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> 项已同步</string>
     <string name="sync_import_warnings">已导入，但有警告：<xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">未加载：<xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>：<xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="other">已保留 <xliff:g id="stored">%1$d</xliff:g> 个现有项目——本次导入返回的项目少了 <xliff:g id="percent">%2$d</xliff:g>%%。请再次同步；如果服务提供商确实已将这些项目移除，请使用“强制清理同步”。</item>

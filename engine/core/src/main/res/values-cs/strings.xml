@@ -55,6 +55,7 @@
     <string name="sync_counts_success">Synchronizace proběhla úspěšně</string>
     <string name="sync_counts_synced">Synchronizováno: <xliff:g id="counts">%1$s</xliff:g></string>
     <string name="sync_import_warnings">Import proběhl s upozorněními: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">Nenačteno: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="one">Zachována byla <xliff:g id="stored">%1$d</xliff:g> stávající položka — tento import vrátil o <xliff:g id="percent">%2$d</xliff:g>%% položek méně. Proveďte synchronizaci znovu, nebo použijte Vynutit čistou synchronizaci, pokud ji poskytovatel skutečně odstranil.</item>

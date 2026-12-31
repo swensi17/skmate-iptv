@@ -14,6 +14,7 @@ import tv.own.owntv.core.sync.M3uContent
 import tv.own.owntv.core.sync.SyncContentTypes
 import tv.own.owntv.core.sync.SyncManager
 import tv.own.owntv.core.sync.SyncResult
+import tv.own.owntv.core.sync.notLoaded
 
 /**
  * Adds/links sources to a profile and runs imports. The setup wizard and the playlist screen
@@ -176,7 +177,9 @@ class SourceRepository(
         // success: a partial content-type sync never touched the other types, and a failure proves
         // nothing. Off sections retain cache + user data, so their favorites stay resolvable.
         val effective = contentTypes.effectiveFor(source)
-        val purge = result is SyncResult.Success && effective.isCompleteFor(SyncContentTypes.enabledFor(source))
+        // A section that did not come says nothing of what is gone from it either.
+        val purge = result is SyncResult.Success && !result.warnings.notLoaded().hasAny &&
+            effective.isCompleteFor(SyncContentTypes.enabledFor(source))
         val relinkStartedAt = SystemClock.elapsedRealtime()
         // Serialized: parallel source syncs (startup refresh runs every source at once) must not
         // relink/purge against each other's mid-flight state.

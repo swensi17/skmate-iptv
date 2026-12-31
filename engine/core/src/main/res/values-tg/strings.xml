@@ -55,6 +55,7 @@
     <string name="sync_counts_success">Ҳамоҳангсозӣ бомуваффақият анҷом ёфт</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> ҳамоҳанг шуд</string>
     <string name="sync_import_warnings">Воридот бо огоҳиҳо анҷом ёфт: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">Бор нашуд: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="one"><xliff:g id="stored">%1$d</xliff:g> унсури мавҷуда нигоҳ дошта шуд, ин воридот <xliff:g id="percent">%2$d</xliff:g>%% камтар унсур овард. Бори дигар ҳамоҳанг кунед ё, агар провайдер онҳоро дар ҳақиқат нест карда бошад, ҳамоҳангсозии тозаи маҷбуриро истифода баред.</item>
@@ -119,6 +120,7 @@
     <string name="sync_error_malformed_guide">Формати барномаи ТВ хато дорад</string>
     <string name="sync_error_guide_empty">Барномаи ТВ ҳоло холӣ</string>
     <string name="sync_error_not_a_playlist">Дар ин пайванд плейлист нест</string>
+    <string name="sync_error_playlist_empty">Плейлист холӣ омад</string>
     <string name="sync_error_guide_no_matching_channels">Каналҳо мувофиқ наомаданд</string>
     <string name="common_minutes">Дақиқаҳо</string>
     <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> МБ</string>

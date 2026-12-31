@@ -1453,6 +1453,9 @@ class SettingsViewModel(
         lastImport?.let { runImport(trusting = true, it) }
     }
 
+    /** The sections that did not load, once more. */
+    fun loadTheRest() = runImport { importer.loadTheRest() }
+
     fun addXtream(
         name: String,
         server: String,

@@ -39,6 +39,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.setup.SourceImporter
 import tv.own.owntv.core.sync.importProgressDisplay
+import tv.own.owntv.core.sync.notLoaded
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.features.settings.EpgSyncDialog
@@ -255,7 +256,15 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 onContinue = { vm.finish(onDone) }, // playlist + its EPG synced (auto)
                 // "Add a TV guide": finish setup, then the shell opens Settings › EPG sources › Add.
                 onAddGuide = { PendingShellRequest.addEpg = true; vm.finish(onDone) },
-                onRetry = { vm.reset(); step = importOrigin },
+                onRetry = {
+                    // With the playlist added, only what did not load is asked for again.
+                    if (importState is SourceImporter.ImportState.Success) {
+                        vm.loadTheRest()
+                    } else {
+                        vm.reset()
+                        step = importOrigin
+                    }
+                },
                 onCancel = { vm.cancelImport(); step = importOrigin },
                 onBackground = { vm.continueInBackground(onDone) }, // enter the app; sync keeps running
             )
@@ -833,6 +842,11 @@ private fun ImportProgressStep(
                 title = stringResource(R.string.setup_all_set),
                 sub = lines.joinToString("\n"),
                 back = null,
+                extraLeft = if (state.warnings.notLoaded().hasAny) {
+                    listOf(WizardAction(stringResource(R.string.common_retry), onRetry))
+                } else {
+                    emptyList()
+                },
                 next = WizardAction(stringResource(R.string.setup_continue), onContinue, rememberFirstFocus()),
                 onBack = onContinue,
             ) {

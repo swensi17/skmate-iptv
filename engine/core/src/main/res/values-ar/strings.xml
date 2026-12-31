@@ -55,6 +55,7 @@
     <string name="sync_counts_success">تمت المزامنة بنجاح</string>
     <string name="sync_counts_synced">تمت مزامنة <xliff:g id="counts">%1$s</xliff:g></string>
     <string name="sync_import_warnings">تم الاستيراد مع وجود تحذيرات: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">لم يتم التحميل: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="zero">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> من العناصر الموجودة — أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أجرِ المزامنة مرة أخرى، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>

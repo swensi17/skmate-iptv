@@ -55,6 +55,7 @@
     <string name="sync_counts_success">동기화에 성공했습니다</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g>개 동기화됨</string>
     <string name="sync_import_warnings">경고와 함께 가져옴: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">불러오지 못함: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="other">기존 항목 <xliff:g id="stored">%1$d</xliff:g>개를 유지했습니다 — 이번 가져오기에서 반환된 항목 수가 <xliff:g id="percent">%2$d</xliff:g>%% 더 적습니다. 제공업체에서 실제로 항목을 삭제했다면 다시 동기화하거나 강제 초기화 동기화를 사용하세요.</item>

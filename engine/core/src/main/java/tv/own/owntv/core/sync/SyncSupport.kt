@@ -715,6 +715,8 @@ internal class FallbackOutcome(
     val aborted: Boolean,
     val stoppedEarly: Boolean,
     val attempted: Int,
+    /** Why the last category that failed did. */
+    val error: Exception? = null,
 ) {
     val complete: Boolean get() = !aborted && !stoppedEarly && succeededCategoryRemoteIds.size == attempted
 

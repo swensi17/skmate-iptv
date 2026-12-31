@@ -55,6 +55,7 @@
     <string name="sync_counts_success">সফলভাবে সিঙ্ক হয়েছে</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> সিঙ্ক হয়েছে</string>
     <string name="sync_import_warnings">সতর্কতাসহ ইমপোর্ট হয়েছে: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">লোড হয়নি: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="one">রেখে দেওয়া হয়েছে <xliff:g id="stored">%1$d</xliff:g>টি বিদ্যমান আইটেম — এই ইমপোর্টে <xliff:g id="percent">%2$d</xliff:g>%% কম আইটেম এসেছে। আবার সিঙ্ক করুন, অথবা প্রদানকারী সত্যিই এটি সরিয়ে থাকলে জোর করে পরিষ্কার সিঙ্ক ব্যবহার করুন।</item>

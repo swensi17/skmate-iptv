@@ -55,6 +55,7 @@
     <string name="sync_counts_success">Синхронизация успешно завершена</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> синхронизировано</string>
     <string name="sync_import_warnings">Импорт выполнен с предупреждениями: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">Не загрузилось: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="one"><xliff:g id="stored">%1$d</xliff:g> существующий элемент сохранён, при этом импорте получено на <xliff:g id="percent">%2$d</xliff:g>%% меньше элементов. Выполните синхронизацию ещё раз или используйте принудительную чистую синхронизацию, если поставщик действительно удалил его.</item>
@@ -137,6 +138,7 @@
     <string name="sync_error_malformed_guide">Телегид с ошибкой формата</string>
     <string name="sync_error_guide_empty">Телегид пока пуст</string>
     <string name="sync_error_not_a_playlist">По ссылке нет плейлиста</string>
+    <string name="sync_error_playlist_empty">Пришёл пустой плейлист</string>
     <string name="sync_error_guide_no_matching_channels">Каналы не совпали</string>
     <string name="common_minutes">Минуты</string>
     <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> МБ</string>

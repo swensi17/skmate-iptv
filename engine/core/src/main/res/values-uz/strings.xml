@@ -55,6 +55,7 @@
     <string name="sync_counts_success">Sinxronlash muvaffaqiyatli tugadi</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> sinxronlandi</string>
     <string name="sync_import_warnings">Import ogohlantirishlar bilan bajarildi: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">Yuklanmadi: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="one"><xliff:g id="stored">%1$d</xliff:g> ta mavjud element saqlab qolindi, bu importda <xliff:g id="percent">%2$d</xliff:g>%% kam element keldi. Yana sinxronlang yoki provayder uni haqiqatan oʻchirgan boʻlsa, majburiy toza sinxronlashni ishlating.</item>
@@ -119,6 +120,7 @@
     <string name="sync_error_malformed_guide">Teledastur formati xato</string>
     <string name="sync_error_guide_empty">Teledastur hozircha boʻsh</string>
     <string name="sync_error_not_a_playlist">Havolada pleylist yoʻq</string>
+    <string name="sync_error_playlist_empty">Pleylist boʻsh keldi</string>
     <string name="sync_error_guide_no_matching_channels">Kanallar mos kelmadi</string>
     <string name="common_minutes">Daqiqalar</string>
     <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> MB</string>

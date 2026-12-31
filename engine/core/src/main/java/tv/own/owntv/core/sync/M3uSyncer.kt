@@ -501,6 +501,9 @@ internal class M3uSyncer(
             }
             // A login page or an error text answered with HTTP 200: nothing below may touch what is stored.
             if (!header.isPlaylist) throw NotAPlaylistException()
+            // The heading and not one entry: a server's slip far sooner than a list its owner emptied. What is stored
+            // stays, under a clean resync too, and a new playlist is not added as an empty one.
+            if (read == 0) throw EmptyPlaylistException()
             if (buffer.isNotEmpty()) {
                 flushChannels()
             }
@@ -571,6 +574,9 @@ internal class M3uSyncer(
 
     /** The address answered with something that is not a playlist. The message is a stable comparison key. */
     class NotAPlaylistException : java.io.IOException("Not a playlist: no EXTM3U or EXTINF in the answer")
+
+    /** A playlist with nothing in it. The message is a stable comparison key. */
+    class EmptyPlaylistException : java.io.IOException("Empty playlist: EXTM3U and no entries")
 
     private suspend fun loadHashLookup(
         label: String,

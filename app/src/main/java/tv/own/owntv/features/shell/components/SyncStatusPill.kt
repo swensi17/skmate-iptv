@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.notLoadedText
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.stageText
@@ -360,6 +361,7 @@ private fun SyncLine.text(): String = when (this) {
 private fun completedLine(completed: SyncActivityTracker.CompletedSync, online: Boolean): String = when (val result = completed.result) {
     is SyncResult.Success -> {
         val changes = buildList {
+            result.warnings.notLoadedText()?.let(::add)
             if (result.categoriesAdded > 0) {
                 add(pluralStringResource(R.plurals.sync_categories_added, result.categoriesAdded, result.categoriesAdded))
             }

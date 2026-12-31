@@ -37,6 +37,9 @@ sealed interface FriendlySyncFailure {
 
     /** The link opened, and what is behind it is a web page or an error text. */
     data object NotAPlaylist : FriendlySyncFailure
+
+    /** A playlist came, with no entries in it. */
+    data object PlaylistEmpty : FriendlySyncFailure
     data class Unknown(val rawMessage: String) : FriendlySyncFailure
 }
 
@@ -82,6 +85,7 @@ private fun reasonOf(raw: String?): FriendlySyncFailure = when {
     raw.contains("playlist_file_unavailable", ignoreCase = true) -> FriendlySyncFailure.PlaylistFileUnavailable
     raw.contains("playlist_path_unsupported", ignoreCase = true) -> FriendlySyncFailure.PlaylistPathUnsupported
     raw.contains("Not a playlist") -> FriendlySyncFailure.NotAPlaylist
+    raw.contains("Empty playlist") -> FriendlySyncFailure.PlaylistEmpty
     else -> FriendlySyncFailure.Unknown(raw)
 }
 

@@ -18,6 +18,8 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.parser.XtCategory
 import tv.own.owntv.core.parser.XtreamClient
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.CoroutineContext
 
 /**
@@ -49,16 +51,33 @@ internal class XtreamSyncer(
         }
         val semaphore = Semaphore(PHASE_CONCURRENCY)
         Log.i(TAG, "Xtream sync scheduling sourceId=${s.id} contentTypes=$contentTypes concurrency=$PHASE_CONCURRENCY hlsSupported=${details?.hlsSupported} maxConnections=${details?.maxConnections} serverTimeZone=${details?.serverTimeZone}")
+        val lost = ConcurrentHashMap<SyncPhase, Exception>()
         coroutineScope {
-            if (contentTypes.live) async { semaphore.withPermit { syncLive(s, progress, stats) } }
-            if (contentTypes.movies) async { semaphore.withPermit { syncMovies(s, progress, stats) } }
-            if (contentTypes.series) async { semaphore.withPermit { syncSeries(s, progress, stats) } }
+            if (contentTypes.live) async { semaphore.withPermit { guardStep(SyncPhase.LIVE, stats, lost) { syncLive(s, progress, stats) } } }
+            if (contentTypes.movies) async { semaphore.withPermit { guardStep(SyncPhase.MOVIES, stats, lost) { syncMovies(s, progress, stats) } } }
+            if (contentTypes.series) async { semaphore.withPermit { guardStep(SyncPhase.SERIES, stats, lost) { syncSeries(s, progress, stats) } } }
+        }
+        failIfNothingCame(s, contentTypes, lost)
+        lost.keys.sorted().forEach { stats.addWarning(SyncWarning(it.name, kind = SyncWarningKind.NOT_LOADED)) }
+    }
+
+    /**
+     * Without its channels, or without anything, a playlist is not synced: the refresh is tried again later and the
+     * add says why. A new playlist that brought films keeps them, and its channels can be asked for once more.
+     */
+    private fun failIfNothingCame(s: SourceEntity, asked: SyncContentTypes, lost: Map<SyncPhase, Exception>) {
+        val sections = listOfNotNull(
+            SyncPhase.LIVE.takeIf { asked.live }, SyncPhase.MOVIES.takeIf { asked.movies }, SyncPhase.SERIES.takeIf { asked.series },
+        )
+        val isRefreshWithoutChannels = s.lastSyncAt != null && SyncPhase.LIVE in lost
+        if (isRefreshWithoutChannels || lost.isNotEmpty() && lost.keys.containsAll(sections)) {
+            throw lost[SyncPhase.LIVE] ?: lost.values.first()
         }
     }
 
     // The three Xtream phases share one generic scaffolding (syncXtreamPhase) — they differ only
-    // in phase/table names, the entity mapper, and per-entity DAO lambdas (ContentAdapter). Live is
-    // NOT wrapped in guardStep (a live failure fails the whole sync, as before); movies/series are.
+    // in phase/table names, the entity mapper, and per-entity DAO lambdas (ContentAdapter). Each is
+    // wrapped in guardStep: a section that did not come does not stop the others.
 
     private suspend fun syncLive(s: SourceEntity, progress: SyncCounters, stats: SyncStatsCollector) =
         syncXtreamPhase(
@@ -66,7 +85,7 @@ internal class XtreamSyncer(
             XtreamPhase(
                 phase = SyncPhase.LIVE, type = MediaType.LIVE,
                 table = "channels", ftsTable = "channels_fts",
-                countsKey = "channels", timingKey = "live",
+                countsKey = "channels",
                 adapter = support.channelAdapter,
                 fetchCategories = { report -> xtream.liveCategories(s, report) },
                 makeStreams = { catMap, seenCategory ->
@@ -101,87 +120,81 @@ internal class XtreamSyncer(
             ),
         )
 
-    private suspend fun syncMovies(s: SourceEntity, progress: SyncCounters, stats: SyncStatsCollector) {
-        guardStep("movies", stats) {
-            syncXtreamPhase(
-                s, progress, stats,
-                XtreamPhase(
-                    phase = SyncPhase.MOVIES, type = MediaType.MOVIE,
-                    table = "movies", ftsTable = "movies_fts",
-                    countsKey = "movies",
-                    adapter = support.movieAdapter,
-                    fetchCategories = { report -> xtream.vodCategories(s, report) },
-                    makeStreams = { catMap, seenCategory ->
-                        var order = 0
-                        val toMovie = {
-                            streamId: String,
-                            name: String,
-                            icon: String?,
-                            rating: Double?,
-                            plot: String?,
-                            categoryId: String?,
-                            containerExt: String?,
-                            added: Long? ->
-                            seenCategory(categoryId)
-                            MovieEntity(
-                                sourceId = s.id, categoryId = catMap[categoryId], name = name,
-                                posterUrl = icon, rating = rating, plot = plot,
-                                streamUrl = xtream.movieUrl(s, streamId, containerExt),
-                                containerExt = containerExt, remoteId = streamId,
-                                addedAt = added?.takeIf { it > 0L }?.let { if (it < 10_000_000_000L) it * 1000L else it },
-                                sortOrder = order++,
-                            )
-                        }
-                        XtreamStreams(
-                            bulk = { add -> xtream.streamVod(s, transform = toMovie, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
-                            byCategory = { cat, add -> xtream.streamVod(s, cat.id, transform = toMovie, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
+    private suspend fun syncMovies(s: SourceEntity, progress: SyncCounters, stats: SyncStatsCollector) =
+        syncXtreamPhase(
+            s, progress, stats,
+            XtreamPhase(
+                phase = SyncPhase.MOVIES, type = MediaType.MOVIE,
+                table = "movies", ftsTable = "movies_fts",
+                countsKey = "movies",
+                adapter = support.movieAdapter,
+                fetchCategories = { report -> xtream.vodCategories(s, report) },
+                makeStreams = { catMap, seenCategory ->
+                    var order = 0
+                    val toMovie = {
+                        streamId: String,
+                        name: String,
+                        icon: String?,
+                        rating: Double?,
+                        plot: String?,
+                        categoryId: String?,
+                        containerExt: String?,
+                        added: Long? ->
+                        seenCategory(categoryId)
+                        MovieEntity(
+                            sourceId = s.id, categoryId = catMap[categoryId], name = name,
+                            posterUrl = icon, rating = rating, plot = plot,
+                            streamUrl = xtream.movieUrl(s, streamId, containerExt),
+                            containerExt = containerExt, remoteId = streamId,
+                            addedAt = added?.takeIf { it > 0L }?.let { if (it < 10_000_000_000L) it * 1000L else it },
+                            sortOrder = order++,
                         )
-                    },
-                ),
-            )
-        }
-    }
+                    }
+                    XtreamStreams(
+                        bulk = { add -> xtream.streamVod(s, transform = toMovie, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
+                        byCategory = { cat, add -> xtream.streamVod(s, cat.id, transform = toMovie, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
+                    )
+                },
+            ),
+        )
 
-    private suspend fun syncSeries(s: SourceEntity, progress: SyncCounters, stats: SyncStatsCollector) {
-        guardStep("series", stats) {
-            syncXtreamPhase(
-                s, progress, stats,
-                XtreamPhase(
-                    phase = SyncPhase.SERIES, type = MediaType.SERIES,
-                    table = "series", ftsTable = "series_fts",
-                    countsKey = "series",
-                    adapter = support.seriesAdapter,
-                    fetchCategories = { report -> xtream.seriesCategories(s, report) },
-                    makeStreams = { catMap, seenCategory ->
-                        var order = 0
-                        val toSeries = {
-                            seriesId: String,
-                            name: String,
-                            cover: String?,
-                            plot: String?,
-                            rating: Double?,
-                            categoryId: String?,
-                            year: Int?, added: Long?, lastModified: Long? ->
-                            seenCategory(categoryId)
-                            SeriesEntity(
-                                sourceId = s.id, categoryId = catMap[categoryId], name = name,
-                                posterUrl = cover, plot = plot, rating = rating,
-                                year = year, remoteId = seriesId,
-                                addedAt = (lastModified ?: added)?.takeIf { it > 0L }?.let {
-                                    if (it < 10_000_000_000L) it * 1000L else it
-                                },
-                                sortOrder = order++,
-                            )
-                        }
-                        XtreamStreams(
-                            bulk = { add -> xtream.streamSeries(s, transform = toSeries, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
-                            byCategory = { cat, add -> xtream.streamSeries(s, cat.id, transform = toSeries, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
+    private suspend fun syncSeries(s: SourceEntity, progress: SyncCounters, stats: SyncStatsCollector) =
+        syncXtreamPhase(
+            s, progress, stats,
+            XtreamPhase(
+                phase = SyncPhase.SERIES, type = MediaType.SERIES,
+                table = "series", ftsTable = "series_fts",
+                countsKey = "series",
+                adapter = support.seriesAdapter,
+                fetchCategories = { report -> xtream.seriesCategories(s, report) },
+                makeStreams = { catMap, seenCategory ->
+                    var order = 0
+                    val toSeries = {
+                        seriesId: String,
+                        name: String,
+                        cover: String?,
+                        plot: String?,
+                        rating: Double?,
+                        categoryId: String?,
+                        year: Int?, added: Long?, lastModified: Long? ->
+                        seenCategory(categoryId)
+                        SeriesEntity(
+                            sourceId = s.id, categoryId = catMap[categoryId], name = name,
+                            posterUrl = cover, plot = plot, rating = rating,
+                            year = year, remoteId = seriesId,
+                            addedAt = (lastModified ?: added)?.takeIf { it > 0L }?.let {
+                                if (it < 10_000_000_000L) it * 1000L else it
+                            },
+                            sortOrder = order++,
                         )
-                    },
-                ),
-            )
-        }
-    }
+                    }
+                    XtreamStreams(
+                        bulk = { add -> xtream.streamSeries(s, transform = toSeries, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
+                        byCategory = { cat, add -> xtream.streamSeries(s, cat.id, transform = toSeries, onItem = add, onProgress = SyncSupport.IgnoreByteProgress) },
+                    )
+                },
+            ),
+        )
 
     /** Per-phase wiring for [syncXtreamPhase]: names/keys plus the entity mapper and streams. */
     private class XtreamPhase<T>(
@@ -190,8 +203,6 @@ internal class XtreamSyncer(
         val table: String,
         val ftsTable: String,
         val countsKey: String,
-        /** Only Live records its own timing key; movies/series get theirs from [guardStep]. */
-        val timingKey: String? = null,
         val adapter: ContentAdapter<T>,
         val fetchCategories: suspend (report: (Long, Long?) -> Unit) -> List<XtCategory>,
         /** Built AFTER the category refresh so the mapper can resolve category remote ids → db ids.
@@ -219,7 +230,6 @@ internal class XtreamSyncer(
     ) = coroutineScope {
         val ctx = currentCoroutineContext()
         val freshSource = s.lastSyncAt == null
-        val phaseStart = System.currentTimeMillis()
         val elapsedStart = SystemClock.elapsedRealtime()
         val label = p.phase.name
         Log.i(TAG, "$label phase start sourceId=${s.id} fresh=$freshSource")
@@ -249,6 +259,7 @@ internal class XtreamSyncer(
         // Only a re-sync prunes against it.
         val remoteIds = HashSet<String>()
         var done = false
+        var failure: Exception? = null
         bulkInsertHelper.withOptimizedBulkInsert(
             p.table,
             p.ftsTable,
@@ -258,7 +269,7 @@ internal class XtreamSyncer(
             val bulkStart = SystemClock.elapsedRealtime()
             Log.i(TAG, "$label bulk start sourceId=${s.id}")
             val chunkSize = if (freshSource) BulkInsertHelper.CHUNK_FRESH else BulkInsertHelper.CHUNK
-            done = bulkOrFallback(label) {
+            done = bulkOrFallback(label, onError = { failure = it }) {
                 support.chunked<T, Boolean>(ctx, p.phase, label, progress, insertFn, total, remoteIds, p.adapter.remoteIdOf, chunkSize) { add ->
                     streams.bulk(add)
                 }
@@ -303,6 +314,10 @@ internal class XtreamSyncer(
                 streams.byCategory(cat, add)
             }
             Log.i(TAG, "$label fallback end sourceId=${s.id} unique=${total[0]} ms=${SystemClock.elapsedRealtime() - fallbackStart}")
+            // Nothing came and the server never said there is nothing: the section is not an empty one.
+            if (total[0] == 0 && (cats.isEmpty() || !outcome.complete)) {
+                throw outcome.error ?: failure ?: IOException("unexpected end of stream: $label")
+            }
             // Until now this path produced "Success" and nothing else: a ten-minute sync
             // recovering from a dropped connection looked exactly like a clean thirty-second one.
             // The warning carries where the cut fell and whether the fallback made it whole.
@@ -319,7 +334,6 @@ internal class XtreamSyncer(
             if (!freshSource) pruneAfterFallback(s, p, label, categories, outcome, remoteIds, stats)
         }
         progress.update(p.phase, total[0])
-        p.timingKey?.let { stats.phaseTiming[it] = System.currentTimeMillis() - phaseStart }
         stats.processedCounts[p.countsKey] = total[0]
         Log.i(TAG, "$label phase end sourceId=${s.id} unique=${total[0]} ms=${SystemClock.elapsedRealtime() - elapsedStart}")
     }
@@ -370,7 +384,14 @@ internal class XtreamSyncer(
         if (pruned) support.pruneCategories(s.id, p.type, categories.seenRemoteIds, label, stats)
     }
 
-    private suspend inline fun guardStep(phase: String, stats: SyncStatsCollector, block: suspend () -> Unit) {
+    /** A section that failed goes to [lost], and the others go on. */
+    private suspend inline fun guardStep(
+        section: SyncPhase,
+        stats: SyncStatsCollector,
+        lost: MutableMap<SyncPhase, Exception>,
+        block: suspend () -> Unit,
+    ) {
+        val phase = section.name.lowercase(java.util.Locale.ROOT)
         val start = System.currentTimeMillis()
         try {
             block()
@@ -378,7 +399,7 @@ internal class XtreamSyncer(
             throw c
         } catch (e: Exception) {
             android.util.Log.w("SyncManager", "$phase import failed — keeping the rest of the import", e)
-            stats.phaseErrors[phase] = e.message ?: "unknown"
+            lost[section] = e
         } finally {
             stats.phaseTiming[phase] = System.currentTimeMillis() - start
         }
@@ -390,13 +411,14 @@ internal class XtreamSyncer(
      * full `get_series` / `get_vod_streams` response but serve the per-category (`&category_id=X`) requests
      * fine — without this, the bulk error skipped straight past the per-category fallback.
      */
-    private suspend inline fun bulkOrFallback(label: String, bulk: suspend () -> Boolean): Boolean =
+    private suspend inline fun bulkOrFallback(label: String, onError: (Exception) -> Unit, bulk: suspend () -> Boolean): Boolean =
         try {
             bulk()
         } catch (c: CancellationException) {
             throw c
         } catch (e: Exception) {
             android.util.Log.w("SyncManager", "$label bulk fetch failed (${e.message}) — falling back to per-category requests", e)
+            onError(e)
             false
         }
 
@@ -428,6 +450,7 @@ internal class XtreamSyncer(
         val succeeded = ArrayList<String>(categories.size)
         var aborted = false
         var stoppedEarly = false
+        var error: Exception? = null
         Log.i(TAG, "$label fallback categories begin count=${categories.size} bulkPartial=$bulkPartial currentUnique=${total[0]}")
         categories.forEachIndexed loop@{ index, cat ->
             if (aborted || stoppedEarly) return@loop
@@ -452,6 +475,7 @@ internal class XtreamSyncer(
                 val isServerError = e.message?.startsWith("HTTP") == true
                 android.util.Log.w("SyncManager", "$label: category ${cat.id} failed (${e.message}) — ${if (isServerError) "skipping category" else "ABORTING fallback"}", e)
                 if (!isServerError) aborted = true
+                error = e
                 return@loop
             }
             val delta = total[0] - before
@@ -483,6 +507,7 @@ internal class XtreamSyncer(
             aborted = aborted,
             stoppedEarly = stoppedEarly,
             attempted = categories.size,
+            error = error,
         )
     }
 
