@@ -1,0 +1,105 @@
+# The acceptance of a release, all scenarios of the list: python3 priyomka.py <steps|short|refresh|memory> <apks>. Lines "R {json}" go to out/num.txt, svodka.py makes the table.
+# Two cores, 2 GB, 10 000 channels with a guide, animations on. ROUND turns the order of the apks.
+from osnova import *
+import plavno, obnova
+KIND,NAMES=sys.argv[1],sys.argv[2].split(','); ROUND=int(os.environ.get('ROUND','0')); API=sh('getprop ro.build.version.sdk').strip()
+BACK=158 if re.search(r'\bKEY_BACK\b',sh(f'getevent -lp {D}')) else None
+def one_(k): sh(tap1(k)) if k else sh('input keyevent 4')
+def put(v,state,what,**m):
+    for k,x in m.items(): rec('R',json.dumps({'v':v,'api':API,'state':state,'what':what,'m':k,'x':x,'round':ROUND},ensure_ascii=False))
+def rows_():
+    g=sh(f'dumpsys gfxinfo {P} framestats'); out={}; head=None
+    for l in g.splitlines():
+        c=l.strip().rstrip(',').split(',')
+        if c[0]=='Flags': head=c
+        elif head and len(c)==len(head) and c[0].isdigit(): r=dict(zip(head,map(int,c))); out[(r['IntendedVsync'],r['FrameCompleted'])]=r
+    return sorted((r for r in out.values() if 0<r['FrameCompleted']<9e18 and r['SyncQueued']>0),key=lambda r:r['FrameCompleted'])
+class Keys:
+    # When the keys went down, by the clock the frames are told in.
+    def __enter__(s): s.f=open('ev.txt','wb'); s.p=subprocess.Popen(['adb','shell','-tt',f'getevent -t {D}'],stdout=s.f,stdin=subprocess.DEVNULL); time.sleep(.7); return s
+    def __exit__(s,*a): time.sleep(.3); s.p.terminate(); s.f.close(); s.downs=[float(m[1])*1e9 for m in re.finditer(r'\[\s*([\d.]+)\] 0001 [0-9a-f]{4} 00000001',open('ev.txt',encoding='utf8',errors='replace').read())]
+def answer(v,state,what,act,secs=2.5):
+    # One press: when its first frame came and when the last one of the burst.
+    fresh0(); a=threads()
+    with Keys() as k: act(); time.sleep(secs)
+    b=threads(); r=rows_()
+    if not k.downs:
+        if what.startswith('возврат') and r: t0=r[0]['OldestInputEvent']; k.downs=[t0 if 0<t0<9e18 else r[0]['IntendedVsync']]
+        else: say('no press',what); return
+    t=k.downs[-1]; f=[x for x in r if x['HandleInputStart']>=t-2e6 or x['IntendedVsync']>=t]
+    if not f: put(v,state,what,**{'кадров нет':1}); return
+    last=f[0]
+    for x in f[1:]:
+        if (x['IntendedVsync']-last['FrameCompleted'])/1e6>400: break
+        last=x
+    put(v,state,what,**{'первый кадр, мс':round((f[0]['FrameCompleted']-t)/1e6),'готов без отрисовки, мс':round((f[0]['SyncQueued']-t)/1e6),'последний кадр, мс':round((last['FrameCompleted']-t)/1e6),'главный поток, мс':b['main']-a['main']})
+def held(v,state,what,k,secs=4):
+    fresh0(); hold(k,secs); r=rows_(); d=[(x['FrameCompleted']-x['IntendedVsync'])/1e6 for x in r]; u=[(x['SyncQueued']-x['HandleInputStart'])/1e6 for x in r if x['HandleInputStart']>0]
+    if not d: say('no frames',what); return
+    put(v,state,what,**{'кадров':len(d),'самый долгий кадр, мс':round(max(d)),'кадров дольше 32 мс, %':round(100*sum(x>32 for x in d)/len(d),1),'главный поток дольше 32 мс, %':round(100*sum(x>32 for x in u)/len(u),1) if u else -1,'главный поток, худший, мс':round(max(u)) if u else -1})
+def idle(v,state,what,secs=20):
+    time.sleep(4); fresh0(); a=threads(); time.sleep(secs); b=threads(); put(v,state,'бездействие: '+what,**{'кадров за 20 с':gfx().get('drawn',-1),'процессор за 20 с, мс':b['all']-a['all']})
+def cold(v,state):
+    sh(f'am force-stop {P}'); time.sleep(3); sh('logcat -c'); m=re.search(r'TotalTime: (\d+)',sh(f'am start -W -n {launcher()}')); time.sleep(12); l=dict(re.findall(r'OwnTVPerf\s*:\s*([\w-]+)[^@\n]*@(\d+)ms',sh('logcat -d'))); a=threads()
+    put(v,state,'холодный запуск',**{'первый кадр, мс':int(m[1]) if m else -1,'оболочка готова, мс':int(l.get('shell-composed',-1)),'список, мс':int(l.get('home-data',-1)),'процессор за 12 с, мс':a['all'],'главный поток, мс':a['main']})
+def go_hall():
+    i=plavno.WAY.get('Медиатека')
+    if not i: plavno.go('Медиатека'); plavno.scale(True); i=plavno.WAY.get('Медиатека')
+    return i
+def begin(): sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launcher()}'); time.sleep(13); obnova.on_list('-','-')
+def steps(v,state,short=False):
+    for i in range(1 if short else 3): cold(v,state)
+    begin(); shot_=lambda n:ROUND==0 and snap(f'{v}-{state[:5]}-{n}')
+    for i in range(3): answer(v,state,'список: шаг вниз',lambda:one_(DOWN),1)
+    held(v,state,'удержание: список',DOWN); held(v,state,'удержание: список',UP); idle(v,state,'список')
+    for i in range(3): answer(v,state,'категории открыты',lambda:one_(LEFT),1.5); i==0 and shot_('cat'); answer(v,state,'меню открыто',lambda:one_(LEFT),1.5); i==0 and shot_('menu'); key(22,wait=1.2); key(22,wait=1.2)
+    if short: return
+    i=go_hall()
+    if i:
+        for j in range(2): begin(); to_rail(i); answer(v,state,'медиатека открыта',lambda:one_(OK),6)
+        shot_('hall'); key(20,wait=2); held(v,state,'удержание: медиатека вниз',DOWN,3); held(v,state,'удержание: медиатека вверх',UP,3); held(v,state,'удержание: медиатека вправо',RIGHT,2); idle(v,state,'медиатека')
+        for j in range(3):
+            was=focused(); answer(v,state,'фильм открыт',lambda:one_(OK),4); j==0 and shot_('card'); answer(v,state,'возврат в медиатеку',lambda:one_(BACK),3); now=focused(); same=int(was==now and was!=''); put(v,state,'возврат в медиатеку',**{'та же карточка, 1 да':same}); same or say('другая карточка',was[:120],'|',now[:120])
+    for job,name in (('SETTINGS','настройки открыты'),('GUIDE','гид открыт')):
+        # From the channel on the whole screen: OK is given that work.
+        store('live_keys','OK='+job); full(); time.sleep(3)
+        for j in range(2): answer(v,state,name,lambda:one_(OK),4); j==0 and shot_(job.lower()); j==0 and (key(4,wait=3),)
+        held(v,state,'удержание: '+('настройки' if job=='SETTINGS' else 'гид'),DOWN,3); held(v,state,'удержание: '+('настройки' if job=='SETTINGS' else 'гид'),UP,3)
+    store('live_keys',''); begin(); answer(v,state,'канал на весь экран',lambda:(one_(OK),time.sleep(1.5),one_(OK)),4); shot_('player'); time.sleep(6)
+    for i in range(3): answer(v,state,'панель плеера',lambda:one_(OK),1.5); key(4,wait=3)
+def refresh(v):
+    # The lists are a day old. The channel is opened at once and watched for four minutes, OK every twelve seconds.
+    say('install',adb('install','-r','-d',f'a/{v}.apk')); sh(f'cmd package compile -m speed-profile -f {P}'); obnova.files('1'); obnova.back(); obnova.age(); obnova.files('2'); sh(f'am force-stop {P}'); time.sleep(3); t0=time.time(); sh('logcat -c'); sh(f'am start -W -n {launcher()}'); time.sleep(13); obnova.on_list(v,'refresh'); key(23,wait=2); key(23,wait=8); import threading; box={}
+    a=threads(); q=threading.Thread(target=lambda:box.update(video(225))); q.start(); s='список просрочен'
+    for i in range(17): answer(v,s,'просмотр во время обновления: панель',lambda:one_(OK),1.5); time.sleep(6)
+    q.join(); b=threads(); ask=obnova.asked(t0); put(v,s,'просмотр во время обновления',**{'пауз видео дольше 100 мс':box['video gaps>100'],'худшая пауза видео, мс':box['video worst'],'процессор, мс':b['all']-a['all'],'обновление шло, 1 да':int(len(ask)>1)}); say(v,'video',box,ask); ROUND==0 and snap(f'{v}-refresh')
+    key(4,wait=2); key(4,wait=2); obnova.on_list(v,'after'); a=threads(); z=0; t=time.time()
+    while time.time()-t<360 and z<3: held(v,s,'удержание: список после канала',DOWN,3); hold(UP,3); time.sleep(1); c=threads()['all']; time.sleep(4); z=z+1 if threads()['all']-c<300 and len(obnova.asked(t0))>1 else 0
+    put(v,s,'после канала',**{'процессор до тишины, мс':threads()['all']-a['all'],'до тишины, с':round(time.time()-t),'обновление прошло, 1 да':int(len(obnova.asked(t0))>1)}); obnova.guide_state(v,'refresh'); crash(v)
+def memory_(v):
+    # Half an hour of turning over the same screens; after every lap the garbage is collected and the memory read.
+    begin(); i=go_hall(); begin(); t=time.time(); n=0; first=None
+    while time.time()-t<1800:
+        n+=1; [ (hold(DOWN,6),hold(UP,6)) for _ in range(3) ]; key(21,wait=1.5); key(20,wait=1); key(23,wait=3); start()
+        if i: to_rail(i); key(23,wait=5); hold(DOWN,3); hold(UP,3); [ (key(23,wait=4),key(4,wait=3),key(22,wait=.6)) for _ in range(4) ]; start()
+        key(20,wait=1); key(23,wait=2); key(23,wait=6); key(4,wait=3); start(); p=pid(); sh(f'kill -10 {p}'); time.sleep(6); m=sh(f'dumpsys meminfo {P}'); g=lambda q:int((re.search(q,m) or [0,'0'])[1])//1024; x={'всего, МБ':g(r'TOTAL[: ]+(\d+)'),'java, МБ':g(r'Java Heap: +(\d+)'),'native, МБ':g(r'Native Heap: +(\d+)')}; rec('LAP',v,n,round(time.time()-t),p,json.dumps(x,ensure_ascii=False)); first=first or (n>=2 and (x,p)) or None
+    put(v,'профиль','память, 30 минут',**{'кругов':n,**x,**{'рост '+k:x[k]-first[0][k] for k in x},'процесс тот же, 1 да':int(first[1]==p)}); crash(v)
+def wizard(v):
+    say('install',v,adb('install','-r','-d',f'a/{v}.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh('logcat -c'); dec26.fresh('http://10.0.2.2:8000/big.m3u'); dec26.see('^(Ваши каналы|Все каналы)[|]',240)
+    for i in range(60):
+        if 'linked' in sh("logcat -d | grep -aE 'linked [0-9]+ channels'"): break
+        time.sleep(5)
+    time.sleep(40); plavno.scale(True)
+def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}')); time.sleep(3)
+if __name__=='__main__':
+    still(False); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); base0='p31' if 'p31' in NAMES else NAMES[0]; wizard(base0); snap('begin')
+    if KIND=='refresh':
+        obnova.base()
+        for v in NAMES: part(lambda:refresh(v))
+    elif KIND=='memory':
+        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); dex('speed-profile'); part(lambda:memory_(v))
+    else:
+        for v in NAMES:
+            say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('reset'); begin(); time.sleep(30); part(lambda:steps(v,'после установки',KIND=='short'))
+            if KIND=='steps': dex('speed-profile'); part(lambda:steps(v,'профиль'))
+            crash(v)

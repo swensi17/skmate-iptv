@@ -1,9 +1,10 @@
 name: Сборки с пробой
 on:
+  workflow_call: { inputs: { refs: { type: string, required: true }, probe: { type: boolean, default: false } } }
   push:
     branches: [ zamer-skorost ]
     paths: [ ".github/tv/refs" ]
-concurrency: { group: "proba-${{ github.sha }}", cancel-in-progress: false }
+concurrency: { group: "proba-${{ github.run_id }}", cancel-in-progress: false }
 permissions: { contents: read, actions: read }
 jobs:
   plan:
@@ -11,7 +12,9 @@ jobs:
     outputs: { refs: "${{ steps.p.outputs.refs }}" }
     steps:
       - uses: actions/checkout@v7
-      - { id: p, run: cat .github/tv/refs >> $GITHUB_OUTPUT }
+      - id: p
+        env: { REFS: "${{ inputs.refs }}" }
+        run: if [ -n "$REFS" ]; then echo "refs=$REFS" >> $GITHUB_OUTPUT; else cat .github/tv/refs >> $GITHUB_OUTPUT; fi
   apk:
     needs: plan
     runs-on: ubuntu-latest
@@ -35,7 +38,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
         run: |
-          python3 ../tools/.github/tv/proba.py . ../tools/.github/tv/ScrollProbe.kt
+          [ '${{ inputs.refs != '' && !inputs.probe }}' = true ] || python3 ../tools/.github/tv/proba.py . ../tools/.github/tv/ScrollProbe.kt
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
           chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
           mkdir ../keep; cp app/build/outputs/apk/x86_64/release/*.apk ../keep/${{ matrix.ref.name }}.apk; cp app/build/outputs/mapping/x86_64Release/mapping.txt ../keep/${{ matrix.ref.name }}.map

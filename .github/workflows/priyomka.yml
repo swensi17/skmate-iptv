@@ -1,0 +1,34 @@
+name: Приёмка
+# One run for any set of builds: name them in .github/tv/priyomka as refs=[{"name":"p32","sha":"…"},…], the judged one last. The table is in the summary of the run and in the artifact itog.
+on:
+  push:
+    branches: [ zamer-skorost ]
+    paths: [ ".github/tv/priyomka" ]
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { refs: "${{ steps.p.outputs.refs }}", runs: "${{ steps.p.outputs.runs }}", names: "${{ steps.p.outputs.names }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - { id: p, run: python3 .github/tv/priyomka_plan.py >> $GITHUB_OUTPUT }
+  apk:
+    needs: plan
+    uses: ./.github/workflows/proba.yml
+    with: { refs: "${{ needs.plan.outputs.refs }}" }
+    secrets: inherit
+  tv:
+    needs: [ plan, apk ]
+    uses: ./.github/workflows/stend.yml
+    with: { runs: "${{ needs.plan.outputs.runs }}" }
+    secrets: inherit
+  itog:
+    needs: [ plan, tv ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: gh run download ${{ github.run_id }} -p 'stend-*' -D r; python3 .github/tv/svodka.py r ${{ needs.plan.outputs.names }} | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        with: { name: itog, path: itog.md }
