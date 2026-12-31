@@ -85,7 +85,7 @@ import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHer
 import { clipQueue } from "./state/clipQueue";
 import { focusLost, settingsRow } from "./platform/giveBack";
 import { channelStopsUnder } from "./platform/look";
-import { forgetRough, motionRough, rememberRough } from "./platform/smooth";
+import { busy, forgetRough, motionRough, motionRun, watchOpenings } from "./platform/smooth";
 import { lookTube, pictureOn, useSitesHere, whenCalm } from "./state/rutube";
 import { tryRutube } from "./state/kino";
 import { FilmClip } from "./views/TrailerPlayer";
@@ -295,14 +295,15 @@ export function App() {
   useEffect(() => { void loadLanguage(settings.language).then((other) => { if (other) setLangReady((n) => n + 1); }); }, [settings.language]);
 
   useEffect(() => { applyAll(settings, throttled); save(settings); }, [settings, throttled]);
-  // The animations are watched only where the device decides, and stopped once: they never come and go by themselves.
+  // The animations are watched only where the device decides; what was found is seen when the app is opened again.
+  useEffect(() => watchOpenings(() => setThrottled(motionRough())), []);
   const motionWas = useRef(settings.motion);
   useEffect(() => {
     const asked = settings.motion === "auto" && motionWas.current !== "auto";
     motionWas.current = settings.motion;
-    if (asked && throttled) { forgetRough(); setThrottled(false); return; }
-    if (settings.motion !== "auto" || throttled) return;
-    return watchFrames(() => { rememberRough(); setThrottled(true); });
+    if (asked) { forgetRough(); setThrottled(false); }
+    if (settings.motion !== "auto" || (throttled && !asked)) return;
+    return watchFrames(motionRun);
   }, [settings.motion, throttled]);
   // The pointer near the left edge brings the menu out, as Left does for the remote; away from it, it goes again.
   useEffect(() => {
@@ -641,7 +642,9 @@ export function App() {
   useEffect(() => { const id = setTimeout(() => { void lookTube(kinoNews); }, 3_000); return () => clearTimeout(id); }, []);
   // Once a day, on a TV alone, and only while nothing plays and nobody presses anything.
   const watchingNow = useRef(false);
-  watchingNow.current = !!(playing || vodPlay || multiview);
+  const overScreen = !!(playing || vodPlay || multiview);
+  watchingNow.current = overScreen;
+  useEffect(() => (overScreen ? busy("video") : undefined), [overScreen]); // its frames are not the app's
   useEffect(() => whenCalm(tryRutube, () => watchingNow.current || pictureOn()), []);
   const filmShare = useMemo(() => (sheet && pl.channels.length > 0 ? pl.channels.filter((c) => c.media !== undefined).length / pl.channels.length : 0), [sheet, pl.channels]);
   const libraries = useMemo(() => pl.store.list.filter((x) => isLibrary(x) && kinoAway.indexOf(x.id) < 0), [pl.store.list, kinoAway]);
