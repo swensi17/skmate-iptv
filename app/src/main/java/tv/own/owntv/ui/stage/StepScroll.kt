@@ -83,12 +83,15 @@ private class StepScroll(
         if (now === card) return
         card = now
         if (now == null) return
+        // Asked before the list stops it. A step that a finger or the page itself cut short leaves no speed behind.
+        val isOnTheWay = isGoing
+        if (!isOnTheWay) speed = 0f
         scope.launch {
             // The list asks for its own long scroll in this same moment, one after another for a row in a list. The
             // last to ask is the one that scrolls, and nothing has moved yet.
             repeat(BEHIND) { yield() }
             // A step under way to another card is over even when this one stands well.
-            if (left(now) != 0f || isGoing) state.scroll { go(now) }
+            if (left(now) != 0f || isOnTheWay) state.scroll { go(now) }
         }
     }
 
