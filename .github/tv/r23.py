@@ -1579,7 +1579,7 @@ def vid():
     for th in ('DARK','LIGHT'):
         t=th.lower(); store('theme_mode',th); store('player_panel_columns',False); start(); key(20,20,wait=2); time.sleep(6); png(f'{t}-01-kanaly')
         key(21,wait=3); png(f'{t}-02-kategorii'); say('focus in the categories',focused()[:120])
-        key(21,wait=3); png(f'{t}-03-kategorii-menu'); key(4,wait=3); png(f'{t}-04-menu-zakryto'); key(4,wait=3); png(f'{t}-05-spisok'); ok(f'{t}: back closed the menu, then the categories',onlist(),focused()[:120])
+        key(21,wait=3); png(f'{t}-03-kategorii-menu'); key(4,wait=3); png(f'{t}-04-menu-zakryto'); key(4,wait=3); png(f'{t}-05-spisok'); f=focused(); ok(f'{t}: back closed the menu, then the categories',bool(re.match(r'\d+ ',f)),f[:120])
         # Settings (More): the way in, the menu over it, a page of it, and out again
         away(-2); time.sleep(2); png(f'{t}-06-nastroiki'); a=focused(); ok(f'{t}: a row of Settings has the focus',a not in ('','?'),a[:120])
         n=sh('date +%s'); m=len(srv()); key(21,wait=3); png(f'{t}-07-nastroiki-menu'); key(4,wait=3); b=focused(); ok(f'{t}: back from the menu onto the same row',a==b,a[:80],'|',b[:80])
@@ -1589,6 +1589,19 @@ def vid():
         for col in (False,True):
             c='3k' if col else '2k'; store('player_panel_columns',col); store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=5); png(f'{t}-12-pleer-{c}'); key(21,wait=3); png(f'{t}-13-pleer-{c}-kategorii'); key(21,wait=3); png(f'{t}-14-pleer-{c}-menu'); key(4,wait=2); key(4,wait=2); ok(f'{t} {c}: alive',alive())
         store('live_keys',''); start(); key(20,20,wait=2); time.sleep(6); png(f'{t}-15-3k-kanaly'); key(21,wait=3); png(f'{t}-16-3k-kategorii'); key(20,20,wait=2.5); png(f'{t}-17-3k-kategorii-vniz'); key(4,wait=3); store('player_panel_columns',False)
+    # the picture larger, and three columns with it: the categories end where the list does
+    store('theme_mode','DARK')
+    for share in (65,75):
+        flag('panel_w_live_on',True); store('live_stage_sheet',25); store('live_stage_list',100-share); store('live_stage_preview',share); start(); key(20,20,wait=2); time.sleep(6); png(f'okno-{share}-1-kanaly'); key(21,wait=3); png(f'okno-{share}-2-kategorii'); key(21,wait=3); png(f'okno-{share}-3-menu')
+    flag('panel_w_live_on',False)
+    # a finger: the menu with nothing open brings the categories, a tap on a group opens it, a tap beside closes both
+    start(); key(20,20,wait=2); sh('input tap 1400 1000'); time.sleep(3); png('palec-01-kanaly'); r=dump(); n=find(r,'[|]Меню$') if r is not None else None
+    if n is not None:
+        tap(n); png('palec-02-menu'); t=texts(dump()); say('with the menu',t[:160]); r=dump(); g=find(r,'^Спорт[|]') if r is not None else None
+        if tag!='do': ok('finger: the menu brings the categories',g is not None)
+        if g is not None: tap(g); time.sleep(2); png('palec-03-sport'); t=texts(dump()); ok('finger: a group picked beside the menu closes both','Избранное' not in t,t[:160])
+        r=dump(); n=find(r,'[|]Меню$') if r is not None else None
+        if n is not None: tap(n); key(22,wait=2); png('palec-04-vpravo'); say('right from the menu',focused()[:120])
     # a mouse: Back beside the title, a click beside the panels
     store('theme_mode','DARK'); start(); away(-2); sh('input mouse swipe 1500 700 1500 720 100'); time.sleep(1.5); png('mysh-01-nastroiki'); sh('input mouse tap 81 99'); time.sleep(5); png('mysh-02-posle-strelki')
     if tag!='do': r=dump(); ok('mouse: the arrow leads back to the channels',r is not None and 'Поиск по всем настройкам' not in texts(r))
@@ -1617,7 +1630,40 @@ def nastr():
         if 'do' not in tag: ok(f'{look}: '+('it stopped and was opened again' if look=='LIGHT' else 'it went on, never opened again'),bool(o)==(look=='LIGHT'),o)
         # the player, its list, the menu, Settings: the picture waits in its corner, Back brings it
         store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=5); key(21,wait=3); key(21,wait=3); key(*[20]*14,wait=.3); key(19,wait=.6); png(f'{look}-4-menu'); key(23,wait=7); png(f'{look}-5-nastroiki-iz-pleera'); a=moves(); say(look,'the corner moves',a)
-        key(4,wait=6); png(f'{look}-6-nazad'); a=moves(); r=dump(); ok(f'{look}: back from Settings to the picture',a>.02 and 'Поиск по всем настройкам' not in texts(r),a); store('live_keys','')
+        key(4,wait=6); png(f'{look}-6-nazad'); a=moves(); r=dump(); ok(f'{look}: back from Settings to the picture',a>.02 and 'Поиск по всем настройкам' not in texts(r),a); ok(f'{look}: alive',alive()); store('live_keys','')
+def anim():
+    # the same moves with the animations and without them, by turns, three rounds: what the animations cost
+    import statistics as S
+    tag=os.environ.get('TV','x'); res={}
+    def hist(go):
+        sh(f'dumpsys gfxinfo {P} reset >/dev/null'); go(); g=sh(f'dumpsys gfxinfo {P}'); h=[]
+        for ms,n in re.findall(r'(\d+)ms=(\d+)',(re.search(r'^HISTOGRAM:(.*)$',g,re.M) or [0,''])[1]): h+=[int(ms)]*int(n)
+        return h
+    def held(code,ms):
+        # a held key as the remote sends it: one press, then repeats
+        d=sh('getevent -pl 2>/dev/null | grep -B30 -m1 KEY_DOWN | grep -oE "/dev/input/event[0-9]+" | tail -1').strip(); ev={20:108,19:103}[code]
+        sh(f'sendevent {d} 1 {ev} 1; sendevent {d} 0 0 0; sleep {ms/1000}; sendevent {d} 1 {ev} 0; sendevent {d} 0 0 0')
+    fresh(U+'rich.m3u'); time.sleep(30); sh('settings put global animator_duration_scale 1'); store('theme_mode','DARK')
+    put('look','<string name="interface_look">LIGHT</string>')
+    for turn in range(3):
+        for on in (False,True) if turn%2 else (True,False):
+            store('animation_level','FULL' if on else 'OFF'); put('motion',''); start(); key(20,20,wait=2); time.sleep(8); w='on' if on else 'off'
+            def nav(a,b): 
+                for i in range(5): key(a,b,wait=.6)
+            m={}
+            m['categories']=hist(lambda: nav(21,22)); key(21,wait=1.5)
+            m['rows of categories']=hist(lambda: nav(20,20)); key(21,wait=1.5)
+            m['menu']=hist(lambda: nav(22,21)); key(4,wait=1); key(4,wait=1.5)
+            m['list held']=hist(lambda: held(20,4000)); time.sleep(1)
+            away(-2); time.sleep(1)
+            def pages():
+                for i in range(4): key(23,wait=2); key(4,wait=1.5); key(20,wait=.5)
+            m['settings pages']=hist(pages)
+            for k,h in m.items(): res.setdefault((k,w),[]).append(h)
+            say('motion',w,turn,sh(f'cat /data/data/{P}/shared_prefs/motion.xml | tr -d "\\n"')[-160:])
+    for k in dict.fromkeys(k for k,_ in res):
+        for w in ('off','on'):
+            r=res[k,w]; say('ANIM',tag,k,w,'frames',[len(h) for h in r],'median',[S.median(h) if h else 0 for h in r],'max',[max(h,default=0) for h in r],'over 32 ms, %',[round(100*sum(x>32 for x in h)/max(1,len(h)),1) for h in r],'over 32 ms, n',[sum(x>32 for x in h) for h in r],'work ms',[sum(h) for h in r])
     ok('alive at the end',alive())
 def part(f):
     # a scenario that did not reach its end is not a passed one

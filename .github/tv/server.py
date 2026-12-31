@@ -42,7 +42,7 @@ class H(http.server.BaseHTTPRequestHandler):
             try: b=open('.'+p,'rb').read()
             except OSError: self.send_error(404); return
             self.send_response(200); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
-        i=int(p[6:].split('.')[0]); d=open('two.ts' if i==900 else f'c{i%4}.ts','rb').read(); rate=len(d)/LEN
+        i=int(p[6:].split('.')[0]); f=open('two.ts' if i==900 else f'c{i%4}.ts','rb'); d=__import__('mmap').mmap(f.fileno(),0,access=1); rate=len(d)/(60 if i==900 else LEN)
         print(f'{t:.3f} open {i} {self.path.partition("?")[2]}'.rstrip(),flush=True)
         if 'utc=' in self.path and os.path.exists('pauza'):
             # a recording from its first second, whatever range is asked; a viewer who stops reading for 8 s is dropped
