@@ -29,7 +29,7 @@ def tap(*words,wait=10,after=2,must=True,exact=False):
     if must: print('НЕТ',words); names('без '+words[0]); shot('net-'+re.sub(r'\W','',words[0]))
     return False
 def key(k,gap=.4): sh(f'input keyevent {k}'); time.sleep(gap)
-# Коды кнопок.
+# Коды кнопок пульта.
 OK,UP,DOWN,LEFT,RIGHT,BACK=23,19,20,21,22,4
 def state():
     t=sh('dumpsys media_session'); m=re.search(r'state=PlaybackState \{state=(?:\w+\()?(\d)\)?, position=(-?\d+)[^}]*?updated=(\d+)',t); up=float(sh('cat /proc/uptime').split()[0] or 0)*1000
