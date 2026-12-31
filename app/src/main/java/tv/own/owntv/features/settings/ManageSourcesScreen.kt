@@ -3,6 +3,7 @@ package tv.own.owntv.features.settings
 import tv.own.owntv.core.companion.CompanionController
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
+import tv.own.owntv.core.sync.notLoaded
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.solidCard
 import tv.own.owntv.ui.theme.StageCorner
@@ -295,7 +296,12 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 Text(remainder, style = stageText(18, 400), color = StageColors.Muted)
                             }
                             Spacer(Modifier.height(30.mpx))
-                            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_done), onClick = { showAdd = false; vm.resetImport() }, tinted = true)
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
+                                if (s.warnings.notLoaded().hasAny) {
+                                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_retry), onClick = vm::loadTheRest)
+                                }
+                                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_done), onClick = { showAdd = false; vm.resetImport() }, tinted = true)
+                            }
                         }
                     } else {
                         LaunchedEffect(Unit) { showAdd = false; vm.resetImport() }

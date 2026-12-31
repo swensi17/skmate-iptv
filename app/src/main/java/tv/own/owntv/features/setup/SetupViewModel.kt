@@ -108,6 +108,9 @@ class SetupViewModel(
         lastImport?.let { runImport(trusting = true, it) }
     }
 
+    /** The sections that did not load, once more. */
+    fun loadTheRest() = runImport { importer.loadTheRest() }
+
     /** The guide download whose progress the wizard shows; one gone on in the background is no longer it. */
     private var shownGuideRun = 0
 

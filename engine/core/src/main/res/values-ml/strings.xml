@@ -55,6 +55,7 @@
     <string name="sync_counts_success">വിജയകരമായി സമന്വയിപ്പിച്ചു</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> സമന്വയിപ്പിച്ചു</string>
     <string name="sync_import_warnings">മുന്നറിയിപ്പുകളോടെ ഇമ്പോർട്ട് ചെയ്തു: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">ലോഡ് ആയില്ല: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="one">നിലവിലുള്ള <xliff:g id="stored">%1$d</xliff:g> ഇനം നിലനിർത്തി — ഈ ഇമ്പോർട്ടിൽ <xliff:g id="percent">%2$d</xliff:g>%% കുറവ് ഇനങ്ങളാണ് ലഭിച്ചത്. വീണ്ടും സമന്വയിപ്പിക്കുക, അല്ലെങ്കിൽ സേവനദാതാവ് അത് ശരിക്കും നീക്കം ചെയ്തിട്ടുണ്ടെങ്കിൽ നിർബന്ധിത ക്ലീൻ സമന്വയിപ്പിക്കൽ ഉപയോഗിക്കുക.</item>

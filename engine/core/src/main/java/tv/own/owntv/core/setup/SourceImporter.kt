@@ -35,6 +35,8 @@ import tv.own.owntv.core.sync.SyncCounts
 import tv.own.owntv.core.sync.SyncResult
 import tv.own.owntv.core.sync.SyncScopeChoice
 import tv.own.owntv.core.sync.SyncWarning
+import tv.own.owntv.core.sync.SyncWarningKind
+import tv.own.owntv.core.sync.notLoaded
 import tv.own.owntv.core.sync.work.CatalogSyncScheduler
 import tv.own.owntv.core.util.FriendlySyncFailure
 import tv.own.owntv.core.util.Pin
@@ -384,6 +386,36 @@ class SourceImporter(
             _state.value = failed(e.message)
         } finally {
             trustedServers.endTry(servers)
+        }
+    }
+
+    /** What did not load is asked for once more. The playlist and what did load stay, however that ends. */
+    suspend fun loadTheRest() {
+        val done = _state.value as? ImportState.Success ?: return
+        val source = done.source ?: return
+        val lost = done.warnings.notLoaded()
+        if (!lost.hasAny) return
+        _state.value = ImportState.Running
+        _progress.value = null
+        _state.value = try {
+            val result = sourceRepository.sync(source, contentTypes = lost) { _progress.value = it }
+            if (result is SyncResult.Success) {
+                val counts = importFinalizer.finalize(source, deferIndexes = true)
+                catalogSyncScheduler.enqueueContentIndexBuild(reason = "add_rest")
+                done.copy(
+                    counts = counts,
+                    warnings = done.warnings.filter { it.kind != SyncWarningKind.NOT_LOADED } + result.warnings,
+                )
+            } else {
+                done
+            }
+        } catch (c: CancellationException) {
+            _state.value = ImportState.Idle
+            _progress.value = null
+            throw c
+        } catch (e: Exception) {
+            Log.w(TAG, "the rest of the playlist failed sourceId=${source.id}", e)
+            done
         }
     }
 

@@ -86,10 +86,24 @@ fun SyncWarning.labelText(res: Resources): String = when (phase.trim().uppercase
 
 /** Everything the sync survived but wants to mention, as one sentence. Null when it was clean. */
 fun List<SyncWarning>.warningText(res: Resources): String? {
+    val (lost, others) = partition { it.kind == SyncWarningKind.NOT_LOADED }
+    val lines = listOfNotNull(lost.notLoadedText(res), others.survivedText(res))
+    return lines.joinToString("\n").ifEmpty { null }
+}
+
+/** "Not loaded: Live TV · Movies", or null when every section came. */
+fun List<SyncWarning>.notLoadedText(res: Resources): String? {
+    val sections = filter { it.kind == SyncWarningKind.NOT_LOADED }.map { it.labelText(res) }.distinct()
+    if (sections.isEmpty()) return null
+    return res.getString(R.string.sync_warning_not_loaded, sections.joinToString(res.getString(R.string.sync_counts_separator)))
+}
+
+private fun List<SyncWarning>.survivedText(res: Resources): String? {
     if (isEmpty()) return null
     val rendered = ArrayList<String>(size)
     for (warning in this) {
         rendered += when (val kind = warning.kind) {
+            SyncWarningKind.NOT_LOADED -> warning.labelText(res)
             SyncWarningKind.PAGE_FAILURE ->
                 res.getQuantityString(R.plurals.sync_warning_page_failures, warning.count, warning.count)
             SyncWarningKind.GENERIC -> if (warning.message.isBlank()) {

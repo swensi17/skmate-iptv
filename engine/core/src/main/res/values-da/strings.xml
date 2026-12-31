@@ -55,6 +55,7 @@
     <string name="sync_counts_success">Synkroniseret</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> synkroniseret</string>
     <string name="sync_import_warnings">Importeret med advarsler: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">Ikke indlæst: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="one">Beholdt <xliff:g id="stored">%1$d</xliff:g> eksisterende element — denne importering gav <xliff:g id="percent">%2$d</xliff:g>%% færre. Synkroniser igen, eller brug Gennemtving ren synkronisering, hvis udbyderen virkelig har fjernet det.</item>

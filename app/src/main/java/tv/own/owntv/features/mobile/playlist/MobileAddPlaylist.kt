@@ -91,7 +91,7 @@ internal fun MobileAddPlaylist(
     MobileFullPage(title, back, swipes = idle, slides = idle && form == null, widest = if (form == null) Dp.Unspecified else FormWidth) {
         when (view) {
             is ImportView.Running -> ImportRunning(view, onBackground, back)
-            is ImportView.Done -> ImportDone(view, onDone)
+            is ImportView.Done -> ImportDone(view, import::loadTheRest, onDone)
             is ImportView.Failed -> ImportFailed(view, onTrust = import::trust, onRetry = import::reset)
             ImportView.Idle -> if (form == null) {
                 PlaylistWays(onType = { draft = PlaylistDraft(type = it) }, onReady = { draft = it })
@@ -201,10 +201,20 @@ private fun ImportRunning(view: ImportView.Running, onBackground: () -> Unit, on
     MobileButton(stringResource(R.string.common_cancel), onCancel, Modifier.fillMaxWidth().padding(top = 12.dp), filled = false)
 }
 
-/** Nothing to press: the page leaves for the channels at once, what was found is said over them. */
+/**
+ * Nothing to press: the page leaves for the channels at once, what was found is said over them. Only what did not load
+ * keeps it here.
+ */
 @Composable
-private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) {
+private fun ImportDone(view: ImportView.Done, onRetry: () -> Unit, onDone: () -> Unit) {
     val title = stringResource(R.string.setup_all_set)
+    if (view.lost != null) {
+        ImportPage(stringResource(R.string.settings_sources_import_title), listOf(view.summary, view.lost), art = MobileArt.LINK) {
+            MobileButton(stringResource(R.string.common_retry), onRetry, Modifier.fillMaxWidth())
+            MobileButton(stringResource(R.string.common_done), onDone, Modifier.fillMaxWidth().padding(top = 12.dp), filled = false)
+        }
+        return
+    }
     val rest = if (view.more) stringResource(R.string.mobile_import_rest) else null
     FeelOnce(MobileHaptics.DONE)
     val found = listOfNotNull(view.summary, rest).joinToString("\n").ifBlank { null }

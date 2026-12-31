@@ -55,6 +55,7 @@
     <string name="sync_counts_success">Ondo sinkronizatu da</string>
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> sinkronizatuta</string>
     <string name="sync_import_warnings">Abisuekin inportatu da: <xliff:g id="phases">%1$s</xliff:g></string>
+    <string name="sync_warning_not_loaded">Kargatu gabe: <xliff:g id="sections">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
         <item quantity="one"><xliff:g id="stored">%1$d</xliff:g> elementu existente mantendu da — inportazio honek %% <xliff:g id="percent">%2$d</xliff:g> gutxiago itzuli du. Sinkronizatu berriro, edo erabili Behartutako sinkronizazio garbia hornitzaileak benetan kendu badu.</item>

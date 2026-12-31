@@ -112,6 +112,8 @@
     <string name="sync_counts_synced"><xliff:g id="counts">%1$s</xliff:g> synced</string>
     <!-- Translators: Import warning summary. "phases" is a list of warning messages. -->
     <string name="sync_import_warnings">Imported with warnings: <xliff:g id="phases">%1$s</xliff:g></string>
+    <!-- Translators: A playlist was added, but these of its sections did not load. "sections" is a list such as "Live TV · Movies". -->
+    <string name="sync_warning_not_loaded">Not loaded: <xliff:g id="sections">%1$s</xliff:g></string>
     <!-- Translators: Individual sync warning. "phase" is the phase name, "message" is the warning text. -->
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <!-- Translators: Plural warning when the import returned fewer items than stored. "stored" is the existing count, "percent" is the reduction percentage. -->

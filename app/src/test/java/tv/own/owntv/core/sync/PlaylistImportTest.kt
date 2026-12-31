@@ -11,7 +11,6 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.runBlocking
-import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -21,20 +20,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import tv.own.owntv.core.customize.CustomizationStore
-import tv.own.owntv.core.database.BulkInsertHelper
 import tv.own.owntv.core.database.OwnTVDatabase
 import tv.own.owntv.core.database.entity.SourceEntity
-import tv.own.owntv.core.i18n.LocaleStore
-import tv.own.owntv.core.live.ConnectionLimits
 import tv.own.owntv.core.model.SourceType
-import tv.own.owntv.core.network.HttpClient
-import tv.own.owntv.core.parser.M3uParser
-import tv.own.owntv.core.parser.XtreamClient
-import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.core.stalker.StalkerAuthManager
-import tv.own.owntv.core.stalker.StalkerClient
-import tv.own.owntv.core.sync.work.CatalogSyncScheduler
 
 /** A small server with one playlist. */
 private class ListServer {
@@ -76,7 +64,7 @@ class PlaylistImportTest {
     private val db = Room.inMemoryDatabaseBuilder(context, OwnTVDatabase::class.java)
         .allowMainThreadQueries()
         .build()
-    private val sync = syncManager()
+    private val sync = syncManager(context, db)
 
     @Before
     fun setUp() {
@@ -188,38 +176,6 @@ class PlaylistImportTest {
         } finally {
             file.delete()
         }
-    }
-
-    private fun syncManager(): SyncManager {
-        val http = HttpClient(OkHttpClient())
-        return SyncManager(
-            context = context,
-            sourceDao = db.sourceDao(),
-            categoryDao = db.categoryDao(),
-            channelDao = db.channelDao(),
-            movieDao = db.movieDao(),
-            seriesDao = db.seriesDao(),
-            xtream = XtreamClient(http),
-            m3u = M3uParser(),
-            http = http,
-            bulkInsertHelper = BulkInsertHelper(db),
-            stalkerClient = neverAsked<StalkerClient>(),
-            stalkerAuth = neverAsked<StalkerAuthManager>(),
-            activityTracker = SyncActivityTracker(),
-            customize = CustomizationStore(context),
-            settings = SettingsRepository(context, LocaleStore.from(context)),
-            connectionLimits = neverAsked<ConnectionLimits>(),
-            catalogBackfillDao = db.catalogBackfillDao(),
-            catalogSyncScheduler = neverAsked<CatalogSyncScheduler>(),
-            catalogPriority = neverAsked<CatalogPriority>(),
-        )
-    }
-
-    /** Only a portal asks these. */
-    private inline fun <reified T> neverAsked(): T {
-        val unsafe = Class.forName("sun.misc.Unsafe")
-        val instance = unsafe.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
-        return unsafe.getMethod("allocateInstance", Class::class.java).invoke(instance, T::class.java) as T
     }
 
     private companion object {

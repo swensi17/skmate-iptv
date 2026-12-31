@@ -9,13 +9,20 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import okhttp3.ConnectionPool
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.io.EOFException
 import java.io.FilterInputStream
 import tv.own.owntv.core.epg.EpgBackoff
 import java.io.IOException
 import java.io.InputStream
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import tv.own.owntv.core.live.workDispatcher
 
 /**
@@ -28,6 +35,14 @@ class HttpClient(private val client: OkHttpClient) {
     /** Non-2xx response. Thrown before the body block runs, so retrying it never re-emits parsed items. */
     class HttpStatusException(val code: Int, message: String, val retryAfterMs: Long? = null) : IOException(message)
 
+    /** The same client with a connection of its own for every request, closed after it. */
+    private val unpooled by lazy {
+        client.newBuilder().connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS)).build()
+    }
+
+    /** Servers that closed a connection they had not said they would: nothing is kept open to them. */
+    private val silentClosers: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     suspend fun <T> get(
         url: String,
         userAgent: String? = null,
@@ -36,6 +51,8 @@ class HttpClient(private val client: OkHttpClient) {
         headers: Map<String, String> = emptyMap(),
         /** What a successful answer says about itself, before its body is read. */
         onHeaders: ((Headers) -> Unit)? = null,
+        /** How many times more to ask, on a new connection, when the server hung up instead of answering. */
+        repeatsOnDrop: Int = 0,
         block: suspend (InputStream) -> T,
     ): T = withContext(workDispatcher(Dispatchers.IO)) {
         val ua = userAgent?.takeIf { it.isNotBlank() } ?: DEFAULT_USER_AGENT
@@ -51,10 +68,13 @@ class HttpClient(private val client: OkHttpClient) {
         val startedAt = SystemClock.elapsedRealtime()
         val safeUrl = redactUrl(url)
         val attempts = maxAttempts.coerceAtLeast(1)
+        val host = "${request.url.host}:${request.url.port}"
         var attempt = 1
-        while (attempt <= attempts) {
+        var wasDropped = false
+        while (true) {
             coroutineContext.ensureActive()
-            val call = client.newCall(request)
+            val from = if (wasDropped || host in silentClosers) unpooled else client
+            val call = from.newCall(request)
             val cancellationHook = coroutineContext[Job]?.invokeOnCompletion { cause ->
                 if (cause is CancellationException) call.cancel()
             }
@@ -63,6 +83,7 @@ class HttpClient(private val client: OkHttpClient) {
             try {
                 call.execute().use { response ->
                     responseReceived = true
+                    if (wasDropped) silentClosers += host
                     val headersAt = SystemClock.elapsedRealtime()
                     if (!response.isSuccessful) {
                         val wait = EpgBackoff.parseRetryAfter(response.header("Retry-After"), System.currentTimeMillis())
@@ -103,7 +124,10 @@ class HttpClient(private val client: OkHttpClient) {
                 // A server that names its own pause (Retry-After) is not asked again seconds later.
                 val retryableStatus = e is HttpStatusException && e.retryAfterMs == null &&
                     (e.code in 500..599 || e.code == 429)
-                val retrying = (!responseReceived || retryableStatus) && attempt < attempts
+                val isDrop = !responseReceived && e.isDroppedConnection()
+                if (isDrop) wasDropped = true
+                val allowed = if (isDrop) maxOf(attempts, 1 + repeatsOnDrop) else attempts
+                val retrying = (!responseReceived || retryableStatus) && attempt < allowed
                 Log.w(
                     TAG,
                     "GET failed url=$safeUrl attempt=$attempt/$attempts totalMs=${SystemClock.elapsedRealtime() - startedAt} " +
@@ -117,7 +141,11 @@ class HttpClient(private val client: OkHttpClient) {
             delay((RETRY_DELAY_MS * attempt).coerceAtMost(MAX_RETRY_DELAY_MS))
             attempt++
         }
-        throw IOException("GET failed for $safeUrl")
+    }
+
+    /** The server closed the connection: one kept from an earlier request, or after it had read this one. */
+    private fun IOException.isDroppedConnection(): Boolean = generateSequence<Throwable>(this) { it.cause }.any {
+        it is EOFException || it is SocketException && it !is ConnectException && it !is NoRouteToHostException
     }
 
     /** Convenience for small responses (e.g. Xtream category lists). */

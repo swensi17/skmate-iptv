@@ -170,7 +170,7 @@ class XtreamClient(private val http: HttpClient) {
         onItem: suspend (T) -> Unit,
         onProgress: ((Long, Long?) -> Unit)? = null,
     ): Boolean {
-        return http.get(api(s, "get_live_streams", categoryParam(categoryId)), s.userAgent, onProgress) { input ->
+        return http.get(api(s, "get_live_streams", categoryParam(categoryId)), s.userAgent, onProgress, repeatsOnDrop = DROP_REPEATS) { input ->
             streamItems("get_live_streams", input, { reader -> readLiveStreamAs(reader, transform) }, onItem)
         }
     }
@@ -207,7 +207,7 @@ class XtreamClient(private val http: HttpClient) {
         onItem: suspend (T) -> Unit,
         onProgress: ((Long, Long?) -> Unit)? = null,
     ): Boolean {
-        return http.get(api(s, "get_vod_streams", categoryParam(categoryId)), s.userAgent, onProgress) { input ->
+        return http.get(api(s, "get_vod_streams", categoryParam(categoryId)), s.userAgent, onProgress, repeatsOnDrop = DROP_REPEATS) { input ->
             streamItems("get_vod_streams", input, { reader -> readVodAs(reader, transform) }, onItem)
         }
     }
@@ -245,7 +245,7 @@ class XtreamClient(private val http: HttpClient) {
         onItem: suspend (T) -> Unit,
         onProgress: ((Long, Long?) -> Unit)? = null,
     ): Boolean {
-        return http.get(api(s, "get_series", categoryParam(categoryId)), s.userAgent, onProgress) { input ->
+        return http.get(api(s, "get_series", categoryParam(categoryId)), s.userAgent, onProgress, repeatsOnDrop = DROP_REPEATS) { input ->
             streamItems("get_series", input, { reader -> readSeriesAs(reader, transform) }, onItem)
         }
     }
@@ -579,7 +579,7 @@ class XtreamClient(private val http: HttpClient) {
     suspend fun fetchAccountStatus(s: SourceEntity): XtAccountDetails {
         val u = URLEncoder.encode(s.username.orEmpty(), "UTF-8")
         val p = URLEncoder.encode(s.password.orEmpty(), "UTF-8")
-        return http.get("${base(s)}/player_api.php?username=$u&password=$p", s.userAgent) { input ->
+        return http.get("${base(s)}/player_api.php?username=$u&password=$p", s.userAgent, repeatsOnDrop = DROP_REPEATS) { input ->
             var expSec: Long? = null
             var hlsSupported = false
             var maxConnections = 0
@@ -972,6 +972,8 @@ class XtreamClient(private val http: HttpClient) {
         val DEBUG = Log.isLoggable(TAG, Log.DEBUG)
         /** Category lists are tiny; a retry on a connect/DNS blip saves the whole sync phase. */
         const val CATEGORY_MAX_ATTEMPTS = 3
+        /** A list whose connection the server closed is asked for twice more; an answer cut half-way is not. */
+        const val DROP_REPEATS = 2
         /** A show's episode list — see [getSeriesInfo]. */
         const val SERIES_INFO_MAX_ATTEMPTS = 2
         /** Enough of an HLS response to see `#EXTM3U` (or that an HTML error page came instead). */
