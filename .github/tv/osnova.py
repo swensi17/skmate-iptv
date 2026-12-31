@@ -51,8 +51,8 @@ def video(secs):
     s=sorted(got); g=[(b-a)/1e6 for a,b in zip(s,s[1:])]
     return {'video frames':len(s),'video gaps>100':sum(x>100 for x in g),'video gaps>500':sum(x>500 for x in g),'video worst':round(max(g)) if g else -1,'gaps at':[[round(a/1e9-up0,1),round((b-a)/1e6)] for a,b in zip(s,s[1:]) if b-a>5e8][:12],'longest between looks':round(max([b-a for a,b in zip(looks,looks[1:])] or [0]),1),'reconnects':re.findall(r'(\d\d:\d\d:\d\d)[^\n]*?(reconnect \d+[^\n]*|cannot show this channel[^\n]*)',sh("logcat -d | grep -a LivePreviewEngine"))[-12:]}
 def launcher():
-    # Android 7 has no resolve-activity.
-    a=launcher_(); return a if a.startswith(P+'/') else (re.findall(re.escape(P)+r'/[\w.$]+',sh(f"dumpsys package {P} | grep -A3 'android.intent.action.MAIN'")) or [a])[0]
+    # Android 7 has no resolve-activity; the other launcher activities are icons that are switched off.
+    a=launcher_(); return a if a.startswith(P+'/') else P+'/tv.own.owntv.MainActivity'
 def launcher_(): return sh(f'cmd package resolve-activity --brief -c android.intent.category.LEANBACK_LAUNCHER {P} | tail -1').strip() or sh(f'cmd package resolve-activity --brief {P} | tail -1').strip()
 def crash(tag):
     c=sh('logcat -d -b crash')

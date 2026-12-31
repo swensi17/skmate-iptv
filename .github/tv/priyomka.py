@@ -94,33 +94,47 @@ def wizard(v):
         if 'linked' in sh("logcat -d | grep -aE 'linked [0-9]+ channels'"): break
         time.sleep(5)
     time.sleep(40); plavno.scale(True)
-def finger(v,state,what,act,secs=2.5):
-    # A touch: the frames themselves tell when the finger came down (keys are not told there).
-    fresh0(); a=threads(); act(); time.sleep(secs); b=threads(); r=rows_(); i=next((i for i,x in enumerate(r) if 0<x['OldestInputEvent']<9e18),None)
-    if i is None: say('no touch in the frames',what,len(r)); return
-    t=r[i]['OldestInputEvent']; last=r[i]
-    for x in r[i+1:]:
+def screen():
+    # The touch screen itself: its device and the size of its field.
+    d=None
+    for l in sh('getevent -lp').splitlines():
+        if l.startswith('add device'): d=l.split()[-1]
+        m=re.search(r'ABS_MT_POSITION_X.*max (\d+)',l)
+        if m and d: x=int(m[1])
+        m=re.search(r'ABS_MT_POSITION_Y.*max (\d+)',l)
+        if m and d: return d,x,int(m[1])
+def tap_at(p):
+    # The moment the finger leaves the glass, by the clock the frames are told by.
+    global GLASS
+    if 'GLASS' not in globals(): GLASS=screen(); say('glass',GLASS)
+    d,mx,my=GLASS; w=int(os.environ.get('SIZE','1920x1080').split('x')[0]); h=int(os.environ.get('SIZE','1920x1080').split('x')[1]); e=lambda *q:''.join(f'sendevent {d} {a}; ' for a in q)
+    o=sh(e('3 47 0','3 57 7',f'3 53 {p[0]*mx//w}',f'3 54 {p[1]*my//h}','3 58 50','1 330 1','0 0 0')+'sleep 0.05; '+e('3 57 4294967295','1 330 0')+f'cat /proc/uptime; sendevent {d} 0 0 0'); return float(o.split()[0])*1e9
+def finger(v,state,what,p,secs=2.5):
+    fresh0(); a=threads(); t=tap_at(p); time.sleep(secs); b=threads(); f=[x for x in rows_() if x['IntendedVsync']>=t-2e7]
+    if not f: say('no frames after the touch',what); return
+    last=f[0]
+    for x in f[1:]:
         if (x['IntendedVsync']-last['FrameCompleted'])/1e6>400: break
         last=x
-    put(v,state,what,**{'первый кадр, мс':round((r[i]['FrameCompleted']-t)/1e6),'готов без отрисовки, мс':round((r[i]['SyncQueued']-t)/1e6),'последний кадр, мс':round((last['FrameCompleted']-t)/1e6),'главный поток, мс':b['main']-a['main']})
+    put(v,state,what,**{'первый кадр, мс':round((f[0]['FrameCompleted']-t)/1e6),'готов без отрисовки, мс':round((f[0]['SyncQueued']-t)/1e6),'последний кадр, мс':round((last['FrameCompleted']-t)/1e6),'главный поток, мс':b['main']-a['main']})
 def swiped(v,state,what,up=True):
     fresh0(); slab.swipes(6,up); time.sleep(.5); r=rows_(); d=[(x['FrameCompleted']-x['IntendedVsync'])/1e6 for x in r]; u=[(x['SyncQueued']-x['HandleInputStart'])/1e6 for x in r if x['HandleInputStart']>0]
     if d: put(v,state,what,**{'кадров':len(d),'самый долгий кадр, мс':round(max(d)),'кадров дольше 32 мс, %':round(100*sum(x>32 for x in d)/len(d),1),'главный поток дольше 32 мс, %':round(100*sum(x>32 for x in u)/len(u),1) if u else -1,'главный поток, худший, мс':round(max(u)) if u else -1})
 def phone(v,state):
     for i in range(3): cold(v,state)
     wake=lambda:(sh(f'am force-stop {P}'),time.sleep(2),sh(f'am start -W -n {launcher()}'),time.sleep(15),'Позже' in slab.names_() and slab.press('^Позже',2)); shot_=lambda n:ROUND==0 and snap(f'{v}-{state[:5]}-tel-{n}')
-    wake(); c=slab.spot('^Прямой эфир|^Каналы|^Эфир',10); c and finger(v,state,'каналы открыты',lambda:slab.touch(c),3); shot_('list')
+    wake(); m=slab.spot('^Настройки[|]',10); m and slab.touch(m); time.sleep(4); c=(138,m[1]) if m else None; c and finger(v,state,'каналы открыты',c,3); shot_('list')
     for up in (True,False): swiped(v,state,'пролистывание: каналы',up)
     idle(v,state,'каналы'); q=slab.spot(r'Первый канал \d')
-    if q: finger(v,state,'канал открыт',lambda:slab.touch(q),6); shot_('player'); key(4,wait=3)
-    wake(); h=slab.spot('^Медиатека')
+    if q: finger(v,state,'канал открыт',q,6); shot_('player'); key(4,wait=3)
+    wake(); h=slab.spot('^Кино[|]|^Медиатека')
     if h:
-        finger(v,state,'медиатека открыта',lambda:slab.touch(h),7); shot_('hall')
+        finger(v,state,'медиатека открыта',h,7); shot_('hall')
         for up in (True,False): swiped(v,state,'пролистывание: медиатека',up)
         time.sleep(2); f=slab.spot(r'(19|20)\d\d',20)
         for i in range(3):
-            if f: finger(v,state,'фильм открыт',lambda:slab.touch(f),4); i==0 and shot_('card'); key(4,wait=3)
-    wake(); m=slab.spot('^Настройки|^Ещё|^Меню|^Профиль',10); m and finger(v,state,'настройки открыты',lambda:slab.touch(m),4); shot_('settings')
+            if f: finger(v,state,'фильм открыт',f,4); i==0 and shot_('card'); key(4,wait=3)
+    wake(); m=slab.spot('^Настройки|^Ещё|^Меню|^Профиль',10); m and finger(v,state,'настройки открыты',m,4); shot_('settings')
 def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}')); time.sleep(3)
 if __name__=='__main__':
     if KIND=='phone':
