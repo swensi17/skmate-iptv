@@ -21,6 +21,27 @@
 
 3	empty	core/src/main/java/tv/own/owntv/core/CoreBuildInfo.kt	\0
 1	log	core/src/main/java/tv/own/owntv/core/CorePerf.kt	OwnTVPerf
+1	regex	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	(?i)://[^/?#\\s]*@|[?&](?:user(?:name)?|login|pass(?:word)?|token|(?:api_?)?key|auth|secret|sig(?:nature)?)=[^&\\s]
+1	regex	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	(?i)[?&]$name=([^&#]+)
+1	regex	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	(?i)[a-z][a-z0-9+.-]*:(?:\\\\?/){2}[^\\s"'<>]+
+1	regex	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	://([^/?#@:]+):([^/?#@]+)@
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	[$entry]
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	epgDismissed
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	epgSources
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	epgUrl
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	epgUrlOpen
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	login
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	pass
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	password
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	place
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	proxy_host
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	removed
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	settings
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	sourceId
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	sources
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	url
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	user
+1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupAccounts.kt	username
 3	technical	core/src/main/java/tv/own/owntv/core/backup/BackupContainer.kt	..
 1	regex	core/src/main/java/tv/own/owntv/core/backup/BackupContainer.kt	Backup file is too large
 2	technical	core/src/main/java/tv/own/owntv/core/backup/BackupContainer.kt	Corrupt backup header
@@ -47,6 +68,7 @@
 2	empty	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	\0
 1	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	$LOCAL_SUB_PREFIX$mapped
 1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	$base|${normalizeMacForMatch(mac)}
+2	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	$it
 1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	$mapped:${k.substringAfter(':')}
 1	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	$mapped:${key.substringAfter(':')}
 1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	$type|${url.trim()}|${username.orEmpty()}
@@ -101,6 +123,7 @@
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgDismissed
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgSources
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgUrl
+2	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgUrlOpen
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgUseLogos
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	fav
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	file
@@ -152,6 +175,7 @@
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	playbackPrefs
 2	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	playbackQuirks
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	playlistAutoRefresh
+2	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	playlistGuides
 1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	png
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	preferHls
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	preferredLanguages
@@ -2202,6 +2226,12 @@
 1	json	core/src/main/java/tv/own/owntv/core/drm/DrmConfig.kt	scheme
 2	protocol	core/src/main/java/tv/own/owntv/core/drm/DrmConfig.kt	widevine
 1	technical	core/src/main/java/tv/own/owntv/core/drm/DrmConfig.kt	{
+1	empty	core/src/main/java/tv/own/owntv/core/epg/AccountLink.kt	\0
+1	regex	core/src/main/java/tv/own/owntv/core/epg/AccountLink.kt	(?<=://)[^/?#]*@
+2	technical	core/src/main/java/tv/own/owntv/core/epg/AccountLink.kt	UTF-8
+1	regex	core/src/main/java/tv/own/owntv/core/epg/AccountLink.kt	[^/\\\\?&=#@:,;\\s"'<>]+
+1	technical	core/src/main/java/tv/own/owntv/core/epg/AccountLink.kt	{login}
+1	technical	core/src/main/java/tv/own/owntv/core/epg/AccountLink.kt	{password}
 2	empty	core/src/main/java/tv/own/owntv/core/epg/CatchupUrl.kt	\0
 1	uri	core/src/main/java/tv/own/owntv/core/epg/CatchupUrl.kt	$base&$body
 1	uri	core/src/main/java/tv/own/owntv/core/epg/CatchupUrl.kt	$base?$body
@@ -2452,12 +2482,12 @@
 2	json	core/src/main/java/tv/own/owntv/core/epg/EpgSourceJson.kt	err
 2	json	core/src/main/java/tv/own/owntv/core/epg/EpgSourceJson.kt	id
 2	json	core/src/main/java/tv/own/owntv/core/epg/EpgSourceJson.kt	name
+3	technical	core/src/main/java/tv/own/owntv/core/epg/EpgSourceJson.kt	of
 2	json	core/src/main/java/tv/own/owntv/core/epg/EpgSourceJson.kt	refused
 2	json	core/src/main/java/tv/own/owntv/core/epg/EpgSourceJson.kt	ua
 2	json	core/src/main/java/tv/own/owntv/core/epg/EpgSourceJson.kt	url
 3	json	core/src/main/java/tv/own/owntv/core/epg/EpgSourceJson.kt	wait
 1	technical	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	EPG
-1	technical	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	[]
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	dismissed_urls
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	migrated_v1
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	next_id
@@ -2557,6 +2587,8 @@
 1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	SpareGuide
 1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	many channels have no programme: asking for '${guide.name}'
 1	technical	core/src/main/java/tv/own/owntv/core/epg/SpareGuide.kt	spare_guide
+1	technical	core/src/main/java/tv/own/owntv/core/epg/WaitingGuide.kt	waits:$playlist $openUrl
+1	regex	core/src/main/java/tv/own/owntv/core/epg/WaitingGuide.kt	waits:(\\d+) (.+)
 1	technical	core/src/main/java/tv/own/owntv/core/epg/ZoneCopies.kt	$guideId|$minutes
 1	technical	core/src/main/java/tv/own/owntv/core/epg/ZoneCopies.kt	^(.*\\S)\\s+\\(?\\+\\s*(\\d{1,2})\\)?(?=\\s|$)
 1	protocol	core/src/main/java/tv/own/owntv/core/home/HomeFeed.kt	${snapshot.mediaType.name}:${snapshot.tmdbId}
@@ -4736,6 +4768,7 @@
 35	technical	core/src/main/java/tv/own/owntv/core/repository/EpgRepository.kt	EpgRepository
 1	protocol	core/src/main/java/tv/own/owntv/core/repository/EpgRepository.kt	Guide channels match no playlist channel
 1	protocol	core/src/main/java/tv/own/owntv/core/repository/EpgRepository.kt	Guide has no programmes in the guide window
+1	log	core/src/main/java/tv/own/owntv/core/repository/EpgRepository.kt	HTTP 401: the playlist has no login yet
 1	regex	core/src/main/java/tv/own/owntv/core/repository/EpgRepository.kt	INSERT OR IGNORE INTO `epg_keep_history` VALUES (?, ?)
 1	sql	core/src/main/java/tv/own/owntv/core/repository/EpgRepository.kt	INSERT OR REPLACE INTO `epg_programmes` (`id`,`sourceId`,`epgChannelId`,`startMs`,`stopMs`,`title`,`description`,
 1	log	core/src/main/java/tv/own/owntv/core/repository/EpgRepository.kt	Not a guide: no channel START_TAG in the answer
@@ -6606,6 +6639,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	ImportFinalizer
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Metadata eviction: cache=$cache matches=$matches
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	Unable to register the portal guide for sourceId=${source.id}
+2	technical	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	auto_guide
 1	technical	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	categories
 2	technical	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	channels
 1	log	core/src/main/java/tv/own/owntv/core/sync/ImportFinalizer.kt	ensureContentIndexes analyze ms=${SystemClock.elapsedRealtime() - analyzeStartedAt}

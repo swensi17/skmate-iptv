@@ -91,14 +91,22 @@ class BackupWithoutPasswordTest {
     }
 
     private fun panel(id: Long, server: String, password: String = PASSWORD) =
-        SourceEntity(id = id, name = "Panel $id", type = SourceType.XTREAM, url = server, username = LOGIN, password = password)
+        SourceEntity(
+            id = id,
+            name = "Panel $id",
+            type = SourceType.XTREAM,
+            url = server,
+            username = LOGIN,
+            password = password,
+        )
 
     private fun guideOf(server: String, password: String = PASSWORD) =
         "$server/xmltv.php?username=${encoded(LOGIN)}&password=${encoded(password)}"
 
     private fun encoded(text: String) = URLEncoder.encode(text, "UTF-8")
 
-    private suspend fun export(password: String? = null) = File(backup.export(folder, backupPassword = password).getOrThrow())
+    private suspend fun export(password: String? = null) =
+        File(backup.export(folder, backupPassword = password).getOrThrow())
 
     private suspend fun forgetAll() {
         db.sourceDao().getAllOnce().forEach { db.sourceDao().delete(it) }
@@ -112,7 +120,9 @@ class BackupWithoutPasswordTest {
         val sources = root.getJSONArray("sources")
         repeat(sources.length()) { sources.getJSONObject(it).remove("username") }
         val rest = root.toString()
-        listOf(password, encoded(password), PIN).forEach { assertFalse("$it in $text", text.contains(it, ignoreCase = true)) }
+        listOf(password, encoded(password), PIN).forEach {
+            assertFalse("$it in $text", text.contains(it, ignoreCase = true))
+        }
         listOf(LOGIN, encoded(LOGIN)).forEach { assertFalse("$it in $rest", rest.contains(it, ignoreCase = true)) }
     }
 
@@ -163,7 +173,8 @@ class BackupWithoutPasswordTest {
         guides.add("Own", "http://guide.example/all.xml.gz")
         val root = JSONObject(BackupContainer.open(export()).json)
         assertEquals(link, root.getJSONArray("sources").getJSONObject(0).getString("url"))
-        assertEquals("http://guide.example/all.xml.gz", JSONArray(root.getString("epgSources")).getJSONObject(0).getString("url"))
+        val guide = JSONArray(root.getString("epgSources")).getJSONObject(0)
+        assertEquals("http://guide.example/all.xml.gz", guide.getString("url"))
     }
 
     @Test
@@ -189,7 +200,7 @@ class BackupWithoutPasswordTest {
     }
 
     @Test
-    fun `favourites, history and own groups have no address in the file and come back with the channels`() = runBlocking {
+    fun `favourites, history and own groups come back with the channels`() = runBlocking {
         val server = "http://h.example"
         add(panel(1, server))
         val channel = addChannel(server)
@@ -247,11 +258,11 @@ class BackupWithoutPasswordTest {
         assertEquals(listOf(guideOf(server)), guides.getAll().map { it.url })
     }
 
-    /** The file was written by SkMate 2.9.32 itself: an M3U link, an Xtream panel and its guide with the account in it. */
+    /** The file was written by SkMate 2.9.32 itself: a link, a panel and its guide with the account in it. */
     @Test
     fun `a copy made by 2-9-32 is read as before`() = runBlocking {
         val file = File(folder, "old.own")
-        javaClass.getResourceAsStream("/backup-2.9.32.own")!!.use { from -> file.outputStream().use { from.copyTo(it) } }
+        file.writeBytes(javaClass.getResourceAsStream("/backup-2.9.32.own")!!.use { it.readBytes() })
         val old = JSONArray(JSONObject(BackupContainer.open(file).json).getString("epgSources"))
         forgetAll()
 
@@ -260,7 +271,8 @@ class BackupWithoutPasswordTest {
         val sources = db.sourceDao().getAllOnce()
         assertEquals(setOf(SourceType.M3U, SourceType.XTREAM), sources.map { it.type }.toSet())
         assertFalse(sources.single { it.type == SourceType.XTREAM }.username.isNullOrBlank())
-        assertEquals((0 until old.length()).map { old.getJSONObject(it).getString("url") }, guides.getAll().map { it.url })
+        val urls = (0 until old.length()).map { old.getJSONObject(it).getString("url") }
+        assertEquals(urls, guides.getAll().map { it.url })
         assertEquals(2, db.profileDao().getAllOnce().size)
     }
 
