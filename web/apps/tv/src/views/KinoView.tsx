@@ -133,7 +133,11 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
     const el = box.current;
     if (!el) return;
     const page = el.closest<HTMLElement>(".kn-page");
-    if (!near) return whenNear(el, page, NEAR, () => { setWhole(!!stood.left[p.row.id]); setNear(true); });
+    if (!near) {
+      const make = () => { setWhole(!!stood.left[p.row.id]); setNear(true); }, stop = whenNear(el, page, NEAR, make);
+      el.addEventListener(MAKE, make);
+      return () => { stop(); el.removeEventListener(MAKE, make); };
+    }
     return page ? kept.add(el, page, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return false; high.current = el.offsetHeight; setNear(false); return true; }) : undefined;
   }, [near]);
   return (
