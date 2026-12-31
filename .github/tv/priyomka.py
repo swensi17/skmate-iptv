@@ -187,6 +187,31 @@ def settings_(v):
         time.sleep(1.5); rec('MOVES',v,how,json.dumps(moves_(f'{v}-{len(how)}')))
     plavno.scale(True); begin(); to_rail(5); perf.prof(v,'открытие настроек',lambda:sh(tap1(OK)),1.5)
     perf.prof(v,'после открытия настроек',lambda:None,5); crash(v)
+def quiet_(v):
+    # Who asks for the frames after the settings are open: whole stacks of the main thread from the first second on, and any pixel that changes.
+    import perf,cv2,numpy as n
+    perf.ready(); dex('speed'); M=f'a/{v}.map'
+    for k in range(3):
+        begin(); to_rail(5); sh(tap1(OK)); time.sleep(.3); g=[]
+        for i in range(8): g.append((round(time.time(),1),cv2.imdecode(n.frombuffer(adb('exec-out','screencap -p',out=True),n.uint8),1)))
+        for (t,a),(u,b) in zip(g,g[1:]):
+            m=n.abs(a.astype(int)-b.astype(int)).max(2); m[:45]=0; y,x=n.nonzero(m); rec('PIX',v,k,round(u-g[0][0],1),[int(x.min()),int(y.min()),int(x.max()),int(y.max()),len(x),int(m.max())] if len(x) else None)
+    inc=collections.Counter(); own=collections.Counter(); chains=collections.Counter(); total=0
+    for k in range(4):
+        begin(); to_rail(5); p=pid(); q=subprocess.Popen(['adb','shell',f'{perf.TOOL} record -t {p} -e cpu-clock -f 2000 --call-graph dwarf,32768 --duration 9 -o /data/local/tmp/perf.data'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT); time.sleep(2); t=float(sh('cat /proc/uptime').split()[0]); sh(tap1(OK)); q.communicate(timeout=300); adb('pull','/data/local/tmp/perf.data','.')
+        r=subprocess.run(['python3',perf.NDK[0]+'/report_sample.py','-i','perf.data','--proguard-mapping-file',M],capture_output=True,text=True,errors='replace'); cur=None; got=[]; heads=[]
+        for l in r.stdout.splitlines():
+            if l and not l[0].isspace(): cur=[]; m=re.search(r'\s(\d+\.\d+):',l); got.append((float(m[1]) if m else 0,cur)); heads.append(l)
+            elif l.strip() and cur is not None: m=re.match(r'\s+[0-9a-f]+ (.*) \((.*)\)$',l); m and cur.append(perf.named(M,re.sub(r'\+0x[0-9a-f]+$','',m[1])))
+        say('head',heads[:2],'up',t,'samples',len(got)); base=t if got and abs(got[0][0]-t)<60 else (got[0][0]+2 if got else 0)
+        late=[f for x,f in got if f and base+1.2<x<base+4.6]; total+=len(late)
+        for f in late:
+            own[f[0]]+=1; [inc.update([z]) for z in set(f)]
+            chains[' < '.join(z for z in f if re.match('androidx|tv\\.own|kotlinx|android\\.(view|animation|widget)',z))[:900]]+=1
+    with open('out/quiet.txt','w',encoding='utf8') as w:
+        print(v,'samples of half a ms',total,file=w)
+        for t,c,k in (('inclusive',inc,220),('own',own,40),('chains',chains,40)): print('--',t,file=w); [print(f'{x:6d} {z}',file=w) for z,x in c.most_common(k)]
+    crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -245,8 +270,8 @@ if __name__=='__main__':
             crash(v)
         sys.exit()
     still(False); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
-    if KIND=='settings':
-        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:settings_(v))
+    if KIND in ('settings','quiet'):
+        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:(settings_ if KIND=='settings' else quiet_)(v))
     elif KIND=='refresh':
         for v in NAMES: part(lambda:refresh(v))
     elif KIND=='memory':
