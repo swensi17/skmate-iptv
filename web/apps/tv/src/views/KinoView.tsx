@@ -13,7 +13,7 @@ import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
 import { createRowKeeper } from "../state/rowKeeper";
-import { createPictureTurn, PictureTurnContext } from "../state/pictureTurn";
+import { createIdlePictures, createPictureTurn, PictureTurnContext } from "../state/pictureTurn";
 import { whenNear, whileNear } from "../state/whenNear";
 import { useGatedImage } from "./gatedImage";
 import { KinoGrid } from "./KinoGrid";
@@ -114,8 +114,8 @@ const moreInside = (row: KinoRow): boolean => { const x = row.tube; if (!x) retu
 
 /** A row is made so far before the window comes to it. Made once it stays, up to so many: a weak TV keeps fewer (rowKeeper.ts). */
 const NEAR = 700;
-export const keptOf = (weak: boolean): number => (weak ? 20 : 32);
-const kept = createRowKeeper(() => keptOf(weakDevice()));
+export const keptOf = (weak: boolean): number => (weak ? 28 : 32);
+const kept = createRowKeeper(() => keptOf(weakDevice())), idle = createIdlePictures();
 /** As a row comes near it gets the cards the window shows of it; the rest once ▲ ▼ are let go. */
 const SHOWN = 9;
 /** A row by its name alone; [of] is null for what was not watched to the end. */
@@ -128,7 +128,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
   const [near, setNear] = useState(p.near);
   const [whole, setWhole] = useState(p.near);
   const high = useRef(0);
-  const turn = useMemo(() => createPictureTurn(), []);
+  const turn = useMemo(() => createPictureTurn(undefined, idle.asked), []);
   useEffect(() => (near && !whole ? runGate.wait(() => setWhole(true)) : undefined), [near, whole]);
   const upTo = <T,>(all: readonly T[]) => (whole ? all : all.slice(0, SHOWN));
   useEffect(() => {
@@ -140,8 +140,8 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
       el.addEventListener(MAKE, make);
       return () => { stop(); el.removeEventListener(MAKE, make); };
     }
-    const off = whileNear(el, page, NEAR, turn.set), out = page ? kept.add(el, page, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return false; high.current = el.offsetHeight; setNear(false); return true; }) : undefined;
-    return () => { off(); out?.(); };
+    const off = whileNear(el, page, NEAR, turn.set), out = page ? kept.add(el, page, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return false; high.current = el.offsetHeight; setNear(false); return true; }) : undefined, gone = page ? idle.add(el, page, turn) : undefined;
+    return () => { off(); out?.(); gone?.(); };
   }, [near]);
   return (
     <section class={`kn-row ${LOOK[p.row.look]}`} data-row={p.row.id} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>

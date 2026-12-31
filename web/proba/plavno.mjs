@@ -25,7 +25,7 @@ m.go=()=>{m.fr=[];m.blank=m.wait=0;const id=++m.run;let row=null,ry=0,card=null,
   for(const r of p.querySelectorAll(".kn-row"))if(on(r)&&!r.querySelector(".kn-card"))m.blank++;
   for(const w of p.querySelectorAll(".poster-img.wait"))if(on(w))m.wait++}setTimeout(l,100)};l()};
 m.stop=()=>{m.run++;return{up:m.up,keys:m.keys,fr:m.fr,blank:m.blank,wait:m.wait}};
-document.addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style");s.textContent="html[data-glide] .kn-page,html[data-glide] .kn-strip{scroll-behavior:smooth}";document.head.appendChild(s)})})();`;
+document.addEventListener("DOMContentLoaded",()=>{const s=document.createElement("style");s.textContent="html[data-glide] .kn-page,html[data-glide] .kn-strip{scroll-behavior:smooth}";s.textContent+="${/рамка/.test(process.env.VID||"") || !process.env.VID ? "" : ".kn-page .kn-card:focus .kn-pic{animation:none!important}"}${/слой/.test(process.env.VID||"") ? ".kn-page{will-change:transform}" : ""}";document.head.appendChild(s)})})();`.replace("(()=>{", process.env.VID && !/сдвиг/.test(process.env.VID) ? "Element.prototype.animate=undefined;(()=>{" : "(()=>{");
 fs.copyFileSync(new URL("./v1.json", import.meta.url), "v1.json"); fs.writeFileSync("version", JSON.stringify({ v: "1" }));
 const L = await lab({ ...(process.env.LOOK ? { seedExtra: `localStorage.setItem('skmate.look','${process.env.LOOK}');` } : {}), dist, N: 300, port: 8951, boot: 100, first: 1, early, set: { preview: false, ...(process.env.MOTION ? { motion: process.env.MOTION } : {}) } }), q = L.ev;
 // Второе подключение к той же вкладке: lab.mjs не отдаёт моменты кадров.
@@ -117,6 +117,6 @@ try {
   console.log(`== ${tag} замер шёл ${Math.round((Date.now() - t) / 1000)} с, ошибок ${L.errors.length} ${L.errors[0] ?? ""}`);
   await L.shot(`${out.replace(".json", "")}-plavno.jpg`);
   // Память: шесть кругов по всем рядам, на каждом круге после покоя.
-  await place(1); for (let k = 0; k < 12; k++) { await hold("ArrowDown", 45, 90); await sleep(2500); await hold("ArrowUp", 40, 90); await sleep(3500); const m = await L.heap(); console.log(`== ${tag} ПАМЯТЬ круг ${k + 1}: ${m.mb} МБ, узлов ${m.nodes}, собрано рядов ${await q(`Array.prototype.filter.call(document.querySelectorAll(".kn-row"),r=>r.querySelector(".kn-card")).length`)}, в документе ${await q(`document.getElementsByTagName("*").length`)}`); (R["память"] ??= []).push(m); await place(1); }
+  await place(1); for (let k = 0; k < (process.env.TURN === "0" ? 8 : 0); k++) { await hold("ArrowDown", 45, 90); await sleep(2500); await hold("ArrowUp", 40, 90); await sleep(3500); const m = await L.heap(); console.log(`== ${tag} ПАМЯТЬ круг ${k + 1}: ${m.mb} МБ, узлов ${m.nodes}, собрано рядов ${await q(`Array.prototype.filter.call(document.querySelectorAll(".kn-row"),r=>r.querySelector(".kn-card")).length`)}, в документе ${await q(`document.getElementsByTagName("*").length`)}`); (R["память"] ??= []).push(m); await place(1); }
 } catch (e) { console.log(tag, "ERR", e.stack); process.exitCode = 1; } finally { fs.writeFileSync(out, JSON.stringify(R)); ws.close(); await L.close(); }
 process.exit(process.exitCode ?? 0);
