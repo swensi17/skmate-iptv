@@ -39,10 +39,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { imya: import-tv-1, profil: tv_1080p, hod: "import.py tv ssylka gz gzip" }
-          - { imya: import-tv-2, profil: tv_1080p, hod: "import.py tv xtream xtream:do xtream" }
-          - { imya: import-tv-3, profil: tv_1080p, hod: "import.py tv derzhit potom" }
-          - { imya: import-tv-4, profil: tv_1080p, hod: "import.py tv fayl xtream" }
+          - { imya: import-tv-1, profil: tv_1080p, hod: "import.py tv xtream xtream xtream" }
+          - { imya: import-tv-2, profil: tv_1080p, hod: "import.py tv sboy pusto pustoi" }
+          - { imya: import-telefon-1, profil: pixel_4, hod: "import.py telefon xtream xtream" }
+          - { imya: import-telefon-2, profil: pixel_4, hod: "import.py telefon sboy pusto pustoi" }
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: .github }

@@ -8,7 +8,7 @@ KAN={'molchit':[(W,20),(None,5000)],'rovno':[(W,400)],'skachok':[('a',30),('b',3
  'tish5':[(W,25),(None,5),(W,20),(None,5),(W,60)],'tish15':[(W,25),(None,15),(W,60)],'mig':[(W,25)]+[(None,8),('pusto',1.5)]*7+[(W,60)]}
 CASH={x:f(x) for k in KAN.values() for x,_ in k if x and x not in ('pusto',W)}
 LOGO={'krasnyi':'l0','siniy':'l1','chern':'chern','bel':'bel','ramka':'ramka','dlin':'dlin','bityi':'net','medlenno':'l2','bez':None}
-VER=[1]
+VER=[1]; SBOY=set()
 def imp():
     ks=[f'Канал {i}' for i in range(1,7)] if VER[0]==1 else ['Канал 1','Канал 2','Канал 4','Канал 5','Канал 6','Канал новый','Канал второй новый']
     U='http://10.0.2.2:8000'
@@ -41,7 +41,7 @@ def between(k,a,b):
 class S(H.BaseHTTPRequestHandler):
     def log_message(s,*a): pass
     def out(s,b,t,code=200,enc=None):
-        s.send_response(code); s.send_header('Content-Type',t); s.send_header('Content-Length',str(len(b))); s.send_header('Connection','close')
+        s.send_response(code); s.send_header('Content-Type',t); s.send_header('Content-Length',str(len(b)))
         if enc: s.send_header('Content-Encoding',enc)
         s.end_headers()
         try: s.wfile.write(b)
@@ -49,6 +49,9 @@ class S(H.BaseHTTPRequestHandler):
     def do_GET(s):
         p=s.path.split('?')[0]; k=p.rsplit('/',1)[-1].split('.')[0]; U='http://10.0.2.2:8000'
         if p=='/ver': VER[0]=int(s.path.split('?')[1]); return s.out(b'ok','text/plain')
+        if p=='/sboy': SBOY.clear(); SBOY.update(x for x in s.path.partition('?')[2].split(',') if x); return s.out(b'ok','text/plain')
+        if p.startswith('/imp/') and Q.parse_qs(s.path.partition('?')[2]).get('action',[''])[0] in SBOY:
+            say('ОБРЫВ',s.path); s.close_connection=True; s.connection.shutdown(socket.SHUT_RDWR); return
         if p.startswith('/imp/'):
             say('импорт',s.path); body=imp()[1]
             if 'player_api' in p: return s.out(json.dumps(xt(Q.parse_qs(s.path.partition('?')[2])),ensure_ascii=False).encode(),'application/json')
@@ -62,6 +65,8 @@ class S(H.BaseHTTPRequestHandler):
                 s.end_headers(); s.wfile.write(gzip.compress(body) if k=='beskgz' else body+(b'' if k=='derzhit' else b'\n')); s.wfile.flush(); t=time.time()
                 while time.time()-t<600 and not closed(s.connection): time.sleep(.2)
                 return say('соединение отпущено',k,f'через {time.time()-t:.0f} с')
+            if k=='pustoi' or (k=='pusto' and VER[0]==5): return s.out(b'#EXTM3U\n','audio/x-mpegurl')
+            if k=='pusto': return s.out(body,'audio/x-mpegurl')
             if k=='oshibka' or (k=='potom' and VER[0]==3): return s.out(b'<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body><h1>502 Bad Gateway</h1><p>nginx</p></body></html>','text/html')
             if k in('potom','potomvis'): return s.out(body,'audio/x-mpegurl')
             if p.endswith('list.m3u'): return s.out(body,'audio/x-mpegurl')

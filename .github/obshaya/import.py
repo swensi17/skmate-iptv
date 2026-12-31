@@ -4,9 +4,10 @@ from obsh import *
 import sqlite3, urllib.request
 gde,*vidy=sys.argv[1:]; sys.argv=['drive','x','stop']; import drive
 A='http://10.0.2.2:8000/imp/'; AP='/sdcard/Download/spisok.m3u'
-LINK={'ssylka':A+'list.m3u','gz':A+'list.m3u.gz','gzip':A+'ce.m3u','fayl':AP,'avto':A+'list.m3u','derzhit':A+'derzhit.m3u','beskonca':A+'beskonca.m3u','oshibka':A+'oshibka.m3u','potom':A+'potom.m3u','beskonca':A+'beskonca.m3u','beskgz':A+'beskgz.m3u','potomvis':A+'potomvis.m3u'}
+LINK={'pusto':A+'pusto.m3u','pustoi':A+'pustoi.m3u','ssylka':A+'list.m3u','gz':A+'list.m3u.gz','gzip':A+'ce.m3u','fayl':AP,'avto':A+'list.m3u','derzhit':A+'derzhit.m3u','beskonca':A+'beskonca.m3u','oshibka':A+'oshibka.m3u','potom':A+'potom.m3u','beskonca':A+'beskonca.m3u','beskgz':A+'beskgz.m3u','potomvis':A+'potomvis.m3u'}
 BAD=[]; GZ={}
 def ver(n): urllib.request.urlopen(f'http://127.0.0.1:8000/ver?{n}').read()
+def sboy(x=''): urllib.request.urlopen(f'http://127.0.0.1:8000/sboy?{x}').read(); print('сервер рвёт:',x or 'ничего')
 def base():
     """Что лежит в базе: имена каналов, число фильмов, сериалов и серий."""
     D=f'/data/data/{P}/databases/'; f=[x for x in sh(f'ls {D}').split() if re.fullmatch(r'\w+\.db',x) and 'owntv' in x] or ['owntv.db']
@@ -42,7 +43,7 @@ def telefon(v):
         tap('Локальный файл',after=5); shot('vybor-fayla')
         if not tap('spisok.m3u',wait=6,must=False,exact=True): tap('Show roots',wait=5); tap('Downloads',wait=5,after=3); tap('spisok.m3u',wait=8,exact=True)
         time.sleep(4)
-    elif v=='xtream':
+    elif v in('xtream','sboy'):
         tap('Xtream',after=2)
         for i,t in enumerate((A+'x','user','pass')):
             E=[b for s,b,c,_ in nodes() if 'EditText' in c]
@@ -52,7 +53,7 @@ def telefon(v):
     if not tap('Начать импорт',after=4): swipe(1700,700); tap('Начать импорт',after=4)
 def tv(v):
     mode('TV'); start(18); drive.still(False)
-    if v!='xtream': sys.argv=['drive','x']; print('дошёл',drive.walk(LINK[v])); return
+    if v not in('xtream','sboy'): sys.argv=['drive','x']; print('дошёл',drive.walk(LINK[v])); return
     sys.argv=['drive','x','stop']; print('форма',drive.walk('Начать импорт')); tap('Xtream',exact=True,after=2,must=False)
     E=lambda: [(x,b) for x,b,c,_ in nodes() if 'EditText' in c]
     for i,t in enumerate((A+'x','user','pass')):
@@ -64,7 +65,9 @@ def tv(v):
             for _ in range(how): key(OK,1)
             sh(f'input text {t}'); time.sleep(1.5); key(66,1)
             if b'mInputShown=true' in adb('shell','dumpsys input_method'): key(BACK,1)
-    shot('forma-xtream'); names('форма xtream'); tap('Начать импорт',after=10); sys.argv=['drive','x']; print('дошёл',drive.walk('Начать импорт'))
+    shot('forma-xtream'); names('форма xtream'); tap('Начать импорт',after=10)
+    if v=='sboy': return
+    sys.argv=['drive','x']; print('дошёл',drive.walk('Начать импорт'))
 def again():
     """Повторное обновление рукой, как у зрителя."""
     if gde=='telefon':
@@ -88,18 +91,34 @@ def again():
         if not see(): key(OK,2)
     ok=tap('Повторная синхронизация',after=2); shot('vybor-obnovleniya'); names('выбор обновления')
     tap('синхронизировать сейчас',after=3); return ok
-def said(tag,wait=25):
+def said(tag,wait=25,word='Не удалось'):
     """Отказ назван словами, а не молчанием."""
     end=time.time()+wait; T=[]
     while time.time()<end:
         T=[s for s,_,_,_ in nodes()]
-        if any('Не удалось' in s for s in T): break
-        time.sleep(1.5)
-    print('на экране',tag,T[:14]); shot(tag); return any('Не удалось' in s for s in T)
+        if any(word in s for s in T): break
+        time.sleep(1)
+    print('на экране',tag,T[:14]); shot(tag); return any(word in s for s in T)
 def one(v,kto='vse'):
     print(f'===== {gde}: {v}'); ver(1); sh(f'pm clear {P}'); adb('uninstall',P); r=adb('install','-g',f'apk/{kto}.apk',t=280); print('установка с нуля',kto,r[-40:])
     if v=='fayl': push()
+    sboy('get_live_streams,get_series' if v=='sboy' else '')
     (telefon if gde=='telefon' else tv)(v)
+    if v=='sboy':
+        ok=said('ne-zagruzilos',120,'Не загрузилось'); b=base(); T=[s for s,_,_,_ in nodes()]; knopka=any('Повторить' in s for s in T)
+        good=ok and knopka and not b['kanaly'] and b['filmy']==3; print('ВЕРНО' if good else '!!! НЕВЕРНО','первый импорт с обрывом: строка',ok,'кнопка',knopka,b)
+        if not good: BAD.append('sboy-stroka')
+        sboy(); tap('Повторить',after=3); time.sleep(6); shot('posle-povtora'); names('после повтора')
+        if gde=='tv': sys.argv=['drive','x']; print('дошёл',drive.walk('Начать импорт'))
+        if not check('sboy-posle-povtora',WAS): return
+        # Обновление: каналы пришли новые, фильмы и сериалы оборвались и остались.
+        ver(2); sboy('get_vod_streams,get_series'); again(); ok=said('sboy-obnovlenie',120,'Не загрузилось'); print('строка при обновлении',ok); check('sboy-prezhnie-na-meste',NEW)
+        if not ok: BAD.append('sboy-obnovlenie-stroka')
+        sboy(); return
+    if v=='pustoi':
+        ok=said('pustoi',60,'пустой плейлист'); b=base(); print('ВЕРНО' if ok and not b['kanaly'] else '!!! НЕВЕРНО','пустой список при первом импорте',b)
+        if not ok or b['kanaly']: BAD.append('pustoi')
+        return
     if v=='oshibka':
         ok=said('oshibka'); b=base(); print('ВЕРНО' if ok and not b['kanaly'] else '!!! НЕВЕРНО','страница ошибки вместо плейлиста',b)
         if not ok or b['kanaly']: BAD.append('oshibka')
@@ -123,6 +142,10 @@ def one(v,kto='vse'):
     if not good: return
     if v=='potomvis':
         ver(4); again(); time.sleep(35); shot('potomvis'); names('обновление, соединение висит'); print('\n'.join(lines())); check('potomvis-kanaly-na-meste',WAS,10); ver(2); again(); check('potomvis-snova-spisok',NEW); return
+    if v=='pusto':
+        ver(5); again(); ok=said('pusto-obnovlenie',40,'пустой плейлист'); print('строка о пустом',ok); check('pusto-kanaly-na-meste',WAS,10)
+        if not ok: BAD.append('pusto-stroka')
+        ver(2); again(); check('pusto-snova-spisok',NEW); return
     if v=='potom':
         ver(3); again(); said('potom-stranitsa',20); check('potom-kanaly-na-meste',WAS,10); ver(2); again(); check('potom-snova-spisok',NEW); return
     if v=='avto': return auto()
