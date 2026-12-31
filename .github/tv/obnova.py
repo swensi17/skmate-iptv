@@ -2,7 +2,7 @@
 # fresh: nothing due. stale: playlist and guide 25 hours old, the server has a new day. same: 25 hours old, the server's files are the old ones.
 # link: the mark of the guide's links is gone. ROUND turns the order of the apks. Every run also starts a second time, as it is.
 from osnova import *
-import shutil,sqlite3
+import shutil,sqlite3,perf
 DD=f'/data/data/{P}'; TAR='/data/local/tmp/base.tar'; LOGS=open('out/steps.txt','a',encoding='utf8'); ROUND=int(os.environ.get('ROUND','0')); GUIDE=os.environ.get('GUIDE')
 def own(f): o=sh(f'stat -c %U:%G {DD}'); sh(f'chown -R {o} {f}; restorecon -R {f}')
 def base():
@@ -70,6 +70,17 @@ def on_list(v,tag):
         if 'Передача' in f: return True
         key(20,wait=1)
     say('NOT ON LIST',v,tag,f[:200]); return False
+def prof(v):
+    # Where the refresh spends the processor. The app is compiled with names of functions left in it.
+    say('==',v,'prof','install',adb('install','-r','-d',f'a/{v}.apk')); sh(f'cmd package compile -m speed-profile -f {P}'); files('1'); back(); age(); files('2'); sh(f'am force-stop {P}'); time.sleep(4); t0=time.time(); launch(v,'prof')
+    def quiet(most):
+        # Till the guide is stored and eight seconds pass quietly.
+        q=0; t=time.time()
+        while time.time()-t<most and q<2: a=threads()['all']; time.sleep(4); q=q+1 if threads()['all']-a<300 and len(asked(t0))>1 else 0
+    if v.startswith('p'): perf.whole(v,'refresh after the start',lambda:quiet(330))
+    else:
+        time.sleep(15); on_list(v,'prof'); key(23,wait=2); key(23,wait=2); time.sleep(max(0,t0+200-time.time())); snap(f'{v}-prof-video'); key(4,wait=2); perf.whole(v,'refresh after the channel',lambda:quiet(330))
+    rec(v,'prof','asked',asked(t0)); crash(v)
 def seconds_to_still(tag):
     # Pictures one after another from the press on; when the last one is reached, the guide is there.
     sh('mkdir -p /data/local/tmp/g; rm -f /data/local/tmp/g/*'); sh(one(OK,1)+one(OK,0)+'for i in 0 1 2 3 4 5 6 7 8 9 a b c d e f g h i j k l; do cat /proc/uptime >> /data/local/tmp/g/t; screencap /data/local/tmp/g/$i.raw; done'); os.system('rm -rf g; mkdir g'); adb('pull','/data/local/tmp/g','g/'); import numpy as np,glob
@@ -88,6 +99,7 @@ if __name__=='__main__':
         if 'linked' in l: break
         time.sleep(5)
     say('import',l[-600:]); time.sleep(60); still(False); snap('begin'); base()
+    if 'prof' in variants: perf.ready()
     names=names[ROUND%len(names):]+names[:ROUND%len(names)]
     for var in variants:
-        for v in names: part(lambda:guide(v,ROUND) if var=='guide' else run(v,var))
+        for v in names: part(lambda:guide(v,ROUND) if var=='guide' else prof(v) if var=='prof' else run(v,var))

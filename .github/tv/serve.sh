@@ -6,6 +6,8 @@ python3 - <<'P'
 n=["Первый канал","Россия 1 HD","Матч ТВ","ТНТ4 HD"]
 open("pl.m3u","w").write("#EXTM3U\n"+"".join(f'#EXTINF:-1 tvg-id="c{i}" group-title="{"Общие" if i<200 else "Спорт"}",{n[i%4]} {i+1}\nhttp://10.0.2.2:8000/live/{i}.ts\n' for i in range(600)))
 P
+# The same minute with the clock going on for half an hour: a loop of c0.ts throws the clock back every 60 s, and a player stops there.
+[ -n "${JUMP:-}" ] || ffmpeg -loglevel error -stream_loop 29 -i c0.ts -c copy -f mpegts long.ts
 ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -f lavfi -i sine=880 -t 60 -map 0:v -map 1:a -map 2:a -c:v libx264 -preset veryfast -profile:v main -bf 0 -g 50 -sc_threshold 0 -b:v 2500k -maxrate 2500k -bufsize 2500k -c:a ac3 -ac 6 -b:a 448k -metadata:s:a:0 language=rus -metadata:s:a:1 language=rus -f mpegts two.ts
 python3 - <<'P'
 U='http://10.0.2.2:8000/'

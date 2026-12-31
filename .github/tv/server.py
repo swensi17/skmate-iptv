@@ -1,4 +1,4 @@
-import http.server, socketserver, time, os, re
+import http.server, socketserver, time, os, re, mmap
 T0=time.time(); LEN=float(os.environ.get('LEN','60'))
 DUD={}; NULL=bytes([0x47,0x1f,0xff,0x10])+bytes([255])*184
 class H(http.server.BaseHTTPRequestHandler):
@@ -43,7 +43,7 @@ class H(http.server.BaseHTTPRequestHandler):
             try: b=open('.'+p,'rb').read()
             except OSError: self.send_error(404); return
             self.send_response(200); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
-        i=int(p[6:].split('.')[0]); d=open('two.ts' if i==900 else f'c{i%4}.ts','rb').read(); rate=len(d)/LEN
+        i=int(p[6:].split('.')[0]); long=i!=900 and os.path.exists('long.ts'); f=open('two.ts' if i==900 else 'long.ts' if long else f'c{i%4}.ts','rb'); d=mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ); rate=len(d)/(LEN*(30 if long else 1))
         print(f'{t:.3f} open {i} {self.path.partition("?")[2]}'.rstrip(),flush=True)
         self.send_response(200); self.send_header('Content-Type','video/mp2t'); self.end_headers()
         # half a second of what has just been on air, then as it comes
