@@ -137,7 +137,7 @@ elif chast=='nazad':
         otm('назад'); shag(368,5); K+=kadry(8); vid('nazad1'); K+=kadry(30); vid('nazad2')
         otm('назад ещё'); shag(368,4); K+=kadry(8); vid('nazad3')
         otm('вперёд'); shag(710,6); K+=kadry(8); vid('vpered'); K+=kadry(15)
-        papka('перед эфиром'); time.sleep(6); sh('input tap 540 200; sleep 0.8; input tap 956 603'); otm('в эфир'); K+=kadry(8); vid('vefire'); K+=kadry(70); vid('vefire2'); return sorted(set(K))
+        papka('перед эфиром'); time.sleep(6); sh('input tap 540 200; sleep 0.8; input tap 833 603'); otm('в эфир'); K+=kadry(8); vid('vefire'); K+=kadry(70); vid('vefire2'); return sorted(set(K))
     odin('pnazad',nazad); key(BACK,2); key(BACK,2); names('вышли'); papka('вышли'); start(14); papka('после перезапуска')
     def zapis():
         time.sleep(1); menu('pzapis'); names('меню'); tap('Записать',wait=6,after=2); tap('Канал pzapis',wait=6,after=0); K=kadry(140); papka('с записью'); key(BACK,8); menu('pzapis'); names('меню'); tap('Остановить запись',wait=6,after=8); return K
