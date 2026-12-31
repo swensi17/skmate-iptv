@@ -1,0 +1,25 @@
+name: Гид
+on:
+  push:
+    branches: [ dec31-gid-stend ]
+    paths: [ ".github/tv/gid-plan" ]
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { refs: "${{ steps.p.outputs.refs }}", runs: "${{ steps.p.outputs.runs }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - { id: p, run: cat .github/tv/gid-plan >> $GITHUB_OUTPUT }
+  apk:
+    needs: plan
+    if: needs.plan.outputs.refs != '[]'
+    uses: ./.github/workflows/proba.yml
+    with: { refs: "${{ needs.plan.outputs.refs }}" }
+    secrets: inherit
+  tv:
+    needs: [ plan, apk ]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.apk.result != 'failure' }}
+    uses: ./.github/workflows/stend.yml
+    with: { runs: "${{ needs.plan.outputs.runs }}" }
+    secrets: inherit

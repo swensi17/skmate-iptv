@@ -2,7 +2,7 @@ name: Сборки с пробой
 on:
   workflow_call: { inputs: { refs: { type: string, required: true }, probe: { type: boolean, default: false } } }
   push:
-    branches: [ zamer-skorost ]
+    branches: [ dec31-gid-stend ]
     paths: [ ".github/tv/refs" ]
 concurrency: { group: "proba-${{ github.run_id }}", cancel-in-progress: false }
 permissions: { contents: read, actions: read }
