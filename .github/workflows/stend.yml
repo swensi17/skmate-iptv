@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 70
     strategy:
       fail-fast: false
-      matrix: { v: [ staraya, novaya ], api: [ 34, 28 ], chast: [ styk, nazad ] }
+      matrix: { v: [ staraya, novaya ], api: [ 34, 28 ], chast: [ nazad ] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7

@@ -109,10 +109,17 @@ def fail_zapisi():
     L=sh("find /data/data/%s /sdcard /data/media/0 -size +500k \\( -name '*.ts' -o -name '*.mp4' -o -name '*.part' \\) 2>/dev/null"%P).split('\n'); print('  файлы',L); return [l.strip() for l in L if l.strip()]
 def papka(tag):
     print('  папка копии',tag,'|',' '.join(sh(f"cd /data/data/{P}; for d in $(find . -type d -name '*timeshift*'); do echo $d; du -sk $d; find $d -type f | wc -l; done").split()))
-def dva(x):
-    sh(f'input tap {x} 370 & sleep 0.12; input tap {x} 370; wait')
+def est(): return [(s,b) for s,b,_,_ in nodes() if b[1]>60 and b[3]<680]
+def panel():
+    for _ in range(3):
+        L=[x for x in est() if x[1][0]<368<x[1][2] and x[1][1]<370<x[1][3] and x[1][2]-x[1][0]<300]
+        if L: return True
+        sh('input tap 540 200'); time.sleep(.5)
+    print('   панели нет',est()); return False
+def shag(x,n):
+    panel(); sh('; '.join([f'input tap {x} 370; sleep 0.3']*n))
 def vid(tag):
-    sh('input tap 540 370'); time.sleep(1); shot(tag); print('  ',tag,[s for s,b,_,_ in nodes() if re.search(r'\d:\d\d|эфир',s,re.I)][:8])
+    panel(); shot(tag); print('  ',tag,[s for s,b in est()],'снято',time.time())
 def vkl(on): sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',flag('timeshift_enabled',on))
 if chast=='styk':
     vkl(True)
@@ -127,13 +134,13 @@ elif chast=='nazad':
     vkl(True)
     def nazad():
         K=kadry(95); vid('efir')
-        otm('назад'); [dva(150) for _ in range(5)]; K+=kadry(8); vid('nazad1'); K+=kadry(30); vid('nazad2')
-        otm('назад ещё'); [dva(150) for _ in range(4)]; K+=kadry(8); vid('nazad3')
-        otm('вперёд'); [dva(930) for _ in range(6)]; K+=kadry(8); vid('vpered'); K+=kadry(15)
-        papka('перед эфиром'); sh('input tap 540 370'); time.sleep(.7); tap('эфир',wait=5,after=0); otm('в эфир'); K+=kadry(8); vid('vefire'); K+=kadry(70); vid('vefire2'); return sorted(set(K))
+        otm('назад'); shag(368,5); K+=kadry(8); vid('nazad1'); K+=kadry(30); vid('nazad2')
+        otm('назад ещё'); shag(368,4); K+=kadry(8); vid('nazad3')
+        otm('вперёд'); shag(710,6); K+=kadry(8); vid('vpered'); K+=kadry(15)
+        papka('перед эфиром'); panel(); otm('в эфир'); tap('К эфиру',wait=5,after=0); K+=kadry(8); vid('vefire'); K+=kadry(70); vid('vefire2'); return sorted(set(K))
     odin('pnazad',nazad); key(BACK,2); key(BACK,2); names('вышли'); papka('вышли'); start(14); papka('после перезапуска')
     def zapis():
-        time.sleep(1); menu('pzapis'); names('меню'); tap('Записать',wait=6,after=2); tap('Канал pzapis',wait=6,after=0); K=kadry(140); papka('с записью'); key(BACK,2); menu('pzapis'); names('меню'); tap('Остановить запись',wait=6,after=8); return K
+        time.sleep(1); menu('pzapis'); names('меню'); tap('Записать',wait=6,after=2); tap('Канал pzapis',wait=6,after=0); K=kadry(140); papka('с записью'); key(BACK,8); menu('pzapis'); names('меню'); tap('Остановить запись',wait=6,after=8); return K
     odin('pzapis',zapis)
     for i,l in enumerate([x for x in fail_zapisi() if 'timeshift' not in x][:3]): open(f'out/zapis{i}'+os.path.splitext(l)[1],'wb').write(adb('exec-out','cat',l,t=120)); print('  взят',l,os.path.getsize(f'out/zapis{i}'+os.path.splitext(l)[1]))
 elif chast=='odin':
