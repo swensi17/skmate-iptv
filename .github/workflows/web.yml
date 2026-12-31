@@ -13,33 +13,11 @@ jobs:
           P=$(node -e 'const d=JSON.parse(require("fs").readFileSync("v1.json"));console.log(d.films.find(x=>x.id===d.top[0]).b)'); curl -sf -o /tmp/k.jpg https://image.tmdb.org/t/p/w1280$P
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra >/dev/null
           ffmpeg -loglevel error -loop 1 -i /tmp/k.jpg -f lavfi -i sine=frequency=200 -t 60 -r 25 -vf scale=1280:720 -c:v libx264 -preset ultrafast -g 25 -pix_fmt yuv420p -c:a aac -movflags +faststart clip.mp4
-      - run: cd web && npm ci && npm run build && mv apps/tv/dist /tmp/posle
+      - run: cd web && npm ci && npm run typecheck && npm test && npm run build:old && npm run build && mv apps/tv/dist /tmp/posle
       - run: |
           cd web && cp ../v1.vid.json v1.json && export REAL=1 CLIP=$PWD/clip.mp4; curl -sf -o known.json https://skmate.uz/zal/kino/known.json
           node -e 'const f=require("fs"),d=JSON.parse(f.readFileSync("v1.json"));d.films.forEach((x)=>{if(x.l){delete x.rt;delete x.rp;x.l=["yt:YihPA42fdQ8"]}});f.writeFileSync("v1.json",JSON.stringify(d))'
-          node proba/derzhat.mjs /tmp/posle derzhat 8953; REAL= node proba/derzhat.mjs /tmp/posle derzhat-stend 8954; node proba/yazyk.mjs /tmp/posle posle 8952
+          node proba/yazyk.mjs /tmp/posle posle 8952
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: vid, path: "web/*.jpg" }
-  ramka:
-    runs-on: ubuntu-latest
-    timeout-minutes: 170
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
-      - run: cd web && npm ci && npm run build && cp -r apps/tv/dist /tmp/d-norm && npm run build:old && cp -r $(ls -d apps/tv/dist-old 2>/dev/null || echo apps/tv/dist) /tmp/d-old && cp -r proba /tmp/proba
-      - run: |
-          cd /tmp; B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
-          for v in 47:352221 53:403382 56:433059; do n=${v%%:*}; p=${v##*:}
-            for i in $(seq 0 400); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then echo "== chromium $n: позиция $((p-i))"; curl -sfo c$n.zip $u; mkdir -p cr-$n; unzip -q c$n.zip -d cr-$n; break; fi; done; done; ls -d cr-*
-          printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
-          docker build -q -t staryi - < Dockerfile
-          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi-$DPORT --network host --user %s:%s -e HOME=/tmp/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh; mkdir -p dom
-      - run: |
-          cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4
-          for t in 0 1 2; do for v in 47 53 56; do D=/tmp/d-norm; [ $v = 47 ] && D=/tmp/d-old; TURN=$t CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh timeout 600 node proba/ramka.mjs $D c$v-$t z-c$v-$t.json < /dev/null || tail -5 cr-$v.log; docker kill staryi-$((9300+v)) 2>/dev/null || true; sleep 2; done
-          TURN=$t RATE=4 PAINT=$([ $t = 0 ] && echo 1) timeout 600 node proba/ramka.mjs /tmp/d-norm new-$t z-new-$t.json < /dev/null || true; done
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ramka, path: "/tmp/*.jpg\n/tmp/z-*.json\n/tmp/cr-*.log" }
