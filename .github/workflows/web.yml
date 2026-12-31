@@ -16,8 +16,8 @@ jobs:
         env: { V: "${{ matrix.v }}" }
         run: |
           cp -r web/proba /tmp/proba; grep -m1 'model name' /proc/cpuinfo
-          for x in pleer:d8df9869a0b8fbc48dff1113e16e8575f6ef8d5a posle:3805e2b6819797d1ef7ffa28480950c965456023; do n=${x%%:*}; git checkout -q -f ${x##*:}
-            for m in norm prof; do (cd web/apps/tv && if [ $m = prof ]; then node -e 'import("vite").then((v)=>v.build({build:{minify:false}})).catch((e)=>{console.error(e);process.exit(1)})'; else npx vite build; fi) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r web/apps/tv/dist /tmp/$n-$m; done; done
+          for x in pleer:d8df9869a0b8fbc48dff1113e16e8575f6ef8d5a; do n=${x%%:*}; git checkout -q -f ${x##*:}
+            for m in norm; do (cd web/apps/tv && if [ $m = prof ]; then node -e 'import("vite").then((v)=>v.build({build:{minify:false}})).catch((e)=>{console.error(e);process.exit(1)})'; else npx vite build; fi) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r web/apps/tv/dist /tmp/$n-$m; done; done
           cd /tmp
           B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
           for v in $V; do n=${v%%:*}; p=${v##*:}
@@ -28,8 +28,7 @@ jobs:
           echo x > clip.mp4; export CLIP=/tmp/clip.mp4; curl -sfL -o channels.csv https://raw.githubusercontent.com/iptv-org/database/master/data/channels.csv
           gcc -O2 -o tormoz proba/tormoz.c; export SLOW=6 G=5000 v=${V%%:*}; export CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh
           go() { l=$1; b=$2; shift 2; env "$@" timeout 420 node proba/priyomka.mjs /tmp/$b "$l" "z-$l.json" < /dev/null || tail -3 cr-$v.log || true; docker kill staryi-$DPORT > /dev/null 2>&1 || true; sudo pkill -x tormoz || true; sleep 2; }
-          for n in 1 2 3; do go "p$v~pleer~$n" pleer-prof GID=2 PROF=1; done; node proba/razbor.mjs prof-p$v*.json || true
-          for n in 1 2 3 4 5; do go "c$v-gid2~bez~$n" pleer-norm GID=2 VAR=noworker; go "c$v-gid2~posle~$n" posle-norm GID=2; go "c$v-gid2~pleer~$n" pleer-norm GID=2; done
+          for n in 1 2 3 4 5; do go "c$v-gid2~bez~$n" pleer-norm GID=2 VAR=noworker; go "c$v-gid2~pleer~$n" pleer-norm GID=2; done
           node -e 'const fs=require("fs"),G={};for(const f of fs.readdirSync(".").filter(x=>/^z-c.*~.*~/.test(x))){const [a,b]=f.slice(2,-5).split("~");((G[a]??={})[b]??=[]).push(JSON.parse(fs.readFileSync(f)))}for(const a in G)for(const b in G[a])G[a][b]=G[a][b].filter(x=>x["главный, мс"]>0);const s=a=>{a=a.filter(x=>typeof x=="number");const y=a.slice().sort((x,y)=>x-y);return y.length?y[y.length>>1]+" ["+a+"]":"нет"};for(const a in G)for(const k of ["главный, мс","весь Chrome, мс","гид готов за, мс","память наибольшая, МБ","кнопка, медиана","кнопка, худшая","кнопка, худшая без плеера","кнопка с плеером","плеер загружен, от первой кнопки","кнопок дольше 200","первая"])console.log("==СВОД",a,"|",k,"|",Object.entries(G[a]).map(([b,r])=>b+" "+s(r.map(x=>k==="первая"?x["кнопка"]?.[0]:x[k]))).join(" | "))'
       - uses: actions/upload-artifact@v4
         if: always()
