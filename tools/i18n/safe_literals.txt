@@ -1499,10 +1499,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/PlayerTilesPage.kt	${i + 1} · ${if (on) shown else hidden}
 3	technical	app/src/main/java/tv/own/owntv/features/settings/PlayerTilesPage.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/settings/PlayerTilesPage.kt	◀ ▶
-1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	$scheme://$host
-1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	${it.groupValues[1]}${it.groupValues[2]}***
-1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	(?i)\\b(username|password|passwd|user|pass|token|api[_-]?key|key|secret|mac|auth|authorization|signature)
-1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	://
 1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	application/json
 1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	code
 1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	https://nutrokstore.xyz/skmate/tv/report/new

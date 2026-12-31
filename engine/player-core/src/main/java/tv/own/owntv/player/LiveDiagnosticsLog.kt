@@ -10,14 +10,14 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import tv.own.owntv.core.CoreBuildInfo
 import tv.own.owntv.core.player.PlayerBudget
+import tv.own.owntv.core.util.ReportCleaner
 
 /**
  * Bounded ring buffer + rolling file for Live TV (ExoPlayer) playback diagnostics. A hang can happen at any
  * time, and this device's vendor PQ/AI logging floods logcat fast enough that OwnTV's own lines don't survive
  * to a bugreport — so this keeps its own bounded record independent of Logcat.
  *
- * Enabled by default in debug builds, disabled by default in release. Callers must redact URLs/credentials
- * before passing text in — this class does not inspect or strip anything itself.
+ * Enabled by default in debug builds, disabled by default in release. Every line passes [ReportCleaner] on its way in.
  */
 object LiveDiagnosticsLog {
     const val TAG = "OwnTV-LivePreviewEngine"
@@ -68,14 +68,15 @@ object LiveDiagnosticsLog {
     }
 
     /** Record one diagnostic line. Always kept in the in-memory ring; also written to Logcat + the rolling
-     *  file when [enabled]. [message] must already be redacted of URLs/credentials by the caller. */
-    fun event(message: String) {
+     *  file when [enabled]. */
+    fun event(text: String) {
+        val message = runCatching { ReportCleaner.clean(text) }.getOrDefault("a line that could not be read")
         val line = "${timeFmt.format(LocalDateTime.now())} $message"
         synchronized(lock) {
             ring.addLast(line)
             while (ring.size > MAX_EVENTS) ring.pollFirst()
         }
-        // The line always reaches logcat (the caller has redacted it), so a stall seen on a TV can be read over adb
+        // The line always reaches logcat (it is clean by now), so a stall seen on a TV can be read over adb
         // without turning anything on first; the file is still written only when diagnostics are on.
         android.util.Log.i(TAG, message)
         if (enabled) writeLine(line)

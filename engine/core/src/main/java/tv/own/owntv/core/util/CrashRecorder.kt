@@ -52,7 +52,10 @@ object CrashRecorder {
 
     /** The recorded crash, or null when the app has never gone down on this device. */
     fun read(context: Context): String? =
-        runCatching { file(context).takeIf { it.exists() }?.readText()?.takeIf { it.isNotBlank() } }.getOrNull()
+        // Cleaned again: an older build wrote the text of the error as it came.
+        runCatching {
+            file(context).takeIf { it.exists() }?.readText()?.takeIf { it.isNotBlank() }?.let(ReportCleaner::clean)
+        }.getOrNull()
 
     private fun write(context: Context, thread: Thread, error: Throwable, what: String = "Crashed") {
         val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
@@ -62,7 +65,7 @@ object CrashRecorder {
             appendLine("${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("$what $stamp on thread \"${thread.name}\"")
             appendLine()
-            appendLine(android.util.Log.getStackTraceString(error))
+            appendLine(ReportCleaner.crash(error, android.util.Log::getStackTraceString))
             val live = runCatching { diagnostics?.invoke() }.getOrNull().orEmpty()
             if (live.isNotBlank()) {
                 appendLine("--- live diagnostics leading up to the crash ---")
