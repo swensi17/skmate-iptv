@@ -1,4 +1,5 @@
 import { LOOK_KEY } from "../platform/look";
+import { ROUGH_KEY } from "../platform/smooth";
 
 /**
  * A backup of everything the viewer set up: profiles, playlists, favourites, history, settings. The playlist and
@@ -13,7 +14,7 @@ const CACHES = ["skmate.cache.", "skmate.epg.", "skmate.kino.v1", "skmate.kinoSe
 /** Of this installation or this run (the update shell's builds, the journal, a pairing): never moved to another TV, never put back. */
 const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather", "skmate.hlsdebug"];
 /** Set by how the app was opened here, the folder of logos, whose pictures stay on this device, and the look, which goes by the device. */
-const HERE = ["skmate.msx", "skmate.startplay", "skmate.logoFolder", LOOK_KEY];
+const HERE = ["skmate.msx", "skmate.startplay", "skmate.logoFolder", LOOK_KEY, ROUGH_KEY];
 
 const wanted = (key: string) => key.startsWith(PREFIX) && !CACHES.some((c) => key.startsWith(c)) && !PASSING.some((p) => key.startsWith(p)) && HERE.indexOf(key) < 0;
 
