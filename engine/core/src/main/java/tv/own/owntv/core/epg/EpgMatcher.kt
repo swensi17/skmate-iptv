@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
+import tv.own.owntv.core.live.workDispatcher
 
 /**
  * Smart EPG matching: pairs a channel with a guide channel by *name* when the provider's
@@ -374,10 +375,11 @@ object EpgMatcher {
         // Half the cores: the scan runs in the background (often right at start-up), and taking every core left
         // a weak TV's interface without one, which froze it until the system closed the app.
         val workers = if (distinct.size < PARALLEL_MIN_ITEMS) 1 else maxOf(1, Runtime.getRuntime().availableProcessors() / 2)
+        val where = workDispatcher(Dispatchers.Default)
         val found = coroutineScope {
             distinct.chunked((distinct.size + workers - 1) / workers)
                 .map { chunk ->
-                    async(Dispatchers.Default) {
+                    async(where) {
                         chunk.map { ensureActive(); scan.best(it, minScore) }
                     }
                 }

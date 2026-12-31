@@ -463,11 +463,17 @@ internal class M3uSyncer(
                     }
                 }
             }
+            // Reading five thousand entries before the first row is written is a second of a core by itself.
+            var read = 0
+            val inPortions: suspend (tv.own.owntv.core.parser.M3uEntry) -> Unit = { entry ->
+                if (++read % PORTION == 0) yieldToViewer()
+                onEntry(entry)
+            }
             val header = if (isLocal) {
-                localFile.open(s.url).use { input -> m3u.parse(input, onEntry) }
+                localFile.open(s.url).use { input -> m3u.parse(input, inPortions) }
             } else {
                 val address = HeaderSuffix.split(s.url)
-                http.get(address.url, s.userAgent, reportBytes, M3U_DOWNLOAD_ATTEMPTS, address.headers) { input -> m3u.parse(input, onEntry) }
+                http.get(address.url, s.userAgent, reportBytes, M3U_DOWNLOAD_ATTEMPTS, address.headers) { input -> m3u.parse(input, inPortions) }
             }
             // A login page or an error text answered with HTTP 200: nothing below may touch what is stored.
             if (!header.isPlaylist) throw NotAPlaylistException()
@@ -580,6 +586,7 @@ internal class M3uSyncer(
 
     companion object {
         private const val TAG = SyncSupport.TAG
+        private const val PORTION = 500
 
         /** "S01E05" / "s1 e5" — the common episode marker in M3U series playlists. */
         /** Up to four digits each: a year as the season ("S2019E05") and long anime runs ("E1050"). */

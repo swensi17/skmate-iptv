@@ -13,6 +13,7 @@ import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.live.workDispatcher
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.parser.M3uParser
@@ -89,7 +90,7 @@ class SyncManager(
          */
         forcePrune: Boolean = false,
     ): Pair<SyncResult, SyncRunStats> =
-        withContext(Dispatchers.IO) {
+        withContext(workDispatcher(Dispatchers.IO)) {
             val syncStartedAt = SystemClock.elapsedRealtime()
             val stats = SyncStatsCollector(source.id).apply { this.forcePrune = forcePrune }
             // Single derivation: request ∩ enabledScope, then type-constrained (replaces the old

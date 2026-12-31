@@ -38,7 +38,7 @@
         <error line="60" column="15" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/MainActivity.kt">
-        <error line="217" column="27" source="standard:property-naming" />
+        <error line="220" column="27" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/OwnTVApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -122,14 +122,18 @@ class CatalogSyncWorker(
                 // A guide sync filters the feed to the channels the user owned when it *started*,
                 // so channels this pass just added have no programmes. Repair them from the cached
                 // feed (no network). A no-op for the usual case where nothing new appeared.
-                withContext(turn.pauses) { yieldToViewer() }
                 val gapFillStartedAt = SystemClock.elapsedRealtime()
-                runCatching { epgRepository.fillGuideGapsForSource(source.id) }
+                runCatching {
+                    withContext(turn.pauses) {
+                        yieldToViewer()
+                        epgRepository.fillGuideGapsForSource(source.id)
+                    }
+                }
                     .onSuccess { if (it > 0) Log.i(TAG, "Guide gap fill sourceId=${source.id} channels=$it ms=${SystemClock.elapsedRealtime() - gapFillStartedAt}") }
                     .onFailure { Log.w(TAG, "Guide gap fill failed sourceId=${source.id}", it) }
                 // New channels without a guide id of their own are matched by name now, not at the next start:
                 // until then they showed no programme, or the old links no longer fitted the refreshed list.
-                guideAutoLink.run(force = false)
+                withContext(turn.pauses) { guideAutoLink.run(force = false) }
                 sourceDao.profileIdsForSource(source.id).forEach { profileId ->
                     val launcherStartedAt = SystemClock.elapsedRealtime()
                     runCatching { launcherIntegrationRepository.refreshProfile(profileId) }

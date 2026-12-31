@@ -151,6 +151,36 @@ class ViewerFirstTest {
     }
 
     @Test
+    fun `a pressed key puts the next portion off until the remote is left alone`() = runTest {
+        val first = viewerFirst()
+        withContext(first.pauses(ViewerFirst.PAUSES_MS)) {
+            yieldToViewer()
+            assertEquals(0L, currentTime)
+            first.touched()
+            launch { kotlinx.coroutines.delay(3_000); first.touched() }
+            yieldToViewer()
+            assertEquals(7_000L, currentTime)
+        }
+    }
+
+    @Test
+    fun `endless pressing does not stop the refresh for good`() = runTest {
+        val first = viewerFirst()
+        val fingers = launch { while (true) { first.touched(); kotlinx.coroutines.delay(1_000) } }
+        withContext(first.pauses(ViewerFirst.PAUSES_MS)) { repeat(1_000) { runCurrent(); yieldToViewer() } }
+        fingers.cancel()
+        assertEquals(240_000L, currentTime)
+    }
+
+    @Test
+    fun `a refresh does not begin under the fingers`() = runTest {
+        val first = viewerFirst()
+        launch { repeat(100) { first.touched(); kotlinx.coroutines.delay(2_000) } }
+        assertNotNull(first.turn())
+        assertEquals(202_000L, currentTime)
+    }
+
+    @Test
     fun `a refresh asked for by hand has no pauses`() = runTest {
         watch.open(1)
         yieldToViewer()

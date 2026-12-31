@@ -1,22 +1,28 @@
 package tv.own.owntv.core.live
 
 import android.content.Context
+import android.os.Process
 import android.os.SystemClock
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Keeps an automatic refresh of a playlist or a guide out of the viewer's way: it does not start while the app is
- * being opened, and between two portions of rows it stops while something is playing. On a weak TV the daily refresh
+ * being opened, and between two portions of work it stops while something is playing or the remote is in use. On a weak TV the daily refresh
  * began with the first screen and went on under the channel opened meanwhile.
  *
  * Every wait has an end, so whoever watches all day still gets a fresh guide. What the user asks for never waits.
@@ -28,11 +34,27 @@ class ViewerFirst(
     private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
     @Volatile private var openedAt = clock()
+    @Volatile private var touchedAt = Long.MIN_VALUE / 2
     private val asked = MutableStateFlow(0)
 
     /** The app came to the screen. */
     fun opened() {
         openedAt = clock()
+    }
+
+    /** A key of the remote or a finger on the screen: until it has been quiet for a while, the screen comes first. */
+    fun touched() {
+        touchedAt = clock()
+    }
+
+    private fun isBusy(): Boolean = watch.watching.value.isNotEmpty() || clock() - touchedAt < CALM_MS
+
+    /** Nothing plays, and the remote has been left alone for [CALM_MS]. */
+    private suspend fun awaitCalm() {
+        while (isBusy()) {
+            watch.awaitIdle()
+            delay((touchedAt + CALM_MS - clock()).coerceAtLeast(0))
+        }
     }
 
     /**
@@ -58,7 +80,7 @@ class ViewerFirst(
         val failures = (attempt - wait.putOffs).coerceAtLeast(0)
         // The wait and the pauses share one run. One that already broke off goes through without pauses.
         val budget = if (failures > 0) 0L else PAUSES_MS - (clock() - from)
-        return Turn(failures, pauses(budget))
+        return Turn(failures, if (failures > 0) EmptyCoroutineContext else pauses(budget))
     }
 
     private suspend fun awaitQuiet(settle: Boolean, until: Long) {
@@ -67,8 +89,8 @@ class ViewerFirst(
             val left = until - wallClock()
             when {
                 settling > 0 -> delay(settling)
-                left <= 0 || watch.watching.value.isEmpty() -> return
-                else -> withTimeoutOrNull(left) { watch.awaitIdle() }
+                left <= 0 || !isBusy() -> return
+                else -> withTimeoutOrNull(left) { awaitCalm() }
             }
         }
     }
@@ -92,10 +114,11 @@ class ViewerFirst(
         /** Short, so the server sees the download go on, and only [budgetMs] of them in all. */
         suspend fun pause() {
             val left = budgetMs - spent.get()
-            if (left <= 0 || watch.watching.value.isEmpty() || asked.value > 0) return
+            if (left <= 0 || !isBusy() || asked.value > 0) return
             val from = clock()
             withTimeoutOrNull(minOf(left, PAUSE_MS)) {
-                combine(watch.watching, asked) { watching, waiting -> watching.isEmpty() || waiting > 0 }.first { it }
+                // Whichever comes first: a calm screen, or somebody who waits for this refresh to be over.
+                merge(flow { emit(awaitCalm()) }, asked.filter { it > 0 }).first()
             }
             spent.addAndGet(clock() - from)
         }
@@ -112,6 +135,9 @@ class ViewerFirst(
         const val LONGEST_WAIT_MS = 45 * 60_000L
 
         const val PAUSE_MS = 15_000L
+
+        /** After the last key: somebody walking through a list stops to read for a second or two. */
+        const val CALM_MS = 4_000L
 
         /** For the waiting and the pauses of one run together. */
         const val PAUSES_MS = 4 * 60_000L
@@ -150,7 +176,29 @@ internal class StoredWaits(context: Context) : WaitNotes {
 
 internal object PausesKey : CoroutineContext.Key<ViewerFirst.Pauses>
 
-/** Between two portions of rows: an automatic refresh stops here while something is playing, anything else goes on. */
+/** Whether this is an automatic refresh, which gives way to the viewer. */
+internal suspend fun isGivingWay(): Boolean = currentCoroutineContext()[PausesKey] != null
+
+/**
+ * Where a refresh works. One nobody waits for has a single thread below everything on the screen; the playlist's and
+ * the guide's go through it in turn, so on two cores one is always the viewer's. Anything else keeps to [usual].
+ */
+internal suspend fun workDispatcher(usual: CoroutineDispatcher): CoroutineDispatcher =
+    if (isGivingWay()) quietThread else usual
+
+private val quietThread: CoroutineDispatcher by lazy {
+    Executors.newSingleThreadExecutor { work ->
+        Thread(
+            {
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+                work.run()
+            },
+            "quiet-refresh",
+        )
+    }.asCoroutineDispatcher()
+}
+
+/** Between two portions: an automatic refresh stops here while something plays or keys are pressed, others go on. */
 internal suspend fun yieldToViewer() {
     currentCoroutineContext()[PausesKey]?.pause()
 }

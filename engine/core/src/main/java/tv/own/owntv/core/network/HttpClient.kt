@@ -16,6 +16,7 @@ import java.io.FilterInputStream
 import tv.own.owntv.core.epg.EpgBackoff
 import java.io.IOException
 import java.io.InputStream
+import tv.own.owntv.core.live.workDispatcher
 
 /**
  * Thin OkHttp wrapper for fetching M3U playlists and Xtream JSON. [get] streams the response body to
@@ -36,7 +37,7 @@ class HttpClient(private val client: OkHttpClient) {
         /** What a successful answer says about itself, before its body is read. */
         onHeaders: ((Headers) -> Unit)? = null,
         block: suspend (InputStream) -> T,
-    ): T = withContext(Dispatchers.IO) {
+    ): T = withContext(workDispatcher(Dispatchers.IO)) {
         val ua = userAgent?.takeIf { it.isNotBlank() } ?: DEFAULT_USER_AGENT
         val request = Request.Builder()
             .url(url)
