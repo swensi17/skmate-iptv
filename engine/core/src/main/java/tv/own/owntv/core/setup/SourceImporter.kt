@@ -368,6 +368,7 @@ class SourceImporter(
                     runCatching { launcherIntegrationRepository.refreshProfile(profileId) }
                 }
                 is SyncResult.Failed -> {
+                    System.err.println("SYNC FAILED ${result.message}")
                     cleanupFailedAdd(source)
                     _state.value = failed(result.message)
                 }
@@ -382,6 +383,7 @@ class SourceImporter(
             _progress.value = null
             throw c
         } catch (e: Exception) {
+            e.printStackTrace()
             cleanupFailedAdd(source)
             _state.value = failed(e.message)
         } finally {

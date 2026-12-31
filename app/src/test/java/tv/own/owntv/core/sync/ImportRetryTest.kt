@@ -45,7 +45,7 @@ import tv.own.owntv.core.sync.work.CatalogSyncScheduler
 import tv.own.owntv.core.sync.work.EpgSyncScheduler
 
 /** The playlists as the app adds and refreshes them, but for the launcher, the backups and the work after an import. */
-private class Playlists(context: Context, db: OwnTVDatabase) {
+internal class Playlists(context: Context, db: OwnTVDatabase) {
     private val settings = SettingsRepository(context, LocaleStore.from(context))
 
     val sources = SourceRepository(
