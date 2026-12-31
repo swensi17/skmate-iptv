@@ -1,0 +1,155 @@
+name: Проверка телефона 2.9.33
+on:
+  push:
+    branches: [ proverka-33-telefon ]
+    paths: [ '.github/stend/**' ]
+permissions:
+  contents: read
+concurrency: { group: proverka-33-telefon, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - run: mkdir -p apk; cat .github/stend/sborki
+      - id: k
+        uses: actions/cache@v5
+        with: { path: apk, key: "para-${{ hashFiles('.github/stend/sborki') }}" }
+      - if: steps.k.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - if: steps.k.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@v6
+      - if: steps.k.outputs.cache-hit != 'true'
+        run: |
+          cp .github/stend/sborki /tmp/sborki
+          while read imya ref; do
+            git checkout -qf $ref; chmod +x gradlew; ./gradlew :app:assembleX86_64Debug </dev/null
+            cp $(find app/build/outputs/apk -name '*.apk' | head -1) apk/$imya.apk
+          done < /tmp/sborki
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: apk, retention-days: 5 }
+  para:
+    name: было и стало (${{ matrix.ram }}, ${{ matrix.raz }})
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy: { fail-fast: false, matrix: { ram: [ 2048M, 4096M ], raz: [ 1, 2 ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: .github/stend }
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: apk }
+      - run: bash .github/stend/pered.sh
+      - id: hod
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: ${{ matrix.ram }}
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: PYTHONIOENCODING=utf8 python3 -u .github/stend/para.py 2>&1 | tee out/hod.txt
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "para-${{ matrix.ram }}-${{ matrix.raz }}", path: out }
+  starye:
+    name: старый (${{ matrix.api }}, ${{ matrix.chast }})
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 26, chast: osnova }
+          - { api: 26, chast: kino }
+          - { api: 28, chast: osnova }
+          - { api: 28, chast: kino }
+          - { api: 24, chast: korotko }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: .github/stend }
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: apk }
+      - run: bash .github/stend/pered.sh
+      - id: hod
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 2048M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: PYTHONIOENCODING=utf8 python3 -u .github/stend/starye.py ${{ matrix.chast }} 2>&1 | tee out/hod.txt
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "starye-${{ matrix.api }}-${{ matrix.chast }}", path: out }
+  pamyat:
+    name: память (${{ matrix.kto }})
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy: { fail-fast: false, matrix: { kto: [ do, posle ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: .github/stend }
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: apk }
+      - run: bash .github/stend/pered.sh
+      - id: hod
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 2048M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: PYTHONIOENCODING=utf8 python3 -u .github/stend/pamyat.py ${{ matrix.kto }} 2>&1 | tee out/hod.txt
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "pamyat-${{ matrix.kto }}", path: out }
+  bezseti:
+    name: без сети (${{ matrix.vid }})
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix: { include: [ { vid: svetlyi, ram: 2048M }, { vid: tyomnyi, ram: 4096M } ] }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: .github/stend }
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: apk }
+      - run: bash .github/stend/pered.sh
+      - id: hod
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: ${{ matrix.ram }}
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: PYTHONIOENCODING=utf8 python3 -u .github/stend/bezseti.py ${{ matrix.vid }} 2>&1 | tee out/hod.txt
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "bezseti-${{ matrix.vid }}", path: out }
