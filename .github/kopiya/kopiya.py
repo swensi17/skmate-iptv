@@ -51,7 +51,7 @@ def save(parol,name):
     sh('mkdir -p /sdcard/Kopiya; rm -rf /sdcard/Kopiya/*')
     if not tap('Сохранить копию на этом',after=3): return
     names('профили'); tap('Дача',after=2); typed(PIN); shot('pin'); tap('Разблокировать',wait=6,after=2,must=False); shot('profili'); names('профили 2')
-    tap('Продолжить',after=2); names('разделы'); tap('Выбрать папку',after=3); names('папки'); shot('papki')
+    tap('Продолжить',after=2); [key(DOWN,.4) for _ in range(12)]; names('разделы'); tap('Выбрать папку',after=3); names('папки'); shot('papki')
     if not any('Kopiya' in s for s,_,_,_ in nodes()): tap('Внутреннее хранилище',after=2)
     for _ in range(12):
         if any(s=='Kopiya' for s,_,_,_ in nodes()): break
