@@ -1838,10 +1838,13 @@ def fon():
             start(); away(n); time.sleep(3); r=dump(); x='' if r is None else texts(r)
             if 'Поиск по' in x or 'Канал, передача или фильм' in x: return n
     # this build begins with Home, which is out of the menu of the others; the sixth of its titles is a series
-    for th in ('DARK','LIGHT','OLED'):
-        t=th.lower(); store('theme_mode',th); start(); time.sleep(9); png(t+'-glavnaya'); key(20,wait=1); key(20,wait=2.5); png(t+'-glavnaya-vniz')
-        start(); time.sleep(9); key(20,wait=1); key(22,22,22,22,22,22,wait=1.2); time.sleep(3); png(t+'-glavnaya-serial'); key(19,wait=1.5); key(23,wait=9); png(t+'-serial'); key(20,20,wait=1.5); png(t+'-serial-serii'); key(22,22,22,wait=1); png(t+'-serial-vpravo')
-    store('theme_mode','DARK'); lang('ar'); start(); time.sleep(9); png('ar-glavnaya'); lang('ru'); start()
+    for th in ('DARK','LIGHT'):
+        t=th.lower(); store('theme_mode',th); start(); time.sleep(9); key(20,wait=1.5)
+        for i in range(9):
+            r=dump(); x='' if r is None else texts(r)
+            if re.search('в трендах · Сериал',x): break
+            key(22,wait=2)
+        say('at',i,x[:120]); png(t+'-glavnaya-serial'); key(19,wait=1.5); say('button',focused()[:60]); key(23,wait=9); png(t+'-serial'); key(20,wait=1.5); png(t+'-serial-sezony'); key(20,wait=1.5); png(t+'-serial-serii'); key(22,22,22,wait=1); key(20,20,wait=1); png(t+'-serial-vniz')
     ok('alive at the end',alive())
 def part(f):
     # a scenario that did not reach its end is not a passed one
