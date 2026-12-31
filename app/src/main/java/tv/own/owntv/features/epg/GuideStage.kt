@@ -38,7 +38,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
@@ -90,10 +89,10 @@ import tv.own.owntv.ui.stage.StageMenuItem
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageSwitch
 import tv.own.owntv.ui.stage.StageTool
-import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.stageGlass
+import tv.own.owntv.ui.stage.wordPlate
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
@@ -101,7 +100,6 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.plateInk
 import tv.own.owntv.ui.theme.stageAccent
-import tv.own.owntv.ui.theme.stageShadow
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.stageTone
 
@@ -130,7 +128,6 @@ internal fun GuideVideo(
     val playing = showVideo && previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR &&
         previewState != tv.own.owntv.player.LivePreviewEngine.State.IDLE
     val r = StageRadii.Sheet
-    val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
     Box(
         modifier
             .aspectRatio(16f / 9f)
@@ -140,7 +137,6 @@ internal fun GuideVideo(
                     Modifier.onGloballyPositioned { tv.own.owntv.features.shell.components.TvBoxPanels.previewRect = it.boundsInRoot() }
                 } else Modifier,
             )
-            .drawBehind { drawBoxShadow(videoShadow, 80.mpx.toPx(), r.toPx(), dy = 30.mpx.toPx()) }
             .clip(RoundedCornerShape(r))
             .background(Color.Black),
         contentAlignment = Alignment.Center,
@@ -154,17 +150,18 @@ internal fun GuideVideo(
         if (showVideo && previewState == tv.own.owntv.player.LivePreviewEngine.State.LOADING) {
             tv.own.owntv.ui.components.ChannelSpinner(channel?.id, sizeDp = 24, color = stageAccent.accent)
         }
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))
         Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), r.toPx()) })
         if (channel != null) {
             if (!tv.own.owntv.features.shell.TvBoxNav) Box(Modifier.align(Alignment.TopStart).padding(start = 20.mpx, top = 18.mpx)) { StageLiveBadge(stringResource(R.string.player_live), mark = true) }
             Text(
                 buildAnnotatedString {
                     append(channelLine.orEmpty())
-                    if (!nowTitle.isNullOrBlank()) withStyle(SpanStyle(color = StageColors.Muted, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) { append(" · $nowTitle") }
+                    val quieter = SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    if (!nowTitle.isNullOrBlank()) withStyle(quieter) { append(" · $nowTitle") }
                 },
                 style = stageText(19, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 22.mpx, end = 22.mpx, bottom = 18.mpx),
+                modifier = Modifier.align(Alignment.BottomStart)
+                    .padding(start = 8.mpx, end = 8.mpx, bottom = 10.mpx).wordPlate(),
             )
         }
     }
@@ -358,10 +355,9 @@ internal fun GuideChannelLabel(
 /** From a name's end to the column's edge. */
 private const val GUIDE_NAME_END = 12
 
-/** The 3 px accent now-line with its glow, over the rows. */
+/** The 3 px accent now-line, over the rows. */
 internal fun Modifier.guideNowLine(accent: Color): Modifier = drawBehind {
     val w = 3.mpx.toPx()
-    drawBoxShadow(accent, 14.mpx.toPx(), w / 2f)
     drawRoundRect(accent, cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2f))
 }
 

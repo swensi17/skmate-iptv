@@ -2,14 +2,12 @@
 
 package tv.own.owntv.features.kino
 
-import android.os.Build
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -21,25 +19,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.size.Precision
-import coil3.size.Scale
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -50,7 +38,6 @@ import tv.own.owntv.core.kino.KinoTube
 import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
-import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -90,35 +77,18 @@ internal fun AllCard(tube: KinoTube, modifier: Modifier, onClick: () -> Unit) = 
     onClick, StageRadii.Poster, modifier.size(WIDE.mpx, WIDE_TALL.mpx), StageFocus.POSTER,
 ) {
     Box(Modifier.matchParentSize().clip(RoundedCornerShape(StageRadii.Poster))) {
-        kinoClipsArt(tube, BLUR.mpx, stageText(ALL, BOLD), stageText(ALL_NUMBER, 500))
+        kinoClipsArt(tube, ROOM.mpx, stageText(ALL, BOLD), stageText(ALL_NUMBER, 500))
     }
 }
 
-/** The newest clip or the first film of [tube] large and out of focus, and over it how many there are. */
+/** How many clips or films [tube] has, on the plate of the hall; [room] is twice the way from the words to its edge. */
 @Composable
-internal fun BoxScope.kinoClipsArt(tube: KinoTube, blur: Dp, name: TextStyle, number: TextStyle) {
-    val url = (tube.clips.firstOrNull() ?: tube.films.firstOrNull())?.wide
-    val isBlurred = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !DevicePerf.lite
-    val context = LocalContext.current
-    // Where nothing can be blurred a picture of a few dots, stretched, looks the same.
-    val picture = remember(url, isBlurred, context) {
-        ImageRequest.Builder(context).data(url).scale(Scale.FILL).precision(Precision.EXACT)
-            .size(if (isBlurred) SOFT_WIDE else DOTS_WIDE, if (isBlurred) SOFT_TALL else DOTS_TALL).build()
-    }
-    Box(Modifier.matchParentSize().background(Color(0xFF30363B))) {
-        AsyncImage(
-            picture, contentDescription = null,
-            Modifier.fillMaxSize().graphicsLayer { scaleX = LARGER; scaleY = LARGER }.then(if (isBlurred) Modifier.blur(blur / LARGER) else Modifier),
-            contentScale = ContentScale.Crop, colorFilter = Lively,
-        )
-        Column(
-            Modifier.fillMaxSize().background(Veil).padding(blur / 2),
-            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            ArtLine(stringResource(if (tube.count > 0) R.string.kino_clips else R.string.kino_all), name, Color.White)
-            ArtLine(tube.size.toString(), number, Color.White.copy(alpha = 0.85f))
-        }
-    }
+internal fun BoxScope.kinoClipsArt(tube: KinoTube, room: Dp, name: TextStyle, number: TextStyle) = Column(
+    Modifier.matchParentSize().background(KinoPlate).padding(room / 2),
+    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    ArtLine(stringResource(if (tube.count > 0) R.string.kino_clips else R.string.kino_all), name, Color.White)
+    ArtLine(tube.size.toString(), number, Color.White.copy(alpha = 0.85f))
 }
 
 @Composable
@@ -157,17 +127,8 @@ internal fun clipDate(cameOut: String, pattern: String, locale: Locale): String?
 internal fun String.withoutYearWord(): String = replace(YearWord, "")
 
 private val YearWord = Regex("""\s*'?г'?\.?'?$""")
-private val Veil = Color(12, 14, 16).copy(alpha = 0.3f)
-private val Lively = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.35f) })
-private const val LARGER = 1.6f
-private const val SOFT_WIDE = 160
-private const val SOFT_TALL = 90
-private const val DOTS_WIDE = 16
-private const val DOTS_TALL = 9
 private const val SCREENS_AHEAD = 2
 private const val ALL = 28
 private const val ALL_NUMBER = 22
 private const val BOLD = 700
-
-/** As soft as the web app's blur of 26 px: a radius here is about half as strong. */
-private const val BLUR = 45
+private const val ROOM = 45

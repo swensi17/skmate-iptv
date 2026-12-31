@@ -1387,7 +1387,6 @@
     <string name="settings_search_keywords_live_layout">оформление прямой эфир каналы категории панель панели сцена</string>
     <string name="settings_panel_width_live_sheet">Панель категорий</string>
     <string name="settings_panel_width_live_sheet_hint">Насколько широко категории открываются поверх списка по кнопке влево. Не входит в 100%%.</string>
-    <string name="settings_panel_width_summary_stage">Панель категорий <xliff:g id="sheet">%1$d</xliff:g>%% · Список <xliff:g id="list">%2$d</xliff:g>%% · Предпросмотр <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Прямой эфир открывается в виде</string>
     <string name="settings_live_opens_in_description">Открывать Прямой эфир со списком каналов или с сеткой телегида. Кнопка «Вид телегида» тоже переключает это.</string>
     <string name="settings_reminders">Напоминания о передачах</string>
@@ -1795,7 +1794,6 @@
     <string name="about_disclaimer_title">Отказ от ответственности</string>
     <string name="about_disclaimer">В приложении нет своих каналов и контента: вы добавляете собственные источники.</string>
     <string name="settings_motion_auto">Подстраиваться под устройство</string>
-    <string name="settings_motion_auto_desc">На слабой приставке или при лагах анимации сами отключаются, на нормальной включены</string>
     <string name="settings_motion_auto_off_now">Слабое устройство, анимации выключены</string>
     <string name="settings_player_clock">Часы поверх видео</string>
     <string name="settings_player_clock_description">Время в углу экрана</string>

@@ -1333,7 +1333,6 @@
     <string name="settings_search_keywords_live_layout">безендіру тікелей эфир арналар санаттар панель панельдер сахна</string>
     <string name="settings_panel_width_live_sheet">Санаттар панелі</string>
     <string name="settings_panel_width_live_sheet_hint">Сол батырмамен санаттар тізім үстінде қаншалық кең ашылады. 100%% ішіне кірмейді.</string>
-    <string name="settings_panel_width_summary_stage">Санаттар панелі <xliff:g id="sheet">%1$d</xliff:g>%% · Тізім <xliff:g id="list">%2$d</xliff:g>%% · Алдын ала көру <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Тікелей эфирдің ашылу түрі</string>
     <string name="settings_live_opens_in_description">Тікелей эфирді арналар тізімімен не телегид торымен ашу. Телегид көрінісі батырмасы да мұны ауыстырады.</string>
     <string name="settings_reminders">Хабар туралы еске салу</string>
@@ -1717,7 +1716,6 @@
     <string name="about_disclaimer_title">Жауапкершіліктен бас тарту</string>
     <string name="about_disclaimer">Қолданбада өз арнасы мен контенті жоқ: дереккөздеріңізді өзіңіз қосасыз.</string>
     <string name="settings_motion_auto">Құрылғыға бейімделу</string>
-    <string name="settings_motion_auto_desc">Әлсіз приставкада не кідіргенде анимация өзі өшеді, қалыптысында қосулы</string>
     <string name="settings_motion_auto_off_now">Құрылғы әлсіз, анимация өшірулі</string>
     <string name="settings_player_clock">Бейне үстіндегі сағат</string>
     <string name="settings_player_clock_description">Экран бұрышындағы уақыт</string>

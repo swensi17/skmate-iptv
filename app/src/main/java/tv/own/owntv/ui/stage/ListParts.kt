@@ -66,7 +66,7 @@ fun ListColumn(
     }
     WithRowRoom(verticalArrangement, contentPadding) { measured ->
         LazyColumn(
-            modifier = modifier.then(measured).restWhole(moves, rows.takeUnless { large }),
+            modifier = modifier.then(measured).restWhole(moves, rows.takeUnless { large }).goesByStep(state),
             state = state,
             contentPadding = contentPadding,
             verticalArrangement = verticalArrangement,
@@ -102,7 +102,7 @@ fun ListGrid(
     WithRowRoom(verticalArrangement, contentPadding, steps?.first) { measured ->
         LazyVerticalGrid(
             columns = columns,
-            modifier = modifier.then(measured).restWhole(moves, rows),
+            modifier = modifier.then(measured).restWhole(moves, rows).goesByStep(state),
             state = state,
             contentPadding = steps?.second ?: contentPadding,
             verticalArrangement = verticalArrangement,

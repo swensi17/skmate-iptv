@@ -1333,7 +1333,6 @@
     <string name="settings_search_keywords_live_layout">koʻrinish jonli efir kanallar toifalar panel panellar sahna</string>
     <string name="settings_panel_width_live_sheet">Toifalar paneli</string>
     <string name="settings_panel_width_live_sheet_hint">Chap tugma bosilganda toifalar roʻyxat ustida qanchalik keng ochiladi. 100%% ga kirmaydi.</string>
-    <string name="settings_panel_width_summary_stage">Toifalar paneli <xliff:g id="sheet">%1$d</xliff:g>%% · Roʻyxat <xliff:g id="list">%2$d</xliff:g>%% · Oldindan koʻrish <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">Jonli efir qaysi koʻrinishda ochiladi</string>
     <string name="settings_live_opens_in_description">Jonli efirni kanallar roʻyxati yoki teledastur setkasi bilan ochish. “Teledastur koʻrinishi” tugmasi ham buni almashtiradi.</string>
     <string name="settings_reminders">Koʻrsatuv eslatmalari</string>
@@ -1717,7 +1716,6 @@
     <string name="about_disclaimer_title">Masʼuliyatni rad etish</string>
     <string name="about_disclaimer">Ilovada oʻz kanallari va kontenti yoʻq: manbalarni oʻzingiz qoʻshasiz.</string>
     <string name="settings_motion_auto">Qurilmaga moslashish</string>
-    <string name="settings_motion_auto_desc">Kuchsiz pristavkada yoki qotganda animatsiya oʻzi oʻchadi, yaxshisida yoqiq</string>
     <string name="settings_motion_auto_off_now">Qurilma kuchsiz, animatsiya oʻchirilgan</string>
     <string name="settings_player_clock">Video ustida soat</string>
     <string name="settings_player_clock_description">Ekran burchagida vaqt</string>

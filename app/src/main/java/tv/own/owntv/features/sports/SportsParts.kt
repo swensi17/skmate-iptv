@@ -30,7 +30,6 @@ import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.core.sports.model.Score
 import tv.own.owntv.core.sports.model.Sport
 import tv.own.owntv.core.sports.model.Team
-import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -72,7 +71,7 @@ private fun initials(name: String): String {
 @Composable
 internal fun LiveMark(text: String, textSize: Float = 16.5f) {
     Row(horizontalArrangement = Arrangement.spacedBy(7.mpx), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(10.mpx).drawBehind { drawBoxShadow(SportsLive.copy(alpha = 0.25f), 4.mpx.toPx(), size.minDimension / 2f); drawCircle(SportsLive) })
+        Box(Modifier.size(10.mpx).drawBehind { drawCircle(SportsLive) })
         Text(text, style = stageText(textSize, 800, 0.06.em), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

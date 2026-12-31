@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -35,7 +34,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -43,6 +41,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import kotlinx.coroutines.launch
 import tv.own.owntv.features.shell.TvBoxNav
@@ -56,6 +55,7 @@ import tv.own.owntv.ui.stage.LocalInkFocus
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
+import tv.own.owntv.ui.theme.arrives
 import tv.own.owntv.ui.theme.mpx
 
 /** The width of the picture behind a title: no more pixels than the screen shows of it. */
@@ -97,10 +97,11 @@ internal fun TitlePage(
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val across = maxWidth
                 val tall = maxHeight
-                BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
+                val small = if (DevicePerf.lite) SmallPicture(across) else null
+                PageBehind(ui, page, list, across, small, clip)
                 TitleList(list) {
                     item(key = "head") {
-                        Head(ui, actions.watched == true, across, tall) {
+                        Head(ui, actions.watched == true, across, tall, small) {
                             // Back from the film the cursor is on the button, not on a poster it was on before.
                             val leave = { from: Long ->
                                 more?.place?.at = null
@@ -178,39 +179,29 @@ private class BackKey(private val onBack: () -> Unit) {
 
 @Composable
 private fun TitleList(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) =
-    ListColumn(Modifier.fillMaxSize(), state, large = true, content = content)
+    ListColumn(Modifier.fillMaxSize().arrives(state), state, large = true, content = content)
 
-/** At the top end of the page, [across] wide, and up with it as it scrolls. */
-@Suppress("LongParameterList")
+/**
+ * The poster and beside it the buttons at its foot with the words right over them: what comes later grows upwards. With
+ * a [small] picture in the corner the words end before it, and the poster is left out.
+ */
 @Composable
-internal fun BoxScope.BackdropBehind(
-    url: String?,
-    page: Color,
-    list: LazyListState,
-    across: Dp,
-    shade: Shade = Shade.Wide,
-    clip: FilmTrailer? = null,
-) = TitleBackdrop(
-    url, page, shade,
-    Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).graphicsLayer {
-        translationY = if (list.firstVisibleItemIndex == 0) -list.firstVisibleItemScrollOffset.toFloat() else -size.height
-    },
-    clip,
-)
-
-/** The poster and beside it the buttons at its foot with the words right over them: what comes later grows upwards. */
-@Composable
-private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, buttons: @Composable () -> Unit) {
+private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, small: SmallPicture?, buttons: @Composable () -> Unit) {
     val poster = min(POSTER.mpx, min(across * POSTER_ACROSS, tall * POSTER_HIGH / POSTER_TALL))
     Row(
         Modifier.fillMaxWidth().padding(start = across * EDGE, end = across * EDGE, top = tall * HEAD_TOP),
         horizontalArrangement = Arrangement.spacedBy(across * GAP),
     ) {
-        if (!ui.isClip) TitlePoster(ui.poster, series = false, poster)
+        if (!ui.isClip && small == null) TitlePoster(ui.poster, series = false, poster)
+        // The words end where the picture gets clear, or before the small one.
+        val before = if (ui.isClip) 0.dp else poster + across * GAP
+        val room = (small?.words ?: (across * PAGE_WORDS_END - before)) - across * EDGE
         Column(Modifier.weight(1f).widthIn(max = 1160.mpx).heightIn(min = poster * POSTER_TALL), Arrangement.Bottom) {
-            TitleOrigin(ui, Modifier.padding(bottom = 8.mpx))
-            TitleName(ui.title, NAME)
-            TitleLines(ui, Modifier.padding(top = 14.mpx, bottom = BUTTONS_UNDER.mpx), watched = watched)
+            Column(Modifier.widthIn(max = room)) {
+                TitleOrigin(ui, Modifier.padding(bottom = 8.mpx))
+                TitleName(ui.title, NAME)
+                TitleLines(ui, Modifier.padding(top = 14.mpx, bottom = BUTTONS_UNDER.mpx), watched = watched)
+            }
             buttons()
         }
     }

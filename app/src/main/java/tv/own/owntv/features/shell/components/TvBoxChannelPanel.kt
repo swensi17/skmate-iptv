@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.FocusBar
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.PartText
 import tv.own.owntv.ui.stage.chosenFocusRing
@@ -115,8 +116,7 @@ object TvBoxDock {
     val Top: Dp = 36.mpx
     val Radius: Dp = 4.mpx
 
-    /** The picture's width on a screen [screenWidth] wide: all the room right of the list (and of the
-     *  categories, [inset], when they are open beside it). */
+    /** The picture's width on a screen [screenWidth] wide: all the room right of the list and of [inset] beside it. */
     // Never below zero: laid out for a frame at almost no width (a panel opening over the player), the
     // padding built from it went negative and Compose threw.
     fun width(screenWidth: Dp, inset: Dp = 0.mpx): Dp = (screenWidth - Left - inset - 36.mpx).coerceAtLeast(0.mpx)
@@ -125,13 +125,9 @@ object TvBoxDock {
 
 /**
  * How far the picture steps right of [TvBoxDock.Left], in design pixels. Three columns leave the programme its room.
- * With the categories open the programme is gone, and the picture takes what it left, right up to the list.
+ * The categories open over the list, so the picture never moves for them.
  */
-internal fun panelPictureShift(threeColumns: Boolean, categoriesOpen: Boolean): Int = when {
-    !threeColumns -> 0
-    categoriesOpen -> CATEGORIES_WIDTH + COLUMNS_LIST + LIST_TO_PICTURE - COLUMNS_LEFT
-    else -> COLUMNS_SHIFT
-}
+internal fun panelPictureShift(threeColumns: Boolean): Int = if (threeColumns) COLUMNS_SHIFT else 0
 
 /**
  * The row to stand on when the focused channel is not in [new]. The same list less a channel keeps the
@@ -177,15 +173,8 @@ fun TvBoxChannelPanel(
     onOpenCategories: (() -> Unit)? = null,
     /** Focus resting on a channel: show it in the picture above the guide (the channel list, not history). */
     onPreview: ((ChannelEntity) -> Unit)? = null,
-    /** Room on the left for the categories column; the panel moves right by it. */
-    inset: Dp = 0.mpx,
-    /** The categories column is open, or on its way: the picture takes the programme's room. */
-    categoriesOpen: Boolean = false,
     /** Held OK on a channel: its menu, as on the channels screen. */
     onChannelMenu: ((ChannelEntity) -> Unit)? = null,
-    /** The side menu's push: the panel is moved by it from outside; the picture's window narrows by it to stay
-     *  on screen, as the picture does. */
-    menuShift: Dp = 0.mpx,
     /** False while the categories beside it have focus: the panel shows, but takes no keys or focus. */
     active: Boolean = true,
     /** The picture is opening a channel: a spinner in the middle of the picture's window. */
@@ -357,14 +346,16 @@ fun TvBoxChannelPanel(
     // Back from the categories beside the guide: focus into the guide again, after the list has taken it.
     var sideRefocus by remember { mutableIntStateOf(0) }
     LaunchedEffect(active) {
-        if (active && sideFor != null) {
+        // A column of its own only stands beside the list, which has the focus back already.
+        val hadFocus = sideFor != null && (inSide || !threeColumns)
+        if (active && hadFocus) {
             delay(SIDE_REFOCUS_MS)
             sideRefocus++
         }
     }
     // The picture beside steps right and narrows while the guide is open (the shell moves the video the same way).
     // Three columns keep the picture's size whatever the guide does: a resize blanked the video for a moment.
-    val pictureShift = panelPictureShift(threeColumns, categoriesOpen).mpx
+    val pictureShift = panelPictureShift(threeColumns).mpx
     LaunchedEffect(threeColumns, pictureShift) {
         TvBoxPanels.threeColumns = threeColumns
         TvBoxPanels.pictureShift = pictureShift
@@ -377,28 +368,22 @@ fun TvBoxChannelPanel(
     )
     // As on the channels screen: with the remote in the programme the list steps back to its logos.
     val squeeze by androidx.compose.animation.core.animateDpAsState(
-        if (threeColumns && inSide) (ListWidth - PANEL_LOGOS.mpx).coerceAtLeast(0.mpx) else 0.mpx,
+        if (threeColumns && inSide) (PanelListWidth - PANEL_LOGOS.mpx).coerceAtLeast(0.mpx) else 0.mpx,
         androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.slideMs(tv.own.owntv.features.live.GUIDE_SLIDE_MS)),
         label = "panelListSqueeze",
     )
     val onAirFocus = remember { FocusRequester() }
     var bigPoster by remember { mutableStateOf<tv.own.owntv.core.metadata.ProgrammeArt?>(null) }
     // Three columns, as the viewers asked: the programme of the channel under the cursor stands beside the list.
-    // Categories open beside the list take the room: the programme column steps aside.
-    val besideCategories = inset > 1.mpx
-    LaunchedEffect(shown?.id, threeColumns, besideCategories) {
-        when {
-            threeColumns && besideCategories -> { sideFor = null; inSide = false }
-            threeColumns && !inSide -> shown?.let { sideFor = it }
-        }
+    LaunchedEffect(shown?.id, threeColumns) {
+        if (threeColumns && !inSide) shown?.let { sideFor = it }
     }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
         val screenW = maxWidth
         // Dark over everything but the picture's corner, which stays a clear window onto the video.
-        // The categories take their room from the list alone: the picture keeps its place and size.
-        val listW = (ListWidth - squeeze).coerceAtMost(TvBoxDock.Left + guideShift - LIST_TO_PICTURE.mpx - inset)
+        val listW = (PanelListWidth - squeeze).coerceAtMost(TvBoxDock.Left + guideShift - LIST_TO_PICTURE.mpx)
             .coerceAtLeast(0.mpx)
-        val dockW = TvBoxDock.width(screenW, menuShift + guideShift)
+        val dockW = TvBoxDock.width(screenW, guideShift)
         Box(
             Modifier.fillMaxSize()
                 // One shape with a hole, not a fill and a cleared window over it: no offscreen copy of the whole
@@ -435,7 +420,7 @@ fun TvBoxChannelPanel(
                 contentAlignment = Alignment.Center,
             ) { tv.own.owntv.ui.components.ChannelSpinner(currentId, sizeDp = 44) }
         }
-        Row(Modifier.fillMaxHeight().padding(start = inset.coerceAtLeast(0.mpx))) {
+        Row(Modifier.fillMaxHeight()) {
             // Channels.
             Column(
                 Modifier.width(listW).fillMaxHeight()
@@ -559,7 +544,7 @@ fun TvBoxChannelPanel(
         Box(
             Modifier.padding(
                 start = (TvBoxDock.Left + guideShift).coerceAtLeast(0.mpx),
-                top = TvBoxDock.Top + TvBoxDock.height(screenW, menuShift + guideShift) + 24.mpx,
+                top = TvBoxDock.Top + TvBoxDock.height(screenW, guideShift) + 24.mpx,
             )
                 .width(dockW).fillMaxHeight(),
         ) {
@@ -700,8 +685,8 @@ fun TvBoxChannelPanel(
             androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.slideMs(tv.own.owntv.features.live.GUIDE_SLIDE_MS)),
             label = "panelGuideCover",
         )
-        val sideStart = (inset + TvBoxDock.Left - SIDE_GAP.mpx - squeeze).coerceAtLeast(0.mpx)
-        val covered = (sideStart - inset).coerceAtLeast(0.mpx) * cover
+        val sideStart = (TvBoxDock.Left - SIDE_GAP.mpx - squeeze).coerceAtLeast(0.mpx)
+        val covered = sideStart * cover
         tv.own.owntv.features.live.LiveGuideSideHost(
             channel = sideFor,
             scheduleFor = scheduleFor,
@@ -745,8 +730,7 @@ fun TvBoxChannelPanel(
                     .width((guideShift - SIDE_GAP.mpx + squeeze).coerceAtLeast(0.mpx) + covered)
             } else {
                 // In the channels' place; the picture beside keeps its size.
-                Modifier.padding(start = inset.coerceAtLeast(0.mpx)).fillMaxHeight()
-                    .width(ListWidth)
+                Modifier.fillMaxHeight().width(PanelListWidth)
             },
         )
         // The poster over the whole screen, from OK on it; focus goes back to it when it closes.
@@ -1279,11 +1263,11 @@ private fun ChannelLine(
     ) {
     // The archive as on the channels screen: the blue tag in the row's top-right corner, the name stopping short of it.
     androidx.compose.foundation.layout.Box(modifier.fillMaxWidth()) {
+    if (focused) FocusBar(c.focus)
     Row(
         Modifier
             .fillMaxWidth()
             .height(rowHeight ?: tv.own.owntv.ui.stage.fittedRow(channelRowHeight()))
-            .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .chosenFocusRing(focused)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
@@ -1406,7 +1390,7 @@ private fun Bar(progress: Float, width: Dp, base: Color, thick: Boolean = false)
     )
 }
 
-private val ListWidth: Dp get() = if (TvBoxPanels.threeColumns) COLUMNS_LIST.mpx else screenListWidth().mpx
+internal val PanelListWidth: Dp get() = if (TvBoxPanels.threeColumns) COLUMNS_LIST.mpx else screenListWidth().mpx
 
 /**
  * The channels screen's list width in design pixels: the panel matches it, the widths the viewer set
@@ -1424,7 +1408,6 @@ private const val LIST_TO_PICTURE = SCREEN_PREVIEW_LEFT - SCREEN_LIST_WIDTH
 private const val COLUMNS_LIST = 500
 private const val COLUMNS_LEFT = 540
 private const val COLUMNS_SHIFT = 644
-internal const val CATEGORIES_WIDTH = 440
 private const val SCREEN_SPLIT_ROW = 1920 - 28 * 2 - 34
 
 /** The player panels' colours: dark glass in the dark theme, light glass in the light one. */

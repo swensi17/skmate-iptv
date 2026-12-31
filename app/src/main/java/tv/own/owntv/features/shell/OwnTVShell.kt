@@ -52,6 +52,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -100,6 +101,7 @@ import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
+import tv.own.owntv.features.shell.components.TvBoxPanels
 import tv.own.owntv.features.title.LocalTitleDoor
 import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.features.update.UpdateStatusToast
@@ -353,7 +355,6 @@ fun OwnTVShell(
     // TV-box look: the guide over the full-screen picture, opened from the player's tiles.
     var showGuideOverlay by remember { mutableStateOf(false) }
     // How far the categories column has pushed the channel panel and the picture right.
-    val panelInset = remember { androidx.compose.animation.core.Animatable(0.dp, androidx.compose.ui.unit.Dp.VectorConverter) }
     // How far the full-screen picture has moved into the channel panel's corner — read by the picture's
     // layout and by the panel's window, so both move in the same frame without recomposing anything.
     val playerDock = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -981,17 +982,15 @@ fun OwnTVShell(
         railIdleHidden -> tv.own.owntv.features.shell.components.RailState.HIDDEN
         else -> tv.own.owntv.features.shell.components.RailState.CAPSULE
     }
-    // The open TV-box menu's width, by which the screen moves right while it is open.
-    val menuPushTarget = if (TvBoxNav && railState == tv.own.owntv.features.shell.components.RailState.OPEN) {
-        tv.own.owntv.features.shell.components.tvBoxMenuWidth(navSize)
+    // The open TV-box menu lies over the screen's start: this much of it.
+    val menuWidth = if (TvBoxNav && railState == tv.own.owntv.features.shell.components.RailState.OPEN) {
+        tv.own.owntv.features.shell.components.TvBoxMenuWidth
     } else {
         0.dp
     }
     androidx.compose.runtime.SideEffect {
-        tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth = menuPushTarget
+        tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth = menuWidth
     }
-    // A function: read here, its value made the whole shell anew on every frame of the menu's way.
-    val menuPush = rememberMenuPush(menuPushTarget)
     // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
     // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
     val playlistLabel = when {
@@ -1196,6 +1195,10 @@ fun OwnTVShell(
         }
         if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE) homeVm.stopPreview()
     }
+    // Under Settings the channel may have to stop, and starts again by itself when the channels are back on top.
+    val underSettings = TvBoxNav && (selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS)
+    val isChannelHeld = underSettings && playerMode == PlayerMode.NONE && !channelPlays(here = false)
+    LaunchedEffect(isChannelHeld) { if (isChannelHeld) liveVm.holdPreview() }
 
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
         if (selectedSection == MainSection.HOME && playerMode == PlayerMode.NONE && (activeProfileId?.let { it >= 0 } == true)) {
@@ -1612,8 +1615,8 @@ fun OwnTVShell(
               // TV-box look: OK on a menu item opens that screen and the menu closes, focus in the screen —
               // also on the screen already open, which before only re-selected it and left the menu up.
               if (TvBoxNav && section != MainSection.SEARCH) {
-                  // Settings over the channels: the categories beside the list close with it, or the whole screen stays
-                  // pushed to the right and the clock and weather go off its edge.
+                  // Settings over the channels: the categories over the list close with it, or they are still
+                  // there on the way back.
                   if (section == MainSection.MORE || section == MainSection.SETTINGS) {
                       if (tv.own.owntv.features.shell.components.TvBoxPanels.besideOpen) tv.own.owntv.features.shell.components.TvBoxPanels.closeBeside++
                   }
@@ -1704,8 +1707,6 @@ fun OwnTVShell(
                                         tv.own.owntv.features.shell.components.railDockedReserve(navSize)
                                     } else 0.dp,
                                 )
-                                // TV-box style the open menu pushes the screen to the right, as one strip.
-                                .pushedFromStart(menuPush)
                                 // ◀ with nothing further left in the content goes back to the rail, however the
                                 // content was entered. The D-pad search alone missed it whenever the open rail
                                 // overlapped the content's left edge, which left Back as the only way out.
@@ -1722,9 +1723,9 @@ fun OwnTVShell(
                                 .focusGroup(),
                         ),
                 ) {
-                    // TV-box style the channels list is one screen that stays put: the settings sheet opens over it, and
-                    // the picture in its preview goes on playing, because it is the same screen and the same video
-                    // surface, not a copy built anew behind the sheet. Behind the sheet it is out of the remote's reach.
+                    // TV-box style the channels list is one screen that stays put: Settings open over it, and the
+                    // picture in its preview goes on playing, because it is the same screen and the same video
+                    // surface, not a copy built anew. Under Settings it is not drawn and out of the remote's reach.
                     val channelsHere = selectedSection == MainSection.LIVE_TV
                     if (TvBoxNav && (
                         (channelsHere && liveView != tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) ||
@@ -1734,6 +1735,7 @@ fun OwnTVShell(
                         Box(
                             Modifier
                                 .fillMaxSize()
+                                .drawnWhile(channelsHere, plays = channelPlays(here = false))
                                 .then(
                                     if (channelsHere) Modifier
                                     else androidx.compose.ui.Modifier.focusProperties { canFocus = false; onEnter = { cancelFocusChange() } }.focusGroup(),
@@ -1744,51 +1746,36 @@ fun OwnTVShell(
                                 onOpenGuide = { liveVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) },
                                 onEntryHook = { if (channelsHere) guideEntry = it },
                                 onChildFocused = { if (channelsHere) focusedLayer = ShellLayer.CONTENT },
-                                previewEnabled = playerMode == PlayerMode.NONE,
+                                previewEnabled = playerMode == PlayerMode.NONE && channelPlays(channelsHere),
                                 restoreFocus = channelsHere && restoreFocus,
                                 onRestored = { if (channelsHere) restoreFocus = false },
+                                menuOpen = channelsHere && menuWidth > 0.dp && playerMode != PlayerMode.FULLSCREEN,
+                                onMenuLeft = { menuTappedAway = true },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
                     }
-                    // More and Settings are one sheet over the channels screen: it slides in from the right edge and
-                    // back out the same way (a plain move when animations are off). It stays composed while it
-                    // leaves, so there is something to slide, and cannot take focus meanwhile.
+                    // More and Settings are pages over the channels screen: there and gone in the same frame.
                     val sheetOn = selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS
-                    androidx.compose.runtime.SideEffect {
-                        tv.own.owntv.features.shell.components.TvBoxPanels.settingsOpen = sheetOn
-                    }
-                    var sheetSection by remember { mutableStateOf(MainSection.MORE) }
-                    if (sheetOn) sheetSection = selectedSection
-                    val sheetProgress by androidx.compose.animation.core.animateFloatAsState(
-                        targetValue = if (sheetOn) 1f else 0f,
-                        animationSpec = androidx.compose.animation.core.tween(
-                            tv.own.owntv.ui.theme.MotionPrefs.dur(SheetSlideMs),
-                            easing = androidx.compose.animation.core.FastOutSlowInEasing,
-                        ),
-                        label = "settingsSheet",
-                    )
-                    if (sheetOn || sheetProgress > 0f) {
+                    if (sheetOn) {
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .slidOverEnd { 1f - sheetProgress }
-                                .graphicsLayer { alpha = sheetProgress.coerceIn(0f, 1f) }
-                                .then(if (sheetOn) Modifier else Modifier.focusProperties { canFocus = false })
                                 // ◀ the sheet's rows leave alone opens the side menu, as from any screen; found by a
                                 // focus search it landed behind the sheet, where nothing showed it.
-                                .onKeyEvent { e ->
-                                    if (TvBoxNav && sheetOn && e.towardsMenu) { focusRail(); true } else false
-                                },
+                                .onKeyEvent { e -> TvBoxNav && e.towardsMenu && run { focusRail(); true } },
                         ) {
                             tv.own.owntv.features.sdui.SduiHostBox(
-                                id = if (sheetSection == MainSection.SETTINGS) "settings" else null,
-                                values = mapOf("section.title" to sheetSection.name, "profile.name" to profileName),
+                                id = if (selectedSection == MainSection.SETTINGS) "settings" else null,
+                                values = mapOf("section.title" to selectedSection.name, "profile.name" to profileName),
                                 pageZone = "page",
                                 modifier = Modifier.fillMaxSize(),
                             ) {
-                            when (sheetSection) {
-                                MainSection.SETTINGS ->
+                            when (selectedSection) {
+                                MainSection.SETTINGS -> SettingsBesideList(
+                                    onStart = { settingsStart = it },
+                                    onList = { restoreFocus = true; onSelectSection(MainSection.MORE) },
+                                ) {
                                                     SettingsScreen(
                                                         themeMode = themeMode,
                                                         uiZoomPercent = uiZoomPercent,
@@ -1809,6 +1796,7 @@ fun OwnTVShell(
                                                             .onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }
                                                             .focusGroup(),
                                                     )
+                                }
                                 else ->
                                                     tv.own.owntv.features.more.MoreScreen(
                                                         profileName = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
@@ -1853,7 +1841,7 @@ fun OwnTVShell(
                         },
                         values = mapOf("section.title" to selectedSection.name, "profile.name" to profileName),
                         pageZone = "page",
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().standsAside(menuWidth),
                     ) {
                     when {
                         selectedSection == MainSection.HOME && homeDrawn != null -> tv.own.owntv.features.sdui.SduiHome(
@@ -2079,7 +2067,7 @@ fun OwnTVShell(
                 }
             }
           }
-            // Settings (and More, which opens it) is a sheet over the right side: the clock and the playlist pill would sit on its title.
+            // Settings, and More which opens it, take the whole screen: the clock would lie over their rows.
             if ((selectedSection != MainSection.SETTINGS && selectedSection != MainSection.MORE) || !tv.own.owntv.features.settings.SettingsAsSidePanel) {
             tv.own.owntv.features.shell.components.StageStatusCluster(
                 continuePill = continueTarget?.let { target ->
@@ -2130,9 +2118,8 @@ fun OwnTVShell(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        // Read at layout time: a padding here recomposed the whole screen on every
-                        // frame of the menu's slide, which is what made it stutter on slower TVs.
-                        .offset { androidx.compose.ui.unit.IntOffset(menuPush().roundToPx(), 0) }
+                        // The categories open with the menu take their own taps.
+                        .offset { IntOffset(maxOf(menuWidth, TvBoxPanels.besideWidth).roundToPx(), 0) }
                         .pointerInput(entry) {
                             detectTapGestures {
                                 menuTappedAway = true
@@ -2355,7 +2342,7 @@ fun OwnTVShell(
             // laid out at that size (a SurfaceView ignores layer scaling), and comes back when it closes.
             val docked = TvBoxNav && isFull && zapSource == MainSection.LIVE_TV && (showChannelList || showHistoryList)
             val videoDock = rememberVideoDock(
-                docked, docked && showCategoryBrowser, playerDock, panelInset, menuPush,
+                docked, playerDock,
             )
             val pictureAt = if (drmHere) tv.own.owntv.features.drm.rememberDrmPicture { drmBox } else videoDock
             // "Promote Preview": a Live channel playing on ExoPlayer renders the ExoPlayer surface — in BOTH
@@ -2743,7 +2730,6 @@ fun OwnTVShell(
                 // Left — the playing channel's own provider category.
                 if (showChannelList && isLiveChannel) {
                     if (TvBoxNav) {
-                      Box(Modifier.pushedFromStart(menuPush)) {
                       PanelEnter(fromX = -48f) {
                         TvBoxPlayerPanels(
                             liveVm = liveVm,
@@ -2755,20 +2741,16 @@ fun OwnTVShell(
                             railItems = browserRailItems,
                             railCounts = browserRailCounts,
                             categoriesOpen = showCategoryBrowser,
-                            inset = panelInset.value,
-                            // Read inside the panel: its window narrows with the menu, the shell stays as it is.
-                            menuShift = menuPush(),
-                            categoriesWidth = CategoriesColumnWidth,
+                            categoriesWidth = tv.own.owntv.features.shell.components.PanelListWidth,
                             dockProgress = { playerDock.value },
                             onClose = { showChannelList = false },
                             // The picture first comes back from its corner, then shrinks into the preview:
                             // both at once resized the video surface faster than some decoders follow.
                             // The menu opens where the viewer is: over the picture, which stays playing.
-                            // The same side menu as on the home screen: it slides in from the left and moves
-                            // the channels, the categories and the picture aside; nothing closes under it.
+                            // The same side menu as on the home screen: it slides in from the left over the
+                            // channels, the categories step out from under it; nothing closes or moves besides.
                             onOpenMenu = openPlayerMenu,
                         )
-                      }
                       }
                     } else if (showCategoryBrowser) {
                         // Second Left — every Live TV category (dark glass over the picture in the TV-box look).
@@ -3140,9 +3122,6 @@ internal const val TvBoxNav = true
 @Suppress("ktlint:standard:property-naming")
 private const val ExitBackWindowMs = 2_000L
 
-/** How long the Settings sheet takes to slide in and out. */
-private const val SheetSlideMs = 300
-
 /** From the clock's own margin of 64 to the media library's of 36. */
 private const val KINO_CLOCK_SHIFT = 28
 
@@ -3152,9 +3131,6 @@ private val FullShrinkMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smoo
 
 /** After leaving full screen for the app menu: long enough for the channels screen to take its focus first. */
 private val MenuAfterExitMs: Long get() = if (tv.own.owntv.ui.theme.DevicePerf.lite) 60L else 450L
-
-/** The categories column beside the player's channel panel. */
-internal val CategoriesColumnWidth = tv.own.owntv.features.shell.components.CATEGORIES_WIDTH.mpx
 
 /** The picture moving into the corner beside the channel panel, and back. */
 

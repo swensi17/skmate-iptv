@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -47,6 +46,7 @@ import tv.own.owntv.features.title.shownName
 import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StagePoster
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.stage.rememberAlongRow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -187,7 +187,7 @@ private fun <T> pickLine(
 ) {
     val place = shelf.place
     CompositionLocalProvider(LocalBringIntoViewSpec provides rememberAlongRow(frame.start, frame.end)) {
-        LazyRow(
+        StepRow(
             Modifier.over(frame.start, frame.end),
             state = place.state(row.key),
             contentPadding = PaddingValues(start = frame.start, end = frame.end),

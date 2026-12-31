@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Darstellung</string>
+    <string name="look_light">Leicht</string>
+    <string name="look_full">Voll</string>
+    <string name="look_now_light">Jetzt leicht</string>
+    <string name="look_now_full">Jetzt voll</string>
+    <string name="motion_auto_short">Kurz auf schwacher Box, aus bei Rucklern</string>
+</resources>

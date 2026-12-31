@@ -1331,7 +1331,6 @@
     <string name="settings_search_keywords_live_layout">layout live tv kanaler kategorier ark paneler scene</string>
     <string name="settings_panel_width_live_sheet">Kategoriark</string>
     <string name="settings_panel_width_live_sheet_hint">Hvor bredt kategorierne åbner over listen, når du trykker til venstre. Tæller ikke med i de 100 %%.</string>
-    <string name="settings_panel_width_summary_stage">Kategoriark <xliff:g id="sheet">%1$d</xliff:g> %% · Liste <xliff:g id="list">%2$d</xliff:g> %% · Forhåndsvisning <xliff:g id="preview">%3$d</xliff:g> %%</string>
     <string name="settings_live_opens_in">Live-tv åbner i</string>
     <string name="settings_live_opens_in_description">Åbn Live-tv med kanallisten eller guidegitteret. Knappen Guidevisning i Live-tv skifter det også.</string>
     <string name="settings_reminders">Programpåmindelser</string>

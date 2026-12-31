@@ -1,77 +1,44 @@
-@file:Suppress("MagicNumber", "MatchingDeclarationName", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongParameterList", "MagicNumber")
 
 package tv.own.owntv.features.title
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.min
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import kotlin.math.ceil
-import kotlin.math.roundToInt
-import tv.own.owntv.ui.theme.DevicePerf
-import tv.own.owntv.ui.theme.MotionPrefs
-
-/** How dense the page colour lies over a picture: [across] from the reading start to the end, [down] from top to bottom. */
-internal class Shade(val across: List<Pair<Float, Float>>, val down: List<Pair<Float, Float>>, private val corner: Float = 0f) {
-    /** At [x] and [y] of the picture, both 0..1: the two veils one over the other, and the one under the clock. */
-    fun at(x: Float, y: Float): Float = 1f - (1f - along(across, x)) * (1f - along(down, y)) * (1f - corner * along(ClockX, x) * along(ClockY, y))
-
-    private fun along(stops: List<Pair<Float, Float>>, place: Float): Float {
-        val after = stops.indexOfFirst { it.first >= place }
-        if (after <= 0) return if (after == 0) stops.first().second else stops.last().second
-        val (from, a) = stops[after - 1]
-        val (to, b) = stops[after]
-        return a + (b - a) * ((place - from) / (to - from))
-    }
-
-    companion object {
-        /** The words lie over the start of the picture; its foot goes into the page. */
-        val Wide = Shade(
-            across = listOf(0f to 1f, 0.2f to 0.86f, 0.5f to 0.64f, 0.75f to 0.3f, 1f to 0.1f),
-            down = listOf(0f to 0f, 0.5f to 0.05f, 0.8f to 0.6f, 1f to 1f),
-        )
-
-        /** The same under the shell's clock in the light theme: its dark digits were lost on a dark picture. */
-        val WideLight = Shade(Wide.across, Wide.down, corner = 0.85f)
-
-        /** Nothing but the foot of it is under words. */
-        val Tall = Shade(across = listOf(0f to 0f, 1f to 0f), down = listOf(0f to 0.1f, 0.45f to 0.1f, 1f to 1f))
-
-        /** Where the clock stands: full from here, gone a good way before. */
-        private val ClockX = listOf(0f to 0f, 0.4f to 0f, 0.5f to 0.15f, 0.64f to 0.85f, 0.74f to 1f, 1f to 1f)
-        private val ClockY = listOf(0f to 1f, 0.14f to 1f, 0.22f to 0.85f, 0.34f to 0.15f, 0.44f to 0f, 1f to 0f)
-    }
-}
+import tv.own.owntv.features.shell.components.VodPosterArt
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.StageRadii
+import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.pictureVeil
 
 /**
- * The picture behind a title, going into the [page] at its edges. The veil is one small image made once and stretched:
- * no layer of its own, no blur, one quad a frame. The picture comes in once, and at once on a weak device.
- * Without a [page] the picture itself goes thin there: the shell's light ground is no plain colour, and a plain veil
- * ended on it with a line. That takes a layer, drawn once for a picture that stands still. While [clip] runs the
- * picture gives way to it, under the same veil.
+ * The picture of a title going into the [page], see [Shade], or into whatever is under it without one. The page over it
+ * is one small picture that is ready when the theme has been seen once: no layer and nothing worked out in a frame.
+ * While [clip] runs the picture gives way to it, under the same shade.
  */
-@Suppress("FunctionNaming")
 @Composable
 internal fun TitleBackdrop(
     url: String?,
@@ -81,19 +48,22 @@ internal fun TitleBackdrop(
     clip: FilmTrailer? = null,
 ) {
     if (url.isNullOrBlank()) return
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val veil = remember(page, shade, rtl) { veil(page ?: Color.Black, shade, rtl) }
-    val context = LocalContext.current
-    val request = remember(url) {
-        val fade = if (DevicePerf.lite || !MotionPrefs.active) 0 else FADE_MS
-        ImageRequest.Builder(context).data(url).crossfade(fade).build()
+    if (page == null) {
+        val dense = pictureVeil(titlePageColor, StageColors.Body, LEAST_DENSE).alpha
+        BoxWithConstraints(modifier) { MeltedPicture(url, shade, dense, maxWidth / maxHeight, Modifier.fillMaxSize()) }
+        return
     }
+    val over by rememberSoftShade(shade, page)
     Box(
         // A clip grown past its black bands stays within the picture.
-        modifier.then(if (clip != null) Modifier.clipToBounds() else Modifier).then(if (page == null) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else Modifier).drawWithContent {
-            drawContent()
-            val whole = IntSize(ceil(size.width).toInt(), ceil(size.height).toInt())
-            drawImage(veil, dstSize = whole, blendMode = if (page == null) BlendMode.DstOut else BlendMode.SrcOver)
+        modifier.then(if (clip != null) Modifier.clipToBounds() else Modifier).drawWithContent {
+            val soft = over
+            if (soft == null) {
+                drawRect(page)
+            } else {
+                drawContent()
+                drawImage(soft, dstSize = IntSize(ceil(size.width).toInt(), ceil(size.height).toInt()))
+            }
         },
         contentAlignment = Alignment.Center,
     ) {
@@ -103,24 +73,88 @@ internal fun TitleBackdrop(
             val left = stillOver(clip)
             still = still.graphicsLayer { alpha = left() }
         }
-        AsyncImage(request, contentDescription = null, still, contentScale = ContentScale.Crop, alignment = FaceHigh)
+        AsyncImage(url, contentDescription = null, still, contentScale = ContentScale.Crop, alignment = FaceHigh)
     }
 }
 
-private fun veil(page: Color, shade: Shade, rtl: Boolean): ImageBitmap {
-    val rgb = page.toArgb() and RGB
-    val pixels = IntArray(VEIL_W * VEIL_H) { i ->
-        val x = (i % VEIL_W) / (VEIL_W - 1f)
-        val alpha = shade.at(if (rtl) 1f - x else x, (i / VEIL_W) / (VEIL_H - 1f))
-        ((alpha * OPAQUE).roundToInt() shl ALPHA_SHIFT) or rgb
-    }
-    return Bitmap.createBitmap(pixels, VEIL_W, VEIL_H, Bitmap.Config.ARGB_8888).asImageBitmap()
+/** At the top end of the page, [across] wide, and up with it as it scrolls. */
+@Composable
+internal fun BoxScope.BackdropBehind(
+    url: String?,
+    page: Color,
+    list: LazyListState,
+    across: Dp,
+    shade: Shade = Shade.Wide,
+    clip: FilmTrailer? = null,
+) = TitleBackdrop(
+    url, page, shade,
+    Modifier.align(Alignment.TopEnd).width(across).aspectRatio(PICTURE_RATIO).goesWith(list),
+    clip,
+)
+
+/** What a film's page has behind it or, in the light look, in its corner. */
+@Composable
+internal fun BoxScope.PageBehind(
+    ui: TitleUi,
+    page: Color,
+    list: LazyListState,
+    across: Dp,
+    small: SmallPicture?,
+    clip: FilmTrailer?,
+) = if (small != null) {
+    TitlePicture(ui, series = false, small, Modifier.goesWith(list), clip)
+} else {
+    BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, Shade.Film, clip)
 }
 
-private val FaceHigh = BiasAlignment(0f, -0.4f)
-private const val FADE_MS = 200
-private const val VEIL_W = 128
-private const val VEIL_H = 72
-private const val RGB = 0xFFFFFF
-private const val OPAQUE = 255
-private const val ALPHA_SHIFT = 24
+/** Up with the head of the page as it scrolls, and not drawn at all once the head is gone. */
+private fun Modifier.goesWith(list: LazyListState) = graphicsLayer {
+    val isNear = list.firstVisibleItemIndex == 0
+    alpha = if (isNear) 1f else 0f
+    translationY = if (isNear) -list.firstVisibleItemScrollOffset.toFloat() else 0f
+}
+
+/**
+ * The light look's picture: a small one in the top end corner with no words on it, its side to them going into the
+ * page. A title without a picture has its poster there, once it is known that no picture comes; one without a poster
+ * has nothing.
+ */
+@Composable
+internal fun BoxScope.TitlePicture(
+    ui: TitleUi,
+    series: Boolean,
+    place: SmallPicture,
+    modifier: Modifier = Modifier,
+    clip: FilmTrailer? = null,
+) {
+    val at = Modifier.align(Alignment.TopEnd).padding(top = place.edge, end = place.edge).then(modifier)
+    val round = RoundedCornerShape(StageRadii.Poster)
+    if (!ui.backdrop.isNullOrBlank()) {
+        TitleBackdrop(
+            ui.backdrop, titlePageColor, Shade.Side, at.size(place.wide, place.wide / PICTURE_RATIO).clip(round), clip,
+        )
+    } else if (!ui.waits && !ui.poster.isNullOrBlank()) {
+        Box(at.size(place.poster, place.poster * POSTER_TALL).clip(round)) {
+            VodPosterArt(ui.poster, if (series) OwnTVIcon.SERIES else OwnTVIcon.MOVIES)
+        }
+    }
+}
+
+/** Where the small picture stands on a page [across] wide: as drawn, and less when the interface is enlarged. */
+internal class SmallPicture(across: Dp) {
+    val edge: Dp = min(EDGE.mpx, across * (EDGE / DESIGN))
+    val wide: Dp = min(WIDE.mpx, across * (WIDE / DESIGN))
+    val poster: Dp = wide * (POSTER / WIDE)
+
+    /** Where the words beside it end, from the start of the page. */
+    val words: Dp = across - edge - wide - min(GAP.mpx, across * (GAP / DESIGN))
+
+    private companion object {
+        /** The page as wide as it is at the usual size of the interface. */
+        const val DESIGN = 1728f
+        const val EDGE = 96f
+        const val WIDE = 640f
+        const val POSTER = 240f
+        const val GAP = 48f
+    }
+}

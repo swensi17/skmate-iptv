@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -29,18 +29,27 @@ import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.LocalInkFocus
 import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.mpx
 
-/** The top of a show's page, over its seasons: smaller than a film's, so that the first episodes are on the same screen. */
+/**
+ * The top of a show's page, over its seasons: smaller than a film's, so that the first episodes are on the same screen.
+ * In the light look the picture is a small one in the corner, and the poster before the words is left out.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SeriesHead(ui: TitleUi, seasons: Int, screenW: Dp, onHeight: (Int) -> Unit, buttons: @Composable () -> Unit) {
+internal fun BoxScope.SeriesHead(ui: TitleUi, seasons: Int, screenW: Dp, onHeight: (Int) -> Unit, buttons: @Composable () -> Unit) {
     val edge = screenW * EDGE
     val poster = min(POSTER.mpx, screenW * POSTER_ACROSS)
-    Box(Modifier.padding(start = edge, top = TOP.mpx)) { TitlePoster(ui.poster, series = true, poster) }
+    val small = if (DevicePerf.lite) SmallPicture(screenW) else null
+    if (small != null) {
+        TitlePicture(ui, series = true, small)
+    } else {
+        Box(Modifier.padding(start = edge, top = TOP.mpx)) { TitlePoster(ui.poster, series = true, poster) }
+    }
+    val start = if (small != null) edge else edge + poster + GAP.mpx
     Column(
-        Modifier.padding(start = edge + poster + GAP.mpx, top = TOP.mpx).width(screenW * WORDS_ACROSS)
+        Modifier.padding(start = start, top = TOP.mpx).width(if (small != null) small.words - edge else screenW * WORDS_ACROSS)
             .onSizeChanged { onHeight(it.height) }.heightIn(min = poster * POSTER_TALL),
         // The buttons at the poster's foot, the words right over them: what TMDB adds grows upwards.
         verticalArrangement = Arrangement.Bottom,
@@ -63,12 +72,15 @@ internal fun SeriesHead(ui: TitleUi, seasons: Int, screenW: Dp, onHeight: (Int) 
     }
 }
 
-/** The picture behind it; it does not move, only the episodes do. */
+/** The picture behind it, ending over the seasons; it does not move, only the episodes do. The light look has none. */
 @Composable
-internal fun BoxScope.SeriesBackdrop(url: String?, screenW: Dp) = TitleBackdrop(
-    url, page = null, if (LocalStagePalette.current.isLight) Shade.WideLight else Shade.Wide,
-    Modifier.align(Alignment.TopEnd).width(screenW * PICTURE_WIDTH).aspectRatio(PICTURE_RATIO),
-)
+internal fun BoxScope.SeriesBackdrop(url: String?, screenW: Dp) {
+    if (DevicePerf.lite) return
+    val across = screenW * PICTURE_WIDTH
+    TitleBackdrop(
+        url, page = null, Shade.Show, Modifier.align(Alignment.TopEnd).size(across, min(across / PICTURE_RATIO, SEASONS.mpx)),
+    )
+}
 
 /** The buttons that come with TMDB, and so stand last: the ones before them keep their places. */
 @Immutable
@@ -98,6 +110,9 @@ private const val WORDS_ACROSS = 1080f / 1920
 private const val POSTER = 253
 private const val POSTER_ACROSS = 253f / 1920
 private const val TOP = 104
+
+/** No season stands higher. */
+private const val SEASONS = 496
 private const val GAP = 40
 private const val NAME = 56
 private const val BUTTON = 60

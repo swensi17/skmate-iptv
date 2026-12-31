@@ -35,8 +35,10 @@ import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.dockFor
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.settings.label
 import tv.own.owntv.features.title.rememberTrailerAble
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.isGrey
@@ -58,6 +60,10 @@ internal fun AppearanceSettings(vm: SettingsViewModel, nav: MobileNav) {
         MobileRow(stringResource(R.string.tel_rows), { nav.open(MobileRoute.Rows) }, icon = OwnTVIcon.LIST) { MobileChevron() }
         LanguageRow()
         MobileRow(stringResource(R.string.mobile_bar), { nav.open(MobileRoute.Bar) }, icon = OwnTVIcon.TILES) { MobileChevron() }
+        PickRow(
+            OwnTVIcon.LAYERS, stringResource(R.string.look_title), DevicePerf.look, DevicePerf.Look.entries,
+            { stringResource(it.label) }, onPick = DevicePerf::pick,
+        )
         MobileRow(stringResource(R.string.mobile_motion), { nav.open(MobileRoute.Motion) }, icon = OwnTVIcon.MOTION) { MobileChevron() }
         val window = LocalConfiguration.current
         if (dockFor(window.screenWidthDp.toFloat(), window.screenHeightDp.toFloat()) != Dock.NONE) {

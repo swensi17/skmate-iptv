@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -41,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -93,9 +93,12 @@ import tv.own.owntv.features.kino.openTrailer
 import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.features.shell.components.MediaDetailsUi
 import tv.own.owntv.features.shell.components.posterAbout
+import tv.own.owntv.features.title.MeltedPicture
+import tv.own.owntv.features.title.Shade
 import tv.own.owntv.features.title.nameOver
 import tv.own.owntv.features.title.shownName
 import tv.own.owntv.features.title.shownYear
+import tv.own.owntv.features.title.titlePageColor
 import tv.own.owntv.player.HeroPreviewEngine
 import tv.own.owntv.ui.components.BrandLockup
 import tv.own.owntv.ui.components.FilmFace
@@ -111,11 +114,14 @@ import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageStill
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTag
-import tv.own.owntv.ui.stage.backdropLeftWash
+import tv.own.owntv.ui.stage.StepRow
+import tv.own.owntv.ui.theme.DevicePerf
+import tv.own.owntv.ui.theme.LEAST_BACKDROP_VEIL
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.dissolveEdges
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.theme.overPicture
+import tv.own.owntv.ui.theme.pictureVeil
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.stageTone
@@ -729,34 +735,32 @@ private fun trendingBackdrop(item: TrendingHomeItem): String? =
 private fun ratingText(rating: Double): String = String.format(Locale.getDefault(), "%.1f", rating)
 
 /**
- * `.fadeimg` behind the hero: right-aligned, 1500 of the 1920 width at 16:9, dissolving into the page on
- * its left (34%) and bottom (38%), with the 70% → 0 wash across its left 60% so the title always reads.
- * Folded, it is 560 high at 55%, without the wash.
+ * The picture behind the hero, at the end of the page and as wide as 1500 of its 1920, going into the page at its start
+ * and its foot. [folded], the rows go on over it, and it is thin enough for their quieter words. The light look has
+ * none.
  */
 @Composable
 private fun TrendingBackdrop(item: TrendingHomeItem, folded: Boolean, modifier: Modifier = Modifier) {
+    if (DevicePerf.lite) return
     val url = trendingBackdrop(item) ?: return
     BoxWithConstraints(modifier.fillMaxWidth(1500f / 1920f)) {
-        val height = maxWidth * (if (folded) 560f else 844f) / 1500f
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(height)
-                .alpha(if (folded) 0.55f else 1f)
-                .dissolveEdges(start = 0.34f, bottom = 0.38f),
-        ) {
-            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            if (!folded) {
-                Box(Modifier.fillMaxSize().backdropLeftWash(0f to 0.70f, 0.30f to 0.35f, 0.60f to 0f, 1f to 0f))
-            }
-        }
+        val height = if (folded) maxWidth * (560f / 1500f) else minOf(maxWidth * (844f / 1500f), HeroHeight)
+        MeltedPicture(
+            url, Shade.Wide, heroVeil(folded).alpha, maxWidth / height,
+            Modifier.fillMaxWidth().height(height), focus = BiasAlignment(0f, 0f),
+        )
     }
 }
+
+/** What the picture behind the hero is seen through: thick enough for the words on it, see [pictureVeil]. */
+@Composable
+private fun heroVeil(folded: Boolean): Color =
+    pictureVeil(titlePageColor, if (folded) StageColors.Muted else StageColors.Body, LEAST_BACKDROP_VEIL)
 
 /** "↗ #3 in Trending · Movies": 18/700 in the accent. */
 @Composable
 private fun TrendingEyebrow(item: TrendingHomeItem, withTag: Boolean) {
-    val accent = stageAccent.accent
+    val accent = stageAccent.accent.overPicture(heroVeil(folded = false))
     Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
         OwnTVIcon(OwnTVIcon.TREND, tint = accent, modifier = Modifier.size(18.mpx))
         Text(
@@ -1092,7 +1096,7 @@ private fun KeepWatchingRow(
     val h = if (big) 216 else 189
     Column(modifier) {
         HomeRowHeader(title, small = if (big) null else items.size.toString(), start = start, big = big)
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy((if (big) 24 else 20).mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),
@@ -1229,7 +1233,7 @@ private fun ContinuePosterRow(
 ) {
     Column(modifier) {
         HomeRowHeader(title, small = items.size.toString(), start = start)
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),
@@ -1272,7 +1276,7 @@ private fun <T> FavoritePosterRow(
 ) {
     Column(modifier) {
         HomeRowHeader(title, small = items.size.toString(), start = start)
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),
@@ -1316,7 +1320,7 @@ private fun TrendingPosterRow(
     Column {
         HomeRowHeader(title, small = null, start = start)
         Spacer(Modifier.height(headerGap))
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),

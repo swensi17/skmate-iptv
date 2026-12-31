@@ -1330,7 +1330,6 @@
     <string name="settings_search_keywords_live_layout">düzen canlı tv kanallar kategoriler panel paneller sahne</string>
     <string name="settings_panel_width_live_sheet">Kategori paneli</string>
     <string name="settings_panel_width_live_sheet_hint">Sola basınca kategorilerin listenin üzerinde ne kadar geniş açılacağı. %%100’e dahil değildir.</string>
-    <string name="settings_panel_width_summary_stage">Kategori paneli %%<xliff:g id="sheet">%1$d</xliff:g> · Liste %%<xliff:g id="list">%2$d</xliff:g> · Önizleme %%<xliff:g id="preview">%3$d</xliff:g></string>
     <string name="settings_live_opens_in">Canlı TV açılış görünümü</string>
     <string name="settings_live_opens_in_description">Canlı TV kanal listesiyle ya da rehber ızgarasıyla açılsın. Rehber görünümü düğmesi de bunu değiştirir.</string>
     <string name="settings_reminders">Program hatırlatıcıları</string>
@@ -1714,7 +1713,6 @@
     <string name="about_disclaimer_title">Sorumluluk reddi</string>
     <string name="about_disclaimer">Uygulamanın kendi kanalları veya içeriği yoktur: kaynaklarınızı kendiniz eklersiniz.</string>
     <string name="settings_motion_auto">Cihaza uyarla</string>
-    <string name="settings_motion_auto_desc">Zayıf bir kutuda veya kareler düştüğünde animasyonlar kendiliğinden kapanır; iyi bir cihazda açık kalır</string>
     <string name="settings_motion_auto_off_now">Zayıf cihaz, animasyonlar kapalı</string>
     <string name="settings_player_clock">Videonun üzerinde saat</string>
     <string name="settings_player_clock_description">Ekranın köşesinde saat</string>

@@ -341,9 +341,9 @@ internal fun TvBoxRecentRow(
     }
 }
 
-/** A card's growth follows the Animations switch and is short on a weak box, as every moving layer. */
+/** A card's growth follows the Animations switch and stands still on a weak box: it changes the card's size. */
 private fun recentGrowSpec() = androidx.compose.animation.core.tween<Float>(
-    tv.own.owntv.ui.theme.MotionPrefs.layerMs(RECENT_GROW_MS),
+    tv.own.owntv.ui.theme.MotionPrefs.dur(RECENT_GROW_MS),
 )
 
 private const val RECENT_GROW_MS = 170

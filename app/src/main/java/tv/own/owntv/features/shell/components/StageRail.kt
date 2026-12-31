@@ -62,14 +62,16 @@ import tv.own.owntv.core.settings.SettingsRepository.NavLength
 import tv.own.owntv.core.settings.SettingsRepository.NavSize
 import tv.own.owntv.features.sdui.sduiZoneMove
 import tv.own.owntv.features.sdui.sduiZonePaint
+import tv.own.owntv.features.shell.keepsTaps
 import tv.own.owntv.features.shell.overMiniPlayer
+import tv.own.owntv.features.shell.panelEndLine
+import tv.own.owntv.features.shell.railAlpha
 import tv.own.owntv.ui.components.BrandMark
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.Wordmark
 import tv.own.owntv.ui.components.rememberAppliedIcon
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
-import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.stageGlass
@@ -117,9 +119,8 @@ private val NavSize.openWidth get() = when (this) {
 
 /** The space a docked rail takes from the content, from the screen edge: 28 + 84 capsule, 24 + width with names. */
 
-/** How far the TV-box menu pushes the screen to the right while it is open. */
-@Suppress("UNUSED_PARAMETER")
-fun tvBoxMenuWidth(size: NavSize) = 84.mpx
+/** How much of the screen's start the open TV-box menu lies over; the categories under it keep that much empty. */
+val TvBoxMenuWidth: androidx.compose.ui.unit.Dp get() = 84.mpx
 
 fun railDockedReserve(size: NavSize) =
     if (size == NavSize.COMPACT) (28 + 84 + 16).mpx else (24 + size.openWidth + 16).mpx
@@ -165,9 +166,8 @@ fun StageRail(
 ) {
     // TV-box style: called up with ◀, the menu always opens with its names, on a sheet of its own.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
-    // TV-box style the menu is icons only, on a full-height strip of its own (see [tvBoxStrip]).
+    // TV-box style the menu is icons only, on a full-height strip of its own over the screen.
     val open = (state == RailState.OPEN || state == RailState.PINNED) && size != NavSize.COMPACT && !tvBox
-    val tvBoxStrip = tvBox && state == RailState.OPEN
     val counts = size >= NavSize.WIDE
     val details = size == NavSize.EXTRA_WIDE
     val full = length == NavLength.FULL
@@ -191,11 +191,16 @@ fun StageRail(
         StageRailOrder.filter { it == MainSection.SEARCH || it in visibleSections } + MainSection.MORE
     }
 
-    // Slide in from the edge (320 ms, or a snap with animations off): the capsule when it leaves
+    // Slide in from the edge (a snap with animations off): the capsule when it leaves
     // HIDDEN, the open rail each time it opens.
-    val slide = remember { Animatable(0f) }
-    // Weak TVs show the menu in a few frames instead of twenty: at their frame rate a long slide is a stutter.
-    val slideSpec: androidx.compose.animation.core.AnimationSpec<Float> = if (tv.own.owntv.ui.theme.MotionPrefs.smoothMenu) androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.ms(300), easing = androidx.compose.animation.core.FastOutSlowInEasing) else androidx.compose.animation.core.snap()
+    val slide = remember { Animatable(if (state == RailState.HIDDEN) -1f else 0f) }
+    // Only the strip moves, over a screen that stands still: a weak box has no more than one layer to shift.
+    val slideMs = tv.own.owntv.ui.theme.MotionPrefs.layerMs(RAIL_SLIDE_MS)
+    val slideSpec: androidx.compose.animation.core.AnimationSpec<Float> = if (slideMs > 0) {
+        androidx.compose.animation.core.tween(slideMs, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    } else {
+        androidx.compose.animation.core.snap()
+    }
     LaunchedEffect(open, state == RailState.HIDDEN) {
         val target = if (state == RailState.HIDDEN) -1f else 0f
         if (open) slide.snapTo(-1f)
@@ -204,7 +209,7 @@ fun StageRail(
 
     androidx.compose.runtime.CompositionLocalProvider(tv.own.owntv.ui.stage.LocalWhiteFocus provides tvBox) {
     Box(modifier.fillMaxSize()) {
-        // TV-box style the menu pushes the screen aside instead of dimming it.
+        // TV-box style the menu lies over the screen, which is neither moved nor dimmed.
         if (state == RailState.OPEN && open && !tvBox) {
             Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim))
         }
@@ -217,18 +222,18 @@ fun StageRail(
                 .align(Alignment.CenterStart)
                 .sduiZoneMove("menu")
                 .offset(x = edge)
-                .then(if (tvBoxStrip) Modifier.fillMaxHeight() else if (full) Modifier.padding(vertical = 24.mpx).fillMaxHeight() else Modifier)
+                .then(if (tvBox) Modifier.fillMaxHeight() else if (full) Modifier.padding(vertical = 24.mpx).fillMaxHeight() else Modifier)
                 .width(width)
                 .graphicsLayer {
                     val travel = (width + edge).toPx()
                     // Without animations the menu is in place in the frame it opens: the snap below runs an effect
-                    // later, and that frame showed the screen already moved with an empty dark strip beside it.
-                    val snapped = !tv.own.owntv.ui.theme.MotionPrefs.smoothMenu && state != RailState.HIDDEN
+                    // later, and that frame showed no menu at all.
+                    val snapped = slideMs == 0 && state != RailState.HIDDEN
                     val at = if (snapped) 0f else slide.value
                     translationX = at * travel * (if (rtl) -1f else 1f)
                     // Fades as it slides out, so its shadow never lingers at the edge once hidden. Read here,
                     // at draw time: as a plain alpha it recomposed the whole rail on every frame of the slide.
-                    alpha = if (state == RailState.HIDDEN) (1f + slide.value).coerceIn(0f, 1f) else 1f
+                    alpha = railAlpha(state == RailState.HIDDEN, slide.value, fades = !tvBox)
                 }
                 .onFocusChanged {
                     // Every entry from the content lands on the selected section, not on whatever item
@@ -276,22 +281,12 @@ fun StageRail(
                 // Collapsed, the rail is icons alone over the page: no capsule behind them.
                 .then(
                     when {
-                        // Flush with the screen's edge, full height, only its outer corners softly rounded.
-                        tvBoxStrip && TvBoxPanels.besideOpen -> run {
-                            val line = StageColors.Ink.copy(alpha = 0.10f)
+                        // Square and opaque, flush with the edge: what is under it neither shows nor takes a tap.
+                        tvBox ->
                             Modifier
-                            .background(if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) tv.own.owntv.features.shell.components.TvBoxPanelLight else TvBoxMenuFill)
-                            .drawBehind {
-                                val w = 1.mpx.toPx()
-                                val box = drawContext.size
-                                drawRect(line, topLeft = androidx.compose.ui.geometry.Offset(box.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, box.height))
-                            }
-                        }
-                        // Square, flush with the edge: no dark corners top and bottom.
-                        tvBoxStrip -> Modifier.background(
-                            if (LocalStagePalette.current.isLight) TvBoxPanelLight else TvBoxMenuFill,
-                        )
-                            .drawBehind { drawRect(androidx.compose.ui.graphics.Color(0x14000000), topLeft = androidx.compose.ui.geometry.Offset(drawContext.size.width - 1.mpx.toPx(), 0f), size = androidx.compose.ui.geometry.Size(1.mpx.toPx(), drawContext.size.height)) }
+                            .background(if (LocalStagePalette.current.isLight) TvBoxPanelLight else TvBoxMenuFill)
+                            .panelEndLine(StageColors.Ink)
+                            .keepsTaps()
                         open -> Modifier.stageGlass(4.mpx, overContent = true)
                         else -> Modifier
                     },
@@ -299,7 +294,7 @@ fun StageRail(
                 .sduiZonePaint("menu")
                 .padding(
                     horizontal = if (open) 16.mpx else 0.mpx,
-                    vertical = if (tvBoxStrip) 48.mpx else if (open) 22.mpx else 16.mpx,
+                    vertical = if (tvBox) 48.mpx else if (open) 22.mpx else 16.mpx,
                 ),
             horizontalAlignment = if (open) Alignment.Start else Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.mpx),
@@ -384,7 +379,7 @@ private val MainSection.stageIcon: OwnTVIcon
         MainSection.MORE, MainSection.SETTINGS -> OwnTVIcon.TILES
     }
 
-/** `.edge`: 7 × 150 at the screen edge, accent, glowing 22 px at 80% and 60 px at 35%, 90% opaque. */
+/** `.edge`: 7 × 150 at the screen edge, accent, 90% opaque. */
 @Composable
 private fun RailEdgeGlow(modifier: Modifier) {
     val accent = stageAccent.accent
@@ -394,8 +389,6 @@ private fun RailEdgeGlow(modifier: Modifier) {
             .alpha(0.9f)
             .drawBehind {
                 val r = 7.mpx.toPx()
-                drawBoxShadow(accent.copy(alpha = 0.35f), 60.mpx.toPx(), r)
-                drawBoxShadow(accent.copy(alpha = 0.8f), 22.mpx.toPx(), r)
                 // border-radius: 0 7 7 0 — square against the screen edge, round on the inside.
                 drawRoundRect(accent, cornerRadius = CornerRadius(r))
                 drawRect(accent, size = size.copy(width = size.width / 2f))
@@ -590,14 +583,14 @@ private val TvBoxRailOrder = listOf(
 object TvBoxPanels {
     var besideOpen by androidx.compose.runtime.mutableStateOf(false)
 
-    /** The settings sheet is over the screen: the channels screen's picture steps out to the left of it. */
-    var settingsOpen by androidx.compose.runtime.mutableStateOf(false)
-
-    /** How wide the settings sheet is on this screen: the docked mini player keeps to the left of it. */
+    /** How wide a settings page is: the whole screen, so the docked mini player steps out of sight. */
     var sheetWidth by androidx.compose.runtime.mutableStateOf(712.mpx)
 
-    /** How far the open side menu pushes the screen right now; 0 while it is closed. */
+    /** How much of the screen's start the open side menu covers; 0 while it is closed. */
     var menuWidth by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.Dp(0f))
+
+    /** How wide the categories stand open over the channels screen; 0 while they are closed. */
+    var besideWidth by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.Dp(0f))
 
     /** The player's channel panel in three columns (a setting); off, it is laid out as the channels screen. */
     var threeColumns by androidx.compose.runtime.mutableStateOf(false)
@@ -620,6 +613,9 @@ object TvBoxPanels {
 
 /** The light side panels: the soft grey the screen's backdrop shows beside them. */
 val TvBoxPanelLight = androidx.compose.ui.graphics.Color(0xFFEFF2F5)
+
+/** The menu slides out for this long, and the categories with it. */
+internal const val RAIL_SLIDE_MS = 160
 
 /** The rail pulls focus onto its selected item at most this often (see the entry in [StageRail]). */
 private const val ENTRY_PULL_GAP_MS = 300L

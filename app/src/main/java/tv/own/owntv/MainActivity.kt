@@ -85,10 +85,15 @@ open class MainActivity : ComponentActivity() {
         return tv.own.owntv.features.touch.TouchNav.takes(event) || super.dispatchTouchEvent(event)
     }
 
+    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean {
+        tv.own.owntv.features.touch.TouchNav.onCursor(event.source, event.getToolType(0))
+        return super.dispatchGenericMotionEvent(event)
+    }
+
     /** Esc on a keyboard and Exit on a remote are Back (see [exitAsBack]). */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        tv.own.owntv.ui.theme.MotionPrefs.onInput()
+        tv.own.owntv.ui.theme.MotionPrefs.onInput(isHeld = event.repeatCount > 0 && event.keyCode in PACED_KEYS)
         if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
         viewerFirst.touched()
         tv.own.owntv.features.touch.TouchNav.onKey(event)
@@ -217,9 +222,6 @@ open class MainActivity : ComponentActivity() {
             }
             return null
         }
-
-        /** The fade between the top-level screens (the profile gate and the app). */
-        private const val ScreenFadeMs = 320
 
         /** "Who's watching?" among the screens; the ones before it make a profile. */
         private const val SCREEN_GATE = 4
@@ -778,9 +780,8 @@ open class MainActivity : ComponentActivity() {
                         androidx.compose.runtime.SideEffect { wizardOpen = screen in 1..3 }
                         androidx.compose.animation.Crossfade(
                             screen,
-                            animationSpec = androidx.compose.animation.core.tween(
-                                tv.own.owntv.ui.theme.MotionPrefs.layerMs(ScreenFadeMs),
-                            ),
+                            // Two whole screens one through the other cost too much: the next is there at once.
+                            animationSpec = androidx.compose.animation.core.snap(),
                             label = "screen",
                         ) { shown ->
                         when {

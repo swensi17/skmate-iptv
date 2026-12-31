@@ -77,15 +77,4 @@ class TitleUiTest {
         assertEquals("Z", initials("zendaya"))
         assertEquals("", initials(""))
     }
-
-    @Test
-    fun `the veil is whole at the start and at the foot and thin over the picture`() {
-        assertEquals(1f, Shade.Wide.at(0f, 0.3f), 0.001f)
-        assertEquals(1f, Shade.Wide.at(0.9f, 1f), 0.001f)
-        assertTrue(Shade.Wide.at(0.9f, 0.2f) < 0.3f)
-        assertTrue(Shade.Tall.at(0.1f, 0.2f) < 0.2f)
-        // The clock's corner is covered in the light theme, the middle of the picture is as it was.
-        assertTrue(Shade.WideLight.at(0.8f, 0.1f) > 0.85f)
-        assertEquals(Shade.Wide.at(0.8f, 0.5f), Shade.WideLight.at(0.8f, 0.5f), 0.001f)
-    }
 }

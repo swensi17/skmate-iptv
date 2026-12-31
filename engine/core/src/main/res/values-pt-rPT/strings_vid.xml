@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_title">Aspeto da interface</string>
+    <string name="look_light">Leve</string>
+    <string name="look_full">Completo</string>
+    <string name="look_now_light">Agora leve</string>
+    <string name="look_now_full">Agora completo</string>
+    <string name="motion_auto_short">Curtas numa box lenta, desligadas se houver soluços</string>
+</resources>

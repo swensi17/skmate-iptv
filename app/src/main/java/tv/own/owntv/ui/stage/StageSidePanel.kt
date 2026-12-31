@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -44,8 +42,11 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.flow.first
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.panelFadeIn
+import tv.own.owntv.ui.theme.panelFadeOut
 import tv.own.owntv.ui.theme.stageText
 
 /**
@@ -80,7 +81,7 @@ fun StageSidePanel(
             while (parent != null && parent !is DialogWindowProvider) parent = parent.parent
             (parent as? DialogWindowProvider)?.window?.setWindowAnimations(0)
         }
-        val scrim by animateFloatAsState(if (shown.targetState) 1f else 0f, tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs)), label = "panelScrim")
+        val scrim by animateFloatAsState(if (shown.targetState) 1f else 0f, scrimSpec(), label = "panelScrim")
         Box(
             Modifier
                 .fillMaxSize()
@@ -101,8 +102,8 @@ fun StageSidePanel(
         ) {
             AnimatedVisibility(
                 visibleState = shown,
-                enter = slideInHorizontally(tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs))) { it } + fadeIn(tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs))),
-                exit = slideOutHorizontally(tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs))) { it } + fadeOut(tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs))),
+                enter = slideInHorizontally(tween(MotionPrefs.layerMs(PANEL_MS))) { it } + panelFadeIn(PANEL_MS),
+                exit = slideOutHorizontally(tween(MotionPrefs.layerMs(PANEL_MS))) { it } + panelFadeOut(PANEL_MS),
             ) {
                 Column(
                     Modifier
@@ -141,7 +142,9 @@ private fun sidePanelHeader(title: String, subtitle: String?) {
     }
 }
 
-private const val PanelMs = 240
+private const val PANEL_MS = 180
+
+private fun scrimSpec() = tween<Float>(MotionPrefs.dur(PANEL_MS))
 
 /** Where text starts in a side panel, title and rows alike: the settings sheet's inset. */
 const val SIDE_PANEL_INSET = 30

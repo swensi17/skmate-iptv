@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -39,6 +38,7 @@ import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.title.MorePlace
 import tv.own.owntv.features.title.MoreUi
 import tv.own.owntv.features.title.TitleUi
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -121,7 +121,7 @@ internal fun NearStrip(said: KinoSaid, place: MorePlace, edge: Dp, onOpen: (Kino
         stringResource(R.string.kino_more_from, said.tube), Modifier.padding(horizontal = edge), style = stageText(28, 700),
         color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
-    LazyRow(
+    StepRow(
         state = place.strip(NEAR), contentPadding = PaddingValues(horizontal = edge),
         horizontalArrangement = Arrangement.spacedBy(26.mpx),
     ) {

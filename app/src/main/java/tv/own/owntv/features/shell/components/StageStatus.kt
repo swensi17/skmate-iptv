@@ -22,16 +22,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,6 +37,10 @@ import tv.own.owntv.R
 import tv.own.owntv.core.settings.ClockColors
 import tv.own.owntv.core.weather.WeatherInfo
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import tv.own.owntv.ui.theme.parseAccentHex
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -148,46 +148,15 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
     val date = remember(now, locale) {
         android.text.format.DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), now).toString()
     }
-    // The cluster's text is lifted off any backdrop with a soft black shadow. The TV cuts a text
-    // shadow's blur off at the line's bounds, so a wide one showed as a dark box behind each line over a
-    // bright backdrop: the shadow stays tight, and a soft oval glow behind the whole block does the lifting.
-    // Light (`.mine.light .status`): no shadow and no dark glow; the block sits on a small white chip
-    // instead (white 74%, ink 7% rim), drawn outside its bounds so the layout is the same as in dark.
-    val light = LocalStagePalette.current.isLight
+    // Plain text on the screen's one colour: no shadow and no glow behind it, in either look.
+    // Light (`.mine.light .status`), off the TV-box look: the block sits on a small white chip (white 74%, ink 7% rim),
+    // drawn outside its bounds so the layout is the same as in dark.
+    val isOnChip = LocalStagePalette.current.isLight && !tv.own.owntv.features.shell.TvBoxNav
     val rim = StageColors.Ink.copy(alpha = 0.07f)
-    val shadow = if (light) null else with(LocalDensity.current) { Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 1.mpx.toPx()), 3.mpx.toPx()) }
+    val digits = stageText(40, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", lineHeight = 40.mpxSp)
     Column(
         horizontalAlignment = Alignment.End,
-        // Unclipped (the GradientTextures glows clip to the node, which drew a hard box); a few hundred
-        // pixels, so a brush is fine here. Drawn as a circle squashed to an oval around the block.
-        modifier = Modifier.drawBehind {
-            if (light && tv.own.owntv.features.shell.TvBoxNav) return@drawBehind
-            if (light) {
-                val dx = 16.mpx.toPx()
-                val dy = 10.mpx.toPx()
-                val cr = androidx.compose.ui.geometry.CornerRadius(4.mpx.toPx())
-                val tl = Offset(-dx, -dy)
-                val sz = androidx.compose.ui.geometry.Size(size.width + 2 * dx, size.height + 2 * dy)
-                drawRoundRect(Color.White.copy(alpha = 0.74f), tl, sz, cr)
-                drawRoundRect(rim, tl, sz, cr, style = androidx.compose.ui.graphics.drawscope.Stroke(1.mpx.toPx()))
-                return@drawBehind
-            }
-            val r = size.height * 1.2f
-
-            scale(scaleX = (size.width * 0.8f) / r, scaleY = 1f, pivot = center) {
-                drawCircle(
-                    Brush.radialGradient(
-                        0f to Color.Black.copy(alpha = 0.34f),
-                        0.55f to Color.Black.copy(alpha = 0.16f),
-                        1f to Color.Transparent,
-                        center = center,
-                        radius = r,
-                    ),
-                    radius = r,
-                    center = center,
-                )
-            }
-        },
+        modifier = if (isOnChip) Modifier.drawBehind { chip(rim) } else Modifier,
     ) {
         if (tv.own.owntv.features.shell.TvBoxNav) {
             // TV-box look: date over weather, beside the time and as tall as it; the digits roll.
@@ -197,7 +166,7 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
                 Column(horizontalAlignment = Alignment.Start) {
                     // Two lines beside one: at the largest font they grew down over the picture below.
                     val held = minOf(1f, SUB_LINES_GROWTH / fontGrowth())
-                    val sub: TextStyle = stageText(SUB_LINES_TEXT * held, 600).copy(shadow = shadow)
+                    val sub: TextStyle = stageText(SUB_LINES_TEXT * held, 600)
                     RollingText(date, sub, dateColor)
                     if (weatherInfo != null) {
                         val degrees = if (fahrenheit) (weatherInfo.temperatureC * 9 / 5 + 32).toInt() else weatherInfo.temperatureC.toInt()
@@ -205,13 +174,13 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
                     }
                 }
                 Spacer(Modifier.width(6.mpx))
-                RollingText(time, stageText(40, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", shadow = shadow, lineHeight = 40.mpxSp), timeColor)
+                RollingText(time, digits, timeColor)
             }
             return@Column
         }
         Text(
             time,
-            style = stageText(40, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", shadow = shadow, lineHeight = 40.mpxSp),
+            style = digits,
             color = timeColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -221,7 +190,7 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
             horizontalArrangement = Arrangement.spacedBy(10.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val sub: TextStyle = stageText(17, 400).copy(shadow = shadow)
+            val sub: TextStyle = stageText(17, 400)
             Text(date, style = sub, color = dateColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (weatherInfo != null) {
                 Text("·", style = sub, color = StageColors.Muted.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -241,6 +210,16 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
             }
         }
     }
+}
+
+private fun DrawScope.chip(rim: Color) {
+    val dx = 16.mpx.toPx()
+    val dy = 10.mpx.toPx()
+    val corner = CornerRadius(4.mpx.toPx())
+    val at = Offset(-dx, -dy)
+    val box = Size(size.width + 2 * dx, size.height + 2 * dy)
+    drawRoundRect(Color.White.copy(alpha = 0.74f), at, box, corner)
+    drawRoundRect(rim, at, box, corner, style = Stroke(1.mpx.toPx()))
 }
 
 /** How far the date and the weather beside the clock grow with the font. */

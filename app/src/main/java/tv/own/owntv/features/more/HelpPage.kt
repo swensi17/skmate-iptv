@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageSettingRow
+import tv.own.owntv.features.shell.components.PeekRow
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.PartText as Text
@@ -143,6 +144,11 @@ private val HelpTopics = listOf(
         ),
     ),
 )
+
+/** The questions, by topic, as the settings list shows them beside it. */
+internal fun helpPeek(): List<PeekRow> = HelpTopics.flatMap { topic ->
+    listOf(PeekRow(null, topic.label)) + topic.items.map { PeekRow(it.icon, it.question) }
+}
 
 /**
  * "How to use": the questions as settings rows under their topics, in the alphabet of the app's language. OK opens the

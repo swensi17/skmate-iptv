@@ -165,7 +165,7 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
         // In the gap under the buttons, taking no room of its own.
         Box(Modifier.height(0.dp).wrapContentHeight(Alignment.Top, unbounded = true)) {
             Text(
-                hint, style = stageText(19, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                hint, style = stageText(19, 600), color = StageColors.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 10.mpx),
             )
         }

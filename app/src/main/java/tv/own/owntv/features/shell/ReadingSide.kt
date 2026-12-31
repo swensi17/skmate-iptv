@@ -2,6 +2,7 @@ package tv.own.owntv.features.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -9,7 +10,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 
 /** Whether the language on screen reads from the right; set with the language, read by the remote's side keys. */
@@ -43,23 +43,13 @@ internal fun sideKey(key: Key, fromRight: Boolean): Key = when {
 /** 1 where the screen reads from the left, -1 where it reads from the right: what a sideways shift is multiplied by. */
 internal fun LayoutDirection.sign(): Float = if (this == LayoutDirection.Rtl) -1f else 1f
 
-/**
- * Moves the content [by] so much away from the side the menu opens on. A plain shift always went right, and in Arabic,
- * where the menu is on the right, the screen slid under it. Read in the layer, so a step only redraws.
- */
-@Composable
-internal fun Modifier.pushedFromStart(by: () -> Dp): Modifier {
-    val sign = LocalLayoutDirection.current.sign()
-    return graphicsLayer { translationX = by().toPx() * sign }
-}
-
 /** Where from the left something [width] wide lies that starts [start] into the line of a screen [across] wide. */
 internal fun LayoutDirection.leftOf(start: Float, width: Float, across: Float): Float =
     if (this == LayoutDirection.Rtl) across - start - width else start
 
 /** Slides the content by [part] of its width out over the end of the line, where the settings sheet comes from. */
 @Composable
-internal fun Modifier.slidOverEnd(part: () -> Float): Modifier {
+internal fun Modifier.slidOverEnd(part: GraphicsLayerScope.() -> Float): Modifier {
     val sign = LocalLayoutDirection.current.sign()
     return graphicsLayer { translationX = part() * size.width * sign }
 }

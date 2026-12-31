@@ -6,8 +6,6 @@ import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.stage.StageTitleArt
 import tv.own.owntv.ui.stage.fittedRow
-import tv.own.owntv.ui.stage.backdropLeftWash
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,6 +79,9 @@ import tv.own.owntv.features.live.LiveCategoryEntry
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.features.title.MeltedPicture
+import tv.own.owntv.features.title.Shade
+import tv.own.owntv.features.title.titlePageColor
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.arranged
@@ -95,13 +96,15 @@ import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageTag
 import tv.own.owntv.ui.stage.drawInnerRing
+import tv.own.owntv.ui.stage.pictureStrip
 import tv.own.owntv.ui.stage.stageGlass
+import tv.own.owntv.ui.theme.DevicePerf
+import tv.own.owntv.ui.theme.LEAST_BACKDROP_VEIL
 import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.dissolveEdges
-import tv.own.owntv.ui.theme.gradientWash
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.ownTvTween
+import tv.own.owntv.ui.theme.overPicture
+import tv.own.owntv.ui.theme.pictureVeil
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
@@ -160,6 +163,10 @@ fun cinematicQualityBadges(qualityRank: Int, advertisedCapabilities: String?): L
 /** "Movies" 46/800, then the crumb "‹ **Disney+ Kids Movies**, 136 titles" (no ‹ when the column is on screen). */
 @Composable
 internal fun VodHeader(section: String, category: String, count: String, showChevron: Boolean, modifier: Modifier = Modifier) {
+    // Beside a hero the crumb goes on over its picture.
+    val isOver = showChevron && !DevicePerf.lite
+    val accent = stageAccent.accent.let { if (isOver) it.overPicture(cinematicVeil()) else it }
+    val quiet = if (isOver) StageColors.Body else StageColors.Muted
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.Bottom) {
         Text(section, style = stageText(46, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(
@@ -167,13 +174,13 @@ internal fun VodHeader(section: String, category: String, count: String, showChe
             horizontalArrangement = Arrangement.spacedBy(12.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (showChevron) OwnTVIcon(OwnTVIcon.CHEVRON_LEFT, StageColors.Muted, Modifier.size(20.mpx))
+            if (showChevron) OwnTVIcon(OwnTVIcon.CHEVRON_LEFT, quiet, Modifier.size(20.mpx))
             Text(
-                "$category,", style = stageText(20, 700), color = stageAccent.accent,
+                "$category,", style = stageText(20, 700), color = accent,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
             )
             Text(
-                count, style = stageText(20, 500), color = StageColors.Muted,
+                count, style = stageText(20, 500), color = quiet,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -189,11 +196,12 @@ internal fun vodCount(series: Boolean, count: Int): String =
 private const val BACKDROP_SETTLE_MS = 260L
 
 /**
- * `.fadeimg` behind the Cinematic hero: 1400 of the 1920 width at 1400×720, top right, dissolving into
- * the page on its left (34%) and bottom (38%), under the left and bottom washes so the hero always reads.
+ * The picture behind the Cinematic hero, at the top end of the page: 1400 by 720 of the 1920, going into the page at
+ * its start and its foot, and the next one at once in its place. The light look has none.
  */
 @Composable
 internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modifier = Modifier) {
+    if (DevicePerf.lite) return
     var settled by remember { mutableStateOf(url) }
     // Art already shown once is in the image cache: it swaps at once; only new art waits the settle.
     val seen = remember { HashSet<String>() }
@@ -204,29 +212,18 @@ internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modif
         }
         url?.let { if (seen.size > 300) seen.clear(); seen += it }
     }
-    val wash = StageColors.Wash
+    if (settled.isNullOrBlank()) return
     // object-position 30% 40% (Movies) / 100% 40% (Series), as drawn.
     val focus = BiasAlignment(if (series) 1f else -0.4f, -0.2f)
-    Box(modifier.fillMaxWidth(1400f / 1920f).aspectRatio(1400f / 720f).dissolveEdges(start = 0.34f, bottom = 0.38f)) {
-        Crossfade(targetState = settled, animationSpec = ownTvTween(420), label = "vodBackdrop") { u ->
-            if (!u.isNullOrBlank()) {
-                AsyncImage(model = u, contentDescription = null, contentScale = ContentScale.Crop, alignment = focus, modifier = Modifier.fillMaxSize())
-            }
+    Box(modifier.fillMaxWidth(1400f / 1920f).aspectRatio(1400f / 720f)) {
+        settled?.let {
+            MeltedPicture(it, Shade.Wide, cinematicVeil().alpha, 1400f / 720f, Modifier.fillMaxSize(), focus)
         }
-        Box(
-            Modifier.fillMaxSize().backdropLeftWash(0f to 0.85f, 0.34f to 0.35f, 0.64f to 0f, 1f to 0f),
-        )
-        Box(
-            Modifier.fillMaxSize().gradientWash(
-                true,
-                0f to wash.copy(alpha = 0f),
-                0.58f to wash.copy(alpha = 0f),
-                0.97f to wash.copy(alpha = 0.9f),
-                1f to wash.copy(alpha = 0.9f),
-            ),
-        )
     }
 }
+
+@Composable
+private fun cinematicVeil(): Color = pictureVeil(titlePageColor, StageColors.Body, LEAST_BACKDROP_VEIL)
 
 /**
  * The Cinematic hero: title art 170 high (the name in 92/800 when there is none or it
@@ -357,7 +354,7 @@ internal fun VodCast(cast: List<CastMember>, count: Int, modifier: Modifier = Mo
 
 /**
  * The Separate layout's details card (the "Poster panel"): glass, radius 30, padding 20 — the
- * art 290 high with the title art or name over a bottom shade, the title 32/800, the short meta line,
+ * art 290 high with the title art on a strip at its foot, the title 32/800, the short meta line,
  * the genres in accent, a five-line synopsis, five cast photos at 92%, and the key hints at the bottom.
  */
 @Composable
@@ -373,13 +370,12 @@ internal fun VodDetailsCard(info: VodTitleInfo?, hints: List<Pair<String, String
                             alignment = BiasAlignment(if (series) 1f else -0.4f, -0.2f), modifier = Modifier.fillMaxSize(),
                         )
                     }
-                    Box(Modifier.fillMaxSize().gradientWash(true, 0f to Color.Transparent, 0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f)))
                     var logoFailed by remember(info.logoUrl) { mutableStateOf(false) }
                     if (!info.logoUrl.isNullOrBlank() && !logoFailed) {
                         AsyncImage(
                             model = info.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
                             onState = { if (it is AsyncImagePainter.State.Error) logoFailed = true },
-                            modifier = Modifier.align(Alignment.BottomStart).padding(start = 18.mpx, bottom = 14.mpx, end = 18.mpx).height(96.mpx).fillMaxWidth(),
+                            modifier = Modifier.align(Alignment.BottomStart).pictureStrip().height(96.mpx),
                         )
                     }
                     // No name over the art without title art: the line under it already says it (#7.3).

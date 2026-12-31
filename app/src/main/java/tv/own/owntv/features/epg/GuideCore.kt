@@ -47,7 +47,6 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.components.drawStageGlyph
 
 internal object GuideGridDefaults {
@@ -65,7 +64,7 @@ internal object GuideGridDefaults {
  * One channel's programmes as Stage cells (`.gcell`): white 4.5%, the one on now 8.5%, past ones
  * at half opacity, radius 14, 3 px apart; title 18/700, then the recording ● / reminder bell / catch-up
  * ↺ icons and the time in 14 dim. The cell at [focusTime] is the focused one: accent fill, 2 px focus
- * ring and glow. One Canvas per row rather than a node per programme, so a week of guide scrolls light.
+ * ring. One Canvas per row rather than a node per programme, so a week of guide scrolls light.
  */
 @Composable
 internal fun ProgrammeStripCanvas(
@@ -109,7 +108,7 @@ internal fun ProgrammeStripCanvas(
     val dimColor = if (onBar) BarInk.copy(alpha = 0.62f) else tv.own.owntv.ui.theme.StageColors.Dim
     val ink = if (onBar) Color.Black else tv.own.owntv.ui.theme.StageColors.Ink
     val palette = tv.own.owntv.ui.theme.LocalStagePalette.current
-    // Clipped at the timeline's left edge only, so a focused cell's glow still spills up and down.
+    // Clipped at the timeline's left edge only, so a focused cell's ring still spills up and down.
     val liveC = tv.own.owntv.ui.theme.liveAccent
     val frame = LocalFocusFrame.current
     Canvas(Modifier.fillMaxSize()) {
@@ -140,12 +139,10 @@ internal fun ProgrammeStripCanvas(
             val gx0 = (((gapStart - windowStart) / 60_000f) * pxPerMin - scrollPx + 3 * px).coerceAtLeast(0f)
             val gx1 = (((gapEnd - windowStart) / 60_000f) * pxPerMin - scrollPx - 3 * px).coerceAtMost(viewW)
             if (gx1 > gx0) {
-                val box = androidx.compose.ui.geometry.Rect(gx0, 0f, gx1, h)
                 if (tvBox) {
                     drawRoundRect(liveC.copy(alpha = 0.16f), Offset(gx0, 0f), Size(gx1 - gx0, h), r)
                     if (frame != null) drawCellFrame(frame.color ?: liveC, frame.width.toPx(), gx0, gx1, r)
                 } else {
-                    drawBoxShadow(a.accent.copy(alpha = 0.4f), 34 * px, r.x, dy = 12 * px, bounds = box)
                     drawRoundRect(a.accent, Offset(gx0, 0f), Size(gx1 - gx0, h), r)
                     focusRing(gx0, gx1 - gx0, h, r)
                 }
@@ -166,7 +163,6 @@ internal fun ProgrammeStripCanvas(
             val focused = focusTime != null && focusTime in p.startMs until p.stopMs
             val isNow = now in p.startMs until p.stopMs
             val fade = if (!focused && p.stopMs <= now) 0.5f else 1f
-            val box = androidx.compose.ui.geometry.Rect(x, 0f, x + w, h)
             if (tvBox) {
                 val fill = when {
                     focused -> liveC.copy(alpha = 0.16f)
@@ -176,7 +172,6 @@ internal fun ProgrammeStripCanvas(
                 drawRoundRect(fill, Offset(x, 0f), Size(w, h), r)
                 if (focused && frame != null) drawCellFrame(frame.color ?: liveC, frame.width.toPx(), x, x + w, r)
             } else if (focused) {
-                drawBoxShadow(a.accent.copy(alpha = 0.4f), 34 * px, r.x, dy = 12 * px, bounds = box)
                 drawRoundRect(a.accent, Offset(x, 0f), Size(w, h), r)
                 focusRing(x, w, h, r)
             } else {
