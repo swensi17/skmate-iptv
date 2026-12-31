@@ -365,6 +365,37 @@ def phone(v,state):
         for i in range(3):
             if f: finger(v,state,'фильм открыт',f,4); i==0 and shot_('card'); key(4,wait=3)
     wake(); m=slab.spot('^Настройки|^Ещё|^Меню|^Профиль',10); m and finger(v,state,'настройки открыты',m,4); shot_('settings')
+def stands():
+    # Every word on the screen with its place, and the card under the cursor.
+    r=dump()
+    return ({},'') if r is None else ({(label(n).strip('|'),n.get('bounds')) for n in r.iter('node') if label(n)!='|' and not re.fullmatch(r'\W*\d\d:\d\d\W*',label(n))},focused())
+def way_(v,what,there,back):
+    # There and back again: the same words have to stand in the same places, the cursor on the same card.
+    a,fa=stands(); there(); r=dump(); t='' if r is None else texts(r); film=int(bool(re.search('Смотреть|Трейлер|Продолжить|В избранное',t))); back(); b,fb=stands(); both=len(set(a)&set(b)); share=round(100*both/max(1,len(set(a)|set(b))))
+    n=what.replace(' ','-'); rec('WAY',v,what,'фильм',film,'на месте, %',share,'карточка',int(fa==fb and fa not in ('','?')),'|',fa[:80],'|',fb[:80]); put(v,'возврат',what,**{'открылся фильм, 1 да':film,'слов на том же месте, %':share,'та же карточка, 1 да':int(fa==fb and fa not in ('','?'))})
+    if share<100: say('ушло',sorted(map(str,set(a)-set(b)))[:6],'пришло',sorted(map(str,set(b)-set(a)))[:6])
+def back_(v):
+    i=go_hall(); page=lambda:(one_(OK),time.sleep(6)); out=lambda:(one_(BACK),time.sleep(5))
+    def hall(): begin(); to_rail(i); one_(OK); time.sleep(8)
+    for down,right,name in ((0,5,'первый ряд'),(3,6,'ряд ниже'),(40,4,'последний ряд')):
+        hall(); key(*[20]*down,wait=.5); time.sleep(1); key(*[22]*right,wait=.5); time.sleep(3); way_(v,name,page,out); snap(f'{v}-back-{down}'); way_(v,name+' ещё раз',page,out)
+    # From the page of a film into another one out of its rows, and back by both.
+    hall(); key(*[20]*2,wait=.5); key(*[22]*3,wait=.5); time.sleep(3)
+    def deep(): page(); key(*[20]*3,wait=.8); key(*[22]*3,wait=.6); time.sleep(3); snap(f'{v}-page'); way_(v,'фильм со страницы фильма',page,out)
+    way_(v,'через страницу фильма',deep,out)
+    hall(); key(*[20]*3,wait=.5); key(*[22]*6,wait=.5); time.sleep(3); way_(v,'через другой раздел',lambda:(to_rail(i),key(20,wait=1),key(23,wait=6)),lambda:(to_rail(i),key(23,wait=8))); snap(f'{v}-back-tab'); crash(v)
+def backtel_(v):
+    sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launcher()}'); time.sleep(15); 'Позже' in slab.names_() and slab.press('^Позже',2)
+    h=slab.spot('^Кино[|]|^Медиатека')
+    if not h: say('no hall',v); return
+    slab.touch(h); time.sleep(8)
+    for n in (0,1,3):
+        for _ in range(1 if n else 0): slab.swipes(n)
+        time.sleep(3); f=slab.spot(r'(19|20)\d\d',20)
+        if not f: continue
+        sh(f'input swipe 900 {f[1]} 350 {f[1]} 400'); time.sleep(3); f=slab.spot(r'(19|20)\d\d',20) or f
+        for q in ('','ещё раз'): way_(v,f'телефон, пролистано {n} {q}'.strip(),lambda:(slab.touch(f),time.sleep(6)),lambda:(key(4,wait=5))); snap(f'{v}-tel-back-{n}')
+    crash(v)
 def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}')); time.sleep(3)
 if __name__=='__main__':
     if KIND=='import':
@@ -372,20 +403,23 @@ if __name__=='__main__':
         sys.exit()
     if KIND=='update':
         still(False); part(lambda:update_(*NAMES)); sys.exit()
-    if KIND=='phone':
+    if KIND in ('phone','backtel'):
         import slab
-        os.system('cp w/big.m3u w/vse.m3u'); OLD=next((x for x in ('p31','p32') if x in NAMES),NAMES[-1]); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(OLD); obnova.base()
+        os.system('cp w/big.m3u w/vse.m3u'); OLD=next((x for x in ('p31','p32','v32') if x in NAMES),NAMES[-1]); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; slab.setup(OLD); obnova.base()
         for v in NAMES:
             say(v,adb('install','-r','-d',f'a/{v}.apk'))
             obnova.back()
+            if KIND=='backtel': part(lambda:backtel_(v)); continue
             for how,state in (('reset','телефон, после установки'),('speed-profile','телефон, профиль')):
                 if os.environ.get('STATE') and (os.environ['STATE']=='1')!=(how=='reset'): continue
                 dex(how); part(lambda:phone(v,state))
             crash(v)
         sys.exit()
-    still(False); OLD=next((x for x in ('p31','p32') if x in NAMES),NAMES[-1]); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
+    still(False); OLD=next((x for x in ('p31','p32','v32') if x in NAMES),NAMES[-1]); NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
     if KIND in ('settings','quiet','avatar','touch'):
         for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:{'settings':settings_,'quiet':quiet_,'avatar':avatar_,'touch':touchmode_}[KIND](v))
+    elif KIND=='back':
+        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); obnova.back(); part(lambda:back_(v))
     elif KIND=='tri': tri_()
     elif KIND=='launch': launch_()
     elif KIND=='after':
