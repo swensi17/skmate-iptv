@@ -75,7 +75,10 @@ internal object TouchNav {
     fun onKey(event: KeyEvent) {
         if (!isRemote(event.keyCode, event.flags)) return
         cursor = false
-        if (!finger) return
+        // Back does its job when it is let go. Taken away at the press, the finger took the focus with it, and the
+        // release found nobody to answer it.
+        val isPressed = event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_DOWN
+        if (!finger || isPressed) return
         finger = false
         buttons = false
     }

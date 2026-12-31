@@ -275,7 +275,7 @@ fun MoreScreen(
             // The settings list stays on the left of the pages opened from it.
             CompositionLocalProvider(LocalSettingsColumn provides pick.takeIf { sheetOnly }) {
                 when (selected) {
-                    MoreItem.SETTINGS -> SettingsPage(pageTarget, pinned.size, settingsVm, onPick = pick)
+                    MoreItem.SETTINGS -> SettingsPage(pageTarget, pinned.size, onPick = pick)
                     MoreItem.FAVORITES -> FavouritesPage(
                         vm = vm, setEntry = setEntry,
                         onPlayChannel = onPlayChannel, onPlayMovie = { onPlayMovie(it, 0L) },

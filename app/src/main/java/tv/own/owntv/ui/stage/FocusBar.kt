@@ -21,12 +21,13 @@ internal val LocalLitAhead = compositionLocalOf { false }
 /**
  * The bar under the row that has the focus. It opens out of the row's middle in a layer of its own: neither the row nor
  * the list is drawn anew for it, and it is dense enough for the words on it from the first frame. The row left behind
- * drops its bar at once, so two are never lit.
+ * drops its bar at once, so two are never lit. In the light look it stands at once: opening it made a step down a list
+ * three quarters dearer on two small cores.
  */
 @Suppress("FunctionNaming")
 @Composable
 internal fun BoxScope.FocusBar(color: Color) {
-    val time = MotionPrefs.layerMs(FOCUS_BAR_MS)
+    val time = MotionPrefs.dur(FOCUS_BAR_MS)
     val isAhead = LocalLitAhead.current
     val at = remember { Animatable(if (time > 0 && !isAhead) 0f else 1f) }
     LaunchedEffect(at) { if (at.value < 1f) at.animateTo(1f, tween(time, easing = LinearOutSlowInEasing)) }

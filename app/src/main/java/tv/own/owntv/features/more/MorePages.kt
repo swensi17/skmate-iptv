@@ -12,7 +12,6 @@ import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.settings.SECTION_ROW
 import tv.own.owntv.features.settings.SettingsSheet
-import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.shell.awayFromMenu
 import tv.own.owntv.features.shell.components.SettingsPeek
 import tv.own.owntv.features.shell.towardsMenu
@@ -262,9 +261,9 @@ internal val GroupMarks = listOf(
 )
 
 @Composable
-internal fun SettingsPage(entry: FocusRequester, pinned: Int, settingsVm: SettingsViewModel, onPick: (Int) -> Unit) {
+internal fun SettingsPage(entry: FocusRequester, pinned: Int, onPick: (Int) -> Unit) {
     if (tv.own.owntv.features.settings.SettingsAsSidePanel) {
-        SettingsGroupList(entry, settingsVm, onPick)
+        SettingsGroupList(entry, onPick)
         return
     }
     val back = SettingsPlace.line?.let(::groupOfLine)
@@ -323,7 +322,7 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, settingsVm: Settin
 @Suppress("FunctionNaming")
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun SettingsGroupList(entry: FocusRequester, settingsVm: SettingsViewModel, onPick: (Int) -> Unit) {
+private fun SettingsGroupList(entry: FocusRequester, onPick: (Int) -> Unit) {
     val last = SettingsPlace.line
     // Back from a group: the list is drawn where it was, at once. Starting it
     // scrolled to the top made the lines (the four at the bottom most of all) jump on every return.
@@ -339,7 +338,7 @@ private fun SettingsGroupList(entry: FocusRequester, settingsVm: SettingsViewMod
     }
     SettingsSheet(
         title = stringResource(R.string.common_nav_settings),
-        beside = { SettingsPeek(at, settingsVm, open) },
+        beside = { SettingsPeek(at, open) },
         comesIn = !isBack,
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {

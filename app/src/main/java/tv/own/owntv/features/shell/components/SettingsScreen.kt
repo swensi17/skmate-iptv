@@ -3,7 +3,6 @@ package tv.own.owntv.features.shell.components
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.more.SEARCH_LINE
-import tv.own.owntv.features.more.SettingsPlace
 import tv.own.owntv.features.more.lineOfGroup
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
@@ -425,11 +424,8 @@ fun SettingsScreen(
     var deepReturnKey by rememberSaveable { mutableStateOf<String?>(null) }
     val deepRowFocus = remember { FocusRequester() }
     LaunchedEffect(start) { if (start?.group != null) { videoRowKey = null; deepReturnKey = null; lastTab = null } }
-    // The settings list beside the page marks what is open.
-    androidx.compose.runtime.SideEffect {
-        val isSearch = searchMode || searchQuery.isNotBlank() || start?.search == true
-        SettingsPlace.line = if (isSearch) SEARCH_LINE else lineOfGroup(selectedGroup)
-    }
+    val isSearch = searchMode || searchQuery.isNotBlank() || start?.search == true
+    MarksPlace(if (isSearch) SEARCH_LINE else lineOfGroup(selectedGroup))
     val jumpVideo: (String, Boolean) -> Unit = { key, fromQuick ->
         val ref = tv.own.owntv.features.settings.VIDEO_QUICK_ROWS.first { it.key == key }
         deepReturnKey = if (fromQuick) key else null
@@ -2054,7 +2050,7 @@ private fun designDescriptionRes(design: tv.own.owntv.core.settings.SettingsRepo
     tv.own.owntv.core.settings.SettingsRepository.Design.DRM -> R.string.settings_design_drm_description
 }
 
-internal fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
+private fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
     tv.own.owntv.core.settings.SettingsRepository.Design.SKMATE -> R.string.settings_design_skmate
     tv.own.owntv.core.settings.SettingsRepository.Design.DRM -> R.string.settings_design_drm
 }
@@ -3737,10 +3733,10 @@ private fun fixedCategoryRows(hidden: Set<tv.own.owntv.core.live.LiveKey>, setSh
 /** Where App's diagnostics part sits among its parts. */
 private const val APP_DIAGNOSTICS_PART = 3
 
-internal class PartDef(val titleRes: Int, val icon: OwnTVIcon, val keys: Set<String>)
+private class PartDef(val titleRes: Int, val icon: OwnTVIcon, val keys: Set<String>)
 
 /** The root-row groups that split into subsections; the part with no keys takes the rows left over. */
-internal fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
+private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
     SettingsGroup.GUIDE -> listOf(
         PartDef(R.string.settings_part_guide_catchup, OwnTVIcon.EPG, emptySet()),
     )
