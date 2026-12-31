@@ -30,15 +30,19 @@ describe("what slides over the TV", () => {
     expect(main).toMatch(/background: var\(--st-sheet-fill\)/);
     for (const r of own) expect(r).not.toMatch(/animation|transition|transform|opacity|box-shadow|will-change/);
     expect(css(UI)).not.toMatch(/st-sheet-(in|out)\b/);
-    // What arrives while it is first drawn costs more than it gives before Chromium 56: only an engine that knows "sticky" has it.
-    const old = (path: string) => (css(path).match(/@supports not \(position: sticky\) \{[^{}]*\{[^{}]*\} \}/g) ?? []).join("\n");
+    // What arrives while it is first drawn costs more than it gives before Chromium 63: only an engine that knows "overscroll-behavior" has it.
+    const old = (path: string) => (css(path).match(/@supports not \(overscroll-behavior: contain\) \{[^{}]*\{[^{}]*\} \}/g) ?? []).join("\n");
     for (const [path, names] of [[UI, [".st-popup, .st-menu", ".st-side-panel"]], ["../app.css", [".screen, .guide, .dialog"]], ["../views/settings.css", [".hlp-card, .cw"]]] as const)
       for (const n of names) expect(old(path)).toContain(`{ ${n} { animation: none; } }`);
+    // A window goes at once there, and the categories come and go without a slide, unless the menu brings them.
+    expect(old(UI)).toContain("{ .st-popup-layer.closing .st-popup, .st-menu-layer.closing .st-menu { animation: none; opacity: 0; } }");
+    expect(old("../views/home.css")).toContain('{ :root:not([data-layout="compact"]) .home-cats { transition: none; } }');
+    expect(rules("../views/home.css", (s) => s === ':root:not([data-layout="compact"]) main.content.menu-pushed .home-cats')[0]).toMatch(/transition: transform 160ms/);
     // Nor do the menu and the categories slide away under the settings that cover them.
     expect(old("../views/home.css")).toContain("main.content.sheet-open ~ nav.tb-rail:not(.open) { transition: none; }");
     expect(rules("../views/home.css", (s) => s === "main.content.sheet-open .home-cats")[0]).toMatch(/transition: none/);
     expect(rules(UI, (s) => s === ".st-sheet > *").filter((r) => /animation/.test(r))).toHaveLength(1);
-    expect(css(UI)).toMatch(/@supports \(position: sticky\) \{ \.st-sheet > \* \{ animation: st-come 140ms var\(--st-ease\) backwards; \} \}/);
+    expect(css(UI)).toMatch(/@supports \(overscroll-behavior: contain\) \{ \.st-sheet > \* \{ animation: st-come 140ms var\(--st-ease\) backwards; \} \}/);
     // Under them nothing is drawn, and nothing is taken away: the lists keep their place.
     expect(rules("../views/home.css", (s) => s === "main.content.sheet-open")).toEqual(["main.content.sheet-open { visibility: hidden; }"]);
   });

@@ -130,10 +130,11 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
   --st-accent-on-plate: var(--st-blue);
 }
 .st-sheet > * { width: 1040px; max-width: 100%; box-sizing: border-box; }
-/* Chromium 47-55 (Tizen 3, webOS 4; no "sticky"): what comes in while it is being drawn for the first time comes at once.
-   Measured there, the layer for it held the first frame back by 25-45 ms, as long again as the drawing. The menu and the
-   categories, drawn beforehand, cost the same moving or not: they keep their slide. */
-@supports (position: sticky) { .st-sheet > * { animation: st-come 140ms var(--st-ease) backwards; } }
+/* Before Chromium 63 (Tizen 3 and 4, webOS 4; no "overscroll-behavior") what comes in while it is being drawn for the first
+   time comes at once, and a window goes at once. Measured on 47 and 56 slowed six times: twice as many late frames as the
+   settings opened, one or two more as a window or the categories went. The menu and the screen beside it cost the same
+   moving or not: they keep their slide. */
+@supports (overscroll-behavior: contain) { .st-sheet > * { animation: st-come 140ms var(--st-ease) backwards; } }
 .st-sheet.wide > * { width: 100%; }
 /* The way back for the pointer and the finger: the remote has a key of its own and never comes here. */
 .st-sheet > .st-sheet-back { display: none; position: absolute; left: 56px; top: 28px; width: 56px; height: 56px; padding: 0; align-items: center; justify-content: center;
@@ -158,7 +159,7 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
   background: var(--st-side-panel-fill); color: var(--st-text); font-family: var(--st-font);
   animation: st-panel-in 160ms var(--st-ease) backwards;
 }
-@supports not (position: sticky) { .st-side-panel { animation: none; } }
+@supports not (overscroll-behavior: contain) { .st-side-panel { animation: none; } }
 .st-side-panel.out { animation: st-panel-out 160ms var(--st-ease) both; }
 @keyframes st-panel-in { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes st-panel-out { from { transform: none; } to { transform: translateX(100%); } }
@@ -173,8 +174,9 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-popup-layer { z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--st-scrim); }
 .st-popup-layer.closing, .st-menu-layer.closing { background: none; }
 .st-popup, .st-menu { animation: st-come 140ms var(--st-ease) backwards; }
-@supports not (position: sticky) { .st-popup, .st-menu { animation: none; } }
+@supports not (overscroll-behavior: contain) { .st-popup, .st-menu { animation: none; } }
 .st-popup-layer.closing .st-popup, .st-menu-layer.closing .st-menu { animation: st-fade-out 100ms linear both; }
+@supports not (overscroll-behavior: contain) { .st-popup-layer.closing .st-popup, .st-menu-layer.closing .st-menu { animation: none; opacity: 0; } }
 /* While the TV keyboard is up Android moves the panel to the top (40 from the edge), so the field stays in view. */
 .st-popup-layer.top { align-items: flex-start; padding-top: 40px; }
 .st-popup {

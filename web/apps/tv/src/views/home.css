@@ -268,6 +268,8 @@ button.hp-sched-item:focus, button.hp-sched-item:focus > b { color: #121212; }
   transform: translateX(-100%); visibility: hidden; transition: transform 160ms var(--st-ease), visibility 0s linear 160ms; }
 .home-cats.open { transform: none; visibility: visible; transition: transform 160ms var(--st-ease), visibility 0s; }
 :root[data-motion="off"] .home-cats { transition: none; }
+/* There without a slide before Chromium 63 (see ui.css), but with the menu they still move as one. */
+@supports not (overscroll-behavior: contain) { :root:not([data-layout="compact"]) .home-cats { transition: none; } }
 /* The list column is narrower beside a larger picture and with three columns. */
 .home-cats.pv-1 { width: 637px; }
 .home-cats.pv-2 { width: 463px; }
@@ -275,7 +277,7 @@ button.hp-sched-item:focus, button.hp-sched-item:focus > b { color: #121212; }
 .home-cats.cols.pv-1, .home-cats.cols.pv-2 { width: 456px; }
 /* Under the settings nobody sees them go: no layer for it while the settings are drawn. */
 main.content.sheet-open .home-cats { transition: none; }
-@supports not (position: sticky) { main.content.sheet-open ~ nav.tb-rail:not(.open) { transition: none; } }
+@supports not (overscroll-behavior: contain) { main.content.sheet-open ~ nav.tb-rail:not(.open) { transition: none; } }
 /* The menu alone would cut the names of the channels at its edge: it brings the categories out with it. */
 :root:not([data-layout="compact"]) main.content.menu-pushed .home-cats { transform: none; visibility: visible; transition: transform 160ms var(--st-ease), visibility 0s; }
 /* The rest of the screen while they are open: a press there closes them and turns nothing on. */
