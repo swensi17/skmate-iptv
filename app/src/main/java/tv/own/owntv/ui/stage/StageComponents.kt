@@ -926,6 +926,7 @@ fun StageSheetItem(
         onClick = onClick,
         onLongClick = onLongClick,
         radius = StageRadii.SheetItem,
+        highlighted = LocalLitAhead.current,
         // Category rows: softly rounded corners, not a pill.
         pill = false,
         modifier = modifier.sheetBleed().fillMaxWidth().then(if (maxLines > 1) Modifier.heightIn(min = fittedRow(56.mpx)) else Modifier.height(fittedRow(roomFor(56.mpx, 20.mpxSp))))

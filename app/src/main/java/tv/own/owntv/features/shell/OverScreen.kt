@@ -1,10 +1,16 @@
 package tv.own.owntv.features.shell
 
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -13,11 +19,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import kotlin.math.ceil
+import tv.own.owntv.features.shell.components.RAIL_SLIDE_MS
 import tv.own.owntv.ui.theme.DevicePerf
+import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.mpx
 
 /**
@@ -46,6 +56,21 @@ internal fun Density.categoriesWidth(listStart: Dp, listWidth: Dp): Dp =
 /** Over the channels the menu never stands alone: the categories, where the screen has them, come and go with it. */
 internal fun categoriesShown(isOpen: Boolean, isMenuOpen: Boolean, hasPanel: Boolean): Boolean =
     isOpen || (isMenuOpen && hasPanel)
+
+/**
+ * A screen with no empty strip under the menu moves out of its way, [by] the menu's width, or its heading and first
+ * posters are cut. It moves as one finished layer, laid out where it was. A weak device draws that move once, not on
+ * every frame: the menu still slides in, over the strip already free.
+ */
+@Composable
+internal fun Modifier.standsAside(by: Dp): Modifier {
+    // Asked once for each opening and closing, and not whenever the shell is drawn anew in between.
+    val time = remember(by) { if (DevicePerf.lite) 0 else MotionPrefs.layerMs(RAIL_SLIDE_MS) }
+    val spec: AnimationSpec<Dp> = if (time > 0) tween(time, easing = FastOutSlowInEasing) else snap()
+    val at = animateDpAsState(by, spec, label = "aside")
+    val sign = LocalLayoutDirection.current.sign()
+    return graphicsLayer { translationX = (if (time > 0) at.value else by).toPx() * sign }
+}
 
 /** Under an open panel, over the rest of the screen: a tap beside the panel closes it and presses nothing else. */
 @Suppress("FunctionNaming")

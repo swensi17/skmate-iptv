@@ -2,6 +2,7 @@ package tv.own.owntv.features.live
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
+import tv.own.owntv.ui.stage.LocalLitAhead
 import tv.own.owntv.ui.stage.OnAirChip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -39,6 +40,7 @@ import tv.own.owntv.ui.components.reportOkHeld
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -1021,6 +1023,8 @@ internal fun LiveCategories(
     /** Another playlist is open: all it has comes up, the open category may have nothing of it. */
     onPlaylist: () -> Unit = {},
     contentStart: androidx.compose.ui.unit.Dp = 0.mpx,
+    /** The focus is on its way to the open category: see [isLitAhead]. */
+    landing: Boolean = false,
 ) {
     var localQuery by remember { mutableStateOf("") }
     val query = searchQuery ?: localQuery
@@ -1103,6 +1107,12 @@ internal fun LiveCategories(
     }
     // The TV-box strip: rows from edge to edge with the text 30 in, as in Settings; the search field keeps room.
     val edgeRows = sheet && tv.own.owntv.features.shell.TvBoxNav
+    val litAhead = isLitAhead(landing, hasFocus)
+    DisposableEffect(landing) {
+        val pos = visible.indexOf(selectedIndex)
+        if (landing && pos >= 0) listState.standsWith(entries[selectedIndex].item.key.toString(), pos + firstRow)
+        onDispose { }
+    }
     // Room for the 2 px outer focus ring, which the list would otherwise clip; none where rows span the strip.
     val listSide = if (edgeRows) 0.mpx else 4.mpx
     val searchSide = when {
@@ -1216,7 +1226,9 @@ internal fun LiveCategories(
                         }
                     val selected = index == selectedIndex
                     val counting = countdown > 0 && dwellIndex == index
-                    if (sheet) {
+                    // Not beside a row the focus has gone to instead.
+                    val lit = litAhead && selected && (dwellIndex ?: index) == index
+                    if (sheet) androidx.compose.runtime.CompositionLocalProvider(LocalLitAhead provides lit) {
                         StageSheetItem(
                             text = entry.label,
                             onClick = { onSelect(index) },

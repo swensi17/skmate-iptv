@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -60,6 +61,16 @@ class FocusBarTest {
     fun `under a held key the bar is there at once`() {
         MotionPrefs.onInput(isHeld = true)
         bar()
+        assertEquals(red, pixel(EDGE))
+    }
+
+    @Test
+    fun `in a list that opens the bar is there with it`() {
+        screen.setContent {
+            CompositionLocalProvider(LocalLitAhead provides true) {
+                Box(Modifier.fillMaxSize()) { FocusBar(Color.Red) }
+            }
+        }
         assertEquals(red, pixel(EDGE))
     }
 

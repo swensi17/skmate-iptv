@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import tv.own.owntv.ui.theme.MotionPrefs
+
+/** The row is drawn chosen before the focus is on it, in a list that opens: its bar is there from the first frame. */
+internal val LocalLitAhead = compositionLocalOf { false }
 
 /**
  * The bar under the row that has the focus. It opens out of the row's middle in a layer of its own: neither the row nor
@@ -23,7 +27,8 @@ import tv.own.owntv.ui.theme.MotionPrefs
 @Composable
 internal fun BoxScope.FocusBar(color: Color) {
     val time = MotionPrefs.layerMs(FOCUS_BAR_MS)
-    val at = remember { Animatable(if (time > 0) 0f else 1f) }
+    val isAhead = LocalLitAhead.current
+    val at = remember { Animatable(if (time > 0 && !isAhead) 0f else 1f) }
     LaunchedEffect(at) { if (at.value < 1f) at.animateTo(1f, tween(time, easing = LinearOutSlowInEasing)) }
     Box(
         Modifier.matchParentSize()

@@ -136,6 +136,7 @@ fun CategoryBrowserOverlay(
             onSearchEditingChange = { typing = it },
             // Where ◀ opens the menu, it slides out over an empty strip of the sheet.
             contentStart = if (onOpenMenu != null) TvBoxMenuWidth else 0.mpx,
+            landing = true,
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 // TV-box look: flush with the left edge, the full height.

@@ -2,6 +2,9 @@ package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.features.more.SEARCH_LINE
+import tv.own.owntv.features.more.SettingsPlace
+import tv.own.owntv.features.more.lineOfGroup
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.features.settings.SettingValue
@@ -285,7 +288,8 @@ fun SettingsScreen(
     LaunchedEffect(start) {
         if (start == null) return@LaunchedEffect
         tab = SettingsTab.ROOT
-        start.group?.let { selectedGroup = it; displayedGroup = it }
+        // Another group than the one on screen opens at its top: see the effect on [selectedGroup].
+        start.group?.let { selectedGroup = it; searchMode = false; searchQuery = ""; openPart = null }
         if (start.search) {
             searchMode = true
             searchFromMore = true
@@ -420,6 +424,12 @@ fun SettingsScreen(
     var videoRowKey by rememberSaveable { mutableStateOf<String?>(null) }
     var deepReturnKey by rememberSaveable { mutableStateOf<String?>(null) }
     val deepRowFocus = remember { FocusRequester() }
+    LaunchedEffect(start) { if (start?.group != null) { videoRowKey = null; deepReturnKey = null; lastTab = null } }
+    // The settings list beside the page marks what is open.
+    androidx.compose.runtime.SideEffect {
+        val isSearch = searchMode || searchQuery.isNotBlank() || start?.search == true
+        SettingsPlace.line = if (isSearch) SEARCH_LINE else lineOfGroup(selectedGroup)
+    }
     val jumpVideo: (String, Boolean) -> Unit = { key, fromQuick ->
         val ref = tv.own.owntv.features.settings.VIDEO_QUICK_ROWS.first { it.key == key }
         deepReturnKey = if (fromQuick) key else null
@@ -445,6 +455,7 @@ fun SettingsScreen(
     // from it would aim at the shortcut instead of the row just used.
     val open: (SettingsTab) -> Unit = { lastTab = it; deepReturnKey = null; videoRowKey = null; tab = it }
     LaunchedEffect(openEpgAdd) {
+        if (openEpgAdd) selectedGroup = SettingsGroup.SOURCES.ordinal
         if (openEpgAdd) { consumeEpgAdd = true; open(SettingsTab.EPG); onEpgAddConsumed() }
     }
 
@@ -2043,7 +2054,7 @@ private fun designDescriptionRes(design: tv.own.owntv.core.settings.SettingsRepo
     tv.own.owntv.core.settings.SettingsRepository.Design.DRM -> R.string.settings_design_drm_description
 }
 
-private fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
+internal fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
     tv.own.owntv.core.settings.SettingsRepository.Design.SKMATE -> R.string.settings_design_skmate
     tv.own.owntv.core.settings.SettingsRepository.Design.DRM -> R.string.settings_design_drm
 }
@@ -3726,10 +3737,10 @@ private fun fixedCategoryRows(hidden: Set<tv.own.owntv.core.live.LiveKey>, setSh
 /** Where App's diagnostics part sits among its parts. */
 private const val APP_DIAGNOSTICS_PART = 3
 
-private class PartDef(val titleRes: Int, val icon: OwnTVIcon, val keys: Set<String>)
+internal class PartDef(val titleRes: Int, val icon: OwnTVIcon, val keys: Set<String>)
 
 /** The root-row groups that split into subsections; the part with no keys takes the rows left over. */
-private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
+internal fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
     SettingsGroup.GUIDE -> listOf(
         PartDef(R.string.settings_part_guide_catchup, OwnTVIcon.EPG, emptySet()),
     )

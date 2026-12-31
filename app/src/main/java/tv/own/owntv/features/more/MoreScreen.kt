@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
@@ -54,6 +55,7 @@ import tv.own.owntv.BuildConfig
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.BackupScreen
 import tv.own.owntv.features.settings.DeveloperScreen
+import tv.own.owntv.features.settings.LocalSettingsColumn
 import tv.own.owntv.features.settings.LocalSyncScreen
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.shell.components.RailAvatar
@@ -72,6 +74,16 @@ import tv.own.owntv.ui.theme.stageText
 
 /** The sheet's items, top to bottom. [DEVELOPER] exists only in local builds (BuildConfig.DEV_TOOLS). */
 private enum class MoreItem { SETTINGS, FAVORITES, HISTORY, BACKUP, LOCAL_SYNC, TELEGRAM, ABOUT, HELP, DEVELOPER }
+
+/** The page of More an [extra] line opens; the lines without one stay on the list. */
+private fun itemOf(extra: ExtraLine): MoreItem = when (extra) {
+    ExtraLine.BACKUP -> MoreItem.BACKUP
+    ExtraLine.SYNC -> MoreItem.LOCAL_SYNC
+    ExtraLine.TELEGRAM -> MoreItem.TELEGRAM
+    ExtraLine.HELP -> MoreItem.HELP
+    ExtraLine.ABOUT -> MoreItem.ABOUT
+    ExtraLine.PROFILE, ExtraLine.EXIT -> MoreItem.SETTINGS
+}
 
 /**
  * More: the glass section sheet, topped by the profile, and one page on the right
@@ -124,6 +136,17 @@ fun MoreScreen(
     // Like the rail: ▲ ▼ move focus, OK selects the item (its page shows, focus stays on the item),
     // ▶ goes into the page that is shown.
     val choose: (MoreItem) -> Unit = { item -> if (item != selected) { selected = item; pageEntry = null } }
+    // A line of the settings list, from the list itself or from the column beside a page.
+    val pick: (Int) -> Unit = { line ->
+        val start = startOfLine(line)
+        if (lineOpens(line)) SettingsPlace.line = line
+        when (val extra = extraOfLine(line)) {
+            null -> if (start != null) onOpenSettings(start.group, start.search)
+            ExtraLine.PROFILE -> onSwitchProfile()
+            ExtraLine.EXIT -> askExit = true
+            else -> choose(itemOf(extra))
+        }
+    }
     // A page picked in the settings sheet takes focus once it is on screen.
     LaunchedEffect(selected) {
         if (!sheetOnly || selected == MoreItem.SETTINGS) return@LaunchedEffect
@@ -249,56 +272,46 @@ fun MoreScreen(
                 .onFocusChanged { pageFocused = it.hasFocus },
         ) {
             val setEntry: (() -> Boolean) -> Unit = { pageEntry = it }
-            when (selected) {
-                MoreItem.SETTINGS -> SettingsPage(
-                    entry = pageTarget, pinned = pinned.size,
-                    extras = if (!sheetOnly) emptyList() else listOfNotNull(
-                        SettingsExtra(OwnTVIcon.DOWNLOADS, stringResource(R.string.settings_short_backup), "backup") { choose(MoreItem.BACKUP) },
-                        SettingsExtra(OwnTVIcon.PHONE, stringResource(R.string.settings_short_sync), "sync") { choose(MoreItem.LOCAL_SYNC) },
-                        SettingsExtra(OwnTVIcon.SEND, stringResource(R.string.settings_short_telegram), "telegram") { choose(MoreItem.TELEGRAM) },
-                        // The guide first among these: it is what someone new is looking for.
-                        SettingsExtra(OwnTVIcon.HELP, stringResource(R.string.help_title), "help") { choose(MoreItem.HELP) },
-                        SettingsExtra(OwnTVIcon.CODE, stringResource(R.string.settings_short_about), "about") { choose(MoreItem.ABOUT) },
-                        SettingsExtra(OwnTVIcon.PERSON, stringResource(R.string.more_profile_switch), onClick = onSwitchProfile),
-                        SettingsExtra(OwnTVIcon.POWER, stringResource(R.string.common_exit), "exit") { askExit = true },
-                    ),
-                    onOpenGroup = { onOpenSettings(it, false) },
-                    onSearch = { onOpenSettings(null, true) },
-                )
-                MoreItem.FAVORITES -> FavouritesPage(
-                    vm = vm, setEntry = setEntry,
-                    onPlayChannel = onPlayChannel, onPlayMovie = { onPlayMovie(it, 0L) }, onOpenSeries = onOpenSeries,
-                )
-                MoreItem.HISTORY -> HistoryPage(
-                    vm = vm, setEntry = setEntry,
-                    onClearHistory = { settingsVm.clearWatchHistory(it) },
-                    onPlayChannel = onPlayChannel, onPlayMovie = onPlayMovie, onPlayEpisode = onPlayEpisode, onOpenSeries = onOpenSeries,
-                )
-                MoreItem.BACKUP -> InSheet(sheetOnly, stringResource(R.string.settings_backup_restore)) { BackupScreen(entry = pageTarget, modifier = Modifier.fillMaxSize()) }
-                // A small window in the middle, like adding a playlist by QR code: not a sheet over the list.
-                MoreItem.LOCAL_SYNC -> tv.own.owntv.ui.stage.StagePopup(
-                    onDismiss = { if (sheetOnly) { selected = MoreItem.SETTINGS; pageEntry = null } else backToSheet() },
-                    title = stringResource(R.string.local_sync_title),
-                    // The line under the title is the popup's own, so it starts exactly under the title.
-                    body = stringResource(R.string.more_sync_description),
-                    eyebrow = null,
-                    width = SYNC_POPUP_W.mpx,
-                    // The sync page scrolls itself: a second scroll around it had no height to measure and crashed.
-                    scroll = false,
-                ) {
-                    androidx.compose.runtime.CompositionLocalProvider(tv.own.owntv.ui.theme.LocalInSettingsSheet provides true) {
-                        LocalSyncScreen(entry = pageTarget, modifier = Modifier.fillMaxWidth().heightIn(max = SYNC_POPUP_MAX_H.mpx))
+            // The settings list stays on the left of the pages opened from it.
+            CompositionLocalProvider(LocalSettingsColumn provides pick.takeIf { sheetOnly }) {
+                when (selected) {
+                    MoreItem.SETTINGS -> SettingsPage(pageTarget, pinned.size, settingsVm, onPick = pick)
+                    MoreItem.FAVORITES -> FavouritesPage(
+                        vm = vm, setEntry = setEntry,
+                        onPlayChannel = onPlayChannel, onPlayMovie = { onPlayMovie(it, 0L) },
+                        onOpenSeries = onOpenSeries,
+                    )
+                    MoreItem.HISTORY -> HistoryPage(
+                        vm = vm, setEntry = setEntry,
+                        onClearHistory = { settingsVm.clearWatchHistory(it) },
+                        onPlayChannel = onPlayChannel, onPlayMovie = onPlayMovie, onPlayEpisode = onPlayEpisode, onOpenSeries = onOpenSeries,
+                    )
+                    MoreItem.BACKUP -> InSheet(sheetOnly, stringResource(R.string.settings_backup_restore)) { BackupScreen(entry = pageTarget, modifier = Modifier.fillMaxSize()) }
+                    // A small window in the middle, like adding a playlist by QR code: not a sheet over the list.
+                    MoreItem.LOCAL_SYNC -> tv.own.owntv.ui.stage.StagePopup(
+                        onDismiss = { if (sheetOnly) { selected = MoreItem.SETTINGS; pageEntry = null } else backToSheet() },
+                        title = stringResource(R.string.local_sync_title),
+                        // The line under the title is the popup's own, so it starts exactly under the title.
+                        body = stringResource(R.string.more_sync_description),
+                        eyebrow = null,
+                        width = SYNC_POPUP_W.mpx,
+                        // The sync page scrolls itself: a second scroll around it had no height to measure and crashed.
+                        scroll = false,
+                    ) {
+                        androidx.compose.runtime.CompositionLocalProvider(tv.own.owntv.ui.theme.LocalInSettingsSheet provides true) {
+                            LocalSyncScreen(entry = pageTarget, modifier = Modifier.fillMaxWidth().heightIn(max = SYNC_POPUP_MAX_H.mpx))
+                        }
                     }
+                    MoreItem.ABOUT -> InSheet(sheetOnly, stringResource(R.string.settings_about), trailing = tv.own.owntv.BuildConfig.VERSION_NAME.substringBefore('-'), edgeToEdge = true) { AboutPage(vm = vm, entry = pageTarget) }
+                    // The questions speak for themselves: no title over them.
+                    MoreItem.HELP -> InSheet(sheetOnly, "", edgeToEdge = true) {
+                        helpPage(pageTarget)
+                    }
+                    MoreItem.TELEGRAM -> Box(Modifier.focusRequester(pageTarget).focusGroup()) {
+                        tv.own.owntv.features.settings.TelegramRemoteScreen(onBack = { if (sheetOnly) { selected = MoreItem.SETTINGS; pageEntry = null } else backToSheet() }, modifier = Modifier.fillMaxSize())
+                    }
+                    MoreItem.DEVELOPER -> Box(Modifier.focusRequester(pageTarget).focusGroup()) { DeveloperScreen(onBack = backToSheet) }
                 }
-                MoreItem.ABOUT -> InSheet(sheetOnly, stringResource(R.string.settings_about), trailing = tv.own.owntv.BuildConfig.VERSION_NAME.substringBefore('-'), edgeToEdge = true) { AboutPage(vm = vm, entry = pageTarget) }
-                // The questions speak for themselves: no title over them.
-                MoreItem.HELP -> InSheet(sheetOnly, "", edgeToEdge = true) {
-                    helpPage(pageTarget)
-                }
-                MoreItem.TELEGRAM -> Box(Modifier.focusRequester(pageTarget).focusGroup()) {
-                    tv.own.owntv.features.settings.TelegramRemoteScreen(onBack = { if (sheetOnly) { selected = MoreItem.SETTINGS; pageEntry = null } else backToSheet() }, modifier = Modifier.fillMaxSize())
-                }
-                MoreItem.DEVELOPER -> Box(Modifier.focusRequester(pageTarget).focusGroup()) { DeveloperScreen(onBack = backToSheet) }
             }
         }
     }

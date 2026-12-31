@@ -174,6 +174,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             }
         }
         watchAdultLock()
+        tv.own.owntv.ui.theme.watchDownloads(appScope)
         // A downloaded guide older than an hour: a file read, a few deletes, no database work.
         appScope.launch {
             kotlinx.coroutines.delay(SPORTS_START_DELAY_MS)

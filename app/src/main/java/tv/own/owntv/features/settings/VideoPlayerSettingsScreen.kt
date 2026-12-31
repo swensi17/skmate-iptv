@@ -118,22 +118,32 @@ internal fun videoRowPath(key: String): String {
     return if (own) title else stringResource(R.string.settings_breadcrumb, title, heading)
 }
 
-/** How many rows each section shows right now — rows that appear only with a switch on count only then. */
+/** Tells of a row's key whether the row is there right now: some appear only with a switch on. */
 @Composable
-internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
+internal fun videoRowShown(vm: SettingsViewModel): (String) -> Boolean {
     val sources by vm.sources.collectAsStateWithLifecycle()
     val livePreview by vm.livePreviewEnabled.collectAsStateWithLifecycle()
     val multiview by vm.multiviewEnabled.collectAsStateWithLifecycle()
     val perPlaylist = sources.isNotEmpty()
 
-    // Counted from the rows themselves, so a moved or hidden row can never leave a number behind.
-    fun shown(key: String): Boolean = key !in RemovedVideoRows && when (key) {
-        "vp_preview_audio" -> livePreview
-        "vp_multiview_tiles" -> multiview
-        "vp_latency_sources", "vp_tune_timeout_sources" -> perPlaylist
-        "vp_tunneled" -> vm.tunnelingSupported
-        else -> true
+    return androidx.compose.runtime.remember(livePreview, multiview, perPlaylist) {
+        { key ->
+            key !in RemovedVideoRows && when (key) {
+                "vp_preview_audio" -> livePreview
+                "vp_multiview_tiles" -> multiview
+                "vp_latency_sources", "vp_tune_timeout_sources" -> perPlaylist
+                "vp_tunneled" -> vm.tunnelingSupported
+                else -> true
+            }
+        }
     }
+}
+
+/** How many rows each section shows right now — rows that appear only with a switch on count only then. */
+@Composable
+internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
+    // Counted from the rows themselves, so a moved or hidden row can never leave a number behind.
+    val shown = videoRowShown(vm)
     return (0..SECTION_GUIDE).map { sec ->
         // The autoswitch row is listed a second time under Live TV.
         VIDEO_QUICK_ROWS.count { it.section == sec && shown(it.key) } + if (sec == SECTION_LIVE) 1 else 0

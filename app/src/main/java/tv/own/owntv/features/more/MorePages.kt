@@ -10,6 +10,13 @@ import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.settings.SECTION_ROW
+import tv.own.owntv.features.settings.SettingsSheet
+import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.components.SettingsPeek
+import tv.own.owntv.features.shell.towardsMenu
+import androidx.compose.ui.input.key.onKeyEvent
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.theme.stageTone
 import androidx.activity.compose.BackHandler
@@ -222,9 +229,15 @@ private fun counted(nameRes: Int, n: Int) = stringResource(nameRes) + " " + n
 /**
  * The twelve Settings groups, in the order of `SettingsGroup`: a card's index is the group it opens.
  */
-private data class SettingsGroupCard(val icon: OwnTVIcon, val nameRes: Int, val summaryRes: Int, val count: Int?, val shortRes: Int = nameRes)
+internal data class SettingsGroupCard(
+    val icon: OwnTVIcon,
+    val nameRes: Int,
+    val summaryRes: Int,
+    val count: Int?,
+    val shortRes: Int = nameRes,
+)
 
-private val SettingsCards = listOf(
+internal val SettingsCards = listOf(
     SettingsGroupCard(OwnTVIcon.GLOW, R.string.settings_group_quick, R.string.settings_group_summary_quick, null, R.string.settings_short_quick),
     SettingsGroupCard(OwnTVIcon.PERSON, R.string.settings_group_profile, R.string.settings_card_profile, null, R.string.settings_short_profile),
     SettingsGroupCard(OwnTVIcon.LIST, R.string.settings_group_sources, R.string.settings_card_sources, null, R.string.settings_short_sources),
@@ -244,29 +257,18 @@ private val SettingsCards = listOf(
 )
 
 /** The marks of the groups, in the order of [SettingsCards]; sound and design have none of their own. */
-private val GroupMarks = listOf(
+internal val GroupMarks = listOf(
     "quick", "profile", "sources", "guide", null, "appearance", "layout", "content", "player", "picture", null, "live", "watching", "app",
 )
 
-/** Where the group list was scrolled when a group opened over it. */
-private var groupListScroll: Int = 0
-
-/** The card last opened, so Back from its group lands on it again rather than on the search field. */
-private var lastOpenedCard: Int? = null
-
-/** The line below the groups (Backup, Sync, About, …) last opened, so Back lands on it and not at the top. */
-private var lastOpenedExtra: Int? = null
-
-/** [lastOpenedExtra] of the search line, which stands above the groups. */
-private const val SEARCH_LINE = -1
-
 @Composable
-internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int) -> Unit, onSearch: () -> Unit, extras: List<SettingsExtra> = emptyList()) {
+internal fun SettingsPage(entry: FocusRequester, pinned: Int, settingsVm: SettingsViewModel, onPick: (Int) -> Unit) {
     if (tv.own.owntv.features.settings.SettingsAsSidePanel) {
-        SettingsGroupList(entry, onOpenGroup, onSearch, extras)
+        SettingsGroupList(entry, settingsVm, onPick)
         return
     }
-    val back = lastOpenedCard
+    val back = SettingsPlace.line?.let(::groupOfLine)
+    val open: (Int) -> Unit = { SettingsPlace.line = it; onPick(it) }
     val profiles = tv.own.owntv.features.settings.profileCount()
     Column(Modifier.fillMaxSize().focusGroup()) {
         PageHead(stringResource(R.string.common_nav_settings)) {
@@ -274,7 +276,7 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
             Text(stringResource(R.string.more_settings_pin_hint), style = stageText(17, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         StageSurface(
-            onClick = { lastOpenedCard = null; onSearch() }, radius = 4.mpx,
+            onClick = { open(SEARCH_LINE) }, radius = 4.mpx,
             modifier = Modifier.padding(top = 26.mpx).fillMaxWidth().height(60.mpx).then(if (back == null) Modifier.focusRequester(entry) else Modifier),
             focusStyle = StageFocus.FX,
             idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(4.mpx)),
@@ -293,7 +295,7 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
                         val index = SettingsCards.indexOf(card)
                         StageTile(
                             modifier = Modifier.weight(1f).heightIn(min = 150.mpx).fillMaxHeight().then(if (index == back) Modifier.focusRequester(entry) else Modifier),
-                            onClick = { lastOpenedCard = index; onOpenGroup(index) },
+                            onClick = { open(lineOfGroup(index)) },
                             padding = 0.mpx,
                         ) { focused ->
                             Column(Modifier.padding(horizontal = 26.mpx, vertical = 24.mpx)) {
@@ -315,19 +317,31 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
 }
 
 /**
- * Settings as TV boxes list it: a page with the groups as plain lines (Search first),
- * each opening its page in the same sheet.
+ * Settings as TV boxes list it: the groups as plain lines (Search first), and beside them what the line under the
+ * cursor opens. OK or ▶ goes into it.
  */
+@Suppress("FunctionNaming")
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit, onSearch: () -> Unit, extras: List<SettingsExtra>) {
-    val back = lastOpenedCard
-    val returning = back != null || lastOpenedExtra != null
+private fun SettingsGroupList(entry: FocusRequester, settingsVm: SettingsViewModel, onPick: (Int) -> Unit) {
+    val last = SettingsPlace.line
     // Back from a group: the list is drawn where it was, at once. Starting it
     // scrolled to the top made the lines (the four at the bottom most of all) jump on every return.
-    val scroll = androidx.compose.foundation.rememberScrollState(if (returning) groupListScroll else 0)
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { groupListScroll = scroll.value } }
-    tv.own.owntv.features.settings.SettingsSheet(title = stringResource(R.string.common_nav_settings)) {
-        @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    val scroll = androidx.compose.foundation.rememberScrollState(if (last != null) SettingsPlace.scroll else 0)
+    val isBack = remember { SettingsPlace.isBack.also { SettingsPlace.isBack = false } }
+    var at by remember { mutableIntStateOf(last ?: FIRST_GROUP_LINE) }
+    val open: (Int) -> Unit = { line ->
+        SettingsPlace.scroll = scroll.value
+        SettingsPlace.line = line
+        SettingsPlace.isBack = lineOpens(line)
+        SettingsPlace.isEntering = groupOfLine(line) != null
+        onPick(line)
+    }
+    SettingsSheet(
+        title = stringResource(R.string.common_nav_settings),
+        beside = { SettingsPeek(at, settingsVm, open) },
+        comesIn = !isBack,
+    ) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val end = rememberListEnd()
             CompositionLocalProvider(
@@ -338,22 +352,30 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
                     Modifier.fillMaxSize().focusGroup().listScroll(scroll, end),
                     verticalArrangement = end,
                 ) {
-                    // The remote still starts on the first group; search is one press above it.
-                    GroupLine(OwnTVIcon.SEARCH, stringResource(R.string.more_settings_search), Modifier.then(if (lastOpenedExtra == SEARCH_LINE) Modifier.focusRequester(entry) else Modifier)) {
-                        lastOpenedCard = null; lastOpenedExtra = SEARCH_LINE; onSearch()
-                    }
-                    SettingsCards.forEachIndexed { index, card ->
+                    SettingsLines.forEachIndexed { i, line ->
+                        val start = if (i == (last ?: FIRST_GROUP_LINE)) Modifier.focusRequester(entry) else Modifier
                         // One word each, as Android TV names its own settings; the page itself carries the full name.
-                        GroupLine(card.icon, stringResource(card.shortRes), Modifier.then(if (index == back || (back == null && lastOpenedExtra == null && index == 0)) Modifier.focusRequester(entry) else Modifier), mark = GroupMarks.getOrNull(index)) {
-                            lastOpenedCard = index; lastOpenedExtra = null; onOpenGroup(index)
-                        }
-                    }
-                    // What used to be More's own list: backup, sync, the error log, About, switching profile.
-                    extras.forEachIndexed { i, e ->
-                        GroupLine(e.icon, e.title, Modifier.then(if (lastOpenedExtra == i) Modifier.focusRequester(entry) else Modifier), mark = e.mark, onClick = { lastOpenedCard = null; lastOpenedExtra = i; e.onClick() })
+                        GroupLine(
+                            line.icon, stringResource(line.title),
+                            start.onFocusChanged { if (it.hasFocus) at = i }.leadsInto(i, open),
+                            mark = line.mark,
+                        ) { open(i) }
                     }
                 }
             }
+        }
+    }
+}
+
+/** ▶ opens [line] as OK does. A ◀ still held after it brought the list back does not run on into the side menu. */
+private fun Modifier.leadsInto(line: Int, open: (Int) -> Unit): Modifier = onKeyEvent { e ->
+    val held = e.nativeKeyEvent.repeatCount > 0
+    when {
+        e.towardsMenu -> held
+        !e.awayFromMenu -> false
+        else -> {
+            if (!held && lineOpens(line)) open(line)
+            true
         }
     }
 }
@@ -362,12 +384,26 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
 internal fun GroupLine(icon: OwnTVIcon, title: String, modifier: Modifier = Modifier, mark: String? = null, onClick: () -> Unit) {
     // As Android TV's own settings list: a tall row, a large icon and one bold word.
     // The same hairline as between channels and programmes: the menu reads as a table.
-    StageSurface(onClick = onClick, radius = 0.mpx, focusStyle = StageFocus.FX, modifier = modifier.fillMaxWidth().height(fittedRow(80.mpx)).tableRule()) { focused ->
-        Row(Modifier.padding(horizontal = 30.mpx), horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.CenterVertically) {
-            val ink = StageColors.Text.copy(alpha = if (focused) 1f else 0.85f)
-            tv.own.owntv.ui.components.SettingsGroupMark(mark, icon, ink, Modifier.size(textIcon(32.mpx)))
-            Text(title, style = stageText(25, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+    StageSurface(
+        onClick = onClick, radius = 0.mpx, focusStyle = StageFocus.FX,
+        modifier = modifier.fillMaxWidth().height(fittedRow(SECTION_ROW.mpx)).tableRule(),
+    ) { focused ->
+        GroupLineFace(icon, title, mark, focused)
+    }
+}
+
+/** What a line of the settings list shows, in the list and in the column beside a page. */
+@Suppress("FunctionNaming")
+@Composable
+internal fun GroupLineFace(icon: OwnTVIcon, title: String, mark: String?, focused: Boolean) {
+    Row(
+        Modifier.padding(horizontal = 30.mpx),
+        horizontalArrangement = Arrangement.spacedBy(22.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val ink = StageColors.Text.copy(alpha = if (focused) 1f else 0.85f)
+        tv.own.owntv.ui.components.SettingsGroupMark(mark, icon, ink, Modifier.size(textIcon(32.mpx)))
+        Text(title, style = stageText(25, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -679,9 +715,6 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester) {
         UpdateDialog(onDismiss = { showUpdate = false }, checkOnOpen = true)
     }
 }
-
-/** A line of the settings sheet that opens one of More's own pages. */
-internal class SettingsExtra(val icon: OwnTVIcon, val title: String, val mark: String? = null, val onClick: () -> Unit)
 
 /** The author's name on GitHub, Telegram and X. */
 private const val SOCIAL_HANDLE = "swensi17"

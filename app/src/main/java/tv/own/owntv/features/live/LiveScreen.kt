@@ -1586,18 +1586,8 @@ fun LiveScreen(
         }
         androidx.compose.animation.AnimatedVisibility(
             visible = categoriesUp,
-            enter = androidx.compose.animation.slideInHorizontally(
-                androidx.compose.animation.core.tween(
-                    tv.own.owntv.ui.theme.MotionPrefs.layerMs(SHEET_SLIDE_MS),
-                    easing = androidx.compose.animation.core.FastOutSlowInEasing,
-                ),
-            ) { -it },
-            exit = androidx.compose.animation.slideOutHorizontally(
-                androidx.compose.animation.core.tween(
-                    tv.own.owntv.ui.theme.MotionPrefs.layerMs(SHEET_HIDE_MS),
-                    easing = androidx.compose.animation.core.FastOutSlowInEasing,
-                ),
-            ) { -it },
+            enter = sheetComes(),
+            exit = sheetGoes(),
         ) {
             LiveCategories(
                 onPlaylist = { vm.select(LiveKey.All) },
@@ -1623,6 +1613,7 @@ fun LiveScreen(
                 searchQuery = categoryQuery,
                 onSearchQueryChange = vm::setCategoryQuery,
                 contentStart = TvBoxMenuWidth,
+                landing = categoriesOpen,
                 modifier = categoriesModifier
                     // Up with the menu alone, they are to look at and to tap: the remote is in the menu.
                     .focusProperties { onEnter = { if (!categoriesOpen) cancelFocusChange() } }
@@ -2358,10 +2349,6 @@ private const val RETURN_PREVIEW_MS = 350L
 
 /** How long a step waits for the row it goes to. */
 private const val STEP_LOAD_WAIT_MS = 3_000L
-
-/** The categories in and out: as long as the menu, which they come and go with. */
-internal const val SHEET_SLIDE_MS = tv.own.owntv.features.shell.components.RAIL_SLIDE_MS
-internal const val SHEET_HIDE_MS = SHEET_SLIDE_MS
 
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619

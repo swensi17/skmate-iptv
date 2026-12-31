@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.more.SettingsPlace
 import tv.own.owntv.features.shell.keepsTaps
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.features.shell.sideKey
@@ -502,7 +503,8 @@ private fun SettingsSidePage(
 
 /**
  * A page of Settings: the whole screen in one colour, the title, then [content] (the rows, or the list of groups) in a
- * column wide enough to read at a glance. It is there in one frame, its content comes in after; nothing under it is
+ * column wide enough to read at a glance; the list of groups stands on its left where both fit
+ * ([LocalSettingsColumn]). It is there in one frame, its content comes in after; nothing under it is
  * drawn.
  */
 @Composable
@@ -512,6 +514,10 @@ fun SettingsSheet(
     headerTools: (@Composable RowScope.() -> Unit)? = null,
     /** Pages laid out for a wide screen (backup, sync, the log) take all of it between the margins. */
     wide: Boolean = false,
+    /** The settings list alone: what its line opens, shown on the right while the cursor is on it. */
+    beside: (@Composable () -> Unit)? = null,
+    /** Off when the page comes back standing where it was. */
+    comesIn: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheetFocus = remember { FocusRequester() }
@@ -546,13 +552,36 @@ fun SettingsSheet(
             tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.sheetAccent,
             tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
         ) {
-            val pageW = settingsPageWidth(screenW, wide)
-            Column(Modifier.padding(start = SettingsPageStart).arrives(title).width(pageW).fillMaxHeight()) {
+            val onPick = LocalSettingsColumn.current
+            val two = (beside != null || onPick != null) && fitsTwoColumns(screenW)
+            val paged = two && beside == null
+            if (paged && onPick != null) SettingsSections(onPick, Modifier.padding(start = SettingsPageStart))
+            val pageStart = when {
+                paged -> BesideStart
+                two -> SettingsPageStart
+                else -> settingsPageStart(screenW, wide)
+            }
+            val pageW = when {
+                paged -> besideWidth(screenW)
+                two -> SectionsWidth
+                else -> settingsPageWidth(screenW, wide)
+            }
+            val inPlace = remember { SettingsPlace.isEntering.also { SettingsPlace.isEntering = false } }
+            val coming = if (comesIn && !inPlace) Modifier.arrives(title) else Modifier
+            if (two && beside != null) {
+                Box(
+                    Modifier.padding(start = BesideStart).then(coming).width(besideWidth(screenW)).fillMaxHeight(),
+                ) { beside() }
+            }
+            Column(
+                Modifier.padding(start = pageStart).then(coming).width(pageW).fillMaxHeight()
+                    .then(if (paged) Modifier.goesBackSideways() else Modifier),
+            ) {
                 // A sheet with no title starts with its rows.
                 if (title.isEmpty() && headerTools == null) {
                     androidx.compose.foundation.layout.Spacer(Modifier.height(UNTITLED_TOP.mpx))
                 } else {
-                    pageHead(title, headerTools)
+                    PageHead(title, headerTools)
                 }
                 // A focus group of its own: if focus is lost inside the sheet (a page closed under it) it
                 // comes back to the first line instead of leaving the sheet with no highlight at all.
@@ -560,6 +589,7 @@ fun SettingsSheet(
                     Modifier
                         .focusRequester(sheetFocus)
                         .onFocusChanged { sheetHasFocus = it.hasFocus }
+                        .then(if (paged) Modifier.keepsSideways() else Modifier)
                         .focusGroup(),
                 ) { content() }
             }
@@ -569,8 +599,9 @@ fun SettingsSheet(
 }
 
 /** The title on the page itself, no band behind it, and what stands on its line. */
+@Suppress("FunctionNaming")
 @Composable
-private fun pageHead(title: String, tools: (@Composable RowScope.() -> Unit)?) {
+internal fun PageHead(title: String, tools: (@Composable RowScope.() -> Unit)?) {
     Row(
         Modifier.fillMaxWidth().padding(start = 30.mpx, end = 24.mpx, top = 36.mpx, bottom = 14.mpx),
         verticalAlignment = Alignment.CenterVertically,
@@ -589,16 +620,6 @@ private fun pageHead(title: String, tools: (@Composable RowScope.() -> Unit)?) {
             )
         }
     }
-}
-
-/** Where a settings page starts: the open side menu (84) does not cover it. */
-internal val SettingsPageStart = 128.mpx
-private val SettingsPageColumn = 1040.mpx
-
-/** How wide a settings page's column is on a screen [screenW] wide: never past its far edge. */
-internal fun settingsPageWidth(screenW: Dp, wide: Boolean): Dp {
-    val wanted = if (wide) screenW - SettingsPageStart * 2 else SettingsPageColumn
-    return minOf(wanted, screenW - SettingsPageStart).coerceAtLeast(0.mpx)
 }
 
 private const val CURSOR_BACK_START = 56
@@ -1806,7 +1827,7 @@ private const val CHOICE_TEXT_SHEET = 24
 
 private const val SHEET_FIRST_FOCUS_MS = 50L
 private const val SHEET_REFOCUS_MS = 700L
-private const val UNTITLED_TOP = 28
+internal const val UNTITLED_TOP = 28
 private const val CHOICE_HEADING_SHEET = 22
 private const val SIDE_DESC_LINES = 5
 private const val CHOICE_LINE_SHEET = 18f
@@ -1843,7 +1864,7 @@ private fun choiceGap(sheet: Boolean) = (if (sheet) 0 else 2).mpx
 private const val CHOICE_ROW = 52
 
 /** A row of a settings page in the sheet; one of a page too long for the sheet grows a little to fill it. */
-private const val SIDE_ROW = 92
+internal const val SIDE_ROW = 92
 private const val CHOICE_INSET_SHEET = 30
 private const val CHOICE_INSET = 14
 

@@ -1772,7 +1772,10 @@ fun OwnTVShell(
                                 modifier = Modifier.fillMaxSize(),
                             ) {
                             when (selectedSection) {
-                                MainSection.SETTINGS ->
+                                MainSection.SETTINGS -> SettingsBesideList(
+                                    onStart = { settingsStart = it },
+                                    onList = { restoreFocus = true; onSelectSection(MainSection.MORE) },
+                                ) {
                                                     SettingsScreen(
                                                         themeMode = themeMode,
                                                         uiZoomPercent = uiZoomPercent,
@@ -1793,6 +1796,7 @@ fun OwnTVShell(
                                                             .onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }
                                                             .focusGroup(),
                                                     )
+                                }
                                 else ->
                                                     tv.own.owntv.features.more.MoreScreen(
                                                         profileName = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
@@ -1837,7 +1841,7 @@ fun OwnTVShell(
                         },
                         values = mapOf("section.title" to selectedSection.name, "profile.name" to profileName),
                         pageZone = "page",
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().standsAside(menuWidth),
                     ) {
                     when {
                         selectedSection == MainSection.HOME && homeDrawn != null -> tv.own.owntv.features.sdui.SduiHome(
