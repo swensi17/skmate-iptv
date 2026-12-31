@@ -33,6 +33,11 @@ def look(v):
         sh(f'settings put system font_scale {f}'); dec26.lang(l); opened(v); snap(f'{v}-{w}-open'); key(20,20,20,wait=.6); time.sleep(2); snap(f'{v}-{w}-down'); key(21 if l=='ar' else 22,wait=1); key(22,wait=.6); time.sleep(5); snap(f'{v}-{w}-in')
         sh('input keyevent --longpress 23'); time.sleep(2); snap(f'{v}-{w}-menu'); key(4,wait=2); say(v,w,'focus back',str(dec26.focused())[:160]); key(4,wait=2)
     crash(v)
+def first(v):
+    # The first pass after a start, over rows nothing has read yet, and the same rows once more.
+    import skorprof; M=skorprof.names(v)
+    for i in (1,2):
+        opened(v); skorprof.prof(v,M,f'{v} first down {i}',lambda:hold(DOWN,4)); hold(UP,4); time.sleep(3); skorprof.prof(v,M,f'{v} again down {i}',lambda:hold(DOWN,4)); skorprof.prof(v,M,f'{v} up {i}',lambda:hold(UP,4)); key(4,wait=2)
 def shells(f,M):
     # How many times the shell's own body ran while the trace was on: frames of the main thread that go into it.
     import struct
@@ -64,4 +69,4 @@ def steps(v):
 if __name__=='__main__':
     still(False); OLD=NAMES[0]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; Y.wizard(OLD); obnova.base()
     for v in NAMES:
-        say(v,adb('install','-r','-d',f'a/{v}.apk')); obnova.back(); Y.dex('speed-profile'); part(lambda:{'hold':laps,'prof':prof,'look':look,'steps':steps}[KIND](v))
+        say(v,adb('install','-r','-d',f'a/{v}.apk')); obnova.back(); Y.dex('speed-profile'); part(lambda:{'hold':laps,'prof':prof,'look':look,'steps':steps,'first':first}[KIND](v))
