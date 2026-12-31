@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
@@ -36,7 +37,11 @@ internal fun RowScope.GuideTop(
 ) {
     val clock by rememberUpdatedState(now)
     val top by produceState(grid.picked(now), grid) {
-        snapshotFlow { grid.picked(clock) }.rested().collect { value = it }
+        snapshotFlow { grid.picked(clock) }.rested().collect {
+            // The cursor goes first: the large title and the text are the next frame's work.
+            withFrameNanos { }
+            value = it
+        }
     }
     val channel = top?.first
     video?.invoke(channel)
