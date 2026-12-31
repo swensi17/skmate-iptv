@@ -51,6 +51,7 @@ class FlatBackdropTest {
     @After
     fun noPictures() {
         SingletonImageLoader.reset()
+        DevicePerf.pick(DevicePerf.Look.AUTO)
         memory(gigabytes = 8)
     }
 
@@ -76,7 +77,7 @@ class FlatBackdropTest {
     }
 
     private fun evenIn(palette: StagePalette) {
-        memory(gigabytes = 8)
+        DevicePerf.pick(DevicePerf.Look.FULL)
         open(palette)
         val seen = palette.page.copy(alpha = veilOver(palette.page, palette.body, 0.6f).alpha).compositeOver(Picture)
         screen.drawn().run {
