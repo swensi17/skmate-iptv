@@ -1,9 +1,9 @@
 package tv.own.owntv.ui.theme
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * A function marked read-only has no group of its own, yet the compiler remembers every lambda made in it: that took
