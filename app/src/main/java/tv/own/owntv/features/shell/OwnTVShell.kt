@@ -1117,10 +1117,12 @@ fun OwnTVShell(
         )
     }
 
+    val shellView = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(sidebarFocus) {
         tv.own.owntv.core.util.Perf.stamp("shell-composed")
         withFrameNanos { }
-        focusRail()
+        // After a tap the list does not take the focus from the menu: the menu keeps it, but stays shut.
+        if (shellView.isInTouchMode) runCatching { sidebarFocus.requestFocus() } else focusRail()
     }
 
     LaunchedEffect(pendingDeepLink, activeProfileId) {

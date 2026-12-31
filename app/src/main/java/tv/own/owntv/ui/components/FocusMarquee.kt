@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.layout.layout
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import tv.own.owntv.ui.theme.mpx
 
 /**
@@ -36,11 +38,15 @@ private fun running(passes: Int): Modifier {
     var line by remember { mutableIntStateOf(0) }
     var isOver by remember { mutableStateOf(false) }
     val density = LocalDensity.current
-    LaunchedEffect(room, line, passes) {
-        val runs = room in 1..<line
-        if (!runs || passes == Int.MAX_VALUE) return@LaunchedEffect
-        delay(marqueeMs(room, line, with(density) { Speed.toPx() }, passes))
-        isOver = true
+    // The sizes are read only here, never while composing: they are known after the row's first frame, and the row was
+    // composed and drawn once more for them on every step down a list.
+    LaunchedEffect(passes) {
+        if (passes == Int.MAX_VALUE) return@LaunchedEffect
+        snapshotFlow { room to line }.collectLatest { (space, whole) ->
+            if (space !in 1..<whole) return@collectLatest
+            delay(marqueeMs(space, whole, with(density) { Speed.toPx() }, passes))
+            isOver = true
+        }
     }
     // The name may change under the cursor, as the next programme begins: the new one goes round as well.
     if (isOver) return Modifier.onOtherLine { isOver = false }
