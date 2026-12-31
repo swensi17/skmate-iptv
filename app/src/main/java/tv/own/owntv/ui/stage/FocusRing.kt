@@ -1,7 +1,6 @@
 package tv.own.owntv.ui.stage
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
@@ -15,9 +14,11 @@ import tv.own.owntv.ui.theme.stageAccent
  * The frame chosen in Appearance, over the content of an element that draws its focus itself; [StageSurface] has it
  * already. Nothing is drawn while the viewer has chosen nothing, unless the element has a frame of its [usual] width.
  * [plain]: the colour where the viewer chose none.
+ *
+ * Not read-only: the compiler remembers the drawing below, and without a group of its own that took the place of what
+ * the caller remembers.
  */
 @Composable
-@ReadOnlyComposable
 fun Modifier.chosenFocusRing(
     focused: Boolean,
     radius: Dp = FocusCorner,
