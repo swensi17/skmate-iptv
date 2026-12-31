@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +47,7 @@ import tv.own.owntv.features.shell.components.VodPosterArt
 import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.formatTimestamp
+import tv.own.owntv.ui.stage.LocalLitAhead
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
@@ -131,20 +134,27 @@ private fun Marks(ui: TitleUi, watched: Boolean, size: Int) {
 
 /**
  * Watch or go on, and beside it the rest, always in one line: a long name of the first gives way. While the trailer is
- * asked for ([waits]) its place is kept. The line under them names the one the cursor is on.
+ * asked for ([waits]) its place is kept. The line under them names the one the cursor is on. Until the page [isWhole] the
+ * others are places of their size, so that nothing moves when they come; [isLitAhead]: Watch is drawn as chosen.
  */
 @Composable
-internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: FocusRequester, modifier: Modifier = Modifier, waits: Boolean = false) {
+internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: FocusRequester, modifier: Modifier = Modifier, waits: Boolean = false, isLitAhead: Boolean = false, isWhole: Boolean = true) {
     var hint by remember { mutableStateOf("") }
     Column(modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.mpx)) {
             val resume = actions.resumeMs
-            StageButton(
-                text = playLabel(actions),
-                onClick = { actions.onPlay(resume ?: 0L) },
-                icon = OwnTVIcon.PLAY, iconFilled = true, tinted = true, height = BUTTON.mpx, textSize = 28,
-                modifier = Modifier.weight(1f, fill = false).focusRequester(play),
-            )
+            CompositionLocalProvider(LocalLitAhead provides isLitAhead) {
+                StageButton(
+                    text = playLabel(actions),
+                    onClick = { actions.onPlay(resume ?: 0L) },
+                    icon = OwnTVIcon.PLAY, iconFilled = true, tinted = true, height = BUTTON.mpx, textSize = 28,
+                    modifier = Modifier.weight(1f, fill = false).focusRequester(play), highlighted = isLitAhead,
+                )
+            }
+            if (!isWhole) {
+                ButtonPlaces(actions, waits)
+                return@Row
+            }
             if (resume != null) {
                 SquareButton(OwnTVIcon.REFRESH, stringResource(R.string.player_from_start), { h -> hint = h }) { actions.onPlay(0L) }
             }
@@ -172,13 +182,29 @@ internal fun TitleButtons(actions: TitleActions, play: FocusRequester, trailer: 
     }
 }
 
+/** Where the buttons beside Watch will be. */
+@Composable
+private fun ButtonPlaces(actions: TitleActions, waits: Boolean) {
+    val square = Modifier.size(roomFor(BUTTON.mpx, SQUARE_ICON.mpxSp))
+    if (actions.resumeMs != null) Spacer(square)
+    if (actions.onTrailer != null || waits) ButtonName(stringResource(R.string.home_trending_trailer))
+    if (actions.onFavourite != null) Spacer(square)
+    if (actions.watched != null) Spacer(square)
+}
+
 /** As large as the button called [name] that may come here. */
 @Composable
 private fun WaitingButton(name: String) = Box(Modifier.height(roomFor(BUTTON.mpx, 28.mpxSp)).clearAndSetSemantics { }) {
-    // The icon, the gap after it and the button's own edges.
-    Text(name, Modifier.padding(horizontal = 50.mpx), style = stageText(28, 700), color = Color.Transparent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    ButtonName(name)
     WaitBlock(Modifier.matchParentSize(), RoundedCornerShape(StageRadii.Button))
 }
+
+@Composable
+private fun ButtonName(name: String) = Text(
+    // The icon, the gap after it and the button's own edges.
+    name, Modifier.clearAndSetSemantics { }.padding(horizontal = 50.mpx), style = stageText(28, 700),
+    color = Color.Transparent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+)
 
 /** Watch, or go on from where it was left. */
 @Composable
@@ -199,7 +225,7 @@ internal fun SquareButton(
     var held by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(held, label) { if (held) onHint(label) }
     StageButton(
-        text = null, onClick = onClick, icon = icon, iconFilled = filled, round = true, height = BUTTON.mpx, textSize = 30,
+        text = null, onClick = onClick, icon = icon, iconFilled = filled, round = true, height = BUTTON.mpx, textSize = SQUARE_ICON,
         modifier = modifier.named(label).onFocusChanged {
             if (held && !it.hasFocus) onHint("")
             held = it.hasFocus
@@ -213,6 +239,7 @@ internal fun Modifier.named(label: String): Modifier = semantics { contentDescri
 private val MarkShape = RoundedCornerShape(4.mpx)
 internal const val POSTER_TALL = 1.5f
 private const val BUTTON = 84
+private const val SQUARE_ICON = 30
 private const val MARK = 24
 private const val MARK_ROOM = 20
 private const val LEAST_NAME = 44

@@ -322,6 +322,7 @@ fun StageButton(
     tinted: Boolean = false,
     /** A glyph after the label: the ▾ of "● Record ▾". */
     trailingIcon: OwnTVIcon? = null,
+    highlighted: Boolean = false,
 ) {
     val a = stageAccent
     val r = StageRadii.Button
@@ -334,6 +335,7 @@ fun StageButton(
         radius = r,
         modifier = modifier.height(tall).then(if (round) Modifier.width(tall) else Modifier),
         focusStyle = StageFocus.PRIMARY,
+        highlighted = highlighted,
         idle = when {
             tvBox -> Modifier.background(StageColors.ControlFill, FocusBarShape)
             tint -> Modifier.background(a.accent.copy(alpha = 0.2f), RoundedCornerShape(r))

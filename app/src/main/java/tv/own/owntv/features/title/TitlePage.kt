@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -90,7 +91,13 @@ internal fun TitlePage(
         val list = remember { more?.place?.list ?: LazyListState() }
         val moves = rememberScreenMoves(list, pointer)
         val isCovered = more?.place?.isCovered == true
-        LaunchedEffect(isCovered) { if (!isCovered) landOn(more.cardLeft, play) }
+        val steps = rememberTitleSteps { more.cardLeft != null || list.isScrolled }
+        // The window has the keys a moment after it is on screen: until then the button is drawn as chosen already.
+        var isLitAhead by remember { mutableStateOf(!isCovered && more.cardLeft == null) }
+        LaunchedEffect(isCovered) {
+            if (!isCovered) landOn(more.cardLeft, play)
+            isLitAhead = false
+        }
         holdTrailer(clip) { trailer == true || list.isScrolled }
         WaitBreath(ui.waits) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -100,7 +107,7 @@ internal fun TitlePage(
                 PageBehind(ui, page, list, across, small, clip)
                 TitleList(list) {
                     item(key = "head") {
-                        Head(ui, actions.watched == true, across, tall, small) {
+                        Head(ui, actions.watched == true, across, tall, small, steps) {
                             // Back from the film the cursor is on the button, not on a poster it was on before.
                             val leave = { from: Long ->
                                 more?.place?.at = null
@@ -111,15 +118,18 @@ internal fun TitlePage(
                                 onTrailer = trailerKey?.let { { clip.before { trailer = true }(0) } },
                                 goOn = actions.goOn,
                             )
-                            TitleButtons(shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() }, waits = ui.waits && actions.goOn == null)
+                            TitleButtons(
+                                shown, play, trailerButton, Modifier.onFocusChanged { if (it.hasFocus) moves.top() },
+                                waits = ui.waits && actions.goOn == null, isLitAhead = isLitAhead, isWhole = steps.hasFirstScreen,
+                            )
                         }
                     }
-                    if (parts != null) {
+                    if (parts != null && steps.hasParts) {
                         item(key = "parts") {
                             parts(across * EDGE, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) moves.below() })
                         }
                     }
-                    titleDetails(ui, across * EDGE, more, moves::below)
+                    if (steps.isWhole) titleDetails(ui, across * EDGE, more, moves::below)
                 }
             }
         }
@@ -185,13 +195,15 @@ private fun TitleList(state: LazyListState, content: androidx.compose.foundation
  * a [small] picture in the corner the words end before it, and the poster is left out.
  */
 @Composable
-private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, small: SmallPicture?, buttons: @Composable () -> Unit) {
+private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, small: SmallPicture?, steps: TitleSteps, buttons: @Composable () -> Unit) {
     val poster = min(POSTER.mpx, min(across * POSTER_ACROSS, tall * POSTER_HIGH / POSTER_TALL))
     Row(
         Modifier.fillMaxWidth().padding(start = across * EDGE, end = across * EDGE, top = tall * HEAD_TOP),
         horizontalArrangement = Arrangement.spacedBy(across * GAP),
     ) {
-        if (!ui.isClip && small == null) TitlePoster(ui.poster, series = false, poster)
+        if (!ui.isClip && small == null) {
+            if (steps.hasFirstScreen) TitlePoster(ui.poster, series = false, poster) else Spacer(Modifier.width(poster))
+        }
         // The words end where the picture gets clear, or before the small one.
         val before = if (ui.isClip) 0.dp else poster + across * GAP
         val room = (small?.words ?: (across * PAGE_WORDS_END - before)) - across * EDGE
