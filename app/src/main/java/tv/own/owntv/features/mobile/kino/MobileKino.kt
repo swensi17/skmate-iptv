@@ -26,11 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.kino.KinoGoing
 import tv.own.owntv.core.kino.KinoItem
 import tv.own.owntv.core.kino.KinoPick
 import tv.own.owntv.features.kino.ClipsAhead
@@ -64,6 +66,7 @@ import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.kit.posterColumns
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.DevicePerf
 
 /** The film hall under a finger: the same rows and filters as on the TV. */
 @Suppress("CyclomaticComplexMethod")
@@ -90,6 +93,7 @@ internal fun MobileKino(playback: MobilePlayback, nav: MobileNav) {
         }
     }
     var asked by remember { mutableStateOf<KinoAsk?>(null) }
+    val shelf = rememberPhoneShelf()
     Column(Modifier.fillMaxSize()) {
         view.inside?.let { MobileTopBar(it, onBack = leave) }
         Tools(vm, view, onAsk = { asked = it }) { if (view.pick.isInside) leave() else vm.choose(KinoPick.None) }
@@ -102,7 +106,10 @@ internal fun MobileKino(playback: MobilePlayback, nav: MobileNav) {
                 val clips = view.clips
                 ClipsAhead(vm, view, vm.place.grid)
                 when {
-                    grid == null -> PhoneRows(vm, view.rows, open) { vm.goOn(it, playback::movie, openShow) }
+                    grid == null -> {
+                        val goOn = { film: KinoGoing -> vm.goOn(film, playback::movie, openShow) }
+                        if (DevicePerf.lite) PhoneGrid(vm, view.rows, shelf, open, goOn) else PhoneRows(vm, view.rows, open, goOn)
+                    }
                     grid.isNotEmpty() -> Films(vm, view, grid, open)
                     clips == null -> Note(R.string.kino_none)
                     clips.isWaiting -> MobileLoading()
@@ -164,12 +171,7 @@ private fun Films(
     onOpen: (KinoItem) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     LaunchedEffect(view.pick, view.query) { vm.place.shows(view.pick to view.query) }
-    val text = with(LocalDensity.current) { (MobileType.Line.lineHeight.toDp() * 2 + MobileType.Label.lineHeight.toDp()).value }
-    val columns = if (view.isWide) {
-        ((maxWidth - Edge * 2 + Gap) / (ClipLeast + Gap)).toInt().coerceAtLeast(1)
-    } else {
-        posterColumns(maxWidth.value - Edge.value * 2, maxHeight.value - Edge.value, text + CAPTION, Gap.value)
-    }
+    val columns = if (view.isWide) clipsAcross(maxWidth) else postersAcross(maxWidth, maxHeight)
     MobileGrid(columns, Modifier.fillMaxSize(), vm.place.grid, PaddingValues(Edge, if (view.isLong) UnderJumps else 8.dp, Edge, Edge), Gap, Edge) {
         items(films, key = { it.key }) { film ->
             if (view.isWide) WideCard(film, Modifier) { onOpen(film) } else PhonePoster(film, Modifier) { onOpen(film) }
@@ -201,6 +203,16 @@ private fun AskSheet(vm: KinoViewModel, ask: KinoAsk, view: KinoView, onSetUp: (
         }
     }
 }
+
+/** How many posters stand side by side on a page of this size. */
+@Composable
+internal fun postersAcross(width: Dp, height: Dp): Int {
+    val text = with(LocalDensity.current) { (MobileType.Line.lineHeight.toDp() * 2 + MobileType.Label.lineHeight.toDp()).value }
+    return posterColumns(width.value - Edge.value * 2, height.value - Edge.value, text + CAPTION, Gap.value)
+}
+
+/** The same for the wide cards of clips. */
+internal fun clipsAcross(width: Dp): Int = ((width - Edge * 2 + Gap) / (ClipLeast + Gap)).toInt().coerceAtLeast(1)
 
 /** The free edge of a phone's page, and the room between two cards. */
 internal val Edge = 16.dp

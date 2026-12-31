@@ -8,6 +8,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,9 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -36,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
@@ -45,13 +50,14 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.mobile.kit.FavouriteBurst
 import tv.own.owntv.features.mobile.kit.FavouriteMark
 import tv.own.owntv.features.mobile.kit.MobileHaptics
-import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileRowButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.StageColors
 
 /** What a channel's row shows besides the channel itself. */
@@ -90,34 +96,51 @@ internal fun MobileChannelRow(
         feel(if (lit) MobileHaptics.DONE else MobileHaptics.OFF)
         onFavourite()
     }
-    // Large type leaves half a name on one line.
-    val nameLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1
     Row(
-        modifier.fillMaxWidth().heightIn(min = ChannelRowHeight).clip(RoundedCornerShape(4.dp))
-            .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
+        // The light of a touch and the ground of the one watched have round corners of their own: nothing is cut.
+        modifier.fillMaxWidth().heightIn(min = ChannelRowHeight)
+            .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f), RoundedCornerShape(4.dp)) else Modifier)
             .combinedClickable(onLongClick = onMenu, onDoubleClick = if (ListPrefs.doubleTap) twice else null, onClick = felt(action = onOpen))
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
             MobileChannelLogo(channel, Modifier.size(ListPrefs.size.logoWidth, ListPrefs.size.logoHeight))
-            FavouriteBurst(taps, lit, Modifier.matchParentSize().clip(RoundedCornerShape(4.dp)))
+            if (taps > 0) FavouriteBurst(taps, lit, Modifier.matchParentSize().clip(RoundedCornerShape(4.dp)))
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    channelTitle(channel, state.number, state.playing), style = MobileType.Row, maxLines = nameLines, overflow = TextOverflow.Ellipsis,
-                    color = if (state.playing) accent else StageColors.Text, modifier = Modifier.weight(1f, fill = false),
-                )
-                FavouriteMark(state.favourite, Modifier.padding(start = 6.dp))
-                if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, Modifier.padding(start = 6.dp).size(14.dp))
-                if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
-            }
+            ChannelName(channel, state, accent)
             if (state.now != null && ListPrefs.programme) NowLine(state.now, state.nowMs, state.playing, state.playlist) else state.playlist?.let { PlaylistName(it) }
         }
-        MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, tint = StageColors.Muted)
+        MobileRowButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, StageColors.Muted)
     }
 }
+
+/** The name and its marks. Most channels have none, and need no line made for them. */
+@Composable
+private fun ChannelName(channel: ChannelEntity, state: ChannelRowState, accent: Color) {
+    val wasFavourite = remember { mutableStateOf(state.favourite) }
+    if (!state.favourite && wasFavourite.value) SideEffect { wasFavourite.value = false }
+    if (!state.favourite && !channel.catchup && !state.recording) {
+        NameText(channel, state, accent)
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        NameText(channel, state, accent, Modifier.weight(1f, fill = false))
+        val place = Modifier.padding(start = 6.dp)
+        if (state.favourite) FavouriteMark(wasFavourite, place)
+        if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, place.size(14.dp))
+        if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, place.size(14.dp), filled = true)
+    }
+}
+
+@Composable
+private fun NameText(channel: ChannelEntity, state: ChannelRowState, accent: Color, modifier: Modifier = Modifier) = Text(
+    channelTitle(channel, state.number, state.playing), modifier, style = MobileType.Row, overflow = TextOverflow.Ellipsis,
+    // Large type leaves half a name on one line.
+    maxLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1,
+    color = if (state.playing) accent else StageColors.Text,
+)
 
 /** The number stands back, the name is what is looked for. */
 @Composable
@@ -132,23 +155,35 @@ private fun channelTitle(channel: ChannelEntity, number: Boolean, playing: Boole
 
 @Composable
 internal fun MobileChannelLogo(channel: ChannelEntity, modifier: Modifier = Modifier) {
-    ChannelLogoTile(channel.displayLogoUrl, modifier.clip(RoundedCornerShape(4.dp)), Modifier.fillMaxWidth().fillMaxHeight().padding(4.dp)) {
+    ChannelLogoTile(channel.displayLogoUrl, modifier, Modifier.fillMaxWidth().fillMaxHeight().padding(4.dp)) {
         Text(channel.name.take(2).uppercase(), style = MobileType.Button, color = StageColors.Dim)
     }
 }
 
-/** What is on now, and how much of it has passed. In the accent only for the channel being watched, or the whole list shouts. */
+/**
+ * What is on now, and how much of it has passed. In the accent only for the channel being watched, or the whole list
+ * shouts; in the light look the line is drawn for that channel alone.
+ */
 @Composable
 internal fun NowLine(now: XtEpgEntry, nowMs: Long, playing: Boolean, playlist: String? = null) {
-    Row(Modifier.padding(top = 2.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            now.title, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (playlist != null) PlaylistName(playlist, Modifier.padding(start = 8.dp).widthIn(max = 120.dp))
+    val place = Modifier.padding(top = 2.dp, end = 8.dp)
+    if (playlist == null) {
+        ProgrammeName(now.title, place)
+    } else {
+        Row(place, verticalAlignment = Alignment.CenterVertically) {
+            ProgrammeName(now.title, Modifier.weight(1f))
+            PlaylistName(playlist, Modifier.padding(start = 8.dp).widthIn(max = 120.dp))
+        }
     }
-    MobileProgress(programmeShare(now.startMs, now.stopMs, nowMs), Modifier.padding(top = 5.dp, end = 8.dp), if (playing) mobileAccent else StageColors.Dim)
+    if (DevicePerf.lite && !playing) return
+    MobileProgress(
+        programmeShare(now.startMs, now.stopMs, nowMs), Modifier.padding(top = 5.dp, end = 8.dp), if (playing) mobileAccent else StageColors.Dim,
+    )
 }
+
+@Composable
+private fun ProgrammeName(title: String, modifier: Modifier) =
+    Text(title, modifier, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 @Composable
 private fun PlaylistName(name: String, modifier: Modifier = Modifier) =
@@ -157,9 +192,15 @@ private fun PlaylistName(name: String, modifier: Modifier = Modifier) =
 internal fun programmeShare(startMs: Long, stopMs: Long, nowMs: Long): Float =
     if (stopMs <= startMs) 0f else ((nowMs - startMs).toFloat() / (stopMs - startMs)).coerceIn(0f, 1f)
 
+/** How much has passed: two plain bars, drawn at once and cut by nothing. */
 @Composable
 internal fun MobileProgress(share: Float, modifier: Modifier = Modifier, color: Color = mobileAccent) {
-    Box(modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(StageColors.Ink.copy(alpha = 0.12f))) {
-        Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).fillMaxHeight().background(color, CircleShape))
-    }
+    val rest = StageColors.Ink.copy(alpha = 0.12f)
+    Spacer(
+        modifier.fillMaxWidth().height(3.dp).drawBehind {
+            val passed = size.width * share.coerceIn(0f, 1f)
+            drawRect(rest)
+            drawRect(color, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - passed else 0f, 0f), Size(passed, size.height))
+        },
+    )
 }

@@ -90,12 +90,19 @@ import tv.own.owntv.features.title.waitingMarks
 import tv.own.owntv.features.title.watchedLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 
 /** How the page stands in a window of this size: a poster beside the words, or all in one column under the picture. */
 @Immutable
 private class PageShape(val wide: Boolean, val poster: Dp, val top: Dp, val picture: Dp, val least: Dp, val tablet: Boolean = false)
+
+/** In the light look there is no picture: the poster and the words begin right under the bar. */
+private fun plainShape(width: Dp, height: Dp): PageShape {
+    val isWide = width >= WideFrom
+    return PageShape(isWide, PlainPoster, top = 8.dp, picture = 0.dp, least = 0.dp, tablet = isWide && height >= TabletFrom)
+}
 
 private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
     if (width < WideFrom) {
@@ -109,11 +116,14 @@ private fun shapeFor(width: Dp, height: Dp, picture: Boolean): PageShape {
     )
 }
 
-/** The trailer behind the page [ui], null when TMDB is off. Not over a film in the player: that one has the decoder. */
+/**
+ * The trailer behind the page [ui], null when TMDB is off and in the light look, which has no picture there. Not over a
+ * film in the player: that one has the decoder.
+ */
 @Composable
 internal fun phoneTrailer(ui: TitleUi?, meta: MetadataCacheEntity?, watching: Boolean): FilmTrailer? =
     rememberFilmTrailer(
-        openTrailer(meta?.trailerKey)?.takeIf { !watching && LocalPagePlace.current.top && ui?.backdrop != null }, touch = true,
+        openTrailer(meta?.trailerKey)?.takeIf { !DevicePerf.lite && !watching && LocalPagePlace.current.top && ui?.backdrop != null }, touch = true,
     )
 
 /** The trailer the button opens; not [isOffered] with TMDB off, and over a film in the player. */
@@ -145,10 +155,12 @@ internal fun VodPage(
     val buttons = PageButtons(shown, favourite, onFavourite, clipKey, clip, waits = ui.waits && actions?.goOn == null)
     MobileFullPage("", onBack) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val shape = shapeFor(maxWidth, maxHeight, picture)
+            val shape = if (DevicePerf.lite) plainShape(maxWidth, maxHeight) else shapeFor(maxWidth, maxHeight, picture)
             val list = remember { more?.place?.list ?: LazyListState() }
             holdTrailer(clip) { list.isScrolled }
-            BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall, clip)
+            if (!DevicePerf.lite) {
+                BackdropBehind(ui.backdrop, LocalStagePalette.current.page, list, shape.picture, if (shape.wide) Shade.Wide else Shade.Tall, clip)
+            }
             MobileList(Modifier.fillMaxSize(), list, PaddingValues(bottom = 24.dp)) {
                 item(key = "head") {
                     WaitBreath(ui.waits) { if (shape.wide) WideHead(ui, buttons, seasons, shape) else TallHead(ui, buttons, seasons, shape) }
@@ -256,7 +268,7 @@ private fun WideHead(ui: TitleUi, buttons: PageButtons, seasons: String?, shape:
 
 @Composable
 private fun Origin(ui: TitleUi) {
-    if (ui.origin.isNotEmpty()) Text(ui.origin, Modifier.padding(bottom = 4.dp), style = MobileType.Line, color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    if (ui.origin.isNotEmpty()) Text(ui.origin, Modifier.padding(bottom = 4.dp), style = MobileType.Line, color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 
 /** A long name is smaller before it takes a third line. */
@@ -290,7 +302,7 @@ private fun Words(ui: TitleUi, seasons: String?, modifier: Modifier = Modifier) 
         }
         val last = listOfNotNull(ui.runtimeSecs?.let { vodRuntime(it) }, ui.views, seasons, ui.genres.joinToString(", ").ifEmpty { null })
         if (last.isNotEmpty()) {
-            Text(last.joinToString(", "), style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Muted)
+            Text(last.joinToString(", "), style = MobileType.Line.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Body)
         } else if (ui.waits) {
             WaitBlock(Modifier.size(220.dp, 16.dp))
         }
@@ -344,7 +356,7 @@ private fun Facts(facts: List<Pair<Int, String>>) {
     FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         facts.forEach { (name, value) ->
             Column(Modifier.widthIn(max = 360.dp)) {
-                Text(stringResource(name), style = MobileType.Line, color = StageColors.Muted)
+                Text(stringResource(name), style = MobileType.Line, color = StageColors.Body)
                 Text(value, style = MobileType.Body.copy(fontWeight = FontWeight.SemiBold), color = StageColors.Text)
             }
         }
@@ -392,6 +404,9 @@ private fun Cast(cast: List<CastMember>, more: MoreUi?) {
 }
 
 private val Edge = 16.dp
+
+/** As wide as two thirds of 180. */
+private val PlainPoster = 120.dp
 private val MarkShape = RoundedCornerShape(4.dp)
 private const val LISTS = 3
 private val WideFrom = 600.dp

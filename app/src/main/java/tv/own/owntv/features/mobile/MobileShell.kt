@@ -58,10 +58,12 @@ import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileTopBar
 import tv.own.owntv.features.mobile.kit.Neighbour
+import tv.own.owntv.features.mobile.kit.PageCover
 import tv.own.owntv.features.mobile.kit.PagePlace
 import tv.own.owntv.features.mobile.kit.RowsWidth
 import tv.own.owntv.features.mobile.kit.SwipeEdges
 import tv.own.owntv.features.mobile.kit.SwipePages
+import tv.own.owntv.features.mobile.kit.drawnUnless
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.live.MobileChannels
 import tv.own.owntv.features.mobile.live.MobileGroups
@@ -157,12 +159,13 @@ internal fun MobileShell(
         // The player opens over a page that may still be typed in: its keyboard goes away with it.
         val focus = LocalFocusManager.current
         LaunchedEffect(covered) { if (covered) focus.clearFocus() }
-        Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
+        val cover = remember { PageCover() }
+        Box((if (covered) Modifier.clearAndSetSemantics {} else Modifier).drawnUnless { cover.isWhole }) {
             Frame(playback, away == Stand.STRIP, nav, tabs, tab, open, { Page(it, playback, nav, visible) }, { slot = it }) { wide ->
                 Section(tabs, tab, wide, dock, { dockSlot = it }, playback, settings, nav, open, onSwitchProfile)
             }
         }
-        MobilePlayerHost(playback, PlayerStands(stand, after, slot, dockSlot))
+        MobilePlayerHost(playback, PlayerStands(stand, after, slot, dockSlot), cover)
         playback.guideOf?.let { channel ->
             CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = true, top = true)) {
                 MobileFullPage(channel.name, playback::closeProgramme, widest = RowsWidth) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
@@ -246,8 +249,14 @@ private fun Frame(
                 Modifier.weight(1f)
                     .then(if (bottom) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) else Modifier),
             ) {
-                Box(if (nav.top == null) Modifier else Modifier.clearAndSetSemantics {}) { content(wide) }
-                nav.shown.forEach { route -> key(route) { Opened(route, nav) { page(route) } } }
+                val covers = remember { mutableMapOf<MobileRoute, PageCover>() }
+                val shown = nav.shown
+                covers.keys.retainAll(shown.toSet())
+                val over = shown.map { route -> covers.getOrPut(route) { PageCover() } }
+                Box((if (nav.top == null) Modifier else Modifier.clearAndSetSemantics {}).drawnUnless { over.any { it.isWhole } }) { content(wide) }
+                shown.forEachIndexed { at, route ->
+                    key(route) { Opened(route, nav, over[at], Modifier.drawnUnless { over.getOrNull(at + 1)?.isWhole == true }) { page(route) } }
+                }
             }
             if (bottom) {
                 val edges = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -263,13 +272,13 @@ private fun Frame(
 
 /** A page opened over the sections; one under another waits there, out of reach and with its keyboard put away. */
 @Composable
-private fun Opened(route: MobileRoute, nav: MobileNav, page: @Composable () -> Unit) {
+private fun Opened(route: MobileRoute, nav: MobileNav, cover: PageCover, modifier: Modifier, page: @Composable () -> Unit) {
     val top = route == nav.top
     val focus = LocalFocusManager.current
     LaunchedEffect(top) { if (!top) focus.clearFocus() }
     val enters = remember { nav.fresh == route }
-    CompositionLocalProvider(LocalPagePlace provides PagePlace(enters, top)) {
-        Box(if (top) Modifier else Modifier.clearAndSetSemantics {}) { page() }
+    CompositionLocalProvider(LocalPagePlace provides PagePlace(enters, top, cover = cover)) {
+        Box(if (top) modifier else modifier.clearAndSetSemantics {}) { page() }
     }
 }
 

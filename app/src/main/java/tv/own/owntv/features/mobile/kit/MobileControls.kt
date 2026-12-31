@@ -2,9 +2,6 @@
 
 package tv.own.owntv.features.mobile.kit
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,9 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -33,10 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -51,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.drawStageGlyph
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.OwnTVTheme
@@ -89,17 +86,29 @@ internal fun MobileIconButton(
 ) {
     val touches = remember { MutableInteractionSource() }
     val pressed by touches.collectIsPressedAsState()
-    val on by animateFloatAsState(if (held != null && (pressed || lit)) 1f else 0f, tween(MotionPrefs.partMs(MotionPrefs.Part.PRESS, HELD_MS)), label = "held")
+    val isHeld = held != null && (pressed || lit)
+    val on = movingShare(if (isHeld) 1f else 0f, MotionPrefs.Part.PRESS, HELD_MS)
     val flip = mirrored && LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        modifier.size(48.dp).clip(CircleShape).then(if (held == null) Modifier else Modifier.drawBehind { drawCircle(held, alpha = HELD_GROUND * on) })
+        modifier.size(48.dp).clip(CircleShape).then(if (held == null) Modifier else Modifier.drawBehind { drawCircle(held, alpha = HELD_GROUND * on.value) })
             .clickable(touches, if (held == null) LocalIndication.current else null, role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        OwnTVIcon(icon, if (held == null) tint else lerp(tint, held, on), Modifier.size(24.dp).graphicsLayer { if (flip) scaleX = -1f }, filled)
+        OwnTVIcon(icon, if (isHeld && held != null) held else tint, Modifier.size(24.dp).graphicsLayer { if (flip) scaleX = -1f }, filled)
     }
 }
+
+/** [MobileIconButton] for the rows of a long list: one node that is a place, a button and its sign. */
+@Composable
+internal fun MobileRowButton(icon: OwnTVIcon, label: String, onClick: () -> Unit, tint: Color) = Spacer(
+    Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
+        .semantics { contentDescription = label }
+        .drawBehind {
+            val side = 24.dp.toPx()
+            drawStageGlyph(icon, tint, Offset((size.width - side) / 2, (size.height - side) / 2), side)
+        },
+)
 
 private const val HELD_MS = 90
 private const val HELD_GROUND = 0.18f
@@ -130,15 +139,17 @@ internal fun MobileButton(
 }
 
 private const val DISABLED = 0.45f
+private const val SWITCH_MS = 120
 
 @Composable
 internal fun MobileSwitch(on: Boolean) {
-    val shift by animateDpAsState(if (on) 20.dp else 0.dp, label = "switch")
+    val way = movingShare(if (on) 1f else 0f, MotionPrefs.Part.PRESS, SWITCH_MS)
+    val dir = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     Box(
         Modifier.size(width = 48.dp, height = 28.dp).clip(CircleShape)
             .background(if (on) mobileAccent else StageColors.Ink.copy(alpha = 0.18f)).padding(4.dp),
     ) {
-        Box(Modifier.offset(x = shift).size(20.dp).background(if (on) onMobileAccent else Color.White, CircleShape))
+        Box(Modifier.graphicsLayer { translationX = dir * way.value * size.width }.size(20.dp).background(if (on) onMobileAccent else Color.White, CircleShape))
     }
 }
 
@@ -178,7 +189,7 @@ internal fun MobileProblem(text: String, art: MobileArt, modifier: Modifier = Mo
     val palette = LocalStagePalette.current
     val shape = RoundedCornerShape(4.dp)
     Column(
-        modifier.padding(24.dp).widthIn(max = 320.dp).shadow(12.dp, shape).clip(shape).background(palette.page).border(1.dp, palette.ink.copy(alpha = 0.1f), shape)
+        modifier.padding(24.dp).widthIn(max = 320.dp).clip(shape).background(palette.page).border(1.dp, palette.ink.copy(alpha = 0.1f), shape)
             .clickable(onClick = onGone).padding(20.dp).semantics { liveRegion = LiveRegionMode.Assertive },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

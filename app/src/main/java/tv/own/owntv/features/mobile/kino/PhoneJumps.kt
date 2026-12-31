@@ -14,7 +14,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -34,9 +33,9 @@ import tv.own.owntv.ui.theme.StageColors
 internal fun PhoneJumps(vm: KinoViewModel, modifier: Modifier) {
     val scope = rememberCoroutineScope()
     Row(
-        modifier.shadow(6.dp, Corners).clip(Corners)
+        modifier.clip(Corners)
             .background(LocalStagePalette.current.page).background(StageColors.ControlFill)
-            .border(1.dp, StageColors.Text.copy(alpha = 0.08f), Corners),
+            .border(1.dp, StageColors.Ink.copy(alpha = 0.12f), Corners),
     ) {
         KinoJump.entries.forEach { to ->
             val word = stringResource(to.title)

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
@@ -31,7 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -105,8 +109,11 @@ private val PeekWidth = 104.dp
 private val Flick = 450.dp
 private const val REACH_SHARE = 0.28f
 private const val ENTER_SHARE = 0.25f
-private const val OUT_MS = 150
-private const val IN_MS = 240
+private const val OUT_MS = 140
+private const val IN_MS = 150
+
+/** Whether a page opened by a button comes in from the side, or stands in its place at once. */
+private val isSlidIn: Boolean get() = MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS) > 0
 
 /** Away from its place, [moved] pixels towards the end of the line; before it is what lies at the start. */
 @Stable
@@ -115,7 +122,7 @@ private class PagesMotion(private val scope: CoroutineScope, private val feel: (
         private set
 
     /** How much of the way in is still left, from the side [side]. */
-    private var entering by mutableFloatStateOf(if (enter != 0 && MotionPrefs.moves(MotionPrefs.Part.PAGES)) 1f else 0f)
+    private var entering by mutableFloatStateOf(if (enter != 0 && isSlidIn) 1f else 0f)
     private var side = enter
     var turning by mutableStateOf(false)
         private set
@@ -125,7 +132,6 @@ private class PagesMotion(private val scope: CoroutineScope, private val feel: (
     private var raw = 0f
     private var job: Job? = null
     val reach: Float get() = minOf(width * REACH_SHARE, peek)
-    val alpha: Float get() = 1f - entering
 
     fun measured(px: Int) {
         width = px.toFloat()
@@ -169,10 +175,15 @@ private class PagesMotion(private val scope: CoroutineScope, private val feel: (
             moved = 0f
             turning = false
         }
-        enter()
+        come()
     }
 
-    suspend fun enter() {
+    /** A finger stops it as any other motion. */
+    fun enter() {
+        job = scope.launch { come() }
+    }
+
+    private suspend fun come() {
         if (entering > 0f) animate(entering, 0f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> entering = v }
     }
 }
@@ -204,7 +215,7 @@ internal fun SwipePages(before: Neighbour?, after: Neighbour?, modifier: Modifie
             },
         ),
     ) {
-        Box(Modifier.fillMaxSize().graphicsLayer { translationX = dir * motion.place(size.width); alpha = motion.alpha }) { content() }
+        Box(Modifier.fillMaxSize().graphicsLayer { translationX = dir * motion.place(size.width) }) { content() }
         val aside by remember(motion) { derivedStateOf { motion.moved.sign.toInt() } }
         (if (aside > 0) before else after)?.takeIf { aside != 0 }?.let { Peek(it.name, motion, aside, dir) }
     }
@@ -224,7 +235,7 @@ private fun BoxScope.Peek(name: String, motion: PagesMotion, side: Int, dir: Flo
 }
 
 private const val AWAY_REACH = 0.3f
-private const val AWAY_MS = 180
+private const val AWAY_MS = 140
 
 /** Something that slides away over the end edge: a page on top of another, a panel. [share] of it is gone. */
 @Stable
@@ -254,10 +265,15 @@ internal class SlideMotion(private val scope: CoroutineScope, private val feel: 
 
     fun letGo(velocity: Float) {
         if (leaving) return
-        if (SwipeRules.turn(share * width, velocity, width * AWAY_REACH, flick) > 0) leave() else job = scope.launch { come() }
+        if (SwipeRules.turn(share * width, velocity, width * AWAY_REACH, flick) > 0) leave() else come()
     }
 
-    suspend fun come() = animate(share, 0f, animationSpec = tween(MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS), easing = LinearOutSlowInEasing)) { v, _ -> share = v }
+    /** In its place, from wherever it is now. Back or a finger stops it on the way. */
+    fun come() {
+        val ms = MotionPrefs.partMs(MotionPrefs.Part.PAGES, IN_MS)
+        job?.cancel()
+        job = scope.launch { animate(share, 0f, animationSpec = tween(ms, easing = LinearOutSlowInEasing)) { v, _ -> share = v } }
+    }
 
     fun leave() {
         if (leaving) return
@@ -280,7 +296,7 @@ internal fun rememberSlideMotion(enters: Boolean, onGone: () -> Unit): SlideMoti
     val feel = rememberTouch()
     val gone by rememberUpdatedState(onGone)
     val flick = with(LocalDensity.current) { Flick.toPx() }
-    val motion = remember(feel, flick) { SlideMotion(scope, feel, flick, if (enters && MotionPrefs.moves(MotionPrefs.Part.PAGES)) 1f else 0f) { gone() } }
+    val motion = remember(feel, flick) { SlideMotion(scope, feel, flick, if (enters && isSlidIn) 1f else 0f) { gone() } }
     LaunchedEffect(motion) { if (motion.share > 0f) motion.come() }
     return motion
 }
@@ -309,13 +325,25 @@ internal fun Modifier.slidWith(motion: SlideMotion): Modifier {
 
 /**
  * How a page stands among the ones opened: [enters] when it was opened just now, [top] when nothing lies over it.
- * As a [tab] it is a section itself: there is nothing under it to go back to.
+ * As a [tab] it is a section itself: there is nothing under it to go back to. [cover] is told when the page hides what
+ * is under it, which is not before it [hasCome].
  */
-internal class PagePlace(val enters: Boolean, val top: Boolean, val tab: Boolean = false)
+internal class PagePlace(
+    val enters: Boolean,
+    val top: Boolean,
+    val tab: Boolean = false,
+    val cover: PageCover? = null,
+    val hasCome: () -> Boolean = { true },
+)
 
 internal val LocalPagePlace = compositionLocalOf { PagePlace(enters = false, top = true) }
 
-private const val DIM = 0.35f
+/** Along the edge of a page of which [share] is gone: the same colour as the one under it, it needs one. */
+private fun DrawScope.sideLine(ink: Color, share: Float, isRtl: Boolean) {
+    val thick = 1.dp.toPx()
+    val at = share * size.width
+    drawRect(ink, Offset(if (isRtl) size.width - at else at - thick, 0f), Size(thick, size.height))
+}
 
 /** A page over another: a swipe from anywhere on it takes it off, and what is under it shows as it goes. */
 @Composable
@@ -328,9 +356,16 @@ internal fun SwipeBack(swipes: Boolean, slides: Boolean, onBack: () -> Unit, con
     val motion = rememberSlideMotion(place.enters, onBack)
     val back = if (slides) motion::leave else onBack
     BackHandler(enabled = slides && place.top, onBack = back)
+    val cover = place.cover
+    val hasCome by rememberUpdatedState(place.hasCome)
+    DisposableEffect(cover, motion) {
+        cover?.lies { motion.share == 0f && hasCome() }
+        onDispose { cover?.gone() }
+    }
+    val ink = edgeInk
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        Modifier.fillMaxSize().drawBehind { if (motion.share > 0f) drawRect(Color.Black, alpha = DIM * (1f - motion.share)) }
-            .slidesAway(motion, swipes),
+        Modifier.fillMaxSize().drawBehind { if (motion.share > 0f) sideLine(ink, motion.share, isRtl) }.slidesAway(motion, swipes),
     ) {
         Box(Modifier.fillMaxSize().slidWith(motion)) { content(back) }
     }

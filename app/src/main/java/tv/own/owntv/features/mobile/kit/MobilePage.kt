@@ -105,28 +105,34 @@ private fun PageGround(widest: Dp, bar: @Composable () -> Unit, content: @Compos
     Box(Modifier.align(Alignment.CenterHorizontally).weight(1f).widthIn(max = widest).fillMaxWidth()) { content() }
 }
 
-private const val RISE_MS = 280
-private const val SINK_MS = 200
+private const val RISE_MS = 150
+private const val SINK_MS = 140
 
 /** A page on its way up from the bottom edge or back down; [away] of its height is still to go. */
 @Stable
 internal class RiseMotion(private val scope: CoroutineScope, enters: Boolean, private val onGone: () -> Unit) {
-    private val place = Animatable(if (enters && MotionPrefs.active) 1f else 0f)
+    private val place = Animatable(if (enters && MotionPrefs.layerMs(RISE_MS) > 0) 1f else 0f)
     private var leaving = false
     val away: Float get() = place.value
 
     suspend fun come() {
-        place.animateTo(0f, tween(MotionPrefs.dur(RISE_MS), easing = LinearOutSlowInEasing))
+        place.animateTo(0f, tween(MotionPrefs.layerMs(RISE_MS), easing = LinearOutSlowInEasing))
     }
 
-    /** Down and off, and only then what was picked on it. */
-    fun leave(then: () -> Unit = {}) {
+    /** Something was picked on it: the page is gone and that is done, both at once. */
+    fun pick(then: () -> Unit) {
+        if (leaving) return
+        leaving = true
+        onGone()
+        then()
+    }
+
+    fun leave() {
         if (leaving) return
         leaving = true
         scope.launch {
-            place.animateTo(1f, tween(MotionPrefs.dur(SINK_MS), easing = FastOutLinearInEasing))
+            place.animateTo(1f, tween(MotionPrefs.layerMs(SINK_MS), easing = FastOutLinearInEasing))
             onGone()
-            then()
         }
     }
 }
@@ -151,7 +157,7 @@ internal fun MobileRisingPage(title: String, onGone: () -> Unit, widest: Dp = Dp
 
 /**
  * The same page over the whole window, the tabs and the player's strip included. [content] gets `close`: it takes the
- * page away first and only then does what was picked.
+ * page away and does what was picked.
  */
 @Composable
 internal fun MobileRisingWindow(title: String, onGone: () -> Unit, widest: Dp = Dp.Unspecified, content: @Composable (close: (() -> Unit) -> Unit) -> Unit) {
@@ -169,7 +175,7 @@ internal fun MobileRisingWindow(title: String, onGone: () -> Unit, widest: Dp = 
             }
         }
         Box(Modifier.fillMaxSize()) {
-            Rising(motion, title, onGone, widest) { content(motion::leave) }
+            Rising(motion, title, onGone, widest) { content(motion::pick) }
             MobileWindowNotices(Modifier.align(Alignment.TopCenter))
         }
     }
@@ -177,10 +183,10 @@ internal fun MobileRisingWindow(title: String, onGone: () -> Unit, widest: Dp = 
 
 @Composable
 private fun Rising(motion: RiseMotion, title: String, onGone: () -> Unit, widest: Dp, content: @Composable () -> Unit) {
-    val top = LocalPagePlace.current.top
+    val place = LocalPagePlace.current
     Box(Modifier.fillMaxSize().graphicsLayer { translationY = motion.away * size.height }) {
         // It has come from below: the sideways motion of a page is only for the finger that takes it off.
-        CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = false, top = top)) {
+        CompositionLocalProvider(LocalPagePlace provides PagePlace(enters = false, place.top, cover = place.cover) { motion.away == 0f }) {
             SwipeBack(swipes = true, slides = false, onGone) { PageGround(widest, bar = { MobileTopBar(title, onClose = { motion.leave() }) }, content) }
         }
     }

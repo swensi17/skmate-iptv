@@ -46,7 +46,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
@@ -68,6 +67,7 @@ import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileProblem
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.edgeLine
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -141,8 +141,8 @@ private class NoticeMotion(private val scope: CoroutineScope) {
     }
 
     private companion object {
-        const val COMES_MS = 280
-        const val GOES_MS = 200
+        const val COMES_MS = 180
+        const val GOES_MS = 140
     }
 }
 
@@ -214,13 +214,13 @@ private fun NoticeSheet(notice: TvNotices.Notice, motion: NoticeMotion, modifier
         modifier.widthIn(max = 560.dp).fillMaxWidth().onSizeChanged { motion.height = it.height }
             .graphicsLayer {
                 alpha = if (motion.height == 0) 0f else 1f
-                translationY = (motion.shown.value - 1f) * (size.height + ShadowRoom.toPx()) + motion.moved
+                translationY = (motion.shown.value - 1f) * size.height + motion.moved
             }
             .draggable(
                 rememberDraggableState(motion::drag), Orientation.Vertical, onDragStarted = { motion.grab() },
                 onDragStopped = { velocity -> motion.letGo(velocity, onGone) },
             )
-            .shadow(12.dp, SheetShape).clip(SheetShape).background(mobilePanelColor())
+            .clip(SheetShape).background(mobilePanelColor()).edgeLine(atTop = false)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .semantics {
                 liveRegion = LiveRegionMode.Polite
@@ -242,7 +242,6 @@ private fun NoticeSheet(notice: TvNotices.Notice, motion: NoticeMotion, modifier
     }
 }
 
-private val ShadowRoom = 24.dp
 private const val HANDLE = 0.4f
 
 @Composable

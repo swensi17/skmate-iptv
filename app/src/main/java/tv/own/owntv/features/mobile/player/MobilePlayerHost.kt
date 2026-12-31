@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +42,7 @@ import tv.own.owntv.R
 import tv.own.owntv.features.live.LiveRevivalEffect
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.PageCover
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.mobilePanelColor
@@ -53,20 +55,24 @@ import tv.own.owntv.ui.theme.videoOnWholeScreen
 
 /**
  * The player over the app. One picture moves between the strip, the page and the whole screen, see [PlayerMotion];
- * what stands around it changes with the layout.
+ * what stands around it changes with the layout. [cover] is told while it hides the app.
  */
 @Composable
-internal fun MobilePlayerHost(playback: MobilePlayback, stands: PlayerStands) {
+internal fun MobilePlayerHost(playback: MobilePlayback, stands: PlayerStands, cover: PageCover) {
     val activity = MainActivity.from(LocalContext.current)
     val pip = activity?.inPip == true
     SideEffect { activity?.pipEligible = playback.shown }
     val screen = rememberScreenControl()
     val scope = rememberCoroutineScope()
-    val motion = remember(scope) { PlayerMotion(scope) }
+    val motion = remember(scope) { PlayerMotion(scope) { playback.stripMotion } }
     if (!playback.shown) {
         SideEffect { motion.idle() }
         FullScreenEffect(full = false, turn = false, screen)
         return
+    }
+    DisposableEffect(cover, motion) {
+        cover.lies { motion.isWhole }
+        onDispose { cover.gone() }
     }
     PlayFaceEffect(playback)
     val feel = rememberTouch()
@@ -93,7 +99,7 @@ private fun BoxScope.Player(playback: MobilePlayback, state: PlayerState, motion
     // On its way to the strip the page it leaves is still seen, but no longer in the way of a finger.
     val leaves = layout.small && (motion.moving || motion.layout != layout)
     val around = !layout.small || leaves
-    if (around) Backdrop(stage.big, takes = !leaves, Modifier.showsWith(motion))
+    if (around) Backdrop(stage.big, takes = !leaves, Modifier.ground(motion))
     // Placed by hand and never mirrored: the slot's place is already the one on the glass.
     val view = stage.view
     val docked = layout == PlayerLayout.DOCK
@@ -115,7 +121,7 @@ private fun BoxScope.Open(playback: MobilePlayback, state: PlayerState, layout: 
     // The touches stay where the picture was: on what moves, the finger would move along.
     Box(Modifier.align(AbsoluteAlignment.TopLeft).at(page).playerTouch { state }) {
         CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
-            Box(Modifier.movesWith(motion, page, fades = true)) { PlayerControls(playback, state, back) { toggleFull(playback, layout) } }
+            Box(Modifier.movesWith(motion, page, isOver = true)) { PlayerControls(playback, state, back) { toggleFull(playback, layout) } }
         }
     }
     ChannelsOver(playback, state, layout)

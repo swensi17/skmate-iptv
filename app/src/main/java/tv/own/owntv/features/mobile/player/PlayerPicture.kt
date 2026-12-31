@@ -38,6 +38,13 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 private const val SMALL_SUBTITLES = 0.6f
 private const val NETWORK_CHECK_MS = 2_000L
 
+/** No data for this long, and the channel is said to be silent. */
+private const val SILENT_MS = 10_000L
+
+/** Data comes and there is no picture: the engine reads the stream anew and then opens it again, and needs this long. */
+private const val STUCK_MS = 20_000L
+private const val LOOK_MS = 1_000L
+
 /**
  * The picture itself, at whatever size it is given. The same call in every layout, so moving it never restarts the
  * stream. [waits]: a circle turns on it while it loads; where a play button is in sight, that one does it.
@@ -62,14 +69,35 @@ internal fun PlayerPicture(playback: MobilePlayback, small: Boolean, waits: Bool
         if (playback.face == PlayFace.WAIT && error == null && !small) {
             if (waits && start?.isOver != false) OwnTVSpinner(Modifier.align(Alignment.Center), sizeDp = 44, color = Color.White)
             // Under the circle or the button that stands in its place.
-            if (withoutNetwork(atOnce = false)) {
-                Text(
-                    stringResource(R.string.player_error_title_internet), style = MobileType.Body, color = Color.White,
-                    modifier = Modifier.align(Alignment.Center).padding(top = 96.dp),
-                )
-            }
+            WaitWords(withoutNetwork(atOnce = false), playback.live, playback.models.live.previewEngine::receivingData, Modifier.align(Alignment.Center).padding(top = 96.dp))
         }
     }
+}
+
+/**
+ * Why the circle turns: no network, or a channel that sends nothing. A channel that dropped is tried for minutes before
+ * it is given up, and all that time the circle said nothing. It only looks at the engine: the tries go on by the
+ * engine's own times, and a stream it brings back quickly is never called silent.
+ */
+@Composable
+internal fun WaitWords(isOffline: Boolean, isLive: Boolean, receives: () -> Boolean, modifier: Modifier = Modifier) {
+    val comes by rememberUpdatedState(receives)
+    val isLong by produceState(false) {
+        var waited = 0L
+        var silent = 0L
+        while (silent < SILENT_MS && waited < STUCK_MS) {
+            delay(LOOK_MS)
+            waited += LOOK_MS
+            silent = if (comes()) 0L else silent + LOOK_MS
+        }
+        value = true
+    }
+    val words = when {
+        isOffline -> R.string.player_error_title_internet
+        isLive && isLong -> R.string.player_error_title_signal
+        else -> return
+    }
+    Text(stringResource(words), modifier, style = MobileType.Body, color = Color.White)
 }
 
 /**

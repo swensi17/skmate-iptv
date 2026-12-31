@@ -2,9 +2,6 @@
 
 package tv.own.owntv.features.mobile.kit
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,20 +28,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.drawscope.ContentDrawScope
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.flow.collectLatest
@@ -54,10 +41,6 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
-
-private const val CHIP_MS = 160
-private const val FADE_MS = 140
-private val FadeWidth = 28.dp
 
 /** The names are stored: add, never rename. */
 internal enum class ChipSize { SMALL, NORMAL, LARGE }
@@ -97,8 +80,7 @@ internal fun MobileChip(
     isMenu: Boolean = false,
 ) {
     val paint = chipPaint(selected, look, mark?.color)
-    val fill by animateColorAsState(paint.fill, tween(MotionPrefs.dur(CHIP_MS)), label = "chip")
-    val ink by animateColorAsState(paint.ink, tween(MotionPrefs.dur(CHIP_MS)), label = "chip ink")
+    val ink = paint.ink
     val (height, sides) = when (look.size) {
         ChipSize.SMALL -> 34.dp to 12.dp
         ChipSize.NORMAL -> 40.dp to 14.dp
@@ -107,7 +89,7 @@ internal fun MobileChip(
     val style = if (look.size == ChipSize.LARGE) MobileType.Body else MobileType.Line
     val shape = RoundedCornerShape(if (look.round) height / 2 else 4.dp)
     Row(
-        modifier.heightIn(min = height).widthIn(max = if (look.size == ChipSize.LARGE) 240.dp else 200.dp).clip(shape).background(fill)
+        modifier.heightIn(min = height).widthIn(max = if (look.size == ChipSize.LARGE) 240.dp else 200.dp).clip(shape).background(paint.fill)
             .then(if (paint.line == null) Modifier else Modifier.border(1.5.dp, paint.line, shape))
             .combinedClickable(role = Role.Tab, onLongClick = onHold, onClick = felt(action = onClick)).padding(horizontal = sides, vertical = if (look.size == ChipSize.SMALL) 6.dp else 8.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
@@ -142,8 +124,7 @@ private fun chipPaint(selected: Boolean, look: ChipLook, own: Color?): ChipPaint
 }
 
 /**
- * Chips that run under the finger: they fade out at an edge there is more behind, and the chosen one comes to the
- * middle, so the ones beside it are always in reach.
+ * Chips that run under the finger: the chosen one comes to the middle, so the ones beside it are always in reach.
  */
 @Composable
 internal fun <T> MobileChipStrip(
@@ -163,7 +144,7 @@ internal fun <T> MobileChipStrip(
         // Again when the width changes: a turned phone must not leave the chosen one out of sight.
         snapshotFlow { row.layoutInfo.viewportSize.width }.distinctUntilChanged().filter { it > 0 && chosen >= 0 }.collectLatest { row.bringToMiddle(chosen) }
     }
-    LazyRow(modifier.fadesAtEdges(row), row, contentPadding, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    LazyRow(modifier, row, contentPadding, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         itemsIndexed(items, key = { _, item -> key(item) }) { at, item ->
             MobileChip(label(item), at == chosen, { onPick(item) }, onHold = onHold?.let { { it(item) } }, look = look, mark = mark(item))
         }
@@ -177,28 +158,4 @@ private suspend fun LazyListState.bringToMiddle(index: Int) {
     val chip = place() ?: return
     val by = chip.offset + chip.size / 2f - (layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2f
     if (smooth) animateScrollBy(by) else scrollBy(by)
-}
-
-@Composable
-private fun Modifier.fadesAtEdges(row: LazyListState): Modifier {
-    val before by animateFloatAsState(if (row.canScrollBackward) 1f else 0f, tween(MotionPrefs.dur(FADE_MS)), label = "fade before")
-    val after by animateFloatAsState(if (row.canScrollForward) 1f else 0f, tween(MotionPrefs.dur(FADE_MS)), label = "fade after")
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    return graphicsLayer { compositingStrategy = if (before > 0f || after > 0f) CompositingStrategy.Offscreen else CompositingStrategy.Auto }.drawWithContent {
-        drawContent()
-        fade(if (rtl) after else before, left = true)
-        fade(if (rtl) before else after, left = false)
-    }
-}
-
-/** Takes the picture away towards an edge; whatever lies behind the strip shows there. */
-private fun ContentDrawScope.fade(strength: Float, left: Boolean) {
-    if (strength <= 0f) return
-    val width = FadeWidth.toPx()
-    val edge = if (left) 0f else size.width
-    val inner = if (left) width else size.width - width
-    drawRect(
-        Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 1f - strength), Color.Black), startX = edge, endX = inner),
-        Offset(if (left) 0f else size.width - width, 0f), Size(width, size.height), blendMode = BlendMode.DstIn,
-    )
 }
