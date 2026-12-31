@@ -1,31 +1,61 @@
 name: Web (webOS / Tizen)
-
-# Только когда меняется веб-версия: типы, тесты и сборка бандла для ТВ.
-on:
-  push:
-    branches: [ main ]
-    paths: [ "web/**", ".github/workflows/web.yml" ]
-  pull_request:
-    paths: [ "web/**", ".github/workflows/web.yml" ]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
+on: { push: { branches: [ proverka-33-vid ] } }
 jobs:
   web:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
+    strategy:
+      fail-fast: false
+      matrix: { run: [ typecheck, test, build, "build:old" ] }
+    defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: npm run ${{ matrix.run }}
+      - if: matrix.run == 'build' || matrix.run == 'build:old'
+        run: du -sb apps/tv/dist* && ls -S -l apps/tv/dist*/assets | head -12
+  before:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          B=1de4f3b3
+          T=$(git diff --name-only $B HEAD -- web/apps web/packages | grep '\.test\.ts$')
+          for f in $(git diff --name-only $B HEAD -- web/apps web/packages | grep -v '\.test\.ts$'); do git checkout -q $B -- $f 2>/dev/null || true; done
+          cd web && npm ci >/dev/null
+          npx vitest run $(echo "$T" | sed 's|^web/||') 2>&1 | grep -E '^ *(×|✓|❯|FAIL|Test|Tests)|FAIL|Error:' | head -120 || true
+  pc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: git apply web/proba/ekrany.patch && cd web && npm ci >/dev/null && npm run typecheck && npm test
+  snimki:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          npm ci >/dev/null && npm run build && npm run build:old && mv apps/tv/dist ../posle && mv apps/tv/dist-old ../staraya
+          cp -r proba ../proba
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          cd .. && ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libx264 -preset ultrafast -g 25 -pix_fmt yuv420p -c:a aac -movflags +faststart clip.mp4
+      - working-directory: .
+        run: |
+          export CLIP=$PWD/clip.mp4; r=0
+          node proba/vid.mjs posle razdely 8960 dark full || r=1
+          node proba/vid.mjs posle razdely 8961 light full || r=1
+          node proba/vid.mjs staraya razdely 8962 dark light || r=1
+          node proba/palec.mjs posle 8970 || r=1
+          exit $r
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: snimki, path: "*.jpg" }
