@@ -295,7 +295,9 @@ fun StageSettingsPage(
     val searching = searchQuery.isNotBlank()
     androidx.compose.runtime.LaunchedEffect(searching) { if (searching) panel.help = null }
     CompositionLocalProvider(LocalSettingsPanel provides panel) {
-        if (SettingsAsSidePanel) {
+        if (LocalPagePeek.current) {
+            PagePeek(group, rows)
+        } else if (SettingsAsSidePanel) {
             SettingsSidePage(
                 parent = if (crumb) ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull() else null,
                 group = group, count = count, panel = panel, modifier = modifier,

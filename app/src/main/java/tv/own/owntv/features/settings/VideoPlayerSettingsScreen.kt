@@ -118,32 +118,22 @@ internal fun videoRowPath(key: String): String {
     return if (own) title else stringResource(R.string.settings_breadcrumb, title, heading)
 }
 
-/** Tells of a row's key whether the row is there right now: some appear only with a switch on. */
+/** How many rows each section shows right now — rows that appear only with a switch on count only then. */
 @Composable
-internal fun videoRowShown(vm: SettingsViewModel): (String) -> Boolean {
+internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
     val sources by vm.sources.collectAsStateWithLifecycle()
     val livePreview by vm.livePreviewEnabled.collectAsStateWithLifecycle()
     val multiview by vm.multiviewEnabled.collectAsStateWithLifecycle()
     val perPlaylist = sources.isNotEmpty()
 
-    return androidx.compose.runtime.remember(livePreview, multiview, perPlaylist) {
-        { key ->
-            key !in RemovedVideoRows && when (key) {
-                "vp_preview_audio" -> livePreview
-                "vp_multiview_tiles" -> multiview
-                "vp_latency_sources", "vp_tune_timeout_sources" -> perPlaylist
-                "vp_tunneled" -> vm.tunnelingSupported
-                else -> true
-            }
-        }
-    }
-}
-
-/** How many rows each section shows right now — rows that appear only with a switch on count only then. */
-@Composable
-internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
     // Counted from the rows themselves, so a moved or hidden row can never leave a number behind.
-    val shown = videoRowShown(vm)
+    fun shown(key: String): Boolean = key !in RemovedVideoRows && when (key) {
+        "vp_preview_audio" -> livePreview
+        "vp_multiview_tiles" -> multiview
+        "vp_latency_sources", "vp_tune_timeout_sources" -> perPlaylist
+        "vp_tunneled" -> vm.tunnelingSupported
+        else -> true
+    }
     return (0..SECTION_GUIDE).map { sec ->
         // The autoswitch row is listed a second time under Live TV.
         VIDEO_QUICK_ROWS.count { it.section == sec && shown(it.key) } + if (sec == SECTION_LIVE) 1 else 0
@@ -263,33 +253,33 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
         "vp_info_text", SECTION_CONTROLS, OwnTVIcon.TEXT_SIZE,
         R.string.settings_player_info_text, R.string.settings_player_info_text_description,
     ),
+    VideoQuickRef("vp_recents", SECTION_LISTS, OwnTVIcon.HISTORY, RECENTS_TITLE, RECENTS_DESC),
+    VideoQuickRef("vp_panel_columns", SECTION_LISTS, OwnTVIcon.LIST, COLUMNS_TITLE, COLUMNS_DESC),
+    VideoQuickRef("vp_afr", SECTION_FRAME_RATE, OwnTVIcon.VIDEO, R.string.settings_auto_frame_rate, R.string.settings_auto_frame_rate_description),
+    VideoQuickRef("vp_afr_pause", SECTION_FRAME_RATE, OwnTVIcon.PAUSE, R.string.settings_afr_pause, R.string.settings_afr_pause_description),
+    VideoQuickRef("vp_afr_resolution", SECTION_FRAME_RATE, OwnTVIcon.ASPECT, R.string.settings_afr_resolution, R.string.settings_afr_resolution_description),
+    VideoQuickRef("vp_skip", SECTION_PLAYER, OwnTVIcon.SKIP_NEXT, R.string.skip_title, R.string.skip_marks),
+    VideoQuickRef("vp_vod_buffer", SECTION_PLAYER, OwnTVIcon.DOWNLOADS, R.string.settings_vod_buffer, R.string.settings_vod_buffer_description),
+    VideoQuickRef("vp_vod_timeout", SECTION_STREAMING, OwnTVIcon.NETWORK, R.string.settings_vod_network_timeout, R.string.settings_vod_network_timeout_description),
+    VideoQuickRef("vp_vod_reconnects", SECTION_STREAMING, OwnTVIcon.REFRESH, R.string.settings_vod_reconnects, R.string.settings_vod_reconnects_description),
     VideoQuickRef("vp_channel_numbers", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_channel_numbers, R.string.settings_channel_numbers_description),
+    VideoQuickRef("vp_cyclic_scroll", SECTION_LISTS, OwnTVIcon.LIST, R.string.settings_cyclic_scroll, R.string.settings_cyclic_scroll_desc),
     VideoQuickRef(
         "vp_list_programme_first", SECTION_LISTS, OwnTVIcon.LIST,
         R.string.settings_programme_first, R.string.settings_programme_first_desc,
     ),
-    VideoQuickRef("vp_afr", SECTION_FRAME_RATE, OwnTVIcon.VIDEO, R.string.settings_auto_frame_rate, R.string.settings_auto_frame_rate_description),
-    VideoQuickRef("vp_afr_pause", SECTION_FRAME_RATE, OwnTVIcon.PAUSE, R.string.settings_afr_pause, R.string.settings_afr_pause_description),
-    VideoQuickRef("vp_afr_resolution", SECTION_FRAME_RATE, OwnTVIcon.ASPECT, R.string.settings_afr_resolution, R.string.settings_afr_resolution_description),
-    VideoQuickRef("vp_mini", SECTION_PLAYER, OwnTVIcon.PIP, R.string.settings_mini_player_root, R.string.settings_mini_player_root_description),
-    VideoQuickRef("vp_skip", SECTION_PLAYER, OwnTVIcon.SKIP_NEXT, R.string.skip_title, R.string.skip_marks),
-    VideoQuickRef("vp_vod_timeout", SECTION_STREAMING, OwnTVIcon.NETWORK, R.string.settings_vod_network_timeout, R.string.settings_vod_network_timeout_description),
-    VideoQuickRef("vp_vod_reconnects", SECTION_STREAMING, OwnTVIcon.REFRESH, R.string.settings_vod_reconnects, R.string.settings_vod_reconnects_description),
-    VideoQuickRef("vp_cyclic_scroll", SECTION_LISTS, OwnTVIcon.LIST, R.string.settings_cyclic_scroll, R.string.settings_cyclic_scroll_desc),
     VideoQuickRef("vp_live_preview", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
     VideoQuickRef("vp_preview_audio", SECTION_LISTS, OwnTVIcon.AUDIO, R.string.settings_preview_audio, R.string.settings_preview_audio_description),
     VideoQuickRef(
         "vp_panel_dwell", SECTION_LISTS, OwnTVIcon.LIVE_TV,
         R.string.settings_player_panel_dwell, R.string.settings_player_panel_dwell_description,
     ),
-    VideoQuickRef("vp_panel_columns", SECTION_LISTS, OwnTVIcon.LIST, COLUMNS_TITLE, COLUMNS_DESC),
-    VideoQuickRef("vp_recents", SECTION_LISTS, OwnTVIcon.HISTORY, RECENTS_TITLE, RECENTS_DESC),
     VideoQuickRef("vp_programme_posters", SECTION_GUIDE, OwnTVIcon.IMAGE, R.string.settings_programme_posters, R.string.settings_programme_posters_description),
     VideoQuickRef(
         "vp_seek_poster", SECTION_GUIDE, OwnTVIcon.IMAGE,
         R.string.settings_seek_poster, R.string.settings_seek_poster_description,
     ),
-    VideoQuickRef("vp_seek_step", SECTION_CONTROLS, OwnTVIcon.FORWARD, R.string.settings_seek_step, R.string.settings_seek_step_description),
+    VideoQuickRef("vp_info_hide", SECTION_CONTROLS, OwnTVIcon.CLOCK, R.string.settings_info_hide, R.string.settings_info_hide_description),
     VideoQuickRef("vp_timeshift", SECTION_LIVE, OwnTVIcon.REWIND, R.string.settings_timeshift, R.string.settings_timeshift_description),
     VideoQuickRef("vp_timeshift_window", SECTION_LIVE, OwnTVIcon.REWIND, R.string.settings_timeshift_window, R.string.settings_timeshift_window_description),
     VideoQuickRef("vp_timeshift_resume", SECTION_LIVE, OwnTVIcon.PLAY, R.string.settings_timeshift_resume, R.string.settings_timeshift_resume_description),
@@ -300,11 +290,11 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_preroll_sources", SECTION_LIVE_TUNING, OwnTVIcon.LIVE_TV, R.string.settings_live_preroll_per_playlist, R.string.settings_live_preroll_per_playlist_description),
     VideoQuickRef("vp_tune_timeout", SECTION_LIVE_TUNING, OwnTVIcon.LIVE_TV, R.string.settings_live_tune_timeout, R.string.settings_live_tune_timeout_description),
     VideoQuickRef("vp_tune_timeout_sources", SECTION_LIVE_TUNING, OwnTVIcon.LIVE_TV, R.string.settings_live_tune_timeout_per_playlist, R.string.settings_live_tune_timeout_per_playlist_description),
+    VideoQuickRef("vp_seek_step", SECTION_CONTROLS, OwnTVIcon.FORWARD, R.string.settings_seek_step, R.string.settings_seek_step_description),
     VideoQuickRef("vp_rewind_step", SECTION_CONTROLS, OwnTVIcon.REWIND, R.string.settings_live_rewind_step, R.string.settings_live_rewind_step_description),
-    VideoQuickRef("vp_info_hide", SECTION_CONTROLS, OwnTVIcon.CLOCK, R.string.settings_info_hide, R.string.settings_info_hide_description),
     VideoQuickRef("vp_multiview", SECTION_MULTIVIEW, OwnTVIcon.LIST_GRID, R.string.settings_multiview, R.string.settings_multiview_description),
     VideoQuickRef("vp_multiview_tiles", SECTION_MULTIVIEW, OwnTVIcon.LIST_GRID, R.string.settings_multiview_tiles_max, R.string.settings_multiview_description),
-    VideoQuickRef("vp_vod_buffer", SECTION_PLAYER, OwnTVIcon.DOWNLOADS, R.string.settings_vod_buffer, R.string.settings_vod_buffer_description),
+    VideoQuickRef("vp_mini", SECTION_PLAYER, OwnTVIcon.PIP, R.string.settings_mini_player_root, R.string.settings_mini_player_root_description),
     VideoQuickRef("vp_volume", SECTION_SOUND, OwnTVIcon.VOLUME_HIGH, R.string.settings_default_volume, R.string.settings_default_volume_description),
     VideoQuickRef("vp_reset_volume", SECTION_SOUND, OwnTVIcon.VOLUME_HIGH, R.string.settings_reset_saved_volume, R.string.settings_reset_saved_volume_description),
     VideoQuickRef("vp_surround", SECTION_SOUND, OwnTVIcon.AUDIO, R.string.settings_surround_sound),

@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import tv.own.owntv.features.more.SettingsPlace
 import tv.own.owntv.features.more.startOfLine
 import tv.own.owntv.features.settings.LocalSettingsColumn
+import tv.own.owntv.features.shell.components.LocalSectionPage
 import tv.own.owntv.features.shell.components.SettingsStart
 
 /**
@@ -24,4 +25,11 @@ internal fun SettingsBesideList(onStart: (SettingsStart) -> Unit, onList: () -> 
         }
     }
     CompositionLocalProvider(LocalSettingsColumn provides pick, content = page)
+}
+
+/** The settings list with [page] beside it: the page of the section the cursor is on. */
+@Suppress("FunctionNaming")
+@Composable
+internal fun MoreWithPages(page: @Composable (group: Int) -> Unit, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalSectionPage provides page, content = content)
 }

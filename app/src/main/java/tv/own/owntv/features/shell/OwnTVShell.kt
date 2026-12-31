@@ -100,6 +100,7 @@ import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.SettingsScreen
+import tv.own.owntv.features.shell.components.SettingsStart
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
 import tv.own.owntv.features.shell.components.TvBoxPanels
 import tv.own.owntv.features.title.LocalTitleDoor
@@ -1798,6 +1799,19 @@ fun OwnTVShell(
                                                     )
                                 }
                                 else ->
+                                                    MoreWithPages(
+                                                        page = { group ->
+                                                            SettingsScreen(
+                                                                themeMode = themeMode,
+                                                                uiZoomPercent = uiZoomPercent,
+                                                                onSetZoom = onSetZoom,
+                                                                fontCustomization = fontCustomization,
+                                                                onSetFontCustomization = onSetFontCustomization,
+                                                                onOpenPlaylist = {},
+                                                                start = SettingsStart(group, search = false),
+                                                            )
+                                                        },
+                                                    ) {
                                                     tv.own.owntv.features.more.MoreScreen(
                                                         profileName = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
                                                         playlistLabel = playlistLabel,
@@ -1826,6 +1840,7 @@ fun OwnTVShell(
                                                             .onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }
                                                             .focusGroup(),
                                                     )
+                                                    }
                             }
                             }
                         }

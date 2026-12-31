@@ -3,6 +3,7 @@ package tv.own.owntv.features.shell.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,47 +27,54 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
-import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
-import tv.own.owntv.autostart.sleepsLikeTv
-import tv.own.owntv.device.Device
 import tv.own.owntv.features.more.ExtraLine
 import tv.own.owntv.features.more.SettingsLines
+import tv.own.owntv.features.more.SettingsPlace
 import tv.own.owntv.features.more.extraOfLine
 import tv.own.owntv.features.more.groupOfLine
 import tv.own.owntv.features.more.helpPeek
-import tv.own.owntv.features.profiles.ProfilesViewModel
 import tv.own.owntv.features.remote.TelegramRemote
+import tv.own.owntv.features.settings.LocalPagePeek
 import tv.own.owntv.features.settings.LocalSettingsSide
 import tv.own.owntv.features.settings.PageHead
 import tv.own.owntv.features.settings.SIDE_ROW
-import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.StageSettingsHeading
 import tv.own.owntv.features.settings.StageSettingsNote
 import tv.own.owntv.features.settings.UNTITLED_TOP
-import tv.own.owntv.features.settings.videoRowShown
-import tv.own.owntv.features.title.TrailerDevice
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.LocalListRoom
 import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.rememberListRoom
 import tv.own.owntv.ui.stage.textIcon
-import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
 /*
- * What a section holds, by name, while the cursor is on its line in the settings list. Names and marks only: no values,
- * no switches, nothing read from the disk, so passing the list costs one small redraw once the cursor stands still.
+ * What a line of the settings list opens, shown beside the list while the cursor is on it. A section is its own page,
+ * drawn out of reach of the cursor: the rows, their values and switches are the ones it opens with. It is drawn once
+ * the cursor stands still, never on the way past.
  */
+
+/** Draws the page of a section, by its number; the shell knows how. */
+internal val LocalSectionPage = compositionLocalOf<(@Composable (Int) -> Unit)?> { null }
+
+/** The settings list marks what is open beside it; a page only looked at is not open. */
+@Suppress("FunctionNaming")
+@Composable
+internal fun MarksPlace(line: Int) {
+    val isOpen = !LocalPagePeek.current
+    SideEffect { if (isOpen) SettingsPlace.line = line }
+}
+
+/** A row by its name alone, for the pages that keep nothing set; without an [icon] a heading over the rows after it. */
+internal class PeekRow(val icon: OwnTVIcon?, val title: Int, val name: String? = null)
 
 /** How long the cursor stands on a line before its rows are shown: longer than between two steps of a held key. */
 internal const val PEEK_REST_MS = 150L
@@ -77,23 +88,41 @@ private const val ROW_WEIGHT = 600
 
 @Suppress("FunctionNaming")
 @Composable
-internal fun SettingsPeek(line: Int, settingsVm: SettingsViewModel, onOpen: (Int) -> Unit) {
+internal fun SettingsPeek(line: Int, onOpen: (Int) -> Unit) {
     var shown by remember { mutableIntStateOf(line) }
     LaunchedEffect(line) {
         if (line == shown) return@LaunchedEffect
         delay(PEEK_REST_MS)
         shown = line
     }
-    val rows = peekRows(shown, settingsVm)
-    val note = extraOfLine(shown)?.let { peekNote(it) }
+    val group = groupOfLine(shown)
+    val extra = extraOfLine(shown)
+    val page = LocalSectionPage.current
+    Box(Modifier.fillMaxSize()) {
+        when {
+            group != null -> CompositionLocalProvider(LocalPagePeek provides true) {
+                key(group) { page?.invoke(group) }
+            }
+            extra != null -> NamedRows(extra, stringResource(SettingsLines[shown].title))
+        }
+        // The page under it is a picture: a click anywhere on it opens the page.
+        Box(
+            Modifier.fillMaxSize().focusProperties { canFocus = false }
+                .clickable(remember { MutableInteractionSource() }, indication = null) { onOpen(shown) },
+        )
+    }
+}
+
+/** The pages that are no section: what they offer, by name. */
+@Suppress("FunctionNaming")
+@Composable
+private fun NamedRows(extra: ExtraLine, title: String) {
+    val rows = extraPeek(extra)
+    val note = peekNote(extra)
     if (rows.isEmpty() && note == null) return
-    Column(
-        Modifier.fillMaxSize().focusProperties { canFocus = false }
-            .clickable(remember { MutableInteractionSource() }, indication = null) { onOpen(shown) },
-    ) {
+    Column(Modifier.fillMaxSize()) {
         // The guide's page has no title over its questions.
-        if (extraOfLine(shown) == ExtraLine.HELP) Spacer(Modifier.height(UNTITLED_TOP.mpx))
-        else PageHead(stringResource(SettingsLines[shown].title), tools = null)
+        if (extra == ExtraLine.HELP) Spacer(Modifier.height(UNTITLED_TOP.mpx)) else PageHead(title, tools = null)
         if (note != null) StageSettingsNote(note, null)
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
             CompositionLocalProvider(
@@ -140,37 +169,6 @@ private fun peekNote(extra: ExtraLine): String? = when (extra) {
 }
 
 @Composable
-private fun peekRows(line: Int, settingsVm: SettingsViewModel): List<PeekRow> =
-    when (val group = groupOfLine(line)?.let(SettingsGroup.entries::get)) {
-        null -> extraOfLine(line)?.let { extraPeek(it) }.orEmpty()
-        SettingsGroup.PROFILE -> profilePeek()
-        else -> sectionPeek(group, settingsVm)
-    }
-
-@Composable
-private fun sectionPeek(group: SettingsGroup, settingsVm: SettingsViewModel): List<PeekRow> {
-    val pinned by settingsVm.quickPinnedKeys.collectAsStateWithLifecycle()
-    val sources by settingsVm.sources.collectAsStateWithLifecycle()
-    val glass by settingsVm.glassConfig.collectAsStateWithLifecycle()
-    val video = videoRowShown(settingsVm)
-    val dark = !LocalStagePalette.current.isLight
-    val context = LocalContext.current
-    val sleeps = remember(context) { context.sleepsLikeTv() }
-    return remember(group, pinned, sources.isEmpty(), glass.enabled, video, dark, sleeps) {
-        groupPeek(group, pinned) { key ->
-            when (key) {
-                "catchup_sources" -> sources.isNotEmpty()
-                "ambient_glow" -> dark && !glass.enabled
-                "film_trailer" -> TrailerDevice.isAble
-                "device_mode" -> Device.touch
-                "close_on_sleep" -> sleeps
-                else -> video(key)
-            }
-        }
-    }
-}
-
-@Composable
 private fun extraPeek(extra: ExtraLine): List<PeekRow> = when (extra) {
     ExtraLine.BACKUP -> listOf(
         PeekRow(OwnTVIcon.DOWNLOADS, R.string.more_backup_save_here),
@@ -185,12 +183,4 @@ private fun extraPeek(extra: ExtraLine): List<PeekRow> = when (extra) {
         PeekRow(OwnTVIcon.CODE, R.string.about_social_code),
     )
     else -> emptyList()
-}
-
-@Composable
-private fun profilePeek(): List<PeekRow> {
-    val vm: ProfilesViewModel = koinViewModel()
-    val profiles by vm.profiles.collectAsStateWithLifecycle()
-    return profiles.map { PeekRow(OwnTVIcon.PERSON, 0, it.name) } +
-        PeekRow(OwnTVIcon.ADD, R.string.settings_profile_add)
 }
