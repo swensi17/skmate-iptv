@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.core.uispec.ControlLook
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageRadii
@@ -259,7 +260,7 @@ internal fun TvBoxRecentRow(
                 value = System.currentTimeMillis()
             }
         }
-        androidx.compose.foundation.lazy.LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy(RECENT_GAP.mpx),
             // Room for the focused card to grow without being cut at the row's edges.
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = RECENT_EDGE.mpx, vertical = RECENT_EDGE.mpx),

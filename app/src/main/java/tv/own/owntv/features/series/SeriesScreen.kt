@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.items
@@ -183,6 +182,7 @@ import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageSegmented
 import tv.own.owntv.ui.stage.StageTool
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
@@ -1666,7 +1666,7 @@ private fun EpisodeView(
             Modifier.padding(top = tabsTop).fillMaxWidth().heightIn(min = 60.mpx).focusGroup(),
             verticalAlignment = Alignment.Bottom,
         ) {
-            androidx.compose.foundation.lazy.LazyRow(
+            StepRow(
                 state = seasonRowState,
                 horizontalArrangement = Arrangement.spacedBy(20.mpx),
                 contentPadding = PaddingValues(start = fx(84) - 12.mpx),
