@@ -34,6 +34,7 @@ nav.tb-rail.open { transform: none; }
 :root[data-motion="off"] nav.tb-rail { transition: none; }
 /* The rest of the screen while the menu is open: a press there closes the menu and reaches nothing under it. */
 .tb-rail-away { position: absolute; left: 84px; top: 0; right: 0; bottom: 0; z-index: 11; }
+.tb-rail-away.off { display: none; }
 .tb-rail-logo { flex: none; height: 30px; width: auto; cursor: pointer; }
 .tb-rail-mid { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; }
 .tb-rail-mid > * + * { margin-top: 6px; }

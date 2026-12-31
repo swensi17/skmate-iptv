@@ -213,7 +213,21 @@ export function App() {
   const [upcoming, setUpcoming] = useState<{ channel: Channel; programme: Programme; list: readonly Channel[] } | null>(null);
   const [note, setNote] = useState<Reminder | null>(null);
   const [qr, setQr] = useState<{ name: string; address: string } | null>(null);
-  const [railOpen, setRail] = useState(false);
+  // The side menu comes and goes by its classes alone. Kept as a state of the app it drew every screen again, the channels
+  // and the categories too, before the menu's first frame. A drawing for another reason writes the same classes.
+  const railOpen = useRef(false);
+  const page = useRef<HTMLElement>(null), railBox = useRef<HTMLElement>(null), railAway = useRef<HTMLDivElement>(null);
+  /** What else follows the menu; said anew at every drawing. */
+  const railMoved = useRef<() => void>(() => undefined);
+  const setRail = (open: boolean) => {
+    if (railOpen.current === open) return;
+    railOpen.current = open;
+    const put = (el: HTMLElement | null, name: string, on: boolean) => { if (on) el?.classList.add(name); else el?.classList.remove(name); };
+    put(page.current, "menu-pushed", open); put(railBox.current, "open", open); put(railAway.current, "off", !open);
+    // The bar of a tablet (it has nothing beside it) is never out of sight.
+    if (!railAway.current || open) railBox.current?.removeAttribute("data-collapsed"); else railBox.current?.setAttribute("data-collapsed", "");
+    railMoved.current();
+  };
   // The pointer may only pass by: moved away, the menu closes when nothing has asked for it for a moment. The remote,
   // a press beside it and a place chosen close it [now].
   const railTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -329,10 +343,6 @@ export function App() {
     document.addEventListener("mousemove", onMove, { passive: true });
     return () => document.removeEventListener("mousemove", onMove);
   }, []);
-  // Out for a pointer, the menu brings the categories to be pressed; the remote comes to it from them.
-  useEffect(() => {
-    if (railOpen && !document.activeElement?.closest(".tb-rail") && document.querySelector("main.content.home-on:not(.sheet-open)")) liveEntry.current?.showBeside();
-  }, [railOpen]);
   useEffect(() => { saveFavorites(favorites); }, [favorites]);
   // Favourites saved by the tvg-id alone move to the channel they stood for (2.6.2), once the playlist is in.
   // Once the whole list is in (not again for each part of it shown while a stored copy is read).
@@ -425,10 +435,17 @@ export function App() {
 
   // Whether Back has something to do here besides windows and players: platform/webBack.ts asks, Media Station X closes the
   // app on a Back nobody waits for. From the menu over the guide it leaves: there Back would only go round.
-  useEffect(() => {
-    const on = unlocked && (multiview !== null || (section === "guide" ? !railOpen : section !== "live" || railOpen));
+  const sayBack = () => {
+    const out = railOpen.current, on = unlocked && (multiview !== null || (section === "guide" ? !out : section !== "live" || out));
+    if (on === document.documentElement.hasAttribute("data-back")) return; // every write to the root costs a slow TV its styles anew
     if (on) document.documentElement.setAttribute("data-back", ""); else document.documentElement.removeAttribute("data-back");
-  }, [unlocked, multiview !== null, section, railOpen]);
+  };
+  useEffect(sayBack, [unlocked, multiview !== null, section]);
+  railMoved.current = () => {
+    sayBack();
+    // Out for a pointer, the menu brings the categories to be pressed; the remote comes to it from them.
+    if (railOpen.current && !document.activeElement?.closest(".tb-rail") && document.querySelector("main.content.home-on:not(.sheet-open)")) liveEntry.current?.showBeside();
+  };
 
   // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
   useEffect(() => {
@@ -1315,7 +1332,7 @@ export function App() {
   return (
     <UiContext.Provider value={ui}>
     <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
-      <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}${details ? " film-on" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
+      <main ref={page} class={`content${section === "live" ? " home-on" : ""}${railOpen.current ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}${details ? " film-on" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
         {section === "live" ? (
           <LiveView
             channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings} onSettings={changeFromPlayer}
@@ -1363,10 +1380,10 @@ export function App() {
       {section === "live" && settings.festive && festiveSeason() && !OLD_TV && settings.motion !== "off" ? <Festive snow /> : null}
       {/* After the page in the document, so a plain "first control" is never in the menu. The side menu (StageRail.kt, TV-box): out of sight until ◀ brings the focus to it; then an 84-wide strip at the
           left edge, over the screen, which stays where it is. "sk" on top, the places in the middle, the profile at the bottom. */}
-      {railOpen && !compact ? <div class="tb-rail-away" aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onClick={pressBeside}
+      {!compact ? <div ref={railAway} class={`tb-rail-away${railOpen.current ? "" : " off"}`} aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onClick={pressBeside}
         onMouseMove={() => { if (document.querySelector(".home-cats.open") && !document.activeElement?.closest(".tb-rail")) setRailOpen(false, true); /* at once, or a quick press on a category would land here */ }} /> : null}
       <nav
-        class={`tb-rail${railOpen ? " open" : ""}`} data-collapsed={railOpen || compact ? undefined : ""}
+        ref={railBox} class={`tb-rail${railOpen.current ? " open" : ""}`} data-collapsed={railOpen.current || compact ? undefined : ""}
         onFocusIn={(e) => {
           setRailOpen(true);
           // Every entry from the screen lands on the place open now, not on whatever icon lines up (a finger's tap stays on what it hit).
