@@ -3,7 +3,8 @@ import http.server as H, os, time, socket, select, re, threading
 f=lambda *n:b''.join(open(f'srv/{x}.ts','rb').read() for x in n)
 LONG=f('long'); NAZ=f('a','a','a','a'); DOR=f('p1','p2','p3','p4')
 KAN={'odinnazad':NAZ,'odindor':DOR,'odinpozdno':DOR,'odinobryv':LONG,'arhiv':LONG,'zapis':NAZ,'pauza':NAZ,'vlcnazad':NAZ,'progrev':LONG}
-SEK={k:(420 if v is LONG else 240) for k,v in KAN.items()}
+DOL=NAZ[:len(NAZ)//4]*10; KAN.update(pstyk=DOL,pauza=DOL,pnazad=DOL,pzapis=DOL,pdor=DOR+DOR)
+SEK={k:(420 if v is LONG else 600 if v is DOL else 480 if k=='pdor' else 240) for k,v in KAN.items()}
 T0,OTKR,ZAN,BLOK={},{},{},{}; Z=threading.Lock()
 say=lambda *a:print(f'{time.time():.2f}',*a,flush=True)
 def closed(c):

@@ -86,11 +86,15 @@ def kadry(sek):
             if len(x)==3 and x[1].isdigit() and 0<int(x[1])<9e18: got.add(int(x[1]))
         time.sleep(1.2)
     return sorted(x/1e9 for x in got)
+OTM=[]
+def otm(tag): OTM.append((float(sh('cat /proc/uptime').split()[0]),tag))
 def odin(k,sek,otkryt=None):
+    OTM.clear()
     print(f'=== {k}'); start(14); adb('logcat','-c'); (otkryt or (lambda: tap(f'Канал {k}',wait=20,after=0)))(); K=kadry(sek) if isinstance(sek,int) else sek(); shot(k)
     j=adb('logcat','-d','-v','time').decode('utf8','ignore'); open(f'out/log-{k}.txt','w').write(j)
     pau=[(round(a-K[0],1),round(b-a,1)) for a,b in zip(K,K[1:]) if b-a>.7]; do=round(float(sh('cat /proc/uptime').split()[0])-K[-1],1) if K else -1
     print(f'  кадров {len(K)}, от первого до последнего {round(K[-1]-K[0],1) if K else 0} с, после последнего {do} с'); print('  ПАУЗЫ',k,json.dumps(pau))
+    print('  отметки',[(round(t-K[0],1),n) for t,n in OTM] if K else OTM)
     for l in j.splitlines():
         if 'OwnTV-LivePreviewEngine' in l and not re.search(r'decoder:|url=',l): print('   ',l[:210])
     if not any('LivePreviewEngine' in l for l in j.splitlines()): print('   журнал без строк плеера, длина',len(j))
@@ -103,7 +107,36 @@ def menu(k):
     y=([(b[1]+b[3])//2 for s,b,_,_ in nodes() if f'Канал {k}' in s and b[1]>960] or [1077])[-1]; print('  меню канала на',y); hit([985,y-5,985,y+5]); time.sleep(3)
 def fail_zapisi():
     L=sh("find /data/data/%s /sdcard /data/media/0 -size +500k \\( -name '*.ts' -o -name '*.mp4' -o -name '*.part' \\) 2>/dev/null"%P).split('\n'); print('  файлы',L); return [l.strip() for l in L if l.strip()]
-if chast=='odin':
+def papka(tag):
+    print('  папка копии',tag,'|',' '.join(sh(f"cd /data/data/{P}; for d in $(find . -type d -name '*timeshift*'); do echo $d; du -sk $d; find $d -type f | wc -l; done").split()))
+def dva(x):
+    sh(f'input tap {x} 370 & sleep 0.12; input tap {x} 370; wait')
+def vid(tag):
+    sh('input tap 540 370'); time.sleep(1); shot(tag); print('  ',tag,[s for s,b,_,_ in nodes() if re.search(r'\d:\d\d|эфир',s,re.I)][:8])
+def vkl(on): sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',flag('timeshift_enabled',on))
+if chast=='styk':
+    vkl(True)
+    odin('pstyk',160); papka('styk')
+    def pauza():
+        K=kadry(40); say('до паузы'); shot('do'); key(127); otm('пауза'); time.sleep(3); a=say('пауза'); shot('pauza1')
+        if not a or a[0]!=2: sh('input tap 540 370'); time.sleep(1); names('панель'); key(85); say('пауза ещё раз')
+        time.sleep(20); shot('pauza2'); papka('на паузе'); key(126); otm('дальше'); K+=kadry(6); shot('posle'); K+=kadry(120); say('после паузы'); vid('otstaet'); return sorted(set(K))
+    odin('pauza',pauza)
+    odin('pdor',150); odin('progrev',60)
+elif chast=='nazad':
+    vkl(True)
+    def nazad():
+        K=kadry(95); vid('efir')
+        otm('назад'); [dva(150) for _ in range(5)]; K+=kadry(8); vid('nazad1'); K+=kadry(30); vid('nazad2')
+        otm('назад ещё'); [dva(150) for _ in range(4)]; K+=kadry(8); vid('nazad3')
+        otm('вперёд'); [dva(930) for _ in range(6)]; K+=kadry(8); vid('vpered'); K+=kadry(15)
+        papka('перед эфиром'); sh('input tap 540 370'); time.sleep(.7); tap('эфир',wait=5,after=0); otm('в эфир'); K+=kadry(8); vid('vefire'); K+=kadry(70); vid('vefire2'); return sorted(set(K))
+    odin('pnazad',nazad); key(BACK,2); key(BACK,2); names('вышли'); papka('вышли'); start(14); papka('после перезапуска')
+    def zapis():
+        time.sleep(1); menu('pzapis'); names('меню'); tap('Записать',wait=6,after=2); tap('Канал pzapis',wait=6,after=0); K=kadry(140); papka('с записью'); key(BACK,2); menu('pzapis'); names('меню'); tap('Остановить запись',wait=6,after=8); return K
+    odin('pzapis',zapis)
+    for i,l in enumerate([x for x in fail_zapisi() if 'timeshift' not in x][:3]): open(f'out/zapis{i}'+os.path.splitext(l)[1],'wb').write(adb('exec-out','cat',l,t=120)); print('  взят',l,os.path.getsize(f'out/zapis{i}'+os.path.splitext(l)[1]))
+elif chast=='odin':
     for k,s in (('odinnazad',150),('odindor',150),('odinpozdno',150),('odinobryv',100)): odin(k,s)
 else:
     def film():

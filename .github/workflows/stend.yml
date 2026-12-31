@@ -15,10 +15,10 @@ jobs:
         with: { fetch-depth: 0 }
       # The old one is the same branch before the work on the joints.
       - if: matrix.v == 'staraya'
-        run: git checkout -q 523c0296 -- app engine
+        run: git checkout -q 2b2d8019 -- app engine
       - id: k
         uses: actions/cache@v5
-        with: { path: apk, key: "potok-${{ matrix.v }}-${{ hashFiles('app/src/main/**', 'engine/*/src/main/**', 'app/build.gradle.kts') }}" }
+        with: { path: apk, key: "pauza-${{ matrix.v }}-${{ hashFiles('app/src/main/**', 'engine/*/src/main/**', 'app/build.gradle.kts') }}" }
       - if: steps.k.outputs.cache-hit != 'true'
         uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '21' }
@@ -26,7 +26,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
       - if: steps.k.outputs.cache-hit != 'true'
         run: |
-          if [ ${{ matrix.v }} = staraya ]; then rm -f engine/player-core/src/main/java/tv/own/owntv/player/{SteadyClock,SteadyTs,StandingBuffer}.kt; fi
+          if [ ${{ matrix.v }} = staraya ]; then rm -f engine/core/src/main/java/tv/own/owntv/core/timeshift/{SteadyTsInput,TsSteadyClock}.kt; fi
           chmod +x gradlew; ./gradlew :app:assembleX86_64Debug
           mkdir -p apk; cp $(find app/build/outputs/apk -name '*.apk' | head -1) apk/a.apk
       - uses: actions/upload-artifact@v7
@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 70
     strategy:
       fail-fast: false
-      matrix: { v: [ staraya, novaya ], api: [ 34, 28 ], chast: [ odin, prochee ], exclude: [ { api: 28, chast: prochee } ] }
+      matrix: { v: [ staraya, novaya ], api: [ 34, 28 ], chast: [ styk, nazad ] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
