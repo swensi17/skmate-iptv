@@ -64,6 +64,7 @@ def steps2(v,state):
         shot_('hall'); key(20,wait=2); held(v,state,'удержание: медиатека вниз',DOWN,3); held(v,state,'удержание: медиатека вверх',UP,3); held(v,state,'удержание: медиатека вправо',RIGHT,2); idle(v,state,'медиатека')
         for j in range(3):
             was=focused(); answer(v,state,'фильм открыт',lambda:one_(OK),4); j==0 and shot_('card'); answer(v,state,'возврат в медиатеку',lambda:one_(BACK),3); now=focused(); same=int(was==now and was!=''); put(v,state,'возврат в медиатеку',**{'та же карточка, 1 да':same}); same or say('другая карточка',was[:120],'|',now[:120])
+    for j in range(2): begin(); to_rail(5); answer(v,state,'все настройки открыты',lambda:one_(OK),4); j==0 and shot_('all-settings')
     for job,name in (('SETTINGS','настройки открыты'),('GUIDE','гид открыт')):
         # From the channel on the whole screen: OK is given that work.
         store('live_keys','OK='+job); full(); time.sleep(3)
@@ -125,7 +126,7 @@ def import_(v):
         # The same way of reading the file, asked for by hand in the settings: Playlists, the playlist, sync again.
         c=obnova.pull(); name=c.execute('select name from sources').fetchone()[0]; c.close(); sh('logcat -c')
         if tel: way=['^Настройки','^Плейлисты[|]',re.escape(name),'^(Обновить сейчас|Повторная синхр)']
-        else: store('live_keys','OK=SETTINGS'); full(); time.sleep(2); key(23,wait=4); way=['^Плейлисты[|]',re.escape(name),'^Повторная синхр','^Повторно синхронизировать сейчас']
+        else: begin(); slab.touch((42,710)); time.sleep(6); way=['^Плейлисты[|]',re.escape(name),'^Повторная синхр','^Повторно синхронизировать сейчас']
         for n,w in enumerate(way):
             m=None
             for k in range(4):
@@ -139,7 +140,6 @@ def import_(v):
         try: a=base_()
         except Exception as e: say('no base',v,e); a=(0,0,0)
         put(v,state,'обновление вручную',**{'прошло, 1 да':int(a[2]>at and a[0]==want)}); say('by hand',v,a,at)
-        if not tel: store('live_keys','')
     crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
