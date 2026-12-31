@@ -434,9 +434,15 @@ def kadry_():
             if len(b)>1000: break
         open(f'out/p-{n}.png','wb').write(b); say('PIC',n,'|',slab.names_()[:600])
     say('install',adb('install','-g','a/s34.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); dec26.fresh('https://nutrokstore.xyz/skmate/playlist.m3u8'); dec26.see('^(Ваши каналы|Все каналы)[|]',240); time.sleep(150); plavno.scale(True)
-    begin(); time.sleep(12); pic('list-0')
-    for i in range(1,9): key(20,wait=14); pic(f'list-{i}')
-    begin(); key(20,20,20,wait=2); key(23,wait=14); pic('play-1'); key(23,wait=12); pic('play-2'); key(23,wait=2); pic('play-3')
+    # As on a TV: no bar of the system, the size a box has, no town of the server beside the clock.
+    sh("settings put global policy_control 'immersive.full=*'"); plavno.flag('weather_enabled',False); zoom(112)
+    for name in ('ТВ Центр','Рен ТВ','Россия 24','Пятый канал','Звезда'):
+        begin(); time.sleep(8); m=None
+        for k in range(20):
+            if name in focused(): m=1; break
+            key(20,wait=1)
+        say('at',name,m,focused()[:80]); key(23,wait=25)
+        for k in range(2): pic(f'live-{name.replace(" ","")}-{k}'); time.sleep(8)
     store('live_keys','OK=GUIDE'); full(); time.sleep(6); key(23,wait=14); pic('guide-0'); key(20,20,20,wait=2); time.sleep(8); pic('guide-1'); key(22,wait=6); pic('guide-2'); store('live_keys','')
     i=go_hall(); begin(); i and (to_rail(i),key(23,wait=25)); pic('hall-0'); key(20,wait=8); pic('hall-1'); key(22,22,wait=2); time.sleep(8); pic('hall-2')
     begin(); to_rail(5); key(23,wait=10); pic('set-0')
