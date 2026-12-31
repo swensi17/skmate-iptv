@@ -7,6 +7,8 @@
 .film-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 /* One still gradient: the page itself under the words, the picture clearest at the top right, darker again under the clock. */
 .film-art::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(to top right, var(--st-page) 26%, rgba(var(--st-wash-rgb), .74) 66%, rgba(var(--st-wash-rgb), .5) 84%, rgba(var(--st-wash-rgb), .67) 100%); }
+/* No still: the plain page. */
+.film-art:empty::after { display: none; }
 [dir="rtl"] .film-art::after { background: linear-gradient(to top left, var(--st-page) 26%, rgba(var(--st-wash-rgb), .74) 66%, rgba(var(--st-wash-rgb), .5) 84%, rgba(var(--st-wash-rgb), .67) 100%); }
 :root[data-layout="compact"] .film-art::after { background: linear-gradient(to top, var(--st-page) 40%, rgba(var(--st-wash-rgb), .72) 100%); }
 /* The words over the still: a grey made for the plain page is too faint on a light picture. */

@@ -44,7 +44,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: |
-          cd web && curl -sf -o v1.json https://skmate.uz/zal/kino/v1.json && echo '{"v":"1"}' > version && cp v1.json ../v1.nast.json
+          cd web && curl -sf -o v1.json https://skmate.uz/zal/kino/v1.json && echo '{"v":"1"}' > version && node -e 'const f=require("fs"),d=JSON.parse(f.readFileSync("v1.json"));d.films.forEach((x)=>{if(x.l){delete x.rt;delete x.rp;x.l=["yt:YihPA42fdQ8"]}});f.writeFileSync("v1.json",JSON.stringify(d))' && cp v1.json ../v1.nast.json && curl -sf -o known.json https://skmate.uz/zal/kino/known.json
           P=$(node -e 'const d=JSON.parse(require("fs").readFileSync("v1.json"));console.log(d.films.find(x=>x.id===d.top[0]).b)'); curl -sf -o /tmp/k.jpg https://image.tmdb.org/t/p/w1280$P
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core >/dev/null
           ffmpeg -loglevel error -loop 1 -i /tmp/k.jpg -f lavfi -i sine=frequency=200 -t 60 -r 25 -vf scale=1280:720 -c:v libx264 -preset ultrafast -g 25 -pix_fmt yuv420p -c:a aac -movflags +faststart clip.mp4
@@ -54,3 +54,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: nast, path: "web/*.jpg" }
+  krugi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          cd web && npm ci >/dev/null && cp -r proba /tmp/proba; npm run build > /tmp/b.log 2>&1 && cp -r apps/tv/dist /tmp/d-nov
+          for x in b31:19539e47 v32:7df000d4; do git checkout -q -f ${x##*:}; npm run build > /tmp/b.log 2>&1 || tail -20 /tmp/b.log; cp -r apps/tv/dist /tmp/d-${x%%:*}; done; ls -d /tmp/d-*
+      - run: |
+          cd /tmp && echo x > clip.mp4; export CLIP=/tmp/clip.mp4 MODES=сразу; cp -r d-nov d-slab
+          for n in 0 1 2; do V="b31 v32 nov slab"; [ $n = 1 ] && V="slab nov v32 b31"; for t in $V; do W=; [ $t = slab ] && W=1; TURN=$n WEAK=$W timeout 900 node proba/plavno.mjs /tmp/d-$t $t p-$t-$n.json < /dev/null | grep -E "ПАМЯТЬ|ERR|ошибок" || true; done; done
+          node proba/plavno-svod.mjs b31 v32 nov slab
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: krugi, path: "/tmp/*-plavno.jpg\n/tmp/p-*.json" }

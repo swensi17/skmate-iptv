@@ -8,11 +8,12 @@ import { lookTube } from "../state/rutube";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { LoadingState } from "./Spinner";
-import { isLite } from "../platform/look";
+import { isLite, weakDevice } from "../platform/look";
 import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
-import { whenFar, whenNear } from "../state/whenNear";
+import { createRowKeeper } from "../state/rowKeeper";
+import { whenNear } from "../state/whenNear";
 import { useGatedImage } from "./gatedImage";
 import { KinoGrid } from "./KinoGrid";
 import { kinoKeys } from "./kinoKeys";
@@ -110,16 +111,17 @@ function Strip(p: { id: string; name: string; full: boolean; children: Component
 /** The category holds more than its row shows. */
 const moreInside = (row: KinoRow): boolean => { const x = row.tube; if (!x) return false; const own = new Set((x.films ?? []).map((it) => it.id)); return x.count + own.size > row.items.filter((it) => isClip(it) || own.has(it.id)).length; };
 
-/** A row is made so far before the window comes to it, and emptied so far behind: about two screens, less in the light look. */
-const NEAR = 700, FAR = 1600;
-export const farOf = (lite: boolean): number => (lite ? NEAR : FAR);
+/** A row is made so far before the window comes to it. Made once it stays, up to so many: a weak TV keeps fewer (rowKeeper.ts). */
+const NEAR = 700;
+export const keptOf = (weak: boolean): number => (weak ? 14 : 28);
+const kept = createRowKeeper(() => keptOf(weakDevice()));
 /** As a row comes near it gets the cards the window shows of it; the rest once ▲ ▼ are let go. */
 const SHOWN = 9;
 /** A row by its name alone; [of] is null for what was not watched to the end. */
 interface Shelf { id: string; name: string; of: KinoRow | KinoTiles | null }
 /** The shelf chosen before, or the first one when that row is empty now. */
 export const shelfOf = <T extends { id: string }>(all: readonly T[], id: string | null): T | null => all.find((x) => x.id === id) ?? all[0] ?? null;
-/** One row: its cards are made once it is near the window, and go when it is left far behind; its place stays as high as it was. */
+/** One row: its cards are made once it is near the window, and go when there are too many of them; its place stays as high as it was. */
 function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
@@ -130,9 +132,9 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const page = el.closest(".kn-page");
+    const page = el.closest<HTMLElement>(".kn-page");
     if (!near) return whenNear(el, page, NEAR, () => { setWhole(!!stood.left[p.row.id]); setNear(true); });
-    return whenFar(el, page, farOf(isLite()), () => { if (el.contains(document.activeElement) || !el.offsetHeight) return; high.current = el.offsetHeight; setNear(false); });
+    return page ? kept.add(el, page, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return false; high.current = el.offsetHeight; setNear(false); return true; }) : undefined;
   }, [near]);
   return (
     <section class={`kn-row ${LOOK[p.row.look]}`} data-row={p.row.id} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>
