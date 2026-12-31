@@ -21,7 +21,7 @@ vi.mock("./VodView", () => ({ Poster: () => null }));
 vi.mock("./RunName", () => ({ RunName: () => null }));
 vi.mock("./EntryRow", () => ({ SearchEntry: () => null }));
 vi.mock("./gatedImage", () => ({ useGatedImage: () => ({ ready: false, failed: false, from: undefined, finish: () => undefined }) }));
-vi.mock("../state/whenNear", () => ({ whenNear: (_: unknown, __: unknown, ___: unknown, f: () => void) => { near.push(f); return () => undefined; } }));
+vi.mock("../state/whenNear", () => ({ whenNear: (_: unknown, __: unknown, ___: unknown, f: () => void) => { near.push(f); return () => undefined; }, whileNear: () => () => undefined }));
 vi.mock("../state/rutube", async (original) => ({ ...(await original<typeof import("../state/rutube")>()), lookTube: async () => undefined }));
 vi.mock("../state/kino", async (original) => ({ ...(await original<typeof import("../state/kino")>()), kinoHall: async () => HALL, kinoNews: async () => null, rowsOf: () => ROWS }));
 

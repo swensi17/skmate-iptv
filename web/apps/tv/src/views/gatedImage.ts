@@ -1,5 +1,6 @@
 import { logoGate } from "@skmate/ui";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useRef, useState } from "preact/hooks";
+import { PictureTurnContext } from "../state/pictureTurn";
 import { cameAs, knownWay, loadPicture } from "../state/tmdbVia";
 
 /**
@@ -15,10 +16,11 @@ export function useGatedImage(src: string | undefined, patient = false): { ready
   const loading = useRef<string | null>(null);
   /** The address this one was drawn from: the common list of them lets the oldest go, and a card on the page keeps its picture. */
   const drawn = useRef<{ src: string; way: string } | null>(null);
+  const turn = useContext(PictureTurnContext);
   useEffect(() => {
     if (!src) return;
     let gone = false;
-    const cancel = logoGate.request(src, () => {
+    const cancel = turn.request(src, () => {
       loading.current = src;
       if (knownWay(src)) { setArmed(src); return; }
       void loadPicture(src).then((way) => {

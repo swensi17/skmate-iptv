@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { whenNear } from "./whenNear";
+import { whenNear, whileNear } from "./whenNear";
 
 /** A page 1000 px high, scrolled by [at]; an element [top] px down it. */
 function page(top: number) {
@@ -23,6 +23,13 @@ describe("a row on a TV without IntersectionObserver", () => {
     b.scroll(3400);
     b.scroll(3500);
     expect(far).toHaveBeenCalledTimes(1);
+  });
+  it("is told of each time it comes near and leaves", () => {
+    const said: boolean[] = [], a = page(5000);
+    whileNear(a.el, a.root as unknown as Element, 700, (on) => said.push(on));
+    vi.advanceTimersByTime(10);
+    for (const at of [3000, 4000, 4500, 9000, 4500]) a.scroll(at);
+    expect(said).toEqual([false, true, false, true]);
   });
   it("says nothing once it is let go", () => {
     const near = vi.fn(), a = page(5000);
