@@ -90,9 +90,10 @@ def restore(name):
         if any('Восстановлен' in s or 'Повторно синхронизируйте' in s for s in T): shot('vosstanovleno'); return True
         if any('Не удалось' in s for s in T): shot('ne-udalos'); return False
         if any('EditText' in c for _,_,c,_ in N): typed(PAROL); shot('parol-nazad'); tap('Восстановить','Продолжить','Разблокировать','Готово',exact=True,after=6); continue
-        x=next((s for s in T if re.search(r'\.(owntv|skmate|json|zip|bak|enc|backup)\b',s) or s==FAIL),None)
+        x=next((s for s in T if not s.startswith('Файлы:') and (re.search(r'\.(own|json)\b',s) or s==FAIL)),None)
         if x: tap(x,exact=True,after=4); continue
         if 'Kopiya' in T: tap('Kopiya',exact=True,after=2); continue
+        if 'Память' in T and 'Хранилище' in T: tap('Память',exact=True,after=2); continue
         if any('Внутреннее хранилище' in s for s in T): tap('Внутреннее хранилище',after=2); continue
         if any(s in ('Восстановить','Продолжить') for s in T): [key(DOWN,.3) for _ in range(12)]; tap('Продолжить','Восстановить',exact=True,after=6); continue
         key(DOWN,.5)
