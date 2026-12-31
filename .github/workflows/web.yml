@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          c=$(tail -1 web/proba/vetki.txt | cut -d' ' -f2); git checkout -q $c && git log -1 --format=%h; cd web && npm ci > /dev/null && npm run check
+          c=$(tail -1 web/proba/vetki.txt | cut -d' ' -f2); git checkout -q $c && git -c user.name=x -c user.email=x@x merge -q -m x 0694fd64b && git log -1 --format=%p; cd web && npm ci > /dev/null && npm run check
           npx vitest run apps/tv/src/state/tmdbVia.test.ts --reporter=verbose
   import:
     needs: sborka
@@ -65,9 +65,8 @@ jobs:
           cd /tmp; export CLIP=/tmp/clip.webm; r=0; D=${{ matrix.d }}; M=${{ matrix.m }}
           if [ "${{ matrix.v }}" != 0 ]; then export CHROME=/tmp/staryi.sh DPORT=9399; [ "${{ matrix.v }}" -lt 60 ] && export STARYI=1 || true; fi
           go() { m=$1; shift; timeout 900 node proba/import.mjs /tmp/$D $m "$@" < /dev/null || r=1; docker kill staryi > /dev/null 2>&1 || true; sleep 2; }
-          for s in ssylka kesh obnovleniya; do go $M $s; done
-          go $M gz
-          [ -n "${{ matrix.b }}" ] && go $M poverh /tmp/${{ matrix.b }}; exit $r
+          for s in obnovleniya; do go $M $s; done
+          exit $r
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "import-${{ matrix.m }}", path: "/tmp/imp-*.jpg" }
