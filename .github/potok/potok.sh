@@ -4,3 +4,4 @@ piece(){ ffmpeg -loglevel error -f lavfi -i testsrc2=s=640x360:r=25 -f lavfi -i 
 piece a 60 0; piece b 60 3600; piece c 60 7200; piece d 60 10800
 piece p1 60 0; piece p2 60 60 -mpegts_start_pid 0x200; piece p3 60 120 -mpegts_start_pid 0x300; piece p4 60 180 -mpegts_start_pid 0x400
 piece long 420 0
+ffmpeg -loglevel error -f lavfi -i testsrc2=s=640x360:r=25 -f lavfi -i sine=f=300 -t 300 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -c:a aac -movflags +faststart srv/v.mp4

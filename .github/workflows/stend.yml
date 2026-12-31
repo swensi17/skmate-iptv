@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 70
     strategy:
       fail-fast: false
-      matrix: { v: [ staraya, novaya ], api: [ 28, 34 ] }
+      matrix: { v: [ staraya, novaya ], api: [ 34, 28 ], chast: [ odin, prochee ], exclude: [ { api: 28, chast: prochee } ] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -56,7 +56,7 @@ jobs:
           profile: pixel_4
           disable-animations: false
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
-          script: python3 -u .github/potok/hod.py
+          script: python3 -u .github/potok/hod.py ${{ matrix.chast }}
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: "ekran-${{ matrix.v }}-${{ matrix.api }}", path: out }
+        with: { name: "ekran-${{ matrix.v }}-${{ matrix.chast }}-${{ matrix.api }}", path: out }

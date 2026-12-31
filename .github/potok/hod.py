@@ -63,9 +63,9 @@ print(adb('install','-r','-g','a.apk',t=200)); sh('settings put system accelerom
 mode('PHONE')
 for raz in range(3):
     start(25); shot('pervyi'); tap('Принять',must=False); 
-    if not any('Канал rovno' in t for t,_,_,_ in nodes()):
+    if not any('Канал arhiv' in t for t,_,_,_ in nodes()):
         tap('Добавить плейлист'); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); key(BACK); time.sleep(1); shot('adres'); (tap('Начать импорт',after=20,must=False) or (hit([540,955,540,955]),time.sleep(20))); tap('Позже',wait=3,must=False)
-    if any('Канал rovno' in t for t,_,_,_ in nodes()): break
+    if any('Канал arhiv' in t for t,_,_,_ in nodes()): break
     print('импорт ещё раз')
 shot('import'); names('после импорта')
 
@@ -86,8 +86,8 @@ def kadry(sek):
             if len(x)==3 and x[1].isdigit() and 0<int(x[1])<9e18: got.add(int(x[1]))
         time.sleep(1.2)
     return sorted(x/1e9 for x in got)
-def odin(k,sek):
-    print(f'=== {k}'); start(14); adb('logcat','-c'); tap(f'Канал {k}',wait=20,after=0); K=kadry(sek); shot(k)
+def odin(k,sek,otkryt=None):
+    print(f'=== {k}'); start(14); adb('logcat','-c'); (otkryt or (lambda: tap(f'Канал {k}',wait=20,after=0)))(); K=kadry(sek) if isinstance(sek,int) else sek(); shot(k)
     j=adb('logcat','-d','-v','time').decode('utf8','ignore'); open(f'out/log-{k}.txt','w').write(j)
     pau=[(round(a-K[0],1),round(b-a,1)) for a,b in zip(K,K[1:]) if b-a>.7]; do=round(float(sh('cat /proc/uptime').split()[0])-K[-1],1) if K else -1
     print(f'  кадров {len(K)}, от первого до последнего {round(K[-1]-K[0],1) if K else 0} с, после последнего {do} с'); print('  ПАУЗЫ',k,json.dumps(pau))
@@ -95,4 +95,39 @@ def odin(k,sek):
         if 'OwnTV-LivePreviewEngine' in l and not re.search(r'decoder:|url=',l): print('   ',l[:210])
     if not any('LivePreviewEngine' in l for l in j.splitlines()): print('   журнал без строк плеера, длина',len(j))
     if 'FATAL EXCEPTION' in j: print('!!! ПАДЕНИЕ',j[j.index('FATAL EXCEPTION'):][:1500])
-for k,s in (('nazad',215),('vpered',215),('dorozhki',215),('pusto',90),('rovno',90),('medlenno',150),('obryv',90),('dolgo',60),('krug',240)): odin(k,s)
+
+import threading
+chast=sys.argv[1]
+flag=lambda k,v: bytes([0x0A,len(k)+6,0x0A,len(k)])+k.encode()+bytes([0x12,2,0x08,1 if v else 0])
+def menu(k):
+    y=([(b[1]+b[3])//2 for s,b,_,_ in nodes() if f'Канал {k}' in s and b[1]>960] or [1077])[-1]; print('  меню канала на',y); hit([985,y-5,985,y+5]); time.sleep(3)
+def fail_zapisi():
+    L=sh("find /data/data/%s /sdcard /data/media/0 -size +500k \\( -name '*.ts' -o -name '*.mp4' -o -name '*.part' \\) 2>/dev/null"%P).split('\n'); print('  файлы',L); return [l.strip() for l in L if l.strip()]
+if chast=='odin':
+    for k,s in (('odinnazad',150),('odindor',150),('odinpozdno',150),('odinobryv',100)): odin(k,s)
+else:
+    def film():
+        tap('Кино',wait=8,after=8,exact=True); names('кино'); shot('kino')
+        if not tap('Фильм стенда',wait=8,after=6,must=False): tap('Поиск',exact=True,after=4); tap('#edit',must=False); sh('input text stenda'); names('поиск'); tap('Фильм стенда',after=6)
+        names('фильм'); tap('Смотреть',wait=8,after=0,must=False)
+    odin('film',40,film); say('фильм')
+    def arhiv():
+        tap('Канал arhiv',wait=20,after=8); tap('Программа',exact=True,after=5); names('программа'); shot('programma')
+        W=[(b,t) for t,b,_,_ in nodes() if 'Передача' in t]; print('  передачи',[t for _,t in W])
+        n=[(b,t) for b,t in W if re.search(r'Передача 5\d',t)]; hit((n or W)[-1][0] if W else [540,1300,540,1300]); time.sleep(4); names('передача'); shot('peredacha'); tap('Смотреть с начала',wait=8,after=0)
+    odin('arhiv',50,arhiv); say('архив')
+    def zapis():
+        end=[]
+        def kad(): end.extend(kadry(185))
+        time.sleep(1); menu('zapis'); names('меню'); shot('menu-zapis'); tap('Записать',wait=6,after=2,exact=False); shot('pishem')
+        t=time.time(); K=kadry(140); print('  запись шла',round(time.time()-t)); menu('zapis'); names('меню'); tap('Остановить запись',wait=6,after=8); return K
+    odin('zapis',zapis)
+    for i,l in enumerate(fail_zapisi()[:4]): open(f'out/zapis{i}'+os.path.splitext(l)[1],'wb').write(adb('exec-out','cat',l,t=120)); print('  взят',l,os.path.getsize(f'out/zapis{i}'+os.path.splitext(l)[1]))
+    sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',flag('timeshift_enabled',True))
+    def pauza():
+        K=kadry(40); say('до паузы'); key(127); time.sleep(2); a=say('пауза'); shot('pauza1')
+        if not a or a[0]!=2: sh('input tap 540 370'); time.sleep(1); names('панель'); shot('panel'); key(85); say('пауза ещё раз')
+        time.sleep(12); shot('pauza2'); time.sleep(12); key(126); K+=kadry(90); say('после паузы'); return sorted(set(K))
+    odin('pauza',pauza)
+    sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',flag('timeshift_enabled',False)); sh(f'rm -f /data/data/{P}/shared_prefs/live_player.xml')
+    odin('progrev',75); print('  движок',sh(f"find /data/data/{P} -name 'libvlc*' | head").split()); odin('vlcnazad',150)
