@@ -190,69 +190,66 @@ fun MoreScreen(
         }
     }
 
-    val favorites by vm.favorites.collectAsStateWithLifecycle()
-    val history by vm.history.collectAsStateWithLifecycle()
-    val sync by vm.sync.collectAsStateWithLifecycle()
-    val lastBackup by vm.lastBackup.collectAsStateWithLifecycle()
-    val playlists by vm.playlistCount.collectAsStateWithLifecycle()
     val pinned by settingsVm.quickPinnedKeys.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Inside Settings only its sheet on the right shows, as on a TV box: the More list slides away
-    // while focus is in the settings, and comes back with ◀ or Back.
-    val settingsOnly = tv.own.owntv.features.settings.SettingsAsSidePanel
-    val sheetAway by androidx.compose.animation.core.animateFloatAsState(if (settingsOnly) 1f else 0f, androidx.compose.animation.core.snap(), label = "moreSheetAway")
     Box(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
         // --- The sheet (`.gsheet`, 440 wide at 24 / 24 / 24): the full height.
-        Column(
-            Modifier
-                .graphicsLayer { translationX = -sheetAway * size.width * 1.1f; alpha = 1f - sheetAway }
-                .focusProperties { if (settingsOnly) canFocus = false }
-                .padding(start = 24.mpx, top = 24.mpx, bottom = 24.mpx)
-                .width(440.mpx)
-                .fillMaxHeight()
-                .stageGlass(4.mpx, overContent = true)
-                .padding(horizontal = 16.mpx, vertical = 26.mpx)
-                // ◀ back from the page lands on the item that page belongs to.
-                .focusProperties { onEnter = { runCatching { itemFocus.getValue(selected).requestFocus() } } }
-                .onPreviewKeyEvent { e ->
-                    e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight && enterPage()
+        // Beside the settings on the right there is no list: hidden behind the edge it still redrew the screen.
+        if (!sheetOnly) {
+            val favorites by vm.favorites.collectAsStateWithLifecycle()
+            val history by vm.history.collectAsStateWithLifecycle()
+            val sync by vm.sync.collectAsStateWithLifecycle()
+            val lastBackup by vm.lastBackup.collectAsStateWithLifecycle()
+            val playlists by vm.playlistCount.collectAsStateWithLifecycle()
+            Column(
+                Modifier
+                    .padding(start = 24.mpx, top = 24.mpx, bottom = 24.mpx)
+                    .width(440.mpx)
+                    .fillMaxHeight()
+                    .stageGlass(4.mpx, overContent = true)
+                    .padding(horizontal = 16.mpx, vertical = 26.mpx)
+                    // ◀ back from the page lands on the item that page belongs to.
+                    .focusProperties { onEnter = { runCatching { itemFocus.getValue(selected).requestFocus() } } }
+                    .onPreviewKeyEvent { e ->
+                        e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight && enterPage()
+                    }
+                    .focusGroup(),
+            ) {
+                ProfileRow(profileName, playlistLabel, playlists, avatarId, avatarPath, onSwitchProfile, onPickAvatar)
+                val item = @Composable { it: MoreItem, icon: OwnTVIcon, label: String, value: String?, warn: Boolean ->
+                    StageGroupItem(
+                        text = label, icon = icon, value = value, warn = warn,
+                        selected = selected == it,
+                        onClick = { choose(it) },
+                        modifier = Modifier.focusRequester(itemFocus.getValue(it)),
+                    )
                 }
-                .focusGroup(),
-        ) {
-            ProfileRow(profileName, playlistLabel, playlists, avatarId, avatarPath, onSwitchProfile, onPickAvatar)
-            val item = @Composable { it: MoreItem, icon: OwnTVIcon, label: String, value: String?, warn: Boolean ->
-                StageGroupItem(
-                    text = label, icon = icon, value = value, warn = warn,
-                    selected = selected == it,
-                    onClick = { choose(it) },
-                    modifier = Modifier.focusRequester(itemFocus.getValue(it)),
+                item(MoreItem.SETTINGS, OwnTVIcon.SETTINGS, stringResource(R.string.common_nav_settings), null, false)
+                GroupLabel(stringResource(R.string.more_group_your_things))
+                item(MoreItem.FAVORITES, OwnTVIcon.FAVORITE, stringResource(R.string.content_category_favorites), favorites.total.toString(), false)
+                item(MoreItem.HISTORY, OwnTVIcon.HISTORY, stringResource(R.string.content_category_history), history.total.toString(), false)
+                GroupLabel(stringResource(R.string.more_group_keep_safe))
+                item(
+                    MoreItem.BACKUP, OwnTVIcon.DOWNLOADS, stringResource(R.string.settings_backup_restore),
+                    lastBackup?.let { relativeShort(it.at) } ?: stringResource(R.string.common_never), lastBackup == null,
+                )
+                item(MoreItem.LOCAL_SYNC, OwnTVIcon.PHONE, stringResource(R.string.local_sync_title), stringResource(if (sync.listening) R.string.common_on else R.string.common_off), false)
+                GroupLabel(stringResource(R.string.settings_app_group))
+                item(MoreItem.ABOUT, OwnTVIcon.CODE, stringResource(R.string.settings_about), BuildConfig.VERSION_NAME, false)
+                // Maintainer-only; DEV_TOOLS is a compile-time constant, so R8 removes it from published APKs.
+                if (BuildConfig.DEV_TOOLS) item(MoreItem.DEVELOPER, OwnTVIcon.GEAR, "Developer", "DEV", false)
+                Spacer(Modifier.weight(1f))
+                StageKeyHints(
+                    listOf(
+                        stringResource(R.string.common_ok) to stringResource(R.string.content_key_select),
+                        "▶" to stringResource(R.string.content_key_enter),
+                        stringResource(R.string.common_back) to stringResource(R.string.content_key_menu),
+                    ),
+                    Modifier.padding(start = 14.mpx),
+                    textSize = 15,
                 )
             }
-            item(MoreItem.SETTINGS, OwnTVIcon.SETTINGS, stringResource(R.string.common_nav_settings), null, false)
-            GroupLabel(stringResource(R.string.more_group_your_things))
-            item(MoreItem.FAVORITES, OwnTVIcon.FAVORITE, stringResource(R.string.content_category_favorites), favorites.total.toString(), false)
-            item(MoreItem.HISTORY, OwnTVIcon.HISTORY, stringResource(R.string.content_category_history), history.total.toString(), false)
-            GroupLabel(stringResource(R.string.more_group_keep_safe))
-            item(
-                MoreItem.BACKUP, OwnTVIcon.DOWNLOADS, stringResource(R.string.settings_backup_restore),
-                lastBackup?.let { relativeShort(it.at) } ?: stringResource(R.string.common_never), lastBackup == null,
-            )
-            item(MoreItem.LOCAL_SYNC, OwnTVIcon.PHONE, stringResource(R.string.local_sync_title), stringResource(if (sync.listening) R.string.common_on else R.string.common_off), false)
-            GroupLabel(stringResource(R.string.settings_app_group))
-            item(MoreItem.ABOUT, OwnTVIcon.CODE, stringResource(R.string.settings_about), BuildConfig.VERSION_NAME, false)
-            // Maintainer-only; DEV_TOOLS is a compile-time constant, so R8 removes it from published APKs.
-            if (BuildConfig.DEV_TOOLS) item(MoreItem.DEVELOPER, OwnTVIcon.GEAR, "Developer", "DEV", false)
-            Spacer(Modifier.weight(1f))
-            StageKeyHints(
-                listOf(
-                    stringResource(R.string.common_ok) to stringResource(R.string.content_key_select),
-                    "▶" to stringResource(R.string.content_key_enter),
-                    stringResource(R.string.common_back) to stringResource(R.string.content_key_menu),
-                ),
-                Modifier.padding(start = 14.mpx),
-                textSize = 15,
-            )
         }
 
         // --- The page: everything right of the sheet, below the top-right cluster.
