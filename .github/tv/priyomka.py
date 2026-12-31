@@ -387,24 +387,24 @@ def back_(v):
     def deep(): page(); key(*[20]*3,wait=.8); key(*[22]*3,wait=.6); time.sleep(3); snap(f'{v}-page'); way_(v,'фильм со страницы фильма',page,out)
     way_(v,'через страницу фильма',deep,out)
     hall(); key(*[20]*3,wait=.5); key(*[22]*6,wait=.5); time.sleep(3); way_(v,'через другой раздел',lambda:(to_rail(i),key(20,wait=1),key(23,wait=6)),lambda:(to_rail(i),key(23,wait=8))); snap(f'{v}-back-tab'); crash(v)
-def backtel_(v):
+def backtel_(v,look):
+    import feat; feat.put('look',f'<string name="interface_look">{look}</string>')
     sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launcher()}'); time.sleep(15); 'Позже' in slab.names_() and slab.press('^Позже',2)
     h=slab.spot('^Кино[|]|^Медиатека')
-    for q in range(4):
-        # How many touches it takes is told as well: the first one has to be enough.
-        if h: slab.touch(h)
-        time.sleep(8); t=slab.names_(); snap(f'{v}-tel-hall-{q}')
-        if 'Жанр' in t: break
-        h=slab.spot('^Кино[|]|^Медиатека')
-    put(v,'возврат','телефон, медиатека',**{'касаний до открытия':q+1 if 'Жанр' in t else -1})
-    if 'Жанр' not in t: return
-    for n in (0,1,3):
-        for _ in range(1 if n else 0): slab.swipes(n)
+    if h: slab.touch(h); time.sleep(8)
+    t=slab.names_(); snap(f'{v}-{look}-hall')
+    if 'Жанр' not in t: say('no hall',v,look); return
+    # The light look has the hall in a grid, a row picked by its name; the full one has rows that go sideways.
+    grid=v!='v32' and look=='LIGHT'
+    if grid: r_=slab.spot('^Шоу и юмор'); r_ and slab.touch(r_); time.sleep(5)
+    for n in (0,1,2):
+        if n: slab.swipes(n)
         time.sleep(3); f=slab.spot(r'(19|20)\d\d',20)
         if not f: continue
-        sh(f'input swipe 900 {f[1]} 350 {f[1]} 400'); time.sleep(3); f=slab.spot(r'(19|20)\d\d',20) or f
-        for q in ('','ещё раз'): way_(v,f'телефон, пролистано {n} {q}'.strip(),lambda:(slab.touch(f),time.sleep(6)),lambda:(key(4,wait=5))); snap(f'{v}-tel-back-{n}')
-    crash(v)
+        if not grid: sh(f'input swipe 900 {f[1]} 350 {f[1]} 400'); time.sleep(3); f=slab.spot(r'(19|20)\d\d',20) or f
+        for q in ('','ещё раз'): way_(v,f'телефон {look}, пролистано {n} {q}'.strip(),lambda:(slab.touch(f),time.sleep(6)),lambda:(key(4,wait=5))); snap(f'{v}-{look}-back-{n}')
+    c=slab.spot('^Каналы[|]'); k=slab.spot('^Кино[|]|^Медиатека')
+    c and k and way_(v,f'телефон {look}, через каналы',lambda:(slab.touch(c),time.sleep(5)),lambda:(slab.touch(k),time.sleep(7))); snap(f'{v}-{look}-back-tab'); crash(v)
 def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}')); time.sleep(3)
 if __name__=='__main__':
     if KIND=='import':
@@ -418,7 +418,7 @@ if __name__=='__main__':
         for v in NAMES:
             say(v,adb('install','-r','-d',f'a/{v}.apk'))
             obnova.back()
-            if KIND=='backtel': part(lambda:backtel_(v)); continue
+            if KIND=='backtel': [part(lambda:backtel_(v,q)) for q in ('LIGHT','FULL')]; continue
             for how,state in (('reset','телефон, после установки'),('speed-profile','телефон, профиль')):
                 if os.environ.get('STATE') and (os.environ['STATE']=='1')!=(how=='reset'): continue
                 dex(how); part(lambda:phone(v,state))
