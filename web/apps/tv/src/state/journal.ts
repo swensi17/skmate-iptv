@@ -14,6 +14,7 @@ export interface Entry { at: number; area: string; text: string; n: number }
 export function clean(text: string): string {
   return String(text)
     .replace(/\\\//g, "/") // an address escaped as JSON writes it (http:\/\/host\/path)
+    .replace(/%(?:25)*(3a|2f|3f|3d|26|40|22)/gi, (_m, c: string) => String.fromCharCode(parseInt(c, 16))) // an address inside another one
     .replace(/\b([a-z][a-z0-9+.-]*):\/\/([^\s]*)/gi, (_m, scheme: string, rest: string) => {
       // Everything of an address but its host goes, also a password that holds a "/" (text up to the last "@" is the login).
       const at = rest.lastIndexOf("@");
@@ -21,7 +22,8 @@ export function clean(text: string): string {
       return `${scheme}://${host}/…`;
     })
     .replace(/\/(live|movie|movies|series|timeshift|streaming|play|get)\/[^\s/]+\/[^\s/]+/gi, "/$1/…") // an Xtream path without its scheme: /live/login/password/…
-    .replace(/\b(username|user|login|password|pass|pwd|token|key|secret|auth)\s*[=:]\s*[^\s&,;]+/gi, "$1=…")
+    .replace(/\b(username|user|login|password|pass|pwd|token|key|secret|auth)["']?\s*[=:]\s*(?:"[^"]*"?|'[^']*'?|[^\s&,;]+)/gi, "$1=…") // also as JSON has it, which an engine quotes in its error
+    .replace(/(^|\s)\/[^\s/]+\/[^\s/]+\/(\d+(?:\.\w+)?)(?=[\s?]|$)/g, "$1/…/$2") // a channel's path: /login/password/3005.ts
     .replace(/\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b/gi, "xx:xx:xx:xx:xx:xx")
     .replace(/[A-Za-z0-9_-]{28,}/g, "…")
     .replace(/\s+/g, " ")
