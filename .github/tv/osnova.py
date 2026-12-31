@@ -26,7 +26,7 @@ def threads():
     r['all']=ticks(sh(f'cat /proc/{p}/stat'))
     for l in sh(f'cat /proc/{p}/task/*/stat 2>/dev/null').splitlines():
         n=l[l.find('(')+1:l.rfind(')')]
-        k='main' if l.startswith(p+' ') else 'render' if n=='RenderThread' else 'gc' if n in('HeapTaskDaemon','FinalizerDaemon','ReferenceQueueD') else 'work' if n.startswith('DefaultDispatch') else 'jit' if n.startswith('Jit') else 'other'
+        k='main' if l.startswith(p+' ') else 'render' if n=='RenderThread' else 'gc' if n in('HeapTaskDaemon','FinalizerDaemon','ReferenceQueueD') else 'work' if n.startswith(('DefaultDispatch','quiet-refresh')) else 'jit' if n.startswith('Jit') else 'other'
         r[k]+=ticks(l)
     return r
 def minus(a,b): return {k:a[k]-b[k] for k in ('all','main','work','gc','jit','render')}

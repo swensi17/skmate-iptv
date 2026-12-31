@@ -33,7 +33,7 @@ def heads():
             cur=(re.sub(r'\s+\d+(/\d+)?\s.*','',l).split('\t')[0].strip(),[])
         elif l.strip() and cur: m=re.match(r'\s+[0-9a-f]+ (.*) \((.*)\)$',l); m and cur[1].append((re.sub(r'\+0x[0-9a-f]+$','',m[1]),m[2]))
     if cur and cur[1]: yield cur
-def kind(n): return 'main' if n.startswith(('uz.skmate','z.skmate')) else 'сборка мусора' if re.match('HeapTask|Finalizer|ReferenceQ',n) else 'отрисовка' if n.startswith('Render') else 'jit' if n.startswith('Jit') else 'работа' if re.match('DefaultDisp|arch_disk|pool|WM|Okio|fh6|OkHttp|Thread',n) else 'другое'
+def kind(n): return 'main' if n.startswith(('uz.skmate','z.skmate')) else 'сборка мусора' if re.match('HeapTask|Finalizer|ReferenceQ',n) else 'отрисовка' if n.startswith('Render') else 'jit' if n.startswith('Jit') else 'работа' if re.match('quiet-refresh|DefaultDisp|arch_disk|pool|WM|Okio|fh6|OkHttp|Thread',n) else 'другое'
 def whole(v,title,act):
     # The whole process, 200 samples a second of each thread that runs.
     global M_; M_=f'a/{v}.map'; p=pid(); q=subprocess.Popen(['adb','shell',f'{TOOL} record -p {p} -e cpu-clock -f 200 --call-graph dwarf,16384 --duration 400 -o /data/local/tmp/perf.data'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT); time.sleep(2); a=threads(); act(); b=threads(); sh('pkill -2 simpleperf'); o=q.communicate(timeout=300)[0].decode('utf8','replace'); adb('pull','/data/local/tmp/perf.data','.')

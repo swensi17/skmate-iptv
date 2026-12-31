@@ -46,14 +46,21 @@ def guide_state(v,var):
     r={'programmes ahead':q('select count(*) from epg_programmes where stopMs>?',now)[0],'channels now':q('select count(distinct epgChannelId) from epg_programmes where startMs<=? and stopMs>?',now,now)[0],'channels in 20 h':q('select count(distinct epgChannelId) from epg_programmes where startMs<=? and stopMs>?',now+20*H,now+20*H)[0],'channels in 40 h':q('select count(distinct epgChannelId) from epg_programmes where startMs<=? and stopMs>?',now+40*H,now+40*H)[0],
        'replaced titles':q("select count(*) from epg_programmes where title like 'Замена%' and stopMs>?",now)[0],'last, h':round((q('select max(stopMs) from epg_programmes')[0]-now)/H,1),'channels':q('select count(*) from channels')[0],'new names':q("select count(*) from channels where name like '%новый'")[0],'playlist age, min':round((now-(q('select max(lastSyncAt) from sources')[0] or 0))/60000,1)}
     b=adb('exec-out',f'cat {DD}/files/datastore/owntv_epg_sources.preferences_pb',out=True); r['guide age, min']=[round((now-int(x))/60000,1) for x in re.findall(rb'"at":(\d{13})',b)]; c.close(); rec(v,var,'guide',json.dumps(r,ensure_ascii=False)); return r
+def keep_log(v,var):
+    p=pid(); o=sh(f'logcat -d --pid={p}' if p else 'logcat -d'); open(f'out/app-{v}-{var}-{ROUND}.txt','w',encoding='utf8').write(o); [say('app',v,var,x[:260]) for x in re.findall(r'[^\n]*(?:file unchanged|parse end|quiet-refresh|sync finished|sync joined|puts itself off|linked \d+ channels|sync failed|incremental sync)[^\n]*',o)[-24:]]
 def run(v,var):
     say('==',v,var,'install',adb('install','-r','-d',f'a/{v}.apk')); sh(f'cmd package compile -m speed-profile -f {P}'); files('1'); back()
-    if var in('stale','same'): age()
+    if var in('stale','same','again'): age()
+    if var=='again':
+        # One whole refresh by this very build first: only then it knows the files it has read.
+        sh(f'am force-stop {P}'); t0=time.time(); launch(v,'first refresh'); q=0
+        while time.time()-t0<560 and q<3: a=threads()['all']; time.sleep(5); q=q+1 if threads()['all']-a<400 and len(asked(t0))>1 else 0
+        rec(v,var,'first refresh, s',round(time.time()-t0),asked(t0)); keep_log(v,var+'-first'); guide_state(v,var+' first'); sh(f'am force-stop {P}'); time.sleep(3); age()
     if var=='stale': files('2')
     if var=='link': unlink()
     for again in range(2 if var in('fresh','link') else 1):
         tag=var+(' second start' if again else ''); sh(f'am force-stop {P}'); time.sleep(4); t0=time.time(); launch(v,tag); w=Window(v,tag,'0-120 s, list'); w.a.clear(); time.sleep(8); on_list(v,tag); again or snap(f'{v}-{var}-{ROUND}-list'); list_till(t0+120); w.end(asked=asked(t0),**heap())
-    if var in('stale','same'):
+    if var in('stale','same','again'):
         rec(v,var,'on a channel',on_list(v,tag)); key(23,wait=2); key(23,wait=2); time.sleep(max(0,t0+150-time.time())); snap(f'{v}-{var}-{ROUND}-video'); w=Window(v,var,'150-330 s, channel'); x=video(t0+330-time.time()); w.end(asked=asked(t0),**x,**heap())
         key(4,wait=2); on_list(v,tag); snap(f'{v}-{var}-{ROUND}-after'); w=Window(v,var,'330-480 s, list again'); list_till(t0+480); w.end(asked=asked(t0),**heap())
         # The rest of the work, if there is any left: till five seconds pass quietly.
@@ -62,7 +69,7 @@ def run(v,var):
             a=threads()['all']; time.sleep(5); q=q+1 if threads()['all']-a<400 else 0
             if q>3: break
         w.end(asked=asked(t0),**heap()); rec(v,var,'whole cpu, ms',threads()['all'])
-    guide_state(v,var); crash(v)
+    keep_log(v,var); guide_state(v,var); crash(v)
 def on_list(v,tag):
     # The keys must go to the channels: the cursor may still stand on a button above them.
     for i in range(6):
@@ -77,10 +84,11 @@ def prof(v):
         # Till the guide is stored and eight seconds pass quietly.
         q=0; t=time.time()
         while time.time()-t<most and q<2: a=threads()['all']; time.sleep(4); q=q+1 if threads()['all']-a<300 and len(asked(t0))>1 else 0
+    sh('cat /proc/$(pidof '+P+')/task/*/comm | sort | uniq -c')
     if v.startswith('p'): perf.whole(v,'refresh after the start',lambda:quiet(330))
     else:
         time.sleep(15); on_list(v,'prof'); key(23,wait=2); key(23,wait=2); time.sleep(max(0,t0+200-time.time())); snap(f'{v}-prof-video'); key(4,wait=2); perf.whole(v,'refresh after the channel',lambda:quiet(330))
-    rec(v,'prof','asked',asked(t0)); crash(v)
+    rec(v,'prof','asked',asked(t0)); keep_log(v,'prof'); crash(v)
 def seconds_to_still(tag):
     # Pictures one after another from the press on; when the last one is reached, the guide is there.
     sh('mkdir -p /data/local/tmp/g; rm -f /data/local/tmp/g/*'); sh(one(OK,1)+one(OK,0)+'for i in 0 1 2 3 4 5 6 7 8 9 a b c d e f g h i j k l; do cat /proc/uptime >> /data/local/tmp/g/t; screencap /data/local/tmp/g/$i.raw; done'); os.system('rm -rf g; mkdir g'); adb('pull','/data/local/tmp/g','g/'); import numpy as np,glob
