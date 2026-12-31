@@ -1,3 +1,3 @@
-refs=[{"name": "do", "sha": "9583f456b5b45d886e3b34c79b97492e40018235"}, {"name": "novyy", "sha": "f83bb716063b4934421708f3abaa3f401fe89a65"}]
+refs=[{"name": "do", "sha": "9583f456b5b45d886e3b34c79b97492e40018235"}, {"name": "novyy", "sha": "4ddfe79b08a58c994de5b0b6e9711162f10cf8a0"}]
 runs=[{"name": "tv34-do", "apk": "do", "part": "avatar", "api": 34}, {"name": "phone34-do", "apk": "do", "part": "avatar", "api": 34}, {"name": "tv34-novyy", "apk": "novyy", "part": "avatar", "api": 34}, {"name": "phone34-novyy", "apk": "novyy", "part": "avatar", "api": 34}]
-proof=f83bb716063b4934421708f3abaa3f401fe89a65
+proof=4ddfe79b08a58c994de5b0b6e9711162f10cf8a0
