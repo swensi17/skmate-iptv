@@ -24,7 +24,7 @@ vi.mock("./EntryRow", () => ({ SearchEntry: () => null }));
 vi.mock("./gatedImage", () => ({ useGatedImage: () => ({ ready: false, failed: false, from: undefined, finish: () => undefined }) }));
 vi.mock("../state/whenNear", () => ({ whenNear: (_: unknown, __: unknown, ___: unknown, f: () => void) => { near.push(f); return () => undefined; }, whileNear: () => () => undefined }));
 vi.mock("../state/rutube", async (original) => ({ ...(await original<typeof import("../state/rutube")>()), lookTube: async () => undefined }));
-vi.mock("../state/kino", async (original) => ({ ...(await original<typeof import("../state/kino")>()), kinoHall: async () => HALL, kinoNews: async () => null, rowsOf: () => ROWS }));
+vi.mock("../state/kino", async (original) => ({ ...(await original<typeof import("../state/kino")>()), kinoHall: async () => HALL, kinoNews: async () => null, rowsOf: (_: unknown, words: Record<string, string>) => ROWS.map((r) => ({ ...r, name: `${words.clips} ${r.id}` })) }));
 
 const proto = TestNode.prototype as unknown as Record<string, unknown>, had = { setAttribute: proto.setAttribute, addEventListener: proto.addEventListener };
 const until = (what: () => unknown) => vi.waitFor(() => { if (!what()) throw new Error("not yet"); }, { timeout: 4000, interval: 5 });
@@ -52,10 +52,10 @@ describe("the library under the remote", () => {
     for (const k of ["querySelector", "querySelectorAll", "closest", "getBoundingClientRect", "children"]) delete proto[k];
   });
 
-  const open = async (onOpen: (it: unknown) => void = () => undefined) => {
+  const open = async (onOpen: (it: unknown) => void = () => undefined, more: object = {}) => {
     const { KinoView } = await import("./KinoView");
     const none = () => undefined;
-    render(h(KinoView as never, { marked: () => false, anyMarked: false, own: null, lists: [], onSources: none, continued: [], onOpen, onContinue: none } as never), root as unknown as Element);
+    render(h(KinoView as never, { marked: () => false, anyMarked: false, own: null, lists: [], onSources: none, continued: [], onOpen, onContinue: none, ...more } as never), root as unknown as Element);
   };
 
   it("the page itself is moved by ▼ from row to row, and a held arrow holds the pictures back", async () => {
@@ -102,5 +102,27 @@ describe("the library under the remote", () => {
     expect(drawn.n).toBe(was);
     await press("kn-r3-f2");
     expect(opened.mock.calls[0]?.[0]).toMatchObject({ id: "f2" });
+  });
+
+  it("still shows a favourite made or taken back on a film's page, and the rows named anew in another language", async () => {
+    const said = (n: TestNode): string => n.childNodes.length > 0 ? n.childNodes.map(said).join("|") : n.data;
+    const { kinoWords } = await import("./kinoWords");
+    await open();
+    await until(() => find(root, "kn-r0-f0"));
+    expect(find(root, "kn-favs-f1")).toBeNull();
+    const only = (...ids: string[]) => ({ anyMarked: ids.length > 0, marked: (it: { id: string }) => ids.indexOf(it.id) >= 0 });
+    await open(undefined, only("f1"));
+    await until(() => find(root, "kn-favs-f1"));
+    await open(undefined, only("f1", "f2"));
+    await until(() => find(root, "kn-favs-f2"));
+    await open(undefined, only("f2"));
+    await until(() => !find(root, "kn-favs-f1") && find(root, "kn-favs-f2"));
+    const ru = kinoWords().clips as string;
+    document.documentElement.lang = "en";
+    const en = kinoWords().clips as string;
+    expect(en).not.toBe(ru);
+    await open(undefined, only("f2"));
+    await until(() => said(root).indexOf(`${en} r0`) >= 0);
+    expect(said(root)).not.toContain(`${ru} r`);
   });
 });
