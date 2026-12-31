@@ -388,3 +388,13 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 /* The accent's name is written in the accent itself; on the focused row in the row's ink. */
 .st-focusable:focus .set-hex, .srow:focus .set-hex { color: inherit !important; }
 @supports not (position: sticky) { .hlp-card, .cw { animation: none; } }
+/* Settings in two columns (settingsColumns.ts, Android SettingsColumns.kt): the sections 560 from 128, their page from 760, up to 1040 wide. */
+.st-sheet.cols { display: block; padding: 0; }
+.st-sheet.cols > .set-sections, .st-sheet.cols > .set-beside { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; }
+.st-sheet.cols > .set-sections { left: 128px; width: 560px; }
+.st-sheet.cols > .set-beside { left: 760px; right: 64px; width: auto; max-width: 1040px; }
+.set-sections > .st-sheet-body { position: relative; }
+.st-line.open:not(:focus) { background: var(--st-marked); border-radius: var(--st-r-focus); }
+/* The names of a section: rows as its page has them, nothing to land on. */
+.set-peek { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; cursor: pointer; }
+.set-peek-rows { flex: 1 1 0%; min-height: 0; padding: 12px 0; overflow: hidden; }

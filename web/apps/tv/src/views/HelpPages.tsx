@@ -38,6 +38,10 @@ const a = (n: number) => t(`sa_help_a${n}` as Key);
 const d = (n: number) => t(`sa_help_d${n}` as Key);
 const lang = () => (typeof document !== "undefined" && document.documentElement.lang) || "en";
 
+/** The questions by name, topic by topic, as the page lists them. */
+export const helpNames = (): Array<{ icon?: string; title: string }> => TOPICS.slice(0, 2).reduce<Array<{ icon?: string; title: string }>>((all, tp) =>
+  all.concat({ title: t(tp.label) }, tp.items.map((it) => ({ icon: it.icon, title: q(it.n) })).sort((x, y) => x.title.localeCompare(y.title, lang()))), []);
+
 /** The page: a topic's label (StageGroupLabel, sheet), then its questions as rows; the first question takes the focus. */
 export function HelpPage() {
   const sheet = useSheet();

@@ -2,9 +2,9 @@
 
 /** The row of the open settings to go back to: [last], the one focused last, else their first control. Null: they are not open. */
 export function settingsRow(last: HTMLElement | null, doc: Document = document): HTMLElement | null {
-  const body = doc.querySelector<HTMLElement>(".st-sheet-layer[data-modal] .st-sheet-body");
-  if (!body) return null;
-  return last && body.contains(last) ? last : body.querySelector<HTMLElement>("[data-focus]");
+  const sheet = doc.querySelector<HTMLElement>(".st-sheet-layer[data-modal] .st-sheet"); // both its columns
+  if (!sheet) return null;
+  return last && sheet.contains(last) ? last : sheet.querySelector<HTMLElement>(".st-sheet-body [data-focus]");
 }
 
 /** The focus went with what was taken off the screen: nobody has it. */

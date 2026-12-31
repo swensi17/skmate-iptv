@@ -117,12 +117,12 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 @keyframes st-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes st-come { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-/* --- The settings (SettingsStage.kt SettingsSheet): one solid screen, there and gone in the same frame, its rows arriving on it. The column of
-   rows begins at 128, clear of the menu (84); to the right of it there is nothing. --- */
+/* --- The settings (SettingsStage.kt SettingsSheet): one solid screen, there and gone in the same frame, its rows arriving on it. One column
+   stands in the middle, clear of the menu (84) on both sides; the app's own settings have two (settings.css .cols). --- */
 .st-sheet-layer { background: none; }
 .st-sheet {
-  position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding-left: 128px;
-  display: flex; flex-direction: column; align-items: flex-start;
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0 128px;
+  display: flex; flex-direction: column; align-items: center;
   background: var(--st-sheet-fill); color: var(--st-text); font-family: var(--st-font); overflow: hidden;
   /* Inside the settings the accent is SkMate blue on white (switches, values), whatever the theme's accent. */
   --st-accent: var(--st-blue);
@@ -134,7 +134,6 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
    Measured there, the layer for it held the first frame back by 25-45 ms, as long again as the drawing. The menu and the
    categories, drawn beforehand, cost the same moving or not: they keep their slide. */
 @supports (position: sticky) { .st-sheet > * { animation: st-come 140ms var(--st-ease) backwards; } }
-.st-sheet.wide { padding-right: 128px; }
 .st-sheet.wide > * { width: 100%; }
 /* The way back for the pointer and the finger: the remote has a key of its own and never comes here. */
 .st-sheet > .st-sheet-back { display: none; position: absolute; left: 56px; top: 28px; width: 56px; height: 56px; padding: 0; align-items: center; justify-content: center;
