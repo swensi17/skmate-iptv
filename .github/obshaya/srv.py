@@ -72,6 +72,7 @@ class S(H.BaseHTTPRequestHandler):
             if p.endswith('list.m3u'): return s.out(body,'audio/x-mpegurl')
             return s.out(b'','text/plain',404)
         if k=='pl': return s.out('\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="Группа",Канал {c}\n{U}/live/{c}.ts' for c in KAN]).encode(),'audio/x-mpegurl')
+        if k=='bolshoi': return s.out('\n'.join(['#EXTM3U']+[f'#EXTINF:-1 tvg-id="k{i}" group-title="Группа {i//500}",Канал {i}\n{U}/live/rovno.ts?{i}' for i in range(1,20001)]).encode(),'audio/x-mpegurl')
         if k=='tv': return s.out('\n'.join(['#EXTM3U']+[f'#EXTINF:-1 {f"tvg-logo={chr(34)}{U}/{n}.png?{c}{chr(34)}" if n else ""} group-title="Группа",Канал {c}\n{U}/live/rovno.ts?{c}' for c,n in list(LOGO.items())+[(f'{i:02d}',f'l{i%4}') for i in range(1,30)]]).encode(),'audio/x-mpegurl')
         if p.endswith('.png'):
             if 'medlenno' in s.path: time.sleep(6)

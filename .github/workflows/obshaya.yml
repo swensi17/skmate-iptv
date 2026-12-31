@@ -39,9 +39,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { imya: import-tv-1, profil: tv_1080p, hod: "import.py tv sboy dalshe" }
-          - { imya: import-tv-2, profil: tv_1080p, hod: "import.py tv xtream pusto" }
-          - { imya: import-telefon-1, profil: pixel_4, hod: "import.py telefon sboy pusto xtream" }
+          - { imya: import-tv-1, profil: tv_1080p, ram: 4096M, hod: "import.py tv dalshe pusto" }
+          - { imya: import-tv-2, profil: tv_1080p, ram: 4096M, hod: "import.py tv xtream" }
+          - { imya: import-telefon-1, profil: pixel_4, ram: 4096M, hod: "import.py telefon xtream pusto" }
+          - { imya: import-avatar, profil: tv_1080p, ram: 4096M, hod: "avatar.py" }
+          - { imya: spiski-1, profil: tv_1080p, ram: 2048M, hod: "spiski.py do vse" }
+          - { imya: spiski-2, profil: tv_1080p, ram: 2048M, hod: "spiski.py vse do" }
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: .github }
@@ -56,7 +59,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: ${{ matrix.profil }}
-          ram-size: 4096M
+          ram-size: ${{ matrix.ram }}
           cores: 4
           disable-animations: false
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot

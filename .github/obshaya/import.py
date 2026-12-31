@@ -122,7 +122,7 @@ def one(v,kto='vse'):
         if v=='dalshe':
             tap('Продолжить',exact=True,after=8); names('после Продолжить'); shot('dalshe'); T=[s for s,_,_,_ in nodes()]; b=base(); good=not any('Всё готово' in s for s in T) and b['filmy']==3 and not b['kanaly']; print('ВЕРНО' if good else '!!! НЕВЕРНО','продолжил без раздела',b)
             if not good: BAD.append('dalshe')
-            sboy(); again(); check('dalshe-obnovlenie',WAS); return
+            tap('Больше не напоминать',wait=6,must=False); sboy(); again(); check('dalshe-obnovlenie',WAS); return
         sboy(); tap('Повторить',after=3); time.sleep(6); shot('posle-povtora'); names('после повтора')
         if gde=='tv': sys.argv=['drive','x']; print('дошёл',drive.walk('Начать импорт'))
         if not check('sboy-posle-povtora',WAS): return
