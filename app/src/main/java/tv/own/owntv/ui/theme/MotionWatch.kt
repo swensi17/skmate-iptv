@@ -38,13 +38,12 @@ internal class MotionWatch(
 
     /** Feed one frame gap; returns true when this opening has given its answer and [memory] is to be stored. */
     fun onFrameGap(gapMs: Long, limitMs: Long, at: Clock): Boolean {
-        if (!isFair(at)) {
-            rest()
-            return false
-        }
-        val isSlow = opening.onFrameGap(gapMs, limitMs) ?: return false
         val before = memory
-        memory = memory.after(isSlow, at.wall)
+        if (isFair(at)) {
+            opening.onFrameGap(gapMs, limitMs)?.let { isSlow -> memory = memory.after(isSlow, at.wall) }
+        } else {
+            rest()
+        }
         return memory != before
     }
 

@@ -17,7 +17,7 @@ import tv.own.owntv.core.sync.TrendingActivityTracker
  * [Work.tailMs]: what is left to do after it, the database put in order or the picture coming up to speed.
  */
 internal class MotionLoad {
-    enum class Work(val tailMs: Long) { DOWNLOAD(60_000L), CHANNEL(5_000L) }
+    enum class Work(val tailMs: Long) { DOWNLOAD(DATABASE_MS), CHANNEL(PICTURE_MS) }
 
     private val busyUntil = ConcurrentHashMap<Work, Long>()
 
@@ -32,7 +32,11 @@ internal class MotionLoad {
     fun isCalm(now: Long): Boolean = busyUntil.values.all { now >= it }
 }
 
-internal fun uptimeMs(): Long = System.nanoTime() / 1_000_000L
+private const val DATABASE_MS = 60_000L
+private const val PICTURE_MS = 5_000L
+private const val NANOS_IN_MS = 1_000_000L
+
+internal fun uptimeMs(): Long = System.nanoTime() / NANOS_IN_MS
 
 /** The playlists, the guides, what is trending and the matches, for the whole run of the app. */
 internal fun watchDownloads(scope: CoroutineScope) = scope.launch {
