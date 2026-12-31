@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
-import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, isLongPress, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
+import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, isLongPress, Toggle, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
 import type { Channel, PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
@@ -18,7 +18,7 @@ import { BackupPanel } from "./BackupPanel";
 import { Confirm } from "./Confirm";
 import { EpgPanel, epgSourceCount } from "./EpgPanel";
 import { PlaylistsPanel } from "./PlaylistsPanel";
-import { ProfilesPanel } from "./ProfilesPanel";
+import { profileFace, ProfilesPanel } from "./ProfilesPanel";
 import { SheetCtx, SHeading, SIcon, SNote, SRow, EditorLayer, type SheetApi, OverSheet } from "./SettingsKit";
 import {
   BrowsingPage, ChNavPage, DnsPage, FontsPage, GlassPage, GuideWidthPage, LanguagePage, MenusPage, MetadataPage, NotHerePage, PanelWidthPage,
@@ -27,7 +27,7 @@ import {
 import { HelpPage, helpNames } from "./HelpPages";
 import { InlineField } from "./InlineField";
 import { findSettings } from "./settingsSearch";
-import { hasLeft, partsShown, sectionOf, sideStep } from "./settingsColumns";
+import { columnsFit, hasLeft, partsShown, sectionOf, sideStep } from "./settingsColumns";
 import { PanelHeader } from "@skmate/ui";
 import { SettingsPeek, type Peek, type PeekRow } from "./SettingsPeek";
 import { buildRows, GROUP_ITEMS, type Confirmation, type RowDef } from "./SettingsRows";
@@ -150,6 +150,8 @@ export function SettingsSheet(p: Props) {
   const [dialogs, setDialogs] = useState<HTMLElement | null>(null);
   const backs = useRef<Array<() => void>>([]);
   const left = useRef<Page | null>(null);
+  /** The row pressed in the peek of a section: its page opens on it. */
+  const land = useRef<string | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   /** The last control focused among the rows: where a question asked over the sheet gives the focus back. */
@@ -232,6 +234,9 @@ export function SettingsSheet(p: Props) {
       if (body.current) body.current.scrollTop = 0;
       if (!page) { focusFirst(root.current ?? document, `sheet-${left.current ?? "quick"}`); return; }
       if (page === "profile") { focusFirst(root.current ?? document, `pf-${p.book.activeId}`); return; }
+      const to = land.current; land.current = null;
+      const row = to ? body.current?.querySelector<HTMLElement>(`[data-focus="row-${to}"]`) : null;
+      if (row && to) { row.focus(); const r = rows[to]; if (r && !r.disabled) okOf(r)?.(); return; }
       const first = (page === "design" ? body.current?.querySelector<HTMLElement>(".set-choice.on") : null)
         ?? body.current?.querySelector<HTMLElement>("[data-focus]:not([aria-disabled])") ?? body.current?.querySelector<HTMLElement>("[data-focus]");
       first?.focus();
@@ -342,23 +347,23 @@ export function SettingsSheet(p: Props) {
       : t("sa_common_nav_settings"));
   const editorRow = editor ? rows[editor] : undefined;
   // A phone has no Back key of its own on the screen: the head carries it (a close cross on the first page).
-  const { compact } = useLayout();
+  const layout = useLayout(), { compact } = layout;
   // An iPhone has no Back at all: the pages inside carry an arrow before the title.
-  const navButton = compact ? (
-    <button class={`set-nav${page ? " back" : ""}`} data-focus="set-nav" aria-label={page ? t("wizBack") : t("sa_settings_close")}
-      onClick={() => step.current()}>
-      <Icon name={page ? "chevron" : "close"} size={22} />
+  const nav = (back: boolean, go: () => void) => (
+    <button class={`set-nav${back ? " back" : ""}`} data-focus="set-nav" aria-label={back ? t("wizBack") : t("sa_settings_close")} onClick={go}>
+      <Icon name={back ? "chevron" : "close"} size={22} />
     </button>
-  ) : null;
+  );
 
   // Two columns: the sections stay on the left, their page or its names on the right (Android SettingsColumns.kt).
-  const two = !compact;
+  const two = columnsFit(layout);
   const names = useRef<(id: string) => void>(() => undefined);
   const sections = useRef<HTMLDivElement>(null);
   const open = two ? sectionOf(page) : null;
   /** A line of the list: with a page open beside it only a mouse or a finger can press it, and the open one is marked. */
   const line = (id: string) => ({ id: `sheet-${id}`, idle: open !== null, open: open === id });
-  const pick = (pg: Page) => {
+  const pick = (pg: Page, row?: string) => {
+    land.current = row ?? null;
     if (pg !== page) { if (page) { setSub(null); setEditor(null); } p.onPage(pg); return; }
     setSub(null); setEditor(null);
     setTimeout(() => body.current?.querySelector<HTMLElement>("[data-focus]")?.focus(), 0);
@@ -366,17 +371,20 @@ export function SettingsSheet(p: Props) {
   const namesOf = (id: string): Peek | null => {
     const known = [...GROUPS, ...EXTRAS].find((g) => g.id === id);
     if (!known) return null; // the search, another profile, the way out
-    const named = (keys: string[]): PeekRow[] => keys.map((k) => rows[k]).filter((r): r is RowDef => !!r && !r.hidden).map((r) => ({ icon: r.icon, title: r.title }));
+    const named = (keys: string[]): PeekRow[] => keys.map((k) => rows[k]).filter((r): r is RowDef => !!r && !r.hidden)
+      .map((r) => ({ row: r.key, icon: r.icon, title: r.title, line: r.line, end: r.end, disabled: r.disabled, pinned: id !== "quick" && s.quickPinned.includes(r.key) }));
     const title = t(PAGE_TITLE[known.id] ?? known.title);
     switch (known.id) {
       case "quick": {
         const pinned = named(s.quickPinned);
         return pinned.length ? { title, rows: pinned } : { title, rows: [], note: { title: t("sa_settings_quick_empty_title"), body: t("sa_settings_quick_empty_hint") } };
       }
-      case "design": return { title, rows: [{ icon: "LAYERS", title: t("designFull") }, { icon: "LAYERS", title: t("designLite") }] };
-      case "profile": return { title, rows: [...p.book.profiles.map((x) => ({ icon: "PERSON", title: x.guest ? t("guestName") : x.name })), { icon: "ADD", title: t("sa_settings_profile_add") }] };
+      case "design": return { title, rows: ([["skmate", "designFull", "designFullDesc"], ["drm", "designLite", "designLiteDesc"]] as const)
+        .map(([v, name, what]) => ({ icon: "LAYERS", title: t(name), line: t(what), end: s.design === v ? <span class="set-tick"><SIcon name="CHECK" size={24} /></span> : undefined })) };
+      case "profile": return { title, rows: [...p.book.profiles.map((x) => profileFace(x, x.id === p.book.activeId)), { icon: "ADD", title: t("sa_settings_profile_add") },
+        { title: t("adultHeading") }, { icon: "LOCK", title: t("adultLockTitle"), end: <Toggle on={s.adultLock} /> }] };
       case "backup": return { title, rows: [{ icon: "FOLDER", title: t("sa_more_backup_save_here") }, { icon: "NETWORK", title: t("sa_more_backup_send_other") }, { icon: "NETWORK", title: t("sa_more_backup_restore_other") }] };
-      case "sync": return { title, rows: [{ icon: "PHONE", title: t("sa_local_sync_mode") }, { icon: "SEARCH", title: t("sa_local_sync_connect") }] };
+      case "sync": return { title, rows: [{ icon: "PHONE", title: t("sa_local_sync_mode"), line: t("sa_more_sync_mode_description"), end: <Toggle on={false} /> }, { icon: "SEARCH", title: t("sa_local_sync_connect"), line: t("sa_local_sync_connect_description") }] };
       case "help": return { title, rows: helpNames() };
       case "about": return { title, rows: [{ icon: "SEND", title: t("sa_about_social_chat") }, { icon: "SEND", title: t("sa_about_social_telegram") }, { icon: "CODE", title: t("sa_about_social_code") }] };
       default: return { title, rows: groupParts(known.id).reduce<PeekRow[]>((all, it) => all.concat(typeof it === "string" ? named([it]) : { title: t(it.h) }), []) };
@@ -414,12 +422,13 @@ export function SettingsSheet(p: Props) {
     </>
   );
 
-  const tools = compact ? navButton : page === "about" && !sub && !over ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined;
+  // In one column the arrow or the cross; in two the cross stands over the sections, the arrow over what is open inside a page.
+  const tools = compact && !two ? nav(!!page, () => step.current()) : compact && (sub || editor || over) ? nav(true, () => step.current()) : page === "about" && !sub && !over ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined;
   const rowsBox = (
     <div class="set-body-wrap">
       <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
         {page ? pageBody(page) : list}
-        {compact && page === "about" && !sub ? <div class="set-version set-version-foot">{__APP_VERSION__.split("-")[0]}</div> : null}
+        {compact && !two && page === "about" && !sub ? <div class="set-version set-version-foot">{__APP_VERSION__.split("-")[0]}</div> : null}
       </div>
       <div class="set-slot" ref={setSlot as never} />
       {editorRow?.editor ? <EditorLayer title={editorRow.title}>{editorRow.editor()}</EditorLayer> : null}
@@ -435,12 +444,12 @@ export function SettingsSheet(p: Props) {
           className={[two ? "cols" : "", page && !sub ? `set-page-${page}` : ""].filter(Boolean).join(" ") || undefined}
         >
           {two ? <div class="set-sections" key="sections">
-            <PanelHeader title={t("sa_common_nav_settings")} />
+            <PanelHeader title={t("sa_common_nav_settings")} tools={compact ? nav(false, p.onClose) : undefined} />
             <div class="st-sheet-body" ref={sections} onFocusIn={onSectionFocus as never}>{list}</div>
           </div> : null}
           {two ? <div class="set-beside" key="beside">
             {page ? <><PanelHeader title={title} tools={tools} />{rowsBox}</>
-              : <SettingsPeek first={sectionOf(left.current)} tell={names} of={namesOf} onOpen={(id) => pick(id as Page)} />}
+              : <SettingsPeek first={sectionOf(left.current)} tell={names} of={namesOf} onOpen={(id, row) => pick(id as Page, row)} />}
           </div> : rowsBox}
         </Drawer>
         <div class="set-dialogs" ref={setDialogs as never} />

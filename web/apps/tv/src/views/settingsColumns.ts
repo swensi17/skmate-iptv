@@ -1,9 +1,12 @@
-import { nextFocus } from "@skmate/ui";
+import { nextFocus, type LayoutState } from "@skmate/ui";
 
 /*
  * Settings in two columns (Android SettingsColumns.kt): the list of sections stands on the left all the while, and on
- * the right is the section the cursor is on, or the page that is open. A phone and a tablet have one column.
+ * the right is the section the cursor is on, or the page that is open. A phone and an upright tablet have one column.
  */
+
+/** Whether both columns fit: on the TV's stage and on a tablet lying on its side. */
+export const columnsFit = (l: Pick<LayoutState, "compact" | "size" | "orient">): boolean => !l.compact || (l.size === "tablet" && l.orient === "landscape");
 
 /** Where the right column starts (128 the menu's side, 560 the sections, 72 between them) and what is left after it. */
 export const BESIDE_AT = 760;

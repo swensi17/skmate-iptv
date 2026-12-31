@@ -155,6 +155,15 @@ export function SRow(p: RowProps) {
       onFocus={(e) => startMarquee(e.currentTarget as HTMLElement)}
       onBlur={(e) => { held.current = null; stopMarquee(e.currentTarget as HTMLElement); }}
     >
+      <RowFace {...p} />
+    </button>
+  );
+}
+
+/** What a row shows: its icon, name, the line under it and what stands on the right. The peek of a section draws the same. */
+export function RowFace(p: Pick<RowProps, "icon" | "title" | "line" | "end" | "pinned">) {
+  return (
+    <>
       <span class="st-setting-icon"><SIcon name={p.icon} size={38} /></span>
       <span class="st-setting-body">
         <span class="set-title-line">
@@ -164,7 +173,7 @@ export function SRow(p: RowProps) {
         {p.line ? <Mq cls="st-setting-value">{p.line}</Mq> : null}
       </span>
       {p.end !== undefined && p.end !== null && p.end !== false ? <span class="st-setting-end">{p.end}</span> : null}
-    </button>
+    </>
   );
 }
 

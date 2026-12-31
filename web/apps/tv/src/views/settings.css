@@ -396,6 +396,11 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .st-sheet.cols > .set-beside { left: 760px; right: 64px; width: auto; max-width: 1040px; }
 .set-sections > .st-sheet-body { position: relative; }
 .st-line.open:not(:focus) { background: var(--st-marked); border-radius: var(--st-r-focus); }
-/* The names of a section: rows as its page has them, nothing to land on. */
+/* A tablet lying on its side: both columns in its own sizes, each scrolled by the finger on its own. */
+:root[data-layout="compact"] .st-sheet.cols > .set-sections { left: var(--safe-left); width: 36%; max-width: 400px; }
+:root[data-layout="compact"] .st-sheet.cols > .set-beside { left: 36%; right: var(--safe-right); max-width: 720px; }
+@media (min-width: 1112px) { :root[data-layout="compact"] .st-sheet.cols > .set-beside { left: 400px; } }
+/* A section before it is opened: its rows as its page has them, nothing to land on. A mouse and a finger scroll it. */
+:root[data-input="mouse"] .set-peek-rows, :root[data-input="touch"] .set-peek-rows { overflow-x: hidden; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
 .set-peek { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; cursor: pointer; }
 .set-peek-rows { flex: 1 1 0%; min-height: 0; padding: 12px 0; overflow: hidden; }

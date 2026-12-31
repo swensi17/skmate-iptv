@@ -1,18 +1,19 @@
-import { runGate } from "@skmate/ui";
+import { runGate, useLayout } from "@skmate/ui";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { PEEK_REST_MS, PEEK_ROWS } from "./settingsColumns";
-import { SHeading, SIcon, SNote } from "./SettingsKit";
+import { RowFace, SHeading, SNote, type RowProps } from "./SettingsKit";
 
-/** A row as the peek names it; without an [icon] it is a heading over the rows after it. */
-export interface PeekRow { icon?: string; title: string }
+/** A row as its page shows it, its value or switch too; without an [icon] a heading over the rows after it. [row]: the one a press goes to. */
+export interface PeekRow extends Partial<Pick<RowProps, "icon" | "line" | "end" | "pinned" | "disabled">> { title: string; row?: string }
 export interface Peek { title?: string; rows: PeekRow[]; note?: { title: string; body?: string } }
 
 /**
- * What a section holds, by name, while the cursor is on its line (Android SettingsPeek.kt). Names and marks only: no
- * values, no switches, and nothing the focus can land on. It keeps the line to itself, so passing the list draws
+ * What a section holds and how it is set, while the cursor is on its line (Android SettingsPeek.kt): the rows of its page,
+ * with nothing the focus can land on. A mouse or a finger scrolls it, and pressing a row opens the page and does what the row does. It keeps the line to itself, so passing the list draws
  * neither the sheet nor its rows again; [first] is there at once (the way back from a page), the others after a rest.
  */
-export function SettingsPeek(p: { first: string | null; tell: { current: (id: string) => void }; of: (id: string) => Peek | null; onOpen: (id: string) => void }) {
+export function SettingsPeek(p: { first: string | null; tell: { current: (id: string) => void }; of: (id: string) => Peek | null; onOpen: (id: string, row?: string) => void }) {
+  const { input } = useLayout();
   const [id, setId] = useState(p.first);
   const shown = useRef(id);
   shown.current = id;
@@ -33,10 +34,9 @@ export function SettingsPeek(p: { first: string | null; tell: { current: (id: st
       {it.title ? <div class="st-sheet-head"><div class="st-sheet-title">{it.title}</div></div> : null}
       <div class="set-peek-rows">
         {it.note ? <SNote title={it.note.title} body={it.note.body} /> : null}
-        {it.rows.slice(0, PEEK_ROWS).map((r, i) => (r.icon ? (
-          <div class="st-setting set-row" key={i}>
-            <span class="st-setting-icon"><SIcon name={r.icon} size={38} /></span>
-            <span class="st-setting-body"><span class="st-setting-title">{r.title}</span></span>
+        {(input === "key" ? it.rows.slice(0, PEEK_ROWS) : it.rows).map((r, i) => (r.icon ? (
+          <div class={`st-setting set-row${r.disabled ? " off" : ""}`} key={i} onClick={r.row ? (e) => { e.stopPropagation(); p.onOpen(id, r.row); } : undefined}>
+            <RowFace icon={r.icon} title={r.title} line={r.line} end={r.end} pinned={r.pinned} />
           </div>
         ) : <SHeading key={i} text={r.title} first={i === 0} />))}
       </div>
