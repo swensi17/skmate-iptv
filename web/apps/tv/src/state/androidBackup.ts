@@ -2,6 +2,7 @@ import { fileInZip } from "@skmate/epg";
 import { type Backup, buildBackup, parseBackup, restoreBackup } from "./backup";
 import { androidFavorite } from "./favorites";
 import { gcmOpen } from "./gcm";
+import { forgetPlace } from "./place";
 import { nameFromUrl, normalizeUrl, type PlaylistEntry, stalkerSource, xtreamUrl } from "./playlists";
 import type { Profile, ProfileBook } from "./scope";
 import { fromAndroidSettings } from "./androidSettings";
@@ -29,6 +30,7 @@ const any = (l: Left): boolean => l.xtream.length + l.other.length + l.pin.lengt
 const LEFT_KEY = "skmate.restoreLeft";
 export function keepLeft(left: Left, store: Pick<Storage, "setItem" | "removeItem"> = localStorage): void {
   try { if (any(left)) store.setItem(LEFT_KEY, JSON.stringify(left)); else store.removeItem(LEFT_KEY); } catch { /* not said */ }
+  if (any(left)) forgetPlace(); // the window waits for the settings to be closed: the restart must not open them again
 }
 export function keptLeft(store: Pick<Storage, "getItem"> = localStorage): Left | null {
   try {
