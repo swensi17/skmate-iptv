@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stillUrl } from "../state/filmFacts";
-import { farOf, shelfOf } from "./KinoView";
+import { keptOf, shelfOf } from "./KinoView";
 
 /** Settings › Interface look. */
 const look = (v: "light" | "full") => vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "skmate.look" ? v : null) });
@@ -11,8 +11,8 @@ describe("the light look", () => {
     look("full"); expect(stillUrl("/a.jpg", false)).toContain("/w1280/a.jpg"); expect(stillUrl("/a.jpg", true)).toContain("/w780/a.jpg");
     look("light"); expect(stillUrl("/a.jpg", false)).toContain("/w780/a.jpg");
   });
-  it("lets a row go as soon as it leaves the room it was made in", () => {
-    expect([farOf(false), farOf(true)]).toEqual([1600, 700]);
+  it("keeps fewer rows made on a weak TV, and there too more than stand around the window", () => {
+    expect([keptOf(false), keptOf(true)]).toEqual([28, 14]);
   });
   it("opens a phone's library on the row chosen before, or on the first one when that is empty", () => {
     const all = [{ id: "cont" }, { id: "top" }, { id: "g1" }];
