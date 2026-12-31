@@ -87,4 +87,5 @@ internal fun MeltedPicture(
     )
 }
 
-internal val FaceHigh = BiasAlignment(0f, -0.4f)
+private const val FACE_HIGH = -0.4f
+internal val FaceHigh = BiasAlignment(0f, FACE_HIGH)

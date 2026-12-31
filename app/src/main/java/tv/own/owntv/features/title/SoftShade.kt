@@ -86,13 +86,10 @@ internal data class SoftShade(val shade: Shade, val page: Color, val dense: Floa
 
         /** [stops]: a place and how dense it is there, one after another. */
         fun along(stops: FloatArray, place: Float): Float {
-            if (place <= stops[0]) return stops[1]
-            for (i in 2 until stops.size step 2) {
-                if (place > stops[i]) continue
-                val part = (place - stops[i - 2]) / (stops[i] - stops[i - 2])
-                return stops[i - 1] + (stops[i + 1] - stops[i - 1]) * part
-            }
-            return stops.last()
+            val i = (0 until stops.size step 2).firstOrNull { place <= stops[it] }
+            if (i == null || i == 0) return if (i == 0) stops[1] else stops.last()
+            val part = (place - stops[i - 2]) / (stops[i] - stops[i - 2])
+            return stops[i - 1] + (stops[i + 1] - stops[i - 1]) * part
         }
     }
 }

@@ -196,8 +196,8 @@ internal fun vodCount(series: Boolean, count: Int): String =
 private const val BACKDROP_SETTLE_MS = 260L
 
 /**
- * The picture behind the Cinematic hero, at the top end of the page: 1400 by 720 of the 1920, going into the page at its
- * start and its foot, and the next one at once in its place. The light look has none.
+ * The picture behind the Cinematic hero, at the top end of the page: 1400 by 720 of the 1920, going into the page at
+ * its start and its foot, and the next one at once in its place. The light look has none.
  */
 @Composable
 internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modifier = Modifier) {
@@ -216,7 +216,9 @@ internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modif
     // object-position 30% 40% (Movies) / 100% 40% (Series), as drawn.
     val focus = BiasAlignment(if (series) 1f else -0.4f, -0.2f)
     Box(modifier.fillMaxWidth(1400f / 1920f).aspectRatio(1400f / 720f)) {
-        settled?.let { MeltedPicture(it, Shade.Wide, cinematicVeil().alpha, 1400f / 720f, Modifier.fillMaxSize(), focus) }
+        settled?.let {
+            MeltedPicture(it, Shade.Wide, cinematicVeil().alpha, 1400f / 720f, Modifier.fillMaxSize(), focus)
+        }
     }
 }
 

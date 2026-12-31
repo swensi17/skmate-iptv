@@ -22,8 +22,9 @@ class SoftShadeTest {
 
     private fun reads(theme: StagePalette, shade: Shade, x: Float, y: Float) {
         val veil = theme.page.copy(alpha = theme.shade(shade).at(x, y))
-        for (picture in listOf(Color.White, Color.Black)) for (ink in listOf(theme.text, theme.body)) {
-            val ratio = contrast(ink, veil.compositeOver(picture))
+        for (picture in listOf(Color.White, Color.Black)) {
+            val ground = veil.compositeOver(picture)
+            val ratio = minOf(contrast(theme.text, ground), contrast(theme.body, ground))
             assertTrue("$shade at $x,$y on $picture is $ratio", ratio >= TEXT_CONTRAST)
         }
     }
