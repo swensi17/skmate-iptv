@@ -24,9 +24,12 @@ import {
   BrowsingPage, ChNavPage, DnsPage, FontsPage, GlassPage, GuideWidthPage, LanguagePage, MenusPage, MetadataPage, NotHerePage, PanelWidthPage,
   ProxyPage, SyncPage, WeatherPage,
 } from "./SettingsPages";
-import { HelpPage } from "./HelpPages";
+import { HelpPage, helpNames } from "./HelpPages";
 import { InlineField } from "./InlineField";
 import { findSettings } from "./settingsSearch";
+import { hasLeft, partsShown, sectionOf, sideStep } from "./settingsColumns";
+import { PanelHeader } from "@skmate/ui";
+import { SettingsPeek, type Peek, type PeekRow } from "./SettingsPeek";
 import { buildRows, GROUP_ITEMS, type Confirmation, type RowDef } from "./SettingsRows";
 import { SyncDialog } from "./SyncDialog";
 import { UpdatePopup } from "./UpdateDialog";
@@ -257,18 +260,9 @@ export function SettingsSheet(p: Props) {
     );
   };
 
+  const groupParts = (g: string) => partsShown(GROUP_ITEMS[g] ?? [], (k) => !!rows[k] && !rows[k]!.hidden);
   const groupRows = (g: string) => {
-    const items = GROUP_ITEMS[g] ?? [];
-    const out = [];
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i]!;
-      if (typeof it === "string") { const r = rows[it]; if (r && !r.hidden) out.push(rowView(r)); continue; }
-      // A heading over at least one row that is shown.
-      let any = false;
-      for (let j = i + 1; j < items.length && typeof items[j] === "string"; j++) { const r = rows[items[j] as string]; if (r && !r.hidden) any = true; }
-      if (any) out.push(<SHeading key={`h-${it.h}`} text={t(it.h)} first={it.first} />);
-    }
-    return out;
+    return groupParts(g).map((it) => (typeof it === "string" ? rowView(rows[it]!) : <SHeading key={`h-${it.h}`} text={t(it.h)} first={it.first} />));
   };
 
   const quickRows = () => {
@@ -357,34 +351,97 @@ export function SettingsSheet(p: Props) {
     </button>
   ) : null;
 
+  // Two columns: the sections stay on the left, their page or its names on the right (Android SettingsColumns.kt).
+  const two = !compact;
+  const names = useRef<(id: string) => void>(() => undefined);
+  const sections = useRef<HTMLDivElement>(null);
+  const open = two ? sectionOf(page) : null;
+  /** A line of the list: with a page open beside it only a mouse or a finger can press it, and the open one is marked. */
+  const line = (id: string) => ({ id: `sheet-${id}`, idle: open !== null, open: open === id });
+  const pick = (pg: Page) => {
+    if (pg !== page) { if (page) { setSub(null); setEditor(null); } p.onPage(pg); return; }
+    setSub(null); setEditor(null);
+    setTimeout(() => body.current?.querySelector<HTMLElement>("[data-focus]")?.focus(), 0);
+  };
+  const namesOf = (id: string): Peek | null => {
+    const known = [...GROUPS, ...EXTRAS].find((g) => g.id === id);
+    if (!known) return null; // the search, another profile, the way out
+    const named = (keys: string[]): PeekRow[] => keys.map((k) => rows[k]).filter((r): r is RowDef => !!r && !r.hidden).map((r) => ({ icon: r.icon, title: r.title }));
+    const title = t(PAGE_TITLE[known.id] ?? known.title);
+    switch (known.id) {
+      case "quick": {
+        const pinned = named(s.quickPinned);
+        return pinned.length ? { title, rows: pinned } : { title, rows: [], note: { title: t("sa_settings_quick_empty_title"), body: t("sa_settings_quick_empty_hint") } };
+      }
+      case "design": return { title, rows: [{ icon: "LAYERS", title: t("designFull") }, { icon: "LAYERS", title: t("designLite") }] };
+      case "profile": return { title, rows: [...p.book.profiles.map((x) => ({ icon: "PERSON", title: x.guest ? t("guestName") : x.name })), { icon: "ADD", title: t("sa_settings_profile_add") }] };
+      case "backup": return { title, rows: [{ icon: "FOLDER", title: t("sa_more_backup_save_here") }, { icon: "NETWORK", title: t("sa_more_backup_send_other") }, { icon: "NETWORK", title: t("sa_more_backup_restore_other") }] };
+      case "sync": return { title, rows: [{ icon: "PHONE", title: t("sa_local_sync_mode") }, { icon: "SEARCH", title: t("sa_local_sync_connect") }] };
+      case "help": return { rows: helpNames() };
+      case "about": return { title, rows: [{ icon: "SEND", title: t("sa_about_social_chat") }, { icon: "SEND", title: t("sa_about_social_telegram") }, { icon: "CODE", title: t("sa_about_social_code") }] };
+      default: return { title, rows: groupParts(known.id).reduce<PeekRow[]>((all, it) => all.concat(typeof it === "string" ? named([it]) : { title: t(it.h) }), []) };
+    }
+  };
+  const onSectionFocus = (e: FocusEvent) => {
+    const box = sections.current, el = e.target as HTMLElement;
+    if (!box || !el.dataset.focus) return;
+    lastFocus.current = el.dataset.focus;
+    keepRowsWhole(box, el);
+    names.current(el.dataset.focus.replace("sheet-", ""));
+  };
+  const onSide = (e: KeyboardEvent) => {
+    const dir = e.key === "ArrowLeft" || e.keyCode === 37 ? "left" : e.key === "ArrowRight" || e.keyCode === 39 ? "right" : null;
+    const on = document.activeElement as HTMLElement | null;
+    if (!two || !dir || !on) return;
+    const over = on.closest("[data-modal]");
+    if (!over || !(over.classList.contains("st-sheet-layer") || over.classList.contains("set-editor"))) return; // a window over it all keeps its keys
+    if (on instanceof HTMLInputElement && !(dir === "left" && on.selectionStart === 0 && on.selectionEnd === 0)) return;
+    const what = sideStep({ dir, held: e.repeat, onPage: page !== null, beside: page !== null && dir === "left" && hasLeft(on, over) });
+    if (what === "let") return;
+    e.preventDefault(); e.stopPropagation();
+    if (what === "back") step.current();
+    // The search, or a line that opens a page: not another profile, not the way out.
+    else if (what === "open") { const id = on.dataset.focus?.replace("sheet-", ""); if (id === "search" || [...GROUPS, ...EXTRAS].some((g) => g.id === id)) pick(id as Page); }
+  };
+
   const list = (
     <>
-      <Line id="sheet-search" icon="SEARCH" title={t("navSearch")} onClick={() => p.onPage("search")} />
-      {GROUPS.filter((g) => { const items = GROUP_ITEMS[g.id]; return !items || items.length === 0 || items.some((it) => typeof it === "string" && rows[it] && !rows[it]!.hidden); }).map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
-      {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
-      <Line id="sheet-switch" icon="PERSON" mark="profile" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
-      {canExit() ? <Line id="sheet-exit" icon="EXIT" mark="exit" title={t("sa_common_exit")} onClick={() => exitApp()} /> : null}
+      <Line {...line("search")} icon="SEARCH" title={t("navSearch")} onClick={() => pick("search")} />
+      {GROUPS.filter((g) => { const items = GROUP_ITEMS[g.id]; return !items || items.length === 0 || items.some((it) => typeof it === "string" && rows[it] && !rows[it]!.hidden); }).map((g) => <Line key={g.id} {...line(g.id)} icon={g.icon} title={t(g.title)} onClick={() => pick(g.id)} />)}
+      {EXTRAS.map((g) => <Line key={g.id} {...line(g.id)} icon={g.icon} title={t(g.title)} onClick={() => pick(g.id)} />)}
+      <Line {...line("switch")} icon="PERSON" mark="profile" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
+      {canExit() ? <Line {...line("exit")} icon="EXIT" mark="exit" title={t("sa_common_exit")} onClick={() => exitApp()} /> : null}
     </>
+  );
+
+  const tools = compact ? navButton : page === "about" && !sub && !over ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined;
+  const rowsBox = (
+    <div class="set-body-wrap">
+      <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
+        {page ? pageBody(page) : list}
+        {compact && page === "about" && !sub ? <div class="set-version set-version-foot">{__APP_VERSION__.split("-")[0]}</div> : null}
+      </div>
+      <div class="set-slot" ref={setSlot as never} />
+      {editorRow?.editor ? <EditorLayer title={editorRow.title}>{editorRow.editor()}</EditorLayer> : null}
+    </div>
   );
 
   return (
     <SheetCtx.Provider value={api}>
-      <div ref={root}>
+      <div ref={root} onKeyDown={onSide as never}>
         <Drawer
           variant="sheet" label={title} onClose={() => step.current()} back={compact ? undefined : { label: t("wizBack"), go: () => step.current() }} returnFocus={p.returnFocus}
-          // 2.5.8: How to use has no title of its own: the questions start at once.
-          title={page === "help" && !sub && !over && !compact ? undefined : title}
-          className={page && !sub ? `set-page-${page}` : undefined}
-          tools={compact ? navButton : page === "about" && !sub && !over ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
+          title={two ? undefined : title} tools={tools}
+          className={[two ? "cols" : "", page && !sub ? `set-page-${page}` : ""].filter(Boolean).join(" ") || undefined}
         >
-          <div class="set-body-wrap">
-            <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
-              {page ? pageBody(page) : list}
-              {compact && page === "about" && !sub ? <div class="set-version set-version-foot">{__APP_VERSION__.split("-")[0]}</div> : null}
-            </div>
-            <div class="set-slot" ref={setSlot as never} />
-            {editorRow?.editor ? <EditorLayer title={editorRow.title}>{editorRow.editor()}</EditorLayer> : null}
-          </div>
+          {two ? <div class="set-sections" key="sections">
+            <PanelHeader title={t("sa_common_nav_settings")} />
+            <div class="st-sheet-body" ref={sections} onFocusIn={onSectionFocus as never}>{list}</div>
+          </div> : null}
+          {two ? <div class="set-beside" key="beside">
+            {page ? <><PanelHeader title={title} tools={tools} />{rowsBox}</>
+              : <SettingsPeek first={sectionOf(left.current)} tell={names} of={namesOf} onOpen={(id) => pick(id as Page)} />}
+          </div> : rowsBox}
         </Drawer>
         <div class="set-dialogs" ref={setDialogs as never} />
       </div>
@@ -399,16 +456,16 @@ export function SettingsSheet(p: Props) {
           onCancel={() => { setAsk(null); ask.onCancel?.(); if (lastFocus.current) focus(lastFocus.current); }} />
       ) : null}
       {updating ? <UpdatePopup state={p.update.state} check={p.update.check} install={p.update.install} onClose={() => { setUpdating(false); focus("row-check_updates"); }} /> : null}
-      {picking ? <ProfilePick book={p.book} onPick={(id) => { setPicking(false); if (id !== p.book.activeId) p.onSwitchProfile(id); else focus("sheet-switch"); }} onClose={() => { setPicking(false); focus("sheet-switch"); }} /> : null}
+      {picking ? <ProfilePick book={p.book} onPick={(id) => { setPicking(false); if (id !== p.book.activeId) p.onSwitchProfile(id); else focus("sheet-switch"); }} onClose={() => { setPicking(false); focus(page && lastFocus.current ? lastFocus.current : "sheet-switch"); }} /> : null}
       {syncing ? <SyncDialog onClose={() => setSyncing(false)} /> : null}
     </SheetCtx.Provider>
   );
 }
 
 /** A group in the list (MorePages.kt GroupLine): 80 high, a 32 icon at 85%, one bold name. */
-function Line(p: { id: string; icon: string; title: string; onClick: () => void; mark?: string }) {
+function Line(p: { id: string; icon: string; title: string; onClick: () => void; mark?: string; idle?: boolean; open?: boolean }) {
   return (
-    <button class="st-focusable st-line" data-focus={p.id} onClick={p.onClick}>
+    <button class={`st-focusable st-line${p.open ? " open" : ""}`} data-focus={p.idle ? undefined : p.id} tabIndex={p.idle ? -1 : undefined} onClick={p.onClick}>
       <span class="st-line-icon duo-box">{DUO[p.mark ?? p.id.replace("sheet-", "")] ? <DuoMark name={p.mark ?? p.id.replace("sheet-", "")} size={40} /> : <SIcon name={p.icon} size={36} />}</span>
       <span class="st-line-text">{p.title}</span>
     </button>
