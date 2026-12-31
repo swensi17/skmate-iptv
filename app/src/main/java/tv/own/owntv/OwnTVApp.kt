@@ -200,7 +200,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
     /**
      * App-wide Coil loader that fetches images through the app's OkHttpClient — so posters/logos get
      * the same player-style User-Agent and connection pooling our IPTV requests use (some panels reject
-     * default UAs). Crossfade (120 ms, off on low-RAM) smooths the grid as images stream in. The memory
+     * default UAs). Crossfade (120 ms, off on a weak box, see DevicePerf) smooths the grid as
+     * images stream in. The memory
      * cache stays well below Coil's default ~25% — on a 4K TV every megabyte belongs to the video
      * pipeline, not to channel-logo bitmaps: 15% of the heap up to 64 MB, and 10% on low-RAM devices.
      */
@@ -244,7 +245,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             // Opaque poster art doesn't need an alpha channel; RGB_565 halves bitmap memory
             // under the deliberately small memory cap.
             .allowRgb565(true)
-            .crossfade(if (lowRam) 0 else 120)
+            .crossfade(if (tv.own.owntv.ui.theme.DevicePerf.lite) 0 else 120)
             .build()
     }
 

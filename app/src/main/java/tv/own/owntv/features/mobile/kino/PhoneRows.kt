@@ -157,7 +157,8 @@ internal fun WideCard(film: KinoItem, modifier: Modifier = Modifier.width(Wide),
             film.name, Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp), style = MobileType.Line, color = StageColors.Text,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        (if (film.isClip) clipDate(film) else posterLine(film.year.takeIf { it > 0 }, film.mark))?.let { Quiet(it, Modifier.padding(2.dp)) }
+        // The line keeps its room when nothing is known: the cards of a row are all of one height.
+        Quiet((if (film.isClip) clipDate(film) else posterLine(film.year.takeIf { it > 0 }, film.mark)).orEmpty(), Modifier.padding(2.dp))
     }
 
 @Composable

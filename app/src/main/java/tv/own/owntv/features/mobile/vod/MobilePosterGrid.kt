@@ -156,10 +156,13 @@ private fun <T : Any> PosterGrid(
                 val item = items[index]
                 if (item == null) {
                     // Not read yet, but its row takes its place, so the grid does not move while it is read anew.
-                    Spacer(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO))
+                    Column {
+                        Spacer(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO))
+                        PosterWords(null, null, isLow = low)
+                    }
                     return@items
                 }
-                MobilePoster(card(item).let { if (low) it.copy(line = null) else it }, { onOpen(item) }, titleLines = if (low) 1 else 2)
+                MobilePoster(card(item), { onOpen(item) }, isLow = low)
             }
         }
     }
@@ -206,9 +209,10 @@ private const val SIDES = 32f
 private const val GAP = 12f
 private const val CAPTION_GAP = 12f
 
+/** [isLow]: in a low window it keeps to one line of its name. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 2) {
+internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier, isLow: Boolean = false) {
     Column(modifier.clip(RoundedCornerShape(4.dp)).combinedClickable(onClick = felt(action = onClick))) {
         Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
             PosterArt(card.poster, Modifier.fillMaxSize())
@@ -217,14 +221,27 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
             }
             if (card.progress > 0f) MobileProgress(card.progress, Modifier.align(Alignment.BottomCenter).padding(8.dp))
         }
-        Text(
-            card.title, style = MobileType.Line, color = StageColors.Text, maxLines = titleLines, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),
-        )
-        card.line?.let {
-            Text(it, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(2.dp))
-        }
+        PosterWords(card.title, card.line, isLow)
     }
+}
+
+/**
+ * The name and the line under a poster. They take the same room however short the name is and whether there is a line:
+ * a row as high as the cards in sight grew and shrank as it was scrolled, and all that is under it jumped.
+ */
+@Composable
+private fun PosterWords(title: String?, line: String?, isLow: Boolean) {
+    val lines = if (isLow) 1 else 2
+    Text(
+        title.orEmpty(), style = MobileType.Line, color = StageColors.Text, minLines = lines, maxLines = lines,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),
+    )
+    if (isLow) return
+    Text(
+        line.orEmpty(), style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(2.dp),
+    )
 }
 
 /** A poster, over a sign that shows while (or when) there is no picture: the name stands beside it anyway. */

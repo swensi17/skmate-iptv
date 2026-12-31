@@ -234,6 +234,16 @@ fun StageSurface(
     val whiteShape = if (pill) focusShape(radius) else androidx.compose.foundation.shape.RoundedCornerShape(WhiteFocusRadius)
     Box(
         modifier = Modifier.wholePart().then(modifier)
+            .focusRequester(self)
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Press) runCatching { self.requestFocus() }
+                    }
+                }
+            }
+            .stageClickable(interaction, enabled, onClick, onLongClick)
             .stageLift(focused, focusStyle)
             .then(
                 when {
@@ -245,17 +255,7 @@ fun StageSurface(
                     else -> idle
                 },
             )
-            .chosenFocusRing(inkFocus || whiteFocus || sheetFocus)
-            .focusRequester(self)
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                        if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Press) runCatching { self.requestFocus() }
-                    }
-                }
-            }
-            .stageClickable(interaction, enabled, onClick, onLongClick),
+            .chosenFocusRing(inkFocus || whiteFocus || sheetFocus),
         contentAlignment = contentAlignment,
     ) {
         // The light bar takes the light theme's dark text: the light palette, and an accent whose "on" colour is ink.
@@ -300,7 +300,11 @@ internal val SheetFocusFill = Color(0xFFE0E2E4)
 /** Focus on a light page: a grey a step darker than the page, no ring. */
 internal val LightFocusFill = Color(0xFFE7E8EA)
 
-/** The PRIMARY (1.04) and POSTER (1.08, from 50% 40%) lift; FX and FILLED stay put. An episode lifts 1.06 from 50% 30%. */
+/**
+ * The PRIMARY (1.04) and POSTER (1.08, from 50% 40%) lift; FX and FILLED stay put. An episode lifts 1.06 from 50% 30%.
+ * It comes after [stageClickable]: a focus inside the grown layer is taken for a larger card, and the page went after
+ * it and back at every step along a row.
+ */
 @Composable
 private fun Modifier.stageLift(focused: Boolean, style: StageFocus, episode: Boolean = false): Modifier {
     val lift = when {
@@ -1147,8 +1151,8 @@ fun StagePoster(
     Column(
         modifier
             .width(width)
-            .stageLift(focused, StageFocus.POSTER)
-            .stageClickable(interaction, true, onClick, onLongClick),
+            .stageClickable(interaction, true, onClick, onLongClick)
+            .stageLift(focused, StageFocus.POSTER),
     ) {
         Box(
             Modifier
@@ -1224,8 +1228,8 @@ fun StageStill(
     Column(
         modifier
             .width(width)
-            .stageLift(focused, StageFocus.POSTER)
-            .stageClickable(interaction, true, onClick, null),
+            .stageClickable(interaction, true, onClick, null)
+            .stageLift(focused, StageFocus.POSTER),
     ) {
         Box(
             Modifier
@@ -1302,8 +1306,8 @@ fun StageEpisode(
     Column(
         modifier
             .width(width)
-            .stageLift(focused, StageFocus.POSTER, episode = true)
-            .stageClickable(interaction, true, onClick, onLongClick),
+            .stageClickable(interaction, true, onClick, onLongClick)
+            .stageLift(focused, StageFocus.POSTER, episode = true),
     ) {
         Box(
             Modifier

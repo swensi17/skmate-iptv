@@ -69,6 +69,7 @@ import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.ui.theme.videoOnWholeScreen
 
 /**
  * A trailer inside the app, over everything: the site's own player as a bare picture under the controls of the film
@@ -87,6 +88,7 @@ internal fun TrailerPlayerScreen(
 ) =
     // Video keeps its dark chrome in every theme.
     CompositionLocalProvider(LocalStagePalette provides StagePalette.Dark) {
+        videoOnWholeScreen()
         val context = LocalContext.current
         // Shown one over another without leaving the screen: each has a player of its own.
         val way = rememberReelWay(videoKey, film)

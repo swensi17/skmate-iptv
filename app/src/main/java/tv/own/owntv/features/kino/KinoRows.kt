@@ -63,6 +63,7 @@ import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageSurface
+import tv.own.owntv.ui.stage.rememberAlongRow
 import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
@@ -139,9 +140,7 @@ private fun <T> kinoStrip(
     )
     val head = items.firstOrNull()?.let(key)
     LaunchedEffect(head) { place.begun(id, head) }
-    val density = LocalDensity.current
-    val side = remember(edges, density) { with(density) { AlongRow(edges.start.toPx(), edges.end.toPx()) } }
-    CompositionLocalProvider(LocalBringIntoViewSpec provides side) {
+    CompositionLocalProvider(LocalBringIntoViewSpec provides rememberAlongRow(edges.start, edges.end)) {
         LazyRow(
             Modifier.wholePart(),
             state = place.strip(id),
@@ -180,20 +179,6 @@ internal fun Modifier.known(key: String, place: KinoPlace, isFirst: Boolean): Mo
             place.held = null
         }
     }.then(this)
-}
-
-/** Keeps the card inside the free edges of the row. */
-@OptIn(ExperimentalFoundationApi::class)
-private class AlongRow(private val before: Float, private val after: Float) : BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-        val leading = offset - before
-        val trailing = offset + size - (containerSize - after)
-        return when {
-            leading >= 0f && trailing <= 0f -> 0f
-            leading < 0f || size > containerSize - before - after -> leading
-            else -> trailing
-        }
-    }
 }
 
 /** The row the cursor is in stands at the top with its heading, [over] its cards; still under a pointer. */

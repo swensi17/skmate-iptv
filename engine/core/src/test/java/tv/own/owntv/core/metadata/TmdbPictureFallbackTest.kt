@@ -42,7 +42,7 @@ class TmdbPictureFallbackTest {
     private val client = OkHttpClient.Builder()
         .addInterceptor(
             TmdbPictureFallback(
-                TmdbWay({ clock }, { saved }, { saved = it }), TmdbWay({ clock }, { spare }, { spare = it }),
+                TmdbWay({ clock }, { saved }, { saved = it }), TmdbWay({ clock }, { spare }, { spare = it }, TmdbWay.SPARE_MS),
                 TmdbWay({ clock }, { marks }, { marks = it }),
             ),
         )
@@ -194,6 +194,21 @@ class TmdbPictureFallbackTest {
         asked.clear()
         get(tmdb)
         assertEquals(listOf("nutrokstore.xyz"), hosts())
+    }
+
+    @Test
+    fun `after a break of the network the small copies are asked for an hour, not for a day`() {
+        answer = { host -> if (host == "skmate.uz") 200 to "image/jpeg" else null }
+        get(tmdb)
+        answer = { 200 to "image/jpeg" }
+        clock += 3_600_000L - 1
+        asked.clear()
+        get(tmdb)
+        assertEquals(listOf("skmate.uz"), hosts())
+        clock += 1
+        asked.clear()
+        get(tmdb)
+        assertEquals(listOf("image.tmdb.org"), hosts())
     }
 
     @Test

@@ -54,6 +54,26 @@ class GridScrollTest {
         assertEquals(row + gap, steps.calculateScrollDistance(top(1), row, 420f))
     }
 
+    @Test
+    fun `a card with no line under its name moves the grid by a whole row too`() {
+        val even = GridScroll(lead, gap, { row })
+        val low = row - 22f
+        assertEquals(0f, even.calculateScrollDistance(top(1), low, window))
+        assertEquals(row + gap, even.calculateScrollDistance(top(2), low, window))
+        assertEquals(-(row + gap), even.calculateScrollDistance(top(0) - row - gap, low, window))
+    }
+
+    @Test
+    fun `a card of a row comes inside its free edges and no further`() {
+        val along = AlongRow(before = 84f, after = 64f)
+        val across = 1920f
+        assertEquals("in sight", 0f, along.calculateScrollDistance(900f, 196f, across))
+        assertEquals("over the end", 40f, along.calculateScrollDistance(across - 64f - 196f + 40f, 196f, across))
+        assertEquals("over the start", -71f, along.calculateScrollDistance(13f, 196f, across))
+        // Asked again on the way it still leads to the same place.
+        assertEquals("halfway", 20f, along.calculateScrollDistance(across - 64f - 196f + 20f, 196f, across))
+    }
+
     /** Rows of posters with a heading, the heading of the folders, the folders: where each stands in the whole list. */
     private val picks = listOf(516f, 516f, 48f, 396f, 396f, 396f, 396f)
     private val tops = picks.runningFold(lead) { top, height -> top + height + gap }

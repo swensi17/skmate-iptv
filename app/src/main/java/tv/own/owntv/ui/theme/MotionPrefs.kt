@@ -1,6 +1,9 @@
 package tv.own.owntv.ui.theme
 
 import android.content.Context
+import android.hardware.display.DisplayManager
+import android.view.Choreographer
+import android.view.Display
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -58,8 +61,10 @@ object MotionPrefs {
         pinnedWeak = weakHardware
         val weak = weakHardware || p.getBoolean(KEY_LEARNED_SLOW, false)
         // On weak hardware animations never come back on their own: each probe made the lists stutter again.
-        governor = MotionGovernor(System::currentTimeMillis, startThrottled = weak, pinned = weakHardware)
-        throttled = governor.throttled
+        val governor = MotionGovernor(System::currentTimeMillis, startThrottled = weak, pinned = weakHardware)
+        watch = MotionWatch(System::currentTimeMillis, governor)
+        throttled = watch.throttled
+        display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
     }
 
     fun toggleAuto() {
@@ -67,42 +72,75 @@ object MotionPrefs {
         prefs?.edit()?.putBoolean(KEY_AUTO, auto)?.apply()
     }
 
-    private var governor = MotionGovernor(System::currentTimeMillis)
+    private var watch = MotionWatch(System::currentTimeMillis, MotionGovernor(System::currentTimeMillis))
+    private var display: Display? = null
+    private var limitMs = JankJudge.JANKY_MS
+    private var untilRate = 0
     private var lastFrameNs = 0L
 
-    private val frameCallback = object : android.view.Choreographer.FrameCallback {
+    private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (monitoring) {
-                if (lastFrameNs != 0L && auto) {
-                    val changed = governor.onFrameGap((frameTimeNanos - lastFrameNs) / 1_000_000L)
-                    if (changed) {
-                        throttled = governor.throttled
-                        // Remembered, so the next launch does not begin with the stutter this one ended with.
-                        prefs?.edit()?.putBoolean(KEY_LEARNED_SLOW, throttled)?.apply()
-                    }
-                }
-                lastFrameNs = frameTimeNanos
-                android.view.Choreographer.getInstance().postFrameCallback(this)
-            }
+            if (!monitoring) return
+            if (lastFrameNs != 0L && auto) onFrame((frameTimeNanos - lastFrameNs) / NANOS_IN_MS)
+            lastFrameNs = frameTimeNanos
+            if (watch.isDone) monitoring = false else Choreographer.getInstance().postFrameCallback(this)
         }
+    }
+
+    private fun onFrame(gapMs: Long) {
+        // The rate changes with the mode of the screen; asked seldom, for the system answers it under a lock.
+        if (untilRate-- <= 0) {
+            untilRate = JankJudge.WINDOW / 2
+            limitMs = JankJudge.limitFor(display?.refreshRate ?: 0f)
+        }
+        // Remembered, so the next launch does not begin with the stutter this one ended with.
+        watch.onFrameGap(gapMs, limitMs)?.let { slow -> prefs?.edit()?.putBoolean(KEY_LEARNED_SLOW, slow)?.apply() }
+        if (throttled != watch.throttled) throttled = watch.throttled
     }
 
     @Volatile private var monitoring = false
     private var pinnedWeak = false
+    private var isOnScreen = false
+
+    /** The screens with a video over the whole of them: one may come before the other is gone. */
+    private var videos = 0
 
     /** Watch the frames while the app is on screen (call from onStart); the first seconds, which compile and load, do not count. */
     fun startMonitoring() {
-        // Nothing to judge on weak hardware (animations are off for good) or with Auto off: the watch woke the
-        // main thread on every display refresh for the whole session, which a weak TV paid for all the time.
-        if (monitoring || pinnedWeak || !auto) return
-        monitoring = true
-        lastFrameNs = 0L
-        android.view.Choreographer.getInstance().postFrameCallbackDelayed(frameCallback, STARTUP_GRACE_MS)
+        isOnScreen = true
+        resume()
     }
 
     fun stopMonitoring() {
+        isOnScreen = false
+        pause()
+    }
+
+    /** A video takes the whole screen, or leaves it. */
+    internal fun videoOnWhole(isOn: Boolean) {
+        videos += if (isOn) 1 else -1
+        if (isOn) pause() else resume()
+    }
+
+    /** A key or a touch: see [MotionWatch]. */
+    fun onInput() = watch.onInput()
+
+    private fun resume() {
+        // Nothing to judge on weak hardware (animations are off for good) or with Auto off: the watch woke the
+        // main thread on every display refresh for the whole session, which a weak TV paid for all the time.
+        val isNeeded = auto && !pinnedWeak && !watch.isDone
+        val isSeen = isOnScreen && videos == 0
+        if (monitoring || !isNeeded || !isSeen) return
+        monitoring = true
+        lastFrameNs = 0L
+        untilRate = 0
+        watch.rest()
+        Choreographer.getInstance().postFrameCallbackDelayed(frameCallback, STARTUP_GRACE_MS)
+    }
+
+    private fun pause() {
         monitoring = false
-        android.view.Choreographer.getInstance().removeFrameCallback(frameCallback)
+        Choreographer.getInstance().removeFrameCallback(frameCallback)
     }
 
     /** Little memory or few cores: animations cost more than they give here. */
@@ -160,6 +198,7 @@ object MotionPrefs {
     private const val KEY_AUTO = "auto"
     private const val KEY_PART = "phone_"
     private const val KEY_LEARNED_SLOW = "learned_slow"
+    private const val NANOS_IN_MS = 1_000_000L
     private const val STARTUP_GRACE_MS = 6_000L
 
     // The same line as DevicePerf.lite: a TV under 3 GB gets the light interface everywhere.

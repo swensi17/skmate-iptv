@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit.MILLISECONDS
  */
 class TmdbPictureFallback(
     private val way: TmdbWay = TmdbWay(),
-    private val spare: TmdbWay = TmdbWay(),
+    private val spare: TmdbWay = TmdbWay(keepMs = TmdbWay.SPARE_MS),
     private val marks: TmdbWay = TmdbWay(),
     private val waitMs: Int = WAIT_MS,
 ) : Interceptor {

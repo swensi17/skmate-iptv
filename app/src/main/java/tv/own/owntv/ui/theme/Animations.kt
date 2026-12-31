@@ -7,7 +7,7 @@ import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 import tv.own.owntv.R
 import tv.own.owntv.core.theme.AnimationLevel
 
@@ -18,8 +18,11 @@ val AnimationLevel.labelRes: Int
         AnimationLevel.OFF -> R.string.common_off
     }
 
-/** Current animation level, provided at the theme root from the user's setting. */
-val LocalAnimationLevel = staticCompositionLocalOf { AnimationLevel.FULL }
+/**
+ * Current animation level, provided at the theme root from the user's setting. Not a static one: the level changes by
+ * itself too, and a static one makes the whole app anew, not only what reads it.
+ */
+val LocalAnimationLevel = compositionLocalOf { AnimationLevel.FULL }
 
 /** True unless the user has turned animations fully Off — for spots that gate a transition entirely. */
 val animationsOn: Boolean

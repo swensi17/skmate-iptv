@@ -1,5 +1,7 @@
 package tv.own.owntv.features.movies
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -44,6 +47,7 @@ import tv.own.owntv.features.title.shownName
 import tv.own.owntv.features.title.shownYear
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StagePoster
+import tv.own.owntv.ui.stage.rememberAlongRow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -173,6 +177,7 @@ private fun pickHeading(text: String) = Text(
     overflow = TextOverflow.Ellipsis,
 )
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun <T> pickLine(
     row: PickRow<T>,
@@ -181,45 +186,49 @@ private fun <T> pickLine(
     keys: PickKeys<T>,
 ) {
     val place = shelf.place
-    LazyRow(
-        Modifier.over(frame.start, frame.end),
-        state = place.state(row.key),
-        contentPadding = PaddingValues(start = frame.start, end = frame.end),
-        horizontalArrangement = Arrangement.spacedBy(GAP.mpx),
-    ) {
-        itemsIndexed(row.items, key = { _, item -> shelf.card(item).id }, contentType = { _, _ -> "pick" }) { i, item ->
-            val shown = shelf.card(item)
-            // Of all the posters only the two the cursor went between are drawn anew.
-            val isTarget by remember(place, row.key, shown.id) {
-                derivedStateOf { place.target == row.key to shown.id }
-            }
-            StagePoster(
-                title = shown.title,
-                about = posterAbout(shown.year, shown.rating),
-                width = frame.width, height = frame.height,
-                progress = shown.progress, watched = shown.watched,
-                onClick = {
-                    place.stand(row.key, shown.id)
-                    keys.onOpen(item)
-                },
-                onLongClick = keys.onMenu?.let { menu -> { menu(item) } },
-                modifier = (if (isTarget) Modifier.focusRequester(place.card) else Modifier)
-                    .onFocusChanged {
-                        if (it.isFocused) {
-                            place.stand(row.key, shown.id)
-                            keys.onFocus(item)
-                        }
-                    }
-                    .onPreviewKeyEvent { e ->
-                        e.type == KeyEventType.KeyDown && when (e.sideKey) {
-                            Key.Menu -> keys.onMenu?.invoke(item) != null
-                            Key.DirectionLeft -> i == 0 && keys.onLeft?.invoke() == true
-                            // Past the last of a short row the cursor would go to another row.
-                            Key.DirectionRight -> i == row.items.lastIndex
-                            else -> false
-                        }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides rememberAlongRow(frame.start, frame.end)) {
+        LazyRow(
+            Modifier.over(frame.start, frame.end),
+            state = place.state(row.key),
+            contentPadding = PaddingValues(start = frame.start, end = frame.end),
+            horizontalArrangement = Arrangement.spacedBy(GAP.mpx),
+        ) {
+            itemsIndexed(
+                row.items, key = { _, item -> shelf.card(item).id }, contentType = { _, _ -> "pick" },
+            ) { i, item ->
+                val shown = shelf.card(item)
+                // Of all the posters only the two the cursor went between are drawn anew.
+                val isTarget by remember(place, row.key, shown.id) {
+                    derivedStateOf { place.target == row.key to shown.id }
+                }
+                StagePoster(
+                    title = shown.title,
+                    about = posterAbout(shown.year, shown.rating),
+                    width = frame.width, height = frame.height,
+                    progress = shown.progress, watched = shown.watched,
+                    onClick = {
+                        place.stand(row.key, shown.id)
+                        keys.onOpen(item)
                     },
-            ) { VodPosterArt(shown.poster, OwnTVIcon.MOVIES) }
+                    onLongClick = keys.onMenu?.let { menu -> { menu(item) } },
+                    modifier = (if (isTarget) Modifier.focusRequester(place.card) else Modifier)
+                        .onFocusChanged {
+                            if (it.isFocused) {
+                                place.stand(row.key, shown.id)
+                                keys.onFocus(item)
+                            }
+                        }
+                        .onPreviewKeyEvent { e ->
+                            e.type == KeyEventType.KeyDown && when (e.sideKey) {
+                                Key.Menu -> keys.onMenu?.invoke(item) != null
+                                Key.DirectionLeft -> i == 0 && keys.onLeft?.invoke() == true
+                                // Past the last of a short row the cursor would go to another row.
+                                Key.DirectionRight -> i == row.items.lastIndex
+                                else -> false
+                            }
+                        },
+                ) { VodPosterArt(shown.poster, OwnTVIcon.MOVIES) }
+            }
         }
     }
 }

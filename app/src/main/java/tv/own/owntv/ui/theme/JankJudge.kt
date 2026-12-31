@@ -4,7 +4,9 @@ package tv.own.owntv.ui.theme
  * Decides from the gaps between frames whether the screen keeps up, so the app can stop animating on a
  * television that cannot, and start again when it can. Pure arithmetic on numbers it is handed.
  *
- * A gap above [JANKY_MS] is a missed frame (two refreshes at 60 Hz). A gap above [IDLE_MS] is the screen
+ * A gap above [limitFor] is a missed frame: two refreshes of the screen as it runs now, [JANKY_MS] at the least. A
+ * screen of 24 Hz, as a film may set it, was held for a slow box; and by the refresh alone a phone of 120 Hz that keeps
+ * a steady 60 would be one. A gap above [IDLE_MS] is the screen
  * having had nothing to draw, not a slow frame, and is ignored. Every [WINDOW] frames the share of missed
  * ones is judged: [SLOW_SHARE] or more is slow, [SMOOTH_SHARE] or less is smooth, in between says nothing.
  */
@@ -14,11 +16,14 @@ internal class JankJudge {
     private var frames = 0
     private var janky = 0
 
-    fun onFrameGap(gapMs: Long): Verdict {
+    fun onFrameGap(gapMs: Long, limitMs: Long = JANKY_MS): Verdict {
         if (gapMs <= 0 || gapMs > IDLE_MS) return Verdict.NONE
         frames++
-        if (gapMs > JANKY_MS) janky++
-        if (frames < WINDOW) return Verdict.NONE
+        if (gapMs > limitMs) janky++
+        return if (frames < WINDOW) Verdict.NONE else verdict()
+    }
+
+    private fun verdict(): Verdict {
         val share = janky.toFloat() / frames
         frames = 0; janky = 0
         return when {
@@ -36,6 +41,12 @@ internal class JankJudge {
         const val IDLE_MS = 400L
         const val SLOW_SHARE = 0.20f
         const val SMOOTH_SHARE = 0.03f
+        private const val REFRESHES = 2.04f
+        private const val SECOND_MS = 1_000f
+
+        /** The gap from which a frame is missed on a screen of [hz]. */
+        fun limitFor(hz: Float): Long =
+            if (hz > 0f) maxOf(JANKY_MS, (REFRESHES * SECOND_MS / hz).toLong()) else JANKY_MS
     }
 }
 
@@ -57,22 +68,31 @@ internal class MotionGovernor(
     private var throttles = 0
     private var probeAt = if (startThrottled && !pinned) now() + PROBE_MS else 0L
 
+    /** Switched off for the last time: nothing is left to judge. */
+    val isDone: Boolean get() = throttled && throttles >= MAX_THROTTLES
+
+    /** What was seen before a pause in the watch says nothing of what comes after it. */
+    fun rest() {
+        judge.reset()
+        slowInARow = 0
+    }
+
     /** Feed one frame gap; returns true when [throttled] changed. */
-    fun onFrameGap(gapMs: Long): Boolean {
+    fun onFrameGap(gapMs: Long, limitMs: Long = JankJudge.JANKY_MS): Boolean {
         if (throttled && throttles < MAX_THROTTLES && probeAt > 0 && now() >= probeAt) {
             throttled = false; probeAt = 0; slowInARow = 0; judge.reset()
             return true
         }
-        when (judge.onFrameGap(gapMs)) {
+        val was = throttled
+        when (judge.onFrameGap(gapMs, limitMs)) {
             JankJudge.Verdict.SLOW -> if (!throttled && ++slowInARow >= 2) {
                 throttled = true; throttles++; slowInARow = 0
                 probeAt = if (pinned) 0L else now() + PROBE_MS * throttles
-                return true
             }
             JankJudge.Verdict.SMOOTH -> slowInARow = 0
             JankJudge.Verdict.NONE -> Unit
         }
-        return false
+        return throttled != was
     }
 
     companion object {
