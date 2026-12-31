@@ -68,7 +68,8 @@ class FocusRingChangeTest {
     fun `the rows of a list take the focus in turn`() {
         show {
             for (i in 0..2) {
-                StageSurface({}, radius = 4.dp, modifier = Modifier.size(80.dp).testTag("row$i"), focusStyle = Styles[i]) {
+                val place = Modifier.size(80.dp).testTag("row$i")
+                StageSurface({}, radius = 4.dp, modifier = place, focusStyle = Styles[i]) {
                     val name = remember { "row $i" }
                     BasicText(name)
                 }
