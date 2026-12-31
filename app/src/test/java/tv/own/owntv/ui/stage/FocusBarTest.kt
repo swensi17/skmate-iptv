@@ -28,7 +28,7 @@ import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.arrives
 
-/** The bar under the chosen row and a page's content move for a moment in the light look, not under a held key. */
+/** The bar under the chosen row and a page's content move for a moment, not under a held key; the light bar stands. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -51,6 +51,7 @@ class FocusBarTest {
 
     @Test
     fun `the bar opens and stands still`() {
+        DevicePerf.pick(DevicePerf.Look.FULL)
         bar()
         assertNotEquals("half open", red, pixel(EDGE))
         screen.mainClock.advanceTimeBy(FOCUS_BAR_MS + SPARE_MS)
@@ -58,7 +59,14 @@ class FocusBarTest {
     }
 
     @Test
+    fun `in the light look the bar is there at once`() {
+        bar()
+        assertEquals(red, pixel(EDGE))
+    }
+
+    @Test
     fun `under a held key the bar is there at once`() {
+        DevicePerf.pick(DevicePerf.Look.FULL)
         MotionPrefs.onInput(isHeld = true)
         bar()
         assertEquals(red, pixel(EDGE))
@@ -66,6 +74,7 @@ class FocusBarTest {
 
     @Test
     fun `in a list that opens the bar is there with it`() {
+        DevicePerf.pick(DevicePerf.Look.FULL)
         screen.setContent {
             CompositionLocalProvider(LocalLitAhead provides true) {
                 Box(Modifier.fillMaxSize()) { FocusBar(Color.Red) }
