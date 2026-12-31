@@ -3,7 +3,7 @@
 from osnova import *
 import plavno, obnova
 KIND,NAMES=sys.argv[1],sys.argv[2].split(','); ROUND=int(os.environ.get('ROUND','0')); API=sh('getprop ro.build.version.sdk').strip()
-BACK=158 if re.search(r'\bKEY_BACK\b',sh(f'getevent -lp {D}')) else None
+BACK=None  # the device of the keys has no Back that reaches the app: it is sent by the system's own command
 def one_(k): sh(tap1(k)) if k else sh('input keyevent 4')
 def put(v,state,what,**m):
     for k,x in m.items(): rec('R',json.dumps({'v':v,'api':API,'box':BOX,'state':state,'what':what,'m':k,'x':x,'round':ROUND},ensure_ascii=False))
@@ -61,10 +61,13 @@ def steps2(v,state):
     shot_=lambda n:ROUND==0 and snap(f'{v}-{state[:5]}-{n}'); i=go_hall()
     if i:
         for j in range(2): begin(); to_rail(i); answer(v,state,'медиатека открыта',lambda:one_(OK),6)
-        shot_('hall'); key(20,wait=2); held(v,state,'удержание: медиатека вниз',DOWN,3); held(v,state,'удержание: медиатека вверх',UP,3); held(v,state,'удержание: медиатека вправо',RIGHT,2); idle(v,state,'медиатека')
+        shot_('hall')
+        # The cursor stands on the first poster of the hall. What has opened is read from the screen: a list of the filters is not a film.
         for j in range(3):
-            was=focused(); answer(v,state,'фильм открыт',lambda:one_(OK),4); j==0 and shot_('card'); answer(v,state,'возврат в медиатеку',lambda:one_(BACK),3); now=focused(); same=int(was==now and was!=''); put(v,state,'возврат в медиатеку',**{'та же карточка, 1 да':same}); same or say('другая карточка',was[:120],'|',now[:120])
-    for j in range(2): begin(); to_rail(5); answer(v,state,'все настройки открыты',lambda:one_(OK),4); j==0 and shot_('all-settings')
+            was=focused(); answer(v,state,'фильм открыт',lambda:one_(OK),4); j==0 and shot_('card'); r=dump(); t='' if r is None else texts(r); film=int(bool(re.search('Смотреть|Трейлер|Продолжить|В избранное',t))); put(v,state,'фильм открыт',**{'это фильм, 1 да':film}); film or say('NOT A FILM',v,was[:120],'|',t[:300])
+            answer(v,state,'возврат в медиатеку',lambda:one_(BACK),3); now=focused(); same=int(bool(film and was==now and was not in ('','?'))); put(v,state,'возврат в медиатеку',**{'та же карточка, 1 да':same}); same or say('другая карточка',was[:120],'|',now[:120])
+        key(20,wait=2); held(v,state,'удержание: медиатека вниз',DOWN,3); held(v,state,'удержание: медиатека вверх',UP,3); held(v,state,'удержание: медиатека вправо',RIGHT,2); idle(v,state,'медиатека')
+    for j in range(2): begin(); to_rail(5); answer(v,state,'все настройки открыты',lambda:one_(OK),9); j==0 and shot_('all-settings')
     for job,name in (('SETTINGS','настройки открыты'),('GUIDE','гид открыт')):
         # From the channel on the whole screen: OK is given that work.
         store('live_keys','OK='+job); full(); time.sleep(3)
@@ -126,7 +129,7 @@ def import_(v):
         # The same way of reading the file, asked for by hand in the settings: Playlists, the playlist, sync again.
         c=obnova.pull(); name=c.execute('select name from sources').fetchone()[0]; c.close(); sh('logcat -c')
         if tel: way=['^Настройки','^Плейлисты[|]',re.escape(name),'^(Обновить сейчас|Повторная синхр)']
-        else: begin(); slab.touch((42,710)); time.sleep(6); way=['^Плейлисты и EPG','^Плейлисты[|]',re.escape(name),'^Повторная синхр','^Повторно синхронизировать сейчас']
+        else: begin(); to_rail(5); key(23,wait=6); way=['^Плейлисты и EPG','^Плейлисты[|]',re.escape(name),'^Повторная синхр','^Повторно синхронизировать сейчас']
         for n,w in enumerate(way):
             m=None
             for k in range(4):
