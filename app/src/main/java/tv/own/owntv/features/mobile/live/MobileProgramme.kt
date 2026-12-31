@@ -65,9 +65,9 @@ internal fun MobileProgramme(channel: ChannelEntity, playback: MobilePlayback, m
         value = null
         val archive = playback.models.live.catchupProgrammes(channel)
         if (archive.isNotEmpty()) value = programmeDays(archive, emptyList(), zone)
-        // The guide's window is set by its first load; asked earlier, it answers for no time at all.
-        if (epg.state.value.windowEnd == 0L) epg.load()
-        epg.state.first { it.windowEnd > 0L || !it.loading }
+        // Asked before the guide knows the time it covers, it answers for no time at all.
+        if (epg.state.value.windowEnd == 0L) epg.loadWindow()
+        epg.state.first { it.windowEnd > 0L }
         value = programmeDays(archive, epg.programmesFor(channel), zone)
     }
     val loaded = days

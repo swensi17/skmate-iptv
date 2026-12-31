@@ -135,4 +135,16 @@ class XmltvTimeTest {
             pool.shutdownNow()
         }
     }
+
+    @Test
+    fun readInPlaceItIsTheSame() {
+        listOf(
+            "20260725143000 +0200", "20260725143000+0200", "20260725143000 -0330", "20260725143000", "20261332256199 +0000",
+            "20260725143000 +02", "2026072514300", "", " 20260725143000 +0200 ", "2026x725143000", "20260725143000 *0200", "20260725143000 UTC",
+            "20260725143000 +0a00",
+        ).forEach { text ->
+            val chars = "start=\"$text\"".toCharArray()
+            org.junit.Assert.assertEquals(text, parseXmltvTime(text), parseXmltvTime(chars, 7, chars.size - 1))
+        }
+    }
 }

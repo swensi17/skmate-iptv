@@ -168,6 +168,7 @@ class SourceRepository(
         val coreStartedAt = SystemClock.elapsedRealtime()
         val (result, _) = syncManager.sync(source, onProgress, contentTypes, forcePrune)
         Log.i(TAG, "core sync sourceId=${source.id} result=${result.name()} ms=${SystemClock.elapsedRealtime() - coreStartedAt}")
+        if (result is SyncResult.Success && result.unchanged) return result
         // Always re-attach the snapshot to the new ids — a failed/cancelled sync can still have
         // rewritten some rows (M3U is clear-then-insert; Xtream REPLACE-upserts renumber ids), and
         // without a relink those favorites/history/resume entries turn invisible until a later

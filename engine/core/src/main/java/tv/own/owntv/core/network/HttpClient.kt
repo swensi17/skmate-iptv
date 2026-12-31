@@ -9,12 +9,14 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.FilterInputStream
 import tv.own.owntv.core.epg.EpgBackoff
 import java.io.IOException
 import java.io.InputStream
+import tv.own.owntv.core.live.workDispatcher
 
 /**
  * Thin OkHttp wrapper for fetching M3U playlists and Xtream JSON. [get] streams the response body to
@@ -32,8 +34,10 @@ class HttpClient(private val client: OkHttpClient) {
         onProgress: ((Long, Long?) -> Unit)? = null,
         maxAttempts: Int = 1,
         headers: Map<String, String> = emptyMap(),
+        /** What a successful answer says about itself, before its body is read. */
+        onHeaders: ((Headers) -> Unit)? = null,
         block: suspend (InputStream) -> T,
-    ): T = withContext(Dispatchers.IO) {
+    ): T = withContext(workDispatcher(Dispatchers.IO)) {
         val ua = userAgent?.takeIf { it.isNotBlank() } ?: DEFAULT_USER_AGENT
         val request = Request.Builder()
             .url(url)
@@ -83,6 +87,7 @@ class HttpClient(private val client: OkHttpClient) {
                             "transferEncoding=${response.header("Transfer-Encoding").orEmpty()} " +
                             "headersMs=${headersAt - startedAt}",
                     )
+                    onHeaders?.invoke(response.headers)
                     onProgress?.invoke(0, totalBytes)
                     body.byteStream().withProgress(totalBytes, onProgress, safeUrl).use { input ->
                         return@withContext block(input).also {

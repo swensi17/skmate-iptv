@@ -9,6 +9,7 @@ import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.epg.EpgBackoff
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.live.ViewerFirst
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.settings.EpgAutoRefresh
 import tv.own.owntv.core.settings.EpgRefresh
@@ -30,7 +31,7 @@ import tv.own.owntv.core.sync.work.EpgSyncScheduler
  *
  * Enqueues use [ExistingWorkPolicy.KEEP], so a source already syncing or queued is left alone.
  * Manual re-syncs use REPLACE at their own call sites. A job enqueued here carries
- * [REASON], and the workers hold such a job back while something is playing ([tv.own.owntv.core.live.WatchSession]).
+ * [REASON], and the workers hold such a job back while the app opens or something is playing ([ViewerFirst]).
  *
  * A singleton, so the once-per-process rule holds even when the Activity is rebuilt.
  */
@@ -45,6 +46,7 @@ class AutoRefresh(
     private val importFinalizer: ImportFinalizer,
     private val vodResort: M3uVodResort,
     private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink,
+    private val viewerFirst: ViewerFirst,
     /** When this build was put on the TV. */
     private val installedAt: () -> Long,
 ) {
@@ -52,6 +54,7 @@ class AutoRefresh(
     private var lastResumeCheckAtElapsed = 0L
 
     suspend fun check(includeStartup: Boolean) {
+        viewerFirst.opened()
         synchronized(this) {
             if (includeStartup) {
                 if (coldStartCheckDone) return

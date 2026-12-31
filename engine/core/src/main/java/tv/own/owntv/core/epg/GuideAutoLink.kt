@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.CoreBuildInfo
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.SectionCustomizations
@@ -15,8 +16,10 @@ import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.live.workDispatcher
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.EpgRepository
+import tv.own.owntv.core.repository.programmeKey
 import tv.own.owntv.core.settings.SettingsRepository
 
 /**
@@ -40,16 +43,55 @@ class GuideAutoLink(
     private val epgSources: EpgSourceStore,
     private val spare: SpareGuide,
     private val categoryDao: CategoryDao,
+    private val missedNames: MissedNames = MissedNames(null),
 ) {
     private fun guideCandidates() = GuideCandidates(epgDao) { epgSources.priority() }
 
     /** One at a time: a playlist and a guide finishing together each scanned everything, and lost one another's notes. */
     private val running = Mutex()
 
-    /** Links what it can and returns how many channels it linked. Never throws. */
-    suspend fun run(force: Boolean = true): Int = running.withLock { link(force) }
+    /**
+     * Links what it can and returns how many channels it linked. Never throws. Without [force] only when there is
+     * something new to link: other names, or, after a guide download ([guideCame]), other channels with programmes.
+     */
+    suspend fun run(force: Boolean = true, guideCame: Boolean = false): Int = running.withLock { link(force, guideCame) }
 
-    private suspend fun link(force: Boolean): Int = runCatching {
+    /** The channels and the guides' names of one run: both lists are long, so each is read once. */
+    private inner class Lists(val pid: Long, val playlistIds: List<Long>) {
+        private var readChannels: List<ChannelEntity>? = null
+        private var readCandidates: List<GuideCandidate>? = null
+
+        suspend fun channels(): List<ChannelEntity> =
+            readChannels ?: channelDao.allForSources(playlistIds, MAX_RELINK_SCAN).also { readChannels = it }
+
+        suspend fun candidates(): List<GuideCandidate> = readCandidates ?: guideCandidates().all().also { readCandidates = it }
+
+        suspend fun filled(): Set<String> = fullIds(candidates())
+
+        /** Programmes from the guide file for channels linked just now: which have some is to be read anew. */
+        suspend fun fill(ids: Set<String>) {
+            epgRepository.storeProgrammesForIdsFromCache(ids)
+            readCandidates = null
+        }
+
+        suspend fun key(cust: SectionCustomizations) = LinkKey(
+            names = listOf(
+                pid,
+                playlistIds.sorted(),
+                // Beyond the longest list read here only the number is known.
+                channelDao.countAll(playlistIds).first(),
+                LinkKey.ofChannels(channels()),
+                LinkKey.ofGuides(candidates()),
+                cust.epgMatches.size,
+                // A new version may match better.
+                CoreBuildInfo.versionCode,
+            ).joinToString("|"),
+            hidden = cust.hiddenItems.keys.hashCode().toString(),
+            filled = LinkKey.ofFilled(filled()).toString(),
+        )
+    }
+
+    private suspend fun link(force: Boolean, guideCame: Boolean): Int = runCatching {
         // Right after onboarding the first guide finishes before the new profile is marked active; the
         // only profile on the device is that one, so its channels are linked now rather than on the next
         // launch (which is when the guide used to appear on a fresh install).
@@ -58,49 +100,55 @@ class GuideAutoLink(
             ?: return 0
         val playlistIds = sourceDao.sourceIdsForProfile(pid)
         if (playlistIds.isEmpty()) return 0
-        dropOutdated(pid, playlistIds)
+        val lists = Lists(pid, playlistIds)
+        dropOutdated(lists)
         // Not until every guide has been downloaded once (or has failed). A channel whose own id lives in a
         // guide still on its way looked unmatched, was linked by name to another guide, and that link then
         // overrode the playlist's id for good: the programme shown was not what the channel played.
         // The spare guide does not count: it may never be downloaded at all.
         if (epgSources.getAll().any { it.lastSyncAt == null && it.lastError == null && !spare.isSpare(it) }) return 0
-        clearOldLinks(pid, playlistIds)
+        clearOldLinks(lists)
         dropGone(pid)
         val cust = customize.observe(pid, MediaType.LIVE).first()
         // At start-up it only runs when something changed since the last scan: channels that never match
         // were scored against the whole guide on every launch, minutes of every core on a weak TV.
-        val scanned = listOf(
-            pid,
-            playlistIds.sorted(),
-            channelDao.countAll(playlistIds).first(),
-            guideCandidates().all().size,
-        ).joinToString("|")
-        if (!force && settings.guideAutoLinkKey() == "$scanned|${cust.epgMatches.size}") {
-            askSpare(pid, playlistIds)
+        val step = lists.key(cust).step(settings.guideAutoLinkKey(), force, guideCame)
+        if (step == LinkKey.Step.NOTHING) {
+            askSpare(lists)
             return 0
         }
-        val outcome = EpgAutoMatcher(channelDao, guideCandidates())
-            .run(cust, playlistIds, applyWithoutProgrammes = true, minScore = EpgMatcher.AUTO_THRESHOLD)
-        val matches = outcome.applied.mapNotNull { (key, epgId) ->
-            epgId.trim().lowercase().takeIf { it.isNotEmpty() }?.let { key to it }
-        }.toMap()
-        if (matches.isNotEmpty()) customize.update(pid, MediaType.LIVE) { it.copy(epgMatches = it.epgMatches + matches) }
-        if (matches.isNotEmpty()) {
-            remember(pid, matches)
-            // The download kept only programmes of channels linked at that moment; fill the new links from
-            // the guide file it left in the cache (no network).
-            epgRepository.storeProgrammesForIdsFromCache(matches.values.toSet())
-        }
-        val moved = relinkEmpty(pid, playlistIds) + linkZoneCopies(pid, playlistIds)
+        val linked = if (step == LinkKey.Step.ALL) linkByName(lists, cust) else 0
+        val moved = relinkEmpty(lists) + linkZoneCopies(lists)
         // Counted with the links just made: without them the next launch saw a change and scanned it all again.
-        val links = customize.observe(pid, MediaType.LIVE).first().epgMatches.size
-        settings.setGuideAutoLinkKey("$scanned|$links")
-        Log.i(TAG, "linked ${matches.size} channels by name, $moved off empty guide entries")
-        askSpare(pid, playlistIds)
-        matches.size + moved
+        settings.setGuideAutoLinkKey(lists.key(customize.observe(pid, MediaType.LIVE).first()).written())
+        Log.i(TAG, "linked $linked channels by name, $moved off empty guide entries")
+        askSpare(lists)
+        linked + moved
     }.getOrElse {
         Log.w(TAG, "auto-link failed", it)
         0
+    }
+
+    private suspend fun linkByName(lists: Lists, cust: SectionCustomizations): Int {
+        val pid = lists.pid
+        // A new version may match better, and so may a guide given another place in the list.
+        val guides = programmeKey(CoreBuildInfo.versionCode.toString(), LinkKey.ofGuides(lists.candidates()))
+        val missed = HashSet(missedNames.of(guides))
+        val known = missed.size
+        val outcome = EpgAutoMatcher(channelDao, guideCandidates()).match(
+            cust, lists.channels(), lists.candidates(), applyWithoutProgrammes = true, minScore = EpgMatcher.AUTO_THRESHOLD, missed = missed,
+        )
+        if (missed.size != known) missedNames.keep(guides, missed)
+        val matches = outcome.applied.mapNotNull { (key, epgId) ->
+            epgId.trim().lowercase().takeIf { it.isNotEmpty() }?.let { key to it }
+        }.toMap()
+        if (matches.isEmpty()) return 0
+        customize.update(pid, MediaType.LIVE) { it.copy(epgMatches = it.epgMatches + matches) }
+        remember(pid, matches)
+        // The download kept only programmes of channels linked at that moment; fill the new links from
+        // the guide file it left in the cache (no network).
+        lists.fill(matches.values.toSet())
+        return matches.size
     }
 
     /**
@@ -109,8 +157,9 @@ class GuideAutoLink(
      * entry of the same name in the next guide that has programmes for it. When its own id gets a schedule again,
      * [dropOutdated] gives it back. A link the user picked is never touched.
      */
-    private suspend fun relinkEmpty(pid: Long, playlistIds: List<Long>): Int {
-        val state = state(pid, playlistIds)
+    private suspend fun relinkEmpty(lists: Lists): Int {
+        val pid = lists.pid
+        val state = state(lists)
         val dry = state.channels.filter { ch ->
             val id = state.guideId(ch)
             id != null && id !in state.full && state.mayRelink(ch)
@@ -119,10 +168,10 @@ class GuideAutoLink(
         val asked = state.channels.mapNotNullTo(HashSet()) { state.guideId(it) }
         state.channels.mapNotNullTo(asked) { it.epgChannelId?.trim()?.lowercase() }
         val pool = state.candidates.filter { it.hasProgrammes || it.epgChannelId.trim().lowercase() !in asked }
-        val standIns = withContext(Dispatchers.Default) { GuideGaps.standIns(dry, pool) }
+        val standIns = withContext(workDispatcher(Dispatchers.Default)) { GuideGaps.standIns(dry, pool) }
         if (standIns.isEmpty()) return 0
-        epgRepository.storeProgrammesForIdsFromCache(standIns.values.flatten().toSet())
-        val full = fullIds(guideCandidates().all())
+        lists.fill(standIns.values.flatten().toSet())
+        val full = lists.filled()
         val moved = standIns.mapNotNull { (ch, ids) ->
             ids.firstOrNull { it in full }?.let { CustomizeKeys.channel(ch) to it }
         }.toMap()
@@ -133,13 +182,14 @@ class GuideAutoLink(
     }
 
     /** Copies of a network for other time zones that no guide has a programme for take the network's ([ZoneCopies]). */
-    private suspend fun linkZoneCopies(pid: Long, playlistIds: List<Long>): Int {
-        val state = state(pid, playlistIds)
-        val groups = categoryDao.observe(playlistIds, MediaType.LIVE).first().associate { it.id to it.name }
+    private suspend fun linkZoneCopies(lists: Lists): Int {
+        val pid = lists.pid
+        val state = state(lists)
+        val groups = categoryDao.observe(lists.playlistIds, MediaType.LIVE).first().associate { it.id to it.name }
         val zones = state.candidates.associate {
             it.epgChannelId.trim().lowercase() to EpgMatcher.tzShift(it.displayName ?: it.epgChannelId)
         }
-        val links = withContext(Dispatchers.Default) {
+        val links = withContext(workDispatcher(Dispatchers.Default)) {
             ZoneCopies.links(state.channels.filter(state::mayRelink), { groups[it.categoryId] }) { ch, copy ->
                 state.guideId(ch)?.takeIf { id ->
                     // Linked here by name to the network itself: right programme, wrong hours.
@@ -159,12 +209,13 @@ class GuideAutoLink(
     }
 
     /** The guides are in: are there still so many empty channels that the spare one is worth its download? */
-    private suspend fun askSpare(pid: Long, playlistIds: List<Long>) {
-        val state = state(pid, playlistIds)
+    private suspend fun askSpare(lists: Lists) {
+        if (!spare.mayAsk()) return
+        val state = state(lists)
         spare.request(GuideGaps.worthSpare(state.channels) { ch -> state.guideId(ch)?.let { it in state.full } != true })
     }
 
-    /** What the links are decided from, read once per step. [full] are the guide ids with a programme now or later. */
+    /** What the links are decided from. [full] are the guide ids with a programme now or later. */
     private class State(
         val cust: SectionCustomizations,
         val channels: List<ChannelEntity>,
@@ -185,14 +236,14 @@ class GuideAutoLink(
         fun mayRelink(ch: ChannelEntity): Boolean = cust.epgMatches[CustomizeKeys.channel(ch)] == null || linkedHere(ch)
     }
 
-    private suspend fun state(pid: Long, playlistIds: List<Long>): State {
-        val candidates = guideCandidates().all()
+    private suspend fun state(lists: Lists): State {
+        val candidates = lists.candidates()
         return State(
-            cust = customize.observe(pid, MediaType.LIVE).first(),
-            channels = channelDao.allForSources(playlistIds, MAX_RELINK_SCAN),
+            cust = customize.observe(lists.pid, MediaType.LIVE).first(),
+            channels = lists.channels(),
             candidates = candidates,
             full = fullIds(candidates),
-            mine = settings.guideAutoMatches().filter { it.startsWith("$pid\t") }
+            mine = settings.guideAutoMatches().filter { it.startsWith("${lists.pid}\t") }
                 .associate { entry -> entry.split('\t').let { it[1] to it.last() } },
         )
     }
@@ -205,14 +256,14 @@ class GuideAutoLink(
      * the guide carrying it arrived after the link, or the playlist changed the id. A link the user picked
      * is not on the list, and stays.
      */
-    private suspend fun dropOutdated(pid: Long, playlistIds: List<Long>) {
+    private suspend fun dropOutdated(lists: Lists) {
+        val pid = lists.pid
         val mine = settings.guideAutoMatches().filter { it.startsWith("$pid\t") }
         if (mine.isEmpty()) return
         val byKey = mine.associate { entry -> entry.split('\t').let { it[1] to it.last() } }
         val matches = customize.observe(pid, MediaType.LIVE).first().epgMatches
-        val withProgrammes = guideCandidates().all().filter { it.hasProgrammes }
-            .mapTo(HashSet()) { it.epgChannelId.trim().lowercase() }
-        val outdated = channelDao.allForSources(playlistIds, MAX_RELINK_SCAN).mapNotNull { ch ->
+        val withProgrammes = lists.filled()
+        val outdated = lists.channels().mapNotNull { ch ->
             val key = CustomizeKeys.channel(ch)
             val linked = byKey[key] ?: return@mapNotNull null
             val own = ch.epgChannelId?.trim()?.lowercase().orEmpty()
@@ -249,13 +300,13 @@ class GuideAutoLink(
      * time zone stayed over the playlist's own id for ever. Every link on a channel whose own id has programmes
      * is taken off, and kept aside.
      */
-    private suspend fun clearOldLinks(pid: Long, playlistIds: List<Long>) {
+    private suspend fun clearOldLinks(lists: Lists) {
+        val pid = lists.pid
         if (pid.toString() in settings.clearedGuideProfiles()) return
-        val withProgrammes = guideCandidates().all().filter { it.hasProgrammes }
-            .mapTo(HashSet()) { it.epgChannelId.trim().lowercase() }
+        val withProgrammes = lists.filled()
         if (withProgrammes.isEmpty()) return // nothing downloaded yet: try again later
         val matches = customize.observe(pid, MediaType.LIVE).first().epgMatches
-        val channels = channelDao.allForSources(playlistIds, MAX_RELINK_SCAN)
+        val channels = lists.channels()
         if (channels.isEmpty()) return
         val over = linksOverOwnId(
             channels.map { CustomizeKeys.channel(it) to it.epgChannelId },

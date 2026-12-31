@@ -108,7 +108,10 @@ val dataModule = module {
         }
     }
     // settings, sourceDao, customize, channelDao, epgDao, epgRepository, profileDao, epgSources, spare, categoryDao
-    single { tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single {
+        val missed = tv.own.owntv.core.epg.MissedNames(java.io.File(androidContext().filesDir, "names-without-guide"))
+        tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), missed)
+    }
     single { tv.own.owntv.core.epg.EpgSourceStore(androidContext()) }
     // The screen layout an AI assistant set through MCP (empty = the standard look).
     single { tv.own.owntv.core.uispec.UiSpecStore(androidContext()) }
@@ -349,6 +352,7 @@ val dataModule = module {
             sourceDao = get(),
             stalkerEpg = get(),
             epgSources = get(),
+            viewerFirst = get(),
         )
     }
     // seriesDao, sourceDao, xtreamClient, userDataResolver, stalkerClient, stalkerAuthManager
@@ -367,6 +371,8 @@ val dataModule = module {
     // What the user is actually watching. Separate from the register above on purpose — see the
     // class doc: that one is the connection budget, this one is a playback signal.
     single { tv.own.owntv.core.live.WatchSession() }
+    // Holds the automatic refreshes back while the app opens and while something plays.
+    single { tv.own.owntv.core.live.ViewerFirst(get(), tv.own.owntv.core.live.StoredWaits(androidContext())) }
     // Files an earlier version saved. createdAtStart: what it left running has to be put away even when the
     // Recordings screen is never opened.
     single(createdAtStart = true) { EarlierDownloads(androidContext(), get()) }
@@ -431,10 +437,10 @@ val dataModule = module {
     single { CatalogSyncScheduler(androidContext()) }
     single { EpgSyncScheduler(androidContext()) }
     // settings, sourceRepository, profileDao, catalogSyncScheduler, epgSyncScheduler, epgSourceStore,
-    // epgDao, importFinalizer, vodResort — the Auto refresh settings, run by both apps on start and resume.
+    // epgDao, importFinalizer, vodResort, guideAutoLink, viewerFirst — the Auto refresh settings, run by both apps on start and resume.
     single {
         val app = androidContext()
-        tv.own.owntv.core.sync.AutoRefresh(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) {
+        tv.own.owntv.core.sync.AutoRefresh(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) {
             app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
         }
     }

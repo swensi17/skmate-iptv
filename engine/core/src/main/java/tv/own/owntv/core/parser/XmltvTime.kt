@@ -47,6 +47,47 @@ fun parseXmltvTime(raw: String?): Long {
         offsetSecs = (offHours * 3600L + offMinutes * 60L) * (if (t[14] == '-') -1 else 1)
     }
 
+    return epochMs(year, month, day, hour, minute, second, offsetSecs)
+}
+
+/** The same for the characters [from] until [to]: the way feeds write a time is read in place, making no strings. */
+internal fun parseXmltvTime(chars: CharArray, from: Int, to: Int): Long {
+    val length = to - from
+    val offsetAt = from + if (length == SPACED) DIGITS + 1 else DIGITS
+    val usual = length == DIGITS || length == DIGITS + OFFSET || (length == SPACED && chars[from + DIGITS] == ' ')
+    fun number(at: Int, count: Int): Int {
+        var value = 0
+        for (i in at until at + count) {
+            val digit = chars[i] - '0'
+            if (digit !in 0..9) return -1
+            value = value * 10 + digit
+        }
+        return value
+    }
+    if (usual) {
+        val signed = length > DIGITS
+        val sign = if (!signed) 0 else if (chars[offsetAt] == '+') 1 else if (chars[offsetAt] == '-') -1 else null
+        val year = number(from, 4)
+        val month = number(from + 4, 2)
+        val day = number(from + 6, 2)
+        val hour = number(from + 8, 2)
+        val minute = number(from + 10, 2)
+        val second = number(from + 12, 2)
+        val offHours = if (signed) number(offsetAt + 1, 2) else 0
+        val offMinutes = if (signed) number(offsetAt + 3, 2) else 0
+        if (sign != null && (year or month or day or hour or minute or second or offHours or offMinutes) >= 0) {
+            return epochMs(year, month, day, hour, minute, second, sign * (offHours * 3600L + offMinutes * 60L))
+        }
+    }
+    return parseXmltvTime(String(chars, from, length))
+}
+
+private const val DIGITS = 14
+private const val OFFSET = 5
+private const val SPACED = DIGITS + 1 + OFFSET
+
+@Suppress("LongParameterList")
+private fun epochMs(year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int, offsetSecs: Long): Long {
     // Lenient month rollover, as SimpleDateFormat did: month 13 of 2026 is month 1 of 2027.
     val monthIndex = month - 1
     val civilYear = year + Math.floorDiv(monthIndex, 12)

@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import tv.own.owntv.core.CorePerf
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.entity.EpgChannelName
+import tv.own.owntv.core.live.workDispatcher
 
 /**
  * One guide channel the user can be offered: what the "Match EPG" picker lists, and what auto-match
@@ -68,7 +69,7 @@ class GuideCandidates(
      * that is measured, not assumed — see the
      * `guide_candidates` line.
      */
-    suspend fun all(limit: Int = MAX_CANDIDATES): List<GuideCandidate> = withContext(Dispatchers.IO) {
+    suspend fun all(limit: Int = MAX_CANDIDATES): List<GuideCandidate> = withContext(workDispatcher(Dispatchers.IO)) {
         val startedAt = SystemClock.elapsedRealtime()
         val named = epgDao.guideChannelNames(limit)
         val withProgrammes = epgDao.guideProgrammeChannelIds(System.currentTimeMillis(), limit)

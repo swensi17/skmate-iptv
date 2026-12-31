@@ -13,6 +13,7 @@ import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.live.workDispatcher
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.parser.M3uParser
@@ -89,7 +90,7 @@ class SyncManager(
          */
         forcePrune: Boolean = false,
     ): Pair<SyncResult, SyncRunStats> =
-        withContext(Dispatchers.IO) {
+        withContext(workDispatcher(Dispatchers.IO)) {
             val syncStartedAt = SystemClock.elapsedRealtime()
             val stats = SyncStatsCollector(source.id).apply { this.forcePrune = forcePrune }
             // Single derivation: request ∩ enabledScope, then type-constrained (replaces the old
@@ -132,9 +133,10 @@ class SyncManager(
                     // into a half-indexed table while the first restored it). That is now closed inside
                     // BulkInsertHelper itself — a joining sync registers as a writer and index restore
                     // waits for the last writer — so sources fetch/parse/insert fully in parallel here.
+                    var unchanged = false
                     when (source.type) {
                         SourceType.XTREAM -> xtreamSyncer.sync(source, progress, stats, effective)
-                        SourceType.M3U -> m3uSyncer.sync(source, progress, stats)
+                        SourceType.M3U -> unchanged = !m3uSyncer.sync(source, progress, stats)
                         SourceType.LOCAL_BACKUP -> Unit
                         SourceType.STALKER -> stalkerSyncer.sync(source, progress, stats, effective)
                     }
@@ -161,6 +163,7 @@ class SyncManager(
                         warnings = stats.warnings(),
                         categoriesAdded = stats.processedCounts[SyncSupport.CATEGORIES_ADDED_KEY] ?: 0,
                         categoriesRemoved = stats.processedCounts[SyncSupport.CATEGORIES_REMOVED_KEY] ?: 0,
+                        unchanged = unchanged,
                     )
                 }
             } catch (c: CancellationException) {

@@ -10,6 +10,7 @@ import androidx.work.workDataOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import tv.own.owntv.core.sync.AutoRefresh
 
 class EpgSyncScheduler(private val context: Context) {
 
@@ -29,6 +30,7 @@ class EpgSyncScheduler(private val context: Context) {
             )
             .addTag(TAG_EPG_SYNC)
             .addTag("epg-source-$sourceId")
+            .apply { if (reason == AutoRefresh.REASON) addTag(TAG_AUTOMATIC) }
             .build()
 
         WorkManager.getInstance(context)
@@ -43,7 +45,7 @@ class EpgSyncScheduler(private val context: Context) {
         WorkManager.getInstance(context)
             .getWorkInfosForUniqueWorkFlow(workName(sourceId))
             .map { infos ->
-                val active = infos.firstOrNull { !it.state.isFinished }
+                val active = infos.firstOrNull { !it.state.isFinished && showsAsSyncing(it.tags, it.progress.keyValueMap.isEmpty()) }
                 if (active == null) {
                     EpgSyncState.Idle
                 } else {
@@ -72,6 +74,23 @@ class EpgSyncScheduler(private val context: Context) {
         fun workName(sourceId: Long) = "epg-sync-source-$sourceId"
     }
 }
+
+/** Marks a refresh nobody asked for, see [showsAsSyncing]. */
+internal const val TAG_AUTOMATIC = "automatic-refresh"
+
+/** An automatic refresh waits minutes for its turn: it is on the screen once it reports something, not before. */
+internal fun showsAsSyncing(tags: Set<String>, noProgress: Boolean): Boolean = TAG_AUTOMATIC !in tags || !noProgress
+
+/**
+ * How a refresh the user asked for joins the unfinished [jobs] of its source (their tags, and whether nothing was
+ * reported yet): it takes the place of an automatic one that only waits, a running one carries on.
+ */
+internal fun policyWhenAsked(jobs: List<Pair<Set<String>, Boolean>>): ExistingWorkPolicy =
+    if (jobs.any { (tags, noProgress) -> !showsAsSyncing(tags, noProgress) }) {
+        ExistingWorkPolicy.REPLACE
+    } else {
+        ExistingWorkPolicy.KEEP
+    }
 
 sealed interface EpgSyncState {
     data object Idle : EpgSyncState

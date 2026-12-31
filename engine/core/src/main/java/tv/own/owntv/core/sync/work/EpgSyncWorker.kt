@@ -8,9 +8,12 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import androidx.work.ForegroundInfo
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import tv.own.owntv.core.epg.EpgBackoff
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.i18n.LocaleStore
+import tv.own.owntv.core.live.Turn
+import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.repository.EpgRepository
@@ -26,7 +29,7 @@ class EpgSyncWorker(
     private val activityTracker: EpgActivityTracker,
     private val recordings: tv.own.owntv.core.recording.RecordingManager,
     private val localeStore: LocaleStore,
-    private val watchSession: tv.own.owntv.core.live.WatchSession,
+    private val viewerFirst: tv.own.owntv.core.live.ViewerFirst,
     private val autoLink: tv.own.owntv.core.epg.GuideAutoLink,
 ) : CoroutineWorker(context, params) {
 
@@ -60,14 +63,19 @@ class EpgSyncWorker(
             return Result.failure()
         }
 
-        // An automatic refresh never runs under a film or channel: it waits until playback stops
-        // (WorkManager restarts it later if the wait outlives the job's time limit).
-        if (reason == tv.own.owntv.core.sync.AutoRefresh.REASON && watchSession.watching.value.isNotEmpty()) {
-            Log.i(TAG, "auto refresh waiting for playback to stop sourceId=$sourceId")
-            watchSession.awaitIdle()
+        // An automatic refresh lets the app open and playback end first; every wait has its limit.
+        val automatic = reason == tv.own.owntv.core.sync.AutoRefresh.REASON
+        val turn = if (automatic) {
+            viewerFirst.awaitTurn(EpgSyncScheduler.workName(sourceId), triedAt(source.lastSyncAt, source.lastError), runAttemptCount)
+        } else {
+            Turn(failures = runAttemptCount)
+        }
+        if (turn == null) {
+            Log.i(TAG, "auto refresh puts itself off sourceId=$sourceId")
+            return Result.retry()
         }
         val baseProgrammes = inputData.getInt(KEY_BASE_PROGRAMMES, 0)
-        val progress = ProgressPublisher(baseProgrammes, source.id, source.name) { channels, programmes ->
+        val progress = ProgressPublisher(baseProgrammes, source.id, source.name, calm = automatic) { channels, programmes ->
             activityTracker.progress(source.id, channels, programmes)
         }
         val startedAt = SystemClock.elapsedRealtime()
@@ -80,9 +88,10 @@ class EpgSyncWorker(
             .onFailure { Log.i(TAG, "EPG sync stays in the background: ${it.message}") }
 
         try {
-            val automatic = reason == tv.own.owntv.core.sync.AutoRefresh.REASON
-            val programmes = epgRepository.refreshUrl(source.id, source.url, source.userAgent, automatic) { channels, count ->
-                progress.publish(channels, count)
+            val programmes = withContext(turn.pauses) {
+                epgRepository.refreshUrl(source.id, source.url, source.userAgent, automatic) { channels, count ->
+                    progress.publish(channels, count)
+                }
             }
             progress.flush()
             store.setSynced(source.id, System.currentTimeMillis(), null)
@@ -91,7 +100,10 @@ class EpgSyncWorker(
             // every showing" becomes actual timers. Best-effort: a rule that could not be
             // applied is re-applied on the next refresh, and it must never fail the EPG sync.
             // Channels without a tvg-id get this guide by name now (GuideAutoLink); never fails the sync.
-            autoLink.run()
+            withContext(turn.pauses) {
+                yieldToViewer()
+                if (!epgRepository.cameUnchanged(source.id)) autoLink.run(force = false, guideCame = true)
+            }
             runCatching { recordings.applyRules() }
                 .onFailure { Log.w(TAG, "series rules not applied after EPG sync: ${it.message}") }
             Log.i(
@@ -120,7 +132,7 @@ class EpgSyncWorker(
             store.markError(source.id, rawMessage)
             // Transient network trouble → WorkManager retry with backoff instead of staying stale
             // until the next scheduled window. Permanent errors (bad URL, malformed XML) stay terminal.
-            return if (shouldRetryEpgSync(e, online, runAttemptCount)) {
+            return if (shouldRetryEpgSync(e, online, turn.failures)) {
                 Log.w(TAG, "EPG sync failed transiently sourceId=${source.id} reason=$reason attempt=$runAttemptCount — will retry", e)
                 Result.retry()
             } else {
@@ -137,8 +149,12 @@ class EpgSyncWorker(
         private val baseProgrammes: Int,
         private val sourceId: Long,
         private val sourceName: String?,
+        /** Nobody waits for this refresh: each report is a write to disk and a redrawn notification. */
+        calm: Boolean = false,
         private val onEmit: (channels: Int, programmes: Int) -> Unit,
     ) {
+        private val interval = PROGRESS_MIN_INTERVAL_MS * if (calm) CALM_FACTOR else 1
+        private val notificationInterval = NOTIFICATION_INTERVAL_MS * if (calm) CALM_FACTOR else 1
         private var lastEmitAtMs = 0L
         private var lastChannels = -1
         private var lastProgrammes = -1
@@ -163,7 +179,7 @@ class EpgSyncWorker(
             pendingProgrammes = programmes
             hasPending = true
             val now = SystemClock.elapsedRealtime()
-            if (lastEmitAtMs == 0L || (now - lastEmitAtMs >= PROGRESS_MIN_INTERVAL_MS && shouldEmit())) {
+            if (lastEmitAtMs == 0L || (now - lastEmitAtMs >= interval && shouldEmit())) {
                 emit(now)
             }
         }
@@ -195,7 +211,7 @@ class EpgSyncWorker(
             // And to the ongoing notification, far more slowly — it is read by a person, and
             // rebuilding it at the parser's rate is work for nothing. Async and swallowed: the
             // service is already running by now, and a refused update must not end the sync.
-            if (now - lastNotifiedAtMs >= NOTIFICATION_INTERVAL_MS) {
+            if (now - lastNotifiedAtMs >= notificationInterval) {
                 lastNotifiedAtMs = now
                 runCatching { setForegroundAsync(foregroundInfo(programmes)) }
             }
@@ -212,6 +228,13 @@ class EpgSyncWorker(
         /** The user asked for this one: a single request even during a pause. */
         private val USER_REASONS = setOf("manual_resync", "add", "update", "mcp_refresh", "mcp_add", "mcp_update")
         private const val PROGRESS_MIN_INTERVAL_MS = 750L
+        private const val CALM_FACTOR = 5
+
+        /**
+         * Null only for a guide never tried, which is not put off. One that was read and had none of the channels has no
+         * time of success either, and reading it again under the first screen took twenty seconds of a core.
+         */
+        internal fun triedAt(lastSyncAt: Long?, lastError: String?): Long? = lastSyncAt ?: lastError?.let { 0L }
 
         /** How often the notification is redrawn while a guide loads. */
         private const val NOTIFICATION_INTERVAL_MS = 2_000L
@@ -241,11 +264,11 @@ internal const val MAX_EPG_RETRY_ATTEMPTS = 3
  * Anything genuinely broken mid-flight (a dropped connection, a truncated download) still arrives
  * as itself and is still retried.
  */
-internal fun shouldRetryEpgSync(error: Throwable, online: Boolean, runAttemptCount: Int): Boolean {
+internal fun shouldRetryEpgSync(error: Throwable, online: Boolean, failures: Int): Boolean {
     val definitive = error is tv.own.owntv.core.stalker.StalkerEpgLoader.PortalHasNoGuideException ||
         error is tv.own.owntv.core.repository.EpgRepository.NoProgrammesInWindowException ||
         error is tv.own.owntv.core.repository.EpgRepository.PortalGuideSourceGoneException
     if (definitive) return false
     val transient = error is java.io.IOException || isTransientSyncError(error.message, online)
-    return transient && runAttemptCount < MAX_EPG_RETRY_ATTEMPTS
+    return transient && failures < MAX_EPG_RETRY_ATTEMPTS
 }

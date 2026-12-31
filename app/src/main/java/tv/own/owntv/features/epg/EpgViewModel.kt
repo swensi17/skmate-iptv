@@ -323,6 +323,9 @@ class EpgViewModel(
     /** The row prefetch in flight. One at a time — see [prefetchAfter]. */
     private var prefetchJob: kotlinx.coroutines.Job? = null
 
+    /** The channel list was asked for: until the guide is opened nothing needs it. */
+    @Volatile private var listed = false
+
     /** The load in flight, so the next one can cancel it instead of racing it. */
     private var loadJob: kotlinx.coroutines.Job? = null
     private val loadMutex = kotlinx.coroutines.sync.Mutex()
@@ -408,25 +411,25 @@ class EpgViewModel(
             .drop(1)
             .debounce(300)
             .distinctUntilChanged()
-            .onEach { load() }
+            .onEach { reload() }
             .launchIn(viewModelScope)
         // Reload the guide when its own sort, or (for the LIVE_TV mode) the Live sort, changes.
         // drop(1): the screen triggers the initial load itself.
         settings.sortGuide
             .drop(1)
             .distinctUntilChanged()
-            .onEach { load() }
+            .onEach { reload() }
             .launchIn(viewModelScope)
         settings.guideShowEmpty
             .drop(1)
             .distinctUntilChanged()
-            .onEach { load() }
+            .onEach { reload() }
             .launchIn(viewModelScope)
         // Reload when the category filter changes (#8).
         _categoryFilter
             .drop(1)
             .distinctUntilChanged()
-            .onEach { load() }
+            .onEach { reload() }
             .launchIn(viewModelScope)
         // Reload the guide when the active-playlist filter (Settings "Default" / Browse picker) changes,
         // so the grid narrows to the chosen playlist's channels (or back to all). drop(1): initial load
@@ -436,7 +439,7 @@ class EpgViewModel(
             .distinctUntilChanged()
             .onEach {
                 keepFilterOnScreen()
-                load()
+                reload()
             }
             .launchIn(viewModelScope)
         // Reload when the guide's own data changes underneath an open screen — a feed added,
@@ -463,7 +466,7 @@ class EpgViewModel(
             // The first value is the guide as it already stands — unless a sync was running when the
             // screen opened, in which case the first value is that sync's result and must be loaded.
             .drop(if (epgActivity.active.value.isEmpty()) 1 else 0)
-            .onEach { load() }
+            .onEach { reload() }
             .launchIn(viewModelScope)
     }
 
@@ -899,12 +902,39 @@ class EpgViewModel(
      * a race between six stale ones, and the mutex closes the gap while a cancelled load unwinds.
      */
     fun load() {
+        listed = true
         val previous = loadJob
         loadJob = viewModelScope.launch {
             previous?.cancelAndJoin()
             loadMutex.withLock { runLoad() }
         }
     }
+
+    /** The guide's data or order changed: the list is read again if there is one, else only the time it covers. */
+    private fun reload() {
+        if (listed) load() else loadWindow()
+    }
+
+    /**
+     * The time the guide covers, all that one channel's programmes need ([programmesFor]). The channel list is read
+     * when the guide opens: before that it was read, sorted and kept at every start for nobody.
+     */
+    fun loadWindow() {
+        viewModelScope.launch {
+            val pid = currentProfileId()
+            val playlistIds = pid?.let { activeSourceIds(settings, sourceDao, it, MediaType.LIVE) }.orEmpty()
+            val window = windowFor(playlistIds, System.currentTimeMillis())
+            // The guide opened meanwhile sets its own.
+            if (!listed) _state.value = _state.value.copy(windowStart = window.start, windowEnd = window.end)
+            dropRows()
+        }
+    }
+
+    private suspend fun windowFor(playlistIds: List<Long>, now: Long) = GuideWindow.at(
+        now,
+        catchupDays = if (playlistIds.isEmpty()) 0 else channelDao.maxCatchupDays(playlistIds),
+        daysAhead = settings.guideDaysToKeep.first(),
+    )
 
     /** The group chosen in the guide belongs to one playlist: with another one chosen it left the guide empty. */
     private suspend fun keepFilterOnScreen() {
@@ -955,18 +985,8 @@ class EpgViewModel(
         }
 
         val now = System.currentTimeMillis()
-        val nowAligned = now - (now % HALF_HOUR_MS) // align to the half hour
-        // Always retain two recent hours so the centered "now" marker has programmes on its left.
-        // Catch-up channels can extend the same window farther back to their archive limit.
-        val maxCatchupDays = channelDao.maxCatchupDays(playlistIds)
-        val catchupLookbackMs = if (maxCatchupDays > 0)
-            minOf(maxCatchupDays * DAY_MS, CATCHUP_LOOKBACK_CAP_MS) else 0L
-        val lookbackMs = maxOf(GUIDE_VISIBLE_PAST_MS, catchupLookbackMs)
-        val windowStart = nowAligned - lookbackMs
-        // How far the grid can scroll forward is the SAME value that decides how much is stored.
-        // Storing a week and only letting the user reach tomorrow would be half a feature — and the
-        // 48-hour horizon this replaced is the reason the guide appeared to "run dry" at all.
-        val windowEnd = nowAligned + settings.guideDaysToKeep.first() * DAY_MS
+        val (windowStart, windowEnd) = windowFor(playlistIds, now)
+        val lookbackMs = now - windowStart
 
         // Respect customizations: hidden channels stay out of the guide, renames show.
         val cust = customize.observe(pid, MediaType.LIVE).first()
@@ -1164,8 +1184,6 @@ class EpgViewModel(
         // longest observed gap with room to spare; a background refresh showing up ten seconds after
         // it settles is not something anyone is waiting on.
         private const val GUIDE_DATA_SETTLE_MS = 10_000L
-        private const val HALF_HOUR_MS = 30L * 60 * 1000
-        private const val GUIDE_VISIBLE_PAST_MS = 2L * 60 * 60 * 1000
         // How many guide rows to keep read. A screen shows ~8; this is generous enough that scrolling
         // back never re-reads, and small enough that the grid's memory does not grow with the
         // catalogue. ~100 programmes a row, so a few megabytes at the cap.
@@ -1174,8 +1192,6 @@ class EpgViewModel(
         // measure before making it two screens; do not raise it on a hunch.
         private const val PREFETCH_AHEAD = 10
         private const val DAY_MS = 24L * 60 * 60 * 1000
-        // How far back the Guide may extend for catch-up (must stay within EpgRepository's retention).
-        private const val CATCHUP_LOOKBACK_CAP_MS = 7L * 24 * 60 * 60 * 1000
         // Generous safety bound only (rows load lazily, so this is about the channel list itself).
         private const val MAX_CHANNELS = 20_000
         // Cap the candidate set the bulk matcher scans against (keeps the O(channels×candidates) scan bounded).

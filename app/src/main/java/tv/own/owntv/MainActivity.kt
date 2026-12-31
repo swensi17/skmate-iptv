@@ -81,6 +81,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
         tv.own.owntv.ui.theme.MotionPrefs.onInput()
+        viewerFirst.touched()
         return tv.own.owntv.features.touch.TouchNav.takes(event) || super.dispatchTouchEvent(event)
     }
 
@@ -89,6 +90,7 @@ open class MainActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         tv.own.owntv.ui.theme.MotionPrefs.onInput()
         if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
+        viewerFirst.touched()
         tv.own.owntv.features.touch.TouchNav.onKey(event)
         // Back held down (about a second of key repeats) closes the app outright, in every layout; onStop then
         // stops every engine, so nothing plays on behind the launcher. The Lite version opens its settings then,
@@ -269,6 +271,7 @@ open class MainActivity : ComponentActivity() {
     private val away: tv.own.owntv.features.mobile.away.AwaySound by inject()
     private val settings: tv.own.owntv.core.settings.SettingsRepository by inject()
     private val syncs: tv.own.owntv.core.sync.SyncActivityTracker by inject()
+    private val viewerFirst: tv.own.owntv.core.live.ViewerFirst by inject()
 
     // Activity-scoped: the same instance Compose retrieves via koinViewModel() inside setContent.
     private val shellViewModel: ShellViewModel by viewModel()

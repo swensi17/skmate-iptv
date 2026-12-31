@@ -12,6 +12,7 @@ import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.live.workDispatcher
 
 /** Per-type counts after a playlist import, for the success breakdown. */
 data class SyncCounts(val channels: Int, val movies: Int, val series: Int, val epg: Int = 0)
@@ -134,7 +135,7 @@ class ImportFinalizer(
      * choosing them instead of reverting to a full-table sort. Mirrors `EpgRepository.ensureEpgIndexes`.
      * Called inline for normal re-syncs and from the deferred background worker for first-ever imports.
      */
-    suspend fun ensureContentIndexes() = withContext(Dispatchers.IO) {
+    suspend fun ensureContentIndexes() = withContext(workDispatcher(Dispatchers.IO)) {
         val startedAt = SystemClock.elapsedRealtime()
         Log.i(TAG, "ensureContentIndexes start")
         runCatching {

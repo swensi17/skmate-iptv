@@ -8,8 +8,11 @@ import androidx.work.Data
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
+import tv.own.owntv.core.live.Turn
+import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.util.isTransientSyncError
 import tv.own.owntv.core.repository.SourceRepository
@@ -31,7 +34,7 @@ class CatalogSyncWorker(
     private val connectivity: ConnectivityObserver,
     private val epgRepository: tv.own.owntv.core.repository.EpgRepository,
     private val settings: SettingsRepository,
-    private val watchSession: tv.own.owntv.core.live.WatchSession,
+    private val viewerFirst: tv.own.owntv.core.live.ViewerFirst,
     private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink,
 ) : CoroutineWorker(context, params) {
 
@@ -59,12 +62,17 @@ class CatalogSyncWorker(
             Log.w(TAG, "Source $sourceId not found — skipping ($reason)")
             return Result.failure()
         }
-        // An automatic refresh never runs under a film or channel: it waits until playback stops
-        // (WorkManager restarts it later if the wait outlives the job's time limit).
-        if (reason == tv.own.owntv.core.sync.AutoRefresh.REASON && watchSession.watching.value.isNotEmpty()) {
-            Log.i(TAG, "auto refresh waiting for playback to stop sourceId=$sourceId")
-            watchSession.awaitIdle()
-            // Hours may have passed: the playlist could have been edited, synced by hand or deleted.
+        // An automatic refresh lets the app open and playback end first; every wait has its limit.
+        val automatic = reason == tv.own.owntv.core.sync.AutoRefresh.REASON
+        var turn = Turn(failures = runAttemptCount)
+        if (automatic) {
+            val came = viewerFirst.awaitTurn(CatalogSyncScheduler.workName(sourceId), source.lastSyncAt, runAttemptCount)
+            if (came == null) {
+                Log.i(TAG, "auto refresh puts itself off sourceId=$sourceId")
+                return Result.retry()
+            }
+            turn = came
+            // Minutes may have passed: the playlist could have been edited, synced by hand or deleted.
             source = sourceRepository.getById(sourceId) ?: return Result.failure()
         }
 
@@ -85,9 +93,11 @@ class CatalogSyncWorker(
         }
 
         val syncStartedAt = SystemClock.elapsedRealtime()
-        val result = sourceRepository.sync(source, onProgress = { stage ->
-            progressPublisher.publish(stage)
-        }, contentTypes = contentTypes, forcePrune = forcePrune)
+        val result = withContext(turn.pauses) {
+            sourceRepository.sync(source, onProgress = { stage ->
+                progressPublisher.publish(stage)
+            }, contentTypes = contentTypes, forcePrune = forcePrune)
+        }
         progressPublisher.flush()
         Log.i(TAG, "SourceRepository.sync finished sourceId=${source.id} result=${result.name()} ms=${SystemClock.elapsedRealtime() - syncStartedAt}")
 
@@ -103,7 +113,7 @@ class CatalogSyncWorker(
                 }
                 val finalizeStartedAt = SystemClock.elapsedRealtime()
                 val deferIndexes = source.lastSyncAt == null
-                runCatching { importFinalizer.finalize(source, deferIndexes = deferIndexes) }
+                runCatching { importFinalizer.finalize(source, deferIndexes = deferIndexes || result.unchanged) }
                     .onSuccess { Log.i(TAG, "Import finalizer sourceId=${source.id} counts=$it ms=${SystemClock.elapsedRealtime() - finalizeStartedAt}") }
                     .onFailure { Log.w(TAG, "Import finalizer failed sourceId=${source.id} ms=${SystemClock.elapsedRealtime() - finalizeStartedAt}", it) }
                 if (deferIndexes) {
@@ -113,12 +123,18 @@ class CatalogSyncWorker(
                 // so channels this pass just added have no programmes. Repair them from the cached
                 // feed (no network). A no-op for the usual case where nothing new appeared.
                 val gapFillStartedAt = SystemClock.elapsedRealtime()
-                runCatching { epgRepository.fillGuideGapsForSource(source.id) }
+                // The same channels as before have no new gaps and no new names.
+                runCatching {
+                    withContext(turn.pauses) {
+                        yieldToViewer()
+                        if (result.unchanged) 0 else epgRepository.fillGuideGapsForSource(source.id)
+                    }
+                }
                     .onSuccess { if (it > 0) Log.i(TAG, "Guide gap fill sourceId=${source.id} channels=$it ms=${SystemClock.elapsedRealtime() - gapFillStartedAt}") }
                     .onFailure { Log.w(TAG, "Guide gap fill failed sourceId=${source.id}", it) }
                 // New channels without a guide id of their own are matched by name now, not at the next start:
                 // until then they showed no programme, or the old links no longer fitted the refreshed list.
-                guideAutoLink.run(force = false)
+                if (!result.unchanged) withContext(turn.pauses) { guideAutoLink.run(force = false) }
                 sourceDao.profileIdsForSource(source.id).forEach { profileId ->
                     val launcherStartedAt = SystemClock.elapsedRealtime()
                     runCatching { launcherIntegrationRepository.refreshProfile(profileId) }
@@ -159,7 +175,7 @@ class CatalogSyncWorker(
             is SyncResult.Failed -> {
                 // A network blip / server 5xx shouldn't leave the catalog stale until the next
                 // scheduled window — ask WorkManager to retry with backoff. Auth/URL failures stay terminal.
-                if (isTransientSyncError(result.message, connectivity.isOnlineNow()) && runAttemptCount < MAX_RETRY_ATTEMPTS) {
+                if (isTransientSyncError(result.message, connectivity.isOnlineNow()) && turn.failures < MAX_RETRY_ATTEMPTS) {
                     Log.w(TAG, "Sync failed transiently for source ${source.id} attempt=$runAttemptCount — will retry: ${result.message}")
                     Result.retry()
                 } else {

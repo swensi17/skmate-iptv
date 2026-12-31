@@ -20,9 +20,12 @@ class SpareGuide(
 
     fun isSpare(source: EpgSource): Boolean = GuideKey.of(source.url) in keys
 
+    /** A weak device never downloads it by itself: nothing to count the empty channels for. */
+    fun mayAsk(): Boolean = !PlayerBudget.of(context).lowSpec
+
     /** Asks for the download when [wanted]. It runs in the background: what the other guides gave is already shown. */
     suspend fun request(wanted: Boolean) {
-        if (!wanted || PlayerBudget.of(context).lowSpec) return
+        if (!wanted || !mayAsk()) return
         val now = System.currentTimeMillis()
         for (guide in sources.getAll().filter { isSpare(it) && isDue(it.lastSyncAt, now) }) {
             Log.i(TAG, "many channels have no programme: asking for '${guide.name}'")

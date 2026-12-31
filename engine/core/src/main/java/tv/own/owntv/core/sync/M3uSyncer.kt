@@ -21,6 +21,8 @@ import tv.own.owntv.core.database.entity.SeasonEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.computeContentHash
+import tv.own.owntv.core.live.isGivingWay
+import tv.own.owntv.core.live.yieldToViewer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.drm.DrmConfig
@@ -28,6 +30,10 @@ import tv.own.owntv.core.player.ManifestType
 import tv.own.owntv.core.network.StreamHeaders
 import tv.own.owntv.core.parser.HeaderSuffix
 import tv.own.owntv.core.parser.M3uParser
+import tv.own.owntv.core.repository.FeedMarks
+import tv.own.owntv.core.repository.GuideFetch
+import tv.own.owntv.core.repository.SummedStream
+import tv.own.owntv.core.repository.drain
 
 /**
  * The M3U import flow (split out of SyncManager). M3U playlists carry
@@ -57,8 +63,12 @@ internal class M3uSyncer(
     private val channelAdapter get() = support.channelAdapter
     private val movieAdapter get() = support.movieAdapter
     private val localFile = LocalPlaylistFile(context)
+    private val playlistFile = PlaylistFile(GuideFetch(http), StoredPlaylistNotes(context), context.cacheDir) {
+        channelDao.countForSourceOnce(it) + movieDao.countForSourceOnce(it) + seriesDao.countForSourceOnce(it)
+    }
 
-    suspend fun sync(s: SourceEntity, progress: SyncCounters, stats: SyncStatsCollector) {
+    /** False when an automatic refresh found the very file that is stored, and touched nothing. */
+    suspend fun sync(s: SourceEntity, progress: SyncCounters, stats: SyncStatsCollector): Boolean {
         val channelsStart = System.currentTimeMillis()
         val elapsedStart = SystemClock.elapsedRealtime()
         val ctx = currentCoroutineContext()
@@ -71,6 +81,19 @@ internal class M3uSyncer(
         val localBytes = if (isLocal) localFile.size(s.url) else null
         Log.i(TAG, "M3U phase start sourceId=${s.id} local=$isLocal fresh=$freshSource bytesTotal=${localBytes ?: -1}")
         progress.update(SyncPhase.LIVE, 0)
+        val address = HeaderSuffix.split(s.url)
+        // Nobody waits for an automatic refresh, so its file comes whole first and is compared with the last one.
+        val fetched = if (isGivingWay() && !isLocal && !freshSource && !stats.forcePrune) {
+            playlistFile.changed(s, address.url, address.headers, M3U_DOWNLOAD_ATTEMPTS, channelsStart) ?: run {
+                progress.update(SyncPhase.LIVE, channelDao.countForSourceOnce(s.id))
+                Log.i(TAG, "M3U file unchanged sourceId=${s.id} ms=${SystemClock.elapsedRealtime() - elapsedStart}")
+                return false
+            }
+        } else {
+            null
+        }
+        val marks = fetched?.marks ?: FeedMarks()
+        playlistFile.forget(s.id)
 
         var processed = 0
         var moviesProcessed = 0
@@ -321,6 +344,7 @@ internal class M3uSyncer(
              *  in [flushedShows] so later episodes append to it. */
             suspend fun flushSeries(final: Boolean = true) {
                 if (seriesAccumulator.isEmpty()) return
+                yieldToViewer()
                 flushCategories()
                 ctx.ensureActive()
                 val start = SystemClock.elapsedRealtime()
@@ -461,11 +485,24 @@ internal class M3uSyncer(
                     }
                 }
             }
+            // Reading five thousand entries before the first row is written is a second of a core by itself.
+            var read = 0
+            val inPortions: suspend (tv.own.owntv.core.parser.M3uEntry) -> Unit = { entry ->
+                if (++read % PORTION == 0) yieldToViewer()
+                onEntry(entry)
+            }
             val header = if (isLocal) {
-                localFile.open(s.url).use { input -> m3u.parse(input, onEntry) }
+                localFile.open(s.url).use { input -> m3u.parse(input, inPortions) }
+            } else if (fetched != null) {
+                playlistFile.read(s) { input -> m3u.parse(input, inPortions) }
             } else {
-                val address = HeaderSuffix.split(s.url)
-                http.get(address.url, s.userAgent, reportBytes, M3U_DOWNLOAD_ATTEMPTS, address.headers) { input -> m3u.parse(input, onEntry) }
+                http.get(address.url, s.userAgent, reportBytes, M3U_DOWNLOAD_ATTEMPTS, address.headers, marks::read) { input ->
+                    val summed = SummedStream(input)
+                    m3u.parse(summed, inPortions).also {
+                        summed.drain()
+                        marks.sum = summed.sum()
+                    }
+                }
             }
             // A login page or an error text answered with HTTP 200: nothing below may touch what is stored.
             if (!header.isPlaylist) throw NotAPlaylistException()
@@ -525,6 +562,7 @@ internal class M3uSyncer(
         }
         // Persist the playlist's EPG url (url-tvg) for the EPG engine if the source didn't have one.
         if (!header.urlTvg.isNullOrBlank()) sourceDao.adoptEpgUrl(s.id, header.urlTvg)
+        sourceDao.getById(s.id)?.let { playlistFile.note(it, marks, channelsStart) }
         progress.update(SyncPhase.LIVE, processed)
         if (moviesProcessed > 0) progress.update(SyncPhase.MOVIES, moviesProcessed)
         if (seriesProcessed > 0) progress.update(SyncPhase.SERIES, seriesProcessed)
@@ -533,6 +571,7 @@ internal class M3uSyncer(
         if (moviesProcessed > 0) stats.processedCounts["movies"] = moviesProcessed
         if (seriesProcessed > 0) stats.processedCounts["series"] = seriesProcessed
         Log.i(TAG, "M3U phase end sourceId=${s.id} processed=$processed movies=$moviesProcessed series=$seriesProcessed ms=${SystemClock.elapsedRealtime() - elapsedStart}")
+        return true
     }
 
     /** The address answered with something that is not a playlist. The message is a stable comparison key. */
@@ -578,6 +617,7 @@ internal class M3uSyncer(
 
     companion object {
         private const val TAG = SyncSupport.TAG
+        private const val PORTION = 500
 
         /** "S01E05" / "s1 e5" — the common episode marker in M3U series playlists. */
         /** Up to four digits each: a year as the season ("S2019E05") and long anime runs ("E1050"). */

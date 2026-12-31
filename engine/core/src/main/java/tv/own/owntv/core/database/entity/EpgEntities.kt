@@ -137,10 +137,28 @@ data class EpgHashProjection(
     val id: Long,
     val epgChannelId: String,
     val startMs: Long,
+    val stopMs: Long,
     val contentHash: Int,
 )
 
 // The details are part of the hash, so a feed that starts sending them (or the first sync after v47)
 // rewrites the rows instead of skipping them as unchanged.
-fun EpgProgrammeEntity.computeContentHash(): Int =
-    Objects.hash(title, description, stopMs, categories, year, rating, lengthMin, episode)
+fun EpgProgrammeEntity.computeContentHash(): Int = programmeContentHash(title, description, stopMs, details)
+
+/**
+ * The same number for a programme not made into a row yet: most of a guide is unchanged, and is compared by this alone.
+ * It is what `Objects.hash` of these values gives, since that is what the stored rows carry.
+ */
+fun programmeContentHash(title: String, description: String?, stopMs: Long, details: EpgDetails): Int {
+    var hash = 1
+    hash = HASH_STEP * hash + title.hashCode()
+    hash = HASH_STEP * hash + description.hashCode()
+    hash = HASH_STEP * hash + stopMs.hashCode()
+    hash = HASH_STEP * hash + details.categories.hashCode()
+    hash = HASH_STEP * hash + details.year.hashCode()
+    hash = HASH_STEP * hash + details.rating.hashCode()
+    hash = HASH_STEP * hash + details.lengthMin.hashCode()
+    return HASH_STEP * hash + details.episode.hashCode()
+}
+
+private const val HASH_STEP = 31
