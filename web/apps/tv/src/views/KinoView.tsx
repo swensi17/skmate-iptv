@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, isBack, Menu, MenuItem, runGate, useLayout, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, isBack, memoRow, Menu, MenuItem, runGate, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
 import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, bigStill, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
@@ -123,7 +123,11 @@ interface Shelf { id: string; name: string; of: KinoRow | KinoTiles | null }
 /** The shelf chosen before, or the first one when that row is empty now. */
 export const shelfOf = <T extends { id: string }>(all: readonly T[], id: string | null): T | null => all.find((x) => x.id === id) ?? all[0] ?? null;
 /** One row: its cards are made once it is near the window, and go when there are too many of them; its place stays as high as it was. */
-function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
+/*
+ * Drawn again only when it shows something else: a film opened over the library draws the whole screen, and with up to
+ * 32 rows made its page waited for some 300 cards to be gone through, both ways.
+ */
+const Row = memoRow(function Row(p: { row: KinoRow | KinoTiles; near: boolean; /** Of the words. */ lang: string; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
   const [whole, setWhole] = useState(p.near);
@@ -159,7 +163,7 @@ function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem
       </Strip></PictureTurnContext.Provider>
     </section>
   );
-}
+});
 
 function Choice(p: { title: string; options: Array<{ v: string | number | null; name: string }>; now: string | number | null; onPick: (v: string | number | null) => void; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -439,8 +443,8 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
                 </Strip>
               </section>
             ) : null}
-            {favs ? <Row row={favs} near onOpen={open} onTile={enter} onTube={enterTube} /> : null}
-            {rows.map((r, i) => <Row key={r.id} row={r} near={(stood.top > 0 ? stood.rows.indexOf(r.id) >= 0 : i < 2) || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} onTube={enterTube} />)}
+            {favs ? <Row row={favs} near lang={lang} onOpen={open} onTile={enter} onTube={enterTube} /> : null}
+            {rows.map((r, i) => <Row key={r.id} row={r} near={(stood.top > 0 ? stood.rows.indexOf(r.id) >= 0 : i < 2) || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} lang={lang} onOpen={open} onTile={enter} onTube={enterTube} />)}
           </>
         )}
     </div>

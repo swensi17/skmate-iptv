@@ -18,7 +18,8 @@ vi.mock("@skmate/ui", async (original) => ({
   focusFirst: (_: unknown, id?: string) => { focused.push([id, !!id && !!find(root, id)]); },
 }));
 vi.mock("./VodView", () => ({ Poster: () => null }));
-vi.mock("./RunName", () => ({ RunName: () => null }));
+const drawn = vi.hoisted(() => ({ n: 0 }));
+vi.mock("./RunName", () => ({ RunName: () => { drawn.n++; return null; } }));
 vi.mock("./EntryRow", () => ({ SearchEntry: () => null }));
 vi.mock("./gatedImage", () => ({ useGatedImage: () => ({ ready: false, failed: false, from: undefined, finish: () => undefined }) }));
 vi.mock("../state/whenNear", () => ({ whenNear: (_: unknown, __: unknown, ___: unknown, f: () => void) => { near.push(f); return () => undefined; }, whileNear: () => () => undefined }));
@@ -51,10 +52,10 @@ describe("the library under the remote", () => {
     for (const k of ["querySelector", "querySelectorAll", "closest", "getBoundingClientRect", "children"]) delete proto[k];
   });
 
-  const open = async () => {
+  const open = async (onOpen: (it: unknown) => void = () => undefined) => {
     const { KinoView } = await import("./KinoView");
     const none = () => undefined;
-    render(h(KinoView as never, { marked: () => false, anyMarked: false, own: null, lists: [], onSources: none, continued: [], onOpen: none, onContinue: none } as never), root as unknown as Element);
+    render(h(KinoView as never, { marked: () => false, anyMarked: false, own: null, lists: [], onSources: none, continued: [], onOpen, onContinue: none } as never), root as unknown as Element);
   };
 
   it("the page itself is moved by ▼ from row to row, and a held arrow holds the pictures back", async () => {
@@ -86,5 +87,20 @@ describe("the library under the remote", () => {
     await until(() => focused.length > 0);
     // The row was made in time: the tile is there to be focused.
     expect(focused).toEqual([[tile, true]]);
+  });
+
+  it("draws no card anew when the screen around it is drawn again, and OK does what the last drawing says", async () => {
+    await open();
+    await until(() => find(root, "kn-r0-f0") && near.length >= 5);
+    near.splice(0).forEach((f) => f());
+    await until(() => find(root, "kn-studios-big"));
+    for (let n = -1; n !== drawn.n;) { n = drawn.n; await new Promise((r) => setTimeout(r, 400)); } // each row has all its cards
+    const was = drawn.n, opened = vi.fn();
+    expect(was).toBeGreaterThan(40);
+    await open(opened); // a film's page opened over it does this
+    await new Promise((r) => setTimeout(r, 50));
+    expect(drawn.n).toBe(was);
+    await press("kn-r3-f2");
+    expect(opened.mock.calls[0]?.[0]).toMatchObject({ id: "f2" });
   });
 });
