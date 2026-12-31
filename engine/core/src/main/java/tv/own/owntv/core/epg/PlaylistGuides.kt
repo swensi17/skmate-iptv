@@ -26,7 +26,8 @@ class PlaylistGuides(
         val table = defaults()
         val listed = store.getAll()
         val left = sourceDao.observeAll().first().filter { it.id != gone.id }.flatMap { broughtBy(it, table) }
-        val free = GuideDefaults.toRelease(listed, broughtBy(gone, table), left)
+        val free = (GuideDefaults.toRelease(listed, broughtBy(gone, table), left) + listed.filter { it.playlist == gone.id })
+            .distinctBy { it.id }
         if (free.isEmpty()) return
         free.forEach {
             scheduler.cancelSync(it.id)
@@ -53,7 +54,7 @@ class PlaylistGuides(
 
         /** The playlist's `url-tvg`, or the Xtream panel's own guide (the address XtreamClient.xmltvUrl gives). */
         internal fun ownGuides(s: SourceEntity): String? = when {
-            !s.epgUrl.isNullOrBlank() -> s.epgUrl
+            !s.epgUrl.isNullOrBlank() -> AccountLink.fill(s.epgUrl, s.username, s.password)
             s.type == SourceType.XTREAM -> {
                 val u = java.net.URLEncoder.encode(s.username.orEmpty(), "UTF-8")
                 val p = java.net.URLEncoder.encode(s.password.orEmpty(), "UTF-8")

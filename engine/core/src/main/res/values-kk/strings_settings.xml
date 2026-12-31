@@ -832,7 +832,7 @@
     <string name="settings_backup_device_settings">Басқа құрылғының аппараттық баптаулары</string>
     <string name="settings_backup_device_settings_desc">Плеер қозғалтқышы, аппараттық декодтау, кадр жиілігі, HDR және көлемді дыбыс. Екі құрылғының жабдығы бірдей болса ғана қалпына келтіріңіз.</string>
     <string name="settings_backup_saved_to"><xliff:g id="path">%1$s</xliff:g> ішіне сақталды.</string>
-    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g> ішіне сақталды. Құпиясөздер мен PIN-кодтар қосылмаған.</string>
+    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g> ішіне сақталды. Құпиясөздер мен PIN-кодтар қосылмаған, плейлист сілтемелері қосылған.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> элемент қалпына келтірілді.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> элемент қалпына келтірілді.</item>

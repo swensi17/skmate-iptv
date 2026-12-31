@@ -831,7 +831,7 @@
     <string name="settings_backup_device_settings">অন্য ডিভাইসের হার্ডওয়্যার সেটিংস</string>
     <string name="settings_backup_device_settings_desc">প্লেয়ার ইঞ্জিন, হার্ডওয়্যার ডিকোডিং, ফ্রেম রেট, HDR এবং সারাউন্ড। দুটি ডিভাইসের হার্ডওয়্যার একই হলে তবেই এগুলো ফিরিয়ে আনুন।</string>
     <string name="settings_backup_saved_to"><xliff:g id="path">%1$s</xliff:g>-এ সংরক্ষিত হয়েছে।</string>
-    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g>-এ সংরক্ষিত হয়েছে। পাসওয়ার্ড ও পিন অন্তর্ভুক্ত করা হয়নি।</string>
+    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g>-এ সংরক্ষিত হয়েছে। পাসওয়ার্ড ও পিন অন্তর্ভুক্ত নয়, প্লেলিস্টের লিংক অন্তর্ভুক্ত।</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g>টি আইটেম পুনরুদ্ধার করা হয়েছে।</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g>টি আইটেম পুনরুদ্ধার করা হয়েছে।</item>

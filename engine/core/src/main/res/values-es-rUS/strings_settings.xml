@@ -841,7 +841,7 @@
     <string name="settings_backup_device_settings">Configuración de hardware del otro dispositivo</string>
     <string name="settings_backup_device_settings_desc">Motor del reproductor, decodificación por hardware, velocidad de cuadros, HDR y sonido envolvente. Restáurala solo si ambos dispositivos tienen el mismo hardware.</string>
     <string name="settings_backup_saved_to">Se guardó en <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Se guardó en <xliff:g id="path">%1$s</xliff:g>. No se incluyeron las contraseñas ni los PIN.</string>
+    <string name="settings_backup_saved_to_without_passwords">Se guardó en <xliff:g id="path">%1$s</xliff:g>. No incluye contraseñas ni PIN; los enlaces de las listas sí.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one">Se restauró <xliff:g id="items">%1$d</xliff:g> elemento.</item>
         <item quantity="many">Se restauraron <xliff:g id="items">%1$d</xliff:g> elementos.</item>

@@ -851,7 +851,7 @@
     <string name="settings_backup_device_settings">Nastavení hardwaru z druhého zařízení</string>
     <string name="settings_backup_device_settings_desc">Jádro přehrávače, hardwarové dekódování, snímková frekvence, HDR a prostorový zvuk. Obnovujte jen tehdy, když mají obě zařízení stejný hardware.</string>
     <string name="settings_backup_saved_to">Uloženo do <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Uloženo do <xliff:g id="path">%1$s</xliff:g>. Hesla ani PINy nebyly zahrnuty.</string>
+    <string name="settings_backup_saved_to_without_passwords">Uloženo do <xliff:g id="path">%1$s</xliff:g>. Hesla ani PINy nejsou zahrnuty, odkazy na playlisty ano.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one">Obnovena <xliff:g id="items">%1$d</xliff:g> položka.</item>
         <item quantity="few">Obnoveny <xliff:g id="items">%1$d</xliff:g> položky.</item>

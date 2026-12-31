@@ -18,7 +18,7 @@ internal fun mergeEpgSources(existing: List<EpgSource>, incoming: List<EpgSource
     var next = nextId
     val idMap = HashMap<Long, Long>()
     incoming.forEach { src ->
-        val match = merged.firstOrNull { it.url.trim() == src.url.trim() }
+        val match = merged.firstOrNull { it.url.trim() == src.url.trim() && it.playlist == src.playlist }
         if (match != null) {
             // Same feed already here: adopt the backup's name and user agent. Matching is by
             // URL alone, so keeping the device's copy meant a restore silently discarded a

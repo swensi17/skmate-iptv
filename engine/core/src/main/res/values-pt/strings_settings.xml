@@ -841,7 +841,7 @@
     <string name="settings_backup_device_settings">Configurações de hardware do outro dispositivo</string>
     <string name="settings_backup_device_settings_desc">Mecanismo do player, decodificação por hardware, taxa de quadros, HDR e som surround. Restaure apenas se os dois dispositivos tiverem o mesmo hardware.</string>
     <string name="settings_backup_saved_to">Salvo em <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Salvo em <xliff:g id="path">%1$s</xliff:g>. As senhas e os PINs não foram incluídos.</string>
+    <string name="settings_backup_saved_to_without_passwords">Salvo em <xliff:g id="path">%1$s</xliff:g>. Senhas e PINs não estão incluídos; os links das playlists estão.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> item restaurado.</item>
         <item quantity="many"><xliff:g id="items">%1$d</xliff:g> itens restaurados.</item>

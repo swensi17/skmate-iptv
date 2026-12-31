@@ -17,6 +17,8 @@ import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.transaction
+import tv.own.owntv.core.epg.AccountLink
+import tv.own.owntv.core.epg.EpgSourceJson
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.stalker.StalkerClient
 import tv.own.owntv.core.settings.SettingsRepository
@@ -79,8 +81,9 @@ class BackupManager(
      * [backupPassword] is a non-blank passphrase, they are encrypted field-by-field (AES-GCM), a
      * root `crypto` block records the KDF params, **and the whole container is sealed with the same
      * passphrase** so nothing inside — URLs, usernames, history, the file list — is readable without
-     * it. When it is null/blank, secrets are simply omitted and the container is a plain ZIP; the
-     * caller is expected to have warned the user that passwords must be re-entered after restore.
+     * it. When it is null/blank, secrets are simply omitted — the playlists' passwords inside
+     * other addresses too ([BackupAccounts]) — and the container is a plain ZIP; the caller is
+     * expected to have warned the user that passwords must be re-entered after restore.
      */
     suspend fun export(
         folder: File,
@@ -108,6 +111,10 @@ class BackupManager(
             val key = if (pass != null && salt != null) BackupCrypto.deriveKey(pass.toCharArray(), salt, BackupCrypto.ITERATIONS) else null
             val seal: ((String) -> JSONObject)? = key?.let { k -> { plain -> BackupCrypto.encrypt(k, plain) } }
 
+            // Without a passphrase no address in the file may carry a playlist's password.
+            val everySource = sourceDao.getAllOnce()
+            val accounts = if (seal == null) BackupAccounts(everySource) else null
+
             val root = JSONObject().apply {
                 put("version", 25) // v25: "sportsConfigs" — each profile's Settings → Sports blob ({ "<profileId>": { ... } }: followed leagues and teams, filters, alerts, remembered channels by portable name); a file without it restores with the defaults. v24: "preferredLanguages" — each profile's preferred audio/subtitle language ({ "<profileId>": { "a", "s" } }); the shared pref_audio_lang/pref_sub_lang settings stay as the fallback for a profile with no entry. v23: "playbackQuirks" — what a stream needs, shared by every profile (sound-only marks and audio delays; the engine pins stay in compatMode so older readers still get them), and playbackPrefs carry the remembered track languages ("al"/"sl"). A playbackPrefs "d" from an older file restores into the shared delay. v22: sources carry the measured stream limit (maxConnections + maxConnectionsProbedAt), because measuring it costs minutes and interrupts playback and the answer belongs to the account, not the device. v21: "tombstones" — the user data the user DELETED, so a merge (restore or local sync) does not reinstate it. Older readers ignore the block and behave exactly as they do today. v20: playbackPrefs carry the per-item A/V-sync offset. v19: sources carry the per-playlist Live TV engine and Live latency overrides. v18: per-profile specific-channel startup targets. v17: startupModes/customizePins moved SOURCES→SETTINGS (readers accept both); PIN hashes and legacy URL-shaped player keys are encrypted-only; sources carry preferHls/livePrerollSecs/hlsSupported; source-keyed blocks scoped to the ticked profiles' sources. v16: optional Stalker serial/device IDs/signature. v15: custom category membership rides userData as kind "member"; customCategories blobs pass through unremapped. v14: .own container (wallpaper rides along). v13: sources.syncLive/Movies/Series. v12: per-profile OpenSubtitles login (encrypted-only). v11: profile-scoped export. v10: sources.mac. v9: custom TMDB names, encrypted TMDB key
                 put("sections", JSONArray().apply { sections.forEach { put(it.name) } })
@@ -120,17 +127,21 @@ class BackupManager(
                 settings.activeProfileId.first().takeIf { it in pids }?.let { put("activeProfileId", it) }
                 if (Section.SOURCES in sections) {
                     // Only sources at least one ticked profile uses, and only ticked profiles' links.
-                    put("sources", JSONArray().apply { sourceDao.getAllOnce().filter { it.id in linkedSourceIds }.forEach { put(sourceJson(it, seal)) } })
+                    put("sources", JSONArray().apply { everySource.filter { it.id in linkedSourceIds }.forEach { put(sourceJson(it, seal)) } })
                     put("links", JSONArray().apply { allLinks.forEach { put(JSONObject().put("profileId", it.profileId).put("sourceId", it.sourceId)) } })
-                    put("epgSources", epgSources.exportJson()) // standalone EPG feeds ride with sources
-                    put("epgDismissed", JSONArray(epgSources.dismissed()))
+                    // Standalone EPG feeds ride with sources; a feed a playlist's account opens rides apart, bound to
+                    // that playlist: an older app does not know the key and attaches the feed itself.
+                    val guides = BackupGuides.of(epgSources.getAll(), epgSources.dismissed(), accounts, linkedSourceIds)
+                    put("epgSources", EpgSourceJson.write(guides.open))
+                    put("epgDismissed", JSONArray(guides.removed))
+                    if (guides.ofPlaylists.length() > 0) put("playlistGuides", guides.ofPlaylists)
                     // Per-source auto-refresh selections + default source, keyed by the preserved ids.
                     // Scoped to the ticked profiles' sources: an id belonging to a source that is NOT in
                     // this file cannot be remapped on restore, and an unmapped numeric id silently
                     // matches whatever unrelated source happens to hold it on the target device.
                     put("playlistAutoRefresh", filterBySourceId(settings.exportPlaylistAutoRefresh(), linkedSourceIds))
-                    put("epgAutoRefresh", settings.exportEpgAutoRefresh())
-                    put("epgUseLogos", settings.exportEpgUseLogos())
+                    put("epgAutoRefresh", settings.exportEpgAutoRefresh().apply { guides.left.forEach { remove("$it") } })
+                    put("epgUseLogos", settings.exportEpgUseLogos().apply { guides.left.forEach { remove("$it") } })
                     settings.currentDefaultSourceId()?.takeIf { it in linkedSourceIds }?.let { put("defaultSourceId", it) }
                 }
                 if (Section.CUSTOMIZE in sections) {
@@ -294,7 +305,7 @@ class BackupManager(
             val path = writeAtomically(
                 target,
                 BackupContainer.pack(
-                    BackupContainer.Payload(root.toString(2), wallpaper, subtitleFiles, avatarFiles),
+                    BackupContainer.Payload((accounts?.clean(root) ?: root).toString(2), wallpaper, subtitleFiles, avatarFiles),
                     backupPassword,
                 ),
             )
@@ -963,7 +974,7 @@ class BackupManager(
                                         stalkerDeviceId2 = incoming.stalkerDeviceId2 ?: existing.stalkerDeviceId2,
                                         stalkerSignature = incoming.stalkerSignature ?: existing.stalkerSignature,
                                         userAgent = incoming.userAgent ?: existing.userAgent,
-                                        epgUrl = incoming.epgUrl ?: existing.epgUrl,
+                                        epgUrl = incoming.epgUrl?.takeUnless(AccountLink::isOpen) ?: existing.epgUrl ?: incoming.epgUrl,
                                         syncLive = if (srcJson.has("syncLive")) incoming.syncLive else existing.syncLive,
                                         importPortalEpg = if (srcJson.has("importPortalEpg")) incoming.importPortalEpg else existing.importPortalEpg,
                                         syncMovies = if (srcJson.has("syncMovies")) incoming.syncMovies else existing.syncMovies,
@@ -1020,10 +1031,14 @@ class BackupManager(
 
             if (applySources) {
                 // EPG sources merge by URL; the returned map remaps the auto-refresh keys below.
-                epgIdMap = epgSources.mergeJson(root.optString("epgSources").takeIf { it.isNotBlank() })
-                root.optJSONArray("epgDismissed")?.let { gone ->
-                    epgSources.mergeDismissed((0 until gone.length()).map { gone.getString(it) })
-                }
+                val restored = sourceDao.getAllOnce().associateBy { it.id }
+                val (guides, removedGuides) = BackupGuides.read(
+                    EpgSourceJson.parse(root.optString("epgSources")),
+                    root.optJSONArray("playlistGuides"),
+                ) { id -> sourceIdMap[id]?.let { restored[it] } }
+                epgIdMap = epgSources.merge(guides)
+                val gone = root.optJSONArray("epgDismissed") ?: JSONArray()
+                epgSources.mergeDismissed((0 until gone.length()).map { gone.getString(it) } + removedGuides)
 
                 val profileIds = profileDao.getAllOnce().map { it.id }.toSet()
                 // Only a device with no usable active profile (fresh install) adopts a restored one —
@@ -1551,8 +1566,14 @@ class BackupManager(
     )
 
     private fun sourceJson(s: SourceEntity, seal: ((String) -> JSONObject)?) = JSONObject().apply {
-        put("id", s.id); put("name", s.name); put("type", s.type.name); put("url", s.url)
+        // Without a passphrase the password stays home, in the addresses too. The login rides: it opens nothing alone,
+        // and it tells two accounts on one server apart when the copy comes back.
+        val bare = seal == null && AccountLink.hasAccount(s)
+        put("id", s.id); put("name", s.name); put("type", s.type.name)
+        put("url", if (bare) AccountLink.withoutAccount(s.url) else s.url)
         put("username", s.username ?: JSONObject.NULL)
+        val openGuide = s.epgUrl?.let { AccountLink.strip(it, s.username, s.password) }.takeIf { bare }
+        if (openGuide != null) put("epgUrlOpen", openGuide)
         // Password: encrypted object when a passphrase was given, otherwise omitted (never plaintext).
         val pw = s.password?.takeIf { it.isNotEmpty() }
         put("password", if (pw != null && seal != null) seal(pw) else JSONObject.NULL)
@@ -1567,7 +1588,7 @@ class BackupManager(
         put("stalkerDeviceId2", if (deviceId2 != null && seal != null) seal(deviceId2) else JSONObject.NULL)
         val signature = s.stalkerSignature?.takeIf { it.isNotEmpty() }
         put("stalkerSignature", if (signature != null && seal != null) seal(signature) else JSONObject.NULL)
-        put("userAgent", s.userAgent ?: JSONObject.NULL); put("epgUrl", s.epgUrl ?: JSONObject.NULL)
+        put("userAgent", s.userAgent ?: JSONObject.NULL); put("epgUrl", s.epgUrl.takeIf { openGuide == null } ?: JSONObject.NULL)
         put("syncLive", s.syncLive); put("syncMovies", s.syncMovies); put("syncSeries", s.syncSeries)
         put("importPortalEpg", s.importPortalEpg)
         // v17: the two per-playlist player settings. Both are deliberate user choices made in the
@@ -1625,7 +1646,7 @@ class BackupManager(
             stalkerDeviceId = if (o.isNull("stalkerDeviceId")) null else unseal(o.opt("stalkerDeviceId")),
             stalkerDeviceId2 = if (o.isNull("stalkerDeviceId2")) null else unseal(o.opt("stalkerDeviceId2")),
             stalkerSignature = if (o.isNull("stalkerSignature")) null else unseal(o.opt("stalkerSignature")),
-            userAgent = o.optStringOrNull("userAgent"), epgUrl = o.optStringOrNull("epgUrl"),
+            userAgent = o.optStringOrNull("userAgent"), epgUrl = o.optStringOrNull("epgUrl") ?: o.optStringOrNull("epgUrlOpen"),
             // Pre-v13 backups omit the flags — default On so restore matches today's behaviour.
             syncLive = if (o.has("syncLive")) o.optBoolean("syncLive", true) else true,
             // Absent in every backup written before v37; a portal guide is on unless it was turned off.
@@ -1781,10 +1802,17 @@ private fun normalizeMacForMatch(mac: String?): String =
  * Exact key first. A Stalker source then falls back to portal+username when the MAC is unknown on
  * either side: a backup written WITHOUT a passphrase omits the MAC entirely (it is a secret), and
  * such a restore has to keep merging onto the existing playlist rather than duplicating it.
+ *
+ * An account written into the server's address is left out of such a file as well, so the bare address counts too.
  */
 internal fun matchSourceForRestore(candidates: List<SourceEntity>, incoming: SourceEntity): SourceEntity? {
     val key = sourceMatchKey(incoming.type.name, incoming.url, incoming.username, incoming.mac)
     candidates.firstOrNull { sourceMatchKey(it.type.name, it.url, it.username, it.mac) == key }?.let { return it }
+    if (incoming.type == SourceType.XTREAM) {
+        candidates.firstOrNull {
+            it.type == incoming.type && it.username == incoming.username && AccountLink.withoutAccount(it.url) == incoming.url
+        }?.let { return it }
+    }
     if (incoming.type != SourceType.STALKER) return null
     val portalKey = sourceMatchKey(incoming.type.name, incoming.url, incoming.username)
     return candidates.firstOrNull {

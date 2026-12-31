@@ -831,7 +831,7 @@
     <string name="settings_backup_device_settings">दूसरे डिवाइस की हार्डवेयर सेटिंग</string>
     <string name="settings_backup_device_settings_desc">प्लेयर इंजन, हार्डवेयर डिकोडिंग, फ़्रेम रेट, HDR और सराउंड। इन्हें तभी वापस लाएँ जब दोनों डिवाइस का हार्डवेयर एक जैसा हो।</string>
     <string name="settings_backup_saved_to"><xliff:g id="path">%1$s</xliff:g> में सहेजा गया।</string>
-    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g> में सहेजा गया। पासवर्ड और पिन शामिल नहीं किए गए।</string>
+    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g> में सहेजा गया। पासवर्ड और पिन शामिल नहीं हैं, प्लेलिस्ट के लिंक शामिल हैं।</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> आइटम रीस्टोर किया गया।</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> आइटम रीस्टोर किए गए।</item>

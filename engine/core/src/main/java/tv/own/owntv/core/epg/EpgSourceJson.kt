@@ -24,6 +24,7 @@ internal object EpgSourceJson {
                     lastError = o.optString("err").takeIf { it.isNotEmpty() },
                     retryAt = if (o.has("wait")) o.getLong("wait") else null,
                     refusals = o.optInt("refused"),
+                    playlist = if (o.has("of")) o.getLong("of") else null,
                 )
             }
         }.getOrDefault(emptyList())
@@ -41,6 +42,7 @@ internal object EpgSourceJson {
                         s.lastError?.let { put("err", it) }
                         s.retryAt?.let { put("wait", it) }
                         if (s.refusals > 0) put("refused", s.refusals)
+                        s.playlist?.let { put("of", it) }
                     },
             )
         }

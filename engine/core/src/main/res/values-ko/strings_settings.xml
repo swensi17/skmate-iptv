@@ -821,7 +821,7 @@
     <string name="settings_backup_device_settings">다른 기기의 하드웨어 설정</string>
     <string name="settings_backup_device_settings_desc">플레이어 엔진, 하드웨어 디코딩, 프레임 속도, HDR, 서라운드. 두 기기의 하드웨어가 같을 때만 복원하세요.</string>
     <string name="settings_backup_saved_to"><xliff:g id="path">%1$s</xliff:g>에 저장되었습니다.</string>
-    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g>에 저장되었습니다. 암호와 PIN은 포함되지 않았습니다.</string>
+    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g>에 저장되었습니다. 암호와 PIN은 포함되지 않으며 플레이리스트 링크는 포함됩니다.</string>
     <plurals name="settings_backup_restored">
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g>개 항목을 복원했습니다.</item>
     </plurals>

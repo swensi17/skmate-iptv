@@ -871,7 +871,7 @@
     <string name="settings_backup_device_settings">إعدادات العتاد من الجهاز الآخر</string>
     <string name="settings_backup_device_settings_desc">محرّك المشغّل وفك الترميز بالعتاد ومعدل الإطارات وHDR والصوت المحيطي. استعِدها فقط إذا كان للجهازين العتاد نفسه.</string>
     <string name="settings_backup_saved_to">تم الحفظ في <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">تم الحفظ في <xliff:g id="path">%1$s</xliff:g>. لم تُضمّن كلمات المرور ورموز PIN.</string>
+    <string name="settings_backup_saved_to_without_passwords">تم الحفظ في <xliff:g id="path">%1$s</xliff:g>. لم تُضمّن كلمات المرور ورموز PIN، أما روابط قوائم التشغيل فمضمّنة.</string>
     <plurals name="settings_backup_restored">
         <item quantity="zero">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصر.</item>
         <item quantity="one">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصر.</item>

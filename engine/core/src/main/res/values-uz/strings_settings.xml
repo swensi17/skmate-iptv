@@ -832,7 +832,7 @@
     <string name="settings_backup_device_settings">Boshqa qurilmaning apparat sozlamalari</string>
     <string name="settings_backup_device_settings_desc">Pleyer yadrosi, apparat dekodlash, kadr chastotasi, HDR va hajmli ovoz. Faqat ikkala qurilma apparati bir xil boʻlsa tiklang.</string>
     <string name="settings_backup_saved_to"><xliff:g id="path">%1$s</xliff:g> ga saqlandi.</string>
-    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g> ga saqlandi. Parol va PIN-kodlar kiritilmagan.</string>
+    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g> ga saqlandi. Parol va PIN-kodlar kiritilmagan, pleylist havolalari kiritilgan.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> ta element tiklandi.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> ta element tiklandi.</item>

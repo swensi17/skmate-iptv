@@ -831,7 +831,7 @@
     <string name="settings_backup_device_settings">Hardware-instellingen van het andere apparaat</string>
     <string name="settings_backup_device_settings_desc">Spelerengine, hardwaredecodering, framerate, HDR en surround. Alleen overnemen als beide apparaten dezelfde hardware hebben.</string>
     <string name="settings_backup_saved_to">Opgeslagen in <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Opgeslagen in <xliff:g id="path">%1$s</xliff:g>. Wachtwoorden en pincodes zijn niet opgenomen.</string>
+    <string name="settings_backup_saved_to_without_passwords">Opgeslagen in <xliff:g id="path">%1$s</xliff:g>. Wachtwoorden en pincodes zijn niet opgenomen, links naar afspeellijsten wel.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> item hersteld.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> items hersteld.</item>

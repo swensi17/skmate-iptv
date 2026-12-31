@@ -851,7 +851,7 @@
     <string name="settings_backup_device_settings">Ustawienia sprzętowe z drugiego urządzenia</string>
     <string name="settings_backup_device_settings_desc">Silnik odtwarzacza, dekodowanie sprzętowe, liczba klatek, HDR i dźwięk przestrzenny. Przywracaj tylko wtedy, gdy oba urządzenia mają ten sam sprzęt.</string>
     <string name="settings_backup_saved_to">Zapisano w <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Zapisano w <xliff:g id="path">%1$s</xliff:g>. Hasła i kody PIN nie zostały uwzględnione.</string>
+    <string name="settings_backup_saved_to_without_passwords">Zapisano w <xliff:g id="path">%1$s</xliff:g>. Hasła i kody PIN nie są uwzględnione, linki do playlist są.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one">Przywrócono <xliff:g id="items">%1$d</xliff:g> element.</item>
         <item quantity="few">Przywrócono <xliff:g id="items">%1$d</xliff:g> elementy.</item>

@@ -841,7 +841,7 @@
     <string name="settings_backup_device_settings">Réglages matériels de l’autre appareil</string>
     <string name="settings_backup_device_settings_desc">Moteur de lecture, décodage matériel, fréquence d’images, HDR et son surround. À reprendre seulement si les deux appareils ont le même matériel.</string>
     <string name="settings_backup_saved_to">Enregistrée dans <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Enregistrée dans <xliff:g id="path">%1$s</xliff:g>. Les mots de passe et les codes PIN n’ont pas été inclus.</string>
+    <string name="settings_backup_saved_to_without_passwords">Enregistrée dans <xliff:g id="path">%1$s</xliff:g>. Mots de passe et codes PIN exclus ; liens des playlists inclus.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> élément restauré.</item>
         <item quantity="many"><xliff:g id="items">%1$d</xliff:g> éléments restaurés.</item>
