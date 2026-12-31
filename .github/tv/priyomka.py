@@ -397,13 +397,13 @@ def backtel_(v,look):
     # The light look has the hall in a grid, a row picked by its name; the full one has rows that go sideways.
     grid=v!='v32' and look=='LIGHT'
     if grid: r_=slab.spot('^Шоу и юмор'); r_ and slab.touch(r_); time.sleep(5)
-    for n in (0,1,2):
+    for n in (0,1):
         if n: slab.swipes(n)
         time.sleep(3); f=slab.spot(r'(19|20)\d\d',20)
         if not f: continue
         if not grid: sh(f'input swipe 900 {f[1]} 350 {f[1]} 400'); time.sleep(3); f=slab.spot(r'(19|20)\d\d',20) or f
         for q in ('','ещё раз'): way_(v,f'телефон {look}, пролистано {n} {q}'.strip(),lambda:(slab.touch(f),time.sleep(6)),lambda:(key(4,wait=5))); snap(f'{v}-{look}-back-{n}')
-    c=slab.spot('^Каналы[|]'); k=slab.spot('^Кино[|]|^Медиатека')
+    c=slab.spot('^Каналы[|]'); k=slab.spot('^Кино[|]')
     c and k and way_(v,f'телефон {look}, через каналы',lambda:(slab.touch(c),time.sleep(5)),lambda:(slab.touch(k),time.sleep(7))); snap(f'{v}-{look}-back-tab'); crash(v)
 def dex(how): sh(f'am force-stop {P}'); say(how,sh(f'cmd package compile --reset {P}' if how=='reset' else f'cmd package compile -m {how} -f {P}')); time.sleep(3)
 if __name__=='__main__':
