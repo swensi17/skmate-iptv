@@ -69,17 +69,19 @@ fun ChannelLogoTile(
     contentScale: ContentScale = ContentScale.Fit,
     fallback: @Composable () -> Unit,
 ) {
-    // null = still loading, true = loaded, false = failed. Keyed on the URL so a recycled row
-    // re-evaluates rather than inheriting the previous channel's outcome.
-    var loaded by remember(logoUrl) { mutableStateOf<Boolean?>(null) }
+    // Keyed on the URL so a recycled row re-evaluates rather than inheriting the previous channel's outcome.
+    // Two states: a logo that has come changes nothing in the tile where no placeholder waits for it, and made
+    // of one with the failure it built every tile of a list a second time.
+    var hasFailed by remember(logoUrl) { mutableStateOf(false) }
+    var hasCome by remember(logoUrl) { mutableStateOf(false) }
     var ink by remember(logoUrl) { mutableStateOf(logoUrl?.let(logoInk::get) ?: LOGO_INK_NONE) }
     var pending by remember(logoUrl) { mutableStateOf<Bitmap?>(null) }
     val crop = remember(logoUrl) { mutableStateOf(logoUrl?.let(logoCrops::get)) }
-    val showLogo = !logoUrl.isNullOrBlank() && loaded != false
+    val showLogo = !logoUrl.isNullOrBlank() && !hasFailed
 
     // Measuring means reading every sampled pixel, so it happens off the main thread, once per logo
     // per run — the cache is consulted above before a row ever asks for it again.
-    LaunchedEffect(logoUrl, pending) {
+    if (pending != null) LaunchedEffect(logoUrl, pending) {
         val bitmap = pending ?: return@LaunchedEffect
         val url = logoUrl ?: return@LaunchedEffect
         val (measured, framed) = withContext(Dispatchers.Default) {
@@ -126,7 +128,7 @@ fun ChannelLogoTile(
 
     Box(modifier.background(background), contentAlignment = Alignment.Center) {
         // While the logo is on its way: a soft grey placeholder, so the row never pops from empty to full.
-        if (showLogo && loaded == null && tv.own.owntv.features.shell.TvBoxNav) {
+        if (showLogo && tv.own.owntv.features.shell.TvBoxNav && !hasCome) {
             Box(Modifier.matchParentSize().background(tv.own.owntv.ui.theme.StageColors.Text.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(4.mpx)))
         }
         if (showLogo) {
@@ -145,14 +147,14 @@ fun ChannelLogoTile(
                 onState = { state ->
                     when (state) {
                         is AsyncImagePainter.State.Success -> {
-                            loaded = true
+                            hasCome = true
                             val url = logoUrl
                             if (url != null && !logoInk.containsKey(url)) {
                                 pending = (state.result.image as? BitmapImage)?.bitmap?.takeIf { canBeRead(it.config) }
                             }
                         }
                         is AsyncImagePainter.State.Error -> {
-                            loaded = false
+                            hasFailed = true
                             // A file gone from the folder of logos gives way to the channel's usual logo.
                             logoUrl?.let(EpgLogoStore::onLogoFailed)
                         }

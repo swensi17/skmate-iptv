@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.drawStageGlyph
 import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.OwnTVTheme
@@ -95,6 +98,17 @@ internal fun MobileIconButton(
         OwnTVIcon(icon, if (isHeld && held != null) held else tint, Modifier.size(24.dp).graphicsLayer { if (flip) scaleX = -1f }, filled)
     }
 }
+
+/** [MobileIconButton] for the rows of a long list: one node that is a place, a button and its sign. */
+@Composable
+internal fun MobileRowButton(icon: OwnTVIcon, label: String, onClick: () -> Unit, tint: Color) = Spacer(
+    Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
+        .semantics { contentDescription = label }
+        .drawBehind {
+            val side = 24.dp.toPx()
+            drawStageGlyph(icon, tint, Offset((size.width - side) / 2, (size.height - side) / 2), side)
+        },
+)
 
 private const val HELD_MS = 90
 private const val HELD_GROUND = 0.18f

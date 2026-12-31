@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +50,7 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.mobile.kit.FavouriteBurst
 import tv.own.owntv.features.mobile.kit.FavouriteMark
 import tv.own.owntv.features.mobile.kit.MobileHaptics
-import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileRowButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
@@ -98,29 +99,40 @@ internal fun MobileChannelRow(
     // Large type leaves half a name on one line.
     val nameLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1
     Row(
-        modifier.fillMaxWidth().heightIn(min = ChannelRowHeight).clip(RoundedCornerShape(4.dp))
-            .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
+        // The light of a touch and the ground of the one watched have round corners of their own: nothing is cut.
+        modifier.fillMaxWidth().heightIn(min = ChannelRowHeight)
+            .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f), RoundedCornerShape(4.dp)) else Modifier)
             .combinedClickable(onLongClick = onMenu, onDoubleClick = if (ListPrefs.doubleTap) twice else null, onClick = felt(action = onOpen))
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
             MobileChannelLogo(channel, Modifier.size(ListPrefs.size.logoWidth, ListPrefs.size.logoHeight))
-            FavouriteBurst(taps, lit, Modifier.matchParentSize().clip(RoundedCornerShape(4.dp)))
+            if (taps > 0) FavouriteBurst(taps, lit, Modifier.matchParentSize().clip(RoundedCornerShape(4.dp)))
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            val name: @Composable (Modifier) -> Unit = { place ->
                 Text(
-                    channelTitle(channel, state.number, state.playing), style = MobileType.Row, maxLines = nameLines, overflow = TextOverflow.Ellipsis,
-                    color = if (state.playing) accent else StageColors.Text, modifier = Modifier.weight(1f, fill = false),
+                    channelTitle(channel, state.number, state.playing), place, style = MobileType.Row, maxLines = nameLines, overflow = TextOverflow.Ellipsis,
+                    color = if (state.playing) accent else StageColors.Text,
                 )
-                FavouriteMark(state.favourite, Modifier.padding(start = 6.dp))
-                if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, Modifier.padding(start = 6.dp).size(14.dp))
-                if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
             }
+            // Most channels have no mark beside the name, and need no line made for one.
+            val wasFavourite = remember { mutableStateOf(state.favourite) }
+            if (state.favourite || channel.catchup || state.recording) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    name(Modifier.weight(1f, fill = false))
+                    if (state.favourite) FavouriteMark(wasFavourite, Modifier.padding(start = 6.dp))
+                    if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, Modifier.padding(start = 6.dp).size(14.dp))
+                    if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
+                }
+            } else {
+                name(Modifier)
+            }
+            if (!state.favourite && wasFavourite.value) SideEffect { wasFavourite.value = false }
             if (state.now != null && ListPrefs.programme) NowLine(state.now, state.nowMs, state.playing, state.playlist) else state.playlist?.let { PlaylistName(it) }
         }
-        MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, tint = StageColors.Muted)
+        MobileRowButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, StageColors.Muted)
     }
 }
 
@@ -148,18 +160,24 @@ internal fun MobileChannelLogo(channel: ChannelEntity, modifier: Modifier = Modi
  */
 @Composable
 internal fun NowLine(now: XtEpgEntry, nowMs: Long, playing: Boolean, playlist: String? = null) {
-    Row(Modifier.padding(top = 2.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            now.title, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (playlist != null) PlaylistName(playlist, Modifier.padding(start = 8.dp).widthIn(max = 120.dp))
+    val place = Modifier.padding(top = 2.dp, end = 8.dp)
+    if (playlist == null) {
+        ProgrammeName(now.title, place)
+    } else {
+        Row(place, verticalAlignment = Alignment.CenterVertically) {
+            ProgrammeName(now.title, Modifier.weight(1f))
+            PlaylistName(playlist, Modifier.padding(start = 8.dp).widthIn(max = 120.dp))
+        }
     }
     if (DevicePerf.lite && !playing) return
     MobileProgress(
         programmeShare(now.startMs, now.stopMs, nowMs), Modifier.padding(top = 5.dp, end = 8.dp), if (playing) mobileAccent else StageColors.Dim,
     )
 }
+
+@Composable
+private fun ProgrammeName(title: String, modifier: Modifier) =
+    Text(title, modifier, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 @Composable
 private fun PlaylistName(name: String, modifier: Modifier = Modifier) =

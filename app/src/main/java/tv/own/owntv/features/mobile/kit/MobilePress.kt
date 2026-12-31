@@ -3,6 +3,7 @@
 package tv.own.owntv.features.mobile.kit
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.interaction.FocusInteraction
@@ -16,6 +17,7 @@ import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -39,7 +41,8 @@ private const val GOES_MS = 120
 private val Corner = 4.dp
 
 private class PressNode(private val source: InteractionSource) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
-    private val light = Animatable(0f)
+    /** Made at the first touch: a list makes this node for every row, and hardly any of them is ever touched. */
+    private var light: Animatable<Float, AnimationVector1D>? = null
     private var moving: Job? = null
 
     /** Under a mouse or picked with a keyboard: lit a little for as long as it lasts. */
@@ -61,6 +64,7 @@ private class PressNode(private val source: InteractionSource) : Modifier.Node()
 
     override fun onDetach() {
         moving = null
+        light = null
         resting = 0
     }
 
@@ -68,6 +72,10 @@ private class PressNode(private val source: InteractionSource) : Modifier.Node()
     private fun rest(after: Job?) = to(if (resting > 0) RESTING else 0f, GOES_MS, after)
 
     private fun to(value: Float, ms: Int, after: Job? = null) {
+        val light = light ?: Animatable(0f).also {
+            light = it
+            invalidateDraw()
+        }
         if (after == null) moving?.cancel()
         moving = coroutineScope.launch {
             after?.join()
@@ -77,8 +85,9 @@ private class PressNode(private val source: InteractionSource) : Modifier.Node()
 
     override fun ContentDrawScope.draw() {
         drawContent()
-        if (light.value > 0f) {
-            drawRoundRect(currentValueOf(LocalStagePalette).ink, alpha = LIGHT * light.value, cornerRadius = CornerRadius(Corner.toPx()))
+        val lit = light?.value ?: 0f
+        if (lit > 0f) {
+            drawRoundRect(currentValueOf(LocalStagePalette).ink, alpha = LIGHT * lit, cornerRadius = CornerRadius(Corner.toPx()))
         }
     }
 }

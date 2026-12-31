@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -104,14 +105,9 @@ internal fun FavouriteGlyph(on: Boolean, modifier: Modifier = Modifier, outline:
     }
 }
 
-/** The small heart in a channel's row: only a favourite has one, and a new one jumps in. */
+/** The small heart in the row of a favourite. A new one jumps in: [was] says whether the row had it before, and is kept by it. */
 @Composable
-internal fun FavouriteMark(on: Boolean, modifier: Modifier = Modifier) {
-    val was = remember { mutableStateOf(on) }
-    if (!on) {
-        LaunchedEffect(Unit) { was.value = false }
-        return
-    }
+internal fun FavouriteMark(was: MutableState<Boolean>, modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf(was.value) }
     LaunchedEffect(Unit) { shown = true; was.value = true }
     FavouriteGlyph(shown, modifier.size(14.dp), outline = Color.Transparent)

@@ -65,11 +65,11 @@ class WaitWordsTest {
         show(isLive = true)
         screen.mainClock.advanceTimeBy(11_000)
         assertEquals(1, count(R.string.player_error_title_signal))
-        isWaited = false
+        screen.runOnIdle { isWaited = false }
         screen.mainClock.advanceTimeByFrame()
         screen.mainClock.advanceTimeByFrame()
         assertEquals(0, count(R.string.player_error_title_signal))
-        isWaited = true
+        screen.runOnIdle { isWaited = true }
         screen.mainClock.advanceTimeBy(5_000)
         assertEquals(0, count(R.string.player_error_title_signal))
     }
