@@ -17,7 +17,7 @@ def home(path):
                 m=re.match(r'\s+(?:\d+:\d+:)?\S+ (tv\.own\.[\w.$]+)\(.*\)\S* -> ([\w$]+)$',l.rstrip())
                 if m: d.setdefault(c+'.'+m[2],m[1])
     return HOME[path]
-def named(path,n): return home(path).get(n.replace(' [DEDUPED]',''),n) if n.startswith('tv.own.') else n
+def named(path,n): return home(path).get(n.replace(' [DEDUPED]',''),n) if n.startswith('tv.own.') and '$$' not in n else n
 def stacks(v):
     r=subprocess.run(['python3',NDK[0]+'/report_sample.py','-i','perf.data','--proguard-mapping-file',f'a/{v}.map'],capture_output=True,text=True,errors='replace'); r.stderr and say(r.stderr[-600:]); out=[]; cur=None
     for l in r.stdout.splitlines():

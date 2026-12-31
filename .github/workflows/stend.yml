@@ -20,7 +20,7 @@ jobs:
     name: ${{ matrix.run.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 175
-    strategy: { fail-fast: false, max-parallel: 10, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
     env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", ANDROID_AVD_HOME: /home/runner/avd, SCRIPT: "${{ matrix.run.script }}", ARGS: "${{ matrix.run.args }}", SETS: "${{ matrix.run.env }}", KERNEL: "clocksource=tsc+tsc=reliable", CORES: "${{ matrix.run.cores || 2 }}", RAM: "${{ matrix.run.ram || 2048 }}", IMG: "system-images;android-${{ matrix.run.api || 28 }};google_apis;x86_64" }
     steps:
       - uses: actions/checkout@v7
