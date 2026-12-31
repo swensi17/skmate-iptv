@@ -1,2 +1,2 @@
-refs=[{"name":"plo","sha":"ac7bce173ee9ebf79c9b4b9ee331532a498543bd"}]
-runs=[{"name":"gid-prof-plo","script":"gid","args":"prof plo","env":"N=20000 LIMIT=1500"},{"name":"gid-hold-0","script":"gid","args":"hold p32,plo","env":"N=20000 ROUND=0 LIMIT=2100","from":"52861901504,SELF"}]
+refs=[{"name":"gid","sha":"24e03d639eb321f004cafb4c30829e756a758929"}]
+runs=[{"name":"gid-prof-plo","script":"gid","args":"prof plo","env":"N=20000 LIMIT=1500","from":"52896279867"},{"name":"gid-prof-gid","script":"gid","args":"prof gid","env":"N=20000 LIMIT=1500","from":"SELF"},{"name":"gid-hold-0","script":"gid","args":"hold p32,plo,gid","env":"N=20000 ROUND=0 LIMIT=2400","from":"52861901504,52896279867,SELF"}]
