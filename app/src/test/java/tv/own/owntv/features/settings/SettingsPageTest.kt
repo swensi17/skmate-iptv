@@ -97,8 +97,8 @@ class SettingsPageTest {
 
     @Test
     fun `two columns stand side by side where both fit`() {
-        assertEquals(1040f, besideWidth(1920.mpx).value, 0.01f)
-        assertEquals(712f, besideWidth(1536.mpx).value, 0.01f)
+        assertEquals(1040.mpx.value, besideWidth(1920.mpx).value, 0.01f)
+        assertEquals(712.mpx.value, besideWidth(1536.mpx).value, 0.01f)
         assertTrue(fitsTwoColumns(1536.mpx))
         assertFalse(fitsTwoColumns(1280.mpx))
         assertTrue(BesideStart >= SettingsPageStart + SectionsWidth)
@@ -118,7 +118,8 @@ class SettingsPageTest {
     fun `a page on its own stands in the middle and has the focus`() {
         open()
         screen.mainClock.advanceTimeBy(SETTLED_MS)
-        screen.onNodeWithTag(ROW).assertIsFocused().assertLeftPositionInRootIsEqualTo(440.mpx)
+        val middle = (1920.dp - 1040.mpx) / 2
+        screen.onNodeWithTag(ROW).assertIsFocused().assertLeftPositionInRootIsEqualTo(middle)
         assertEquals(1920f, TvBoxPanels.sheetWidth.value, 1f)
     }
 

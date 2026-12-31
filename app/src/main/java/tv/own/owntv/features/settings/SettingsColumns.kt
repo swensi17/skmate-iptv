@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import tv.own.owntv.features.more.SettingsPlace
 import tv.own.owntv.features.shell.ReadingSide
 import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.stage.FocusBarShape
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.LocalListRoom
 import tv.own.owntv.ui.stage.fittedRow
@@ -108,7 +108,7 @@ internal fun SettingsSections(onPick: (Int) -> Unit, modifier: Modifier = Modifi
                     val window = (maxHeight - ListFoot * 2).roundToPx()
                     remember { sectionsFrom(SettingsPlace.scroll, line, rowH.roundToPx(), window) }
                 }
-                LazyColumn(
+                ListColumn(
                     Modifier.fillMaxSize(),
                     state = rememberLazyListState(from.first, from.second),
                     contentPadding = PaddingValues(vertical = ListFoot),
