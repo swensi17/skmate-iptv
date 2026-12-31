@@ -88,18 +88,18 @@ def film(tag):
     hit(N[0][1]); time.sleep(10); shot(f'{tag}-film'); names('фильм')
 def size(w,h,d): sh(f'wm size {w}x{h}; wm density {d}'); time.sleep(3)
 def frames(name,act,times=3):
-    """Кадры одного действия: сколько, доля дольше 32 мс, самые долгие. Из framestats, без первого круга."""
+    """Время главного потока на кадр одного действия, без первого круга. Рисует эмулятор программно, его время не считается."""
     act(); rows=[]
     for _ in range(times):
         sh(f'dumpsys gfxinfo {P} reset'); act(); t=sh(f'dumpsys gfxinfo {P} framestats'); ms=[]
         for block in t.split('---PROFILEDATA---')[1::2]:
             L=[l.strip().rstrip(',').split(',') for l in block.strip().splitlines()]
             if not L or 'IntendedVsync' not in L[0]: continue
-            a,b=L[0].index('IntendedVsync'),L[0].index('FrameCompleted'); q=L[0].index('Flags')
+            a,b=L[0].index('HandleInputStart'),L[0].index('SyncQueued'); q=L[0].index('Flags')
             ms+=[(int(r[b])-int(r[a]))/1e6 for r in L[1:] if len(r)>b and r[q]=='0' and int(r[b])>int(r[a])]
         ms.sort(); k=len(ms)
-        if k: rows.append((k,round(100*sum(m>32 for m in ms)/k),round(ms[k//2]),round(ms[int(k*.95)] if k>1 else ms[-1]),round(ms[-1])))
-    print('КАДРЫ',name,'| кадров, % дольше 32 мс, медиана, 95 %, худший:',rows)
+        if k: rows.append((k,round(sum(ms)),round(100*sum(m>16 for m in ms)/k),round(ms[k//2],1),round(ms[-1],1)))
+    print('КАДРЫ',name,'| кадров, всего мс, % дольше 16 мс, медиана, худший:',rows)
 def pace(tag):
     begin(); N=nodes(); m=[b for s,b,_,_ in N if s=='Меню'][:1]; cat=[b for s,b,_,_ in N if 'Категории' in s][:1]
     def again(b):
@@ -115,9 +115,11 @@ def pace(tag):
     if cat:
         hit(cat[0]); time.sleep(1.2)
         frames(tag+' страница под пальцем',lambda:(sh('input swipe 200 1500 420 1500 700'),time.sleep(.8))); key(BACK,1)
-    tap('Первый',after=6)
+    begin(); tap('Первый',after=6)
     def away(): key(BACK,1.2); N=[b for s,b,_,_ in nodes() if s.startswith('Первый')]; N and hit(N[-1]); time.sleep(1.2)
-    frames(tag+' плеер вниз и обратно',away,2)
+    frames(tag+' плеер вниз и обратно',away,2); key(BACK,1.5)
+    frames(tag+' полоса под пальцем',lambda:(sh('input swipe 450 1930 600 1930 700'),time.sleep(.8)))
+    shot('polosa')
 def level(a): sh(f'am force-stop {P}'); keep('files/datastore/owntv_settings.preferences_pb',pref('animation_level',a))
 part(pace,'движение'); level('OFF'); part(pace,'без движения'); level('FULL')
 part(channels,'tema'); part(sheet); part(player); part(hall,'tema'); part(film,'tema'); part(hall,'snova'); part(grid)
@@ -132,5 +134,13 @@ def arab():
     if m: hit(m[0]); time.sleep(1.5); shot('arab-list'); key(BACK,1.5)
     sh('input tap 756 2090'); time.sleep(16); shot('arab-mediateka'); film('arab')
 tongue('ar'); part(arab); tongue('ru')
-sh('settings put system user_rotation 1'); time.sleep(2); part(hall,'lezha'); part(film,'lezha'); sh('settings put system user_rotation 0')
+def aside():
+    begin()
+    for _ in range(4):
+        sh('settings put system accelerometer_rotation 0; settings put system user_rotation 0'); time.sleep(1); sh('settings put system user_rotation 1'); time.sleep(3)
+        if 'ROTATION_90' in sh('dumpsys window displays | grep -i mCurrentRotation'): break
+    shot('lezha-kanaly'); tap('Кино',after=16,exact=True); shot('lezha-mediateka')
+    N=[b for s,b,_,_ in nodes() if re.search(r'(19|20)\d\d',s) and b[1]>300]
+    if N: hit(N[0]); time.sleep(10); shot('lezha-film')
+part(aside); sh('settings put system user_rotation 0')
 size(1600,2560,320); part(channels,'planshet'); part(hall,'planshet'); part(film,'planshet')
