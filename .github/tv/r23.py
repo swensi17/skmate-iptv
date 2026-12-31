@@ -1783,10 +1783,10 @@ def profil():
         for apk in (order if r%2==0 else order[::-1]):
             ready(apk)
             for i in range(9):
-                one(apk,r,'open',28,i in (1,4)); time.sleep(1.5)
+                one(apk,r,'open',28,i in (1,4)); time.sleep(1.5); say('windows after open',i,sh('dumpsys window windows | grep -c "Window #.*uz.skmate"').strip())
                 if i==2:
                     sh(f'dumpsys gfxinfo {P} reset >/dev/null'); time.sleep(4); say('IDLE',apk,'on the page 4 s, frames by window',re.findall(r'Total frames rendered: (\d+)',sh(f'dumpsys gfxinfo {P}')))
-                one(apk,r,'back',158,i in (1,4)); time.sleep(1.5); here=focused() if i==8 else ''; key(22 if i<4 else 21,wait=1)
+                one(apk,r,'back',158,i in (1,4)); time.sleep(1.5); here=focused() if i==8 else ''; key(22 if i<5 else 21,wait=1)
             say('focus at the end',here[:80])
             if r==0 and os.environ.get('STACKS','1')=='1':
                 S={'open':Stacks(),'back':Stacks()}
@@ -1795,7 +1795,8 @@ def profil():
                         q='/data/local/tmp/t.trace'; sh(f'rm -f {q}; am profile start --sampling 500 {P} {q}'); time.sleep(1); tap_ok(code,1.6); sh(f'am profile stop {P}'); time.sleep(4); adb('pull',q,'t.trace')
                         try: S[what].add('t.trace')
                         except Exception as e: say('trace',what,repr(e))
-                    key(22,wait=1)
+                    key(22 if i%2==0 else 21,wait=1)
+                say('focus after the stacks',focused()[:80])
                 for w in S: S[w].write(f'out/stack-{apk}-{w}.txt')
                 for what,code in (('open',28),('back',158)):
                     q='/data/local/tmp/p.data'; say('simpleperf',sh(f'which simpleperf; (simpleperf record -e cpu-clock -f 2000 -p $(pidof {P}) --duration 2.5 -o {q} >/data/local/tmp/sp.log 2>&1 &) ; sleep 0.7'),tap_ok(code,2.5)); time.sleep(2)
