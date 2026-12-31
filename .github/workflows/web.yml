@@ -16,7 +16,7 @@ jobs:
         env: { V: "${{ matrix.v }}" }
         run: |
           cp -r web/proba /tmp/proba; grep -m1 'model name' /proc/cpuinfo
-          for x in pleer:a57aafc4b posle:3805e2b6819797d1ef7ffa28480950c965456023; do n=${x%%:*}; git checkout -q -f ${x##*:}
+          for x in pleer:d8df9869a0b8fbc48dff1113e16e8575f6ef8d5a posle:3805e2b6819797d1ef7ffa28480950c965456023; do n=${x%%:*}; git checkout -q -f ${x##*:}
             for m in norm prof; do (cd web/apps/tv && if [ $m = prof ]; then node -e 'import("vite").then((v)=>v.build({build:{minify:false}})).catch((e)=>{console.error(e);process.exit(1)})'; else npx vite build; fi) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r web/apps/tv/dist /tmp/$n-$m; done; done
           cd /tmp
           B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
@@ -44,4 +44,4 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: cd web && npm ci > /dev/null
       - name: типы и тесты
-        run: git checkout -q -f a57aafc4b && cd web && npm run typecheck && npx vitest run --reporter=dot 2>&1 | tail -30; exit ${PIPESTATUS[0]}
+        run: git checkout -q -f d8df9869a0b8fbc48dff1113e16e8575f6ef8d5a && cd web && npm run typecheck && npx vitest run --reporter=dot 2>&1 | tail -30; exit ${PIPESTATUS[0]}
