@@ -1,7 +1,7 @@
 # Weak devices, everything a viewer does: python3 slab.py <tv|phone> <apks>. Animations stay on. 20 000 channels, 3 000 films.
 # TURNS times the apks in turn. STATES=1: one apk, four states of its compiled code. PROF=1: the main thread's time by function.
 from osnova import *
-import plavno, skorost, skorprof
+import plavno, skorost, perf
 from skorost import frames, memory
 KIND,NAMES=sys.argv[1],sys.argv[2].split(','); ROUND=int(os.environ.get('ROUND','0')); TURNS=int(os.environ.get('TURNS','3')); PROF=os.environ.get('PROF'); TV=KIND=='tv'; M=None
 def names_(): r=dump(); return '' if r is None else texts(r)
@@ -16,7 +16,7 @@ def press(pat,after=3):
     p=spot(pat); p and touch(p); time.sleep(after); return p
 def tag(v): return v
 def step(v,name,act,secs=2.5):
-    if PROF: skorprof.prof(v,M,f'{KIND} {name}',act,secs); return
+    if PROF: perf.prof(v,f'{KIND} {name}',act,secs); return
     t=time.time(); g=int(sh(f"logcat -d | grep -c 'Skipped [0-9]* frames'") or 0); r=frames(secs,act); rec(v,KIND,name,json.dumps(r,ensure_ascii=False))
 def begin():
     sh(f'am force-stop {P}'); time.sleep(3); sh('logcat -c'); m=re.search(r'TotalTime: (\d+)',sh(f'am start -W -n {launcher()}')); return int(m[1]) if m else -1
@@ -73,7 +73,7 @@ def dex(how):
 def go(v,n): (tv if TV else phone)(v,n)
 if __name__=='__main__':
     still(False); setup(NAMES[0]); STATES=['reset','speed-profile','speed','everything']; order=lambda x,n:x[n%len(x):]+x[:n%len(x)]
-    if PROF: M=skorprof.names(NAMES[0]); dex('speed-profile'); part(lambda:go(NAMES[0],0))
+    if PROF: perf.ready(); dex('speed-profile'); part(lambda:go(NAMES[0],0))
     elif os.environ.get('STATES'):
         plavno.go('Медиатека') if TV else None; plavno.scale(True)
         for s in order(STATES,ROUND): dex(s); part(lambda:go(s,ROUND))
