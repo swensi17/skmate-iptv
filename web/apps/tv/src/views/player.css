@@ -14,21 +14,20 @@
 
 /* ---------- TV-box live HUD (PlayerHud.kt:857-917, TvBoxPlayerInfo.kt) ---------- */
 
-.tb-hud { position: absolute; left: 0; right: 0; bottom: 0; top: 0; z-index: 4; pointer-events: none;
-  animation: tb-in 220ms cubic-bezier(.4, 0, .2, 1) both; }
-.tb-hud.out { animation: tb-out 220ms cubic-bezier(.4, 0, .2, 1) both; }
+.tb-hud { position: absolute; left: 0; right: 0; bottom: 0; top: 0; z-index: 4; pointer-events: none; }
+/* What stands on the picture moves, never a sheet as large as the screen. */
+.tb-hud .tb-col { animation: tb-in 160ms cubic-bezier(.2, 0, 0, 1); }
+.tb-hud .tb-top { animation: st-fade-in 160ms linear; }
+.tb-hud.out .tb-col { animation: tb-out 160ms cubic-bezier(.4, 0, 1, 1) both; }
+.tb-hud.out .tb-top { animation: st-fade-out 160ms linear both; }
 /* Fade + a slide of 1/6 of its height from below (the info column is about 300 high). */
-@keyframes tb-in { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: none; } }
-@keyframes tb-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(50px); } }
-/* 420 dp (756) under the info, 560 dp (1008) with the tiles: clear, then #B3000000 at .35 by the middle, then full. */
-.tb-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 756px;
-  background: linear-gradient(rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .245) 50%, rgba(0, 0, 0, .7) 100%); }
-.tb-hud.tiles .tb-shade { height: 1008px; }
-/* Drawn small and stretched: a shade as large as the screen is put together of parts, and a thin line shows where they meet. */
-:root:not([data-layout="compact"]) .tb-shade { right: auto; width: 240px; height: 95px; transform: scale(8); -webkit-transform-origin: 0 100%; transform-origin: 0 100%; will-change: transform; }
-:root:not([data-layout="compact"]) .tb-hud.tiles .tb-shade { height: 126px; }
+@keyframes tb-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes tb-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
+/* No shade over the picture: the info with its keys lies on one flat strip as high as they are, the middle stays clear. */
+.tb-shade { display: none; }
 /* Padding 44 dp (79) at the sides, 36 dp (65) at the bottom, 22 dp (40) between the info and the tiles. */
 .tb-col { position: absolute; left: 79px; right: 79px; bottom: 65px; }
+.tb-col::before { content: ""; position: absolute; left: -79px; right: -79px; top: -24px; bottom: -65px; z-index: -1; background: rgba(0, 0, 0, .6); }
 .tb-col > .tb-tiles { margin-top: 40px; }
 
 .tb-row { display: flex; align-items: center; }
@@ -36,13 +35,13 @@
 .tb-logo .logo { width: 100%; height: 100%; object-fit: contain; border-radius: 0; background: none; font-size: 40px; }
 .tb-text { flex: 1 1 0%; min-width: 0; margin-left: 24px; }
 .tb-title { display: block; font-size: 34px; font-weight: 700; line-height: 1.25; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tb-line { display: flex; align-items: center; margin-top: 8px; font-size: 20px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .8); white-space: nowrap; min-width: 0; }
+.tb-line { display: flex; align-items: center; margin-top: 8px; font-size: 20px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .9); white-space: nowrap; min-width: 0; }
 .tb-line > * { flex: none; }
 .tb-line > * + * { margin-left: 16px; }
 /* A film: the small length stands on the same line of writing as the words before it. */
 .vod-player .tb-line { align-items: baseline; }
 /* Winding with the controls hidden: how far, at the side it goes to. */
-.vod-wound { position: absolute; top: 50%; z-index: 3; width: 184px; height: 184px; margin-top: -92px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .55); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font: 500 20px/1.3 var(--st-font); animation: st-fade-in 120ms linear both; }
+.vod-wound { position: absolute; top: 50%; z-index: 3; width: 184px; height: 184px; margin-top: -92px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .55); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font: 500 20px/1.3 var(--st-font); animation: st-fade-in 120ms linear; }
 .vod-wound.out { animation: st-fade-out 200ms linear both; }
 .vod-wound.left { left: 14%; }
 .vod-wound.right { right: 14%; }
@@ -75,7 +74,7 @@
 :root:not([data-layout="compact"]) .tb-col[data-text="3"] .tb-ch-logo { width: 112px; height: 64px; }
 /* The channel's logo in place of its name (Android channelMark): 44 high and twice as wide, on the list's plate,
    growing with the programme text size; level with the line of times. */
-.tb-next { color: rgba(255, 255, 255, .62); }
+.tb-next { color: rgba(255, 255, 255, .88); }
 .tb-next .tb-next-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Settings › Размер текста передач (#2400): the programme lines larger, in steps; plain rules, for engines without CSS variables. */
 :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-title { font-size: 41px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-line { font-size: 24px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-line .tb-ch { font-size: 31px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-about { font-size: 23px; }
@@ -101,7 +100,7 @@
 .tb-mark { position: absolute; top: 5px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; }
 .tb-time.seeking .tb-mark { top: 2px; height: 20px; }
 /* Over the dot while it moves: the programme there, its poster, its time and how far the run went. No flex gap: Chromium 53. */
-.tb-peek { position: absolute; bottom: 36px; display: flex; align-items: flex-end; max-width: 620px; padding: 10px; border-radius: var(--st-r-focus); background: rgba(16, 16, 18, .92); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); color: #fff; pointer-events: none; }
+.tb-peek { position: absolute; bottom: 36px; display: flex; align-items: flex-end; max-width: 620px; padding: 10px; border-radius: var(--st-r-focus); background: rgba(16, 16, 18, .92); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); color: #fff; pointer-events: none; }
 .tb-peek-art { flex: none; margin-right: 14px; border-radius: var(--st-r-focus); }
 .tb-peek-text { min-width: 0; padding: 2px 6px 2px 2px; }
 .tb-peek-title { font-size: 24px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -117,7 +116,7 @@
 .tb-tiles.vod-tiles > .tb-tile:last-child { margin-right: auto; }
 .tb-tile { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; outline: none; font-family: inherit; cursor: pointer; color: rgba(255, 255, 255, .86); }
 .tb-disc { width: 64px; height: 64px; border-radius: var(--st-r-focus); display: flex; align-items: center; justify-content: center; }
-.tb-tile-label { max-width: 100%; margin-top: 18px; padding: 0 4px; box-sizing: border-box; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-tile-label { max-width: 100%; margin-top: 18px; padding: 0 4px; box-sizing: border-box; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-tile.active { color: var(--st-blue); }
 .tb-tile.active[data-focus="tb-fav"], .tb-tile.active[data-focus="vod-fav"] { color: #fff; } /* the filled heart says it */
 .tb-tile:focus .tb-disc { background: var(--st-focus-plate, #fff); color: #16181d; }
@@ -128,15 +127,15 @@
 :root:not([data-layout="compact"]) .tb-tiles > .tb-tile + .tb-tile:before { content: ""; position: absolute; left: 0; top: 26%; bottom: 26%; width: 1px; background: rgba(255, 255, 255, .24); }
 :root:not([data-layout="compact"]) .tb-tiles > .tb-tile:focus:before, :root:not([data-layout="compact"]) .tb-tiles > .tb-tile:focus + .tb-tile:before { background: none; }
 :root:not([data-layout="compact"]) .tb-tiles .tb-disc { width: 44px; height: 44px; }
-:root:not([data-layout="compact"]) .tb-tiles .tb-tile-label { margin-top: 4px; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .55); }
+:root:not([data-layout="compact"]) .tb-tiles .tb-tile-label { margin-top: 4px; color: #fff; }
 :root:not([data-layout="compact"]) .tb-tile:focus { background: var(--st-focus-plate, #fff); color: #16181d; }
 :root:not([data-layout="compact"]) .tb-tile:focus .tb-disc { background: none; }
-:root:not([data-layout="compact"]) .tb-tiles .tb-tile:focus .tb-tile-label { color: #16181d; text-shadow: none; }
+:root:not([data-layout="compact"]) .tb-tiles .tb-tile:focus .tb-tile-label { color: #16181d; }
 
 /* Paused: one calm mark, 96 dp (173) on #66000000, the 44 dp (79) glyph. */
 /* The controls show the pause themselves. */
 .tb-hud:not(.out) ~ .pv-paused { display: none; }
-.pv-paused { position: absolute; left: 50%; top: 50%; z-index: 3; width: 173px; height: 173px; margin: -86px 0 0 -86px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .4); display: flex; align-items: center; justify-content: center; color: #fff; animation: st-fade-in 160ms linear both; }
+.pv-paused { position: absolute; left: 50%; top: 50%; z-index: 3; width: 173px; height: 173px; margin: -86px 0 0 -86px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .4); display: flex; align-items: center; justify-content: center; color: #fff; animation: st-fade-in 160ms linear; }
 
 /* Opening: a quiet white spinner, 48 dp (86). The line after 10 s of a stall. */
 .pv-loading { position: absolute; left: 50%; top: 50%; z-index: 3; width: 0; height: 0; pointer-events: none; }
@@ -187,7 +186,7 @@
 .pv-error-quiet-title { margin-top: 0.55em; max-width: 90%; font-size: var(--err-title, 47px); font-weight: 700; line-height: 1.25; color: #fff; }
 
 /* Skip the ad or the intro, or watch it: two buttons over any picture and over the controls; the line of the first fills until it goes by itself. */
-.vod-skips { position: absolute; right: 50px; bottom: 64px; z-index: 6; display: flex; animation: fade var(--enter-ms) linear both; }
+.vod-skips { position: absolute; right: 50px; bottom: 64px; z-index: 6; display: flex; animation: st-fade-in 140ms linear; }
 .vod-skips.up { right: 80px; bottom: 330px; }
 .vod-skip + .vod-skip { margin-left: 16px; }
 .vod-skip { position: relative; height: 76px; padding: 0 34px; border: 0; border-radius: var(--st-r-focus); overflow: hidden; background: rgba(24, 26, 29, .9); color: #fff; font: 600 26px/1 var(--st-font); cursor: pointer; }
@@ -211,7 +210,7 @@
 
 /* Next episode (NextEpisodeCard): bottom-end 28 dp / 120 dp, max 360 dp, radius 16 dp, padding 18 × 14 dp. */
 .ch-next { position: absolute; right: 50px; bottom: 216px; z-index: 6; max-width: 648px; padding: 25px 32px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .55); color: #fff; }
-.vod-upnext.ch-next { left: 0; top: 0; right: 0; bottom: 0; max-width: none; padding: 0; border-radius: 0; background: rgba(12, 13, 15, .94); display: flex; align-items: center; justify-content: center; text-align: center; animation: fade var(--enter-ms) linear both; }
+.vod-upnext.ch-next { left: 0; top: 0; right: 0; bottom: 0; max-width: none; padding: 0; border-radius: 0; background: rgba(12, 13, 15, .94); display: flex; align-items: center; justify-content: center; text-align: center; }
 .vod-upnext-in { width: 640px; max-width: calc(100% - 48px); }
 .vod-upnext-pic { display: block; position: relative; padding-top: 56.25%; border-radius: var(--st-r-focus); overflow: hidden; background: #24272b; }
 .vod-upnext-pic > img { position: absolute; left: 0; top: -16.67%; width: 100%; height: 133.34%; }
@@ -241,20 +240,18 @@
 /* ---------- The panels over the picture (TvBoxChannelPanel.kt, TvBoxPlayerPanels.kt) ---------- */
 
 .tp { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; overflow: hidden; color: #fff; }
-/* On a TV the list stands at once: sliding in, it left the picture, small already, alone on black (#5696). */
+/* On a TV the panel and the clear corner for the picture stand at once: sliding in, they left the picture, small already, alone on black (#5696). The columns of words alone come in by a step. */
+.tp-in .tp-list { animation: tp-step 140ms cubic-bezier(.2, 0, 0, 1); }
+.tp-in.from-right .tp-list { animation-name: tp-step-right; }
+@keyframes tp-step { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+@keyframes tp-step-right { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
 .tp-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-:root[data-layout="compact"] .tp-in { animation: tp-enter 260ms cubic-bezier(.4, 0, .2, 1) both; }
-:root[data-layout="compact"] .tp-in.from-right { animation-name: tp-enter-right; }
-.tp.out .tp-in, :root[data-layout="compact"] .tp.out .tp-in { animation: st-fade-out 160ms linear both; }
-/* PanelEnter(±48 dp = 86) + slideInFromLeft (a quarter of the panel's width), as one motion. */
-@keyframes tp-enter { from { opacity: 0; transform: translateX(-160px); } to { opacity: 1; transform: none; } }
-@keyframes tp-enter-right { from { opacity: 0; transform: translateX(86px); } to { opacity: 1; transform: none; } }
-/* The side menu's push (84, 300 ms) moves the whole group. */
-.tp-group { position: absolute; left: 0; top: 0; right: 0; bottom: 0; transition: transform 300ms cubic-bezier(.4, 0, .2, 1); }
-.tp-group.menu { transform: translateX(84px); }
+/* Back answers at once: nothing fades on the way out. */
+.tp.out { visibility: hidden; }
+/* The side menu and the categories lie over the list: neither it nor the picture moves or gives up its width. */
+.tp-group { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* Dark glass over everything but the picture's corner: a clear box at the dock rect whose spread shadow is the fill. */
 .tp-hole { position: absolute; left: 680px; top: 36px; border-radius: var(--st-r-focus); box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95); }
-.tp-shift { transition: transform 220ms cubic-bezier(.4, 0, .2, 1); }
 .tp-spin { position: absolute; left: 680px; top: 36px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .tp-spin .spinner { position: relative; left: auto; top: auto; width: 79px; height: 79px; margin: 0; opacity: 1; }
 .tp-spin .spinner .ticks rect { fill: rgba(255, 255, 255, .9); }
@@ -304,19 +301,31 @@
 .tp-under { position: absolute; left: 680px; bottom: 36px; overflow: hidden; }
 .tp-none { margin-top: 22px; font-size: 21px; font-weight: 500; color: rgba(255, 255, 255, .55); }
 
-/* The categories column: 440 at the left edge, #232629, a hairline on its right, padding 16 × 30, title 26/800. */
-.tp-cats { position: absolute; left: 0; top: 0; bottom: 0; width: 440px; padding: 30px 16px 0; box-sizing: border-box; background: #232629; box-shadow: inset -1px 0 0 rgba(0, 0, 0, .08);
-  animation: tp-cats-in 240ms cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes tp-cats-in { from { opacity: 0; transform: translateX(-110px); } to { opacity: 1; transform: none; } }
+/* The list, the card under the picture and the categories lie over the film and are dark in the light theme too: the dark
+   palette for what is written there. A row in focus takes the plate's own colours (ui.css). */
+:root[data-theme="light"] .tp-in, :root[data-theme="light"] .tp-cats {
+  --st-text: #f1f2f3; --st-muted: #a9adb2; --st-dim: #a9adb2; --st-item: #d7dade; --st-body: #cbcfd3; --st-tag-text: #c9cdd1; --st-ink-rgb: 255, 255, 255;
+  --st-page: #232629; --st-control: rgba(255, 255, 255, 0.06); --st-control-solid: #303336; --st-accent: #f2f0ed; --st-on-accent: #121212;
+  --st-separator: rgba(241, 242, 243, 0.12); --st-divider: rgba(255, 255, 255, 0.10); --st-hairline: rgba(241, 242, 243, 0.08); --st-marked: rgba(241, 242, 243, 0.07);
+}
+
+/* The categories: 440 at the left edge over the list, solid, a line on the right, padding 16 × 30, title 26/800. */
+.tp-cats { position: absolute; left: 0; top: 0; bottom: 0; width: 440px; padding: 30px 16px 0; box-sizing: border-box; background: #232629; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .16); }
+/* The menu covers the edge: the categories stand beside it. */
+.tp-group.menu .tp-cats { left: 84px; }
+/* A step from the edge on opening; the menu coming beside them moves them at once. */
+.tp-cats { animation: tp-step 140ms cubic-bezier(.2, 0, 0, 1); }
+/* A press beside them closes them and does nothing else. */
+.tp-away { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .tp-cats-title { padding: 0 14px 16px; font-size: 26px; font-weight: 800; line-height: 1.3; }
 /* "Groups" between the viewer's lists and the provider's groups: the channels screen's heading (home.css .home-cats-head), a row of the list. */
-.tp-cats-head { display: flex; align-items: flex-end; height: 100%; box-sizing: border-box; padding: 0 16px 8px; font-size: 19px; font-weight: 700; color: var(--st-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-cats-head { display: flex; align-items: flex-end; height: 100%; box-sizing: border-box; padding: 0 16px 8px; font-size: 19px; font-weight: 700; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-cats .st-sheet-item { border-radius: var(--st-r-focus); font-family: inherit; color: var(--st-item, #d7dade); font-size: 20px; font-weight: 600; text-align: left; border: 0; cursor: pointer; }
 .tp-cats .st-sheet-item .tp-ring { margin-left: 14px; }
 
 /* The side menu over the picture (StageRail.kt, TV-box strip): 84 wide, #232629, 58 items with 32 icons, 6 apart. */
-.tp-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; z-index: 2; padding: 48px 0; box-sizing: border-box; background: #232629; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .1);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; animation: tp-rail-in 300ms cubic-bezier(.4, 0, .2, 1) both; }
+.tp-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; z-index: 2; padding: 48px 0; box-sizing: border-box; background: #232629; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .16);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; animation: tp-rail-in 150ms cubic-bezier(.2, 0, 0, 1); }
 @keyframes tp-rail-in { from { transform: translateX(-84px); } to { transform: none; } }
 .tp-rail > * + * { margin-top: 6px; }
 .tp-rail-item { width: 58px; height: 58px; padding: 0; border: 0; border-radius: 4px; background: none; color: #a9adb2; display: flex; align-items: center; justify-content: center; outline: none; cursor: pointer; }
@@ -340,9 +349,10 @@
 .multiview.mv .mv-caption svg { color: #f2f0ed; }
 .multiview.mv .mv-spin { left: 50%; top: 50%; width: 79px; height: 79px; margin: -40px 0 0 -40px; }
 
-/* The first picture comes out of black: 250 ms after it plays, over 320 ms (OwnTVShell.kt:1900-1925). */
+/* The first picture stands 250 ms after it plays: a black sheet that grows clear over a playing film is a layer as large as the screen. */
 .pv-cover { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 1; background: #000; pointer-events: none; }
-.pv-cover.off { opacity: 0; transition: opacity 320ms cubic-bezier(.4, 0, .2, 1) 250ms; }
+.pv-cover.off { visibility: hidden; transition: visibility 0s linear 250ms; }
+:root[data-motion="off"] .pv-cover.off { transition: none; }
 .tp-row-text, .tp-row-prog, .tp-row-bar { display: block; }
 .tp .vrow::after { display: none; }
 .tp .vrow > .tp-row { height: 100%; }
@@ -375,18 +385,17 @@
 .pa-poster img.in { opacity: 1; }
 /* programmePosterViewer: 86 % of the screen high, rounded 18, over a 90 % black; a 180 ms fade and grow from .94. */
 .pa-viewer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, .9); animation: pa-fade 180ms linear both; }
-.pa-viewer-frame { position: relative; width: 557px; height: 836px; border-radius: var(--st-r-focus); overflow: hidden; animation: pa-grow 180ms cubic-bezier(.4, 0, .2, 1) both; }
+  background: rgba(0, 0, 0, .9); }
+.pa-viewer-frame { position: relative; width: 557px; height: 836px; border-radius: var(--st-r-focus); overflow: hidden; animation: pa-grow 140ms cubic-bezier(.2, 0, 0, 1); }
 .pa-viewer-frame img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 .pa-viewer-frame img + img { opacity: 0; transition: opacity 180ms linear; }
 .pa-viewer-frame img + img.in { opacity: 1; }
-@keyframes pa-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pa-grow { from { transform: scale(.94); } to { transform: none; } }
 
 /* TvBoxPlayerInfo 2.5.3: a poster (120 wide) in the logo's place, level with the title; the story under the times. */
 .tb-row.art { align-items: flex-start; }
 .tb-art { flex: none; }
-.tb-about { display: block; max-width: 1300px; margin-top: 8px; font-size: 19px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .8);
+.tb-about { display: block; max-width: 1300px; margin-top: 8px; font-size: 19px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .9);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-about.mq-run { text-overflow: clip; }
 /* 2.5.4 nextLine: what follows on the left, the stream facts on its right, level with it. */
@@ -396,31 +405,31 @@
 .tb-facts > * + * { margin-left: 7px; }
 /* 2.5.9: every figure in the same thin white frame, as the preview's LIVE mark. */
 .tb-tag { padding: 1px 7px; border: 1px solid rgba(255, 255, 255, .5); border-radius: var(--st-r-focus); font-size: 15px; font-weight: 600; line-height: 1.3; color: rgba(255, 255, 255, .85); font-feature-settings: "tnum"; }
-/* TvBoxStreamCorner: top 32 dp, end 44 dp (58, 79 here); the clock 44/700 and the date 18/500, shadowed. */
-.tb-corner { position: absolute; top: 58px; right: 79px; text-align: right; white-space: nowrap; text-shadow: 0 0 8px rgba(0, 0, 0, .6); }
+/* TvBoxStreamCorner: top 32 dp, end 44 dp (58, 79 here); the clock 44/700 and the date 18/500, on a plate of their own. */
+.tb-corner { position: absolute; top: 50px; right: 65px; padding: 16px 24px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .6); text-align: right; white-space: nowrap; }
 /* Settings › Clock position: on the left, or at the right above the info, which it moves with. */
-.tb-corner.left { left: 79px; right: auto; text-align: left; }
-.tb-corner.above { position: static; margin-bottom: 14px; }
+.tb-corner.left { left: 65px; right: auto; text-align: left; }
+.tb-corner.above { position: static; margin-bottom: 14px; padding: 0; background: none; }
 .tb-corner-time { font-size: 44px; font-weight: 700; line-height: 1.2; color: #fff; font-feature-settings: "tnum"; }
-.tb-corner-date { margin-top: 2px; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .8); }
+.tb-corner-date { margin-top: 2px; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .9); }
 
 /* 2.5.2: the reason under the failure, a little brighter (25/400, 92 %). */
 
 /* 2.6.0: the recently watched row under the info (TvBoxRecentRow) */
 .tr-wrap { margin-top: 34px; pointer-events: auto; }
-.tr-title { font-size: 20px; font-weight: 700; color: rgba(255, 255, 255, .86); margin-bottom: 12px; }
+.tr-title { font-size: 20px; font-weight: 700; color: rgba(255, 255, 255, .9); margin-bottom: 12px; }
 .tr-row { display: flex; gap: 14px; padding: 10px; margin: -10px; overflow: hidden; }
 .tr-card { position: relative; flex: 0 0 184px; height: 122px; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: var(--st-r-focus); overflow: hidden; background: #30343a; color: #fff; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; outline: none; cursor: pointer; transition: transform .15s ease; }
 .tr-card.lead { justify-content: center; gap: 8px; }
-.tr-card:focus { transform: scale(1.06); box-shadow: inset 0 0 0 2px #fff; filter: brightness(1.18); }
+.tr-card:focus { box-shadow: inset 0 0 0 4px #fff; }
 .tr-logo { width: 62px; height: 62px; display: flex; align-items: center; justify-content: center; }
 .tr-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .tr-name { max-width: 100%; font-size: 18px; font-weight: 500; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tr-card:focus .tr-name { color: #fff; font-weight: 600; }
-/* What is on, as a picture: the logo small in the corner, the title on a dark foot. */
+/* What is on, as a picture: the logo small in the corner, the title on a flat strip. */
 .tr-pic { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .tr-card.pic { justify-content: space-between; align-items: flex-start; }
-.tr-card.pic::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 74px; z-index: 1; background: linear-gradient(to top, rgba(0, 0, 0, .88), rgba(0, 0, 0, .6) 45%, rgba(0, 0, 0, 0)); }
+.tr-card.pic::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42px; z-index: 1; background: rgba(0, 0, 0, .72); }
 .tr-card.pic .tr-logo { position: relative; z-index: 1; width: 44px; height: 34px; padding: 3px; box-sizing: border-box; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .55); }
 .tr-card.pic .tr-name { position: relative; z-index: 1; color: #fff; }
 .tr-card.pic .tr-bar { z-index: 1; }
@@ -435,14 +444,14 @@
 .tp-key:focus { background: var(--st-focus-plate, #fff); color: #16181d; }
 .tp-key.active { color: #ff4d4d; }
 .tp-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; }
-.tp-time { margin-left: auto; font-size: 18px; color: rgba(255, 255, 255, .78); }
+.tp-time { margin-left: auto; font-size: 18px; color: rgba(255, 255, 255, .9); }
 .tb-time.seeking:focus { outline: none; }
 .tb-time.seeking:focus .tb-track { background: rgba(255, 255, 255, .55); }
 .tb-time.seeking:focus .tb-dot { box-shadow: 0 0 0 7px rgba(255, 255, 255, .55); }
 
 /* #683 #695: the whole description of what is on */
-.pv-about { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: flex-end; padding: 0 64px; background: linear-gradient(90deg, transparent 30%, rgba(0, 0, 0, .55)); }
-.pv-about-card { position: relative; display: flex; flex-direction: column; width: 640px; max-width: 100%; box-sizing: border-box; max-height: 92%; overflow: hidden; padding: 30px 34px; border-radius: var(--st-r-focus); background: rgba(32, 35, 40, .96); color: #fff; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+.pv-about { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: flex-end; padding: 0 64px; }
+.pv-about-card { position: relative; display: flex; flex-direction: column; width: 640px; max-width: 100%; box-sizing: border-box; max-height: 92%; overflow: hidden; padding: 30px 34px; border-radius: var(--st-r-focus); background: rgba(32, 35, 40, .96); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
 .pv-about-card > * { flex: none; }
 .pv-about-ch { display: flex; align-items: center; gap: 12px; padding-right: 40px; font-size: 18px; color: rgba(255, 255, 255, .7); }
 .pv-about-logo { flex: none; width: 48px; height: 32px; display: flex; align-items: center; justify-content: center; }
@@ -480,7 +489,7 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 /* #735: the programme column in the player's channel panel, over the picture's side */
 .tp-guide { position: absolute; top: 0; right: 0; bottom: 0; left: 700px; z-index: 6; background: var(--st-page, #1d1f23); }
 .tp-guide .gs { left: 24px; right: 24px; top: 40px; bottom: 40px; width: auto; }
-.tb-pl { padding: 1px 8px; border-radius: var(--st-r-focus); background: rgba(255, 255, 255, .12); font-size: 18px; color: rgba(255, 255, 255, .8); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.tb-pl { padding: 1px 8px; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .3); font-size: 18px; color: rgba(255, 255, 255, .9); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 
 /* 2.7.1: the player's channel panel in three columns (as TiviMate): channels | programme | picture with a card */
 .tp-cols .tp-list { width: 440px; }
@@ -503,7 +512,6 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 .tp-guide-on .tp-mid { left: 184px; width: 924px; }
 .tp-guide-on .tp-title, .tp-guide-on .tp-look { visibility: hidden; }
 .tp-guide-on .tp-row-text, .tp-guide-on .tp-row-end { display: none; }
-:root[data-motion="off"] .tp-cols .tp-list, :root[data-motion="off"] .tp-cols .tp-mid { transition: none; }
 /* The archive as on the channels list: the blue tag in the row's top-right corner, the name stopping short of it. */
 .tp-row-days { display: block; }
 .tp-row.has-days .tp-row-name { padding-right: var(--days-room-tp, 70px); box-sizing: border-box; }
@@ -516,11 +524,6 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 .tp-home .tp-guide { left: 25px; right: auto; width: 826px; top: 0; bottom: 0; background: var(--st-page, #1d1f23); }
 .tp-home .tp-guide .gs { left: 0; right: 0; top: 36px; bottom: 36px; width: auto; }
 .tp-home-guide .tp-list { visibility: hidden; }
-/* Categories open: the list gives up their width (826 − 440); long names end in an ellipsis. */
-.tp-home .tp-list.narrow { width: 386px; }
-/* Three columns: the programme steps aside, the channels reach up to the picture and stop 24 short of it: the picture
-   starts at 1132 (stage 1728 − 36 − 560), the list at 440 (the categories): 1132 − 440 − 24. */
-.tp-cols .tp-list.narrow { width: 668px; }
 /* A larger preview window (Settings, previewSize.ts): the list and the programme give it their room, as on the channels screen. */
 .tp-home.pv-1 .tp-list, .tp-home.pv-1 .tp-guide { width: 611px; }
 .tp-home.pv-2 .tp-list, .tp-home.pv-2 .tp-guide { width: 437px; }
@@ -531,8 +534,6 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 .tp-cols.pv-1.tp-guide-on .tp-list, .tp-cols.pv-2.tp-guide-on .tp-list { width: 160px; }
 .tp-cols.pv-1.tp-guide-on .tp-mid { left: 184px; width: 804px; }
 .tp-cols.pv-2.tp-guide-on .tp-mid { left: 184px; width: 664px; }
-.tp-cols.pv-1 .tp-list.narrow { width: 548px; }
-.tp-cols.pv-2 .tp-list.narrow { width: 408px; }
 /* ЭФИР: the word in a capsule; "С начала" says its name under itself while the cursor is on it. */
 .tp-key.live { width: auto; padding: 0 20px; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .tp-key.live > .tp-dot { flex: none; margin-right: 9px; }
@@ -549,7 +550,7 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 .tp-row3 .tp-time { border: 0; outline: 0; font-family: inherit; cursor: pointer; display: flex; align-items: center; height: 56px; margin: 0; padding: 0 20px; border-radius: var(--st-r-focus); background: rgba(255, 255, 255, .12); color: #fff; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; white-space: nowrap; }
 button.tp-time:focus { background: var(--st-focus-plate, #fff) !important; color: #16181d !important; }
 button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
-.tp-time > i { margin-left: 8px; font-style: normal; font-weight: 500; color: rgba(255, 255, 255, .62); }
+.tp-time > i { margin-left: 8px; font-style: normal; font-weight: 500; color: rgba(255, 255, 255, .88); }
 .tp-row3 .tp-key { width: 56px; padding: 0; border-radius: var(--st-r-focus); }
 .tp-row3 .tp-key.live { width: auto; padding: 0 20px; flex-direction: row; align-items: center; }
 .tp-row3 { gap: 0; }
@@ -559,8 +560,8 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
 
 /* ===== Phone and narrow window (data-layout="compact"): the live info, its tiles and the corner clock in phone sizes,
    above the home indicator; the stream facts go under the text instead of beside it. ===== */
-:root[data-layout="compact"] .tb-shade { top: auto; height: 70%; }
 :root[data-layout="compact"] .tb-col { left: calc(16px + var(--safe-left, 0px)); right: calc(16px + var(--safe-right, 0px)); bottom: calc(30px + var(--safe-bottom, 0px)); }
+:root[data-layout="compact"] .tb-col::before { left: calc(-16px - var(--safe-left, 0px)); right: calc(-16px - var(--safe-right, 0px)); top: -14px; bottom: calc(-30px - var(--safe-bottom, 0px)); }
 /* The recently watched row repeats the tiles here and takes half the screen: the History tile has them. */
 :root[data-layout="compact"] .tb-col > .tr-wrap { display: none; }
 :root[data-layout="compact"] .tb-row { flex-wrap: wrap; }
@@ -591,7 +592,7 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
 :root[data-layout="compact"] .tb-tag { padding: 0 6px; border-width: 1.5px; border-radius: var(--st-r-focus); font-size: 12px; }
 :root[data-layout="compact"] .tb-time { margin-top: 14px; }
 :root[data-layout="compact"] .tb-counter { bottom: 26px; padding: 4px 10px; font-size: 14px; border-radius: var(--st-r-focus); }
-:root[data-layout="compact"] .tb-corner { top: calc(14px + var(--safe-top, 0px)); right: calc(16px + var(--safe-right, 0px)); }
+:root[data-layout="compact"] .tb-corner { padding: 0; background: none; top: calc(14px + var(--safe-top, 0px)); right: calc(16px + var(--safe-right, 0px)); }
 :root[data-layout="compact"] .tb-corner.left { left: calc(68px + var(--safe-left, 0px)); right: auto; }
 :root[data-layout="compact"] .tb-corner-time { font-size: 28px; }
 :root[data-layout="compact"] .tb-corner-date { font-size: 13px; }
@@ -600,7 +601,7 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
 :root[data-layout="compact"] .tb-tiles { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 :root[data-layout="compact"] .tb-tiles::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .tb-tile { flex: 0 0 25%; }
-:root[data-layout="compact"] .tb-disc { width: 48px; height: 48px; background: rgba(255, 255, 255, .22); color: #fff; transition: background-color 120ms, transform 120ms; }
+:root[data-layout="compact"] .tb-disc { width: 48px; height: 48px; background: rgba(255, 255, 255, .22); color: #fff; transition: transform 120ms; }
 :root[data-layout="compact"] .tb-tile { color: #fff; -webkit-tap-highlight-color: transparent; }
 :root[data-layout="compact"] .tb-tile:active .tb-disc { background: #fff; color: #16181d; transform: scale(.94); }
 :root[data-layout="compact"][data-input="touch"] .tb-tile:focus .tb-disc, :root[data-layout="compact"][data-input="mouse"] .tb-tile:focus:not(:active) .tb-disc { background: rgba(255, 255, 255, .22); color: #fff; }
@@ -617,11 +618,10 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
    categories cover it when open; rows in phone sizes. */
 :root[data-layout="compact"] .tp .tp-list,
 :root[data-layout="compact"] .tp-home .tp-list,
-:root[data-layout="compact"] .tp-cols .tp-list,
-:root[data-layout="compact"] .tp .tp-list.narrow { left: 0; width: 100%; padding-top: calc(16px + var(--safe-top, 0px)); transform: none; }
+:root[data-layout="compact"] .tp-cols .tp-list { left: 0; width: 100%; padding-top: calc(16px + var(--safe-top, 0px)); transform: none; }
 :root[data-layout="compact"] .tp-home .tp-guide { left: 0; width: 100%; }
 :root[data-layout="compact"] .tp-under { display: none; }
-:root[data-layout="compact"] .tp-cats { width: 100%; z-index: 2; padding: calc(16px + var(--safe-top, 0px)) 8px 0; }
+:root[data-layout="compact"] .tp-group .tp-cats { left: 0; width: 100%; z-index: 2; padding: calc(16px + var(--safe-top, 0px)) 8px 0; }
 :root[data-layout="compact"] .tp-cats-title { font-size: 20px; padding: 0 12px 12px; }
 :root[data-layout="compact"] .tp-cats .st-sheet-item { font-size: 16px; }
 :root[data-layout="compact"] .tp-title { padding: 0 16px; font-size: 20px; }
@@ -637,18 +637,17 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
 /* Phone shutters: the top one (back, clock) slides down from the top edge, the bottom one (info, timeline, tiles)
    up from the bottom edge, and back out the same ways. On a TV the top wrapper is inert and the button hidden. */
 .tb-back { display: none; }
-:root[data-layout="compact"] .tb-hud, :root[data-layout="compact"] .tb-hud.out { animation: none; }
-:root[data-layout="compact"] .tb-top { position: absolute; left: 0; right: 0; top: 0; height: calc(84px + var(--safe-top, 0px));
-  background: linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, 0)); pointer-events: auto;
-  animation: tb-top-in 240ms cubic-bezier(.2, 0, 0, 1) both; }
-:root[data-layout="compact"] .tb-hud.out .tb-top { animation: tb-top-out 200ms cubic-bezier(.4, 0, 1, 1) both; }
-:root[data-layout="compact"] .tb-shade, :root[data-layout="compact"] .tb-col { animation: tb-bottom-in 240ms cubic-bezier(.2, 0, 0, 1) both; }
-:root[data-layout="compact"] .tb-hud.out .tb-shade, :root[data-layout="compact"] .tb-hud.out .tb-col { animation: tb-bottom-out 200ms cubic-bezier(.4, 0, 1, 1) both; }
+:root[data-layout="compact"] .tb-top { position: absolute; left: 0; right: 0; top: 0; height: calc(72px + var(--safe-top, 0px));
+  background: rgba(0, 0, 0, .6); pointer-events: auto;
+  animation: tb-top-in 160ms cubic-bezier(.2, 0, 0, 1); }
+:root[data-layout="compact"] .tb-hud.out .tb-top { animation: tb-top-out 160ms cubic-bezier(.4, 0, 1, 1) both; }
+:root[data-layout="compact"] .tb-col { animation: tb-bottom-in 160ms cubic-bezier(.2, 0, 0, 1); }
+:root[data-layout="compact"] .tb-hud.out .tb-col { animation: tb-bottom-out 160ms cubic-bezier(.4, 0, 1, 1) both; }
 @keyframes tb-top-in { from { transform: translateY(-100%); } to { transform: none; } }
 @keyframes tb-top-out { from { transform: none; } to { transform: translateY(-100%); } }
 @keyframes tb-bottom-in { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes tb-bottom-out { from { transform: none; } to { transform: translateY(100%); } }
-:root[data-layout="compact"][data-motion="off"] .tb-top, :root[data-layout="compact"][data-motion="off"] .tb-shade,
+:root[data-layout="compact"][data-motion="off"] .tb-top,
 :root[data-layout="compact"][data-motion="off"] .tb-col { animation: none; }
 :root[data-layout="compact"] .tb-back { position: absolute; left: calc(12px + var(--safe-left, 0px)); top: calc(14px + var(--safe-top, 0px));
   display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--st-r-focus);
@@ -689,11 +688,11 @@ button.tp-time:focus > i { color: rgba(22, 24, 29, .62); }
 .tb-play { display: none; }
 :root[data-layout="compact"] .tb-play { position: absolute; left: 50%; top: 50%; z-index: 2; display: flex; align-items: center; justify-content: center;
   width: 72px; height: 72px; margin: -36px 0 0 -36px; padding: 0; border: 0; border-radius: var(--st-r-focus); background: rgba(0, 0, 0, .45); color: #fff;
-  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: st-fade-in 200ms linear both; }
+  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: st-fade-in 160ms linear; }
 /* A phone on its side: the lines about the channel reach the middle, the button stands over them. */
 :root[data-layout="compact"][data-orient="landscape"][data-size="phone"] .tb-play { top: 25%; }
 :root[data-layout="compact"] .tb-play:active { background: rgba(255, 255, 255, .3); transform: scale(.94); }
-:root[data-layout="compact"] .tb-hud.out .tb-play { animation: st-fade-out 200ms linear both; }
+:root[data-layout="compact"] .tb-hud.out .tb-play { animation: st-fade-out 160ms linear both; }
 :root[data-layout="compact"] .player:has(.tb-play) .pv-paused { display: none; }
 /* Phone: the info's lines as marquees (ChannelRow Marquee): block boxes so a line cut with "…" can run sideways. */
 :root[data-layout="compact"] span.tb-title { display: block; }

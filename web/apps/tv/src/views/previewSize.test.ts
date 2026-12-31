@@ -15,7 +15,7 @@ describe("the preview window's size (#5787, #5792)", () => {
   });
   it("makes the player's own window larger over the list and in three columns", () => {
     for (const cols of [false, true]) {
-      const [a, b, c] = ([0, 1, 2] as const).map((s) => dockRect(0, 0, cols, s)) as [ReturnType<typeof dockRect>, ReturnType<typeof dockRect>, ReturnType<typeof dockRect>];
+      const [a, b, c] = ([0, 1, 2] as const).map((s) => dockRect(cols, s)) as [ReturnType<typeof dockRect>, ReturnType<typeof dockRect>, ReturnType<typeof dockRect>];
       expect(b.w).toBeGreaterThan(a.w + 90); expect(c.w).toBeGreaterThan(b.w + 90);
       for (const r of [a, b, c]) { expect(Math.abs(r.h - (r.w * 9) / 16)).toBeLessThanOrEqual(1); expect(r.x + r.w).toBeLessThanOrEqual(1704); }
     }

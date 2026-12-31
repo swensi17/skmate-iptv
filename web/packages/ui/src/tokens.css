@@ -100,7 +100,7 @@
   --st-side-panel-fill: #1e2228;   /* StageSidePanel (short choice lists) */
   --st-side-panel-scrim: rgba(0, 0, 0, 0.55); /* 0x8C000000 */
   --st-card-fill: #232629;         /* solidCard: menus and popups */
-  --st-card-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); /* Android: 40 blur, 14 down; kept small for old TVs */
+  --st-card-shadow: 0 0 0 1px rgba(var(--st-ink-rgb), .16); /* a line, not a shadow */
 
   /* Radii (StageRadii + the few one-offs) */
   --st-r-focus: 4px;
@@ -181,7 +181,7 @@
   --st-sheet-fill: #ffffff;
   --st-side-panel-fill: #ffffff;
   --st-card-fill: #ffffff;
-  --st-card-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  --st-card-shadow: 0 0 0 1px rgba(var(--st-ink-rgb), .16);
   color-scheme: light;
 }
 /* Motion off (user choice or a slow device): every transition becomes instant. */

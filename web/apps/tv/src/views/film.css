@@ -1,22 +1,26 @@
 /* The page of a film or a show (VodDetails.tsx). TV sizes are px of the 1920 stage; the phone and tablet part is at the
-   end. No blur, no shadows, nothing that moves by itself: one still, one wash over it, and only opacity changes.
+   end. No blur, no shadows, nothing that moves by itself: one still, one gradient over it that never moves.
    Margins, not flex gap (Chromium 47 and 53). */
 .film { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; overflow: hidden; background: var(--st-page); color: var(--st-text); font-family: var(--st-font); text-align: left; }
 .player .film { z-index: 40; } /* opened from the player */
 .film-art { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.film-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; opacity: .62; animation: film-in 200ms linear; }
-.film-art::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
-  background: linear-gradient(to top, var(--st-page) 0%, transparent 62%), linear-gradient(to right, var(--st-page) 12%, transparent 88%); }
+.film-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+/* One still gradient: the page itself under the words, the picture clearest at the top right, darker again under the clock. */
+.film-art::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(to top right, var(--st-page) 26%, rgba(var(--st-wash-rgb), .74) 66%, rgba(var(--st-wash-rgb), .5) 84%, rgba(var(--st-wash-rgb), .67) 100%); }
+/* No still: the plain page. */
+.film-art:empty::after { display: none; }
+[dir="rtl"] .film-art::after { background: linear-gradient(to top left, var(--st-page) 26%, rgba(var(--st-wash-rgb), .74) 66%, rgba(var(--st-wash-rgb), .5) 84%, rgba(var(--st-wash-rgb), .67) 100%); }
+:root[data-layout="compact"] .film-art::after { background: linear-gradient(to top, var(--st-page) 40%, rgba(var(--st-wash-rgb), .72) 100%); }
+/* The words over the still: a grey made for the plain page is too faint on a light picture. */
+.film:not(.low) { --st-item: #e6e8ea; --st-body: #e6e8ea; --st-muted: #dfe2e5; }
+:root[data-theme="light"] .film:not(.low) { --st-item: #2c2e32; --st-body: #2c2e32; --st-muted: #35383c; }
 /* The trailer over the still, under the same wash. The still leaves while it runs: both at once showed through each other. */
-.film-clip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0; transition: opacity 700ms linear; pointer-events: none; background: var(--st-page); }
-.film-clip.on { opacity: .82; }
-.film.low .film-clip.on { opacity: 0; }
+.film-clip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0; pointer-events: none; background: var(--st-page); }
+.film-clip.on { opacity: 1; }
 .film-clip iframe { position: absolute; left: 50%; top: 50%; border: 0; }
-.film-art.running img { opacity: 0; transition: opacity 700ms linear; }
-@keyframes film-in { from { opacity: 0; } }
-/* Below the first screen the words matter, not the still. */
-.film.low .film-art img { opacity: .2; }
-:root[data-motion="off"] .film-art img { animation: none; }
+.film-art.running img { opacity: 0; }
+/* Below the first screen the words matter: the still is not drawn at all. */
+.film.low .film-art { visibility: hidden; }
 .film-scroll { position: absolute; left: 0; top: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0 96px 96px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .film-scroll::-webkit-scrollbar { display: none; }
 
@@ -33,10 +37,6 @@
 .trl.plain iframe { pointer-events: auto; }
 .trl.plain .trl-top { left: auto; padding: 20px 24px; }
 .trl-wait { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; background: #000; }
-.trl-name { position: absolute; left: 64px; bottom: 170px; right: 64px; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); font: 700 40px/1.2 var(--st-font); }
-.trl-name span { display: block; margin-top: 8px; font: 500 26px/1.3 var(--st-font); }
-:root[data-layout="compact"] .trl-name { left: 16px; right: 16px; bottom: 130px; font-size: 20px; }
-:root[data-layout="compact"] .trl-name span { font-size: 14px; }
 /* --- The wait before a film (FilmWait.tsx): its own drawn name fills with light. Only ready pictures move, no box is laid out again. --- */
 .fw { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; background: #000; color: #fff; pointer-events: none; }
 .fw-still { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: .3; }
@@ -60,24 +60,22 @@
 :root[data-layout="compact"] .fw-sub { margin-top: 14px; font-size: 15px; }
 .trl-none { position: relative; }
 .trl-none { max-width: 900px; padding: 0 32px; font: 600 32px/1.35 var(--st-font); text-align: center; }
-.trl-top, .trl-low { position: absolute; left: 0; right: 0; display: flex; align-items: center; box-sizing: border-box; padding: 40px 64px; opacity: 0; transition: opacity 200ms linear; pointer-events: none; }
+.trl-top, .trl-low { position: absolute; left: 0; right: 0; display: flex; align-items: center; box-sizing: border-box; padding: 40px 64px; opacity: 0; transition: opacity 160ms linear; pointer-events: none; }
 .trl.hud .trl-top, .trl.hud .trl-low { opacity: 1; pointer-events: auto; }
 .trl-top { top: 0; justify-content: flex-end; }
 .trl-btn + .trl-btn { margin-left: 16px; }
-.trl-low { bottom: 0; padding: 120px 64px 56px; background: linear-gradient(to top, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0)); }
+.trl-low { bottom: 0; padding: 32px 64px 40px; background: rgba(0, 0, 0, .6); }
 .trl-low > svg { flex: none; }
 .trl-btn { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: var(--st-r-focus); background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; }
 .trl-btn:hover { background: rgba(255, 255, 255, .28); }
 :root[data-trailer] .home-status, :root[data-trailer] .tb-rail { visibility: hidden; }
-/* The menu pushes the page aside: the trailer has the whole window. */
-:root[data-trailer] main.content.menu-pushed { transform: none; }
 .trl-line { flex: 1 1 0%; margin: 0 28px; padding: 16px 0; cursor: pointer; }
 .trl-line i { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .3); overflow: hidden; }
 .trl-line b { display: block; height: 100%; background: #fff; }
 .trl-time { flex: none; font: 600 24px var(--st-font); font-variant-numeric: tabular-nums; }
 :root[data-layout="compact"] .trl { position: fixed; }
 :root[data-layout="compact"] .trl-top { padding: calc(12px + var(--safe-top, 0px)) 16px 12px; }
-:root[data-layout="compact"] .trl-low { padding: 40px 16px calc(24px + var(--safe-bottom, 0px)); }
+:root[data-layout="compact"] .trl-low { padding: 16px 16px calc(24px + var(--safe-bottom, 0px)); }
 :root[data-layout="compact"] .trl-btn { width: 44px; height: 44px; }
 :root[data-layout="compact"] .trl-line { margin: 0 14px; }
 :root[data-layout="compact"] .trl-line i { height: 4px; }
@@ -92,6 +90,9 @@
 /* A video of a channel has no poster of its own: its wide still is behind the page. */
 .film.clip .film-poster { display: none; }
 .film.clip .film-top { min-height: 470px; }
+/* The words and the keys come in by a step; the page and its still stand at once: a sheet as large as the screen never fades. */
+.film-side { animation: film-on 140ms cubic-bezier(.2, 0, 0, 1); }
+@keyframes film-on { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 .film-side { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .film-when { min-height: 34px; font-size: 26px; line-height: 34px; color: var(--st-item); }
 .film-when b { font-weight: 700; color: var(--st-text); }
@@ -193,15 +194,12 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 .film-more .vod-turn.right { right: -26px; }
 .film-more:hover .vod-turn { opacity: 1; }
 [dir="rtl"] .film { text-align: right; }
-[dir="rtl"] .film-art::after { transform: scaleX(-1); }
 [dir="rtl"] .film-poster { margin-right: 0; margin-left: 68px; }
 [dir="rtl"] .film-ep { text-align: right; }
 
 /* ===== Phone and tablet ===== */
 :root[data-layout="compact"] .film { position: fixed; z-index: 40; }
 :root[data-layout="compact"] .film-scroll { padding: 0 var(--pad-r) calc(32px + var(--safe-bottom)) var(--pad-x); overscroll-behavior: contain; touch-action: pan-y; }
-:root[data-layout="compact"] .film-art { bottom: auto; height: 62%; }
-:root[data-layout="compact"] .film-art::after { background: linear-gradient(to top, var(--st-page) 2%, transparent 92%); }
 :root[data-layout="compact"] .film-back { position: sticky; top: calc(8px + var(--safe-top)); z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: calc(8px + var(--safe-top)) 0 0 -4px; padding: 0; border: 0; border-radius: var(--st-r-focus); background: var(--st-control-solid); color: var(--st-text); }
 [dir="rtl"] .film-back > svg { transform: scaleX(-1); }
 :root[data-layout="compact"] .film-top { display: grid; grid-template-columns: 116px minmax(0, 1fr); grid-column-gap: 16px; column-gap: 16px; align-items: end; min-height: 0; margin-bottom: 20px; padding-top: 24vh; }
@@ -282,8 +280,6 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 :root[data-layout="compact"] .film-more .vod-turn { display: none; }
 /* On its side and on a tablet: the poster on the left of everything, as on a TV. */
 @media (min-width: 640px) {
-  :root[data-layout="compact"] .film-art { height: 100%; }
-  :root[data-layout="compact"] .film-art::after { background: linear-gradient(to top, var(--st-page) 0%, transparent 70%), linear-gradient(to right, var(--st-page) 5%, transparent 95%); }
   :root[data-layout="compact"] .film-top { grid-template-columns: 168px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 28px; padding-top: 12px; align-items: start; }
   :root[data-layout="compact"] .film-poster { grid-row: 1 / 3; }
   :root[data-layout="compact"] .film-poster, :root[data-layout="compact"] .film-poster .poster-img { width: 168px; height: 252px; }
@@ -292,7 +288,6 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
   :root[data-layout="compact"] .film-name { font-size: 34px; -webkit-line-clamp: 2; }
 }
 @media (min-width: 740px) and (min-height: 700px) {
-  :root[data-layout="compact"] .film-art { height: 56%; }
   :root[data-layout="compact"] .film-top { grid-template-columns: 240px minmax(0, 1fr); padding-top: 48px; }
   :root[data-layout="compact"] .film-poster, :root[data-layout="compact"] .film-poster .poster-img { width: 240px; height: 360px; }
   :root[data-layout="compact"] .film-name { font-size: 44px; }
@@ -332,3 +327,26 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 :root[data-layout="compact"] .film-bones-cast span { width: 84px; margin-right: 12px; }
 :root[data-layout="compact"] .film-bones-cast i:first-child { width: 72px; height: 72px; margin-bottom: 8px; }
 :root[data-layout="compact"] .film-bones-cast i:last-child { width: 60px; height: 12px; }
+
+/* ===== The light look: a plain page, the still a picture of its own at the top right, the words beside it ===== */
+/* Its side to the words goes over into the page. */
+:root[data-look="lite"]:not([data-layout="compact"]) .film-art::after { right: auto; width: 220px; background: linear-gradient(to right, var(--st-page), rgba(var(--st-wash-rgb), 0)); }
+[dir="rtl"][data-look="lite"]:not([data-layout="compact"]) .film-art::after { left: auto; right: 0; background: linear-gradient(to left, var(--st-page), rgba(var(--st-wash-rgb), 0)); }
+:root[data-look="lite"]:not([data-layout="compact"]) .film-art { left: auto; right: 96px; top: 96px; bottom: auto; width: 640px; height: 360px; border-radius: var(--st-r-focus); overflow: hidden; }
+/* 48 between the words and the picture; the buttons stand under it and keep the whole line. */
+:root[data-look="lite"]:not([data-layout="compact"]) .film-text { max-width: 848px; }
+:root[data-look="lite"]:not([data-layout="compact"]) .film-name { font-size: 64px; }
+:root[data-look="lite"]:not([data-layout="compact"]) .film-name.mid { font-size: 52px; }
+:root[data-look="lite"]:not([data-layout="compact"]) .film-name.long { font-size: 42px; }
+:root[data-look="lite"]:not([data-layout="compact"]) .film-tagline { font-size: 28px; }
+:root[data-look="lite"]:not([data-layout="compact"]) .film-poster { display: none; }
+/* Without a still the poster stands in its place, without both nothing does. */
+:root[data-look="lite"]:not([data-layout="compact"]) .film.bare .film-poster { display: block; position: absolute; right: 96px; top: 96px; width: 240px; height: 360px; margin: 0; background: none; }
+:root[data-look="lite"]:not([data-layout="compact"]) .film.bare .film-poster .poster-img { width: 240px; height: 360px; }
+:root[data-look="lite"] .film-poster .poster-img.badge { display: none; }
+[dir="rtl"][data-look="lite"]:not([data-layout="compact"]) .film-art, [dir="rtl"][data-look="lite"]:not([data-layout="compact"]) .film.bare .film-poster { left: 96px; right: auto; }
+/* A phone: the poster and the words. */
+:root[data-look="lite"][data-layout="compact"] .film-art { display: none; }
+:root[data-look="lite"][data-layout="compact"] .film-top { grid-template-columns: 120px minmax(0, 1fr); padding-top: 12px; align-items: start; }
+:root[data-look="lite"][data-layout="compact"] .film-poster, :root[data-look="lite"][data-layout="compact"] .film-poster .poster-img { width: 120px; height: 180px; }
+:root[data-look="lite"][data-layout="compact"] .film.clip .film-top { grid-template-columns: minmax(0, 1fr); }

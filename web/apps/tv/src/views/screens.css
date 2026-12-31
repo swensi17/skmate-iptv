@@ -2,7 +2,7 @@
    theme variables; only transform and opacity move. Selectors carry the screen's class so they win over app.css. */
 
 /* ===== Loading and empty states: one look everywhere (title, a quieter line, maybe a button), fading in. ===== */
-.state { animation: state-in 220ms cubic-bezier(.2, 0, 0, 1) both; }
+.state { animation: state-in 140ms cubic-bezier(.2, 0, 0, 1); }
 @keyframes state-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 :root[data-motion="off"] .state { animation: none; }
 .state .empty-hint { max-width: 960px; margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
@@ -82,17 +82,16 @@
 .screen.vod .poster-row .poster { width: calc((100% - 56px) / 8); height: 384px; overflow: hidden; box-sizing: border-box; }
 .screen.vod .poster-row .poster + .poster { margin-left: 8px; }
 .screen.vod .poster-row .poster-img { width: 100%; height: 268px; }
-/* The poster with its corners: the year large at the top left, the channel at the bottom right, each on a soft shade
+/* The poster with its corners: the year large at the top left, the channel at the bottom right, each on a plate
    of its own so it reads over any picture. */
 .screen.vod .poster-frame { position: relative; display: block; flex: none; width: 100%; height: 268px; border-radius: var(--st-r-focus); overflow: hidden; }
-.screen.vod .poster-year { position: absolute; left: 0; top: 0; padding: 10px 36px 22px 12px; font: 800 24px/1 var(--st-font); color: #fff;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); background: radial-gradient(ellipse at 0 0, rgba(0, 0, 0, 0.6), transparent 70%); }
-.screen.vod .poster-channel { position: absolute; right: 0; bottom: 0; max-width: 100%; box-sizing: border-box; padding: 56px 12px 10px 30px;
-  font: 700 21px/1.2 var(--st-font); color: #fff; text-align: right; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.45) 55%, transparent); left: 0; }
-/* The channel's logo instead of its name: whole, at most 52 high and 46% of the poster wide (a wide logo is kept small), lifted by a wide shadow. */
-.screen.vod .poster-chlogo { display: inline-block; vertical-align: bottom; max-width: 46%; max-height: 52px; object-fit: contain;
-  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.95)); } /* one small shadow: a wide one was worked out for every card of the row */
+.screen.vod .poster-year { position: absolute; left: 0; top: 0; padding: 8px 14px; font: 800 24px/1 var(--st-font); color: #fff;
+  background: rgba(0, 0, 0, .6); border-radius: 0 0 var(--st-r-focus) 0; }
+.screen.vod .poster-channel { position: absolute; right: 0; bottom: 0; max-width: 100%; box-sizing: border-box; padding: 8px 14px;
+  font: 700 21px/1.2 var(--st-font); color: #fff; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(0, 0, 0, .6); border-radius: var(--st-r-focus) 0 0 0; }
+/* The channel's logo instead of its name: whole, at most 52 high and 82 wide (a wide logo is kept small). */
+.screen.vod .poster-chlogo { display: inline-block; vertical-align: bottom; max-width: 82px; max-height: 52px; object-fit: contain; }
 /* A cinema channel without a poster of its own: its logo whole, in the middle of a quiet plate. */
 .screen.vod .poster-img.logo { object-fit: contain; padding: 48px 28px; box-sizing: border-box; background: rgba(255, 255, 255, 0.06); }
 .screen.vod .poster-row .poster-img.logo { padding: 54px 24px; }
@@ -104,6 +103,8 @@
 .screen.vod.whole .poster-page { position: relative; flex: none; margin: 0 -8px 24px; }
 /* "Continue watching" stands on the same eight columns as the posters under it. */
 .screen.vod.whole .vod-strip { gap: 8px; margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
+/* It stands at once: a sheet as large as the screen does not fade. */
+.screen.vod.whole { animation: none; }
 .screen.vod.whole .vod-strip .poster { width: calc((100% - 56px) / 8); }
 .screen.vod.whole .vod-strip .poster-img { width: 100%; height: 268px; }
 /* The collections: a name and one row that goes sideways; a key at each end for the mouse, over the posters' middle. */
@@ -115,7 +116,7 @@
 .screen.vod.whole .vod-pick .poster-name { -webkit-line-clamp: 2; }
 .screen.vod.whole .vod-all { flex: none; }
 .vod-turn { position: absolute; top: 158px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: var(--st-r-focus); display: flex; align-items: center; justify-content: center;
-  background: var(--st-control-solid); color: var(--st-text); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); cursor: pointer; opacity: 0; transition: opacity 140ms linear; }
+  background: var(--st-control-solid); color: var(--st-text); box-shadow: 0 0 0 1px rgba(var(--st-ink-rgb), .16); cursor: pointer; opacity: 0; transition: opacity 140ms linear; }
 .vod-pick:hover .vod-turn, .tv-strip:hover .vod-turn { opacity: 1; }
 .vod-turn:hover { background: #e0e2e4; color: #121212; }
 .vod-turn.left { left: -20px; }
@@ -191,13 +192,13 @@
 .sr-caption { position: absolute; left: 483.3px; top: 322px; width: 761.4px; height: 64px; overflow: hidden; }
 .sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: calc(64px * 1); text-align: center; font-size: calc(40px * var(--fs-h, 1)); font-weight: 800;
   letter-spacing: -1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sr-cap.in { animation: sr-cap-in 420ms var(--st-ease) both; }
-.sr-cap.out { animation: sr-cap-out 420ms var(--st-ease) both; }
+.sr-cap.in { animation: sr-cap-in 180ms var(--st-ease); }
+.sr-cap.out { animation: sr-cap-out 180ms var(--st-ease) both; }
 @keyframes sr-cap-in { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
 @keyframes sr-cap-out { 0% { opacity: 1; transform: none; } 66% { opacity: 0; } 100% { opacity: 0; transform: translateY(-32px); } }
-/* The field waits in the middle (x 483.3, top 404) and rises to the results' place (x 57.6, top 118) over 360 ms. */
+/* The field waits in the middle (x 483.3, top 404) and rises to the results' place (x 57.6, top 118) over 180 ms. */
 .sr-field { position: absolute; left: 57.6px; top: 118px; width: 761.4px; transform: translate3d(425.7px, 286px, 0);
-  transition: transform 360ms var(--st-ease); }
+  transition: transform 180ms var(--st-ease); }
 .screen.sr.results .sr-field { transform: none; }
 .sr-field .ss-field { width: 100%; height: 60px; padding: 0 22px; }
 .sr-field .ss-field > svg { width: calc(24px * var(--ic, 1)); height: calc(24px * var(--ic, 1)); margin-right: 14px; }
@@ -257,7 +258,7 @@
 /* With large text the schedule under the programme gets shorter instead of leaving the screen. */
 .sr-panel > * { flex: none; }
 .sr-panel > .sr-sched { flex: 0 1 auto; min-height: 0; margin: 10px 0 0 -8px; }
-.sr-frame { position: relative; width: 820.8px; height: 461.7px; border-radius: var(--st-r-focus); overflow: hidden; background: #000; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
+.sr-frame { position: relative; width: 820.8px; height: 461.7px; border-radius: var(--st-r-focus); overflow: hidden; background: #000; }
 .sr-frame-logo { position: absolute; left: 50%; top: 50%; width: 288px; height: 288px; margin: -144px 0 0 -144px; display: flex; align-items: center;
   justify-content: center; color: var(--st-dim); }
 .sr-frame-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -269,16 +270,17 @@
 .sr.results.pv-2 .sr-panel { left: 610.4px; width: 1060px; }
 .sr.results.pv-2 .sr-frame:not(.vod) { width: 1060px; height: 596.25px; }
 .sr-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: var(--st-r-focus); pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
-.sr-chan { position: absolute; left: 26px; right: 26px; bottom: 22px; display: flex; align-items: center; }
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+/* The words over the picture stand on a plate of their own. */
+.sr-chan { position: absolute; left: 0; bottom: 0; max-width: 100%; box-sizing: border-box; padding: 8px 14px; border-radius: 0 var(--st-r-focus) 0 0; background: rgba(0, 0, 0, .6); display: flex; align-items: center; }
 .sr-chan-plate { flex: none; width: 64px; height: 46px; margin-right: 14px; border-radius: var(--st-r-focus); overflow: hidden; background: rgba(255, 255, 255, 0.06);
   display: flex; align-items: center; justify-content: center; color: #6e7378; }
 .sr-chan-plate img { width: 100%; height: 100%; object-fit: contain; }
 .sr-chan-t { min-width: 0; }
-.sr-chan-n { display: block; font-size: 18px; font-weight: 600; color: #cfd8d4; }
+.sr-chan-n { display: block; font-size: 18px; font-weight: 600; color: #ececec; }
 .sr-chan-name { display: block; font-size: 22px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-poster-big { position: absolute; right: 40px; top: 36px; height: calc(100% - 72px); border-radius: var(--st-r-focus); }
-.sr-vod-title { position: absolute; left: 26px; right: 26px; bottom: 20px; font-size: 44px; font-weight: 800; letter-spacing: -1px; color: #ffffff;
+.sr-vod-title { position: absolute; left: 0; bottom: 0; max-width: 100%; box-sizing: border-box; padding: 8px 14px; border-radius: 0 var(--st-r-focus) 0 0; background: rgba(0, 0, 0, .6); font-size: 44px; font-weight: 800; letter-spacing: -1px; color: #ffffff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-info { padding: 34px 4px 0; }
 .sr-info-t { font-size: calc(42px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -0.5px; line-height: 1.238; max-height: 2.476em; overflow: hidden;
@@ -400,9 +402,9 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 /* The corner stands beside the programme's line, so only that line gives way; the name does where it is alone in the row. */
 .lrow.pl-marked .lrow-prog, .lrow.pl-marked .lrow-bar, .lrow.pl-marked:not(.has-prog) .lrow-name, .lrow-short .lrow.pl-marked .lrow-name { margin-right: 84px; }
 .tp-row.pl-marked .tp-row-prog, .tp-row.pl-marked .tp-row-bar, .tp-row.pl-marked:not(.has-prog) .tp-row-name { margin-right: 150px; }
-/* A narrow list (three columns, or the categories open beside it): a narrow corner. */
-.home-3col .pl-corner, .pushed .pl-corner { width: 104px; }
-.home-3col .lrow.pl-marked .lrow-prog, .home-3col .lrow.pl-marked .lrow-bar, .home-3col .lrow.pl-marked:not(.has-prog) .lrow-name, .home-3col .lrow-short .lrow.pl-marked .lrow-name, .pushed .lrow.pl-marked .lrow-prog, .pushed .lrow.pl-marked .lrow-bar, .pushed .lrow.pl-marked:not(.has-prog) .lrow-name, .pushed .lrow-short .lrow.pl-marked .lrow-name { margin-right: 48px; }
+/* A narrow list (three columns): a narrow corner. */
+.home-3col .pl-corner { width: 104px; }
+.home-3col .lrow.pl-marked .lrow-prog, .home-3col .lrow.pl-marked .lrow-bar, .home-3col .lrow.pl-marked:not(.has-prog) .lrow-name, .home-3col .lrow-short .lrow.pl-marked .lrow-name { margin-right: 48px; }
 /* On the light plate of the focused row the bright colours need to be darker to be read. */
 .lrow:focus .pl-corner, .tp-row:focus .pl-corner, .sr-row:focus .pl-corner { filter: brightness(0.6); }
 :root[data-layout="compact"] .pl-marked .lrow-text, :root[data-layout="compact"] .pl-marked .tp-row-text { padding-right: 116px; }
