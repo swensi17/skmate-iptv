@@ -27,7 +27,13 @@ def laps(v):
 def prof(v):
     import skorprof; M=skorprof.names(v); opened(v); hold(DOWN,3)
     skorprof.prof(v,M,v+' guide down',lambda:hold(DOWN,6)); skorprof.prof(v,M,v+' guide right',lambda:hold(RIGHT,6)); skorprof.prof(v,M,v+' guide left',lambda:hold(LEFT,4)); snap(f'{v}-prof'); key(4,wait=2)
+def look(v):
+    # The same places in every language and letter size: open, a few rows down, inside a row.
+    for w,l,f in (('ru','ru',1.0),('ru130','ru',1.3),('ar','ar',1.0),('ar130','ar',1.3)):
+        sh(f'settings put system font_scale {f}'); dec26.lang(l); opened(v); snap(f'{v}-{w}-open'); key(20,20,20,wait=.6); time.sleep(2); snap(f'{v}-{w}-down'); key(21 if l=='ar' else 22,wait=1); key(22,wait=.6); time.sleep(5); snap(f'{v}-{w}-in')
+        sh('input keyevent --longpress 23'); time.sleep(2); snap(f'{v}-{w}-menu'); key(4,wait=2); say(v,w,'focus back',str(dec26.focused())[:160]); key(4,wait=2)
+    crash(v)
 if __name__=='__main__':
     still(False); OLD=NAMES[0]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; Y.wizard(OLD); obnova.base()
     for v in NAMES:
-        say(v,adb('install','-r','-d',f'a/{v}.apk')); obnova.back(); Y.dex('speed-profile'); part(lambda:laps(v) if KIND=='hold' else prof(v))
+        say(v,adb('install','-r','-d',f'a/{v}.apk')); obnova.back(); Y.dex('speed-profile'); part(lambda:{'hold':laps,'prof':prof,'look':look}[KIND](v))
