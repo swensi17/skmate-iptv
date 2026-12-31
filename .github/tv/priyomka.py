@@ -212,6 +212,20 @@ def quiet_(v):
         print(v,'samples of half a ms',total,file=w)
         for t,c,k in (('inclusive',inc,220),('own',own,40),('chains',chains,40)): print('--',t,file=w); [print(f'{x:6d} {z}',file=w) for z,x in c.most_common(k)]
     crash(v)
+def person_(i):
+    # The profile's avatar by its number, -1 is none; returns what it was.
+    sh(f'am force-stop {P}'); time.sleep(2); c=obnova.pull(); was=c.execute('select avatarId,avatarPath from profiles').fetchall(); c.execute('update profiles set avatarId=?',(i,)); c.commit(); c.execute('pragma wal_checkpoint(TRUNCATE)'); c.close()
+    d=obnova.DD+'/databases'; sh(f'rm -f {d}/owntv.db-wal {d}/owntv.db-shm'); adb('push','db/owntv.db',f'{d}/owntv.db'); obnova.own(d); return was
+def avatar_(v):
+    # Is it the avatar that draws: with it, without it, with it again. On a strong device also what it costs at rest.
+    strong=os.environ.get('STRONG'); dex('speed-profile')
+    for k,i in enumerate((1,-1,1,-1)):
+        was=person_(i); how='с аватаром' if i>=0 else 'без аватара'; say('avatar was',was)
+        begin(); to_rail(5); fresh0(); a=threads(); sh(tap1(OK)); r=seconds_(8); b=threads(); rec('AVA',v,BOX,how,k,'настройки открыты, кадров и мс главного по секундам',json.dumps(r),{x:b[x]-a.get(x,0) for x in b}); snap(f'{v}-ava{k}-settings')
+        if strong:
+            for name,go in (('список',lambda:None),('меню открыто',lambda:to_rail(0)),('настройки открыты',lambda:(to_rail(5),sh(tap1(OK))))):
+                begin(); go(); time.sleep(20); fresh0(); a=threads(); time.sleep(30); b=threads(); rec('REST',v,BOX,how,k,name,'за 30 с кадров',gfx().get('drawn'),{x:b[x]-a.get(x,0) for x in b}); k<2 and snap(f'{v}-ava{k}-{name[:4]}')
+    crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -270,8 +284,8 @@ if __name__=='__main__':
             crash(v)
         sys.exit()
     still(False); OLD='p31' if 'p31' in NAMES else NAMES[-1]; NAMES=NAMES[ROUND%len(NAMES):]+NAMES[:ROUND%len(NAMES)]; os.system('cd w && cp big.m3u big1.m3u && cp big.xml big1.xml && python3 ../.github/tv/big2.py'); wizard(OLD); snap('begin'); obnova.base()
-    if KIND in ('settings','quiet'):
-        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:(settings_ if KIND=='settings' else quiet_)(v))
+    if KIND in ('settings','quiet','avatar'):
+        for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:{'settings':settings_,'quiet':quiet_,'avatar':avatar_}[KIND](v))
     elif KIND=='refresh':
         for v in NAMES: part(lambda:refresh(v))
     elif KIND=='memory':

@@ -1,1 +1,1 @@
-runs=[{"name": "kto-risuet", "script": "priyomka", "args": "quiet p32", "env": "N=10000 LIMIT=2400", "from": "52861901504"}]
+runs=[{"name": "avatar-2gb", "script": "priyomka", "args": "avatar p32", "env": "N=10000 LIMIT=2100", "from": "52861901504,52925653681"}, {"name": "avatar-4gb", "script": "priyomka", "args": "avatar p32,vid", "env": "N=10000 STRONG=1 LIMIT=4200", "ram": 4096, "cores": 4, "from": "52861901504,52925653681"}]
