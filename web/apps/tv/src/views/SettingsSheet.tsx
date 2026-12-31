@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
-import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, isLongPress, Toggle, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
+import { keepRowsWhole, Drawer, focusFirst, Icon, isBack, isLongPress, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
 import type { Channel, PlaylistKind } from "@skmate/core";
 import { t, type Key } from "../i18n";
@@ -28,7 +28,7 @@ import { HelpPage, helpNames } from "./HelpPages";
 import { InlineField } from "./InlineField";
 import { findSettings } from "./settingsSearch";
 import { columnsFit, hasLeft, partsShown, sectionOf, sideStep } from "./settingsColumns";
-import { PanelHeader } from "@skmate/ui";
+import { PanelHeader, Toggle } from "@skmate/ui";
 import { SettingsPeek, type Peek, type PeekRow } from "./SettingsPeek";
 import { buildRows, GROUP_ITEMS, type Confirmation, type RowDef } from "./SettingsRows";
 import { SyncDialog } from "./SyncDialog";

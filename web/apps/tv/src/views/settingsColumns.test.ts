@@ -68,7 +68,7 @@ describe("the settings in two columns", () => {
 describe("what every section says", () => {
   beforeEach(() => {
     const root = { getAttribute: () => null, setAttribute: () => undefined, hasAttribute: () => false, removeAttribute: () => undefined, dataset: {}, style: {}, classList: { contains: () => false } };
-    vi.stubGlobal("window", globalThis); vi.stubGlobal("__APP_BUILD__", "test"); vi.stubGlobal("document", { ...testDocument(), documentElement: root }); setLanguage("ru");
+    vi.stubGlobal("window", globalThis); vi.stubGlobal("__APP_BUILD__", "test"); vi.stubGlobal("document", { ...testDocument(), documentElement: root }); vi.stubGlobal("localStorage", { length: 0, key: () => null, getItem: () => null, setItem: () => undefined, removeItem: () => undefined }); setLanguage("ru");
   });
   afterEach(() => vi.unstubAllGlobals());
   const rows = (more = {}) => buildRows({
