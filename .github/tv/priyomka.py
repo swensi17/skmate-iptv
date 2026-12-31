@@ -366,6 +366,9 @@ def phone(v,state):
             if f: finger(v,state,'фильм открыт',f,4); i==0 and shot_('card'); key(4,wait=3)
     wake(); m=slab.spot('^Настройки|^Ещё|^Меню|^Профиль',10); m and finger(v,state,'настройки открыты',m,4); shot_('settings')
 def stands():
+    for _ in range(5):
+        if dump() is not None and focused() not in ('','?') or os.environ.get('LCDW')=='1080': break
+        time.sleep(2)
     # Every word on the screen with its place, and the card under the cursor.
     r=dump()
     return ({},'') if r is None else ({(label(n).strip('|'),n.get('bounds')) for n in r.iter('node') if label(n)!='|' and not re.fullmatch(r'\W*\d\d:\d\d\W*',label(n))},focused())
@@ -387,8 +390,14 @@ def back_(v):
 def backtel_(v):
     sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launcher()}'); time.sleep(15); 'Позже' in slab.names_() and slab.press('^Позже',2)
     h=slab.spot('^Кино[|]|^Медиатека')
-    if not h: say('no hall',v); return
-    slab.touch(h); time.sleep(8)
+    for q in range(4):
+        # How many touches it takes is told as well: the first one has to be enough.
+        if h: slab.touch(h)
+        time.sleep(8); t=slab.names_(); snap(f'{v}-tel-hall-{q}')
+        if 'Жанр' in t: break
+        h=slab.spot('^Кино[|]|^Медиатека')
+    put(v,'возврат','телефон, медиатека',**{'касаний до открытия':q+1 if 'Жанр' in t else -1})
+    if 'Жанр' not in t: return
     for n in (0,1,3):
         for _ in range(1 if n else 0): slab.swipes(n)
         time.sleep(3); f=slab.spot(r'(19|20)\d\d',20)
