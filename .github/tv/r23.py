@@ -1668,8 +1668,8 @@ def spisok():
     ways=[(l,a) for l in ('LIGHT','FULL') for a in ('OFF','FULL')]
     for turn in range(2):
         for look,an in (ways if turn else ways[::-1]):
-            put('look',f'<string name="interface_look">{look}</string>'); store('animation_level',an); put('motion',''); start(); away(-2); time.sleep(2); w=f'{look} anim {an}'
-            m={'steps':hist(lambda: key(*[20]*12,wait=.7)),'held':hist(lambda: held(20,3500))}
+            put('look',f'<string name="interface_look">{look}</string>'); store('animation_level',an); put('motion',''); start(); time.sleep(12); w=f'{look} anim {an}'; rest=hist(lambda: time.sleep(8)); away(-2); time.sleep(8); m={'rest on settings':hist(lambda: time.sleep(8)),'rest on channels':rest}
+            m|={'steps':hist(lambda: key(*[20]*12,wait=.7)),'held':hist(lambda: held(20,3500))}
             time.sleep(1); held(19,4000); m['pages']=hist(lambda: [key(23,wait=2) or key(4,wait=1.5) for i in range(4)])
             for k,h in m.items(): res.setdefault(k+' '+w,[]).append(h)
     for k,r in res.items(): say('SPISOK',tag,k,'frames',[len(h) for h in r],'median',[S.median(h) if h else 0 for h in r],'90%',[sorted(h)[int(len(h)*.9)] if h else 0 for h in r],'max',[max(h,default=0) for h in r],'over 32 ms, n',[sum(x>32 for x in h) for h in r],'sum ms',[sum(h) for h in r])
