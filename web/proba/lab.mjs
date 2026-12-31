@@ -32,7 +32,7 @@ export async function lab({ dist, set = {}, seedExtra = "", N = 300, cpu = 6, po
     if (p === "/g.xml") { s.writeHead(200, C); return s.end(g); }
     if (p.startsWith("/logo/")) { n.logos++; return setTimeout(() => { s.writeHead(200, { ...C, "Content-Type": "image/png", "Cache-Control": "max-age=864000" }); s.end(pics[parseInt(p.slice(6)) % 24]); }, 40); }
     if (p.startsWith("/live/")) { n.live.push(+p.slice(6)); const F = process.env.CLIP; s.writeHead(200, { ...C, "Content-Type": "video/mp4" }); return fs.createReadStream(F).pipe(s); }
-    let F = path.join(root, p); if (p === "/") F = path.join(root, "index.html"); if (!F.startsWith(root) || !fs.existsSync(F)) { s.writeHead(404, C); return s.end(); }
+    let F = path.join(root, p); if (p.endsWith("/")) F = path.join(root, p, "index.html"); if (!F.startsWith(root) || !fs.existsSync(F)) { s.writeHead(404, C); return s.end(); }
     s.writeHead(200, { "Content-Type": T[path.extname(F)] ?? "application/octet-stream" }); fs.createReadStream(F).pipe(s); });
   await new Promise((r) => srv.listen(port, "127.0.0.1", r));
   const dir = fs.mkdtempSync(path.join(process.cwd(), "prof-"));
