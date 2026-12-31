@@ -26,6 +26,7 @@ import { installKeep, restoreKept } from "./state/keep";
 import { watchShellStore } from "./state/room";
 import { installJournal, note } from "./state/journal";
 import { applyAll, load } from "./state/settings";
+import { openMotion } from "./platform/smooth";
 import { preloadHls } from "@skmate/player";
 
 // First of all: an engine without Intl (webOS 1-2).
@@ -63,7 +64,7 @@ installPictureFallback();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => {
   // The theme, the sizes and the colours before the first frame, not after it: the whole page was styled twice.
-  try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
+  try { const s = load(); openMotion(); applyAll(s, false); } catch { /* the app applies them once drawn */ }
   setHaptics(load().haptics !== false);
   render(<App />, document.getElementById("app") as HTMLElement);
 };

@@ -3,9 +3,10 @@ import { applyMotion, roughRun, watchFrames } from "./motion";
 
 /** A page whose frames and time are told by the test. */
 function page() {
-  let time = 1000, cb: ((t: number) => void) | null = null, slow = 0, asked = 0;
+  let time = 1000, cb: ((t: number) => void) | null = null, asked = 0;
+  const told: boolean[] = [];
   const on = new Map<string, (e: unknown) => void>();
-  const stop = watchFrames(() => { slow++; }, (f) => { cb = f; return ++asked; }, { addEventListener: (k: string, f: unknown) => { on.set(k, f as () => void); }, removeEventListener: (k: string) => { on.delete(k); } }, () => time);
+  const stop = watchFrames((rough) => { told.push(rough); }, (f) => { cb = f; return ++asked; }, { addEventListener: (k: string, f: unknown) => { on.set(k, f as () => void); }, removeEventListener: (k: string) => { on.delete(k); } }, () => time);
   const frame = (gap: number) => { time += gap; const f = cb; cb = null; f?.(time); };
   /** A press, the frame of its work, then an animation of these frames. */
   const run = (gaps: number[], work = 60) => {
@@ -15,7 +16,7 @@ function page() {
     on.get("transitionend")?.({ elapsedTime: (time - start) / 1000 });
     frame(16);
   };
-  return { run, frame, press: () => on.get("keydown")?.({}), stop, slow: () => slow, asked: () => asked, listens: () => on.size };
+  return { run, frame, press: () => on.get("keydown")?.({}), stop, told, asked: () => asked, listens: () => on.size };
 }
 const SMOOTH = Array.from({ length: 10 }, () => 16), HALF = Array.from({ length: 5 }, () => 33.4), ROUGH = [16, 50, 50, 16, 16];
 
@@ -31,26 +32,18 @@ describe("the frames of an animation", () => {
 });
 
 describe("the watch over the animations", () => {
-  it("stops them after five rough ones of the last eight, once", () => {
+  it("tells of each one whether it was rough, until it is stopped", () => {
     const p = page();
-    for (let i = 0; i < 4; i++) p.run(ROUGH);
-    expect(p.slow()).toBe(0);
-    p.run(ROUGH);
-    expect([p.slow(), p.listens()]).toEqual([1, 0]);
-    for (let i = 0; i < 5; i++) p.run(ROUGH);
-    expect(p.slow()).toBe(1);
-  });
-  it("leaves them where a rough one is now and then, and on a TV that draws 30 frames a second", () => {
-    const p = page();
-    for (let i = 0; i < 30; i++) p.run(i % 3 === 0 ? ROUGH : SMOOTH);
-    for (let i = 0; i < 20; i++) p.run(HALF);
-    expect(p.slow()).toBe(0);
+    for (const gaps of [ROUGH, SMOOTH, HALF, ROUGH]) p.run(gaps);
+    expect(p.told).toEqual([true, false, false, true]);
+    p.stop(); p.run(ROUGH);
+    expect([p.told.length, p.listens()]).toEqual([4, 0]);
   });
   it("does not hold the work of the press, or a heavy start, against them", () => {
     const p = page();
     for (let i = 0; i < 20; i++) p.run(SMOOTH, 300);
     p.press(); for (let i = 0; i < 40; i++) p.frame(90);
-    expect(p.slow()).toBe(0);
+    expect(p.told.filter(Boolean)).toEqual([]);
   });
   it("asks for no frame while nothing is pressed", () => {
     const p = page();
