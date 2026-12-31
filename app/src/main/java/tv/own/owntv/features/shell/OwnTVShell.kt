@@ -1772,7 +1772,10 @@ fun OwnTVShell(
                                 modifier = Modifier.fillMaxSize(),
                             ) {
                             when (selectedSection) {
-                                MainSection.SETTINGS ->
+                                MainSection.SETTINGS -> SettingsBesideList(
+                                    onStart = { settingsStart = it },
+                                    onList = { restoreFocus = true; onSelectSection(MainSection.MORE) },
+                                ) {
                                                     SettingsScreen(
                                                         themeMode = themeMode,
                                                         uiZoomPercent = uiZoomPercent,
@@ -1793,6 +1796,7 @@ fun OwnTVShell(
                                                             .onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }
                                                             .focusGroup(),
                                                     )
+                                }
                                 else ->
                                                     tv.own.owntv.features.more.MoreScreen(
                                                         profileName = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
