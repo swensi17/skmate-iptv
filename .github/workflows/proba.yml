@@ -30,8 +30,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - working-directory: app
         env:
-          VERSION_NAME: 2.9.31
-          VERSION_CODE: 20931
+          VERSION_NAME: "${{ matrix.ref.name == 'v33' && '2.9.33' || '2.9.34' }}"
+          VERSION_CODE: "${{ matrix.ref.name == 'v33' && '20933' || '20934' }}"
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}

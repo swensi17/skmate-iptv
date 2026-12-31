@@ -86,10 +86,15 @@ def refresh(v):
     put(v,s,'после канала',**{'процессор до тишины, мс':threads()['all']-a['all'],'до тишины, с':round(time.time()-t),'обновление прошло, 1 да':int(len(obnova.asked(t0))>1)}); obnova.guide_state(v,'refresh'); crash(v)
 def home_(v):
     # Back to the channels in the same process: one Back leads there from any screen, a second one soon after would close the app.
+    dark=0
     for i in range(8):
         r=dump(); s='' if r is None else texts(r)
         if 'Вид телегида' in s: return
-        if not s: time.sleep(2); continue  # the picture moves, nothing to read yet
+        if not s:
+            # Unreadable means video beside the list: the Back above has already led out of the full screen.
+            dark+=1
+            if dark>3: say('moving picture, taken for the list',v); snap(f'{v}-home'); return
+            time.sleep(2); continue  # the picture moves, nothing to read yet
         say('not home yet',v,i,s[:200]); key(4,wait=4)
     say('NOT HOME',v); begin()
 def memory_(v):
@@ -288,6 +293,13 @@ def update_(old,new):
     b,sb=have(); lost={x:(a[x],b.get(x)) for x in a if x!='version' and b.get(x)!=a[x]}; say('tables',json.dumps(a)); say('changed',json.dumps(lost),'version',a['version'],b['version'])
     kept=all(a.get(x)==b.get(x) for x in ('profiles','sources','favorites','channels')); same=all(x in sb for x in (b'#FF6D00',b'focus_highlight_width',b'DARK'))
     put(new,state,what,**{'открылось и живо, из 3':alive,'данные на месте, 1 да':int(kept),'настройки на месте, 1 да':int(same)}); crash(new)
+def after_(v):
+    # The lists are a day old. A channel is watched for five minutes, then the TV is left alone on its home screen: the refresh that gave way has to come by itself.
+    say('install',adb('install','-r','-d',f'a/{v}.apk')); obnova.files('1'); obnova.back(); obnova.age(); obnova.files('2'); sh(f'am force-stop {P}'); time.sleep(3); t0=time.time(); sh('logcat -c'); sh(f'am start -W -n {launcher()}'); time.sleep(13); obnova.on_list(v,'after'); key(23,wait=2); key(23,wait=8); time.sleep(300); snap(f'{v}-after-watch'); at=len(obnova.asked(t0)); key(3); t=time.time()
+    while time.time()-t<1500 and len(obnova.asked(t0))<2: time.sleep(10)
+    w=time.time()-t; came=len(obnova.asked(t0))>1; time.sleep(240 if came else 0); g=obnova.guide_state(v,'after'); say(v,'asked',at,obnova.asked(t0),json.dumps(g,ensure_ascii=False,default=str))
+    [say('log',x[:200]) for x in sh("logcat -d | grep -aE 'puts itself off|sync finished|sync failed|file unchanged|incremental sync'").splitlines()[-14:]]
+    put(v,'список просрочен','после просмотра, приложение убрано',**{'обновление пришло, 1 да':int(came),'через, с':round(w)}); crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
     d=None
@@ -351,6 +363,8 @@ if __name__=='__main__':
     if KIND in ('settings','quiet','avatar','touch'):
         for v in NAMES: adb('install','-r','-d',f'a/{v}.apk'); part(lambda:{'settings':settings_,'quiet':quiet_,'avatar':avatar_,'touch':touchmode_}[KIND](v))
     elif KIND=='tri': tri_()
+    elif KIND=='after':
+        for v in NAMES: part(lambda:after_(v))
     elif KIND=='refresh':
         for v in NAMES: part(lambda:refresh(v))
     elif KIND=='memory':
