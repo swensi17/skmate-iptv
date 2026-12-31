@@ -19,9 +19,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.database.OwnTVDatabase
+import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.FavoriteEntity
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.metadata.MetadataOverrideStore
@@ -45,15 +48,16 @@ class BackupWithoutPasswordTest {
     private val customize = CustomizationStore(context)
     private val guides = EpgSourceStore(context)
     private val folder = File(context.cacheDir, "backup-without-password")
+    private val userData = UserDataResolver(
+        context, db.channelDao(), db.movieDao(), db.seriesDao(), db.profileDao(), db.favoriteDao(), db.historyDao(),
+        db.progressDao(), db.contentOrderDao(), db.customCategoryDao(), db.seriesSortOrderDao(), db.tombstoneDao(), db,
+    )
     private val backup = BackupManager(
         profileDao = db.profileDao(),
         sourceDao = db.sourceDao(),
         settings = settings,
         customize = customize,
-        userData = UserDataResolver(
-            context, db.channelDao(), db.movieDao(), db.seriesDao(), db.profileDao(), db.favoriteDao(), db.historyDao(),
-            db.progressDao(), db.contentOrderDao(), db.customCategoryDao(), db.seriesSortOrderDao(), db.tombstoneDao(), db,
-        ),
+        userData = userData,
         epgSources = guides,
         forceMpvStore = ForceMpvStore(context, db.playbackQuirkDao()),
         vodEngineStore = VodEngineStore(context, db.playbackQuirkDao()),
@@ -102,14 +106,24 @@ class BackupWithoutPasswordTest {
         guides.importJson(null)
     }
 
-    private fun assertNoAccount(text: String, password: String = PASSWORD) {
-        listOf(LOGIN, encoded(LOGIN), password, encoded(password), PIN).forEach {
-            assertFalse("$it in $text", text.contains(it, ignoreCase = true))
-        }
+    /** The password is nowhere in the file, and the login only where the playlist keeps it. */
+    private fun assertNoPassword(text: String, password: String = PASSWORD) {
+        val root = JSONObject(text)
+        val sources = root.getJSONArray("sources")
+        repeat(sources.length()) { sources.getJSONObject(it).remove("username") }
+        val rest = root.toString()
+        listOf(password, encoded(password), PIN).forEach { assertFalse("$it in $text", text.contains(it, ignoreCase = true)) }
+        listOf(LOGIN, encoded(LOGIN)).forEach { assertFalse("$it in $rest", rest.contains(it, ignoreCase = true)) }
+    }
+
+    private suspend fun addChannel(server: String): Long {
+        val url = "$server/live/${encoded(LOGIN)}/${encoded(PASSWORD)}/5.ts"
+        db.channelDao().insertAll(listOf(ChannelEntity(sourceId = 1, name = "Five", streamUrl = url, remoteId = "5")))
+        return db.channelDao().allForSources(listOf(1L), 10).single().id
     }
 
     @Test
-    fun `the login and the password are nowhere in the file`() = runBlocking {
+    fun `the password is nowhere in the file`() = runBlocking {
         val server = "http://a.example:8080"
         add(panel(1, server).copy(epgUrl = guideOf(server) + "&days=7"))
         val removed = guides.add("Removed", guideOf(server) + "&old=1")
@@ -120,7 +134,7 @@ class BackupWithoutPasswordTest {
         guides.markError(failed.id, "no answer from $LOGIN and $PASSWORD")
         customize.setItemLogo(HOME, MediaType.LIVE, "1:5", "$server/live/${encoded(LOGIN)}/${encoded(PASSWORD)}/5.png")
 
-        assertNoAccount(BackupContainer.open(export()).json)
+        assertNoPassword(BackupContainer.open(export()).json)
     }
 
     @Test
@@ -131,14 +145,14 @@ class BackupWithoutPasswordTest {
         guides.add("Encoded", guideOf(server, password))
         guides.add("As it is", "http://$LOGIN:$password@b.example/guide.xml")
 
-        assertNoAccount(BackupContainer.open(export()).json, password)
+        assertNoPassword(BackupContainer.open(export()).json, password)
     }
 
     @Test
     fun `an account written into the server's address is nowhere in the file`() = runBlocking {
         add(panel(1, "http://$LOGIN:$PASSWORD@c.example:80/?username=$LOGIN&password=$PASSWORD"))
         val file = BackupContainer.open(export()).json
-        assertNoAccount(file)
+        assertNoPassword(file)
         assertEquals("http://c.example:80", JSONObject(file).getJSONArray("sources").getJSONObject(0).getString("url"))
     }
 
@@ -170,7 +184,35 @@ class BackupWithoutPasswordTest {
         assertTrue(JSONObject(settings.exportEpgAutoRefresh().toString()).has("${back[1].id}"))
         val source = db.sourceDao().getAllOnce().single()
         assertEquals(server, source.url)
-        assertTrue(source.username.isNullOrEmpty() && source.password.isNullOrEmpty())
+        assertEquals(LOGIN, source.username)
+        assertTrue(source.password.isNullOrEmpty())
+    }
+
+    @Test
+    fun `favourites, history and own groups have no address in the file and come back with the channels`() = runBlocking {
+        val server = "http://h.example"
+        add(panel(1, server))
+        val channel = addChannel(server)
+        val group = customize.createCustomCategory(HOME, MediaType.LIVE, "Mine").id
+        db.favoriteDao().add(FavoriteEntity(profileId = HOME, mediaType = MediaType.LIVE, itemId = channel))
+        db.historyDao().record(WatchHistoryEntity(profileId = HOME, mediaType = MediaType.LIVE, itemId = channel))
+        db.customCategoryDao().appendItem(HOME, MediaType.LIVE, group, channel)
+        val file = export()
+        val text = BackupContainer.open(file).json
+        assertNoPassword(text)
+        assertFalse(text, "h.example/live" in text || "h.example\\/live" in text)
+        assertEquals(3, JSONObject(text).getJSONArray("userData").length())
+        forgetAll()
+
+        backup.import(file).getOrThrow()
+        // The password typed in, the playlist is synced: its channels are here again, under other numbers.
+        addChannel("http://unused.example")
+        userData.resolvePending()
+
+        val back = db.channelDao().allForSources(listOf(1L), 10).single().id
+        assertEquals(listOf(back), db.favoriteDao().getAllOnce().map { it.itemId })
+        assertEquals(listOf(back), db.historyDao().getAllOnce().map { it.itemId })
+        assertEquals(listOf(back), db.customCategoryDao().getAllOnce().map { it.itemId })
     }
 
     @Test
