@@ -54,6 +54,14 @@ class ErrorMessagesTest {
     }
 
     @Test
+    fun `a playlist with nothing in it is said in words`() {
+        assertEquals(
+            FriendlySyncFailure.PlaylistEmpty,
+            classifySyncFailure(tv.own.owntv.core.sync.M3uSyncer.EmptyPlaylistException().message, online = true),
+        )
+    }
+
+    @Test
     fun `a refused certificate is said as one, whatever the system calls it`() {
         listOf(
             "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found.",

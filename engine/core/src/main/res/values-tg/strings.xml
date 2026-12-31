@@ -120,6 +120,7 @@
     <string name="sync_error_malformed_guide">Формати барномаи ТВ хато дорад</string>
     <string name="sync_error_guide_empty">Барномаи ТВ ҳоло холӣ</string>
     <string name="sync_error_not_a_playlist">Дар ин пайванд плейлист нест</string>
+    <string name="sync_error_playlist_empty">Плейлист холӣ омад</string>
     <string name="sync_error_guide_no_matching_channels">Каналҳо мувофиқ наомаданд</string>
     <string name="common_minutes">Дақиқаҳо</string>
     <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> МБ</string>

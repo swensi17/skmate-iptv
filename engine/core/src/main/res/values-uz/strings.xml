@@ -120,6 +120,7 @@
     <string name="sync_error_malformed_guide">Teledastur formati xato</string>
     <string name="sync_error_guide_empty">Teledastur hozircha boʻsh</string>
     <string name="sync_error_not_a_playlist">Havolada pleylist yoʻq</string>
+    <string name="sync_error_playlist_empty">Pleylist boʻsh keldi</string>
     <string name="sync_error_guide_no_matching_channels">Kanallar mos kelmadi</string>
     <string name="common_minutes">Daqiqalar</string>
     <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> MB</string>

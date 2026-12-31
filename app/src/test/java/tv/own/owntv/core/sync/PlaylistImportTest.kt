@@ -11,9 +11,11 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -22,7 +24,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tv.own.owntv.core.database.OwnTVDatabase
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.live.ViewerFirst
+import tv.own.owntv.core.live.Wait
+import tv.own.owntv.core.live.WaitNotes
+import tv.own.owntv.core.live.WatchSession
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.util.FriendlySyncFailure
+import tv.own.owntv.core.util.classifySyncFailure
 
 /** A small server with one playlist. */
 private class ListServer {
@@ -95,8 +103,27 @@ class PlaylistImportTest {
     }
 
     /** What the import and the refresh button run; nothing here is an automatic refresh. */
-    private fun read(): SyncResult = runBlocking {
-        sync.sync(db.sourceDao().getById(LIST)!!, onProgress = {}).first
+    private fun read(clean: Boolean = false): SyncResult = runBlocking {
+        sync.sync(db.sourceDao().getById(LIST)!!, onProgress = {}, forcePrune = clean).first
+    }
+
+    /** The daily refresh nobody waits for. */
+    private fun readByItself(): SyncResult = runBlocking {
+        val turn = ViewerFirst(WatchSession(), NoWaits).awaitTurn("list", lastSyncAt = null, attempt = 0)!!
+        withContext(turn.pauses) { asked() }
+    }
+
+    private suspend fun asked() = sync.sync(db.sourceDao().getById(LIST)!!, onProgress = {}).first
+
+    /** Favorites, history and the place in a film are kept by these. */
+    private fun ids() = runBlocking {
+        val rows = db.channelDao().contentHashesForSource(LIST) + db.movieDao().contentHashesForSource(LIST)
+        rows.map { it.id }
+    }
+
+    private object NoWaits : WaitNotes {
+        override fun of(job: String): Wait? = null
+        override fun put(job: String, wait: Wait) = Unit
     }
 
     private fun stored() = runBlocking { db.channelDao().countForSourceOnce(LIST) }
@@ -164,6 +191,38 @@ class PlaylistImportTest {
         assertRefused(channels = 3)
         server.missing = 0
         assertRead(channels = 3)
+    }
+
+    /** The heading alone is what a panel sends while it is being repaired. */
+    @Test
+    fun `a playlist that comes empty leaves the channels films favorites and history`() {
+        val film = "#EXTINF:-1 group-title=\"Films\",Film\nhttp://example.test/movie/1.mp4\n".toByteArray()
+        server.body += film
+        add()
+        assertTrue(read() is SyncResult.Success)
+        val were = ids()
+        assertEquals(4, were.size)
+        for (empty in listOf("#EXTM3U", "#EXTM3U url-tvg=\"http://example.test/guide.xml\"\n\n")) {
+            server.body = empty.toByteArray()
+            assertEmpty("by hand", read())
+            assertEmpty("by itself", readByItself())
+            assertEquals(were, ids())
+            assertEmpty("a clean resync", read(clean = true))
+            assertEquals("a clean resync", were, ids())
+        }
+    }
+
+    @Test
+    fun `a new playlist that comes empty is an error`() {
+        server.body = "#EXTM3U\n".toByteArray()
+        add()
+        assertEmpty("the first import", read())
+        assertNull(runBlocking { db.sourceDao().getById(LIST)!!.lastSyncAt })
+    }
+
+    private fun assertEmpty(what: String, result: SyncResult) {
+        val why = (result as? SyncResult.Failed)?.message
+        assertEquals("$what $result", FriendlySyncFailure.PlaylistEmpty, classifySyncFailure(why, online = true))
     }
 
     @Test

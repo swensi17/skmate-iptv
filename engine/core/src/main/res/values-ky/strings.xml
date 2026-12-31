@@ -120,6 +120,7 @@
     <string name="sync_error_malformed_guide">Телегиддин форматы ката</string>
     <string name="sync_error_guide_empty">Телегид азырынча бош</string>
     <string name="sync_error_not_a_playlist">Шилтемеде плейлист жок</string>
+    <string name="sync_error_playlist_empty">Плейлист бош келди</string>
     <string name="sync_error_guide_no_matching_channels">Каналдар дал келбеди</string>
     <string name="common_minutes">Мүнөт</string>
     <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> МБ</string>
