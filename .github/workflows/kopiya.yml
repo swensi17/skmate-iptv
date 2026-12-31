@@ -59,7 +59,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           script: PYTHONIOENCODING=utf8 python3 -u .github/kopiya/${{ matrix.hod }} 2>&1 | tee out/hod.txt
-      - if: startsWith(matrix.imya, 'import')
+      - if: always()
         run: grep -qx ok out/itog
       - if: always()
         uses: actions/upload-artifact@v7

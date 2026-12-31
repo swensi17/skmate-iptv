@@ -32,7 +32,7 @@ def favs(c):
     M=[x[0] for x in q('select id from movies order by id')]; S=[x[0] for x in q('select id from series order by id')]; print('основа',len(L1),len(L2),len(M),len(S))
     for p,t,i in [(1,'LIVE',L1[1]),(1,'LIVE',L2[2]),(1,'MOVIE',M[0]),(1,'MOVIE',M[-1]),(1,'SERIES',S[0]),(2,'LIVE',L1[4]),(2,'MOVIE',M[1])]: c.execute('insert into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(p,t,i,now))
 def settings():
-    [key(LEFT,1.2) for _ in range(4)]; [key(UP,.4) for _ in range(8)]; [key(DOWN,.5) for _ in range(6)]; key(OK,4)
+    [key(LEFT,1.2) for _ in range(4)]; [key(DOWN,.4) for _ in range(9)]; key(UP,.8); shot('menyu'); key(OK,4); shot('nastroyki'); names('настройки')
     for _ in range(25):
         N=nodes()
         if any('Резервн' in s for s,_,_,_ in N): break
@@ -49,7 +49,8 @@ def typed(t):
         if b'mInputShown=true' in adb('shell','dumpsys input_method'): key(BACK,1)
 def save(parol,name):
     sh('mkdir -p /sdcard/Kopiya; rm -rf /sdcard/Kopiya/*')
-    tap('Сохранить копию на этом',after=3); names('профили'); tap('Дача',after=2); typed(PIN); shot('pin'); tap('Разблокировать',wait=6,after=2,must=False); shot('profili'); names('профили 2')
+    if not tap('Сохранить копию на этом',after=3): return
+    names('профили'); tap('Дача',after=2); typed(PIN); shot('pin'); tap('Разблокировать',wait=6,after=2,must=False); shot('profili'); names('профили 2')
     tap('Продолжить',after=2); names('разделы'); tap('Выбрать папку',after=3); names('папки'); shot('papki')
     if not any('Kopiya' in s for s,_,_,_ in nodes()): tap('Внутреннее хранилище',after=2)
     for _ in range(12):
@@ -77,3 +78,6 @@ while time.time()<end:
 time.sleep(8); edit(favs); enter(); settings(); save(False,'kopiya-bez-parolya'); enter(); settings(); save(True,'kopiya-s-parolem')
 c=pull(); print('профили',c.execute('select id,name,pinHash is not null from profiles').fetchall()); print('источники',c.execute('select id,name,type,url,lastSyncAt from sources').fetchall()); print('избранное',c.execute('select profileId,mediaType,count(*) from favorites group by 1,2').fetchall())
 print('жив' if sh(f'pidof {P}').strip() else 'НЕ ЗАПУЩЕН')
+
+assert all(any(x.startswith(n) for x in os.listdir('out')) for n in ('kopiya-bez','kopiya-s')),'копий нет'
+open('out/itog','w').write('ok')
