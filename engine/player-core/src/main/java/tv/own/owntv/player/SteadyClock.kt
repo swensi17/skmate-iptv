@@ -39,12 +39,17 @@ internal class SteadyClock(private val onJump: (byMs: Long) -> Unit = {}) {
             stretches.lastOrNull { it.isNear(us) } ?: added(Stretch(stretches.lastOrNull()?.shiftUs ?: 0L, us))
 
         private fun following(now: Stretch, us: Long): Stretch {
+            val newer = stretches.drop(stretches.indexOf(now) + 1).lastOrNull { it.isNear(us) }
+            // Subtitles that were silent at the joint: the time they come back with is far from where the old piece ended.
+            if (newer != null && !now.isNear(us)) return newer
             val step = us - lastUs
             val goesOn = step in -BACK_US..AHEAD_US
             // A picture that changes once in a while makes long steps of its own: the sound beside it tells the time.
             val isRare = step > 0L && us <= now.latestUs + AHEAD_US
-            if (goesOn || isRare) return now
-            stretches.drop(stretches.indexOf(now) + 1).lastOrNull { it.isNear(us) }?.let { return it }
+            return if (goesOn || isRare) now else newer ?: jumped(now, us, step)
+        }
+
+        private fun jumped(now: Stretch, us: Long, step: Long): Stretch {
             onJump(step / US_IN_MS)
             return added(Stretch(now.latestUs + now.shiftUs + JOINT_US - us, us))
         }

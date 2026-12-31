@@ -28,7 +28,7 @@ class SteadyClockTest {
 
     @Test
     fun `a clock without jumps is left as it is`() {
-        val (seen, heard) = play(0, 90_000, behind = 700)
+        val (seen, heard) = play(0, 90_000, behind = 720)
         assertEquals((0L until 90_000L step FRAME).toList(), seen)
         assertEquals(seen.take(heard.size), heard)
         assertEquals(emptyList<Long>(), jumps)
@@ -90,6 +90,21 @@ class SteadyClockTest {
             if (at % 12_000 == 0L) assertEquals(at, ms(picture, at))
         }
         assertEquals(emptyList<Long>(), jumps)
+    }
+
+    @Test
+    fun `subtitles silent at the joint come back with the picture`() {
+        val words = clock.Track()
+        play(0, 30_000)
+        assertEquals(30_000L, ms(words, 30_000))
+        play(30_000, 60_000)
+        play(0, 40_000)
+        // Later in the piece than they fell silent, and by a little only.
+        assertEquals(ms(picture, 40_000), ms(words, 40_000))
+        play(40_000, 60_000)
+        play(0, 42_000)
+        assertEquals(ms(picture, 42_000), ms(words, 42_000))
+        assertEquals("the words are no jump", 2, jumps.size)
     }
 
     @Test

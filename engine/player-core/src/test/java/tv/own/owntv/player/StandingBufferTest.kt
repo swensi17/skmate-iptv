@@ -72,7 +72,7 @@ class StandingBufferTest {
             // Shown for a moment, and it stands again.
             watch(3, loading = false)
         }
-        assertEquals(listOf(4, 7, 13, 21), waits)
+        assertEquals(listOf(4, 6, 12, 20), waits)
         plays()
         assertEquals("well for a while, and it is as at first", 4, watch(60).first().first)
     }
