@@ -1,8 +1,7 @@
 import type { Channel } from "@skmate/core";
-import { agentOf, engineMemory, hlsFile, looksLikeHls, preloadHls, type EnginePreference } from "@skmate/player";
+import { agentOf, engineMemory, hlsFile, looksLikeHls, type EnginePreference } from "@skmate/player";
 import { detectPlatform } from "../platform";
 import { afterFirstScreen, whenQuiet } from "../platform/idle";
-import { OLD_TV } from "../platform/oldTv";
 
 /*
  * hls.js ahead of the first channel. Reading and starting it holds an old engine for a second or more (Chromium 53),
@@ -48,17 +47,20 @@ function fetchHls(): void {
   document.head.appendChild(l);
 }
 
-let done: Need = "none";
+let done: Need = "none", library: (() => void) | null = null;
+/** What reads and starts the library (main.tsx); without it nothing is made ready. */
+export const readyStreams = (run: () => void): void => { library = run; };
 /** Called with each list; what was done for an earlier one is not done again. Returns what calls it off. */
 export function prepareStreams(channels: readonly Channel[], engine: EnginePreference): () => void {
-  if (OLD_TV || channels.length === 0 || done === "run" || typeof MediaSource === "undefined") return () => undefined;
+  const run = library;
+  if (!run || channels.length === 0 || done === "run" || typeof MediaSource === "undefined") return () => undefined;
   let off = false, stop = () => { /* not waiting yet */ };
   afterFirstScreen(() => {
     if (off) return;
     const need = needOf(channels, engine, ownHls(), detectPlatform() === "tizen");
     if (need === "none" || done === "run") return;
     if (done === "none") { done = "fetch"; fetchHls(); }
-    if (need === "run") stop = whenQuiet(() => { done = "run"; preloadHls(); });
+    if (need === "run") stop = whenQuiet(() => { done = "run"; run(); });
   });
   return () => { off = true; stop(); };
 }
