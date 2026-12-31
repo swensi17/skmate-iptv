@@ -54,7 +54,7 @@ const nav = async (id, js, name) => { await q(`(function(){var e=document.queryS
 const part = async (name, f) => { const t = Date.now(); try { await f(); } catch (e) { (R.fail ??= []).push(`${name}: ${e.message}`); console.log(`== ${tag} НЕ ВЫШЛО ${name}: ${e.message}`); await L.shot(`${tag}-err-${R.fail.length}.jpg`).catch(() => 0); try { await L.send("Page.navigate", { url: "about:blank" }); await sleep(400); await L.send("Page.navigate", { url: B + "/" }); await until(has(CH), "список"); await sleep(3000); } catch {} } console.log(`== ${tag} ${name}: ${Math.round((Date.now() - t) / 1000)} с`); };
 const again = async (js = "0") => { await q(js); await L.send("Page.navigate", { url: "about:blank" }); await sleep(500); await L.send("Page.navigate", { url: B + "/" }); };
 const live = async () => { await nav("live", has(CH)); await sleep(400); await q(`(document.querySelector('.home-rows ${CH}')||document.querySelector('${CH}')).focus();0`); await sleep(500); };
-const FILMS = `Array.prototype.slice.call(document.querySelectorAll('.kn-row .kn-card')).filter(function(e){var f=e.getAttribute("data-focus")||"",b=e.getBoundingClientRect();return !/^kn-(f-|search|studios|genres|years|places)/.test(f)&&!/kn-f|kn-all/.test(e.className)&&b.top>150&&b.bottom<1080&&b.left>0&&b.right<1900})`;
+const FILMS = `Array.prototype.slice.call(document.querySelectorAll('.kn-row .kn-card')).filter(function(e){var f=e.getAttribute("data-focus")||"",b=e.getBoundingClientRect();return !/^kn-(f-|search|studios|genres|years|places)/.test(f)&&!/kn-f|kn-all|kn-s|kn-c/.test(e.className)&&b.top>150&&b.bottom<1080&&b.left>0&&b.right<1900})`;
 try {
   await until(has(CH), "список каналов", 120000);
   if (MEM) {

@@ -15,7 +15,7 @@ jobs:
           mkdir -p /tmp/d; grep -v '^#' web/proba/vetki.txt | while read -r n r; do
             c=$(git rev-parse -q --verify "origin/$r^{commit}" || git rev-parse --verify "$r^{commit}"); git worktree add -q -f /tmp/w-$n $c; cp -a web/node_modules /tmp/w-$n/web/
             (cd /tmp/w-$n/web/apps/tv && npx vite build --sourcemap && npx vite build --mode old --sourcemap) > /tmp/b.log 2>&1 < /dev/null || { tail -30 /tmp/b.log; exit 1; }
-            cp -r /tmp/w-$n/web/apps/tv/dist /tmp/d/$n-norm; cp -r /tmp/w-$n/web/apps/tv/dist-old /tmp/d/$n-old; mkdir -p /tmp/d/src-$n; cp -r /tmp/w-$n/web/apps /tmp/w-$n/web/packages /tmp/d/src-$n/ ; rm -rf /tmp/d/src-$n/apps/tv/dist*; echo "== $n: $r = $c"
+            cp -r /tmp/w-$n/web/apps/tv/dist /tmp/d/$n-norm; cp -r /tmp/w-$n/web/apps/tv/dist-old /tmp/d/$n-old; mkdir -p /tmp/d/src-$n; cp -r /tmp/w-$n/web/apps /tmp/w-$n/web/packages /tmp/d/src-$n/; mkdir -p /tmp/d/src-$n/node_modules; cp -rL web/node_modules/@jridgewell /tmp/d/src-$n/node_modules/; cp web/package.json /tmp/d/src-$n/; rm -rf /tmp/d/src-$n/apps/tv/dist*; echo "== $n: $r = $c"
           done
           curl -sfL -o /tmp/d/channels.csv https://raw.githubusercontent.com/iptv-org/database/master/data/channels.csv
           sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 240 -c:v libvpx -deadline realtime -b:v 700k -g 50 -c:a libvorbis /tmp/d/clip.webm
@@ -63,7 +63,7 @@ jobs:
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "r-${{ matrix.v }}-${{ matrix.d }}-${{ matrix.mem }}-${{ strategy.job-index }}", path: "/tmp/r/*.json\n/tmp/z-*.json\n/tmp/*.jpg\n/tmp/m*/*.jpg\n/tmp/cr.log" }
+        with: { name: "r-${{ matrix.v }}-${{ matrix.d }}-${{ matrix.mem }}-${{ strategy.job-index }}", path: "/tmp/r/*.json\n/tmp/z-*.json\n/tmp/*.cpuprofile\n/tmp/*.jpg\n/tmp/m*/*.jpg\n/tmp/cr.log" }
   itog:
     needs: zamer
     if: always()
