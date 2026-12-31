@@ -13,9 +13,13 @@ def good():
     mode('PHONE'); start(18); tap('Принять',wait=40); tap('Добавить плейлист',wait=20); tap('Ссылка на плейлист'); tap('#edit'); sh('input text http://10.0.2.2:8000/slow.m3u'); time.sleep(1); key(BACK); time.sleep(1)
     tap('Начать импорт',after=3); shot('import-idyot'); names('импорт идёт'); see('Меню',60); tap('Позже',wait=3,must=False); time.sleep(5)
 def broken():
-    begin(); tap('Второй сломанный',after=2); shot('pleer-gruzitsya'); time.sleep(20); shot('pleer-oshibka'); names('плеер: ошибка'); key(BACK,2); print('список',len(menus()))
+    begin(); tap('Второй сломанный',after=2); shot('pleer-gruzitsya')
+    for i in range(8):
+        time.sleep(9); T=' '.join(s for s,_,_,_ in nodes())
+        if 'Повторить' in T or 'Не удалось' in T: print('ошибка видна через',(i+1)*10,'с'); break
+    shot('pleer-oshibka'); names('плеер: ошибка'); key(BACK,2); print('список',len(menus()))
 def cut():
-    begin(); tap('Первый',after=8); say('с сетью'); net(False); time.sleep(30); shot('pleer-bez-seti'); names('плеер без сети'); say('без сети'); net(True); time.sleep(25); shot('pleer-set-vernulas'); say('сеть вернулась')
+    begin(); tap('Первый',after=8); say('с сетью'); net(False); time.sleep(25); print('пинг',sh('ping -c1 -W2 10.0.2.2')[-90:].strip()); shot('pleer-bez-seti'); names('плеер без сети'); say('без сети'); net(True); time.sleep(25); shot('pleer-set-vernulas'); say('сеть вернулась')
 def loading():
     begin(); nav(1); time.sleep(.4); shot('mediateka-gruzitsya'); names('медиатека грузится')
 def offline():

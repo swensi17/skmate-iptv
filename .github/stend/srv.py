@@ -44,9 +44,11 @@ class S(H.BaseHTTPRequestHandler):
         s.end_headers()
         if s.command=='HEAD': return
         with open('srv/v.mp4','rb') as f:
-            f.seek(a); left=b-a+1
+            f.seek(a); left=b-a+1; t0=time.time(); sent=0; rate=n/1500
             while left>0:
-                c=f.read(min(65536,left)); left-=len(c)
+                c=f.read(min(16384,left)); left-=len(c); sent+=len(c)
+                # Канал идёт как в эфире, с запасом в шесть секунд.
+                if '/live/' in p: time.sleep(max(0,sent/rate-6-(time.time()-t0)))
                 try: s.wfile.write(c)
                 except OSError: s.close_connection=True; return
 H.ThreadingHTTPServer(('',8000),S).serve_forever()

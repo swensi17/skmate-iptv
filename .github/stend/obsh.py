@@ -13,8 +13,14 @@ def nodes():
     o=[]
     for e in r.iter('node'):
         s=' '.join(x for x in (e.get('text'),e.get('content-desc')) if x).strip(); b=list(map(int,re.findall(r'-?\d+',e.get('bounds','0 0 0 0'))))
+        if "isn't responding" in s: ANR.append(s)
         if s or 'EditText' in e.get('class','') or e.get('focused')=='true': o.append((s,b,e.get('class',''),e.get('focused')=='true'))
+    if ANR:
+        w=ANR.pop(); ANR.clear(); print('!!! ЗАВИСЛО' if 'SkMate' in w else 'чужое окно',w)
+        for s,b,_,_ in o:
+            if s.startswith('Close app' if 'SkMate' not in w else 'Wait'): hit(b); time.sleep(2); return nodes()
     return o
+ANR=[]
 def names(tag=''): print('экран',tag,[s+('*' if f else '') for s,_,_,f in nodes()])
 def hit(b): sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
 def tap(*words,wait=10,after=2,must=True,exact=False):
@@ -73,23 +79,38 @@ def bring(url,wait=60):
     """Первый запуск и плейлист."""
     mode('PHONE'); start(18)
     tap('Принять',wait=40); tap('Добавить плейлист',wait=25); tap('Ссылка на плейлист'); tap('#edit'); sh(f'input text {url}'); time.sleep(1); key(BACK); time.sleep(1)
-    tap('Начать импорт',after=4); a=time.time(); ok=see('Меню',wait); print('ИМПОРТ',round(time.time()-a),'с',ok); tap('Позже',wait=3,must=False); return ok
+    if not tap('Начать импорт',after=4): sh('input tap 540 955'); print('импорт нажат по месту'); time.sleep(4)
+    a=time.time(); ok=see('Меню',wait); print('ИМПОРТ',round(time.time()-a),'с',ok); tap('Позже',wait=3,must=False); return ok
 def cold():
     sh(f'am force-stop {P}'); time.sleep(1.5); t=sh(f'am start -W -n {P}/tv.own.owntv.MainActivity'); m=re.search(r'TotalTime: (\d+)',t); return int(m[1]) if m else None
 def begin(wait=12): start(wait); tap('Позже',wait=2,must=False)
 def note(**k):
     k.setdefault('t',round(time.time())); open('out/zamer.jsonl','a',encoding='utf8').write(json.dumps(k,ensure_ascii=False)+'\n'); print('ЗАМЕР',json.dumps(k,ensure_ascii=False))
-def frames(kto,name,act,times=4):
-    """Время главного потока на кадры одного действия, без первого круга. Рисует эмулятор программно, рисование не считается."""
-    act()
+def cpu(pid):
+    """Сколько главный поток занимал процессор, мс. Не зависит от окон и кадров."""
+    x=sh(f'cat /proc/{pid}/task/{pid}/schedstat').split(); return int(x[0])/1e6 if x and x[0].isdigit() else 0
+def spans():
+    """Когда главный поток собирал кадры, во всех окнах приложения сразу: наложения считаются один раз."""
+    t=sh(f'dumpsys gfxinfo {P} framestats'); o=set()
+    for block in t.split('---PROFILEDATA---')[1::2]:
+        L=[l.strip().rstrip(',').split(',') for l in block.strip().splitlines()]
+        if not L or 'HandleInputStart' not in L[0]: continue
+        a,b,q=L[0].index('HandleInputStart'),L[0].index('SyncQueued'),L[0].index('Flags')
+        o|={(int(r[a]),int(r[b])) for r in L[1:] if len(r)>b and r[q].isdigit() and int(r[q])%2==0 and int(r[b])>int(r[a])>0}
+    return o
+def frames(kto,name,steps,times=5):
+    """Один круг = все шаги подряд. Первый круг не считается."""
+    steps=steps if isinstance(steps,(list,tuple)) else [steps]
+    for s in steps: s()
     for _ in range(times):
-        sh(f'dumpsys gfxinfo {P} reset'); act(); t=sh(f'dumpsys gfxinfo {P} framestats'); ms=[]
-        for block in t.split('---PROFILEDATA---')[1::2]:
-            L=[l.strip().rstrip(',').split(',') for l in block.strip().splitlines()]
-            if not L or 'HandleInputStart' not in L[0]: continue
-            a,b,q=L[0].index('HandleInputStart'),L[0].index('SyncQueued'),L[0].index('Flags')
-            ms+=[(int(r[b])-int(r[a]))/1e6 for r in L[1:] if len(r)>b and r[q]=='0' and int(r[b])>int(r[a])]
-        if ms: note(kto=kto,chto=name,kadrov=len(ms),vsego=round(sum(ms)),dolshe16=sum(m>16 for m in ms),dolshe32=sum(m>32 for m in ms),hudshiy=round(max(ms)))
+        sh(f'dumpsys gfxinfo {P} reset'); pid=sh(f'pidof {P}').strip(); S,c=set(),0
+        for s in steps: c0=cpu(pid); s(); c+=cpu(pid)-c0; S|=spans()
+        m=[]
+        for a,b in sorted(S):
+            if m and a<m[-1][1]: m[-1][1]=max(b,m[-1][1])
+            else: m.append([a,b])
+        ms=[(b-a)/1e6 for a,b in m]
+        note(kto=kto,chto=name,cpu=round(c),kadrov=len(ms),vsego=round(sum(ms)),dolshe16=sum(x>16 for x in ms),dolshe32=sum(x>32 for x in ms),hudshiy=round(max(ms or [0])))
 def mem():
     sh(f'kill -10 $(pidof {P})'); time.sleep(2); t=sh(f'dumpsys meminfo {P}'); g=lambda w: int((re.search(w+r':?\s+(\d+)',t) or [0,0])[1])
     return dict(java=g('Java Heap')//1024,native=g('Native Heap')//1024,graphics=g('Graphics')//1024,vsego=g('TOTAL')//1024)
@@ -107,3 +128,6 @@ def turned(on):
         p=adb('exec-out','screencap','-p'); w,h=int.from_bytes(p[16:20],'big'),int.from_bytes(p[20:24],'big')
         if (w>h)==on: return True
     print('НЕ ПОВЕРНУЛСЯ',on); return False
+def look(v):
+    sh(f'am force-stop {P}; rm -f /data/data/{P}/shared_prefs/look.xml')
+    keep('shared_prefs/look.xml',f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"interface_look\">{v}</string>\n</map>\n".encode())
