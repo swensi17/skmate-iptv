@@ -235,6 +235,15 @@ def touchmode_(v):
         for how in ('после касания','после пульта'):
             sh(f'am force-stop {P}'); time.sleep(2); key(3,wait=2); sh('input tap 960 200') if how=='после касания' else key(20,19,wait=1)
             time.sleep(1); sh(f'am start -W -n {launcher()}'); time.sleep(15); d=dump(); t='' if d is None else texts(d); rec('OPEN',v,how,i,'категории' if 'Недавно просмотренные' in t else 'без категорий','список виден' if 'Поставщик' in t else 'список закрыт',t[:160]); i==0 and snap(f'{v}-open-{len(how)}')
+def seen_(v,state,q):
+    # When the viewer sees the finished screen: pictures from the start on, against the one that stays. The first frame of an app may be an empty one.
+    import cv2,numpy as n
+    get=lambda:cv2.imdecode(n.frombuffer(adb('exec-out','screencap -p',out=True),n.uint8),1)[60:]
+    sh(f'am force-stop {P}'); time.sleep(3); sh('logcat -c'); g=[]; t=time.time(); sh(f'am start -n {launcher()} >/dev/null')
+    while time.time()-t<6: a=time.time()-t; x=get(); g.append((a,time.time()-t,x))
+    time.sleep(6); last=get(); same=[(round(1000*a),round(1000*b),round(100*float((n.abs(x.astype(int)-last.astype(int)).max(2)<=12).mean()),1)) for a,b,x in g]; rec('SEEN',v,q,json.dumps(same))
+    for name,lim in (('почти весь экран, мс',90),('экран готов, мс',99)):
+        i=next((i for i in range(len(same)) if all(z[2]>=lim for z in same[i:])),None); i is None or put(v,state,'запуск глазами',**{name:same[i][1]})
 def frames_():
     # Each frame since the last reset: when it was wanted, the main thread's work in it, the whole of it, ms.
     r=rows_(); return [[round((x['IntendedVsync']-r[0]['IntendedVsync'])/1e6),round((x['SyncQueued']-x['HandleInputStart'])/1e6,1),round((x['FrameCompleted']-x['IntendedVsync'])/1e6)] for x in r]
@@ -249,6 +258,8 @@ def tri_():
             def round_():
                 for i in range(2):
                     cold(v,state); rec('PERF',v,q,i,json.dumps(re.findall(r'OwnTVPerf\s*:\s*([\w-]+)[^@\n]*@(\d+)ms',sh('logcat -d'))))
+                    rec('COLD',v,q,i,json.dumps(frames_()[:60]))
+                for i in range(2): seen_(v,state,q)
                 begin()
                 for i in range(4): answer(v,state,'список: шаг вниз',lambda:one_(DOWN),1); rec('STEP',v,q,i,json.dumps(frames_()))
                 held(v,state,'удержание: список',DOWN); held(v,state,'удержание: список',UP)
