@@ -100,7 +100,7 @@ def restore(name):
     return False
 def dolgi(tag):
     c=pull(); q=lambda t:c.execute(t).fetchall(); T=[x[0] for x in q("select name from sqlite_master where type='table'") if 'pending' in x[0].lower()]
-    print('ДОЛГИ',tag,{t:q(f'select * from `{t}`')[:6] for t in T},'источники',q('select id,name,lastSyncAt,lastError from sources'),'каналы',q('select sourceId,count(*) from channels group by 1'),'избранное',q('select profileId,mediaType,count(*) from favorites group by 1,2')); c.close()
+    print('ДОЛГИ',tag,{t:q(f'select * from `{t}`')[:6] for t in T},'источники',[tuple(x)[:14] for x in q('select id,name,type,lastSyncAt from sources')],'каналы',q('select sourceId,count(*) from channels group by 1'),'избранное',q('select profileId,mediaType,count(*) from favorites group by 1,2')); c.close()
 def sled():
     c=pull(); q=lambda t:c.execute(t).fetchall(); o=(sorted(q('select name,pinHash is not null from profiles')),sorted(q('select name,type,url from sources')),sorted(q('select profileId,mediaType,count(*) from favorites group by 1,2'))); c.close(); return o
 L=sh('ls -tr /sdcard/Kopiya').split() or ['-']; FAIL=L[-1]; [sh(f'rm /sdcard/Kopiya/{x}') for x in L[:-1]]; print('возвращаем',FAIL,'из',L); do=sled(); print('ДО',do); ok=restore('x'); time.sleep(40); dolgi('сразу'); posle=sled(); [(start(100),dolgi(f'запуск {k}')) for k in range(3) if sled()[2]!=0 and len(sum([[1]*r[2] for r in sled()[2]],[]))<7]; posle=sled(); print('ПОСЛЕ',posle); print('ВОССТАНОВЛЕНИЕ',ok,'профили',do[0]==posle[0],'источники',do[1]==posle[1],'избранное',do[2]==posle[2]); enter(); shot('posle-vozvrata'); names('после возврата'); print('жив' if sh(f'pidof {P}').strip() else 'НЕ ЗАПУЩЕН')
