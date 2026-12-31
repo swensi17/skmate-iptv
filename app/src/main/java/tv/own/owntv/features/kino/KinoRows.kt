@@ -2,7 +2,6 @@
 
 package tv.own.owntv.features.kino
 
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -64,8 +62,8 @@ import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageSurface
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.stage.rememberAlongRow
-import tv.own.owntv.ui.stage.stepMove
 import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
@@ -143,7 +141,7 @@ private fun <T> kinoStrip(
     val head = items.firstOrNull()?.let(key)
     LaunchedEffect(head) { place.begun(id, head) }
     CompositionLocalProvider(LocalBringIntoViewSpec provides rememberAlongRow(edges.start, edges.end)) {
-        LazyRow(
+        StepRow(
             Modifier.wholePart(),
             state = place.strip(id),
             contentPadding = PaddingValues(start = edges.start, end = edges.end, top = UNDER_HEADING.mpx),
@@ -186,9 +184,6 @@ internal fun Modifier.known(key: String, place: KinoPlace, isFirst: Boolean): Mo
 /** The row the cursor is in stands at the top with its heading, [over] its cards; still under a pointer. */
 @OptIn(ExperimentalFoundationApi::class)
 internal class RowOnTop(private val over: Float, private val pointer: Pointer) : BringIntoViewSpec {
-    @Suppress("OVERRIDE_DEPRECATION")
-    override val scrollAnimationSpec: AnimationSpec<Float> get() = stepMove()
-
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
         if (pointer.isOn) 0f else offset - over
 }

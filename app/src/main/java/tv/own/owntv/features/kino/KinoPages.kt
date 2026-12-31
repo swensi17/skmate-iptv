@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -61,6 +60,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ReelFilm
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.stage.StagePoster
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -188,7 +188,7 @@ private fun PartsStrip(film: KinoItem, vm: KinoViewModel, edge: Dp, onPlay: (Mov
             stringResource(R.string.kino_parts), Modifier.padding(horizontal = edge), style = stageText(HEADING, BOLD),
             color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        LazyRow(contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(PART_GAP.mpx)) {
+        StepRow(contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(PART_GAP.mpx)) {
             items(film.links.size) { part ->
                 val at = places[film.playId(part)]
                 StagePoster(

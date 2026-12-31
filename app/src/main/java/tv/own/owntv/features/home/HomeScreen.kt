@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -112,6 +111,7 @@ import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageStill
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTag
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.LEAST_BACKDROP_VEIL
 import tv.own.owntv.ui.theme.StageColors
@@ -1093,7 +1093,7 @@ private fun KeepWatchingRow(
     val h = if (big) 216 else 189
     Column(modifier) {
         HomeRowHeader(title, small = if (big) null else items.size.toString(), start = start, big = big)
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy((if (big) 24 else 20).mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),
@@ -1230,7 +1230,7 @@ private fun ContinuePosterRow(
 ) {
     Column(modifier) {
         HomeRowHeader(title, small = items.size.toString(), start = start)
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),
@@ -1273,7 +1273,7 @@ private fun <T> FavoritePosterRow(
 ) {
     Column(modifier) {
         HomeRowHeader(title, small = items.size.toString(), start = start)
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),
@@ -1317,7 +1317,7 @@ private fun TrendingPosterRow(
     Column {
         HomeRowHeader(title, small = null, start = start)
         Spacer(Modifier.height(headerGap))
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),

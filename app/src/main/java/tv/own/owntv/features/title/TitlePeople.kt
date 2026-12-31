@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +35,7 @@ import coil3.compose.AsyncImage
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.stage.chosenFocusRing
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -50,7 +50,7 @@ internal fun Cast(cast: List<CastMember>, edge: Dp, more: MoreUi?, modifier: Mod
             stringResource(R.string.content_media_cast), Modifier.padding(start = edge),
             style = stageText(28, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.mpx), contentPadding = PaddingValues(horizontal = edge - 12.mpx)) {
+        StepRow(horizontalArrangement = Arrangement.spacedBy(12.mpx), contentPadding = PaddingValues(horizontal = edge - 12.mpx)) {
             itemsIndexed(cast, key = { i, _ -> i }) { _, member ->
                 Person(member, isOn = more?.place?.who == member, onClick = more?.let { { it.place.press(member) } })
             }

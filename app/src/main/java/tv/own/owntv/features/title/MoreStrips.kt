@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,6 +26,7 @@ import tv.own.owntv.features.shell.components.posterAbout
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StagePoster
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -71,7 +71,7 @@ private fun strip(id: String, name: String, titles: List<LibraryTitle>, more: Mo
             name, Modifier.padding(horizontal = edge), style = stageText(HEADING, BOLD), color = StageColors.Text,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        LazyRow(
+        StepRow(
             state = place.strip(id),
             contentPadding = PaddingValues(horizontal = edge),
             horizontalArrangement = Arrangement.spacedBy(GAP.mpx),

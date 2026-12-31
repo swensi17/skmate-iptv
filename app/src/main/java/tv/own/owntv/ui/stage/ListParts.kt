@@ -1,6 +1,5 @@
 package tv.own.owntv.ui.stage
 
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -67,7 +66,7 @@ fun ListColumn(
     }
     WithRowRoom(verticalArrangement, contentPadding) { measured ->
         LazyColumn(
-            modifier = modifier.then(measured).restWhole(moves, rows.takeUnless { large }),
+            modifier = modifier.then(measured).restWhole(moves, rows.takeUnless { large }).goesByStep(state),
             state = state,
             contentPadding = contentPadding,
             verticalArrangement = verticalArrangement,
@@ -103,7 +102,7 @@ fun ListGrid(
     WithRowRoom(verticalArrangement, contentPadding, steps?.first) { measured ->
         LazyVerticalGrid(
             columns = columns,
-            modifier = modifier.then(measured).restWhole(moves, rows),
+            modifier = modifier.then(measured).restWhole(moves, rows).goesByStep(state),
             state = state,
             contentPadding = steps?.second ?: contentPadding,
             verticalArrangement = verticalArrangement,
@@ -302,9 +301,6 @@ internal fun rememberAlongRow(before: Dp, after: Dp): BringIntoViewSpec {
 /** Keeps the card inside the free edges of the row. */
 @OptIn(ExperimentalFoundationApi::class)
 internal class AlongRow(private val before: Float, private val after: Float) : BringIntoViewSpec {
-    @Suppress("OVERRIDE_DEPRECATION")
-    override val scrollAnimationSpec: AnimationSpec<Float> get() = stepMove()
-
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val leading = offset - before
         val trailing = offset + size - (containerSize - after)

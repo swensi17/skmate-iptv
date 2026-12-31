@@ -2,9 +2,6 @@ package tv.own.owntv.ui.stage
 
 import android.app.Application
 import androidx.activity.ComponentActivity
-import androidx.compose.animation.core.SnapSpec
-import androidx.compose.animation.core.SpringSpec
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,17 +23,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import tv.own.owntv.features.kino.RowOnTop
-import tv.own.owntv.features.title.Pointer
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.mpx
 
-/** What moves is short, only drawn anew, and stands at once where the viewer wants no motion. */
-@OptIn(ExperimentalFoundationApi::class)
+/** The frame of a card: its move is short, only drawn anew, and stands at once where the viewer wants no motion. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34], qualifiers = "w960dp-h540dp-land-television-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ShortMovesTest {
+class CardFrameTest {
     @get:Rule
     val screen = createAndroidComposeRule<ComponentActivity>()
     private var isHeld by mutableStateOf(false)
@@ -93,16 +87,6 @@ class ShortMovesTest {
             isAt(LEFT - 2, MIDDLE, Page, "the gap")
             for (by in 5..6) isAt(LEFT - by, MIDDLE, Ring, "the frame")
         }
-    }
-
-    @Test
-    fun `a row glides a step and jumps where nothing moves`() {
-        val rules = listOf(AlongRow(0f, 0f), RowOnTop(0f, Pointer()))
-        @Suppress("DEPRECATION")
-        for (rule in rules) assertTrue(rule.scrollAnimationSpec is SpringSpec)
-        MotionPrefs.animationsOn = false
-        @Suppress("DEPRECATION")
-        for (rule in rules) assertTrue(rule.scrollAnimationSpec is SnapSpec)
     }
 
     private fun far(seen: Int, from: Color) =

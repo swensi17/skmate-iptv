@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import tv.own.owntv.core.model.HomeLiveRowMode
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
+import tv.own.owntv.ui.stage.StepRow
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
@@ -69,7 +69,7 @@ fun HomeLiveRow(
     if (shown.isEmpty()) return
     Column(modifier) {
         HomeRowHeader(title, small = if (onNow) stringResource(R.string.home_row_on_now) else null, start = start)
-        LazyRow(
+        StepRow(
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
             modifier = Modifier.focusRestorer().focusGroup(),
