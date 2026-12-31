@@ -4,14 +4,42 @@ on:
     branches: [ proverka-33-and-ploskiy ]
 permissions: { contents: read, actions: read }
 jobs:
-  part:
+  apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: tv }
+      - uses: actions/checkout@v7
+        with: { ref: '65a26f0f5e6082f5457546c3768b271f9c084913', fetch-depth: 0, path: src }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - working-directory: src
+        run: |
+          mkdir -p /tmp/o; G=app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt
+          make() { chmod +x gradlew; rm -rf app/build/outputs/apk; ./gradlew -q :app:assembleX86_64Debug -x verifyI18nLiterals; cp app/build/outputs/apk/x86_64/debug/*.apk /tmp/o/$1.apk; }
+          make posle
+          # Home is taken out of the menu on a TV; this build alone has it back, with made-up matches, to be photographed
+          sed -i 's/TvBoxHiddenSections = setOf(MainSection.HOME)/TvBoxHiddenSections = emptySet<MainSection>()/' $G; python3 ../tv/.github/tv/matches.py; make glav
+          git checkout -f -q fa3a58cf1c49bbeced2da4a46f822e449e95f9dd; make do; ls -l /tmp/o
+      - uses: actions/upload-artifact@v7
+        with: { name: apk-vse, path: /tmp/o }
+  part:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { tv: fon-posle, scen: fon, mem: 4096, cores: 4, apk: glav }
+          - { tv: krug-2, scen: profil, mem: 2048, cores: 2, apk: posle, order: do posle, rounds: 3, opens: 6 }
+          - { tv: krug-2b, scen: profil, mem: 2048, cores: 2, apk: posle, order: posle do, rounds: 3, opens: 6 }
+          - { tv: krug-4, scen: profil, mem: 4096, cores: 2, apk: posle, order: do posle, rounds: 3, opens: 6 }
+          - { tv: ryady, scen: ryady, mem: 4096, cores: 4, apk: glav }
+          - { tv: svet-do, scen: svet, mem: 4096, cores: 4, apk: do, order: LIGHT }
+          - { tv: svet-posle, scen: svet, mem: 4096, cores: 4, apk: posle, order: LIGHT }
+          - { tv: temn-do, scen: svet, mem: 4096, cores: 4, apk: do, order: DARK OLED }
+          - { tv: temn-posle, scen: svet, mem: 4096, cores: 4, apk: posle, order: DARK OLED }
     env:
       ANDROID_AVD_HOME: /home/runner/avd
       TV: ${{ matrix.tv }}
@@ -26,9 +54,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        with: { name: apk-vse, path: apk, run-id: 52921991864, github-token: '${{ github.token }}' }
+        with: { name: apk-vse, path: apk }
       - name: The TV
-        timeout-minutes: 28
+        timeout-minutes: 32
         run: |
           sudo chmod 666 /dev/kvm; sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null
           bash .github/tv/serve.sh; bash .github/tv/part.sh

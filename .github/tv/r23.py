@@ -1849,6 +1849,66 @@ def fon():
         if 'Сериал' not in x[:60]: continue
         png(t+'-glavnaya-serial'); key(19,wait=1.5); say('button',focused()[:60]); key(23,wait=9); png(t+'-serial'); key(20,wait=1.5); png(t+'-serial-sezony'); key(20,wait=1.5); png(t+'-serial-serii'); key(22,22,22,wait=1); key(20,20,wait=1); png(t+'-serial-vniz')
     ok('alive at the end',alive())
+def svet():
+    # the chosen row and button in the main windows of a theme, the same steps on both builds
+    tag=os.environ.get('TV','x').split('-')[-1]
+    def png(n): time.sleep(1.2); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); r=dump(); x='' if r is None else texts(r); say('png',n,'| focus',focused()[:110],'|',x[:160]); return x
+    fresh(U+'rich.m3u'); time.sleep(45); hall=None
+    for n in (3,2,1,4):
+        start(); away(n); time.sleep(3); r=dump(); x='' if r is None else texts(r)
+        if 'Источник' in x and 'Категория' in x: hall=n; break
+    say('hall',hall)
+    for th in os.environ.get('ORDER','LIGHT').split():
+        t=th.lower(); store('theme_mode',th); store('live_keys','')
+        start(); key(20,20,wait=2); time.sleep(3); png(t+'-kanaly'); held(); png(t+'-menyu-kanala'); key(20,20,wait=1); png(t+'-menyu-kanala-2'); key(4,wait=2); key(21,wait=2); png(t+'-kategorii'); key(20,wait=1); png(t+'-kategorii-2'); key(21,wait=2); png(t+'-menyu')
+        if goto(SET):
+            key(20,20,wait=1); png(t+'-nastroyki'); key(23,wait=3); png(t+'-nastroyki-razdel'); key(20,wait=1); png(t+'-nastroyki-stroka'); key(23,wait=3); png(t+'-nastroyki-okno'); key(20,wait=1); png(t+'-nastroyki-okno-2')
+        start(); away(hall or 2); time.sleep(5); key(20,wait=1); png(t+'-hall'); key(19,wait=1); png(t+'-hall-filtr'); key(23,wait=3); png(t+'-hall-vybor'); key(20,wait=1); png(t+'-hall-vybor-2'); key(4,wait=2); key(20,20,wait=1); key(23,wait=9); png(t+'-film'); key(22,wait=1.2); png(t+'-film-2'); key(20,20,wait=1.5); png(t+'-film-vniz'); key(4,wait=2)
+        start(); away(0); time.sleep(3); png(t+'-poisk'); key(20,wait=1); png(t+'-poisk-2')
+        for n in (-1,-2,-3): start(); away(n); time.sleep(2); key(20,wait=1); png(f'{t}-niz{-n}')
+        store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=4); png(t+'-pleer-spisok'); key(20,wait=1); png(t+'-pleer-spisok-2'); key(22,wait=3); png(t+'-pleer-programma')
+        if th=='LIGHT' or 'OLED' in os.environ.get('ORDER',''):
+            store('live_keys',''); store('focus_highlight_color','#FF2D55'); start(); key(20,20,wait=2); time.sleep(3); png(t+'-ramka-kanaly'); away(hall or 2); time.sleep(4); key(20,20,wait=1.2); key(23,wait=9); png(t+'-ramka-film'); store('focus_highlight_color','')
+    ok('alive at the end',alive())
+def ryady():
+    # the rows of matches and of profiles on the screen: where the cursor and the cards are after every press
+    def sheet(n,shots):
+        ims=[cv2.resize(cv2.imdecode(np.frombuffer(b,np.uint8),1),(960,540),interpolation=cv2.INTER_AREA) for b in shots]; w=2
+        while len(ims)%w: ims.append(np.zeros_like(ims[0]))
+        cv2.imwrite(f'out/{n}.png',np.vstack([np.hstack(ims[i:i+w]) for i in range(0,len(ims),w)]))
+    def look(pat):
+        r=dump(); 
+        if r is None: return None,[],b''
+        f=[box(n) for n in r.iter('node') if n.get('focused')=='true']; names=[(re.search(pat,label(n))[0],box(n)[0],box(n)[2]) for n in r.iter('node') if re.search(pat,label(n))]
+        return (f[-1] if f else None),names,adb('exec-out','screencap -p',out=True)
+    def walk(name,pat,n):
+        shots=[]; bad=0; seen=[]
+        for code,many in ((22,n),(21,n)):
+            for i in range(many):
+                f,names,b=look(pat); shots.append(b); seen.append((f,names)); say('ROW',name,'right' if code==22 else 'left',i,'cursor',f and (f[0],f[2]),'cards',[(a,x,y) for a,x,y in names][:9])
+                if f is None or f[0]<0 or f[2]>1920: bad+=1
+                key(code,wait=.9)
+        f,names,b=look(pat); shots.append(b); say('ROW',name,'end',f,names[:9]); ok(name+': the cursor is whole on the screen after every press',bad==0,bad)
+        for k in range(0,len(shots),8): sheet(f'{name}-shagi-{k//8}',shots[k:k+8])
+        sh('settings put global animator_duration_scale 1'); rec=subprocess.Popen(['adb','shell','screenrecord --size 1280x720 --time-limit 9 /sdcard/r.mp4']); time.sleep(1.5)
+        for i in range(5): key(22,wait=.35)
+        hold(106,1.5); hold(105,1.5); rec.wait(); time.sleep(1); adb('pull','/sdcard/r.mp4',f'out/{name}.mp4'); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',f'out/{name}.mp4','-vf','fps=8,scale=480:-1,tile=6x12','-frames:v','1',f'out/{name}-hod.png']); still(True)
+    say('RAM',sh('grep MemTotal /proc/meminfo')); fresh(U+'rich.m3u'); time.sleep(40)
+    for th in ('DARK','LIGHT'):
+        store('theme_mode',th); start(); time.sleep(8); found=False
+        for i in range(8):
+            r=dump(); x='' if r is None else texts(r); f=focused(); say('home',i,'focus',f[:80],'|',x[:200])
+            if 'Команда' in f: found=True; break
+            key(20,wait=1.5)
+        ok(th+': the cursor came to the matches',found)
+        if found: walk('sport-'+th.lower(),r'Команда \d+А',9)
+    c=pull(); cols=[x[1] for x in c.execute('pragma table_info(profiles)')]; one=dict(zip(cols,c.execute('select * from profiles').fetchone()))
+    for i in range(2,14): q=dict(one,id=one['id']+i,name=f'Зритель {i}',avatarId=i); c.execute(f'insert into profiles ({",".join(q)}) values ({",".join("?"*len(q))})',list(q.values()))
+    c.commit(); c.execute('pragma wal_checkpoint(truncate)'); c.close(); b=f'{D}/databases/owntv.db'; o=sh(f'stat -c %u:%g {D}'); adb('push','d/owntv.db',b); sh(f'rm -f {b}-wal {b}-shm; chown {o} {b}; restorecon {b}')
+    for th in ('DARK','LIGHT'):
+        store('theme_mode',th); start(); time.sleep(4); r=dump(); x='' if r is None else texts(r); say('gate',x[:200]); ok(th+': the profiles are asked for','Зритель' in x)
+        if 'Зритель' in x: walk('profili-'+th.lower(),r'Зритель \d+',14)
+    ok('alive at the end',alive())
 def part(f):
     # a scenario that did not reach its end is not a passed one
     try: f()
