@@ -1652,6 +1652,19 @@ def ploskiy():
         lang('ar'); start(); key(20,20,wait=2); time.sleep(5); png('ar-kanaly'); start(); away(place.get('hall',2)); time.sleep(6); png('ar-hall'); key(20,20,wait=1.5); png('ar-hall-vniz'); key(23,wait=9); png('ar-film'); lang('ru')
         sh('settings put system font_scale 1.3'); channels('font130'); hallof('font130',False); sh('settings put system font_scale 1.0')
         for z in (120,80): zoom(z); channels(f'z{z}'); hallof(f'z{z}',False)
+    if part=='film':
+        # the page of a film alone, in every theme: a clip with a wide name and a title with a poster
+        find_hall(); hall=place.get('hall',2)
+        def films(t,rtl=False):
+            for j,downs in enumerate((2,1,5)):
+                start(); time.sleep(1)
+                if rtl: key(*[22]*4,wait=1.2); key(*[19]*14,wait=.3); key(*[20]*hall,wait=.6); key(23,wait=10)
+                else: away(hall); time.sleep(6)
+                key(*[20]*downs,wait=1.5); key(23,wait=9); png(f'{t}-film{j}'); say('film page',t,j,screen()[:200])
+                if j==0: key(20,20,wait=1.2); png(f'{t}-film{j}-vniz')
+        for th in ('DARK','LIGHT','OLED'): store('theme_mode',th); films(th.lower())
+        store('theme_mode','DARK'); sh('settings put system font_scale 1.3'); films('font130'); sh('settings put system font_scale 1.0')
+        lang('ar'); films('ar',True); store('theme_mode','LIGHT'); films('ar-light',True); lang('ru')
     ok('no crash',not lost(),lost()); ok('alive at the end',alive())
 
 def vremya():
@@ -1728,8 +1741,9 @@ def vremya():
             sh(f'dumpsys gfxinfo {P} reset >/dev/null'); one(apk+' back',158,back) if i<6 else key(4); time.sleep(1.5)
             if here: ok(f'{apk}: back on the card {i}',focused()==here,here[:60],'|',focused()[:60])
             key(22,wait=.8)
-        middle(apk,'film',there); middle(apk,'film, but the first',there[1:]); middle(apk,'back',back); moves(apk,hall)
-        if apk=='posle': store('animation_level','OFF'); moves('posle without motion',hall)
+        middle(apk,'film',there); middle(apk,'film, but the first',there[1:]); middle(apk,'back',back)
+        if os.environ.get('PART')!='otkr': moves(apk,hall)
+        if apk=='posle' and os.environ.get('PART')!='otkr': store('animation_level','OFF'); moves('posle without motion',hall)
         say('MEMORY',apk,re.sub(r'\s+',' ',(re.search(r'TOTAL.*',sh(f'dumpsys meminfo {P}')) or ['?'])[0]))
 def part(f):
     # a scenario that did not reach its end is not a passed one
