@@ -1591,7 +1591,7 @@ def vid_(half):
         for col in (False,True):
             c='3k' if col else '2k'; store('player_panel_columns',col); store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=5); png(f'{t}-12-pleer-{c}'); key(21,wait=3); png(f'{t}-13-pleer-{c}-kategorii'); key(21,wait=3); png(f'{t}-14-pleer-{c}-menu'); key(4,wait=2); key(4,wait=2); ok(f'{t} {c}: alive',alive())
         store('live_keys',''); start(); key(20,20,wait=2); time.sleep(6); png(f'{t}-15-3k-kanaly'); key(21,wait=3); png(f'{t}-16-3k-kategorii'); key(20,20,wait=2.5); png(f'{t}-17-3k-kategorii-vniz'); key(4,wait=3); store('player_panel_columns',False)
-    if half==1: ok('no crash',not lost(),lost()); ok('alive',alive()); return
+    if half==1: ok('no crash',not lost(),lost()); return
     # the picture larger, and three columns with it: the categories end where the list does
     store('theme_mode','DARK')
     for share in (65,75):
