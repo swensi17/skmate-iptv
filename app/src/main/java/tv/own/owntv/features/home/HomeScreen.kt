@@ -940,7 +940,7 @@ private fun TrendingHero(
                 )
             }
             Spacer(Modifier.height(36.mpx))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.mpx), verticalAlignment = Alignment.CenterVertically) {
+            HeroButtons {
                 val isMovie = item is TrendingHomeItem.Movie
                 // The labelled buttons get what the two round ones leave, as one group: long French or
                 // German labels otherwise took the whole row and Info and ♥ got none (#4). Inside the group

@@ -288,6 +288,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	…
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	→
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideTimeline.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/home/HeroButtons.kt	FunctionNaming
 1	empty	app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt	%.1f
 1	technical	app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt	,
