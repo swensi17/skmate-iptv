@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -20,7 +21,6 @@ import tv.own.owntv.features.shell.components.SettingsGroup
 import tv.own.owntv.features.shell.components.SettingsStart
 import tv.own.owntv.features.shell.components.groupPeek
 import tv.own.owntv.features.shell.components.partDefs
-import java.io.File
 
 /** The rows a section shows beside the settings list are the ones its page has, in its order and by its names. */
 class SettingsPeekTest {
@@ -37,8 +37,9 @@ class SettingsPeekTest {
             RegexOption.DOT_MATCHES_ALL,
         )
         return row.findAll(block).map { m ->
-            val (key, tab, short, icon, title) = m.destructured
-            Triple(key.ifEmpty { "tab_" + tab.ifEmpty { short } }, icon, title)
+            // The key is written out, or stands behind the name of a tab in one of two ways.
+            val (key, tab, short) = m.destructured
+            Triple(key.ifEmpty { "tab_" + tab.ifEmpty { short } }, m.groupValues[4], m.groupValues[5])
         }.filter { "\"${it.first}\"" !in removed }.toList()
     }
 

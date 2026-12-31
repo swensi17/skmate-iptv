@@ -16,7 +16,6 @@ import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.shell.awayFromMenu
 import tv.own.owntv.features.shell.components.SettingsPeek
 import tv.own.owntv.features.shell.towardsMenu
-import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.onKeyEvent
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.theme.stageTone
