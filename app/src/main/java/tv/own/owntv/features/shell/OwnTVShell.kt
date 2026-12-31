@@ -1841,7 +1841,7 @@ fun OwnTVShell(
                         },
                         values = mapOf("section.title" to selectedSection.name, "profile.name" to profileName),
                         pageZone = "page",
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().standsAside(menuWidth),
                     ) {
                     when {
                         selectedSection == MainSection.HOME && homeDrawn != null -> tv.own.owntv.features.sdui.SduiHome(
