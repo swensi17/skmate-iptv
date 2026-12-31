@@ -11,13 +11,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: posle, sha: ac7bce173ee9ebf79c9b4b9ee331532a498543bd }
+          - { n: glav, sha: 0860e11ef90c79ecb77c876bb95042fb64807833 }
     steps:
       - uses: actions/checkout@v7
         with: { ref: '${{ matrix.sha }}' }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '21' }
       - run: |
+          # Home is taken out of the menu on a TV; this build alone has it back, to be photographed
+          [ ${{ matrix.n }} != glav ] || sed -i 's/TvBoxHiddenSections = setOf(MainSection.HOME)/TvBoxHiddenSections = emptySet<MainSection>()/' app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt
           chmod +x gradlew; ./gradlew -q :app:assembleX86_64Debug -x verifyI18nLiterals
           mkdir o; cp app/build/outputs/apk/x86_64/debug/*.apk o/${{ matrix.n }}.apk
       - uses: actions/upload-artifact@v7
@@ -30,8 +32,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { tv: prof-4, apk: posle, part: x, scen: profil, mem: 4096, cores: 2, order: posle }
-          - { tv: prof-2, apk: posle, part: x, scen: profil, mem: 2048, cores: 2, order: posle }
+          - { tv: fon-posle, apk: glav, part: x, scen: fon, mem: 4096, cores: 4 }
+          - { tv: fon-2gb, apk: glav, part: x, scen: fon, mem: 2048, cores: 4 }
     env:
       ANDROID_AVD_HOME: /home/runner/avd
       TV: ${{ matrix.tv }}

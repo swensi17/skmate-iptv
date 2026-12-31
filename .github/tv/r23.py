@@ -1802,6 +1802,44 @@ def profil():
                     open(f'out/native-{apk}-{what}.txt','w').write(sh('cat /data/local/tmp/sp.log')+sh(f'simpleperf report -i {q} --sort comm 2>&1 | head -40')+sh(f'simpleperf report -i {q} --sort comm,dso,symbol 2>&1 | head -120'))
         for k,L in sums.items(): m=lambda i:sorted(x[i] for x in L)[len(L)//2]; say('SUM after round',r+1,*k,'n',len(L),*[f'{n} {m(i)} (max {max(x[i] for x in L)});' for i,n in enumerate(('first ms','main worst ms','main sum ms','main >32 ms','frames','of the other window','render sum ms'))])
     ok('alive at the end',alive())
+def fon():
+    # titles with a wide picture behind them, without the site that has such pictures: made here, written into the base as the import would
+    tag=os.environ.get('TV','x').split('-')[-1]; yy,xx=np.mgrid[0:720,0:1280].astype(np.float32); f=np.zeros((4,720,1280,3),np.uint8)
+    for k in range(4):
+        sky=np.stack([200-yy*.12-20*k,150+yy*.1+12*k,90+yy*.22+30*k],2); sun=np.exp(-((xx-(260+240*k))**2+(yy-230)**2)/9000)[...,None]*np.array([90,190,250]); p=sky+sun
+        for n,(h,a,c) in enumerate(((400,60,(130,110,90)),(480,80,(90,95,60)),(560,50,(50,70,45)))):
+            line=h+a*np.sin(xx/(120+50*n)+k*1.7+n)+a/3*np.sin(xx/37+n*2+k); m=(yy>line)[...,None]; p=np.where(m,np.array(c)+((yy-line)*.12)[...,None],p)
+        for w in range(6):
+            x=120+190*w+17*k; p[430-30*(w%3):640,x:x+70]=(60+14*w,70,100+20*w); p[450:620:28,x+10:x+60:18]=(170,230,250)
+        cv2.imwrite(f'w/fon{k}.jpg',np.clip(p,0,255).astype(np.uint8),[1,92])
+    fresh(U+'rich.m3u'); time.sleep(50); c=pull(); now=int(time.time()*1000); T='Смотритель маяка находит старую карту и уходит в горы, откуда не вернулась ни одна из прежних экспедиций. Дорога приводит его в город, которого нет ни на одном плане.'
+    names=['Берег дальних огней','Долина ветров','Мост через полночь','Город у перевала']
+    say('films',c.execute('select count(*) from movies').fetchone(),'series',c.execute('select count(*) from series').fetchone())
+    for t in ('movies','series'):
+        for i,(d,) in enumerate(c.execute(f'select id from {t} order by id').fetchall()): c.execute(f'update {t} set backdropUrl=?,plot=?,rating=?,year=? where id=?',(f'{U}fon{i%4}.jpg',T,7.4+i%4/5,2019+i%6,d))
+    src=c.execute('select sourceId from movies').fetchone()[0]; c.execute('delete from trending_items'); c.execute('delete from trending_snapshots')
+    c.execute("insert into trending_snapshots values (?,'ELIGIBLE','ru-RU',?,?,'g',8,8,?,'SUCCESS',null)",(src,now,now,now)); pos=0
+    for t,kind,many in (('movies','MOVIE',5),('series','SERIES',3)):
+        for r,(d,n,rem) in enumerate(c.execute(f'select id,name,remoteId from {t} order by id limit ?',(many,)).fetchall()):
+            q=dict(sourceId=src,position=pos,tmdbId=900000+pos,mediaType=kind,trendingRank=r+1,providerItemId=d,providerRemoteId=rem,providerStableKey=rem or n,providerRawName=n,canonicalTitle=n,localizedTitle=names[pos%4],originalTitle=None,year=2021+r%4,overview=T,backdropPath=None,posterPath=None,rating=7.9,generationId='g',refreshedAt=now); c.execute(f'insert into trending_items ({",".join(q)}) values ({",".join("?"*len(q))})',list(q.values())); pos+=1
+    c.commit(); c.execute('pragma wal_checkpoint(truncate)'); c.close(); b=f'{D}/databases/owntv.db'; o=sh(f'stat -c %u:%g {D}'); adb('push','d/owntv.db',b); sh(f'rm -f {b}-wal {b}-shm; chown {o} {b}; restorecon {b}')
+    def png(n): time.sleep(1.5); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); r=dump(); say('png',n,'' if r is None else texts(r)[:220],'| focus',focused()[:90])
+    for th in ('DARK','LIGHT','OLED'):
+        t=th.lower(); store('theme_mode',th)
+        # the Home of this build stands in the menu
+        for name in ('home','series'):
+            for n in range(0,6):
+                start(); away(n); time.sleep(5); r=dump(); x='' if r is None else texts(r)
+                if name=='home' and ('Берег дальних огней' in x or 'Сейчас в тренде' in x): break
+                if name=='series' and 'Сериал' in x and 'Фильм' not in x[:300] and 'Источник' not in x and 'Берег' not in x and 'Передача' not in x: break
+            else: ok(f'{t}: {name} is there',False); continue
+            say('PLACE',t,name,n)
+            if name=='home': time.sleep(4); png(t+'-home'); key(22,wait=1); key(20,20,wait=2); png(t+'-home-vniz')
+            else:
+                png(t+'-serialy'); key(20,20,wait=1.5); png(t+'-serialy-ryad'); key(23,wait=6)
+                if 'Сезон' not in ('' if dump() is None else texts(dump())) and 'S0' not in focused() : key(23,wait=6)
+                png(t+'-serial'); key(20,20,wait=1.5); png(t+'-serial-serii')
+    ok('alive at the end',alive())
 def part(f):
     # a scenario that did not reach its end is not a passed one
     try: f()
