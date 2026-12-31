@@ -17,7 +17,7 @@ import { createPictureTurn, PictureTurnContext } from "../state/pictureTurn";
 import { whenNear, whileNear } from "../state/whenNear";
 import { useGatedImage } from "./gatedImage";
 import { KinoGrid } from "./KinoGrid";
-import { kinoKeys } from "./kinoKeys";
+import { kinoKeys, MAKE } from "./kinoKeys";
 import { kinoWords } from "./kinoWords";
 import "./kino.css";
 
