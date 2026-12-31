@@ -76,6 +76,12 @@ export function distinctGuides<T>(items: readonly T[], urlOf: (item: T) => strin
   return items.filter((i) => { const k = guideKey(urlOf(i)); if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
+/**
+ * A copy of [s] that stands on its own. A piece cut out of a string is, in the engines of TVs, a view into the whole
+ * string it came from: one channel's name kept the whole text of the playlist in memory (epg/xmltv.ts does the same).
+ */
+const own = (s: string): string => (" " + s).slice(1);
+
 const ATTR = /([\w-]+)="([^"]*)"/g;
 
 function attrs(line: string): Record<string, string> {
@@ -163,6 +169,8 @@ export interface M3UState {
    * `timeshift`): Televizo-style playlists say it once there, and the archive was then missing on every channel.
    */
   headerCatchup: Record<string, string>;
+  /** The names of the groups met so far, each kept once and not with every channel. */
+  groups: Map<string, string>;
   /** Ids handed out so far, for telling copies of the same channel apart (stableId). */
   seen: Map<string, number>;
 }
@@ -186,7 +194,7 @@ export function plainPlaylist(text: string): string {
 
 export function m3uStart(text: string): M3UState {
   const t = plainPlaylist(text);
-  return { text: t, pos: 0, channels: [], info: null, group: "", nextGroup: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, headerShift: undefined, headerCatchup: {}, seen: new Map() };
+  return { text: t, pos: 0, channels: [], info: null, group: "", nextGroup: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, headerShift: undefined, headerCatchup: {}, groups: new Map(), seen: new Map() };
 }
 
 function m3uLine(st: M3UState, raw: string): void {
@@ -199,7 +207,7 @@ function m3uLine(st: M3UState, raw: string): void {
     st.headerCorrection = correctionMinutes(h["catchup-correction"]);
     st.headerShift = shiftMinutes(h["tvg-shift"]);
     st.headerCatchup = {};
-    for (const k of CATCHUP_KEYS) if (h[k] !== undefined) st.headerCatchup[k] = h[k] as string;
+    for (const k of CATCHUP_KEYS) if (h[k] !== undefined) st.headerCatchup[k] = own(h[k] as string);
   } else if (line.startsWith("#EXTINF:")) {
     // Option lines may stand above their #EXTINF: only those of an entry that never got an address are dropped.
     if (st.info !== null) st.headers = {};
@@ -213,22 +221,24 @@ function m3uLine(st: M3UState, raw: string): void {
   } else if (line.startsWith("#EXTVLCOPT:")) {
     const eq = line.indexOf("=");
     const key = HEADER_OPTS[line.slice(11, eq).toLowerCase()];
-    if (key && eq > 0) st.headers[key] = line.slice(eq + 1).trim();
+    if (key && eq > 0) st.headers[key] = own(line.slice(eq + 1).trim());
   } else if (line.startsWith("#")) {
     return;
   } else if (st.info !== null) {
     // `http://…|User-Agent=…&Referer=…`: what follows the bar goes with the request, it is not the address.
     const pipe = pipeAt(line);
-    if (pipe > 0) { const own = pipeHeaders(line.slice(pipe + 1)); for (const k in own) st.headers[k] = own[k] as string; line = line.slice(0, pipe).trim(); }
+    if (pipe > 0) { const more = pipeHeaders(line.slice(pipe + 1)); for (const k in more) st.headers[k] = own(more[k] as string); line = line.slice(0, pipe).trim(); }
     // An entry's own archive attributes win; the ones it lacks come from the #EXTM3U line (all or nothing, so an
     // entry with its own type does not take the header's days of another type).
-    const own = CATCHUP_KEYS.some((k) => st.infoAttrs[k] !== undefined);
-    const a = own ? st.infoAttrs : { ...st.headerCatchup, ...st.infoAttrs };
-    const name = titleOf(st.info) || a["tvg-name"] || line;
-    const channel: Channel = { id: stableId(a["tvg-id"] ?? "", name, st.seen), name, url: line, group: st.group };
-    if (a["tvg-logo"]) channel.logo = a["tvg-logo"];
-    if (a["tvg-id"]) channel.tvgId = a["tvg-id"];
-    if (a["tvg-name"]) channel.tvgName = a["tvg-name"];
+    const named = CATCHUP_KEYS.some((k) => st.infoAttrs[k] !== undefined);
+    const a = named ? st.infoAttrs : { ...st.headerCatchup, ...st.infoAttrs };
+    const name = own(titleOf(st.info) || a["tvg-name"] || line);
+    let group = st.groups.get(st.group);
+    if (group === undefined) { group = own(st.group); st.groups.set(group, group); }
+    const channel: Channel = { id: stableId(a["tvg-id"] ?? "", name, st.seen), name, url: own(line), group };
+    if (a["tvg-logo"]) channel.logo = own(a["tvg-logo"]);
+    if (a["tvg-id"]) channel.tvgId = own(a["tvg-id"]);
+    if (a["tvg-name"]) channel.tvgName = own(a["tvg-name"]);
     // The Android app's rules (M3uParser): the newer attributes win over the legacy SIPTV `timeshift="N"`.
     const type = a["catchup"] ?? a["catchup-type"];
     const shiftDays = type === undefined ? Number(a["timeshift"] ?? 0) : 0;
@@ -239,8 +249,8 @@ function m3uLine(st: M3UState, raw: string): void {
     else if (type !== undefined && !/^(|0|none|false|no)$/i.test(type.trim())) channel.catchupDays = DEFAULT_CATCHUP_DAYS;
     // Only the days: an edem / ilook panel address takes ?utc=&lutc= (looksEdem), a Flussonic one is found by the address alone.
     const kind = type ?? (shiftDays > 0 ? "shift" : channel.catchupDays && looksEdem(line) ? "shift" : channel.catchupDays && looksFlussonic(line) ? "days" : undefined);
-    if (kind) channel.catchupType = kind;
-    if (a["catchup-source"]) channel.catchupSource = a["catchup-source"];
+    if (kind) channel.catchupType = own(kind);
+    if (a["catchup-source"]) channel.catchupSource = own(a["catchup-source"]);
     const correction = correctionMinutes(a["catchup-correction"]) ?? st.headerCorrection;
     if (correction) channel.catchupCorrectionMin = correction;
     const shift = shiftMinutes(a["tvg-shift"]) ?? st.headerShift;
@@ -309,7 +319,7 @@ export function guidesInHeader(text: string): string[] {
   return [a["url-tvg"], a["x-tvg-url"], a["tvg-url"]]
     .filter((v): v is string => !!v)
     .reduce<string[]>((all, v) => all.concat(v.split(",")), [])
-    .map((u) => u.trim())
+    .map((u) => own(u.trim()))
     .filter((u) => /^https?:\/\//i.test(u))
     .filter((u, i, all) => all.findIndex((v) => guideKey(v) === guideKey(u)) === i);
 }

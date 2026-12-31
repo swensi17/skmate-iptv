@@ -1,9 +1,9 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, isBack, Menu, MenuItem, runGate, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { countryName, lookedAt } from "../state/filmFacts";
-import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
+import { FAVS, choices, isClip, isKnownClip, isPicked, kindOf, kinoHall, kinoNews, lengthOf, NO_PICK, onHall, OURS, ownFilms, picked, rowsOf, shelfHere, bigStill, stillOf, tubeAll, tubeHere, tubeMore, useKinoOff, type KinoHall, type KinoItem, type KinoOrder, type KinoPick, type KinoRow, type KinoTile, type KinoTiles, type KinoTube } from "../state/kino";
 import { lookTube } from "../state/rutube";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
@@ -11,9 +11,10 @@ import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { RunName } from "./RunName";
 import { Poster } from "./VodView";
-import { whenNear } from "../state/whenNear";
+import { whenFar, whenNear } from "../state/whenNear";
 import { useGatedImage } from "./gatedImage";
 import { KinoGrid } from "./KinoGrid";
+import { kinoKeys } from "./kinoKeys";
 import { kinoWords } from "./kinoWords";
 import "./kino.css";
 
@@ -21,7 +22,7 @@ const LOOK = { poster: "kn-v", wide: "kn-w", top: "kn-t", big: "kn-b", studio: "
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type Asked = "from" | "cat" | "type" | "genre" | "decade" | "country" | "order";
 /** Where the hall was left: a film opened from it returns there. */
-const stood: { pick: KinoPick; query: string; focus: string | null; top: number; left: Record<string, number>; /** The tile the open studio, collection or channel was entered by. */ from: { focus: string; top: number } | null } = { pick: NO_PICK, query: "", focus: null, top: 0, left: {}, from: null };
+const stood: { pick: KinoPick; query: string; focus: string | null; top: number; left: Record<string, number>; /** The rows that stood in the window as the library was left. */ rows: string[]; /** The tile the open studio, collection or channel was entered by. */ from: { focus: string; top: number } | null } = { pick: NO_PICK, query: "", focus: null, top: 0, left: {}, rows: [], from: null };
 
 /** "52:46", "1:03:10". */
 /** "2026-12" as "декабрь 2026"; of an old video only the year is known. */
@@ -37,7 +38,7 @@ function Card(p: { it: KinoItem; id: string; look: KinoRow["look"]; place?: numb
     <button class={`kn-card ${LOOK[p.look]}${p.look !== "top" ? "" : p.place === 1 ? " one" : p.place === 10 ? " ten" : ""}`} data-focus={p.id} onClick={() => p.onOpen(p.it)} onFocus={ahead} onPointerEnter={ahead}>
       {p.look === "top" ? <span class="kn-place" data-n={p.place} aria-hidden="true">{p.place}</span> : null}
       <span class="kn-pic">
-        <Poster src={f.t !== undefined ? p.it.poster : p.look === "wide" ? stillOf(p.it) : p.look === "big" ? stillOf(p.it, "w1280") : p.it.poster} name={p.it.name} />
+        <Poster src={f.t !== undefined ? p.it.poster : p.look === "wide" ? stillOf(p.it, "w500") : p.look === "big" ? stillOf(p.it, bigStill()) : p.it.poster} name={p.it.name} />
         {f.r ? <span class="kn-rate">{f.r.toFixed(1)}</span> : null}
         {f.t ? <span class="kn-time">{lengthOf(f.t)}</span> : null}
         {p.look === "big" ? <span class="kn-over"><RunName class="kn-name" text={p.it.name} /><span class="kn-sub">{sub}</span></span> : null}
@@ -81,15 +82,17 @@ function Strip(p: { id: string; name: string; full: boolean; children: Component
   const look = () => {
     const el = strip.current;
     if (!el) return;
-    stood.left[p.id] = el.scrollLeft;
+    if (p.full) stood.left[p.id] = el.scrollLeft; // an emptied row stands at its beginning: that is not where it was left
+    if (document.documentElement.getAttribute("data-input") !== "mouse") return; // the buttons are the mouse's alone
     const left = el.scrollLeft > 4, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
     setEnds((e) => (e.left === left && e.right === right ? e : { left, right }));
   };
-  useLayoutEffect(() => { if (strip.current) strip.current.scrollLeft = stood.left[p.id] ?? 0; look(); }, [p.full]);
+  // Nothing is measured as a row is made: that laid the whole page out again for each of them.
+  useLayoutEffect(() => { const at = stood.left[p.id]; if (strip.current && p.full && at) strip.current.scrollLeft = at; }, [p.full]);
   const turn = (by: number) => strip.current?.scrollBy({ left: by * strip.current.clientWidth * 0.9, behavior: "smooth" });
   return (
     <>
-      <div class="kn-strip" ref={strip} onScroll={look} onFocusIn={(e) => {
+      <div class="kn-strip" ref={strip} onScroll={look} onMouseEnter={look} onFocusIn={(e) => {
         const el = strip.current, on = (e.target as HTMLElement).closest<HTMLElement>(".kn-card");
         if (!el || !on) return;
         const l = on.offsetLeft - 80, r = on.offsetLeft + on.offsetWidth + 80;
@@ -106,22 +109,32 @@ function Strip(p: { id: string; name: string; full: boolean; children: Component
 /** The category holds more than its row shows. */
 const moreInside = (row: KinoRow): boolean => { const x = row.tube; if (!x) return false; const own = new Set((x.films ?? []).map((it) => it.id)); return x.count + own.size > row.items.filter((it) => isClip(it) || own.has(it.id)).length; };
 
-/** One row: its cards are made once it is near the window, and go with it. */
+/** A row is made so far before the window comes to it, and emptied so far behind: about two screens. */
+const NEAR = 700, FAR = 1600;
+/** As a row comes near it gets the cards the window shows of it; the rest once ▲ ▼ are let go. */
+const SHOWN = 9;
+/** One row: its cards are made once it is near the window, and go when it is left far behind; its place stays as high as it was. */
 function Row(p: { row: KinoRow | KinoTiles; near: boolean; onOpen: (it: KinoItem) => void; onTile: (x: KinoTile) => void; onTube: (x: KinoTube) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(p.near);
+  const [whole, setWhole] = useState(p.near);
+  const high = useRef(0);
+  useEffect(() => (near && !whole ? runGate.wait(() => setWhole(true)) : undefined), [near, whole]);
+  const upTo = <T,>(all: readonly T[]) => (whole ? all : all.slice(0, SHOWN));
   useEffect(() => {
     const el = box.current;
-    if (!el || near) return;
-    return whenNear(el, el.closest(".kn-page"), 700, () => setNear(true));
+    if (!el) return;
+    const page = el.closest(".kn-page");
+    if (!near) return whenNear(el, page, NEAR, () => { setWhole(!!stood.left[p.row.id]); setNear(true); });
+    return whenFar(el, page, FAR, () => { if (el.contains(document.activeElement) || !el.offsetHeight) return; high.current = el.offsetHeight; setNear(false); });
   }, [near]);
   return (
-    <section class={`kn-row ${LOOK[p.row.look]}`} ref={box}>
+    <section class={`kn-row ${LOOK[p.row.look]}`} data-row={p.row.id} ref={box} style={near || !high.current ? undefined : { height: `${high.current}px` }}>
       <h3>{p.row.name}</h3>
       <Strip id={p.row.id} name={p.row.name} full={near}>
-        {!near ? null : "tiles" in p.row ? p.row.tiles.map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
-          : p.row.items.map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
-        {near && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
+        {!near ? null : "tiles" in p.row ? upTo(p.row.tiles).map((x) => <Tile key={x.id} tile={x} id={`kn-${p.row.id}-${x.id}`} look={(p.row as KinoTiles).look} onOpen={p.onTile} />)
+          : upTo(p.row.items).map((it, i) => <Card key={it.id} it={it} id={`kn-${p.row.id}-${it.id}`} look={(p.row as KinoRow).look} place={i + 1} onOpen={p.onOpen} />)}
+        {near && whole && "tube" in p.row && p.row.tube && moreInside(p.row) ? (
           <button class="kn-card kn-w kn-all" data-focus={`kn-${p.row.id}-all`} onClick={() => p.onTube((p.row as KinoRow).tube as KinoTube)}>
             <span class="kn-pic">
               {p.row.items.slice(0, 1).map((it) => <Pic key={it.id} src={it.poster} />)}
@@ -167,7 +180,16 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const [tubeRound, setTubeRound] = useState(0), [tubeFailed, setTubeFailed] = useState(false);
   const tube = pick.tube ? hall?.tubes?.find((x) => x.id === pick.tube) ?? null : null;
   const root = useRef<HTMLDivElement>(null);
+  // Told by a mark on the root, not by `:has()`: that one was looked for again at every card that came into the page.
+  useLayoutEffect(() => { document.documentElement.setAttribute("data-kino", ""); return () => {
+    document.documentElement.removeAttribute("data-kino");
+    const page = root.current, at = page?.getBoundingClientRect();
+    stood.rows = Array.from(page?.querySelectorAll<HTMLElement>("[data-row]") ?? []).filter((x) => { const r = x.getBoundingClientRect(); return !!at && r.top < at.bottom && r.bottom > at.top; }).map((x) => x.dataset.row!);
+  }; }, []);
   const compact = useLayout().layout === "compact";
+  const flat = useRef(compact);
+  flat.current = compact;
+  const keys = useMemo(() => kinoKeys(() => root.current, () => flat.current), []);
   const load = () => { setFailed(false); kinoHall().then(setHall, () => setFailed(true)); };
   /** "Retry" goes from the page once pressed: the remote stands on the filters, not on nothing. */
   const again = () => { load(); setTimeout(() => focusFirst(root.current?.closest(".kino") ?? document, "kn-f-from"), 0); };
@@ -284,9 +306,11 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
   const leave = () => {
     const was = stood.from;
     stood.from = null;
+    // The row of that tile is made at once: far down it waited to be come near to, and the focus had nothing to go to.
+    const to = stood.focus = was?.focus || null;
     setQuery("");
     set(NO_PICK);
-    setTimeout(() => { if (root.current && was) root.current.scrollTop = was.top; setTimeout(() => focusFirst(document, was?.focus || "kn-f-from"), 60); }, 30);
+    setTimeout(() => { if (root.current && was) root.current.scrollTop = was.top; setTimeout(() => { focusFirst(document, to ?? "kn-f-from"); if (stood.focus === to) stood.focus = null; }, 60); }, 30);
   };
   const leaving = useRef(leave);
   leaving.current = leave;
@@ -349,7 +373,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
     </>
   );
   return (
-    <div class="screen kino">
+    <div class="screen kino" onKeyDownCapture={keys.onKeyDown} onWheel={keys.onWheel} onFocusIn={keys.onFocusIn}>
       {compact ? null : head}
     <div class="kn-page" ref={root} onScroll={() => { if (root.current) stood.top = root.current.scrollTop; if (tube && grid) wantMore.current?.(); }}>
       {compact ? head : null}
@@ -370,7 +394,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
                 <Strip id="cont" name={t("vodContinue")} full>
                   {p.continued.map((r) => (
                     <button class="kn-card kn-w" key={r.itemId} data-focus={`kn-cont-${r.itemId}`} onClick={() => p.onContinue(r)}>
-                      <span class="kn-pic"><Poster src={stillOf(r.item as KinoItem) ?? r.poster} name={r.name} /><span class="kn-bar"><i style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span></span>
+                      <span class="kn-pic"><Poster src={stillOf(r.item as KinoItem, "w500") ?? r.poster} name={r.name} /><span class="kn-bar"><i style={{ width: `${Math.round((r.positionMs / r.durationMs) * 100)}%` }} /></span></span>
                       <RunName class="kn-name" text={r.name} />
                     </button>
                   ))}
@@ -378,7 +402,7 @@ export function KinoView(p: { /** Marked as a favourite on its page. */ marked: 
               </section>
             ) : null}
             {favs ? <Row row={favs} near onOpen={open} onTile={enter} onTube={enterTube} /> : null}
-            {rows.map((r, i) => <Row key={r.id} row={r} near={i < 2 || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} onTube={enterTube} />)}
+            {rows.map((r, i) => <Row key={r.id} row={r} near={(stood.top > 0 ? stood.rows.indexOf(r.id) >= 0 : i < 2) || !!stood.focus && stood.focus.indexOf(`kn-${r.id}-`) === 0} onOpen={open} onTile={enter} onTube={enterTube} />)}
           </>
         )}
     </div>

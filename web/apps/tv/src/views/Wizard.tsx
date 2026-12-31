@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { hashPin, kindOf, PLAYLIST_KINDS, type PlaylistKind } from "@skmate/core";
+import { kindOf, PLAYLIST_KINDS, type PlaylistKind } from "@skmate/core";
 import { fromEntries } from "../state/library";
 import { kindWords } from "./EditPlaylist";
 import { Button, Drawer, focusFirst, Icon, isBack, isLongPress, Option, Popup, Presence, Segmented, Stepper, Toggle, useLayout, type IconName, typingOwnsBack } from "@skmate/ui";
@@ -15,7 +15,6 @@ import { useFilePicker } from "./useFilePicker";
 import { useNaming } from "./useNaming";
 import { parseBackup, restoreBackup } from "../state/backup";
 import { desktop, type CompanionPayload } from "../state/desktop";
-import { setAvatar, setKids, setPinHash, type ProfileBook } from "../state/scope";
 import { AVATAR_COUNT } from "../avatars";
 import { Avatar } from "./AvatarPicker";
 import { clampZoom, type Settings } from "../state/settings";
@@ -29,9 +28,6 @@ import { InlineField } from "./InlineField";
 import { ASK_MS, readCopiedPlaylist } from "../platform/clipboard";
 import { WelcomeTv } from "./WelcomeTv";
 import "./wizard.css";
-
-/** The terms of use come with the wizard (the host mounts both side by side). */
-export { Terms } from "./Terms";
 
 /*
  * The first-run wizard, ported from the Android app (features/setup): SetupWizard.kt (the steps), WizardFrame.kt (the
@@ -50,15 +46,6 @@ export interface WizardResult {
   settings: Partial<Settings>;
   /** The playlist step adds to the app's playlists itself; "none" is all that is left for the host. */
   playlist: { kind: "url"; url: string } | { kind: "file"; name: string; text: string } | { kind: "none" };
-}
-
-/** The kids mark and the PIN the wizard asked for, put on the profile the host has just created. */
-export function withWizardProfile(book: ProfileBook, r: WizardResult): ProfileBook {
-  let b = book;
-  if (r.avatar !== undefined) b = setAvatar(b, b.activeId, r.avatar);
-  if (r.kids) b = setKids(b, b.activeId, true);
-  if (r.pin) b = setPinHash(b, b.activeId, hashPin(r.pin));
-  return b;
 }
 
 type Playlists = Pick<ReturnType<typeof usePlaylists>, "store" | "active" | "channels" | "status" | "add" | "addFile" | "update" | "remove">;
@@ -345,6 +332,7 @@ export function Wizard(p: Props) {
   };
   useEffect(() => {
     const id = setTimeout(() => {
+      if (document.querySelector(".terms")) return; // the terms stand over it: they give the focus back when accepted
       const box = root.current?.querySelector(".sw-col");
       if (box) focusFirst(box, FIRST[page]);
     }, 60);

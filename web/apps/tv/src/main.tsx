@@ -15,6 +15,9 @@ import { installAndroidBack } from "./platform/android";
 import { installWebBack } from "./platform/webBack";
 import { plainAddress, takeCarried } from "./platform/msxPlain";
 import { installObservers } from "./platform/observers";
+import { loadBook } from "./state/scope";
+import { afterFirstScreen } from "./platform/idle";
+import { loadGuideView, loadWizard } from "./views/screens";
 import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
@@ -71,6 +74,11 @@ const language = () => loadLanguage(load().language);
 /** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */
 const stylesheetReady = () => Promise.all(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).map((l) => (l.sheet ? undefined
   : new Promise<void>((done) => { l.addEventListener("load", () => done()); l.addEventListener("error", () => done()); setTimeout(done, 5000); })))).then(() => undefined);
+/** The first screen is not always the channels: its own code sets out together with the language, not after the first draw. */
+const firstScreen = () => {
+  const own = loadBook() === null ? loadWizard : load().liveOpensIn === "guide" ? loadGuideView : null;
+  if (own) void (own() as Promise<unknown>).catch(() => undefined); // lazyView asks again and says so
+};
 // In MSX over https most channels cannot play: on to the http address, with what is set up here.
 try { takeCarried(window); } catch { /* storage off */ }
 const plain = plainAddress(window);
@@ -82,7 +90,8 @@ if (!plain) void restoreKept().then((back) => {
   installKeep();
   watchShellStore();
   try { keepSpare(); } catch { /* storage off */ }
+  try { firstScreen(); } catch { /* storage off */ }
   void finishClearing().then(language, language).then(stylesheetReady, stylesheetReady).then(start, start);
 });
-// The stream library while the list draws, not when OK is pressed on the first channel.
-if (!OLD_TV) setTimeout(preloadHls, 1500); // the old TVs play through their own decoder
+// The stream library in a free moment after the first screen, not when OK is pressed on the first channel.
+if (!OLD_TV) afterFirstScreen(preloadHls); // the old TVs play through their own decoder

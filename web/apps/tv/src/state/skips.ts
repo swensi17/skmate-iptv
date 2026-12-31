@@ -6,7 +6,7 @@ import { lookupFacts, numberOf, type FactsSettings } from "./filmFacts";
 /*
  * The ads and the intro of what plays, as viewers marked them: a YouTube video by SponsorBlock, an episode or a film by
  * TheIntroDB. The server asks both, once for everybody. The marks of a YouTube video were made on this very file, so
- * they may be left by themselves; an episode of a playlist may be cut otherwise, and only gets a button.
+ * they may be left by themselves; an episode of a playlist or of the library may be cut otherwise, and only gets a button.
  */
 
 export type SkipKind = "ad" | "intro" | "recap" | "ask";
@@ -45,11 +45,12 @@ export function skipAt(marks: Marks | null, at: number, length: number): Skip | 
 /** The name the server knows the marks by; null: nobody marks this. */
 export async function skipName(url: string, item: Movie | Show | undefined, kind: "movie" | "series" | undefined, part: { season: number; episode: number } | null, s: FactsSettings): Promise<string | null> {
   const clip = clipOf(url);
-  if (clip) return /^[\w-]{11}$/.test(clip) ? `yt-${clip}` : null;
+  if (clip && /^[\w-]{11}$/.test(clip)) return `yt-${clip}`;
   if (!item || !kind || (kind === "series" && !part)) return null;
   const type = kind === "movie" || (item as { film?: boolean }).film ? "movie" : "tv";
   if (type === "movie" && kind === "series") return null; // a film in parts: the marks are of the whole
-  const id = numberOf(item, type) ?? (await lookupFacts(item, type, s))?.id;
+  // A film on a site (Rutube) is asked for by its own number alone: a channel's video or a programme only sounds like one.
+  const id = numberOf(item, type) ?? (clip ? null : (await lookupFacts(item, type, s))?.id);
   return !id ? null : type === "movie" ? `movie-${id}` : `tv-${id}-${part!.season}-${part!.episode}`;
 }
 

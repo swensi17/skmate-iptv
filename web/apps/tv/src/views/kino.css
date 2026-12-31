@@ -31,14 +31,14 @@
 .kn-strip::-webkit-scrollbar { display: none; }
 .kn-strip::after { content: ""; flex: none; width: 36px; }
 /* The clock stands over the last filter, at the same margin. */
-:root:not([data-layout="compact"]) #app:has(.screen.kino) .home-status { right: 36px; }
+:root[data-kino]:not([data-layout="compact"]) .home-status { right: 36px; }
 /* A window wider than the stage: the rows go on to its edges. */
-.stage-wide #app:has(.screen.kino) { overflow: visible; }
+.stage-wide[data-kino] #app { overflow: visible; }
 .stage-wide .kn-page { margin: 0 calc(-36px - var(--stage-side, 0px)); padding-left: calc(36px + var(--stage-side, 0px)); padding-right: calc(36px + var(--stage-side, 0px)); }
 .stage-wide .kn-strip { margin: 0 calc(-36px - var(--stage-side, 0px)); padding-left: calc(36px + var(--stage-side, 0px)); }
 .kn-row.kn-v .kn-strip { min-height: 386px; }
 .kn-row.kn-t .kn-strip { min-height: 386px; }
-.kn-row.kn-w .kn-strip { min-height: 300px; }
+.kn-row.kn-w .kn-strip { min-height: 312px; }
 .kn-row.kn-b .kn-strip { min-height: 354px; }
 .kn-row.kn-c .kn-strip { min-height: 204px; }
 .kn-row.kn-s .kn-strip { min-height: 146px; }

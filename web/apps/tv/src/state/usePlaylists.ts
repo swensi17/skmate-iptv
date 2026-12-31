@@ -7,6 +7,7 @@ import { fileDrop, fileGet, fileKeep, isLocal, localUrl, readPlaylistFile } from
 import { desktop } from "./desktop";
 import { note } from "./journal";
 import { textOf } from "./textOf";
+import { printOf, samePrint, type TextPrint } from "./textPrint";
 import { saveHas } from "./films";
 import { addPlaylist, updatePlaylist, isStalker, isVportal, xtreamGuide, loadStore, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, saveStore, ALL_PLAYLISTS, joinPlaylists, splitLists, type PlaylistEntry, type PlaylistStore } from "./playlists";
 
@@ -59,8 +60,8 @@ export function usePlaylists(every = -1) {
   /** False while a stored copy is still being read in slices (the first channels show at once); the guide waits for the whole list. */
   // At the start a stored copy is going to be read: the list is not "empty" meanwhile (no "add a playlist" screen flashing before the channels).
   const [loaded, setLoaded] = useState(() => { const a = store.list.find((x) => x.id === store.activeId); return !(a && cacheGet(a.id)); });
-  /** The text the channels on screen were read from: the same text again is not read again. */
-  const shownText = useRef<string | null>(null);
+  /** The print of the text the channels on screen were read from (the text itself until it is taken): the same text again is not read again. */
+  const shownText = useRef<string | TextPrint | null>(null);
   /** Which playlist is on screen, and whether the whole of it: the same one read again must not start over from its first channels. */
   const shownKey = useRef("");
   const whole = useRef(false);
@@ -114,7 +115,8 @@ export function usePlaylists(every = -1) {
    */
   const show = (text: string, live: () => boolean, progressive: boolean): Promise<boolean> => {
     const setChannels = (list: Channel[]) => setHeld({ of: owner, list });
-    if (shownText.current === text) { setLoaded(true); return Promise.resolve(live()); }
+    const was = shownText.current;
+    if (was !== null && (typeof was === "string" ? was === text : samePrint(was, text))) { setLoaded(true); return Promise.resolve(live()); }
     // The network copy often is the stored copy still being read: it is not read a second time.
     const now = reading.current;
     if (now && now.text === text && now.live === live) return now.done;
@@ -132,6 +134,7 @@ export function usePlaylists(every = -1) {
       });
       if (!all || !current()) return false;
       shownText.current = text;
+      void printOf(text).then((print) => { if (shownText.current === text) shownText.current = print; });
       whole.current = true;
       setChannels(all);
       setLoaded(true);
@@ -223,7 +226,7 @@ export function usePlaylists(every = -1) {
       })();
       return () => { live = false; };
     }
-    const cached = cacheGet(active.id);
+    let cached = cacheGet(active.id);
     const old = cacheOld(active.id);
     const guidesOf = (text: string) => {
       const own = xtreamGuide(active.url);
@@ -235,10 +238,13 @@ export function usePlaylists(every = -1) {
     // A long list's copy is in IndexedDB: it comes a moment later, and only if the network was not there first.
     let fromLink = false;
     let long: string | null = null;
+    const copied = !!cached;
+    /** The kept copies were read and compared: megabytes that everything below would hold on to for as long as this playlist is open. */
+    const letGo = () => { cached = null; long = null; };
     const longCopy: Promise<boolean> = again || isLocal(active.url) || (cached && !old) ? Promise.resolve(false) : bigGet(active.id).then((text) => {
       long = text;
       const first = text ?? cached;
-      if (!first || !live || fromLink) return false;
+      if (!first || !live || fromLink) { if (!live || fromLink) letGo(); return false; }
       guidesOf(first);
       return show(first, isLive, true).then((ok) => { if (ok && live && !fromLink) setStatus({ kind: "idle" }); return ok; });
     });
@@ -261,10 +267,11 @@ export function usePlaylists(every = -1) {
     forced.current = false;
     const due = force || quiet || cacheStale(active.id) || playlistDue(every, cacheAt(active.id), Date.now(), true);
     if (cached && !old && !due) {
+      letGo();
       setStatus({ kind: "idle" });
       return () => { live = false; };
     }
-    if (!quiet) setStatus((cached || again) && !force ? { kind: "idle" } : { kind: "loading" });
+    if (!quiet) setStatus((copied || again) && !force ? { kind: "idle" } : { kind: "loading" });
     // A Stalker portal is read by the Windows app, which hands back an ordinary M3U on this computer.
     const stalker = isStalker(active.url);
     const link = () => { const address = stalker ? (desktop()?.stalkerPlaylist(active.url) ?? Promise.resolve(null)) : Promise.resolve(active.url);
@@ -278,6 +285,7 @@ export function usePlaylists(every = -1) {
         // not: the guide links again by itself when its channels really changed (useGuide, at most every few hours).
         if (force) setRenewed((n) => n + 1);
         cachePut(active.id, text, text === (long ?? (old ? null : cached)));
+        letGo();
         // An Xtream login brings its own guide for the same account, even when the list does not name it.
         guidesOf(text);
         // The status turns idle only when every channel is in: the screens that wait for the list wait for all of it.
@@ -285,10 +293,11 @@ export function usePlaylists(every = -1) {
       },
       async (e: unknown) => {
         const kept = await longCopy;
+        letGo();
         if (!live) return;
         heard(active.id, false);
         tryLater(key, e);
-        if (cached || kept || again) { setStatus({ kind: "idle" }); return; } // a stale list beats an error screen
+        if (copied || kept || again) { setStatus({ kind: "idle" }); return; } // a stale list beats an error screen
         nothing();
         // A portal says 401 when it refuses the MAC (desktop/stalker.cjs), anything else when it cannot be reached.
         if (stalker) { setStatus({ kind: "error", message: t(e instanceof PlaylistError && e.message === "http: 401" ? "stkMacRefused" : "stkPortalFailed") }); return; }
@@ -296,8 +305,8 @@ export function usePlaylists(every = -1) {
       },
     ); };
     // Not its time yet: a long list's copy is enough too, the link only when there is none.
-    if (due) void link(); else void longCopy.then((ok) => { if (live && (!ok || long === null)) void link(); });
-    return () => { live = false; };
+    if (due) void link(); else void longCopy.then((ok) => { if (!live) return; if (!ok || long === null) void link(); else letGo(); });
+    return () => { live = false; letGo(); };
   }, [active?.id, active?.url, members, tick]);
 
   // Every [every] hours while the app is open: read again (asked every 10 minutes, nothing while the screen is off).

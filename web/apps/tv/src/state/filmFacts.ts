@@ -177,9 +177,9 @@ const keyOf = (item: Movie | Show, type: ArtKind, lang: string) => `${lang}|${ty
 
 interface Listed { id: string; y: number; g: string[]; c: string[]; m: number | null; r: number | null; b: string | null; d: string }
 const listed = (item: Movie | Show): Listed | null => (item as { kino?: Listed }).kino ?? null;
-/** A film of the hall is listed under its number in TMDB ("m550"): it need not be looked for by name. */
+/** A film of the hall is listed under its number in TMDB ("m550", a series "t1396"; "s1396" in the lists before): it need not be looked for by name. */
 export function numberOf(item: Movie | Show, type: ArtKind): number | null {
-  const m = /^f:kino:([ms])(\d+)$/.exec(item.id);
+  const m = /^f:kino:([mst])(\d+)$/.exec(item.id);
   return m && (m[1] === "m") === (type === "movie") ? Number(m[2]) : null;
 }
 /** What the list a film was opened from says of it already: the page stands on this until TMDB has answered. */

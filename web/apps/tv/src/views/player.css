@@ -186,21 +186,25 @@
 .pv-error-frame.framed { overflow: hidden; padding: 0 16px; box-sizing: border-box; }
 .pv-error-quiet-title { margin-top: 0.55em; max-width: 90%; font-size: var(--err-title, 47px); font-weight: 700; line-height: 1.25; color: #fff; }
 
-/* Skip the ad or the intro: dark over any picture; its line fills until it goes by itself. Lit while the controls are hidden, as OK presses it then. */
-.vod-skip { position: absolute; right: 50px; bottom: 64px; z-index: 6; height: 76px; padding: 0 34px; border: 0; border-radius: var(--st-r-focus); overflow: hidden; background: rgba(24, 26, 29, .9); color: #fff; font: 600 26px/1 var(--st-font); cursor: pointer; animation: fade var(--enter-ms) linear both; }
-.vod-skip.up { right: 80px; bottom: 330px; }
-.vod-skip.lit, .vod-skip:focus { background: #e9eaec; color: #121212; box-shadow: none; }
+/* Skip the ad or the intro, or watch it: two buttons over any picture and over the controls; the line of the first fills until it goes by itself. */
+.vod-skips { position: absolute; right: 50px; bottom: 64px; z-index: 6; display: flex; animation: fade var(--enter-ms) linear both; }
+.vod-skips.up { right: 80px; bottom: 330px; }
+.vod-skip + .vod-skip { margin-left: 16px; }
+.vod-skip { position: relative; height: 76px; padding: 0 34px; border: 0; border-radius: var(--st-r-focus); overflow: hidden; background: rgba(24, 26, 29, .9); color: #fff; font: 600 26px/1 var(--st-font); cursor: pointer; }
+.vod-skip:focus { background: #e9eaec; color: #121212; box-shadow: none; }
 .vod-skip > span { position: relative; }
 .vod-skip > i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .16); transform-origin: left center; transition: transform 1s linear; }
-.vod-skip.lit > i, .vod-skip:focus > i { background: rgba(0, 0, 0, .14); }
+.vod-skip:focus > i { background: rgba(0, 0, 0, .14); }
 /* A phone: over the lower right corner of the picture, whichever way it is held, and never over the controls. */
-:root[data-layout="compact"] .vod-skip { right: calc(14px + var(--safe-right, 0px)); bottom: calc(24px + var(--safe-bottom, 0px)); height: 44px; padding: 0 20px; border-radius: var(--st-r-focus); font-size: 16px; -webkit-tap-highlight-color: transparent; }
-:root[data-layout="compact"] .vod-skip.up { right: calc(14px + var(--safe-right, 0px)); bottom: calc(300px + var(--safe-bottom, 0px)); }
+:root[data-layout="compact"] .vod-skips { right: calc(14px + var(--safe-right, 0px)); bottom: calc(24px + var(--safe-bottom, 0px)); }
+:root[data-layout="compact"] .vod-skip + .vod-skip { margin-left: 8px; }
+:root[data-layout="compact"] .vod-skip { height: 44px; padding: 0 20px; border-radius: var(--st-r-focus); font-size: 16px; -webkit-tap-highlight-color: transparent; }
+:root[data-layout="compact"] .vod-skips.up { right: calc(14px + var(--safe-right, 0px)); bottom: calc(300px + var(--safe-bottom, 0px)); }
 @media (orientation: portrait) {
-  :root[data-layout="compact"] .vod-skip { bottom: calc(50% - 28.125vw + 12px); }
-  :root[data-layout="compact"] .vod-skip.up { bottom: max(calc(50% - 28.125vw + 12px), calc(300px + var(--safe-bottom, 0px))); }
+  :root[data-layout="compact"] .vod-skips { bottom: calc(50% - 28.125vw + 12px); }
+  :root[data-layout="compact"] .vod-skips.up { bottom: max(calc(50% - 28.125vw + 12px), calc(300px + var(--safe-bottom, 0px))); }
 }
-@media (orientation: landscape) { :root[data-layout="compact"] .vod-skip.up { bottom: calc(222px + var(--safe-bottom, 0px)); } }
+@media (orientation: landscape) { :root[data-layout="compact"] .vod-skips.up { bottom: calc(222px + var(--safe-bottom, 0px)); } }
 /* Its tiles share the width of the screen; past five the row is drawn sideways. */
 :root[data-layout="compact"] .tb-tiles.vod-tiles > .tb-tile { flex: 1 0 20%; max-width: 120px; }
 :root[data-layout="compact"] .vod-tiles .tb-tile-label { padding: 0; font-size: 11px; }

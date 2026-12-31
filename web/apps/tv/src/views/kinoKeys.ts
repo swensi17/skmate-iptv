@@ -1,0 +1,34 @@
+import { logoGate } from "@skmate/ui";
+
+const ARROWS = [37, 38, 39, 40];
+/** A row stands this far under the top edge: with it a card, 63 px lower, is clear of the margin it is scrolled into view with (72, kino.css), and the browser moves the page no further. */
+export const ROW_AIR = 12;
+
+/**
+ * The remote and the wheel in the library. While an arrow is held or the wheel turns no picture starts loading: they
+ * come once the page stands, as the logos of the lists do. A single press holds nothing back.
+ *
+ * ▲ ▼ put the row they come to under the top edge, each at the same place. Left to the browser the page went by as
+ * much as the next card lacked: 40 px once, 400 the next time. Only an arrow does it, and only from row to row: the
+ * mouse, a finger, ◀ ▶ and what is focused on the way back leave the page where it stands. [flat]: the phone's layout.
+ */
+export function kinoKeys(page: () => HTMLElement | null, flat: () => boolean): { onKeyDown: (e: KeyboardEvent) => void; onWheel: () => void; onFocusIn: (e: FocusEvent) => void } {
+  let step = false, row: HTMLElement | null = null;
+  return {
+    onKeyDown: (e) => {
+      if (e.repeat && ARROWS.indexOf(e.keyCode) >= 0) logoGate.busy();
+      if (e.keyCode !== 38 && e.keyCode !== 40) return;
+      // The focus moves inside this very press; one moved later is not the arrow's.
+      step = true;
+      setTimeout(() => { step = false; }, 0);
+    },
+    onWheel: () => logoGate.busy(),
+    onFocusIn: (e) => {
+      const to = (e.target as HTMLElement).closest<HTMLElement>(".kn-row"), other = to !== row, el = page();
+      row = to;
+      if (!to || !other || !step || !el || flat()) return;
+      // Both are measured from the same box: the page is not positioned, so a row's place counts what stands over the page.
+      el.scrollTop = Math.max(0, to.offsetTop - el.offsetTop - ROW_AIR);
+    },
+  };
+}

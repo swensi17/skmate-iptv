@@ -403,7 +403,6 @@ nav.rail { width: 400px; align-items: stretch; padding: 0 28px; background: #181
    move (a transform), so nothing is laid out again while they do. */
 .content { transition: transform 260ms cubic-bezier(.2, 0, 0, 1); will-change: transform; }
 nav.rail.open ~ .content { transform: translateX(400px); }
-:root[data-motion-pref="auto"] .content { transition-duration: 260ms !important; }
 
 /* The categories no longer grow in width (that laid the whole list out again on every frame, and it lagged): the column
    takes its place at once and only its content slides and fades in, which the compositor does without the main thread. */

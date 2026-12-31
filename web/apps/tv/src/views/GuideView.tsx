@@ -22,6 +22,7 @@ import { logosOf, pickLogo } from "./logoPick";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
 import { holdProps } from "./longPress";
+import { lastTuned, tunedTo } from "../state/guidePlace";
 import "./guide.css";
 import { GUIDE_WINDOW_H, previewClass, type PreviewSize, previewSizeOf } from "./previewSize";
 
@@ -79,11 +80,6 @@ const PREVIEW_DWELL_MS = 600;
 const HOLD_MS = 500;
 const MENU_RETURN_MS = 60;
 const MINUTE = 60_000;
-
-/** The row the viewer last watched from, so the guide reopens on it (Android: `lastTunedChannelId`). */
-let lastTuned: string | null = null;
-/** The guide asked for from the player opens on the channel being watched there (#3122). */
-export function openGuideAt(channelId: string): void { lastTuned = channelId; }
 
 interface Props {
   settings: Settings;
@@ -272,13 +268,13 @@ function GuideGrid(p: Props) {
     setCellMode(true);
     if (c && previewNeeds(c)) setPreview(c);
   };
-  const watch = (c: Channel) => { lastTuned = c.id; p.onOpen(c, rows); };
+  const watch = (c: Channel) => { tunedTo(c.id); p.onOpen(c, rows); };
   const ok = (i: number) => {
     const c = rows[i];
     if (!c) return;
     const prog = programmeAt(listOf(i), st.current.cursor);
     const at = Date.now();
-    if (prog && prog.stop <= at && hasArchive(c, prog.start, prog.stop, at)) { lastTuned = c.id; p.onArchive(c, prog, rows); }
+    if (prog && prog.stop <= at && hasArchive(c, prog.start, prog.stop, at)) { tunedTo(c.id); p.onArchive(c, prog, rows); }
     else watch(c);
   };
   const openMenu = () => {
@@ -538,7 +534,7 @@ function GuideGrid(p: Props) {
           lead={settings.reminderLead}
           onWatch={() => { closeMenu(); watch(menu.channel); }}
           onFromStart={menu.programme && hasArchive(menu.channel, menu.programme.start, menu.programme.stop, Date.now())
-            ? () => { const m = menu; closeMenu(); lastTuned = m.channel.id; p.onArchive(m.channel, m.programme as Programme, rows); } : null}
+            ? () => { const m = menu; closeMenu(); tunedTo(m.channel.id); p.onArchive(m.channel, m.programme as Programme, rows); } : null}
           onRemind={menu.programme && menu.programme.start > Date.now()
             ? () => { const m = menu; closeMenu(); if (p.onRemind) p.onRemind(m.channel, m.programme as Programme); else p.onUpcoming(m.channel, m.programme as Programme, rows); } : null}
           onGroups={() => { setMenu(null); setPicking(true); }}

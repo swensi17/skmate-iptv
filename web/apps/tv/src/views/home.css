@@ -60,7 +60,7 @@ button.tb-rail-avatar:focus { transform: scale(1.08); box-shadow: 0 0 0 3px var(
 
 /* ===== The channels screen ===== */
 .screen.home { position: relative; height: 100%; overflow: hidden; animation: none; color: var(--st-text); font-family: var(--st-font); }
-.home-side { position: absolute; left: 0; top: 0; right: 0; bottom: 0; transition: transform 280ms var(--st-ease); }
+.home-side { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* Categories open: the channels give up their width and the picture with what is under it stays where and as big as it is. */
 .home-side.pushed .home-title { left: 448.2px; width: 403px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-side.pushed .home-list { left: 430.2px; width: 421.2px; }
@@ -75,7 +75,6 @@ main.content.menu-pushed .home-side.home-3col.pushed .hp-pane { width: 456px; }
 /* ...and the picture keeps 16:9 at that width (736.8 × 9/16, 456 × 9/16): a fixed height would crop it at the sides. */
 main.content.menu-pushed .home-side.pushed .hp-card { height: 414.45px; }
 main.content.menu-pushed .home-side.home-3col.pushed .hp-card { height: 256.5px; }
-:root[data-motion="off"] .home-side { transition: none; }
 /* A larger preview window (#3353): 60% and 70% of the screen's width, the channels take the rest; 16:9 kept. */
 .home-side.pv-1 .home-title { width: 593px; }
 .home-side.pv-1 .home-list { width: 611px; }
@@ -278,12 +277,12 @@ button.hp-sched-item:focus, button.hp-sched-item:focus > b { color: #121212; }
 /* --- The categories (LiveStage.kt LiveCategories, sheet, TV-box): 405 wide, full height, the page's grey. Android 2.5.2
    (a90e933): the rows span the strip from edge to edge, their text 30 in as the settings rows; the search keeps 28 each side. --- */
 .home-cats { position: absolute; left: 0; top: 0; bottom: 0; z-index: 3; width: 405px; display: flex; flex-direction: column; padding: 30px 0;
-  background: var(--st-page); box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.08); will-change: transform;
-  /* 2.6.3: always there, slid; the same 280 ms and curve as the list beside it, both ways. Hidden, it takes no focus. */
-  transform: translateX(-100%); visibility: hidden; transition: transform 280ms var(--st-ease), visibility 0s linear 280ms; }
-.home-cats.open { transform: none; visibility: visible; transition: transform 280ms var(--st-ease), visibility 0s; }
+  background: var(--st-page); box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.08);
+  /* Always there, out of sight. It comes and goes in one frame with the list beside it, which cannot slide: its width
+     changes. Sliding alone, the categories crossed over the channels. Hidden, it takes no focus. */
+  transform: translateX(-100%); visibility: hidden; }
+.home-cats.open { transform: none; visibility: visible; }
 :root[data-theme="light"] .home-cats { background: #eff2f5; }
-:root[data-motion="off"] .home-cats, :root[data-motion="off"] .home-cats.open { transition: none; }
 .home-cats-title { flex: none; padding: 0 14px 16px 30px; font-size: 26px; font-weight: 800; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-cats-list { flex: 1 1 0%; min-height: 0; padding: 4px 0 8px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .home-cats-list::-webkit-scrollbar { display: none; }

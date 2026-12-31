@@ -143,10 +143,10 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-sheet.out { animation: st-sheet-out var(--st-sheet-ms) var(--st-ease) both; }
 .st-sheet.instant { animation: none; }
 .st-sheet.instant.out { animation: none; opacity: 0; }
-/* The whole screen-wide layer moves on Android (translationX = (1 - p) * width, alpha = p): the panel travels the
-   full stage width, fading in as it comes. */
-@keyframes st-sheet-in { from { transform: translateX(1920px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes st-sheet-out { from { transform: none; opacity: 1; } to { transform: translateX(1920px); opacity: 0; } }
+/* It travels its own width and no more: over the whole stage's (1920) two thirds of the time went by with nothing to
+   see, and the sheet then came in a few steps. */
+@keyframes st-sheet-in { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes st-sheet-out { from { transform: none; opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
 .st-sheet-head { flex: none; display: flex; align-items: center; padding: 36px 24px 14px 30px; }
 /* line-height 1.3: the title line Android lays out (measured on 10-nastroyki.png: first row at 103.5 design px). */
 .st-sheet-title { flex: 1 1 0%; min-width: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.0217em; line-height: 1.3; color: var(--st-text);

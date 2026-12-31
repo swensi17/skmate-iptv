@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import preact from "@preact/preset-vite";
 import legacy from "@vitejs/plugin-legacy";
-import type { Plugin } from "vite";
+import { transformWithEsbuild, type Plugin } from "vite";
 import { Readable } from "node:stream";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -139,6 +139,25 @@ function lazyChunks(): Plugin {
   };
 }
 
+/**
+ * The guide's worker is one file for every engine and goes past the legacy bundle, which rewrites only the page's own
+ * scripts: with async functions and object spread in it, it never started on webOS 4 (Chromium 53) and Tizen 4 (56), and
+ * the whole guide was read on the thread of the remote. What Chromium 53 lacks of Object goes in front: the page's
+ * polyfills are not there in a worker.
+ */
+const WORKER_FILLS = 'if(!Object.entries)Object.entries=function(o){return Object.keys(o).map(function(k){return[k,o[k]]})};'
+  + 'if(!Object.values)Object.values=function(o){return Object.keys(o).map(function(k){return o[k]})};'
+  + 'if(!Object.getOwnPropertyDescriptors)Object.getOwnPropertyDescriptors=function(o){var r={};Reflect.ownKeys(o).forEach(function(k){r[k]=Object.getOwnPropertyDescriptor(o,k)});return r};';
+function workerForOldTvs(): Plugin {
+  return {
+    name: "skmate-worker-for-old-tvs",
+    enforce: "post",
+    async generateBundle(_o, bundle) {
+      for (const f of Object.values(bundle)) if (f.type === "chunk") f.code = WORKER_FILLS + (await transformWithEsbuild(f.code, f.fileName, { target: "chrome53", minify: true, sourcemap: false, legalComments: "none" })).code;
+    },
+  };
+}
+
 /** Next to the app, `version.json` says which build is deployed: a running app compares it with its own to find an update. */
 function versionFile(): Plugin {
   return {
@@ -198,12 +217,15 @@ export default defineConfig(({ mode }) => {
   base: "./",
   // One Preact for the whole bundle. The workspaces hold different copies (10.x beside the app, another one at the
   // root); two copies in one bundle break hooks ("Cannot read properties of undefined (reading '__H')").
-  resolve: { dedupe: ["preact"], alias: old ? [{ find: /^\.\/views\/screens$/, replacement: here("./src/views/screens.old.ts") }] : [] },
+  resolve: { dedupe: ["preact"], alias: old ? [{ find: /^\.\/views\/screens$/, replacement: here("./src/views/screens.old.ts") }]
+    // English is a file of its own; the light build keeps it inside, as its screens.
+    : [{ find: /^\.\/en$/, replacement: here("./src/i18n/en.web.ts") }] },
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old), __SKMATE_TMDB_KEY__: JSON.stringify(tmdbKey()) },
   plugins: [devProxy(), versionFile(), preact(), old
     ? [legacy({ targets: ["ie >= 11"], renderModernChunks: false }), lazyChunks()]
     // Only here: the light build has no linked stylesheet, the copy inside its entry is the only one (2.9.16 went out without it).
     : [legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet(), lazyChunks()]],
+  worker: { plugins: () => [workerForOldTvs()] },
   css: { postcss: { plugins: old ? [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/light-tv.cjs"))(), inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] }), nodeRequire(here("./postcss/button-align.cjs"))({ classes: buttonClasses(), base: /packages\/ui\/src\/ui\.css$/ }), nodeRequire(here("./postcss/webkit-prefix.cjs"))()] : [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/scale-fonts.cjs"))()] } },
   // esbuild minifies the CSS for the oldest engine too: it must not fold the fallbacks back (top/right/bottom/left
   // into `inset`, for one).
