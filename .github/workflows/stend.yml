@@ -42,7 +42,7 @@ jobs:
           bash .github/tv/emu.sh
       - run: bash .github/tv/stend.sh "$ARGS"
       - if: always()
-        run: mkdir -p out; tail -40 emu.log | cut -c1-600 > out/emu.txt || true
+        run: mkdir -p out; { grep -iE "renderer|vulkan|graphics|gpu" emu.log; tail -40 emu.log; } | cut -c1-600 > out/emu.txt || true
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: "stend-${{ matrix.run.name }}", path: "out/*" }

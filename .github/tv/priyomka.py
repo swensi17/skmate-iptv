@@ -105,7 +105,7 @@ def finger(v,state,what,act,secs=2.5):
     put(v,state,what,**{'первый кадр, мс':round((r[i]['FrameCompleted']-t)/1e6),'готов без отрисовки, мс':round((r[i]['SyncQueued']-t)/1e6),'последний кадр, мс':round((last['FrameCompleted']-t)/1e6),'главный поток, мс':b['main']-a['main']})
 def swiped(v,state,what,up=True):
     fresh0(); slab.swipes(6,up); time.sleep(.5); r=rows_(); d=[(x['FrameCompleted']-x['IntendedVsync'])/1e6 for x in r]; u=[(x['SyncQueued']-x['HandleInputStart'])/1e6 for x in r if x['HandleInputStart']>0]
-    if d: put(v,state,what,**{'кадров':len(d),'самый долгий кадр, мс':round(max(d)),'кадров дольше 32 мс, %':round(100*sum(x>32 for x in d)/len(d),1),'главный поток дольше 32 мс, %':round(100*sum(x>32 for x in u)/len(u),1) if u else -1})
+    if d: put(v,state,what,**{'кадров':len(d),'самый долгий кадр, мс':round(max(d)),'кадров дольше 32 мс, %':round(100*sum(x>32 for x in d)/len(d),1),'главный поток дольше 32 мс, %':round(100*sum(x>32 for x in u)/len(u),1) if u else -1,'главный поток, худший, мс':round(max(u)) if u else -1})
 def phone(v,state):
     for i in range(3): cold(v,state)
     wake=lambda:(sh(f'am force-stop {P}'),time.sleep(2),sh(f'am start -W -n {launcher()}'),time.sleep(15),'Позже' in slab.names_() and slab.press('^Позже',2)); shot_=lambda n:ROUND==0 and snap(f'{v}-{state[:5]}-tel-{n}')
