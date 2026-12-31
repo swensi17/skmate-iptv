@@ -36,6 +36,11 @@ jobs:
           openssl genpkey -algorithm ed25519 -out $RUNNER_TEMP/k.pem; (cd web; SKMATE_OTA_KEY=$RUNNER_TEMP/k.pem node scripts/package-tv.mjs)
           mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/SkMate-IPTV-tizen-v*.wgt); node .github/t/screens.mjs
           mkdir -p pk/wifi; (cd pk/wifi; unzip -q ../../web/release/SkMate-IPTV-tizen-wifi-v*.wgt); node --check pk/wifi/service/service.js; node --check pk/wifi/service/preview.js; grep -q __SKMATE_HOME_ROW__ pk/wifi/index.html; ! grep -q __SKMATE_HOME_ROW__ pk/wgt/index.html; test ! -e pk/wgt/service; diff -rq pk/wgt pk/wifi || true; diff pk/wgt/config.xml pk/wifi/config.xml || true; ls -l web/release
+      - name: ipk
+        run: |
+          mkdir ares; (cd ares; npm init -y > /dev/null; npm i --no-audit --no-fund @webos-tools/cli > /dev/null)
+          cd web/release; V=$(node -p "require('../apps/tv/package.json').version"); ../../ares/node_modules/.bin/ares-package --no-minify webos webos-service -o ipk
+          mv ipk/*.ipk SkMate-IPTV-webos-v$V.ipk; rmdir ipk; mkdir /tmp/x; cp SkMate-IPTV-webos-v$V.ipk /tmp/x/; (cd /tmp/x; ar x *.ipk; tar xzf data.tar.gz; cat usr/palm/applications/uz.skmate.iptv/appinfo.json; ls usr/palm/services); sha256sum *.wgt *.ipk; ls -l
       - uses: actions/upload-artifact@v7
         with: { name: pakety, path: web/release }
       - uses: actions/upload-artifact@v7
@@ -99,3 +104,5 @@ jobs:
 # 19539e47
 
 # 7df000d4
+
+# 582c0a91
