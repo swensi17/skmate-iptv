@@ -53,19 +53,21 @@ private class Panel {
     }.apply { isDaemon = true }.start()
 
     private fun answer(client: Socket, reader: BufferedReader): Boolean {
-        val line = reader.readLine() ?: return false
+        val line = reader.readLine().orEmpty()
         while (!reader.readLine().isNullOrEmpty()) Unit
+        if (line.isEmpty()) return false
         val action = Regex("action=(\\w+)").find(line)?.groupValues?.get(1).orEmpty()
         asked += action
         val left = drops[action] ?: 0
-        if (left > 0) {
-            drops[action] = left - 1
-            return false
-        }
+        drops[action] = left - 1
+        if (left <= 0) say(client, action)
+        return left <= 0 && !closesSilently
+    }
+
+    private fun say(client: Socket, action: String) {
         val body = answers[action] ?: usual(action)
         val head = "HTTP/1.1 200 OK\r\nContent-Length: ${body.toByteArray().size}\r\n\r\n"
         client.getOutputStream().write((head + body).toByteArray())
-        return !closesSilently
     }
 
     private fun usual(action: String) = when (action) {
@@ -185,7 +187,7 @@ class XtreamDropTest {
 
     @Test
     fun `groups that did not come are no empty section either`() {
-        for (action in listOf("get_live_categories", "get_vod_categories", "get_series_categories")) panel.drops[action] = 2
+        listOf("get_live_categories", "get_vod_categories", "get_series_categories").forEach { panel.drops[it] = 2 }
         assertClean("the third time", read())
         panel.drops["get_vod_categories"] = ALWAYS
         assertEquals(SyncContentTypes(live = false, movies = true, series = false), lost(read()))
