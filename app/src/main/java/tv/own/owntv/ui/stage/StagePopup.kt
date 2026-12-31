@@ -371,7 +371,11 @@ fun StagePopupCheck(on: Boolean, focused: Boolean) {
     val a = stageAccent
     val fill = if (focused) Color.White else a.accent
     // The white box stands on a bar: dark on a light page, where the accent is white too.
-    val tick = if (!focused) a.onAccent else if (LocalStagePalette.current.isLight) a.accent else StagePalette.Light.text
+    val tick = when {
+        !focused -> a.onAccent
+        LocalStagePalette.current.isLight -> a.accent
+        else -> StagePalette.Light.text
+    }
     val dim = StageColors.Dim
     Box(
         Modifier.size(textIcon(24.mpx)).drawBehind {

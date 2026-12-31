@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -92,12 +93,7 @@ internal fun TitlePage(
         val moves = rememberScreenMoves(list, pointer)
         val isCovered = more?.place?.isCovered == true
         val steps = rememberTitleSteps { more.cardLeft != null || list.isScrolled }
-        // The window has the keys a moment after it is on screen: until then the button is drawn as chosen already.
-        var isLitAhead by remember { mutableStateOf(!isCovered && more.cardLeft == null) }
-        LaunchedEffect(isCovered) {
-            if (!isCovered) landOn(more.cardLeft, play)
-            isLitAhead = false
-        }
+        val isLitAhead = rememberLanding(isCovered, more, play)
         holdTrailer(clip) { trailer == true || list.isScrolled }
         WaitBreath(ui.waits) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -124,11 +120,7 @@ internal fun TitlePage(
                             )
                         }
                     }
-                    if (parts != null && steps.hasParts) {
-                        item(key = "parts") {
-                            parts(across * EDGE, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) moves.below() })
-                        }
-                    }
+                    if (steps.hasParts) partsStrip(parts, across * EDGE, moves::below)
                     if (steps.isWhole) titleDetails(ui, across * EDGE, more, moves::below)
                 }
             }
@@ -138,6 +130,27 @@ internal fun TitlePage(
         }
         LaunchedEffect(trailer) { if (trailer == false) landOn(null, trailerButton) }
     }
+}
+
+private fun LazyListScope.partsStrip(parts: (@Composable (Dp, Modifier) -> Unit)?, edge: Dp, onEnter: () -> Unit) {
+    if (parts == null) return
+    item(key = "parts") {
+        parts(edge, Modifier.padding(top = PARTS_OVER.mpx).onFocusChanged { if (it.hasFocus) onEnter() })
+    }
+}
+
+/**
+ * The cursor goes to the poster the page was left by, else to Watch. The window has the keys a moment after it is on
+ * screen: until then Watch is drawn as chosen already, which is what this answers.
+ */
+@Composable
+private fun rememberLanding(isCovered: Boolean, more: MoreUi?, play: FocusRequester): Boolean {
+    var isLitAhead by remember { mutableStateOf(!isCovered && more.cardLeft == null) }
+    LaunchedEffect(isCovered) {
+        if (!isCovered) landOn(more.cardLeft, play)
+        isLitAhead = false
+    }
+    return isLitAhead
 }
 
 /** The poster the page was left by, when it comes on screen again. */
@@ -187,7 +200,7 @@ private class BackKey(private val onBack: () -> Unit) {
 }
 
 @Composable
-private fun TitleList(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) =
+private fun TitleList(state: LazyListState, content: LazyListScope.() -> Unit) =
     ListColumn(Modifier.fillMaxSize().arrives(state), state, large = true, content = content)
 
 /**

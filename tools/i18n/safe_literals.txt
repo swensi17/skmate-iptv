@@ -2569,7 +2569,6 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	+
 3	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	LongParameterList
-1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	NAME_SHADOWING
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	switchKnob
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	−
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StagePopup.kt	$value ›

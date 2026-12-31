@@ -11,9 +11,9 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
 
 /**
- * A page put together over its first frames: the picture, the name and Watch are there at once, what else is on the first
- * screen comes with the next frame in the place kept for it, and what is under it after that. All of it in one frame held
- * a slow TV for over a tenth of a second.
+ * A page put together over its first frames: the picture, the name and Watch are there at once, what else is on the
+ * first screen comes with the next frame in the place kept for it, and what is under it after that. All of it in one
+ * frame held a slow TV for over a tenth of a second.
  */
 internal class TitleSteps(isWhole: Boolean) {
     private var done by mutableIntStateOf(if (isWhole) LAST else 0)

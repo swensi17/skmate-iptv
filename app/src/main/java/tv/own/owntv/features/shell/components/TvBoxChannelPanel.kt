@@ -1419,7 +1419,12 @@ internal data class TvBoxPanelColors(val fill: Color, val text: Color, val soft:
 @Composable
 internal fun tvBoxPanelColors(): TvBoxPanelColors =
     if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) {
-        TvBoxPanelColors(Color(0xF2EEF1F4), Color(0xFF16181D), Color(0xCC16181D), Color(0x8C16181D), tv.own.owntv.ui.stage.LightFocusFill, tv.own.owntv.ui.theme.StagePalette.Dark.text, Color(0x1A000000))
+        TvBoxPanelColors(
+            fill = Color(0xF2EEF1F4),
+            text = Color(0xFF16181D), soft = Color(0xCC16181D), faint = Color(0x8C16181D),
+            focus = tv.own.owntv.ui.stage.LightFocusFill, focusInk = tv.own.owntv.ui.theme.StagePalette.Dark.text,
+            line = Color(0x1A000000),
+        )
     } else {
         // Dark: the side menu's grey (TvBoxMenuFill), the focus the same light bar as in the channels list.
         TvBoxPanelColors(

@@ -215,7 +215,7 @@ fun StageSurface(
             .then(if (focusStyle == StageFocus.POSTER) Modifier.cardTouch(interaction, radius) else Modifier),
         contentAlignment = contentAlignment,
     ) {
-        // What stands on the bar takes the other theme's colours, and the accent and the live colour as they read there.
+        // What stands on the bar takes the other theme's colours; the accent and the live colour, as they read there.
         val onBar = palette.onFocusBar()
         if (isLit) FocusBar(bar)
         val live = tv.own.owntv.ui.theme.liveAccent

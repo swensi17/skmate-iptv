@@ -55,9 +55,11 @@ class TitleStepsTest {
                 Box(Modifier.fillMaxSize().background(StagePalette.Light.page)) {
                     TitleButtons(
                         TitleActions(
-                            resumeMs = null, onPlay = {}, favourite = false, onFavourite = {}, watched = false, onTrailer = {},
+                            resumeMs = null, onPlay = {}, favourite = false, onFavourite = {},
+                            watched = false, onTrailer = {},
                         ),
-                        FocusRequester(), FocusRequester(), Modifier.width(ROOM.mpx), isLitAhead = !isWhole, isWhole = isWhole,
+                        FocusRequester(), FocusRequester(), Modifier.width(ROOM.mpx),
+                        isLitAhead = !isWhole, isWhole = isWhole,
                     )
                 }
             }

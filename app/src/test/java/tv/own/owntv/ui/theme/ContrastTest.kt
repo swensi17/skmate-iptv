@@ -44,9 +44,8 @@ class ContrastTest {
         (dark + StagePalette.Light).forEach { palette ->
             val bar = focusBarFill(palette)
             listOf(palette.page, palette.glassOff).forEach { ground ->
-                listOf(ground, palette.controlFill.compositeOver(ground), palette.segmentOn.compositeOver(ground)).forEach {
-                    reads("bar", bar, it, PLATE_CONTRAST)
-                }
+                val beside = listOf(palette.controlFill, palette.segmentOn).map { it.compositeOver(ground) }
+                (beside + ground).forEach { reads("bar", bar, it, PLATE_CONTRAST) }
             }
             val on = palette.onFocusBar()
             listOf(on.text, on.itemText, on.body, on.muted, on.fxText, on.fxLine).forEach {

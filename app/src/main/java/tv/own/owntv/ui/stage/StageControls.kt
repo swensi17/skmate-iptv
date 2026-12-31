@@ -150,7 +150,11 @@ fun StageSearchField(
             )
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
-                    Text(placeholder, style = stageText(textSize, 400), color = if (tvBox && lit) litText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        placeholder, style = stageText(textSize, 400),
+                        color = if (tvBox && lit) litText.copy(alpha = 0.6f) else StageColors.Dim,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 BasicTextField(
                     value = query,
@@ -192,7 +196,7 @@ fun StageSearchField(
                         },
                     textStyle = stageText(textSize, 500).copy(color = if (lit && tvBox) litText else StageColors.Text),
                     singleLine = true,
-                    // The caret follows the text: as it reads on the fill the field takes while it is chosen, the accent otherwise.
+                    // The caret follows the text: as it reads on the lit field, the accent otherwise.
                     cursorBrush = SolidColor(if (lit && tvBox) litText else stageAccent.accent),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = {
@@ -343,5 +347,3 @@ fun StageProgress(fraction: Float, modifier: Modifier = Modifier, flat: Boolean 
             },
     )
 }
-
-/** The focused search field in the TV-box look, and its text. */
