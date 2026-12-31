@@ -32,8 +32,7 @@ import tv.own.owntv.core.parser.HeaderSuffix
 import tv.own.owntv.core.parser.M3uParser
 import tv.own.owntv.core.repository.FeedMarks
 import tv.own.owntv.core.repository.GuideFetch
-import tv.own.owntv.core.repository.SummedStream
-import tv.own.owntv.core.repository.drain
+import tv.own.owntv.core.repository.readSummed
 
 /**
  * The M3U import flow (split out of SyncManager). M3U playlists carry
@@ -497,11 +496,7 @@ internal class M3uSyncer(
                 playlistFile.read(s) { input -> m3u.parse(input, inPortions) }
             } else {
                 http.get(address.url, s.userAgent, reportBytes, M3U_DOWNLOAD_ATTEMPTS, address.headers, marks::read) { input ->
-                    val summed = SummedStream(input)
-                    m3u.parse(summed, inPortions).also {
-                        summed.drain()
-                        marks.sum = summed.sum()
-                    }
+                    readSummed(input, marks) { m3u.parse(it, inPortions) }
                 }
             }
             // A login page or an error text answered with HTTP 200: nothing below may touch what is stored.

@@ -4,6 +4,7 @@ import java.io.File
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.util.zip.CRC32
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -96,8 +97,11 @@ internal class GuideFetch(private val http: HttpClient) {
     }
 }
 
-/** Sums up the bytes read through it. */
-internal class SummedStream(input: InputStream) : FilterInputStream(input) {
+/**
+ * Sums up the bytes read through it, copying them to [copy] on the way. A reader that closes this one leaves [input]
+ * open for whoever opened it: the rest of the file is still to be summed.
+ */
+internal class SummedStream(input: InputStream, private val copy: OutputStream? = null) : FilterInputStream(input) {
     private val crc = CRC32()
     private var size = 0L
 
@@ -105,6 +109,7 @@ internal class SummedStream(input: InputStream) : FilterInputStream(input) {
         if (it >= 0) {
             crc.update(it)
             size++
+            copy?.write(it)
         }
     }
 
@@ -112,14 +117,42 @@ internal class SummedStream(input: InputStream) : FilterInputStream(input) {
         if (it > 0) {
             crc.update(b, off, it)
             size += it
+            copy?.write(b, off, it)
         }
     }
+
+    override fun close() = Unit
 
     fun sum(): String = "$size-${crc.value}"
 }
 
-/** Reads what the parser left unread, so the sum covers the whole file. */
-internal fun InputStream.drain() {
-    val rest = ByteArray(8 * 1024)
-    while (read(rest) >= 0) Unit
+/**
+ * Lets [take] read [input] and notes the sum of the whole file in [marks]. The sum only spares the next refresh a
+ * reading: when it cannot be had there is none, and what was read stays read.
+ */
+internal suspend fun <T> readSummed(
+    input: InputStream,
+    marks: FeedMarks,
+    copy: OutputStream? = null,
+    take: suspend (InputStream) -> T,
+): T {
+    val summed = SummedStream(input, copy)
+    val taken = take(summed)
+    marks.sum = runCatching { if (summed.endsSoon()) summed.sum() else null }.getOrNull()
+    return taken
 }
+
+/** Reads what the parser left unread. False when that goes on and on: an address may answer with an endless video. */
+private fun InputStream.endsSoon(): Boolean {
+    val rest = ByteArray(REST_PIECE)
+    var left = LONGEST_REST
+    while (left > 0) {
+        val n = read(rest)
+        if (n < 0) return true
+        left -= n
+    }
+    return false
+}
+
+private const val REST_PIECE = 8 * 1024
+private const val LONGEST_REST = 1024 * 1024

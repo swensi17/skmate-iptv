@@ -735,10 +735,7 @@ class EpgRepository(
     ) {
         GzipCacheStream(cache.outputStream()).use { out ->
             http.get(url, userAgent, maxAttempts = EPG_DOWNLOAD_ATTEMPTS, onHeaders = marks::read) { input ->
-                val summed = SummedStream(input)
-                val copied = TeeInputStream(summed, out)
-                parse(copied)
-                marks.sum = runCatching { copied.drain(); summed.sum() }.getOrNull()
+                readSummed(input, marks, copy = out, take = parse)
             }
         }
     }
@@ -1234,18 +1231,6 @@ class EpgRepository(
     private suspend fun trimLog() = withContext(workDispatcher(Dispatchers.IO)) {
         runCatching { db.useWriterConnection { c -> c.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") { it.step() } } }
             .onFailure { Log.w("EpgRepository", "Unable to trim the database log", it) }
-    }
-
-    /** An InputStream that mirrors every byte it reads into [out] — lets us parse a download while caching it. */
-    private class TeeInputStream(
-        private val src: java.io.InputStream,
-        private val out: java.io.OutputStream,
-    ) : java.io.InputStream() {
-        override fun read(): Int { val b = src.read(); if (b >= 0) out.write(b); return b }
-        override fun read(b: ByteArray, off: Int, len: Int): Int {
-            val n = src.read(b, off, len); if (n > 0) out.write(b, off, n); return n
-        }
-        override fun close() = src.close() // the caller owns [out] (closed by its own use{})
     }
 
     /** Drop a removed EPG source's stored programmes, and the downloaded file they could be filled from again. */
