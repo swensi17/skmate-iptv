@@ -7,11 +7,28 @@ permissions: { contents: read, actions: read }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { refs: "${{ steps.p.outputs.refs }}", runs: "${{ steps.p.outputs.runs }}" }
+    outputs: { refs: "${{ steps.p.outputs.refs }}", runs: "${{ steps.p.outputs.runs }}", proof: "${{ steps.p.outputs.proof }}" }
     steps:
       - uses: actions/checkout@v7
       - id: p
         run: cat .github/tv/plan >> $GITHUB_OUTPUT
+  proof:
+    needs: plan
+    if: ${{ needs.plan.outputs.proof != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ needs.plan.outputs.proof }}", fetch-depth: 2 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          chmod +x gradlew; F=app/src/main/java/tv/own/owntv/ui/stage/FocusRing.kt; T="testStandardDebugUnitTest --tests *FocusRingChangeTest"
+          git show HEAD~1:$F > $F; git diff --stat; ./gradlew -q :app:$T -x verifyI18nLiterals > old.txt 2>&1 && echo "OLD PASSED" || echo "OLD FAILED"; tail -60 old.txt; python3 -c "
+          import glob,re
+          for f in glob.glob('app/build/test-results/**/*FocusRingChange*.xml',recursive=True): print(open(f).read()[:9000])"
+          git checkout HEAD -- $F; ./gradlew -q :app:$T -x verifyI18nLiterals > new.txt 2>&1 && echo "NEW PASSED" || echo "NEW FAILED"; tail -40 new.txt
   apk:
     needs: plan
     if: ${{ needs.plan.outputs.refs != '[]' }}
@@ -40,7 +57,7 @@ jobs:
         with: { name: "apk-${{ matrix.ref.name }}", path: keep }
   tv:
     needs: [ plan, apk ]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.plan.outputs.runs != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy: { fail-fast: false, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
