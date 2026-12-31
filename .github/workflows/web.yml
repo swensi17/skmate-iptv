@@ -1,6 +1,6 @@
 name: Web (webOS / Tizen)
-on: { push: { branches: [ proverka-34-itog ] } }
-concurrency: { group: itog34, cancel-in-progress: true }
+on: { push: { branches: [ proverka-34-film ] } }
+concurrency: { group: film34, cancel-in-progress: true }
 jobs:
   sborka:
     runs-on: ubuntu-latest
@@ -19,7 +19,7 @@ jobs:
             (cd /tmp/w-$n/web && npx esbuild packages/core/src/index.ts --bundle --format=esm --platform=node --outfile=/tmp/d/core-$k.mjs --log-level=error && npx esbuild packages/epg/src/pack.ts --bundle --format=esm --platform=node --outfile=/tmp/d/pack.mjs --log-level=error && npx esbuild packages/epg/src/stream.ts --bundle --format=iife --global-name=__s --target=es2017 --outfile=/tmp/s17.js --log-level=error && node "$GITHUB_WORKSPACE/web/proba/es5.cjs" /tmp/s17.js /tmp/d/stream.js) < /dev/null || true
           done
           curl -sfL -o /tmp/d/channels.csv https://raw.githubusercontent.com/iptv-org/database/master/data/channels.csv
-          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 240 -c:v libvpx -deadline realtime -b:v 700k -g 50 -c:a libvorbis /tmp/d/clip.webm; ffmpeg -loglevel error -f lavfi -i "testsrc2=size=1280x720:rate=25,noise=alls=40:allf=t" -f lavfi -i sine=frequency=200 -t 10 -c:v libx264 -preset veryfast -pix_fmt yuv420p -b:v 8M -g 50 -keyint_min 50 -sc_threshold 0 -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename "/tmp/d/seg%d.ts" /tmp/d/seg.m3u8; ls -la /tmp/d/seg*.ts
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 240 -c:v libvpx -deadline realtime -b:v 700k -g 50 -c:a libvorbis /tmp/d/clip.webm; ffmpeg -loglevel error -f lavfi -i "testsrc2=size=1280x720:rate=25,noise=alls=40:allf=t" -f lavfi -i sine=frequency=200 -t 240 -c:v libx264 -preset veryfast -pix_fmt yuv420p -b:v 8M -g 50 -keyint_min 50 -sc_threshold 0 -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename "/tmp/d/seg%d.ts" /tmp/d/seg.m3u8; ls /tmp/d/seg*.ts | wc -l
           cp -r web/proba /tmp/d/proba; gcc -O2 -o /tmp/d/tormoz web/proba/tormoz.c; tar -C /tmp/d -czf /tmp/d.tgz .
       - uses: actions/upload-artifact@v4
         with: { name: sborki, path: /tmp/d.tgz, retention-days: 3 }
@@ -32,15 +32,10 @@ jobs:
       max-parallel: 9
       matrix:
         include:
-          - { name: "Chromium 53, обычная, в 6 раз", v: 53, p: 403382, d: norm, slow: 6, c: "гид,медиатека,фильм,возврат", n: "1 2 3 4" }
-          - { name: "Chromium 56, обычная, в 6 раз", v: 56, p: 433059, d: norm, slow: 6, c: "гид,медиатека,фильм,возврат", n: "1 2 3 4" }
-          - { name: "Chromium 63, обычная, в 6 раз", v: 63, p: 508578, d: norm, slow: 6, c: "гид,медиатека,фильм,возврат", n: "1 2 3 4" }
-          - { name: "Chromium 47, лёгкая, в 6 раз", v: 47, p: 352221, d: old, slow: 6, c: "первый запуск,второй запуск,каналы,гид,медиатека", n: "1 2 3" }
-          - { name: "Свежий Chrome, обычная", v: 0, d: norm, slow: 1, c: "первый запуск,второй запуск,каналы,гид,медиатека", n: "1 2 3" }
-          - { name: "память", v: 0, d: norm, slow: 1, mem: 10 }
+          - { name: "Chromium 53, обычная, в 6 раз", v: 53, p: 403382, d: norm, slow: 6, c: "медиатека,фильм,разбор", n: "1 2 3 4" }
+          - { name: "Chromium 56, обычная, в 6 раз", v: 56, p: 433059, d: norm, slow: 6, c: "медиатека,фильм,разбор", n: "1 2 3 4" }
+          - { name: "Chromium 63, обычная, в 6 раз", v: 63, p: 508578, d: norm, slow: 6, c: "медиатека,фильм,разбор", n: "1 2 3 4" }
           - { name: "место, свежий Chrome", v: 0, d: norm, mesto: 1 }
-          - { name: "место, Chromium 63", v: 63, p: 508578, d: norm, mesto: 1 }
-          - { name: "место, Chromium 47", v: 47, p: 352221, d: old, mesto: 1 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
@@ -71,3 +66,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "r-${{ matrix.v }}-${{ matrix.d }}-${{ matrix.mem }}-${{ strategy.job-index }}", path: "/tmp/r/*.json\n/tmp/g/*.json\n/tmp/z-*.json\n/tmp/*.cpuprofile\n/tmp/*.jpg\n/tmp/m*/*.jpg\n/tmp/cr.log" }
+
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: 8e161608af54c4462a20c5dc73dfb512106fad44 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web && npm ci > /dev/null && npm run check
