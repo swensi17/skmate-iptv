@@ -1,38 +1,75 @@
 name: Web (webOS / Tizen)
 on: { push: { branches: [ proverka-33-potok ] } }
+permissions: { contents: read }
 jobs:
-  potok:
+  knopki:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 170
+    strategy: { fail-fast: false, matrix: { v: [ "53:403382", "56:433059" ] } }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: cd web && npm ci > /dev/null
-      - name: проверки
-        run: |
-          git worktree add -q /tmp/w-posle 7214b61a411957609839eb4caeda892e97cc05c3 && git worktree add -q /tmp/w-do 49948a67f603987b7e7bd47130ba162aff901d0a; for x in do posle; do cp -a web/node_modules /tmp/w-$x/web/; done
-          cd /tmp/w-posle/web && npm run typecheck && npx vitest run --reporter=dot 2>&1 | tail -25
       - name: замер
-        if: always()
+        env: { V: "${{ matrix.v }}" }
         run: |
           cp -r web/proba /tmp/proba; grep -m1 'model name' /proc/cpuinfo
-          for x in do posle; do (cd /tmp/w-$x/web/apps/tv && npx vite build --sourcemap) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r /tmp/w-$x/web/apps/tv/dist /tmp/$x-norm; done
-          cd /tmp; B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
-          for v in 53:403382 56:433059; do n=${v%%:*}; p=${v##*:}
+          for x in do:9f456bc20d448840612bd8ba1d3899ec6c1dc294 posle:6c08885dbe6cf0996c99faa6ace55e52835538b2; do n=${x%%:*}; git checkout -q -f ${x##*:}
+            for m in norm prof; do (cd web/apps/tv && if [ $m = prof ]; then node -e 'import("vite").then((v)=>v.build({build:{minify:false}})).catch((e)=>{console.error(e);process.exit(1)})'; else npx vite build; fi) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r web/apps/tv/dist /tmp/$n-$m; done; done
+          cd /tmp
+          B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
+          for v in $V; do n=${v%%:*}; p=${v##*:}
             for i in $(seq 0 400); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then curl -sfo c$n.zip $u; mkdir -p cr-$n; unzip -q c$n.zip -d cr-$n; break; fi; done; done
           printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
           docker build -q -t staryi - < Dockerfile
           printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi-$DPORT --network host --user %s:%s -e HOME=/tmp/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh; mkdir -p dom
           echo x > clip.mp4; export CLIP=/tmp/clip.mp4; curl -sfL -o channels.csv https://raw.githubusercontent.com/iptv-org/database/master/data/channels.csv
-          gcc -O2 -o tormoz proba/tormoz.c; export SLOW=6 G=5000
-          go() { l=$1; b=$2; v=$3; shift 3; if [ $v != 0 ]; then export CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh; else unset CRV DPORT CHROME; fi; env "$@" timeout 420 node proba/priyomka.mjs /tmp/$b-norm "$l" "z-$l.json" < /dev/null || tail -3 cr-$v.log || true; docker kill staryi-$((9300+v)) > /dev/null 2>&1 || true; sudo pkill -x tormoz || true; sleep 2; }
-          for n in 1 2 3; do for g in 1 2; do
-            for v in 53 56; do go "c$v-gid$g~bez~$n" posle $v GID=$g VAR=noworker; go "c$v-gid$g~potok~$n" posle $v GID=$g; done
-            go "c0-gid$g~bez~$n" posle 0 GID=$g VAR=noworker; go "c0-gid$g~potok~$n" posle 0 GID=$g; go "c0-gid$g~bylo~$n" do 0 GID=$g
-          done; done
-          node -e 'const fs=require("fs"),G={};for(const f of fs.readdirSync(".").filter(x=>/^z-.*~.*~/.test(x))){const [a,b]=f.slice(2,-5).split("~");((G[a]??={})[b]??=[]).push(JSON.parse(fs.readFileSync(f)))}const s=a=>{a=a.filter(x=>typeof x=="number").sort((x,y)=>x-y);return a.length?a[a.length>>1]+" ("+a[0]+"-"+a[a.length-1]+")":"нет"};for(const a in G)for(const k of ["до списка","главный, мс","весь Chrome, мс","гид готов за, мс","память до гида, МБ","память после, МБ","память наибольшая, МБ","кнопка, медиана","кнопка, худшая"])console.log("==СВОД",a,"|",k,"|",Object.entries(G[a]).map(([b,r])=>b+" "+s(r.map(x=>x[k]))).join(" | "))'
+          gcc -O2 -o tormoz proba/tormoz.c; export SLOW=6 G=5000 v=${V%%:*}; export CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh
+          go() { l=$1; b=$2; shift 2; env "$@" timeout 420 node proba/priyomka.mjs /tmp/$b "$l" "z-$l.json" < /dev/null || tail -3 cr-$v.log || true; docker kill staryi-$DPORT > /dev/null 2>&1 || true; sudo pkill -x tormoz || true; sleep 2; }
+          for n in 1 2; do for x in do posle; do go "p$v~$x~$n" $x-prof GID=2 PROF=1; done; done; node proba/razbor.mjs prof-p$v*.json || true
+          for n in 1 2 3 4 5; do go "c$v-gid2~bez~$n" posle-norm GID=2 VAR=noworker; go "c$v-gid2~do~$n" do-norm GID=2; go "c$v-gid2~posle~$n" posle-norm GID=2; done
+          go "c$v-gid1~do~1" do-norm GID=1; go "c$v-gid1~posle~1" posle-norm GID=1
+          node -e 'const fs=require("fs"),G={};for(const f of fs.readdirSync(".").filter(x=>/^z-c.*~.*~/.test(x))){const [a,b]=f.slice(2,-5).split("~");((G[a]??={})[b]??=[]).push(JSON.parse(fs.readFileSync(f)))}const s=a=>{a=a.filter(x=>typeof x=="number");const y=a.slice().sort((x,y)=>x-y);return y.length?y[y.length>>1]+" ["+a+"]":"нет"};for(const a in G)for(const k of ["главный, мс","весь Chrome, мс","гид готов за, мс","память наибольшая, МБ","кнопка, медиана","кнопка, худшая","первая"])console.log("==СВОД",a,"|",k,"|",Object.entries(G[a]).map(([b,r])=>b+" "+s(r.map(x=>k==="первая"?x["кнопка"]?.[0]:x[k]))).join(" | "))'
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: potok, path: "/tmp/*.jpg\n/tmp/z-*.json\n/tmp/cr-*.log\n/tmp/prof-*.cpuprofile" }
+        with: { name: "knopki-${{ strategy.job-index }}", path: "/tmp/*.jpg\n/tmp/z-*.json\n/tmp/cr-*.log\n/tmp/prof-*.json" }
+  obnova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web && npm ci > /dev/null
+      - name: типы и тесты
+        run: git checkout -q -f 6c08885dbe6cf0996c99faa6ace55e52835538b2 && cd web && npm run typecheck && npx vitest run --reporter=dot 2>&1 | tail -30; exit ${PIPESTATUS[0]}
+      - name: поток в обновлении
+        if: always()
+        run: |
+          git checkout -q -f $GITHUB_SHA; mkdir -p /tmp/s/vyl; cp web/proba/*.mjs /tmp/s/; git checkout -q -f 6c08885dbe6cf0996c99faa6ace55e52835538b2
+          openssl genpkey -algorithm ed25519 -out /tmp/k.pem; export SKMATE_OTA_KEY=/tmp/k.pem
+          PUB=$(openssl pkey -in /tmp/k.pem -pubout -outform DER | tail -c 32 | base64 -w0); BOEV=$(sed -n 's/.*var PUBLIC_KEY = "\([^"]*\)".*/\1/p' web/apps/tv/platform/shell/shell.js)
+          key() { for f in $(find "$1" -name shell.js); do grep -qF "$BOEV" $f || { echo "нет ключа в $f"; exit 1; }; sed -i "s|$BOEV|$PUB|" $f; done; }
+          cd web; sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"2.9.33\"/" apps/tv/package.json; echo '(window as unknown as { __versiya: string }).__versiya = "2.9.33";' >> apps/tv/src/main.tsx
+          npm run build > /tmp/b-B.log 2>&1 && npm run package >> /tmp/b-B.log 2>&1 || { tail -40 /tmp/b-B.log; exit 1; }
+          ls release; cp -r apps/tv/dist /tmp/s/vyl/B; cp -r apps/tv/dist-old /tmp/s/vyl/B/old; cp -r release/webos /tmp/s/novyi-webos; mkdir /tmp/s/novyi-tizen; unzip -q "$(ls release/SkMate-IPTV-tizen-v*.wgt | head -1)" -d /tmp/s/novyi-tizen; for t in webos tizen; do key /tmp/s/novyi-$t; echo "$t: $(find /tmp/s/novyi-$t -name '*guide.worker*' | sed 's|.*/||' | tr '\n' ' ')"; done
+          cd /tmp
+          B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
+          for v in 53:403382 56:433059; do n=${v%%:*}; p=${v##*:}
+            for i in $(seq 0 400); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then curl -sfo c$n.zip $u; mkdir -p cr-$n; unzip -q c$n.zip -d cr-$n; break; fi; done; done
+          printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
+          docker build -q -t staryi - < Dockerfile
+          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi-$DPORT --network host --user %s:%s -e HOME=/tmp/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh; mkdir -p dom
+          cd /tmp/s; G=https://github.com/swensi17/skmate-iptv/releases/download
+          curl -sfLo t.wgt $G/v2.9.32/SkMate-IPTV-tizen-v2.9.32.wgt; mkdir tizen; unzip -q t.wgt -d tizen; key tizen
+          curl -sfLo w.ipk $G/v2.9.32/SkMate-IPTV-webos-v2.9.32.ipk; mkdir ipk hls; (cd ipk; ar x ../w.ipk; tar xf data.tar.*); cp -r $(dirname $(find ipk -name shell.js)) webos; key webos
+          r() { l=$1; shift; timeout 2400 node ota.mjs $l "$@" < /dev/null > $l.txt 2>&1 || echo "== НЕТ $l прервано" >> $l.txt; docker rm -f staryi-${DPORT:-0} > /dev/null 2>&1 || true; cat $l.txt; }
+          export NOPLAY=1; for t in webos tizen; do for v in 0 53 56; do
+            if [ $v != 0 ]; then export CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh STOP="docker rm -f staryi-$((9300+v))"; else unset CRV DPORT CHROME STOP; fi
+            r $t-c$v-paket file novyi-$t paket; [ $t$v != webos56 ] && [ $t$v != tizen53 ] && r $t-c$v-obnova file $t potok; done; done; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: obnova, path: "/tmp/s/*.jpg\n/tmp/s/*.txt\n/tmp/cr-*.log\n/tmp/b-*.log" }

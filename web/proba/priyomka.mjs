@@ -11,6 +11,7 @@ var p=window.__p={list:0,run:0,fr:[],a:null,w:[],errs:[]};window.addEventListene
 ${/noworker/.test(process.env.VAR || "") ? "window.Worker=undefined;" : ""}
 try{var W=window.Worker;if(W){var P=function(u,o){var w=o?new W(u,o):new W(u);p.w.push("создан");w.addEventListener("error",function(e){p.w.push("ошибка: "+e.message)});return w};P.prototype=W.prototype;window.Worker=P}}catch(e){}
 var born=function(){if(document.querySelector('[data-focus^="ch-"]')){p.list=performance.now();return}requestAnimationFrame(born)};requestAnimationFrame(born);
+p.metka=function metka(){var t=Date.now();while(Date.now()-t<60);return t};
 p.go=function(){var id=++p.run,last=0;p.fr=[];var f=function(t){if(id!==p.run)return;if(last)p.fr.push(t-last);last=t;requestAnimationFrame(f)};requestAnimationFrame(f);return 0};
 p.stop=function(){p.run++;return p.fr};
 p.arm=function(js){var a=p.a={key:0,first:0,done:0,dirty:false,off:false},ok=js?new Function("return ("+js+")"):null,ch=new MessageChannel(),q=[];
@@ -62,7 +63,9 @@ try {
   await until(has(CH), "список каналов", 120000);
   if (process.env.GID) { // только первый запуск и гид: GID=1 без кнопок, GID=2 с нажатиями, пока гид читается
     const t = Date.now(); R["до списка"] = Math.round(await q("__p.list")); while (!L.n.gid.length && Date.now() - t < 60000) await sleep(100); const c0 = cpu(), g = Date.now(); R["память до гида, МБ"] = ram().now;
-    if (process.env.GID === "2") { await q(`document.querySelector('${CH}').focus();0`); while (Date.now() - g < 30000) { await press("ArrowDown", "кнопка", null, 1000, 8000); } }
+    let metka = 0; if (process.env.PROF) { await L.send("Profiler.enable"); await L.send("Profiler.setSamplingInterval", { interval: 1000 }); await L.send("Profiler.start"); metka = await q("__p.metka()"); }
+    if (process.env.GID === "2") { await q(`document.querySelector('${CH}').focus();0`); while (Date.now() - g < 30000) { const w = Date.now(), r = await press("ArrowDown", "кнопка", null, 1000, 8000); add("когда", [w, r[0]]); } }
+    if (metka) { const r = await L.send("Profiler.stop"); fs.writeFileSync(`prof-${tag}.json`, JSON.stringify({ metka, gid: g, press: R["когда"], profile: r.profile })); }
     await quiet(9500, 200000); const c = cpu(), m = ram(); R["главный, мс"] = c.main - c0.main; R["весь Chrome, мс"] = c.all - c0.all; R["гид готов за, мс"] = Date.now() - g - 9500; R["память после, МБ"] = m.now; R["память наибольшая, МБ"] = m.top; R.worker = await q("__p.w"); R["с передачей"] = await q(`document.querySelectorAll('${CH}').length`); await L.shot(`${tag}.jpg`);
     if (R["кнопка"]) { const a = R["кнопка"].slice().sort((x, y) => x - y); R["кнопка, медиана"] = a[a.length >> 1]; R["кнопка, худшая"] = a[a.length - 1]; } console.log(`== ${tag} ${JSON.stringify(R)}`); fs.writeFileSync(out, JSON.stringify(R)); clearInterval(pins); for (const b of brakes) b.kill(); try { execFileSync("sudo", ["pkill", "-x", "tormoz"]); } catch {} await L.close(); process.exit(0);
   }
