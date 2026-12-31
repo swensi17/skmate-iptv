@@ -33,6 +33,7 @@ import androidx.media3.exoplayer.source.UnrecognizedInputFormatException
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import java.util.concurrent.atomic.AtomicLong
 
@@ -209,6 +210,7 @@ internal class LiveExoBackend(
     /** Where the next prepare starts, not at the live edge: 0 for an archive, the last place for a finished video. */
     private var startAtMs: Long? = null
     private var archive = false
+    private var fromAir = false
 
     fun open(
         url: String,
@@ -224,10 +226,13 @@ internal class LiveExoBackend(
         tunneled: Boolean = false,
         /** The language to start in, so the sound does not change a moment later; null for the stream's own. */
         hear: String? = null,
+        /** Straight from the air, not something kept: a jump of its clock is smoothed out ([SteadyClock]). */
+        fromAir: Boolean = false,
     ) {
         this.url = url
         this.startAtMs = startAtMs
         archive = startAtMs == 0L
+        this.fromAir = fromAir
         this.mime = mimeHint
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null
@@ -278,6 +283,14 @@ internal class LiveExoBackend(
         p.playWhenReady = true
     }
 
+    /** The stream once more from where it is now, in the player and on the decoders there are; its last picture stays up. */
+    fun readAnew() {
+        val p = player ?: return
+        val plays = p.playWhenReady
+        prepare(p, if (triedHls) MimeTypes.APPLICATION_M3U8 else mime)
+        p.playWhenReady = plays
+    }
+
     private fun mediaSource(url: String, mimeHint: String?): MediaSource {
         val item = MediaItem.Builder().setUri(url).apply { mimeHint?.let { setMimeType(it) } }.build()
         val data = OkHttpDataSource.Factory(calls.client)
@@ -290,9 +303,14 @@ internal class LiveExoBackend(
                 .setAllowChunklessPreparation(true)
                 .createMediaSource(item)
             C.CONTENT_TYPE_DASH -> DefaultMediaSourceFactory(data).createMediaSource(item)
-            else -> ProgressiveMediaSource.Factory(data, DefaultExtractorsFactory().setTsExtractorFlags(TS_FLAGS))
-                .createMediaSource(item)
+            else -> ProgressiveMediaSource.Factory(data, readers()).createMediaSource(item)
         }
+    }
+
+    private fun readers(): ExtractorsFactory {
+        val plain = DefaultExtractorsFactory().setTsExtractorFlags(TS_FLAGS)
+        if (!fromAir) return plain
+        return SteadyReaders(plain) { LiveDiagnosticsLog.event("system player: the stream's clock jumped by $it ms, played on") }
     }
 
     private fun build(softwareFirst: Boolean, tunneled: Boolean): ExoPlayer {

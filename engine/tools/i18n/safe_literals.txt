@@ -8127,6 +8127,7 @@
 1	file-path	player-core/src/main/java/tv/own/owntv/player/LiveDiagnosticsLog.kt	live_diagnostics.log
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveDiagnosticsLog.kt	owntv-diag-log
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	behind the archive's window
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	system player: the stream's clock jumped by $it ms, played on
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveExoWatchdog.kt	'$channelName' opened on ExoPlayer
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveExoWatchdog.kt	'$channelName' still stalled, but its reconnect is receiving data — ${STALL_REFILL_GRACE_MS / 1000}s more to show a picture
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveExoWatchdog.kt	'$channelName' stopped playing (state=$left) — ${STALL_HANDOFF_MS / 1000}s to recover
@@ -8191,6 +8192,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	channel_warmer_slow
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	coded as fields — the channel moves to the system player
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	control thread stuck, a new player takes the channel
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	data comes and nothing plays
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	error
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	fields (1080i)
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	first frame after ${now - openedAt}ms$press
@@ -8232,6 +8234,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	surface ${FrameFacts.size(surfaceW, surfaceH)}
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	system player: data comes and nothing plays, the stream is read anew
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the archive started over, back to ${left / MS_PER_SEC}s
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the buffer stands still
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the channel was held ready

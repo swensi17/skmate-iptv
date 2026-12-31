@@ -507,7 +507,7 @@ class LivePreviewEngine(
     ) {
         LiveDiagnosticsLog.event("play() engine=$engineId url=${HttpClient.redactUrl(url)} muted=$muted")
         // The probe of the channel being left is a second connection; many providers allow one.
-        if (url != currentUrl) fieldProbe.cancel()
+        if (url != currentUrl) { fieldProbe.cancel(); standing.forget() }
         warmer.cancel(keep = url)
         currentUrl = url
         readyAddress = readyChannel.take(url)
@@ -700,6 +700,7 @@ class LivePreviewEngine(
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
         bufferedAt = 0L
         progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f; bufferingWatch.reset()
+        standing.opened(); readAnewAt = 0L
         vlcPositionMs = 0L; heldPositionMs = null; pausedArchive.reset()
         vlcLengthMs = 0L; vlcSeekable = false; main.removeCallbacks(seekRun)
         loss.reset(); steadyAt = 0L
@@ -831,7 +832,7 @@ class LivePreviewEngine(
             volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs().also { openedCaching = it },
             softwareFirst = hardwareOff, lowSpec = lowSpec,
             startAtMs = if (fromStart) 0L else videoClock.resumeAt().takeIf { it > 0L }, tunneled = openedTunneled,
-            hear = languageToOpen(),
+            hear = languageToOpen(), fromAir = !hasClock(url),
         )
     }
 
@@ -1287,6 +1288,10 @@ class LivePreviewEngine(
     /** When the stream last moved: more of the buffer filled, more bytes, more pictures. */
     private var progressAt = 0L
     private val bufferingWatch = BufferingWatch()
+    private val standing = StandingBuffer()
+
+    /** When this open's stream was read anew ([StandingBuffer]); 0 while it was not. */
+    private var readAnewAt = 0L
     private var bufferedPercent = 0f
 
     /** A picture came on screen since the last open (the first one, or a reconnect). */
@@ -1409,7 +1414,8 @@ class LivePreviewEngine(
         if (dataFlows || shown != lastShown) progressAt = SystemClock.elapsedRealtime()
         receivingNow = dataFlows
         // Pictures decoded in this open, not only a video output made: some hardware decoders make one and never decode.
-        val pictured = hasPlayed && shown > 0
+        // Read anew it counts its pictures from nothing, and is still the channel that was on screen.
+        val pictured = hasPlayed && (shown > 0 || readAnewAt != 0L)
         // With nothing to draw on (sound only, the picture put away) no picture is decoded, and that is no failure.
         val drawn = surface != null
         val frozen = drawn && !noVideo && dataFlows && shown == lastShown && !_buffering.value
@@ -1428,6 +1434,7 @@ class LivePreviewEngine(
         // The system player went on asking for the playlist, and that alone counted as data: a stream it could not
         // take any further stood under the spinner for good.
         val buffered = if (onExo) (exoBackend?.bufferedMs ?: 0L).toFloat() else bufferedPercent
+        if (onExo && playsFromAir(url) && readsAnew(loading, shown, read)) return
         if (bufferingWatch.isStuck(SystemClock.elapsedRealtime(), loading, buffered, shown)) {
             // The next look belongs to the reopened channel, which arms the watchdog itself.
             main.removeCallbacks(watchdog)
@@ -1454,6 +1461,29 @@ class LivePreviewEngine(
                 softwareTried = true
                 SOFTWARE_URLS += url
                 open(url)
+            }
+        }
+    }
+
+    /** An archive, a saved copy and a finished video keep their place, which a stream read anew would lose. */
+    private fun playsFromAir(url: String): Boolean = !hasClock(url) && exoBackend?.finishedLengthMs() == 0L
+
+    /** Data comes and nothing of it can be played ([StandingBuffer]); true when the channel is being opened again. */
+    private fun readsAnew(loading: Boolean, shown: Int, read: Long): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        when (standing.look(now, loading, exoBackend?.bufferedMs ?: 0L, shown, read)) {
+            StandingBuffer.Verdict.WAIT -> return false
+            StandingBuffer.Verdict.READ_ANEW -> {
+                LiveDiagnosticsLog.event("system player: data comes and nothing plays, the stream is read anew")
+                readAnewAt = now
+                bufferingWatch.reset()
+                exoBackend?.readAnew()
+                return false
+            }
+            StandingBuffer.Verdict.REOPEN -> {
+                main.removeCallbacks(watchdog)
+                lost("data comes and nothing plays")
+                return true
             }
         }
     }
