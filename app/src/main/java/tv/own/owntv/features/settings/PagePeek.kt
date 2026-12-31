@@ -18,6 +18,9 @@ import androidx.compose.ui.focus.focusProperties
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.LocalListRoom
 import tv.own.owntv.ui.stage.rememberListRoom
+import tv.own.owntv.ui.theme.LocalInSettingsSheet
+import tv.own.owntv.ui.theme.LocalStageAccentOverride
+import tv.own.owntv.ui.theme.sheetAccent
 
 /** The page is only looked at, beside the settings list: the same rows and values, out of reach of the cursor. */
 internal val LocalPagePeek = staticCompositionLocalOf { false }
@@ -30,6 +33,8 @@ internal fun PagePeek(title: String, rows: @Composable ColumnScope.() -> Unit) {
         PageHead(title, tools = null)
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
             CompositionLocalProvider(
+                LocalStageAccentOverride provides sheetAccent,
+                LocalInSettingsSheet provides true,
                 LocalSettingsSide provides true,
                 LocalListRoom provides rememberListRoom(maxHeight),
             ) {

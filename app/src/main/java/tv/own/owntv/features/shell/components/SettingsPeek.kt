@@ -52,6 +52,8 @@ import tv.own.owntv.ui.stage.LocalListRoom
 import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.rememberListRoom
 import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.theme.LocalInSettingsSheet
+import tv.own.owntv.ui.theme.LocalStageAccentOverride
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -100,7 +102,12 @@ internal fun SettingsPeek(line: Int, onOpen: (Int) -> Unit) {
     val page = LocalSectionPage.current
     Box(Modifier.fillMaxSize()) {
         when {
-            group != null -> CompositionLocalProvider(LocalPagePeek provides true) {
+            // It opens in the colours of the app, not of this sheet: its values are read in them here too.
+            group != null -> CompositionLocalProvider(
+                LocalPagePeek provides true,
+                LocalStageAccentOverride provides null,
+                LocalInSettingsSheet provides false,
+            ) {
                 key(group) { page?.invoke(group) }
             }
             extra != null -> NamedRows(extra, stringResource(SettingsLines[shown].title))
