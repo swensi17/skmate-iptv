@@ -1,2 +1,2 @@
-refs=[{"name":"cveta","sha":"0c7af82f0334b75b449b4463950883d4cf9674d1"}]
-runs=[{"name":"para","apk":"cveta","part":"para"}]
+refs=[]
+runs=[{"name":"tv28-dark-32","rel":"v2.9.32","part":"ramka","api":28},{"name":"tv28-light-32","rel":"v2.9.32","part":"ramka","api":28},{"name":"tv34-dark-32","rel":"v2.9.32","part":"ramka","api":34},{"name":"tv34-light-32","rel":"v2.9.32","part":"ramka","api":34},{"name":"phone28-32","rel":"v2.9.32","part":"ramka","api":28},{"name":"phone34-32","rel":"v2.9.32","part":"ramka","api":34},{"name":"tv34-dark-31","rel":"v2.9.31","part":"ramka","api":34}]

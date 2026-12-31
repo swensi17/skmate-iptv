@@ -48,7 +48,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: |
-          gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n apk-${{ matrix.run.apk || matrix.run.name }} -D f; ls -l f
+          if [ -n '${{ matrix.run.rel }}' ]; then mkdir f; gh release download '${{ matrix.run.rel }}' -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; else
+          gh run download ${{ matrix.run.from || github.run_id }} -R ${{ github.repository }} -n apk-${{ matrix.run.apk || matrix.run.name }} -D f; fi; ls -l f; sha256sum f/*
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null; bash .github/tv/serve.sh
       - name: Emulator
         run: |

@@ -1668,6 +1668,54 @@ def para():
         if not same: say('PARA',i,'the cursor is on',focused()[:40]); start(); away(-2); key(*[20]*i,wait=.6); time.sleep(1)
         key(20,wait=1.5)
     ok('alive at the end',alive())
+def ramka():
+    # the frame around the chosen item in another width or colour: every start and every screen, on the published apk
+    tag=os.environ.get('TV','x'); isphone='phone' in tag; res=[]
+    def png(n): b=adb('exec-out','screencap -p',out=True); i=cv2.imdecode(np.frombuffer(b,np.uint8),1); cv2.imwrite(f'out/{n}-{tag}.jpg',cv2.resize(i,None,fx=.5,fy=.5)) if i is not None else say('no picture',n)
+    def go_on(): front() if isphone else start()
+    def fell(what):
+        c=sh('logcat -d -b crash'); a=sh(f'logcat -d | grep -E "ANR in {P}" | head -5'); bad=P in c or bool(a) or not alive()
+        if bad:
+            open(f'out/crash-{len(res)}-{tag}.txt','a').write(what+'\n'+c+'\n'+a+'\n'+sh(f'logcat -d -t 400')); say('CRASH',tag,what,(c or a)[:2500]); png(f'crash-{len(res)}'); sh('logcat -b crash -c; logcat -c')
+        res.append((what,bad)); say('STEP',tag,what,'CRASH' if bad else 'ok'); return bad
+    def tour(w,short=False):
+        go_on(); time.sleep(6)
+        if fell(w+': start'): go_on(); time.sleep(8); fell(w+': the second start'); return
+        png('t-'+re.sub('[^A-Za-z0-9]','_',w))
+        if isphone:
+            for what,act in (('open a channel',lambda:(sh('input tap 540 900'),time.sleep(8))),('back',lambda:key(4,4,wait=2)),('keys',lambda:key(20,20,20,61,61,wait=.8)),('front',lambda:front())):
+                act(); 
+                if fell(w+': '+what): return
+            return
+        steps=[('list',lambda:key(20,20,20,19,wait=.6)),('categories',lambda:key(21,20,20,wait=1)),('menu',lambda:key(21,20,20,19,wait=1)),('back',lambda:key(4,4,wait=1.5)),('preview',lambda:key(20,23,wait=5)),('player',lambda:key(23,wait=6)),('player hud',lambda:key(23,22,22,21,20,20,wait=1.2)),('player list',lambda:key(4,21,20,21,20,wait=1.5)),('out',lambda:(start(),time.sleep(4)))]
+        if not short:
+            steps+=[(f'section {n}',lambda n=n:(away(n),key(20,20,22,22,20,19,wait=.8),key(4,4,wait=1),start())) for n in (1,2,3,4)]
+            steps+=[('settings',lambda:(away(-2),key(20,20,20,23,20,20,wait=1),key(4,wait=1)))]
+        for what,act in steps:
+            act()
+            if fell(w+': '+what): return
+    phone(U+'rich.m3u') if isphone else fresh(U+'rich.m3u'); time.sleep(30); sh('logcat -b crash -c; logcat -c'); flag('update_check_on_start',False); go_on(); time.sleep(5); fell('usual: start'); png('usual')
+    # by hand, as the viewer did it
+    if not isphone and 'light' not in tag:
+        try:
+            goto(SET); key(*[19]*15,wait=.3); say('to the row',to('^Внешний вид','^Подсветка фокуса')); png('row'); key(23,wait=4); png('popup'); r=still_dump(); say('popup',texts(r)[-500:] if r is not None else None)
+            n=None
+            for pat in ('Тонк','^1 (dp|dip|пикс)','^1[|]'):
+                n=find(r,pat) if r is not None else None
+                if n is not None: break
+            say('thin',n is not None)
+            if n is not None: tap(n); time.sleep(3); png('thin'); fell('thin by hand'); key(4,wait=2); key(20,20,wait=1); fell('after thin'); sh(f'am force-stop {P}'); tour('thin by hand, new start',short=True)
+        except Exception as e: say('by hand',repr(e))
+    for th in ('DARK','LIGHT') if isphone else ('LIGHT',) if 'light' in tag else ('DARK',):
+        store('theme_mode',th)
+        for w,hx in ((1,''),(4,''),(6,''),(2,'#F5B400'),(1,'#F5B400')):
+            store('focus_highlight_width',w); store('focus_highlight_color',hx); tour(f'{th} {w} {hx or "none"}',short=not(w==1 and not hx))
+    store('focus_highlight_color',''); store('focus_highlight_width',1)
+    for m in ('LAST_CHANNEL','FAVORITES'):
+        flag('resume_last_channel',True); store('startup_mode_1',m); go_on(); time.sleep(10); fell('1: start with '+m); png('start-'+m)
+    for v in (0,3,99): store('focus_highlight_width',v); go_on(); time.sleep(6); fell(f'odd width {v}')
+    long('focus_highlight_width',1); go_on(); time.sleep(8); fell('the width kept as a long')
+    say('RAMKA',tag,'crashed:',[a for a,b in res if b] or 'none','of',len(res)); ok('nothing crashed',not any(b for _,b in res))
 def spisok():
     # what the right column costs: the list of settings walked by single presses and with the key held
     import statistics as S
