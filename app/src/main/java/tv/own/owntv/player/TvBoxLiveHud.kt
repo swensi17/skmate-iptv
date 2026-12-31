@@ -347,7 +347,7 @@ private fun recentGrowSpec() = androidx.compose.animation.core.tween<Float>(
     tv.own.owntv.ui.theme.MotionPrefs.dur(RECENT_GROW_MS),
 )
 
-private const val RECENT_GROW_MS = 170
+private const val RECENT_GROW_MS = 120
 
 /** One of the cards beside the channels: its mark over its name on the matte grey, in the channels' size. */
 @Composable

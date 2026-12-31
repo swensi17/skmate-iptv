@@ -83,4 +83,3 @@ private const val SECOND_MS = 1_000
 /** The last frame of the way is shown before the line stands. */
 private const val END_MS = 100L
 private const val MARQUEE_DELAY_MS = 900
-

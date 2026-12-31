@@ -42,7 +42,8 @@ class MarqueeEndTest {
         screen.setContent {
             CompositionLocalProvider(LocalWindowInfo provides window) {
                 BasicText(
-                    "A name too long to be seen whole", Modifier.width(ROOM.dp).then(line), onTextLayout = { laid = it },
+                    "A name too long to be seen whole", Modifier.width(ROOM.dp).then(line),
+                    onTextLayout = { laid = it },
                     maxLines = 1, overflow = marqueeOverflow(true),
                 )
             }
@@ -74,7 +75,7 @@ class MarqueeEndTest {
         screen.mainClock.advanceTimeByFrame()
         assertTrue("it stands", isCut())
         screen.runOnIdle { window.isWindowFocused = true }
-        screen.mainClock.advanceTimeByFrame()
+        screen.mainClock.advanceTimeBy(100)
         assertFalse("it goes again", isCut())
     }
 
