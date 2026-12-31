@@ -100,7 +100,7 @@ def restore(name):
     return False
 def sled():
     c=pull(); q=lambda t:c.execute(t).fetchall(); o=(sorted(q('select name,pinHash is not null from profiles')),sorted(q('select name,type,url from sources')),sorted(q('select profileId,mediaType,count(*) from favorites group by 1,2'))); c.close(); return o
-FAIL=(sh('ls /sdcard/Kopiya').split() or ['-'])[0]; do=sled(); print('ДО',do); ok=restore('x'); time.sleep(40); posle=sled(); print('ПОСЛЕ',posle); print('ВОССТАНОВЛЕНИЕ',ok,'профили',do[0]==posle[0],'источники',do[1]==posle[1],'избранное',do[2]==posle[2]); enter(); shot('posle-vozvrata'); names('после возврата'); print('жив' if sh(f'pidof {P}').strip() else 'НЕ ЗАПУЩЕН')
+L=sh('ls -tr /sdcard/Kopiya').split() or ['-']; FAIL=L[-1]; [sh(f'rm /sdcard/Kopiya/{x}') for x in L[:-1]]; print('возвращаем',FAIL,'из',L); do=sled(); print('ДО',do); ok=restore('x'); time.sleep(40); posle=sled(); print('ПОСЛЕ',posle); print('ВОССТАНОВЛЕНИЕ',ok,'профили',do[0]==posle[0],'источники',do[1]==posle[1],'избранное',do[2]==posle[2]); enter(); shot('posle-vozvrata'); names('после возврата'); print('жив' if sh(f'pidof {P}').strip() else 'НЕ ЗАПУЩЕН')
 open('out/log.txt','w',encoding='utf8').write(sh('logcat -d -t 4000'))
 assert all(any(x.startswith(n) for x in os.listdir('out')) for n in ('kopiya-bez','kopiya-s')),'копий нет'
 open('out/itog','w').write('ok')

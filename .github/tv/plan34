@@ -1,2 +1,2 @@
-runs=[{"name": "kopiya-14", "dir": "kopiya", "hod": "kopiya.py", "api": 34, "profile": "tv_1080p"}, {"name": "kopiya-9", "dir": "kopiya", "hod": "kopiya.py", "api": 28, "profile": "tv_1080p"}, {"name": "pauza-styk-14", "dir": "potok", "hod": "hod.py styk", "api": 34, "profile": "pixel_4"}, {"name": "pauza-styk-9", "dir": "potok", "hod": "hod.py styk", "api": 28, "profile": "pixel_4"}, {"name": "pauza-nazad-14", "dir": "potok", "hod": "hod.py nazad", "api": 34, "profile": "pixel_4"}]
-from=52984263521
+runs=[{"name": "kopiya-14", "dir": "kopiya", "hod": "kopiya.py", "api": 34, "profile": "tv_1080p"}, {"name": "kopiya-9", "dir": "kopiya", "hod": "kopiya.py", "api": 28, "profile": "tv_1080p"}, {"name": "pauza-styk-14", "dir": "potok", "hod": "hod.py styk", "api": 34, "profile": "pixel_4"}]
+from=52996145964
