@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -70,7 +70,7 @@ class FocusRingChangeTest {
             for (i in 0..2) {
                 StageSurface({}, radius = 4.dp, modifier = Modifier.size(80.dp).testTag("row$i"), focusStyle = Styles[i]) {
                     val name = remember { "row $i" }
-                    Text(name)
+                    BasicText(name)
                 }
             }
         }
@@ -92,7 +92,7 @@ class FocusRingChangeTest {
         val ring = Modifier.chosenFocusRing(focused)
         val after = remember { StringBuilder("pt") }
         val last = remember { mutableStateOf(1) }
-        Text("${last.value}", ring.size(40.dp))
+        BasicText("${last.value}", ring.size(40.dp))
         heard = "$before$after"
     }
 
