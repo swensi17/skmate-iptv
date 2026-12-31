@@ -5,6 +5,7 @@ import { Icon, Option, Popup } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { languageName } from "../i18n/trackLanguages";
 import { clock } from "../time";
+import { libraryAgain } from "./libraryAgain";
 import { loadWords } from "./loadWords";
 import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
@@ -143,7 +144,7 @@ export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: 
         <ErrorArt kind={kind} />
         {/* One line: the reason once it is known (a 404, a 403, no answer), else that the channel is silent. */}
         <div class="pv-error-title">{!offline && p.title ? p.title : !offline && p.reason === "library" ? loadWords().player : t(offline ? "tbErrInternet" : p.reason && p.reason !== "library" ? REASON_TEXT[p.reason] : "tbErrSignal")}</div>
-        <button class="pv-error-btn" data-focus={p.retryId} onClick={p.onRetry}>{t("tbRetry")}</button>
+        <button class="pv-error-btn" data-focus={p.retryId} onClick={p.reason === "library" ? () => { void libraryAgain(p.onRetry); } : p.onRetry}>{t("tbRetry")}</button>
       </div>
     </div>
   );
