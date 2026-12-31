@@ -47,10 +47,14 @@ internal class KeptScroll<S : Any>(private val make: (Int, Int) -> S, private va
 }
 
 internal fun keptList() =
-    KeptScroll({ item, gone -> LazyListState(item, gone) }) { it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset }
+    KeptScroll({ item, gone -> LazyListState(item, gone) }) {
+        it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset
+    }
 
 internal fun keptGrid() =
-    KeptScroll({ item, gone -> LazyGridState(item, gone) }) { it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset }
+    KeptScroll({ item, gone -> LazyGridState(item, gone) }) {
+        it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset
+    }
 
 /** The rows of a page by their names. */
 @Stable

@@ -150,7 +150,8 @@ class KeptScrollTest {
         else -> generateSequence<Class<*>>(thing.javaClass) { it.superclass }
             .flatMap { it.declaredFields.asSequence() }
             .filter { !it.type.isPrimitive && !Member.isStatic(it.modifiers) }
-            .filter { field -> runCatching { field.isAccessible = true }.isSuccess }.map { it.name to it.get(thing) }.toList()
+            .filter { field -> runCatching { field.isAccessible = true }.isSuccess }
+            .map { it.name to it.get(thing) }.toList()
     }
 
     private companion object {
