@@ -821,7 +821,7 @@
     <string name="settings_backup_device_settings">另一台裝置的硬體設定</string>
     <string name="settings_backup_device_settings_desc">播放器引擎、硬體解碼、影格率、HDR 和環繞音效。僅在兩台裝置硬體相同時才還原。</string>
     <string name="settings_backup_saved_to">已儲存至 <xliff:g id="path">%1$s</xliff:g>。</string>
-    <string name="settings_backup_saved_to_without_passwords">已儲存至 <xliff:g id="path">%1$s</xliff:g>。不包含登入名稱、密碼與 PIN 碼，包含播放清單連結。</string>
+    <string name="settings_backup_saved_to_without_passwords">已儲存至 <xliff:g id="path">%1$s</xliff:g>。不包含密碼與 PIN 碼，包含播放清單連結。</string>
     <plurals name="settings_backup_restored">
         <item quantity="other">已還原 <xliff:g id="items">%1$d</xliff:g> 個項目。</item>
     </plurals>

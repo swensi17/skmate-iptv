@@ -832,7 +832,7 @@
     <string name="settings_backup_device_settings">Танзими сахтафзории дастгоҳи дигар</string>
     <string name="settings_backup_device_settings_desc">Муҳаррики плеер, декодкунии сахтафзорӣ, басомади кадрҳо, HDR ва садои фарогир. Танҳо вақте барқарор кунед, ки сахтафзори ҳарду дастгоҳ якхела бошад.</string>
     <string name="settings_backup_saved_to">Дар <xliff:g id="path">%1$s</xliff:g> захира шуд.</string>
-    <string name="settings_backup_saved_to_without_passwords">Дар <xliff:g id="path">%1$s</xliff:g> захира шуд. Логинҳо, паролҳо ва PIN-кодҳо дохил нестанд, пайвандҳои плейлистҳо дохиланд.</string>
+    <string name="settings_backup_saved_to_without_passwords">Дар <xliff:g id="path">%1$s</xliff:g> захира шуд. Паролҳо ва PIN-кодҳо дохил нестанд, пайвандҳои плейлистҳо дохиланд.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> унсур барқарор шуд.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> унсур барқарор шуд.</item>

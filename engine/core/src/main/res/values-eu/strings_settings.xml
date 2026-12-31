@@ -929,7 +929,7 @@
     <string name="settings_backup_device_settings">Beste gailuko hardware-ezarpenak</string>
     <string name="settings_backup_device_settings_desc">Erreproduzigailu-motorra, hardware bidezko deskodetzea, fotograma-maiztasuna, HDR eta surround. Hartu soilik bi gailuek hardware bera badute.</string>
     <string name="settings_backup_saved_to"><xliff:g id="path">%1$s</xliff:g> helbidean gorde da.</string>
-    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g> helbidean gorde da. Erabiltzaileak, pasahitzak eta PINak ez daude barruan; zerrenden estekak bai.</string>
+    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g> helbidean gorde da. Pasahitzak eta PINak ez daude barruan; zerrenden estekak bai.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> elementu leheneratu da.</item>
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g> elementu leheneratu dira.</item>

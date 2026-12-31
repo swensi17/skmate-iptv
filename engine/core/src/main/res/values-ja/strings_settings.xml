@@ -821,7 +821,7 @@
     <string name="settings_backup_device_settings">もう一方のデバイスのハードウェア設定</string>
     <string name="settings_backup_device_settings_desc">プレーヤーエンジン、ハードウェアデコード、フレームレート、HDR、サラウンド。両方のデバイスが同じハードウェアの場合にのみ復元してください。</string>
     <string name="settings_backup_saved_to"><xliff:g id="path">%1$s</xliff:g>に保存しました。</string>
-    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g>に保存しました。ログイン名、パスワード、PINは含まれません。プレイリストのリンクは含まれます。</string>
+    <string name="settings_backup_saved_to_without_passwords"><xliff:g id="path">%1$s</xliff:g>に保存しました。パスワードとPINは含まれません。プレイリストのリンクは含まれます。</string>
     <plurals name="settings_backup_restored">
         <item quantity="other"><xliff:g id="items">%1$d</xliff:g>件の項目を復元しました。</item>
     </plurals>

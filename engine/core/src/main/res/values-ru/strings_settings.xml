@@ -852,7 +852,7 @@
     <string name="settings_backup_device_settings">Аппаратные настройки другого устройства</string>
     <string name="settings_backup_device_settings_desc">Движок плеера, аппаратное декодирование, частота кадров, HDR и объёмный звук. Восстанавливайте их, только если у обоих устройств одинаковое оборудование.</string>
     <string name="settings_backup_saved_to">Сохранено в <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Сохранено в <xliff:g id="path">%1$s</xliff:g>. Логины, пароли и PIN не включены, ссылки на плейлисты включены.</string>
+    <string name="settings_backup_saved_to_without_passwords">Сохранено в <xliff:g id="path">%1$s</xliff:g>. Пароли и PIN не включены, ссылки на плейлисты включены.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one">Восстановлен <xliff:g id="items">%1$d</xliff:g> элемент.</item>
         <item quantity="few">Восстановлено <xliff:g id="items">%1$d</xliff:g> элемента.</item>

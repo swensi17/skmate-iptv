@@ -81,8 +81,9 @@ class BackupManager(
      * [backupPassword] is a non-blank passphrase, they are encrypted field-by-field (AES-GCM), a
      * root `crypto` block records the KDF params, **and the whole container is sealed with the same
      * passphrase** so nothing inside — URLs, usernames, history, the file list — is readable without
-     * it. When it is null/blank, secrets are simply omitted — the playlists' logins and passwords
-     * inside other addresses too ([BackupAccounts]) — and the container is a plain ZIP; the caller is expected to have warned the user that passwords must be re-entered after restore.
+     * it. When it is null/blank, secrets are simply omitted — the playlists' passwords inside
+     * other addresses too ([BackupAccounts]) — and the container is a plain ZIP; the caller is
+     * expected to have warned the user that passwords must be re-entered after restore.
      */
     suspend fun export(
         folder: File,
@@ -110,7 +111,7 @@ class BackupManager(
             val key = if (pass != null && salt != null) BackupCrypto.deriveKey(pass.toCharArray(), salt, BackupCrypto.ITERATIONS) else null
             val seal: ((String) -> JSONObject)? = key?.let { k -> { plain -> BackupCrypto.encrypt(k, plain) } }
 
-            // Without a passphrase no address in the file may carry a playlist's login and password.
+            // Without a passphrase no address in the file may carry a playlist's password.
             val everySource = sourceDao.getAllOnce()
             val accounts = if (seal == null) BackupAccounts(everySource) else null
 
@@ -708,7 +709,7 @@ class BackupManager(
                 val fileSources = root.optJSONArray("sources") ?: JSONArray()
                 for (i in 0 until fileSources.length()) {
                     val incoming = sourceFrom(fileSources.getJSONObject(i), noSecrets) ?: continue
-                    val existing = matchSourceForRestore(candidates, incoming, fileSources.getJSONObject(i).optStringOrNull("loginMark"))
+                    val existing = matchSourceForRestore(candidates, incoming)
                     if (existing == null) {
                         newSources++
                         newSourceNames += incoming.name
@@ -724,7 +725,7 @@ class BackupManager(
                 val fileSources = root.optJSONArray("sources") ?: JSONArray()
                 for (i in 0 until fileSources.length()) {
                     val incoming = sourceFrom(fileSources.getJSONObject(i), noSecrets) ?: continue
-                    matchSourceForRestore(candidates, incoming, fileSources.getJSONObject(i).optStringOrNull("loginMark"))?.let {
+                    matchSourceForRestore(candidates, incoming)?.let {
                         candidates.remove(it)
                         sourceIdByFileId[incoming.id] = it.id
                     }
@@ -952,7 +953,7 @@ class BackupManager(
                         skippedSources++
                         continue
                     }
-                    val existing = matchSourceForRestore(unclaimedSources, incoming, srcJson.optStringOrNull("loginMark"))
+                    val existing = matchSourceForRestore(unclaimedSources, incoming)
                         ?.also { unclaimedSources.remove(it) }
                     when {
                         existing != null -> {
@@ -966,7 +967,6 @@ class BackupManager(
                                 sourceDao.update(
                                     existing.copy(
                                         name = if (srcJson.has("name")) incoming.name else existing.name,
-                                        username = existing.username ?: incoming.username,
                                         password = incoming.password ?: existing.password,
                                         mac = incoming.mac ?: existing.mac,
                                         stalkerSerialNumber = incoming.stalkerSerialNumber ?: existing.stalkerSerialNumber,
@@ -1566,13 +1566,12 @@ class BackupManager(
     )
 
     private fun sourceJson(s: SourceEntity, seal: ((String) -> JSONObject)?) = JSONObject().apply {
-        // Without a passphrase the login stays home with the password, in the addresses too. The mark tells the same
-        // account apart when the copy comes back onto a device that still has it.
+        // Without a passphrase the password stays home, in the addresses too. The login rides: it opens nothing alone,
+        // and it tells two accounts on one server apart when the copy comes back.
         val bare = seal == null && AccountLink.hasAccount(s)
         put("id", s.id); put("name", s.name); put("type", s.type.name)
         put("url", if (bare) AccountLink.withoutAccount(s.url) else s.url)
-        put("username", s.username.takeUnless { bare } ?: JSONObject.NULL)
-        if (bare) BackupAccounts.markOf(s)?.let { put("loginMark", it) }
+        put("username", s.username ?: JSONObject.NULL)
         val openGuide = s.epgUrl?.let { AccountLink.strip(it, s.username, s.password) }.takeIf { bare }
         if (openGuide != null) put("epgUrlOpen", openGuide)
         // Password: encrypted object when a passphrase was given, otherwise omitted (never plaintext).
@@ -1804,27 +1803,17 @@ private fun normalizeMacForMatch(mac: String?): String =
  * either side: a backup written WITHOUT a passphrase omits the MAC entirely (it is a secret), and
  * such a restore has to keep merging onto the existing playlist rather than duplicating it.
  *
- * The login is left out of such a file too. [loginMark] is what it says of the login: the same server with
- * the same mark is the same playlist. A row restored without its login has only its server and name.
+ * An account written into the server's address is left out of such a file as well, so the bare address counts too.
  */
-internal fun matchSourceForRestore(
-    candidates: List<SourceEntity>,
-    incoming: SourceEntity,
-    loginMark: String? = null,
-): SourceEntity? {
+internal fun matchSourceForRestore(candidates: List<SourceEntity>, incoming: SourceEntity): SourceEntity? {
     val key = sourceMatchKey(incoming.type.name, incoming.url, incoming.username, incoming.mac)
     candidates.firstOrNull { sourceMatchKey(it.type.name, it.url, it.username, it.mac) == key }?.let { return it }
-    if (AccountLink.hasAccount(incoming)) {
-        val here = candidates.filter {
-            it.type == incoming.type && AccountLink.bareServer(it.url).equals(AccountLink.bareServer(incoming.url), ignoreCase = true)
-        }
-        if (loginMark != null) here.firstOrNull { BackupAccounts.markOf(it) == loginMark }?.let { return it }
-        if (loginMark != null || !incoming.username.isNullOrBlank()) {
-            here.firstOrNull { it.username.isNullOrBlank() && it.password.isNullOrBlank() && it.mac.isNullOrBlank() && it.name == incoming.name }
-                ?.let { return it }
-        }
+    if (incoming.type == SourceType.XTREAM) {
+        candidates.firstOrNull {
+            it.type == incoming.type && it.username == incoming.username && AccountLink.withoutAccount(it.url) == incoming.url
+        }?.let { return it }
     }
-    if (incoming.type != SourceType.STALKER || loginMark != null) return null
+    if (incoming.type != SourceType.STALKER) return null
     val portalKey = sourceMatchKey(incoming.type.name, incoming.url, incoming.username)
     return candidates.firstOrNull {
         (incoming.mac.isNullOrBlank() || it.mac.isNullOrBlank()) &&

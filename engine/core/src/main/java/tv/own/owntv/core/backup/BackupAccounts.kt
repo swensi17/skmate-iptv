@@ -1,6 +1,5 @@
 package tv.own.owntv.core.backup
 
-import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
 import tv.own.owntv.core.database.entity.SourceEntity
@@ -10,8 +9,8 @@ import tv.own.owntv.core.epg.EpgSourceJson
 import tv.own.owntv.core.epg.WaitingGuide
 
 /**
- * Keeps the logins and passwords of the device's playlists out of a backup without a password, wherever in it they
- * stand: providers put them into the address of everything they serve. The link of an M3U playlist and a guide's own
+ * Keeps the passwords of the device's playlists out of a backup without a password, wherever in it they stand:
+ * providers put them, the login beside them, into the address of everything they serve. The link of an M3U playlist and a guide's own
  * link stay, there is nothing to restore without them, and the screen says so.
  */
 internal class BackupAccounts(private val sources: List<SourceEntity>) {
@@ -54,7 +53,7 @@ internal class BackupAccounts(private val sources: List<SourceEntity>) {
     private fun cleanSettings(settings: JSONObject): JSONObject = JSONObject().apply {
         settings.keys().forEach { key ->
             val value = settings.get(key)
-            val secret = key == PROXY_USER || (key == PROXY_HOST && '@' in value.toString()) ||
+            val secret = (key == PROXY_HOST && '@' in value.toString()) ||
                 (value is String && SECRET_LINK.containsMatchIn(value))
             if (!secret) put(key, value)
         }
@@ -70,7 +69,6 @@ internal class BackupAccounts(private val sources: List<SourceEntity>) {
     }
 
     companion object {
-        private const val PROXY_USER = "proxy_user"
         private const val PROXY_HOST = "proxy_host"
         private val LINKS = setOf("url", "epgUrl", "epgUrlOpen")
 
@@ -88,15 +86,6 @@ internal class BackupAccounts(private val sources: List<SourceEntity>) {
             }
             val before = Regex("://([^/?#@:]+):([^/?#@]+)@").find(url)?.groupValues
             return Account(parameter("username", "user", "login") ?: before?.get(1), parameter("password", "pass") ?: before?.get(2))
-        }
-
-        /**
-         * Four hex signs of the account's hash: enough to tell two accounts on one server apart when a copy comes back,
-         * and too few to find the login by.
-         */
-        fun markOf(source: SourceEntity): String? = source.username?.takeIf { it.isNotBlank() }?.let { login ->
-            val text = "${AccountLink.bareServer(source.url).lowercase()}|$login"
-            MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).take(2).joinToString("") { "%02x".format(it) }
         }
     }
 }

@@ -103,10 +103,9 @@ class ImportFinalizer(
      * first guide; the shared guides still apply to it.
      */
     suspend fun attachGuides(source: SourceEntity) {
-        // From a backup without a password: its guides are attached once it has its login.
-        if (source.type == tv.own.owntv.core.model.SourceType.XTREAM && source.username.isNullOrBlank()) return
+        if (source.type == tv.own.owntv.core.model.SourceType.XTREAM && waitsForPassword(source)) return
         runCatching {
-            giveAccount(source)
+            if (!waitsForPassword(source)) giveAccount(source)
             val isStalker = source.type == tv.own.owntv.core.model.SourceType.STALKER
             val own = tv.own.owntv.core.epg.PlaylistGuides.ownGuides(source)
             val wanted = guideDefaults().forPlaylist(source.name, if (isStalker) null else source.url, own)
@@ -124,9 +123,12 @@ class ImportFinalizer(
         }.onFailure { Log.w(TAG, "Unable to attach guides for sourceId=${source.id}", it) }
     }
 
+    /** From a backup without a password and not synced since: an address made now would have no password in it. */
+    private fun waitsForPassword(source: SourceEntity): Boolean =
+        source.password.isNullOrBlank() && source.lastSyncAt == null
+
     /** The guides that waited for this playlist's account ([tv.own.owntv.core.epg.WaitingGuide]) get it and are downloaded. */
     private suspend fun giveAccount(source: SourceEntity) {
-        if (source.password.isNullOrBlank()) return
         epgSourceStore.giveAccount(source.id, source.username, source.password).forEach { guide ->
             epgSyncScheduler.enqueueSync(guide, reason = "auto_guide", policy = androidx.work.ExistingWorkPolicy.REPLACE)
         }

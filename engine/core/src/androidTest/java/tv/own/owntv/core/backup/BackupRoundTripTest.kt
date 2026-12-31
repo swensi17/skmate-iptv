@@ -116,7 +116,7 @@ class BackupRoundTripTest {
         wipe()
         manager.import(File(path)).getOrThrow()
         val source = db.sourceDao().getAllOnce().single()
-        assertTrue("nor is the login", source.username.isNullOrEmpty())
+        assertEquals("user1", source.username)
         assertTrue("without a passphrase the password is not carried", source.password.isNullOrEmpty())
         assertNotNull(db.profileDao().getAllOnce().singleOrNull())
     }

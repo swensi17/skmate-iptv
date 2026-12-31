@@ -841,7 +841,7 @@
     <string name="settings_backup_device_settings">Impostazioni hardware dell’altro dispositivo</string>
     <string name="settings_backup_device_settings_desc">Motore del lettore, decodifica hardware, frequenza dei fotogrammi, HDR e audio surround. Ripristinale solo se i due dispositivi hanno lo stesso hardware.</string>
     <string name="settings_backup_saved_to">Salvato in <xliff:g id="path">%1$s</xliff:g>.</string>
-    <string name="settings_backup_saved_to_without_passwords">Salvato in <xliff:g id="path">%1$s</xliff:g>. Login, password e PIN non sono inclusi; i link delle playlist sì.</string>
+    <string name="settings_backup_saved_to_without_passwords">Salvato in <xliff:g id="path">%1$s</xliff:g>. Password e PIN non sono inclusi; i link delle playlist sì.</string>
     <plurals name="settings_backup_restored">
         <item quantity="one"><xliff:g id="items">%1$d</xliff:g> elemento ripristinato.</item>
         <item quantity="many"><xliff:g id="items">%1$d</xliff:g> elementi ripristinati.</item>
