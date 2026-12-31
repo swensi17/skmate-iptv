@@ -96,8 +96,6 @@ internal fun MobileChannelRow(
         feel(if (lit) MobileHaptics.DONE else MobileHaptics.OFF)
         onFavourite()
     }
-    // Large type leaves half a name on one line.
-    val nameLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1
     Row(
         // The light of a touch and the ground of the one watched have round corners of their own: nothing is cut.
         modifier.fillMaxWidth().heightIn(min = ChannelRowHeight)
@@ -111,30 +109,38 @@ internal fun MobileChannelRow(
             if (taps > 0) FavouriteBurst(taps, lit, Modifier.matchParentSize().clip(RoundedCornerShape(4.dp)))
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            val name: @Composable (Modifier) -> Unit = { place ->
-                Text(
-                    channelTitle(channel, state.number, state.playing), place, style = MobileType.Row, maxLines = nameLines, overflow = TextOverflow.Ellipsis,
-                    color = if (state.playing) accent else StageColors.Text,
-                )
-            }
-            // Most channels have no mark beside the name, and need no line made for one.
-            val wasFavourite = remember { mutableStateOf(state.favourite) }
-            if (state.favourite || channel.catchup || state.recording) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    name(Modifier.weight(1f, fill = false))
-                    if (state.favourite) FavouriteMark(wasFavourite, Modifier.padding(start = 6.dp))
-                    if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, Modifier.padding(start = 6.dp).size(14.dp))
-                    if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
-                }
-            } else {
-                name(Modifier)
-            }
-            if (!state.favourite && wasFavourite.value) SideEffect { wasFavourite.value = false }
+            ChannelName(channel, state, accent)
             if (state.now != null && ListPrefs.programme) NowLine(state.now, state.nowMs, state.playing, state.playlist) else state.playlist?.let { PlaylistName(it) }
         }
         MobileRowButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, StageColors.Muted)
     }
 }
+
+/** The name and its marks. Most channels have none, and need no line made for them. */
+@Composable
+private fun ChannelName(channel: ChannelEntity, state: ChannelRowState, accent: Color) {
+    val wasFavourite = remember { mutableStateOf(state.favourite) }
+    if (!state.favourite && wasFavourite.value) SideEffect { wasFavourite.value = false }
+    if (!state.favourite && !channel.catchup && !state.recording) {
+        NameText(channel, state, accent)
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        NameText(channel, state, accent, Modifier.weight(1f, fill = false))
+        val place = Modifier.padding(start = 6.dp)
+        if (state.favourite) FavouriteMark(wasFavourite, place)
+        if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, place.size(14.dp))
+        if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, place.size(14.dp), filled = true)
+    }
+}
+
+@Composable
+private fun NameText(channel: ChannelEntity, state: ChannelRowState, accent: Color, modifier: Modifier = Modifier) = Text(
+    channelTitle(channel, state.number, state.playing), modifier, style = MobileType.Row, overflow = TextOverflow.Ellipsis,
+    // Large type leaves half a name on one line.
+    maxLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1,
+    color = if (state.playing) accent else StageColors.Text,
+)
 
 /** The number stands back, the name is what is looked for. */
 @Composable

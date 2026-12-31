@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import org.junit.Assert.assertEquals
@@ -33,6 +34,16 @@ class WaitWordsTest {
     private fun show(isLive: Boolean) {
         screen.mainClock.autoAdvance = false
         screen.setContent { if (isWaited) WaitWords(isOffline, isLive, { comes }) }
+        screen.mainClock.advanceTimeByFrame()
+    }
+
+    /** The clock of the test stands still: the change is told to the screen first, and then the frame is drawn. */
+    private fun waits(isOn: Boolean) {
+        screen.runOnIdle {
+            isWaited = isOn
+            Snapshot.sendApplyNotifications()
+        }
+        screen.mainClock.advanceTimeByFrame()
         screen.mainClock.advanceTimeByFrame()
     }
 
@@ -65,13 +76,13 @@ class WaitWordsTest {
         show(isLive = true)
         screen.mainClock.advanceTimeBy(11_000)
         assertEquals(1, count(R.string.player_error_title_signal))
-        screen.runOnIdle { isWaited = false }
-        screen.mainClock.advanceTimeByFrame()
-        screen.mainClock.advanceTimeByFrame()
+        waits(false)
         assertEquals(0, count(R.string.player_error_title_signal))
-        screen.runOnIdle { isWaited = true }
+        waits(true)
         screen.mainClock.advanceTimeBy(5_000)
         assertEquals(0, count(R.string.player_error_title_signal))
+        screen.mainClock.advanceTimeBy(6_000)
+        assertEquals(1, count(R.string.player_error_title_signal))
     }
 
     @Test

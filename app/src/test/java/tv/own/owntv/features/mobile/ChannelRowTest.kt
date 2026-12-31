@@ -28,7 +28,7 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.mobile.live.ChannelRowState
 import tv.own.owntv.features.mobile.live.MobileChannelRow
 
-/** A channel's row with and without what may stand beside its name: made of less when there is nothing, and doing the same. */
+/** A channel's row, with marks beside the name and without: it is made of less then, and does the same. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34], qualifiers = "w400dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -36,9 +36,14 @@ class ChannelRowTest {
     @get:Rule
     val screen = createAndroidComposeRule<ComponentActivity>()
 
-    private var channel by mutableStateOf(ChannelEntity(id = 1, sourceId = 1, name = "News", streamUrl = "http://tv.invalid/1.ts"))
+    private var channel by mutableStateOf(
+        ChannelEntity(id = 1, sourceId = 1, name = "News", streamUrl = "http://tv.invalid/1.ts"),
+    )
     private var state by mutableStateOf(
-        ChannelRowState(XtEpgEntry("Morning", null, 0L, 100L), 50L, playing = false, favourite = false, recording = false, number = false),
+        ChannelRowState(
+            XtEpgEntry("Morning", null, 0L, 100L), 50L,
+            playing = false, favourite = false, recording = false, number = false,
+        ),
     )
     private var opened = 0
     private var menus = 0
@@ -48,7 +53,8 @@ class ChannelRowTest {
         screen.waitForIdle()
     }
 
-    private fun place(text: String) = screen.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+    private fun place(text: String) =
+        screen.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
 
     @Test
     fun `marks come and go beside the name, which stays where it was`() {
