@@ -87,7 +87,7 @@ object TimeshiftServer {
                     "Cache-Control: no-cache\r\nConnection: close\r\n\r\n"
                 out.write(header.toByteArray(Charsets.ISO_8859_1))
                 if (parts[0] == HEAD_METHOD) return
-                session.open(from).use { input ->
+                session.openSteady(from).use { input ->
                     val buffer = ByteArray(COPY_BYTES)
                     while (true) {
                         val n = input.read(buffer)

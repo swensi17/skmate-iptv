@@ -37,6 +37,8 @@ class LiveTuneControllerTimeshiftTest {
     @Volatile private var open = true
     /** An outage: the provider drops every connection at once, so a copy spends its reconnect budget. */
     @Volatile private var outage = false
+    /** Sent at once in place of empty packets: television long enough for several pieces. */
+    @Volatile private var television: ByteArray? = null
     private val dir = Files.createTempDirectory("ts-controller").toFile()
     private val manager = TimeshiftManager(OkHttpClient(), { dir })
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -54,8 +56,9 @@ class LiveTuneControllerTimeshiftTest {
                             val out = it.getOutputStream()
                             out.write("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n".toByteArray())
                             while (open && !outage) {
-                                out.write(nullPacket)
+                                out.write(television ?: nullPacket)
                                 out.flush()
+                                if (television != null) while (open && !outage) Thread.sleep(20)
                                 Thread.sleep(1)
                             }
                         }
@@ -81,6 +84,8 @@ class LiveTuneControllerTimeshiftTest {
         override var exoFailed = false
         override var mpvHasStream = false
         var exoWatch: CompletableDeferred<String?>? = null
+        var passJoint: () -> Boolean = { false }
+        override fun onJoint(pass: () -> Boolean) { passJoint = pass }
 
         override fun exoPlay(url: String, muted: Boolean, request: LiveRequest) { exoUrl = url; log += "exo:$url" }
         override fun exoSetMuted(muted: Boolean) { log += if (muted) "exo-mute" else "exo-unmute" }
@@ -164,6 +169,39 @@ class LiveTuneControllerTimeshiftTest {
         awaitLog(engines) { log -> log.any { it.startsWith("exo:") } }
         assertEquals("exo:${channel(2).streamUrl}", engines.log.first { it.startsWith("exo:") })
         assertNull(c.localTimeshift.value)
+    }
+
+    @Test
+    fun `a player standing at a joint of the copy is given the piece after it`() = runBlocking {
+        television = keyPictures(20)
+        val engines = Engines()
+        val c = LiveTuneController(scope, engines, Host())
+        c.tune(channel(20))
+        awaitLog(engines) { log -> log.any { it.startsWith("exo:") } }
+        val session = c.localTimeshift.value!!.session
+        repeat(100) { if ((session.livePieceIndex() ?: 0) >= 5) return@repeat; delay(20) }
+        c.seekTimeshift(session.wallStartOf(2))
+        assertTrue(engines.exoUrl!!, engines.exoUrl!!.contains("/2."))
+        session.open(2).use {
+            assertTrue(engines.passJoint())
+            assertTrue(engines.exoUrl!!, engines.exoUrl!!.contains("/3."))
+        }
+        // Nothing is saved past the newest piece yet: the player waits as it is.
+        val newest = session.livePieceIndex()!!
+        session.open(newest).use { assertFalse(engines.passJoint()) }
+    }
+
+    /** Tables, then a key picture for each of [seconds], with the clock in it. */
+    private fun keyPictures(seconds: Int): ByteArray {
+        fun packet(pid: Int, vararg body: Int) = ByteArray(188) { 0xFF.toByte() }.also { p ->
+            (listOf(0x47, 0x40 or (pid shr 8), pid and 0xFF) + body.toList()).forEachIndexed { i, v -> p[i] = v.toByte() }
+        }
+        val pat = packet(0, 0x10, 0, 0, 0xB0, 13, 0, 1, 0xC1, 0, 0, 0, 1, 0xE1, 0, 0, 0, 0, 0)
+        val pmt = packet(0x100, 0x10, 0, 2, 0xB0, 18, 0, 1, 0xC1, 0, 0, 0xE1, 1, 0xF0, 0, 0x1B, 0xE1, 1, 0xF0, 0, 0, 0, 0, 0)
+        return (0 until seconds).fold(pat + pmt) { all, s ->
+            val t = s * 90_000
+            all + packet(0x101, 0x30, 7, 0x50, 0, t shr 17, t shr 9 and 0xFF, t shr 1 and 0xFF, t and 1 shl 7, 0, 0, 0, 1, 0xE0)
+        }
     }
 
     @Test

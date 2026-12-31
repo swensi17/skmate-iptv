@@ -90,6 +90,9 @@ interface LiveEngines {
     /** The Stalker re-resolve hook, installed on both engines, or cleared with null. */
     fun setReconnectProvider(provider: ReconnectUrlProvider?)
 
+    /** See [LivePreviewEngine.passJoint]. */
+    fun onJoint(pass: () -> Boolean) = Unit
+
     /** See [LivePreviewEngine.resumeAtMoment]. */
     fun onResume(resume: (played: Boolean) -> Boolean) {}
 
@@ -187,6 +190,7 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
     }
 
     override fun onResume(resume: (played: Boolean) -> Boolean) { exo.resumeAtMoment = resume }
+    override fun onJoint(pass: () -> Boolean) { exo.passJoint = pass }
     override fun onMpvReturn(retune: () -> Unit) { mpv.retuneLive = retune }
     override val offScreen: Boolean get() = exo.offScreen.value
     override suspend fun awaitOnScreen() { exo.offScreen.first { !it } }
