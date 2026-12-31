@@ -2,6 +2,7 @@ import { clipTitle } from "./clipTitle";
 import type { Episode, Movie, Show } from "@skmate/core";
 import { useEffect, useState } from "preact/hooks";
 import { FILMS, isFilmId } from "./films";
+import { during } from "../platform/smooth";
 import { askedTitles, plainName } from "./filmFacts";
 import { isAdultCategory } from "@skmate/core";
 import type { VodSource } from "./library";
@@ -115,7 +116,7 @@ let mark = "", news: Promise<KinoHall | null> | null = null;
 const keep = (v: string, text: string): void => { try { localStorage.setItem(KEPT, JSON.stringify({ v, text })); } catch { /* no room: asked at the next start */ } };
 /** The hall's own list: the kept one at once, the server's when there is none. What changed since comes by [kinoNews]. */
 export function kinoHall(ask: (url: string) => Promise<string> = asked): Promise<KinoHall> {
-  kept ??= (async () => {
+  if (!kept) kept = during("download", (async () => {
     try {
       const had = JSON.parse(localStorage.getItem(KEPT) ?? "null") as { v?: string; text: string } | null;
       if (had) { const hall = read(had.text); mark = had.v ?? ""; return hall; }
@@ -123,12 +124,12 @@ export function kinoHall(ask: (url: string) => Promise<string> = asked): Promise
     const text = await ask(ADDRESS), hall = read(text);
     keep("", text);
     return hall;
-  })().catch((e: unknown) => { kept = null; throw e; });
+  })().catch((e: unknown) => { kept = null; throw e; }));
   return kept.then(shown);
 }
 /** Asks for the list's mark, a few bytes, and for the list only when that is another one. Null: nothing new. */
 export function kinoNews(ask: (url: string) => Promise<string> = asked): Promise<KinoHall | null> {
-  news ??= (async () => {
+  if (!news) news = during("download", (async () => {
     await kinoHall(ask).catch(() => null);
     const { v } = JSON.parse(await ask(`${SERVER}version`)) as { v?: string }, from = hallWay();
     if (!v || v === mark) return null;
@@ -139,7 +140,7 @@ export function kinoNews(ask: (url: string) => Promise<string> = asked): Promise
     kept = Promise.resolve(hall);
     keep(v, text);
     return shown(hall);
-  })().then((x) => { news = null; return x; }, (e: unknown) => { news = null; throw e; });
+  })().then((x) => { news = null; return x; }, (e: unknown) => { news = null; throw e; }));
   return news;
 }
 
@@ -267,7 +268,7 @@ const owned = new WeakMap<VodSource, Promise<KinoItem[]>>();
 export function ownFilms(source: VodSource): Promise<KinoItem[]> {
   const had = owned.get(source);
   if (had) return had;
-  const work = (async () => {
+  const work = during("download", (async () => {
     const names = (kind: "movie" | "series") => source.categories(kind).then((l) => new Map(l.map((c) => [c.id, c.name] as const)), () => new Map<string, string>());
     const [m, s, known, mc, sc] = await Promise.all([source.movies(null), source.shows(null), knownFilms(), names("movie"), names("series")]);
     const out: KinoItem[] = [];
@@ -279,7 +280,7 @@ export function ownFilms(source: VodSource): Promise<KinoItem[]> {
       if (Date.now() - from > 10) { await pause(); from = Date.now(); }
     }
     return out;
-  })().catch((e: unknown) => { owned.delete(source); throw e; });
+  })().catch((e: unknown) => { owned.delete(source); throw e; }));
   owned.set(source, work);
   return work;
 }

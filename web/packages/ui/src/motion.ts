@@ -1,7 +1,8 @@
 /**
  * Adaptive motion, the web counterpart of the Android MotionPrefs. The page's root says `data-motion="on"` or `"off"`,
  * and the style sheets need no more: "off" stops every transition and animation (tokens.css). It is off when the viewer
- * turned animations off, and, unless they asked for them always, once this device was seen dropping frames in them.
+ * turned animations off, and, unless they asked for them always, where this device was seen dropping frames in them (the
+ * app decides that, over several openings: platform/smooth.ts).
  */
 export type MotionSetting = "auto" | "on" | "off";
 
@@ -20,8 +21,6 @@ const STALL_MS = 100;
 const ASLEEP_MS = 1000;
 /** Shorter than this there are too few frames to tell. */
 const SHORTEST_MS = 80;
-/** So many animations out of the last ones were rough: they do not go smoothly here. One heavy moment (a guide being read) is not enough. */
-const ROUGH = 5, OF_LAST = 8;
 /** How long frames are listened to after a press. Everything that moves for it is over by then; an idle TV draws no frame for this. */
 const LISTEN_MS = 700;
 const PRESSES = ["keydown", "mousedown", "touchstart", "touchend"];
@@ -44,16 +43,16 @@ export function roughRun(frames: readonly number[], start: number, end: number):
 }
 
 /**
- * Looks at the frames of the page's own animations, told by their end, and calls [onSlow] once when [ROUGH] of the last
- * [OF_LAST] dropped some. What else is slow (the start, a list being read) is not held against them.
+ * Looks at the frames of the page's own animations, told by their end, and tells [onRun] of each whether it dropped some.
+ * What else is slow is not held against them: the work of the press itself, a list being read with nothing moving.
  */
 export function watchFrames(
-  onSlow: () => void,
+  onRun: (rough: boolean) => void,
   raf: (cb: (t: number) => void) => number = requestAnimationFrame,
   page: Pick<EventTarget, "addEventListener" | "removeEventListener"> = document,
   now: () => number = () => performance.now(),
 ): () => void {
-  let frames: number[] = [], ended: Array<{ start: number; end: number }> = [], last: boolean[] = [];
+  let frames: number[] = [], ended: Array<{ start: number; end: number }> = [];
   let judged = 0, until = 0, running = false, stopped = false;
   const stop = () => {
     stopped = true;
@@ -66,16 +65,14 @@ export function watchFrames(
       const rough = roughRun(frames, start, end);
       if (rough === null) continue;
       judged = end;
-      last = [...last, rough].slice(-OF_LAST);
+      onRun(rough);
     }
     ended = [];
-    if (last.filter(Boolean).length >= ROUGH) { stop(); onSlow(); }
   };
   const tick = (t: number) => {
     if (stopped) return;
     frames.push(t);
     if (ended.length > 0) judge();
-    if (stopped) return;
     if (t > until) { running = false; frames = []; return; }
     raf(tick);
   };

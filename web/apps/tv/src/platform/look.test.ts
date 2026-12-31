@@ -5,7 +5,7 @@ import { setLanguage, t } from "../i18n";
 import { testDocument } from "../testDom";
 import { buildRows, GROUP_ITEMS, type RowsCtx } from "../views/SettingsRows";
 import { applyDeviceLook, channelStopsUnder, chosenLook, isLite, LOOK_KEY, pickLook, weakDevice } from "./look";
-import { rememberRough, ROUGH_KEY } from "./smooth";
+import { openMotion, ROUGH_KEY } from "./smooth";
 
 const PC = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 const LG4 = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/53.0.2785.34 Safari/537.36 WebAppManager";
@@ -76,7 +76,7 @@ describe("the look", () => {
   it("stays on this device: no copy of the settings carries it", () => {
     kept.set("skmate.settings.v1", "{}");
     pickLook("light");
-    rememberRough(LG4); // nor what the animations cost here: a strong TV with the same engine would start without them
+    openMotion(1, "1"); expect(kept.has(ROUGH_KEY)).toBe(true); // nor what the animations cost here: a strong TV with the same engine would start without them
     expect(Object.keys(buildBackup(localStorage).items)).toEqual(["skmate.settings.v1"]);
     const foreign = JSON.stringify({ app: "skmate-web", version: 1, at: 1, items: { [LOOK_KEY]: "light", [ROUGH_KEY]: "Chrome/53", "skmate.settings.v1": "{}" } });
     expect(Object.keys(parseBackup(foreign)!.items)).toEqual(["skmate.settings.v1"]);
