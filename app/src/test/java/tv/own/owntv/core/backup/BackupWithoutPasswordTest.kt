@@ -158,6 +158,22 @@ class BackupWithoutPasswordTest {
         assertNoPassword(BackupContainer.open(export()).json, password)
     }
 
+    /** The playlist is deleted, a guide removed from it and a channel's logo stay on the device. */
+    @Test
+    fun `what a deleted playlist left behind says no password`() = runBlocking {
+        val server = "http://gone.example:8080"
+        val account = "${encoded(LOGIN)}/${encoded(PASSWORD)}"
+        guides.remove(guides.add("Removed", guideOf(server)).id)
+        guides.remove(guides.add("Own", "http://guide.example/removed.xml").id)
+        customize.setItemLogo(HOME, MediaType.LIVE, "9:5", "$server/live/$account/5.png")
+        customize.setItemLogo(HOME, MediaType.LIVE, "9:6", "http://$LOGIN:$PASSWORD@gone.example/6.png")
+        customize.setItemLogo(HOME, MediaType.LIVE, "9:7", "http://logo.example/7.png")
+
+        val file = BackupContainer.open(export()).json
+        assertNoPassword(file)
+        assertTrue(file, "removed.xml" in file && "7.png" in file)
+    }
+
     @Test
     fun `an account written into the server's address is nowhere in the file`() = runBlocking {
         add(panel(1, "http://$LOGIN:$PASSWORD@c.example:80/?username=$LOGIN&password=$PASSWORD"))

@@ -19,7 +19,11 @@ object AccountLink {
     private val PART = Regex("[^/\\\\?&=#@:,;\\s\"'<>]+")
 
     /** A server address names its account before the host or in the query, never in the path. */
-    private val BEFORE_HOST = Regex("(?<=://)[^/?#]*@")
+    private val BEFORE_HOST = Regex("(?<=:(?:\\\\?/){2})[^/?#]*@")
+
+    /** The two ways a panel writes an account into what it serves; `\/` stands for `/` in JSON kept inside JSON. */
+    private val NAMED = Regex("(?i)(?<=[?&])(user(?:name)?|login|pass(?:word)?)=[^&#\\\\\\s]*")
+    private val IN_PATH = Regex("(?i)(/(?:live|movie|series|timeshift)\\\\?/)[^/\\\\?#]+(\\\\?/)[^/\\\\?#]+(?=\\\\?/\\d)")
 
     /** Whether [url] still waits for its playlist's account. */
     fun isOpen(url: String): Boolean = LOGIN in url || PASSWORD in url
@@ -50,6 +54,16 @@ object AccountLink {
         // A password of a few signs can stand in any address by chance; with the login beside it, it is the account.
         val byChance = name != null && !hasName && secret.orEmpty().length < SHORT
         return out.takeIf { if (secret != null) hasSecret && !byChance else hasName }
+    }
+
+    /** [url] without any account, whoever's it is: a deleted playlist leaves addresses behind and no account to look for. */
+    fun hide(url: String): String {
+        val bare = BEFORE_HOST.replace(url, "$LOGIN:$PASSWORD@")
+        val named = NAMED.replace(bare) {
+            val name = it.groupValues[1]
+            name + "=" + if (name.startsWith("pass", ignoreCase = true)) PASSWORD else LOGIN
+        }
+        return IN_PATH.replace(named) { it.groupValues[1] + LOGIN + it.groupValues[2] + PASSWORD }
     }
 
     /** [url] with the account back in its place, or null while there is no login to put there. */

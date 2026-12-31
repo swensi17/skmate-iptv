@@ -31,6 +31,10 @@ internal class BackupAccounts(private val sources: List<SourceEntity>) {
         .sortedByDescending { AccountLink.bareServer(url).startsWith(AccountLink.bareServer(it.url), ignoreCase = true) }
         .firstNotNullOfOrNull { source -> AccountLink.strip(url, source.username, source.password)?.let { source to it } }
 
+    /** Whether [url] is opened by the account of a playlist that is no longer here. */
+    fun isLeftover(url: String): Boolean =
+        AccountLink.hide(url) != url && accounts.none { AccountLink.strip(url, it.login, it.secret) != null }
+
     /** The whole file without the accounts, the playlists' and the guides' own links apart. */
     fun clean(root: JSONObject): JSONObject = JSONObject().apply {
         root.keys().forEach { key ->
@@ -63,7 +67,9 @@ internal class BackupAccounts(private val sources: List<SourceEntity>) {
         is JSONObject -> JSONObject().apply { value.keys().forEach { put(cleaned(it) as String, cleaned(value.get(it))) } }
         is JSONArray -> JSONArray().also { out -> value.each { out.put(cleaned(it)) } }
         is String -> LINK.replace(value) { link ->
-            accounts.fold(link.value) { url, account -> AccountLink.strip(url, account.login, account.secret) ?: url }
+            AccountLink.hide(
+                accounts.fold(link.value) { url, account -> AccountLink.strip(url, account.login, account.secret) ?: url },
+            )
         }
         else -> value
     }
@@ -120,7 +126,8 @@ internal class BackupGuides(val open: List<EpgSource>, val ofPlaylists: JSONArra
             val links = removed.filter { url ->
                 val owner = WaitingGuide.playlistOf(url)?.let { it to WaitingGuide.urlOf(url) }
                     ?: accounts?.ownerOf(url)?.let { (s, stripped) -> s.id to stripped }
-                    ?: return@filter true
+                    // A guide removed from a deleted playlist has nothing to be kept away from any more.
+                    ?: return@filter accounts?.isLeftover(url) != true
                 if (owner.first in linked) own.put(JSONObject().put(PLAYLIST, owner.first).put(REMOVED, owner.second))
                 false
             }

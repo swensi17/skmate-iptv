@@ -28,6 +28,30 @@ class AccountLinkTest {
         thereAndBack("http://a.example/xmltv.php?username=same77&password=same77", "same77", "same77")
 
     @Test
+    fun `an account nobody knows is hidden and nothing else is`() {
+        fun assertHidden(expected: String, url: String) = assertEquals(expected, AccountLink.hide(url))
+        assertHidden(
+            "http://a.example/live/{login}/{password}/5.ts",
+            "http://a.example/live/who/secret/5.ts",
+        )
+        assertHidden(
+            "http:\\/\\/a.example\\/movie\\/{login}\\/{password}\\/5.png",
+            "http:\\/\\/a.example\\/movie\\/who\\/secret\\/5.png",
+        )
+        assertHidden(
+            "http:\\/\\/{login}:{password}@a.example\\/5.png",
+            "http:\\/\\/who:secret@a.example\\/5.png",
+        )
+        assertHidden(
+            "http://a.example/xmltv.php?username={login}&password={password}&old=1",
+            "http://a.example/xmltv.php?username=who&password=secret&old=1",
+        )
+        listOf("http://b.example/logos/live/news/5.png", "http://b.example/guide.xml?days=7", "http://b.example/a@2x.png").forEach {
+            assertHidden(it, it)
+        }
+    }
+
+    @Test
     fun `another address is left alone`() {
         assertNull(AccountLink.strip("http://b.example/guide.xml?page=1", "viewer", "1"))
         assertNull(AccountLink.strip("http://b.example/guide.xml", "viewer", "s3cret77"))
