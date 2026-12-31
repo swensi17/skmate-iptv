@@ -42,7 +42,7 @@ jobs:
     needs: [ plan, apk ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 30
     strategy: { fail-fast: false, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
     env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", ANDROID_AVD_HOME: /home/runner/avd, TV: "${{ matrix.run.name }}" }
     steps:

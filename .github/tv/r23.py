@@ -1566,7 +1566,9 @@ def tel30():
     F=hall(); w=[x.get('n') or x.get('t') or '' for x in F if x.get('s')=='world']; r=still_dump(); hit=next((n for n in r.iter('node') if any(x and label(n).split('|')[0].startswith(x) for x in w)),None); ok('a film to open',hit is not None)
     if hit is not None: tap(hit); time.sleep(5); snap('tk-page'); ok('watch',go('мотреть',None,wait=25)); d=moving30('tk-play'); ok('a classic plays on the phone',d>.004,d); key(4,wait=3); snap('tk-after')
     ok('alive',alive())
-def vid():
+def vid(): vid_(1)
+def vid2(): vid_(2)
+def vid_(half):
     # the light look, before and after: the same steps on both apks, the screen as it is, at its full size
     tag=os.environ.get('TV','x')
     def png(n): time.sleep(1.5); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); say('png',n)
@@ -1576,7 +1578,7 @@ def vid():
         for i in range(n): go()
         t=sh(f'dumpsys gfxinfo {P}'); say('FRAMES',tag,what,' '.join(re.sub(r'\s+',' ',x.strip())+';' for x in t.split('\n') if re.search(r'Total frames|Janky frames|50th|90th|95th|99th',x)))
     fresh(U+'rich.m3u'); time.sleep(30)
-    for th in ('DARK','LIGHT'):
+    for th in ('DARK','LIGHT') if half==1 else ():
         t=th.lower(); store('theme_mode',th); store('player_panel_columns',False); start(); key(20,20,wait=2); time.sleep(6); png(f'{t}-01-kanaly')
         key(21,wait=3); png(f'{t}-02-kategorii'); say('focus in the categories',focused()[:120])
         key(21,wait=3); png(f'{t}-03-kategorii-menu'); key(4,wait=3); png(f'{t}-04-menu-zakryto'); key(4,wait=3); png(f'{t}-05-spisok'); f=focused(); ok(f'{t}: back closed the menu, then the categories',bool(re.match(r'\d+ ',f)),f[:120])
@@ -1589,6 +1591,7 @@ def vid():
         for col in (False,True):
             c='3k' if col else '2k'; store('player_panel_columns',col); store('live_keys','OK=CHANNEL_LIST'); full(); key(23,wait=5); png(f'{t}-12-pleer-{c}'); key(21,wait=3); png(f'{t}-13-pleer-{c}-kategorii'); key(21,wait=3); png(f'{t}-14-pleer-{c}-menu'); key(4,wait=2); key(4,wait=2); ok(f'{t} {c}: alive',alive())
         store('live_keys',''); start(); key(20,20,wait=2); time.sleep(6); png(f'{t}-15-3k-kanaly'); key(21,wait=3); png(f'{t}-16-3k-kategorii'); key(20,20,wait=2.5); png(f'{t}-17-3k-kategorii-vniz'); key(4,wait=3); store('player_panel_columns',False)
+    if half==1: ok('no crash',not lost(),lost()); ok('alive',alive()); return
     # the picture larger, and three columns with it: the categories end where the list does
     store('theme_mode','DARK')
     for share in (65,75):
