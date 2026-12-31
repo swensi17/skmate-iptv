@@ -14,7 +14,7 @@ window.tizen={filesystem:{listStorages:function(ok){ok([{label:"usb1",type:"EXTE
 const L = await lab({ dist, N: 300, port: PORT, early, boot: 0, ua: "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36" });
 const until = async (e, what, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await L.ev(`!!(${e})`)) return; } catch {} await sleep(150); } await L.shot(`${tag}-net.jpg`); throw new Error(`не дождались: ${what}; окно: ${await L.ev("document.body.innerText.slice(0,600)")}`); };
 const by = (t) => `[].slice.call(document.querySelectorAll("[data-focus]")).filter(function(e){return e.innerText.indexOf(${JSON.stringify(t)})>=0})[0]`;
-const press = async (e, what) => { await until(e, what); await L.ev(`(${e}).focus(),(${e}).click(),0`); await sleep(500); };
+const press = async (e, what) => { await until(e, what); await sleep(400); await L.ev(`(${e}).focus(),0`); await L.key("Enter", 600); };
 const store = (k) => L.ev(`JSON.parse(localStorage.getItem(${JSON.stringify(k)})||"null")`);
 async function round(name, pass) {
   await until(`document.querySelector('[data-focus^="ch"]')||document.querySelectorAll("[data-focus]").length>5`, "список"); await sleep(1500);
@@ -34,7 +34,7 @@ const word = async (p) => { await until(`document.querySelector('input[type="pas
 async function wizard(name, pass) {
   await L.ev(`(function(){localStorage.clear();localStorage.setItem("skmate.playlists.v1",'{"list":[],"activeId":null}');localStorage.setItem("skmate.termsAccepted","99");localStorage.setItem("skmate.tgWelcome",String(Date.now()));setTimeout(function(){location.reload()},50);return 0})()`); await sleep(5000);
   const card = `document.querySelector('[data-focus="sw-card-restore"]')`;
-  for (let i = 0; i < 12 && !(await L.ev(`!!${card}`)); i++) { await L.ev(`(function(){var e=document.querySelector('[data-focus^="sw-design-"]')||document.querySelector('[data-focus="sw-next"]');if(e)e.click();return 0})()`); await sleep(900); }
+  for (let i = 0; i < 12 && !(await L.ev(`!!${card}`)); i++) { await L.ev(`(function(){var e=document.querySelector('[data-focus^="sw-design-"]')||document.querySelector('[data-focus="sw-next"]');if(e)e.focus();return 0})()`); await L.key("Enter", 900); }
   await press(card, "карточка Восстановить"); await press(by("usb1") + "||" + `document.querySelector('[data-focus="fx-0"]')`, "флешка"); await press(by(name), name);
   if (pass) { await word("не тот"); await L.shot(`${tag}-master-parol.jpg`); await word(pass); }
   await until(`JSON.parse(localStorage.getItem("skmate.playlists.v1")).list.length===1`, "плейлист после мастера"); await sleep(5000);

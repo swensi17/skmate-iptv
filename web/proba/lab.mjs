@@ -22,7 +22,7 @@ export async function lab({ dist, set = {}, seedExtra = "", N = 300, cpu = 6, po
   const root = path.resolve(dist), C = { "Access-Control-Allow-Origin": "*" }, n = { tmdb: 0, img: 0, logos: 0, live: [], gid: [], stamp: Date.now() - 864e5 }, pics = Array.from({ length: 24 }, (_, i) => png(i));
   const t0 = Math.floor(Date.now() / 36e5) * 36e5; let g = "<tv>";
   if (guide) { for (let i = 0; i < G; i++) g += `<channel id="c${i}"><display-name>${nameOf(i).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</display-name></channel>`; for (let i = 0; i < G; i++) for (let h = -6; h < 18; h++) g += `<programme start="${f(t0 + h * 36e5)}" stop="${f(t0 + (h + 1) * 36e5)}" channel="c${i}"><title>Передача ${i} о разном, выпуск ${h + 7}</title><desc>Описание ${i}</desc></programme>`; } g += "</tv>";
-  const srv = http.createServer((q, s) => { const p = decodeURIComponent(q.url.split("?")[0]);
+  const srv = http.createServer((q, s) => { const p = decodeURIComponent(q.url.split("?")[0]).replace(/^\/old\//, "/");
     if (p === "/pl.m3u") { s.writeHead(200, C); return s.end(`#EXTM3U url-tvg="http://127.0.0.1:${port}/g.xml"\n` + Array.from({ length: N }, (_, i) => `#EXTINF:-1 tvg-id="c${i}" tvg-logo="http://127.0.0.1:${port}/logo/${i}.png" group-title="Группа ${i % 30}"${i % 2 ? ' catchup="shift" tvg-rec="3"' : ""},${nameOf(i)}\nhttp://127.0.0.1:${port}/live/${i}`).join("\n")); }
     if (p.startsWith("/nk/")) { const F = `${KD}/${p.split("/").pop()}`, ok = fs.existsSync(F); s.writeHead(ok ? 200 : 404, { ...C, "Content-Type": "application/json" }); return s.end(ok ? fs.readFileSync(F) : ""); }
     if (p.startsWith("/im/")) return setTimeout(() => { s.writeHead(200, { ...C, "Content-Type": "image/png" }); s.end(sized(p)); }, 80);
