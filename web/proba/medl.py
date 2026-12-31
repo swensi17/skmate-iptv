@@ -1,4 +1,4 @@
-# Замедление вкладки: 1,2 мс работы и пауза; medl.py <часть пути> <во сколько раз>
+# Замедление вкладки: 3 мс работы и пауза; medl.py <часть пути> <во сколько раз>
 import os, signal, sys, time
 part, rate = sys.argv[1], float(sys.argv[2]); pids = []; seen = 0.0
 def stop(*a): raise SystemExit
@@ -17,7 +17,7 @@ def send(s):
         except OSError: pass
 try:
     while True:
-        if time.time() - seen > 1: pids = find(); seen = time.time()
+        if time.time() - seen > 0.3: pids = find(); seen = time.time()
         if not pids: time.sleep(0.05); continue
-        send(signal.SIGCONT); time.sleep(0.0012); send(signal.SIGSTOP); time.sleep(0.0012 * (rate - 1))
+        send(signal.SIGCONT); time.sleep(0.003); send(signal.SIGSTOP); time.sleep(0.003 * (rate - 1))
 finally: send(signal.SIGCONT)
