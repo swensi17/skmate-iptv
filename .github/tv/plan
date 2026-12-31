@@ -1,2 +1,2 @@
 refs=[{"name":"pokoy","sha":"151c4c972eb28118ebfce7fbf200d8ea9b581cbf"}]
-runs=[{"name":"dve","apk":"pokoy","part":"dve"},{"name":"sp-pokoy","apk":"pokoy","part":"spisok","cores":2,"mem":2048},{"name":"sp-znach","apk":"znach","from":"52901607830","part":"spisok","cores":2,"mem":2048}]
+runs=[{"name":"posle","apk":"pokoy","part":"vid"},{"name":"dve","apk":"pokoy","part":"dve"},{"name":"sp-pokoy","apk":"pokoy","part":"spisok","cores":2,"mem":2048},{"name":"sp-znach","apk":"znach","from":"52901607830","part":"spisok","cores":2,"mem":2048}]
