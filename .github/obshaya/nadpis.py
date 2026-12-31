@@ -29,7 +29,7 @@ def tongue(t):
     keep('shared_prefs/owntv_locale.xml',f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"ui_language\">{t}</string>\n</map>\n".encode())
 def tongues():
     def go(tag):
-        begin(); tap('Канал molchit',after=0,wait=15); end=time.time()+45
+        begin(); tap('Канал molchit',after=0,wait=15); end=time.time()+60
         while time.time()<end:
             w=words()
             if w: print(tag,w); break

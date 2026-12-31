@@ -3,10 +3,9 @@ import http.server as H, gzip, json, time, urllib.parse as Q, threading, select,
 f=lambda n: open(f'srv/{n}.ts','rb').read()
 DOLGO=f('dolgo'); RATE=len(DOLGO)/420; NUL=(b'\x47\x1f\xff\x10'+b'\xff'*184)
 W='dolgo'
-KAN={'skachok':[('a',30),('b',30),('c',30),('a',30),('b',30)],'nazad':[('a',30)]*5,'dorozhki':[('p1',30),('p2',30),('p3',30),('p4',30)],
+KAN={'molchit':[(W,20),(None,5000)],'rovno':[(W,400)],'skachok':[('a',30),('b',30),('c',30),('a',30),('b',30)],'nazad':[('a',30)]*5,'dorozhki':[('p1',30),('p2',30),('p3',30),('p4',30)],
  'smena':[('s1',30),('s2',30),('s3',30),('s4',30)],'pusto12':[(W,25),('pusto',12),(W,25),('pusto',12),(W,40)],'pusto60':[(W,25),('pusto',60),(W,60)],
- 'tish5':[(W,25),(None,5),(W,20),(None,5),(W,60)],'tish15':[(W,25),(None,15),(W,60)],'mig':[(W,25)]+[(None,8),('pusto',1.5)]*7+[(W,60)],
- 'molchit':[(W,20),(None,900)],'rovno':[(W,400)]}
+ 'tish5':[(W,25),(None,5),(W,20),(None,5),(W,60)],'tish15':[(W,25),(None,15),(W,60)],'mig':[(W,25)]+[(None,8),('pusto',1.5)]*7+[(W,60)]}
 CASH={x:f(x) for k in KAN.values() for x,_ in k if x and x not in ('pusto',W)}
 LOGO={'krasnyi':'l0','siniy':'l1','chern':'chern','bel':'bel','ramka':'ramka','dlin':'dlin','bityi':'net','medlenno':'l2','bez':None}
 VER=[1]
@@ -55,16 +54,16 @@ class S(H.BaseHTTPRequestHandler):
             if 'player_api' in p: return s.out(json.dumps(xt(Q.parse_qs(s.path.partition('?')[2])),ensure_ascii=False).encode(),'application/json')
             if p.endswith('.gz'): return s.out(gzip.compress(body),'application/octet-stream')
             if p.endswith('ce.m3u'): return s.out(gzip.compress(body),'audio/x-mpegurl',enc='gzip')
-            if k in('derzhit','beskonca'):
+            if k in('derzhit','beskonca','beskgz') or (k=='potomvis' and VER[0]==4):
                 # Список отдан, а соединение сервер не закрывает: с длиной и без неё.
                 s.protocol_version='HTTP/1.1'; s.close_connection=True
                 s.send_response(200); s.send_header('Content-Type','audio/x-mpegurl')
                 if k=='derzhit': s.send_header('Content-Length',str(len(body))); s.send_header('Connection','keep-alive')
-                s.end_headers(); s.wfile.write(body+(b'' if k=='derzhit' else b'\n')); s.wfile.flush(); t=time.time()
+                s.end_headers(); s.wfile.write(gzip.compress(body) if k=='beskgz' else body+(b'' if k=='derzhit' else b'\n')); s.wfile.flush(); t=time.time()
                 while time.time()-t<600 and not closed(s.connection): time.sleep(.2)
                 return say('соединение отпущено',k,f'через {time.time()-t:.0f} с')
             if k=='oshibka' or (k=='potom' and VER[0]==3): return s.out(b'<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body><h1>502 Bad Gateway</h1><p>nginx</p></body></html>','text/html')
-            if k=='potom': return s.out(body,'audio/x-mpegurl')
+            if k in('potom','potomvis'): return s.out(body,'audio/x-mpegurl')
             if p.endswith('list.m3u'): return s.out(body,'audio/x-mpegurl')
             return s.out(b'','text/plain',404)
         if k=='pl': return s.out('\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="Группа",Канал {c}\n{U}/live/{c}.ts' for c in KAN]).encode(),'audio/x-mpegurl')
