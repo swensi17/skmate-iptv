@@ -5214,6 +5214,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/setup/PlaylistNames.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/setup/PlaylistNames.kt	$wanted $it
 1	regex	core/src/main/java/tv/own/owntv/core/setup/PlaylistNames.kt	(\\.(m3u8?|txt|gz))+$
+1	technical	core/src/main/java/tv/own/owntv/core/setup/RestoredPlaylists.kt	restore
 1	empty	core/src/main/java/tv/own/owntv/core/setup/SetupText.kt	\0
 1	protocol	core/src/main/java/tv/own/owntv/core/setup/SetupText.kt	Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG250 stbapp ver: 2 rev: 250 Safari/533.3
 1	protocol	core/src/main/java/tv/own/owntv/core/setup/SetupText.kt	Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG254 stbapp ver: 2 rev: 250 Safari/533.3
@@ -5228,7 +5229,6 @@
 1	url	core/src/main/java/tv/own/owntv/core/setup/SourceImporter.kt	content://
 1	url	core/src/main/java/tv/own/owntv/core/setup/SourceImporter.kt	file://
 1	technical	core/src/main/java/tv/own/owntv/core/setup/SourceImporter.kt	fresh_add
-1	technical	core/src/main/java/tv/own/owntv/core/setup/SourceImporter.kt	restore
 1	log	core/src/main/java/tv/own/owntv/core/setup/SourceImporter.kt	the rest of the playlist failed sourceId=${source.id}
 6	technical	core/src/main/java/tv/own/owntv/core/sports/EspnParser.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/sports/EspnParser.kt	$id-$i
