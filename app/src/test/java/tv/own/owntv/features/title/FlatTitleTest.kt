@@ -1,6 +1,7 @@
 package tv.own.owntv.features.title
 
 import android.app.Application
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,10 +13,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
+import java.util.Collections
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -36,7 +43,7 @@ import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.veilOver
 
-/** The picture of a title: under one even veil, or a small one in the corner in the light look. */
+/** The picture of a title: going into the page at its edges, or a small one in the corner in the light look. */
 @OptIn(DelicateCoilApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34], qualifiers = "w960dp-h540dp-land-television-xhdpi")
@@ -66,36 +73,94 @@ class FlatTitleTest {
         screen.waitForIdle()
     }
 
-    private fun evenVeil(palette: StagePalette) {
-        open(palette) { TitleBackdrop("still", palette.page, Shade.Wide, Modifier.size(1260.mpx, 700.mpx)) }
-        val seen = veilOver(palette.page, palette.body, 0.72f).compositeOver(Picture)
+    private fun goesIntoThePage(palette: StagePalette, isRtl: Boolean = false) {
+        val shades = SoftShades()
+        open(palette) {
+            CompositionLocalProvider(
+                LocalSoftShades provides shades,
+                LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) { TitleBackdrop("still", palette.page, Shade.Film, Modifier.size(1260.mpx, 700.mpx)) }
+        }
+        val dense = veilOver(palette.page, palette.body, 0.72f).alpha
+        settle(shades, SoftShade(Shade.Film, palette.page, dense, isRtl))
+        fun across(x: Int) = if (isRtl) 1259 - x else x
         screen.drawn().run {
-            for (x in listOf(2, 600, 1257)) for (y in listOf(2, 350, 697)) isAt(x, y, seen, "one veil")
-            isAt(1262, 350, palette.page, "beside it")
-            isAt(600, 702, palette.page, "under it")
+            for (y in listOf(2, 350)) isAt(across(1), y, palette.page, "no line at its start")
+            for (x in listOf(100, 600, 1200)) isAt(across(x), 699, palette.page, "no line at its foot")
+            isAt(across(700), 200, palette.page.copy(alpha = dense).compositeOver(Picture), "under words")
+            isAt(across(1240), 200, palette.page.copy(alpha = 0.1f).compositeOver(Picture), "clear at its end")
         }
     }
 
-    @Test
-    fun `the veil is even in the dark theme`() = evenVeil(StagePalette.Dark)
+    /** What is painted off the main thread is on screen. */
+    private fun settle(shades: SoftShades, asked: SoftShade) {
+        screen.waitUntil(WAIT_MS) { shades.ready(asked) != null }
+        repeat(FRAMES) {
+            screen.mainClock.advanceTimeByFrame()
+            screen.waitForIdle()
+        }
+        screen.waitUntil(WAIT_MS) { screen.drawn().getPixel(1100, 200) != asked.page.toArgb() }
+    }
 
     @Test
-    fun `the veil is even in the light theme`() = evenVeil(StagePalette.Light)
+    fun `it goes into the dark page`() = goesIntoThePage(StagePalette.Dark)
 
     @Test
-    fun `the page of a film paints no picture of its own as it opens`() {
+    fun `it goes into the light page`() = goesIntoThePage(StagePalette.Light)
+
+    @Test
+    fun `it goes into the black page`() = goesIntoThePage(StagePalette.Oled)
+
+    @Test
+    fun `it is the other way round from right to left`() = goesIntoThePage(StagePalette.Dark, isRtl = true)
+
+    @Test
+    fun `the shade is painted once and never on the main thread`() {
+        val painted = Collections.synchronizedList(mutableListOf<Boolean>())
+        val shades = SoftShades { shade ->
+            painted += Looper.myLooper() == Looper.getMainLooper()
+            shade.paint()
+        }
         open(StagePalette.Dark) {
-            TitleBackdrop("still", StagePalette.Dark.page, Shade.Wide, Modifier.size(1260.mpx, 700.mpx))
+            CompositionLocalProvider(LocalSoftShades provides shades) {
+                repeat(FILMS) {
+                    TitleBackdrop("still $it", StagePalette.Dark.page, Shade.Film, Modifier.size(1260.mpx, 700.mpx))
+                }
+            }
         }
-        assertEquals("the still alone", 1, screen.picturesDrawn().size)
+        val dense = veilOver(StagePalette.Dark.page, StagePalette.Dark.body, 0.72f).alpha
+        val asked = SoftShade(Shade.Film, StagePalette.Dark.page, dense, isRtl = false)
+        settle(shades, asked)
+        assertTrue("$painted", painted.isNotEmpty() && painted.none { it })
+        val before = painted.size
+        runBlocking(Dispatchers.Default) { shades.of(asked) }
+        assertEquals("a ready one is taken", before, painted.size)
+        assertEquals("stills and one shade", 2, screen.picturesDrawn().size)
     }
 
     @Test
-    fun `the light look has a small clear picture in the corner`() {
+    fun `without a page it goes into whatever is under it`() {
+        val ground = Color(0xFF3060A0)
+        open(StagePalette.Dark) {
+            Box(Modifier.size(1260.mpx, 496.mpx).background(ground)) {
+                TitleBackdrop("still", null, Shade.Show, Modifier.size(1260.mpx, 496.mpx))
+            }
+        }
+        screen.drawn().run {
+            isAt(1, 250, ground, "no line at its start")
+            isAt(600, 495, ground, "no line at its foot")
+            isAt(1245, 262, ground.copy(alpha = 0.1f).compositeOver(Picture), "clear at its end")
+        }
+    }
+
+    @Test
+    fun `the light look has a small picture in the corner`() {
         open(StagePalette.Dark) { TitlePicture(TitleUi("Film", "poster", "still"), false, SmallPicture(WIDE.mpx)) }
         assertEquals(listOf<Any>("still"), asked)
+        screen.waitUntil(WAIT_MS) { screen.drawn().getPixel(1400, 276) != StagePalette.Dark.page.toArgb() }
         screen.drawn().run {
-            for (x in listOf(1000, 1300, 1625)) isAt(x, 276, Picture, "the picture")
+            isAt(993, 276, StagePalette.Dark.page, "no line on the side of the words")
+            for (x in listOf(1300, 1625)) isAt(x, 276, Picture, "the picture")
             for (x in listOf(980, 1640)) isAt(x, 276, StagePalette.Dark.page, "beside it")
             isAt(1300, 90, StagePalette.Dark.page, "over it")
             isAt(1300, 462, StagePalette.Dark.page, "under it")
@@ -136,5 +201,8 @@ class FlatTitleTest {
     private companion object {
         val Picture = Color(0xFFE0A030)
         const val WIDE = 1728
+        const val WAIT_MS = 10_000L
+        const val FRAMES = 3
+        const val FILMS = 3
     }
 }

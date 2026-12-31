@@ -20,6 +20,8 @@ import coil3.asImage
 import coil3.decode.DataSource
 import coil3.intercept.Interceptor
 import coil3.request.SuccessResult
+import coil3.request.transformations
+import coil3.size.Size
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertTrue
@@ -80,7 +82,10 @@ internal fun AndroidComposeTestRule<*, out ComponentActivity>.plainPictures(colo
     val picture = plain.apply { eraseColor(colour.toArgb()) }.asImage()
     val answer = Interceptor { chain ->
         onAsk(chain.request.data)
-        SuccessResult(picture, chain.request, DataSource.MEMORY)
+        val changed = chain.request.transformations.fold(null as Bitmap?) { made, next ->
+            next.transform(made ?: Bitmap.createScaledBitmap(plain, STILL_W, STILL_H, false), Size.ORIGINAL)
+        }
+        SuccessResult(changed?.asImage() ?: picture, chain.request, DataSource.MEMORY)
     }
     SingletonImageLoader.setUnsafe(
         ImageLoader.Builder(activity).coroutineContext(Dispatchers.Main.immediate).components { add(answer) }.build(),
@@ -88,5 +93,7 @@ internal fun AndroidComposeTestRule<*, out ComponentActivity>.plainPictures(colo
 }
 
 private const val PLAIN = 4
+private const val STILL_W = 640
+private const val STILL_H = 360
 private const val DENSITY = 1.8f
 private const val NEAR = 2

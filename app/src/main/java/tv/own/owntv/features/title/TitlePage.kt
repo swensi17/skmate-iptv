@@ -41,6 +41,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import kotlinx.coroutines.launch
 import tv.own.owntv.features.shell.TvBoxNav
@@ -192,9 +193,11 @@ private fun Head(ui: TitleUi, watched: Boolean, across: Dp, tall: Dp, small: Sma
         horizontalArrangement = Arrangement.spacedBy(across * GAP),
     ) {
         if (!ui.isClip && small == null) TitlePoster(ui.poster, series = false, poster)
-        val room = if (small == null) Modifier else Modifier.widthIn(max = small.words - across * EDGE)
+        // The words end where the picture gets clear, or before the small one.
+        val before = if (ui.isClip) 0.dp else poster + across * GAP
+        val room = (small?.words ?: (across * PAGE_WORDS_END - before)) - across * EDGE
         Column(Modifier.weight(1f).widthIn(max = 1160.mpx).heightIn(min = poster * POSTER_TALL), Arrangement.Bottom) {
-            Column(room) {
+            Column(Modifier.widthIn(max = room)) {
                 TitleOrigin(ui, Modifier.padding(bottom = 8.mpx))
                 TitleName(ui.title, NAME)
                 TitleLines(ui, Modifier.padding(top = 14.mpx, bottom = BUTTONS_UNDER.mpx), watched = watched)

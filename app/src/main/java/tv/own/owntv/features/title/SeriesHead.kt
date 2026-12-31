@@ -78,7 +78,7 @@ internal fun BoxScope.SeriesBackdrop(url: String?, screenW: Dp) {
     if (DevicePerf.lite) return
     val across = screenW * PICTURE_WIDTH
     TitleBackdrop(
-        url, page = null, Shade.Wide, Modifier.align(Alignment.TopEnd).size(across, min(across / PICTURE_RATIO, SEASONS.mpx)),
+        url, page = null, Shade.Show, Modifier.align(Alignment.TopEnd).size(across, min(across / PICTURE_RATIO, SEASONS.mpx)),
     )
 }
 

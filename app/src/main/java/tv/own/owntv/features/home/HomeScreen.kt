@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -92,6 +93,8 @@ import tv.own.owntv.features.kino.openTrailer
 import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.features.shell.components.MediaDetailsUi
 import tv.own.owntv.features.shell.components.posterAbout
+import tv.own.owntv.features.title.MeltedPicture
+import tv.own.owntv.features.title.Shade
 import tv.own.owntv.features.title.nameOver
 import tv.own.owntv.features.title.shownName
 import tv.own.owntv.features.title.shownYear
@@ -732,9 +735,9 @@ private fun trendingBackdrop(item: TrendingHomeItem): String? =
 private fun ratingText(rating: Double): String = String.format(Locale.getDefault(), "%.1f", rating)
 
 /**
- * The picture behind the hero, at the end of the page and as wide as 1500 of its 1920, under one even veil. It ends
- * over the first row; [folded], the rows go on over it, and the veil is dense enough for their quieter words. The light
- * look has none.
+ * The picture behind the hero, at the end of the page and as wide as 1500 of its 1920, going into the page at its start
+ * and its foot. [folded], the rows go on over it, and it is thin enough for their quieter words. The light look has
+ * none.
  */
 @Composable
 private fun TrendingBackdrop(item: TrendingHomeItem, folded: Boolean, modifier: Modifier = Modifier) {
@@ -743,13 +746,12 @@ private fun TrendingBackdrop(item: TrendingHomeItem, folded: Boolean, modifier: 
     BoxWithConstraints(modifier.fillMaxWidth(1500f / 1920f)) {
         val height = if (folded) maxWidth * (560f / 1500f) else minOf(maxWidth * (844f / 1500f), HeroHeight)
         Box(Modifier.fillMaxWidth().height(height)) {
-            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(heroVeil(folded)))
+            MeltedPicture(url, Shade.Wide, heroVeil(folded).alpha, maxWidth / height, focus = BiasAlignment(0f, 0f))
         }
     }
 }
 
-/** What lies over the picture behind the hero: thick enough for the words on it, see [pictureVeil]. */
+/** What the picture behind the hero is seen through: thick enough for the words on it, see [pictureVeil]. */
 @Composable
 private fun heroVeil(folded: Boolean): Color =
     pictureVeil(titlePageColor, if (folded) StageColors.Muted else StageColors.Body, LEAST_BACKDROP_VEIL)

@@ -2264,6 +2264,9 @@
 1	technical	app/src/main/java/tv/own/owntv/features/title/FilmMoreState.kt	cast
 1	technical	app/src/main/java/tv/own/owntv/features/title/FilmTrailer.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/title/FilmTrailer.kt	trailer
+1	compiler	app/src/main/java/tv/own/owntv/features/title/Melt.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/title/Melt.kt	LongParameterList
+1	technical	app/src/main/java/tv/own/owntv/features/title/Melt.kt	melt-${shade.shade}-${shade.dense}-${shade.isRtl}-$ratio-$across-$down
 1	technical	app/src/main/java/tv/own/owntv/features/title/MoreStrips.kt	$row|${if (this is LibraryTitle.Show) "s" else "f"}$id
 1	technical	app/src/main/java/tv/own/owntv/features/title/MoreStrips.kt	LongParameterList
 1	technical	app/src/main/java/tv/own/owntv/features/title/MoreStrips.kt	actor
@@ -2275,6 +2278,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/title/SeriesHead.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/title/SeriesHead.kt	MagicNumber
 1	compiler	app/src/main/java/tv/own/owntv/features/title/SeriesHead.kt	MaxLineLength
+1	compiler	app/src/main/java/tv/own/owntv/features/title/SoftShade.kt	MagicNumber
 1	compiler	app/src/main/java/tv/own/owntv/features/title/StillAhead.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/title/TitleBackdrop.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/title/TitleBackdrop.kt	LongParameterList

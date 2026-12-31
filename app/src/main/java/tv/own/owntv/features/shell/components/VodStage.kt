@@ -79,6 +79,8 @@ import tv.own.owntv.features.live.LiveCategoryEntry
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.features.title.MeltedPicture
+import tv.own.owntv.features.title.Shade
 import tv.own.owntv.features.title.titlePageColor
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -194,8 +196,8 @@ internal fun vodCount(series: Boolean, count: Int): String =
 private const val BACKDROP_SETTLE_MS = 260L
 
 /**
- * The picture behind the Cinematic hero, at the top end of the page: 1400 by 720 of the 1920, under one even veil, and
- * the next one at once in its place. The light look has none.
+ * The picture behind the Cinematic hero, at the top end of the page: 1400 by 720 of the 1920, going into the page at its
+ * start and its foot, and the next one at once in its place. The light look has none.
  */
 @Composable
 internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modifier = Modifier) {
@@ -214,11 +216,7 @@ internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modif
     // object-position 30% 40% (Movies) / 100% 40% (Series), as drawn.
     val focus = BiasAlignment(if (series) 1f else -0.4f, -0.2f)
     Box(modifier.fillMaxWidth(1400f / 1920f).aspectRatio(1400f / 720f)) {
-        AsyncImage(
-            model = settled, contentDescription = null, contentScale = ContentScale.Crop, alignment = focus,
-            modifier = Modifier.fillMaxSize(),
-        )
-        Box(Modifier.fillMaxSize().background(cinematicVeil()))
+        settled?.let { MeltedPicture(it, Shade.Wide, cinematicVeil().alpha, 1400f / 720f, focus = focus) }
     }
 }
 

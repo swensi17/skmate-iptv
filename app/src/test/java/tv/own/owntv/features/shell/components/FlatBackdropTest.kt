@@ -35,7 +35,7 @@ import tv.own.owntv.ui.theme.StagePalette
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.veilOver
 
-/** The picture behind the heads of Films and Series: one even veil over it, and none in the light look. */
+/** The picture behind the heads of Films and Series: going into the page at its edges, and none in the light look. */
 @OptIn(DelicateCoilApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34], qualifiers = "w960dp-h540dp-land-television-xhdpi")
@@ -78,20 +78,22 @@ class FlatBackdropTest {
     private fun evenIn(palette: StagePalette) {
         memory(gigabytes = 8)
         open(palette)
-        val seen = veilOver(palette.page, palette.body, 0.6f).compositeOver(Picture)
+        val seen = palette.page.copy(alpha = veilOver(palette.page, palette.body, 0.6f).alpha).compositeOver(Picture)
         screen.drawn().run {
             // 1260 by 648 at the top end corner.
-            for (x in listOf(472, 1000, 1725)) for (y in listOf(3, 320, 644)) isAt(x, y, seen, "one veil")
+            for (x in listOf(1000, 1725)) for (y in listOf(3, 320)) isAt(x, y, seen, "even under words")
+            isAt(469, 320, palette.page, "no line at its start")
+            isAt(1000, 647, palette.page, "no line at its foot")
             isAt(464, 320, palette.page, "beside it")
             isAt(1000, 652, palette.page, "under it")
         }
     }
 
     @Test
-    fun `dark is one even veil to the very edges`() = evenIn(StagePalette.Dark)
+    fun `it goes into the dark page`() = evenIn(StagePalette.Dark)
 
     @Test
-    fun `light is one even veil to the very edges`() = evenIn(StagePalette.Light)
+    fun `it goes into the light page`() = evenIn(StagePalette.Light)
 
     @Test
     fun `a weak TV is not asked to load it`() {

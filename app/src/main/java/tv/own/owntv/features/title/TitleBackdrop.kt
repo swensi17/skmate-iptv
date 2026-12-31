@@ -4,6 +4,7 @@ package tv.own.owntv.features.title
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,8 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -22,8 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.min
 import coil3.compose.AsyncImage
+import kotlin.math.ceil
 import tv.own.owntv.features.shell.components.VodPosterArt
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -31,21 +34,10 @@ import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.pictureVeil
 
-/** Whether words lie over a picture: then all of it is under one even veil. */
-internal enum class Shade {
-    /** The page of a TV, a tablet or a phone on its side. */
-    Wide,
-
-    /** The page of a phone upright. */
-    Tall,
-
-    /** The picture has a place of its own. */
-    None,
-}
-
 /**
- * The picture of a title, there at once and under an even veil of the [page] colour, or the page's own without one.
- * While [clip] runs the picture gives way to it, under the same veil.
+ * The picture of a title going into the [page], see [Shade], or into whatever is under it without one. The page over it
+ * is one small picture that is ready when the theme has been seen once: no layer and nothing worked out in a frame.
+ * While [clip] runs the picture gives way to it, under the same shade.
  */
 @Composable
 internal fun TitleBackdrop(
@@ -56,12 +48,22 @@ internal fun TitleBackdrop(
     clip: FilmTrailer? = null,
 ) {
     if (url.isNullOrBlank()) return
-    val veil = pictureVeil(page ?: titlePageColor, StageColors.Body, LEAST_VEIL)
+    if (page == null) {
+        val dense = pictureVeil(titlePageColor, StageColors.Body, LEAST_DENSE).alpha
+        BoxWithConstraints(modifier) { MeltedPicture(url, shade, dense, maxWidth / maxHeight) }
+        return
+    }
+    val over by rememberSoftShade(shade, page)
     Box(
         // A clip grown past its black bands stays within the picture.
         modifier.then(if (clip != null) Modifier.clipToBounds() else Modifier).drawWithContent {
-            drawContent()
-            if (shade != Shade.None) drawRect(veil)
+            val soft = over
+            if (soft == null) {
+                drawRect(page)
+            } else {
+                drawContent()
+                drawImage(soft, dstSize = IntSize(ceil(size.width).toInt(), ceil(size.height).toInt()))
+            }
         },
         contentAlignment = Alignment.Center,
     ) {
@@ -102,7 +104,7 @@ internal fun BoxScope.PageBehind(
 ) = if (small != null) {
     TitlePicture(ui, series = false, small, Modifier.goesWith(list), clip)
 } else {
-    BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, clip = clip)
+    BackdropBehind(ui.backdrop, page, list, across * PICTURE_WIDTH, Shade.Film, clip)
 }
 
 /** Up with the head of the page as it scrolls, and not drawn at all once the head is gone. */
@@ -113,8 +115,9 @@ private fun Modifier.goesWith(list: LazyListState) = graphicsLayer {
 }
 
 /**
- * The light look's picture: a small one in the top end corner, clear, with no words on it. A title without a picture
- * has its poster there, once it is known that no picture comes; one without a poster has nothing.
+ * The light look's picture: a small one in the top end corner with no words on it, its side to them going into the
+ * page. A title without a picture has its poster there, once it is known that no picture comes; one without a poster
+ * has nothing.
  */
 @Composable
 internal fun BoxScope.TitlePicture(
@@ -127,7 +130,9 @@ internal fun BoxScope.TitlePicture(
     val at = Modifier.align(Alignment.TopEnd).padding(top = place.edge, end = place.edge).then(modifier)
     val round = RoundedCornerShape(StageRadii.Poster)
     if (!ui.backdrop.isNullOrBlank()) {
-        TitleBackdrop(ui.backdrop, null, Shade.None, at.size(place.wide, place.wide / PICTURE_RATIO).clip(round), clip)
+        TitleBackdrop(
+            ui.backdrop, titlePageColor, Shade.Side, at.size(place.wide, place.wide / PICTURE_RATIO).clip(round), clip,
+        )
     } else if (!ui.waits && !ui.poster.isNullOrBlank()) {
         Box(at.size(place.poster, place.poster * POSTER_TALL).clip(round)) {
             VodPosterArt(ui.poster, if (series) OwnTVIcon.SERIES else OwnTVIcon.MOVIES)
@@ -153,8 +158,3 @@ internal class SmallPicture(across: Dp) {
         const val GAP = 48f
     }
 }
-
-private val FaceHigh = BiasAlignment(0f, -0.4f)
-
-/** The veil is no thinner than this, whatever the colours of the theme. */
-private const val LEAST_VEIL = 0.72f
