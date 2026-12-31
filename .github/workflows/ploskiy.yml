@@ -1,0 +1,59 @@
+name: Ploskiy
+on:
+  push:
+    branches: [ proverka-33-and-ploskiy ]
+permissions: { contents: read, actions: read }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: '4d7f55d268c0b5cb27e186a272427d101893a7a4', fetch-depth: 0 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - run: |
+          mkdir -p /tmp/o; G=app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt
+          make() { chmod +x gradlew; rm -rf app/build/outputs/apk; ./gradlew -q :app:assembleX86_64Debug -x verifyI18nLiterals; cp app/build/outputs/apk/x86_64/debug/*.apk /tmp/o/$1.apk; }
+          make posle
+          # Home is taken out of the menu on a TV; this build alone has it back, to be photographed
+          sed -i 's/TvBoxHiddenSections = setOf(MainSection.HOME)/TvBoxHiddenSections = emptySet<MainSection>()/' $G; make glav; git checkout -f -q ac7bce173ee9ebf79c9b4b9ee331532a498543bd; make do; ls -l /tmp/o
+      - uses: actions/upload-artifact@v7
+        with: { name: apk-vse, path: /tmp/o }
+  part:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tv: fon-posle, scen: fon, mem: 4096, cores: 4 }
+          - { tv: fon-2gb, scen: fon, mem: 2048, cores: 4 }
+          - { tv: krug-4, scen: profil, mem: 4096, cores: 2, order: do posle, rounds: 3, opens: 6 }
+          - { tv: krug-2, scen: profil, mem: 2048, cores: 2, order: do posle, rounds: 3, opens: 6 }
+          - { tv: stek-4, scen: profil, mem: 4096, cores: 2, order: do posle, rounds: 1, opens: 5, stacks: 1 }
+          - { tv: stek-2, scen: profil, mem: 2048, cores: 2, order: posle do, rounds: 1, opens: 5, stacks: 1 }
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
+      TV: ${{ matrix.tv }}
+      APK: posle
+      SCEN: ${{ matrix.scen }}
+      MEM: ${{ matrix.mem }}
+      CORES: ${{ matrix.cores }}
+      ORDER: ${{ matrix.order }}
+      ROUNDS: ${{ matrix.rounds }}
+      OPENS: ${{ matrix.opens }}
+      STACKS: ${{ matrix.stacks }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: apk-vse, path: apk }
+      - name: The TV
+        timeout-minutes: 28
+        run: |
+          sudo chmod 666 /dev/kvm; sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-pil python3-numpy python3-opencv python3-cryptography > /dev/null
+          bash .github/tv/serve.sh; bash .github/tv/part.sh
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: 'snimki-${{ matrix.tv }}', path: out }

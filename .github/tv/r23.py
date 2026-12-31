@@ -1766,29 +1766,35 @@ def profil():
         m=re.search(r'add device \d+: (\S+)',l); dev=m[1] if m else dev
         if re.search(r'\bKEY_ENTER\b',l) and re.search(r'KEY_BACK|KEY_ESC',sh('getevent -lp '+dev)) and not KEYS: KEYS.append(dev)
     say('keys go through',KEYS); still(True); sums={}
+    been={}
     def ready(apk):
-        adb('uninstall',P); say('install',apk,adb('install',f'apk/{apk}.apk')); sh(f'cmd package compile -m speed -f {P}'); fresh(U+'rich.m3u'); time.sleep(40); say('RAM',sh('grep MemTotal /proc/meminfo'))
+        # all of them are signed with one key: the films and the settings stay as they are
+        first=not been
+        if first: adb('uninstall',P)
+        say('install',apk,adb('install','-r',f'apk/{apk}.apk')); sh(f'cmd package compile -m speed -f {P}')
+        if first: fresh(U+'rich.m3u'); time.sleep(40); say('RAM',sh('grep MemTotal /proc/meminfo'))
         sh('settings put global animator_duration_scale 1')
-        for n in (2,1,3,4):
+        for n in ([been['hall']] if 'hall' in been else (3,2,1,4)):
             start(); away(n); time.sleep(3); x=dump(); x='' if x is None else texts(x)
-            if 'Источник' in x and 'Категория' in x: break
-        time.sleep(4); key(20,20,wait=1.5)
+            if 'Источник' in x and 'Категория' in x: been['hall']=n; break
+        been['was']=1; time.sleep(4); key(20,20,wait=1.5)
     def one(apk,r,what,code,full=False):
         sh(f'dumpsys gfxinfo {P} reset >/dev/null'); t=tap_ok(code); f=table(t); L=sums.setdefault((apk,what),[])
         if not f: say('no frames',apk,what); return
         L.append((ms(f[0][1]),ms(max(x[2] for x in f)),ms(sum(x[2] for x in f)),sum(x[2]>32e6 for x in f),len(f),len([x for x in f if x[5]!=f[-1][5]]),ms(sum(x[4] for x in f))))
         if full: say('LIST',apk,what); [print('  window',x[5],'from',ms(x[0]),'to',ms(x[1]),'main',ms(x[2]),'(compose',ms(x[6]),'layout',ms(x[7]),'draw',ms(x[3]),') render',ms(x[4])) for x in f]
-    rounds=int(os.environ.get('ROUNDS','1')); order=os.environ.get('ORDER','posle').split()
+    rounds=int(os.environ.get('ROUNDS') or 1); order=os.environ.get('ORDER','posle').split()
     for r in range(rounds):
         for apk in (order if r%2==0 else order[::-1]):
             ready(apk)
-            for i in range(9):
-                one(apk,r,'open',28,i in (1,4)); time.sleep(1.5); say('windows after open',i,sh('dumpsys window windows | grep -c "Window #.*uz.skmate"').strip())
-                if i==2:
+            many=int(os.environ.get('OPENS') or 9)
+            for i in range(many):
+                one(apk,r,'open',28,r==0 and i in (1,4)); time.sleep(1.5); say('windows after open',i,sh('dumpsys window windows | grep -c "Window #.*uz.skmate"').strip())
+                if i==2 and r==0:
                     sh(f'dumpsys gfxinfo {P} reset >/dev/null'); time.sleep(4); say('IDLE',apk,'on the page 4 s, frames by window',re.findall(r'Total frames rendered: (\d+)',sh(f'dumpsys gfxinfo {P}')))
-                one(apk,r,'back',158,i in (1,4)); time.sleep(1.5); here=focused() if i==8 else ''; key(22 if i<5 else 21,wait=1)
+                one(apk,r,'back',158,r==0 and i in (1,4)); time.sleep(1.5); here=focused() if i==many-1 else ''; key(22 if i<5 else 21,wait=1)
             say('focus at the end',here[:80])
-            if r==0 and os.environ.get('STACKS','1')=='1':
+            if r==0 and os.environ.get('STACKS')=='1':
                 S={'open':Stacks(),'back':Stacks()}
                 for i in range(5):
                     for what,code in (('open',28),('back',158)):
@@ -1813,7 +1819,9 @@ def fon():
         for w in range(6):
             x=120+190*w+17*k; p[430-30*(w%3):640,x:x+70]=(60+14*w,70,100+20*w); p[450:620:28,x+10:x+60:18]=(170,230,250)
         cv2.imwrite(f'w/fon{k}.jpg',np.clip(p,0,255).astype(np.uint8),[1,92])
-    fresh(U+'rich.m3u'); time.sleep(50); c=pull(); now=int(time.time()*1000); T='Смотритель маяка находит старую карту и уходит в горы, откуда не вернулась ни одна из прежних экспедиций. Дорога приводит его в город, которого нет ни на одном плане.'
+    # names the emulator's keyboard can type
+    t=open('w/rich.m3u',encoding='utf8').read(); open('w/lat.m3u','w',encoding='utf8').write(re.sub(r'Сериал (\d+) S',r'Serial \1 S',t))
+    fresh(U+'lat.m3u'); time.sleep(50); c=pull(); now=int(time.time()*1000); T='Смотритель маяка находит старую карту и уходит в горы, откуда не вернулась ни одна из прежних экспедиций. Дорога приводит его в город, которого нет ни на одном плане.'
     names=['Берег дальних огней','Долина ветров','Мост через полночь','Город у перевала']
     say('films',c.execute('select count(*) from movies').fetchone(),'series',c.execute('select count(*) from series').fetchone())
     for t in ('movies','series'):
@@ -1825,21 +1833,21 @@ def fon():
             q=dict(sourceId=src,position=pos,tmdbId=900000+pos,mediaType=kind,trendingRank=r+1,providerItemId=d,providerRemoteId=rem,providerStableKey=rem or n,providerRawName=n,canonicalTitle=n,localizedTitle=names[pos%4],originalTitle=None,year=2021+r%4,overview=T,backdropPath=None,posterPath=None,rating=7.9,generationId='g',refreshedAt=now); c.execute(f'insert into trending_items ({",".join(q)}) values ({",".join("?"*len(q))})',list(q.values())); pos+=1
     c.commit(); c.execute('pragma wal_checkpoint(truncate)'); c.close(); b=f'{D}/databases/owntv.db'; o=sh(f'stat -c %u:%g {D}'); adb('push','d/owntv.db',b); sh(f'rm -f {b}-wal {b}-shm; chown {o} {b}; restorecon {b}')
     def png(n): time.sleep(1.5); open(f'out/{n}-{tag}.png','wb').write(adb('exec-out','screencap -p',out=True)); r=dump(); say('png',n,'' if r is None else texts(r)[:220],'| focus',focused()[:90])
+    def seek():
+        for n in (4,5,3,6):
+            start(); away(n); time.sleep(3); r=dump(); x='' if r is None else texts(r)
+            if 'Поиск по' in x or 'Канал, передача или фильм' in x: return n
+    place=seek(); say('the search is',place)
+    def serial(t,first=False):
+        start(); away(place); time.sleep(3); sh("input text 'Serial'"); time.sleep(5); key(66,wait=3)
+        if first: png(t+'-poisk')
+        key(20,wait=1.5); say('found',focused()[:90]); key(23,wait=9); png(t+'-serial'); key(20,20,wait=1.5); png(t+'-serial-vniz')
+    for th in ('DARK','LIGHT','OLED'): store('theme_mode',th); serial(th.lower(),th=='DARK')
+    store('theme_mode','DARK'); say('install',adb('install','-r','apk/glav.apk'))
+    # this build begins with Home, which is out of the menu of the others
     for th in ('DARK','LIGHT','OLED'):
-        t=th.lower(); store('theme_mode',th)
-        # the Home of this build stands in the menu
-        for name in ('home','series'):
-            for n in range(0,6):
-                start(); away(n); time.sleep(5); r=dump(); x='' if r is None else texts(r)
-                if name=='home' and ('Берег дальних огней' in x or 'Сейчас в тренде' in x): break
-                if name=='series' and 'Сериал' in x and 'Фильм' not in x[:300] and 'Источник' not in x and 'Берег' not in x and 'Передача' not in x: break
-            else: ok(f'{t}: {name} is there',False); continue
-            say('PLACE',t,name,n)
-            if name=='home': time.sleep(4); png(t+'-home'); key(22,wait=1); key(20,20,wait=2); png(t+'-home-vniz')
-            else:
-                png(t+'-serialy'); key(20,20,wait=1.5); png(t+'-serialy-ryad'); key(23,wait=6)
-                if 'Сезон' not in ('' if dump() is None else texts(dump())) and 'S0' not in focused() : key(23,wait=6)
-                png(t+'-serial'); key(20,20,wait=1.5); png(t+'-serial-serii')
+        t=th.lower(); store('theme_mode',th); start(); time.sleep(9); png(t+'-glavnaya'); key(20,wait=1); key(20,wait=2.5); png(t+'-glavnaya-vniz')
+    store('theme_mode','DARK'); lang('ar'); start(); time.sleep(9); png('ar-glavnaya'); lang('ru'); start()
     ok('alive at the end',alive())
 def part(f):
     # a scenario that did not reach its end is not a passed one
