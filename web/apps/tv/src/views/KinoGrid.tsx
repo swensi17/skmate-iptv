@@ -15,7 +15,8 @@ export function KinoGrid<T>(p: { items: readonly T[]; wide: boolean; page: RefOb
   const box = useRef<HTMLDivElement>(null), head = useRef<HTMLDivElement>(null);
   const name = () => `${p.wide ? "w" : "v"}${document.documentElement.dataset.layout ?? ""}${p.page.current?.clientWidth ?? 0}`;
   const [size, setSize] = useState<{ cols: number; row: number } | null>(() => sizes.get(name()) ?? null);
-  const [at, setAt] = useState(p.top);
+  /** Where the page stands. The cards are drawn anew only when other rows are to be made, not at every step of the scroll. */
+  const at = useRef(p.top), made = useRef<{ from: number; to: number } | null>(null), [, draw] = useState(0);
   const measure = () => {
     const cards = box.current ? Array.from(box.current.children) as HTMLElement[] : [], first = cards[0];
     if (!first) return;
@@ -29,19 +30,22 @@ export function KinoGrid<T>(p: { items: readonly T[]; wide: boolean; page: RefOb
   useEffect(() => {
     const el = p.page.current;
     if (!el) return;
-    const look = () => setAt(el.scrollTop), wide = () => { setSize(sizes.get(name()) ?? null); setTimeout(measure, 0); };
+    const look = () => { at.current = el.scrollTop; const x = view.current(); if (x && (x.from !== made.current?.from || x.to !== made.current?.to)) draw((n) => n + 1); }, wide = () => { setSize(sizes.get(name()) ?? null); setTimeout(measure, 0); };
     look();
     el.addEventListener("scroll", look, { passive: true });
     window.addEventListener("resize", wide);
     return () => { el.removeEventListener("scroll", look); window.removeEventListener("resize", wide); };
   }, []);
-  const view = size ? seenRows(at - (head.current?.offsetTop ?? 0), p.page.current?.clientHeight || 900, size.row, Math.ceil(p.items.length / size.cols)) : null;
-  const from = view && size ? view.from * size.cols : 0, to = view && size ? view.to * size.cols : FIRST;
+  const view = useRef<() => ReturnType<typeof seenRows> | null>(() => null);
+  view.current = () => (size ? seenRows(at.current - (head.current?.offsetTop ?? 0), p.page.current?.clientHeight || 900, size.row, Math.ceil(p.items.length / size.cols)) : null);
+  const now = view.current();
+  made.current = now;
+  const from = now && size ? now.from * size.cols : 0, to = now && size ? now.to * size.cols : FIRST;
   return (
     <>
-      <div ref={head} style={{ height: view && size ? view.from * size.row : 0 }} />
+      <div ref={head} style={{ height: now && size ? now.from * size.row : 0 }} />
       <div class={`kn-grid${p.wide ? " wide" : ""}`} ref={box}>{p.items.slice(from, to).map(p.card)}</div>
-      <div style={{ height: view && size ? Math.max(0, view.all - view.to) * size.row : 0 }} />
+      <div style={{ height: now && size ? Math.max(0, now.all - now.to) * size.row : 0 }} />
     </>
   );
 }

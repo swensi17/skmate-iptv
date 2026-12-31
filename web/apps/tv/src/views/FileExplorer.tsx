@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, isBack, Option, Popup, PopupButton, useOwnBack, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
-import { arrange, EXTENSIONS, maxBytes, sizeText, type FileKind, type FsEntry, type FsProvider } from "../platform/files";
+import { arrange, EXTENSIONS, isPacked, maxBytes, sizeText, type FileKind, type FsEntry, type FsProvider } from "../platform/files";
 import { OverSheet, SIcon } from "./SettingsKit";
 import { Spinner } from "./Spinner";
 import "./explorer.css";
@@ -79,7 +79,7 @@ export function FileExplorer(p: {
     if ((r.size ?? 0) > maxBytes(p.kind)) { setError(t("fxTooBig")); return; }
     setBusy(true); setError(null);
     let text: string;
-    try { text = await (p.kind === "picture" ? p.provider.picture(r.path) : p.provider.read(r.path)); } catch (e) { setBusy(false); setError(t(e instanceof Error && e.message === "big" ? "fxTooBig" : "fxReadFail")); return; }
+    try { text = await (p.kind === "picture" ? p.provider.picture(r.path) : isPacked(p.kind, r.name) ? p.provider.packed(r.path) : p.provider.read(r.path)); } catch (e) { setBusy(false); setError(t(e instanceof Error && e.message === "big" ? "fxTooBig" : "fxReadFail")); return; }
     const err = await p.onPick(r.name, text);
     setBusy(false);
     if (err) setError(err); else p.onClose();

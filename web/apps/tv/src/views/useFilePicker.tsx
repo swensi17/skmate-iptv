@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import { t } from "../i18n";
-import { ACCEPT, fsProvider, maxBytes, type FileKind } from "../platform/files";
+import { ACCEPT, fsProvider, isPacked, maxBytes, type FileKind } from "../platform/files";
 import { FileExplorer } from "./FileExplorer";
 
 /**
  * "Choose a file" in one place: where the app can list folders (Tizen) its own explorer opens; elsewhere the system's file
- * dialog does. [onFile] gets the name and text (of a picture, its data address) and answers with what is wrong, or null; the system dialog shows that
+ * dialog does. [onFile] gets the name and text (of a picture and of an Android copy, the data address) and answers with what is wrong, or null; the system dialog shows that
  * through [onError], the explorer in its own window. Render [node] once next to the row that calls [open].
  */
 export function useFilePicker(kind: FileKind, onFile: (name: string, text: string) => Promise<string | null> | string | null, onError?: (message: string | null) => void): { open: () => void; exploring: boolean; node: ComponentChildren } {
@@ -24,7 +24,7 @@ export function useFilePicker(kind: FileKind, onFile: (name: string, text: strin
     const reader = new FileReader();
     reader.onload = () => { void Promise.resolve(handler.current(file.name, String(reader.result ?? ""))).then((e) => onError?.(e)); };
     reader.onerror = () => onError?.(t("fxReadFail"));
-    if (kind === "picture") reader.readAsDataURL(file); else reader.readAsText(file);
+    if (kind === "picture" || isPacked(kind, file.name)) reader.readAsDataURL(file); else reader.readAsText(file);
   };
 
   return {

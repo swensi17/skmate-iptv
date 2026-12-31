@@ -13,7 +13,25 @@ export const channelKey = (c: Channel): string => c.tvgId ?? `${c.name}|${c.url}
  */
 export const favKey = (c: Channel): string => `f3|${c.ownName ?? c.name}|${c.url}`;
 
+/** A favourite from the Android app's backup: its playlist here, its number at the provider (may be empty) and its name. No address is in the backup. */
+export const androidFavorite = (playlist: string, remote: string, name: string): string => `a1|${playlist}|${encodeURIComponent(remote)}|${name}`;
+
 export const isFavorite = (favs: ReadonlySet<string>, c: Channel): boolean => favs.has(favKey(c));
+
+const FAVOURITES = new WeakMap<readonly Channel[], { favs: ReadonlySet<string>; list: readonly Channel[] }>();
+
+/**
+ * The favourites among [channels], in the playlist's order. Worked out once per list: each opening of the player's
+ * panel made a key of every channel of the playlist again, a tenth of a second of twenty thousand on a TV.
+ */
+export function favoritesOf(channels: readonly Channel[], favs: ReadonlySet<string>): readonly Channel[] {
+  if (favs.size === 0) return [];
+  const had = FAVOURITES.get(channels);
+  if (had && had.favs === favs) return had.list;
+  const list = channels.filter((c) => isFavorite(favs, c));
+  FAVOURITES.set(channels, { favs, list });
+  return list;
+}
 
 /**
  * The saved favourites set to this playlist, once it is in (as Android's UserDataResolver):
@@ -23,10 +41,11 @@ export const isFavorite = (favs: ReadonlySet<string>, c: Channel): boolean => fa
  * - a key that leads to no channel (another playlist's) is kept as it is; never one key to several channels.
  * Null when nothing changed. [moved] takes the old address of each channel that moved and its new one: the viewer's
  * order of the favourites is kept by address and follows them (#5957).
+ * - a key from an Android backup goes to the channel of that name in its own playlist: [playlist] is the open one's id.
  */
 const hostOf = (url: string): string => { try { return new URL(url).host; } catch { return ""; } };
 
-export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly Channel[], moved?: Map<string, string>): Set<string> | null {
+export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly Channel[], moved?: Map<string, string>, playlist: string | null = null): Set<string> | null {
   if (channels.length === 0 || favs.size === 0) return null;
   const keys = new Set(channels.map(favKey));
   // Every favourite found as it is (the usual start): nothing to move, no lookups to build.
@@ -44,13 +63,24 @@ export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly C
       if (!byTvgName.has(k)) byTvgName.set(k, c);
     }
   }
+  let named: Map<string, Channel[]> | null = null;
+  const fromAndroid = (k: string, open: string): Channel | undefined => {
+    const [, of, rid, ...rest] = k.split("|"), name = rest.join("|"), remote = decodeURIComponent(rid ?? "");
+    // Several playlists read together: a channel's id ends with its own one's.
+    const mine = (c: Channel) => of === open || c.id.endsWith(`@${of}`);
+    if (!named) { named = new Map(); for (const c of channels) { const n = c.ownName ?? c.name, l = named.get(n); if (l) l.push(c); else named.set(n, [c]); } }
+    const same = (named.get(name) ?? []).filter(mine);
+    if (same.length < 2 || remote === "") return same[0];
+    return same.filter((c) => c.tvgId === remote || c.url === remote || c.url.split(/[?#]/)[0]!.replace(/\.\w+$/, "").endsWith(`/${remote}`))[0] ?? same[0];
+  };
   let changed = false;
   const next = new Set<string>();
   for (const k of favs) {
     if (keys.has(k)) { next.add(k); continue; }
     let to: Channel | undefined;
     let was = "";
-    if (k.startsWith("f3|")) {
+    if (k.startsWith("a1|")) to = playlist === null ? undefined : fromAndroid(k, playlist);
+    else if (k.startsWith("f3|")) {
       const cut = k.indexOf("|", 3) >= 0 ? k.lastIndexOf("|http") : -1;
       was = k.slice((cut > 3 ? cut : k.lastIndexOf("|")) + 1);
       const name = cut > 3 ? k.slice(3, cut) : k.slice(3, k.lastIndexOf("|"));

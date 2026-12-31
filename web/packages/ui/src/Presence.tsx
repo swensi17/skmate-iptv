@@ -1,7 +1,11 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 
-export const EXIT_MS = 220;
+/** Longer than any way out that names no time of its own (the longest is a phone's sheet, 200). */
+export const EXIT_MS = 240;
+let slower = 1;
+/** Settings › animation speed: the way out takes so many times its usual time, and what leaves is kept as long. */
+export function setExitSpeed(k: number): void { slower = k; }
 
 /**
  * Keeps what it shows on screen for a moment after [show] turns false, so it can leave smoothly instead of
@@ -14,7 +18,7 @@ export function Presence(p: { show: boolean; ms?: number; children: (closing: bo
   useEffect(() => {
     if (p.show) { setMounted(true); return; }
     if (!mounted) return; // never shown (every row's menu, at rest): nothing to take away, no timer
-    const id = setTimeout(() => setMounted(false), p.ms ?? EXIT_MS);
+    const id = setTimeout(() => setMounted(false), (p.ms ?? EXIT_MS) * slower);
     return () => clearTimeout(id);
   }, [p.show]);
   if (!p.show && !mounted) return null;

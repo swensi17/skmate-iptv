@@ -33,23 +33,41 @@ export async function resolveEnd(url: string, fetchFn: typeof fetch = fetch): Pr
   return end;
 }
 
+/** Whether the engine heeds `cache: "no-store"` (Chromium 64). Below it the word is passed over in silence. */
+const heedsNoStore = (): boolean => typeof Request === "function" && "cache" in Request.prototype;
+
+/**
+ * fetch for "Update now" on an engine that does not know `cache`: a server that dates its file and says nothing of
+ * keeping it got the old copy back from the TV's own disk, for a tenth of the file's age. The address stays as it is (a
+ * signed one breaks on a parameter it does not know): the request says "no-cache" itself, which the engine's cache obeys.
+ * A web page must ask leave to say it, and a server that refuses is asked as before.
+ */
+async function anewFetch(url: string, init?: RequestInit): Promise<Response> {
+  if (heedsNoStore()) return fetch(url, init);
+  try { return await fetch(url, { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), "Cache-Control": "no-cache" } }); } catch (e) {
+    if (init?.signal?.aborted) throw e;
+    return fetch(url, init);
+  }
+}
+
 /**
  * Opens a guide or playlist address. A TV app usually reads any server directly; a browser only those that allow
  * it (many IPTV servers send no CORS headers). When a direct request fails and a proxy is known (the one in
  * settings, or the dev server's own), the address is asked through it, and the host is remembered so the next
- * request to that host does not try twice. [init] (an abort signal) goes along either way.
+ * request to that host does not try twice. [init] (an abort signal) goes along either way. [anew]: asked for by hand.
  */
-export function guideOpener(proxy: string, follow = true): (url: string, init?: RequestInit) => Promise<Response> {
+export function guideOpener(proxy: string, follow = true, anew = false): (url: string, init?: RequestInit) => Promise<Response> {
+  const get = anew ? anewFetch : (url: string, init?: RequestInit) => fetch(url, init);
   const via = proxy || (import.meta.env.DEV ? "/__proxy?url=" : "");
   // The dev server's own proxy is always there, so it is used first (a direct try would only log a CORS error).
   const first = !proxy && import.meta.env.DEV;
   return async (url, init) => {
     if (!/^https?:\/\//i.test(url)) return fetch(url, init); // a proxy only fetches web addresses
     const host = hostOf(url);
-    if (via && (first || needsProxy.has(host))) return fetch(via + encodeURIComponent(url), init);
+    if (via && (first || needsProxy.has(host))) return get(via + encodeURIComponent(url), init);
     const known = follow ? resolved.get(url) : null;
     try {
-      return await fetch(pageUrl(known ?? url), init);
+      return await get(pageUrl(known ?? url), init);
     } catch (e) {
       if (init?.signal?.aborted) throw e;
       // An address that is only a signpost (a redirect without CORS headers): ask our server where it ends, read it there.
@@ -124,4 +142,4 @@ export function stampOf(headers: Pick<Headers, "get"> | null | undefined): strin
 }
 
 /** Playlists go the same way as guides: straight to the server, or through the proxy when the browser refuses. */
-export const playlistOpener = (proxy = "") => guideOpener(proxy, false) as typeof fetch; // a playlist address often carries the viewer's token: it is never sent to a server of ours
+export const playlistOpener = (anew = false) => guideOpener("", false, anew) as typeof fetch; // a playlist address often carries the viewer's token: it is never sent to a server of ours

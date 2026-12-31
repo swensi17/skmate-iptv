@@ -84,6 +84,14 @@ describe("the way to TMDB", () => {
     expect(pictureWays(TMDB, 4000)[0]).toBe(OURS);
   });
 
+  it("remembers the ways of the last hundreds of pictures: a full list lets the oldest go, not all of them", async () => {
+    const { knownWay, loadPicture } = await import("./tmdbVia");
+    pictures(() => true);
+    const one = (n: number) => TMDB.replace("aaaaaaaa1", `picture${String(n).padStart(4, "0")}`);
+    for (let i = 0; i <= 600; i++) await loadPicture(one(i), 1000);
+    expect([0, 1, 300, 600].map((n) => knownWay(one(n)))).toEqual([undefined, one(1), one(300), one(600)]);
+  });
+
   it("a studio's mark has a copy there as well, any other picture of the server has none", async () => {
     const { knownWay, loadPicture, pictureWays } = await import("./tmdbVia");
     const mark = "https://nutrokstore.xyz/skmate/tv/logo/kn-mosfilm.png", copy = "https://skmate.uz/zal/logo/kn-mosfilm.png";

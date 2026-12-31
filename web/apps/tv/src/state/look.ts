@@ -8,6 +8,7 @@
  * the usual one the stylesheets are not read at all. Nothing changes layout boxes (dp in Android): only text and time.
  */
 
+import { setExitSpeed } from "@skmate/ui";
 import { OLD_TV } from "../platform/oldTv";
 
 /** Android MotionPrefs.Speed factors. */
@@ -194,6 +195,7 @@ export function applyLook(l: Look, root: HTMLElement = document.documentElement)
   setVar(root, "--popup-zoom", pctOf(l.popupSize, 50, 120));
   if (k !== factor) {
     factor = k;
+    setExitSpeed(k);
     timed.forEach(speed);
   }
 }

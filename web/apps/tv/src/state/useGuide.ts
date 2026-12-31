@@ -18,6 +18,7 @@ import { dropOldBuilds } from "./otaStore";
 import { onGuideLeaves, roomHeld } from "./updateRoom";
 import { fileDrop, filePut, fileRead, SHORT_GUIDE } from "./localFiles";
 import { scoped } from "./scope";
+import { busy } from "../platform/smooth";
 import type { PlaylistEntry } from "./playlists";
 import type { Settings } from "./settings";
 
@@ -188,6 +189,7 @@ function mark(name: string): void {
 export function useGuide(channels: Channel[], active: PlaylistEntry | null, headerGuides: string[], settings: Settings, laterMin = 0) {
   const [data, setData] = useState<GuideData>(() => loadLegacy(active?.id ?? null).withShift(settings.epgOffsetMin));
   const [status, setStatus] = useState<GuideStatus>({ kind: "restoring" });
+  useEffect(() => (status.kind === "idle" ? undefined : busy("download")), [status.kind === "idle"]);
   const [outcomes, setOutcomes] = useState<SourceOutcome[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [restored, setRestored] = useState(false);
@@ -255,7 +257,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     if (view.current && !first) ranges.push(view.current);
     let changed = await c.ensure(ranges, at);
     const nearBucket = Math.floor(at / NEAR_EVERY_MS);
-    if (!first && (changed || nearAt.current !== nearBucket)) { // descriptions come with the second read
+    // Descriptions come with the second read; a later day read in for the grid changes nothing near now.
+    if (!first && ((changed && c.nearStale) || nearAt.current !== nearBucket)) {
       nearAt.current = nearBucket;
       if (await c.refreshNear(at)) changed = true;
     }
@@ -428,11 +431,16 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   const missKey = `${active?.id ?? ""}|${chosen}`;
   /** Counts the downloads given up for another playlist (see the end of [sync]). */
   const [freed, setFreed] = useState(0);
-  const sync = useCallback(async (byHand = false, onlyNewer = false) => {
-    if (running.current) { asked.current = true; return; }
+  /** An update by hand that waits for the one under way. */
+  const askedAnew = useRef(false);
+  /** [anew]: the viewer asked for it, a copy on the TV's own disk does not do (guideTransport). */
+  const sync = useCallback(async (byHand = false, onlyNewer = false, anew = byHand) => {
+    if (running.current) { asked.current = true; askedAnew.current = askedAnew.current || anew; return; }
     if (!active || onAir.length === 0 || sources.length === 0) return;
     running.current = true;
     asked.current = again.current = false;
+    const fresh = anew || askedAnew.current;
+    askedAnew.current = false;
     const pid = active.id;
     /** [silent]: no server answered at all, as on a TV just switched on, whose network is not up yet. */
     const missed = (silent = false) => {
@@ -484,7 +492,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       writer.descUntil = span.until;
       if (kept.brief) { const back = reach - STORED_PAST_MS; writer.brief(back, OLD_TV ? BRIEF_BUDGET_OLD : undefined); writer.descFrom = at - back; writer.descUntil = at + BRIEF_AHEAD_MS; }
       const stamps = new Map<string, string>();
-      const read = restingOpener((url) => guardedOpener(guideOpener(settings.proxy), () => activeId.current !== pid || off(url))(url), byHand);
+      const read = restingOpener((url) => guardedOpener(guideOpener(settings.proxy, true, fresh), () => activeId.current !== pid || off(url))(url), byHand);
       const open = async (url: string) => { stamps.set(url, NO_ANSWER); const res = await read(url); if (res.ok) stamps.set(url, stampOf(res.headers)); return res; };
       const worker = await guideWorker();
       const order: Parameters<typeof syncGuidesOn>[1] = {
@@ -677,8 +685,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       || (m !== null && persistent && m.chans !== undefined && (m.none ? manyNew(m, onAir) : m.chans !== channelsPrint(channels)) && Date.now() - data.updatedAt > RELINK_GAP);
     // A playlist no guide knows was downloaded for again every ten minutes: each miss in a row waits longer. "Update now" does not wait.
     if (!(stale || aged) || (misses.current.of === missKey && !missOver(misses.current.until, Date.now()))) return;
-    // The channels and the remote first: with a guide on screen a newer one can wait until the start is over.
-    const wait = startedAt + (linkedHere > 0 ? CALM_START_MS : FIRST_GUIDE_MS) - Date.now();
+    // The channels and the remote first: with a guide on screen a newer one can wait until the start is over. One that
+    // has run out shows nothing: it is renewed as soon as if there were none.
+    const wait = startedAt + (linkedHere > 0 && !over ? CALM_START_MS : FIRST_GUIDE_MS) - Date.now();
     if (wait <= 0 || wait > CALM_START_MS) { void sync(false, !stale && canAsk(m, Date.now())); return; }
     const timer = setTimeout(() => setHourTick((n) => n + 1), wait); // looked at anew: a download may have run meanwhile
     return () => clearTimeout(timer);

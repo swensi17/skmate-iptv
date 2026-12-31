@@ -1,46 +1,66 @@
 import { describe, expect, it } from "vitest";
-import { watchFrames } from "./motion";
+import { applyMotion, roughRun, watchFrames } from "./motion";
 
-function fakeRaf() {
-  let cb: ((t: number) => void) | null = null;
-  return { raf: (f: (t: number) => void) => { cb = f; return 1; }, frame: (t: number) => { const f = cb; cb = null; f?.(t); } };
+/** A page whose frames and time are told by the test. */
+function page() {
+  let time = 1000, cb: ((t: number) => void) | null = null, asked = 0;
+  const told: boolean[] = [];
+  const on = new Map<string, (e: unknown) => void>();
+  const stop = watchFrames((rough) => { told.push(rough); }, (f) => { cb = f; return ++asked; }, { addEventListener: (k: string, f: unknown) => { on.set(k, f as () => void); }, removeEventListener: (k: string) => { on.delete(k); } }, () => time);
+  const frame = (gap: number) => { time += gap; const f = cb; cb = null; f?.(time); };
+  /** A press, the frame of its work, then an animation of these frames. */
+  const run = (gaps: number[], work = 60) => {
+    on.get("keydown")?.({}); frame(10); frame(work);
+    const start = time;
+    gaps.forEach(frame);
+    on.get("transitionend")?.({ elapsedTime: (time - start) / 1000 });
+    frame(16);
+  };
+  return { run, frame, press: () => on.get("keydown")?.({}), stop, told, asked: () => asked, listens: () => on.size };
 }
+const SMOOTH = Array.from({ length: 10 }, () => 16), HALF = Array.from({ length: 5 }, () => 33.4), ROUGH = [16, 50, 50, 16, 16];
 
-describe("watchFrames", () => {
-  it("fires after six slow frames in a row", () => {
-    const r = fakeRaf();
-    let slow = 0;
-    watchFrames(() => slow++, r.raf);
-    let t = 0;
-    r.frame(t);
-    for (let i = 0; i < 6; i++) r.frame((t += 80));
-    expect(slow).toBe(1);
+describe("the frames of an animation", () => {
+  it("are rough with two dropped or one long stop, not with one late", () => {
+    const at = (gaps: number[]) => gaps.reduce<number[]>((f, g) => [...f, (f[f.length - 1] as number) + g], [0]);
+    const of = (gaps: number[]) => { const f = at(gaps); return roughRun(f, 0, f[f.length - 1] as number); };
+    expect([of(SMOOTH), of(HALF), of(ROUGH), of([16, 45, 16, 16, 16]), of([16, 120, 16])]).toEqual([false, false, true, false, true]);
   });
-  it("a fast frame resets the count", () => {
-    const r = fakeRaf();
-    let slow = 0;
-    watchFrames(() => slow++, r.raf);
-    let t = 0;
-    r.frame(t);
-    for (let i = 0; i < 5; i++) r.frame((t += 80));
-    r.frame((t += 16));
-    for (let i = 0; i < 5; i++) r.frame((t += 80));
-    expect(slow).toBe(0);
+  it("say nothing when they were not listened to from its beginning, are too few, or the page was put away", () => {
+    expect([roughRun([50, 100, 150], 20, 150), roughRun([], 0, 100), roughRun([0, 40, 60], 0, 60), roughRun([0, 16, 5000], 0, 150)]).toEqual([null, null, null, null]);
   });
-  it("stops asking for frames when nothing happens, and starts again on input", () => {
-    const r = fakeRaf();
-    let asked = 0;
-    const raf = (f: (t: number) => void) => { asked++; return r.raf(f); };
-    const listeners: Array<() => void> = [];
-    const wake = { addEventListener: (_: string, f: unknown) => { listeners.push(f as () => void); }, removeEventListener: () => {} };
-    watchFrames(() => {}, raf, wake);
-    const start = performance.now();
-    r.frame(start + 16);
-    r.frame(start + 60_000); // long after the watch window: the loop ends here
-    const before = asked;
-    r.frame(start + 60_016);
-    expect(asked).toBe(before);
-    listeners[0]?.(); // a key press
-    expect(asked).toBe(before + 1);
+});
+
+describe("the watch over the animations", () => {
+  it("tells of each one whether it was rough, until it is stopped", () => {
+    const p = page();
+    for (const gaps of [ROUGH, SMOOTH, HALF, ROUGH]) p.run(gaps);
+    expect(p.told).toEqual([true, false, false, true]);
+    p.stop(); p.run(ROUGH);
+    expect([p.told.length, p.listens()]).toEqual([4, 0]);
+  });
+  it("does not hold the work of the press, or a heavy start, against them", () => {
+    const p = page();
+    for (let i = 0; i < 20; i++) p.run(SMOOTH, 300);
+    p.press(); for (let i = 0; i < 40; i++) p.frame(90);
+    expect(p.told.filter(Boolean)).toEqual([]);
+  });
+  it("asks for no frame while nothing is pressed", () => {
+    const p = page();
+    expect(p.asked()).toBe(0);
+    p.run(SMOOTH); p.frame(800);
+    const was = p.asked();
+    p.frame(16); p.frame(16);
+    expect(p.asked()).toBe(was);
+    p.press();
+    expect(p.asked()).toBe(was + 1);
+  });
+});
+
+describe("what the page's root says", () => {
+  it("follows the viewer first, then what was seen", () => {
+    const root = { v: "", setAttribute(k: string, v: string) { if (k === "data-motion") this.v = v; } };
+    const of = (s: "auto" | "on" | "off", t: boolean) => { applyMotion(s, t, root as unknown as HTMLElement); return root.v; };
+    expect([of("auto", false), of("auto", true), of("on", true), of("off", false)]).toEqual(["on", "off", "on", "off"]);
   });
 });

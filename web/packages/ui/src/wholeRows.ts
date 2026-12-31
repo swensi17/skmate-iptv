@@ -99,8 +99,14 @@ export function fitRows(box: HTMLElement, marks = ".caption,.hlp-topic"): void {
   box.setAttribute(FIT, key());
 }
 
+let pressed = false;
+/** A mouse button or a finger is down. */
+export const holdRows = (on: boolean): void => { pressed = on; };
+
 /** Brings the focused [el] of [box] into view by [startOf]. [marks]: what begins a line besides what takes the focus (headings). */
 export function keepRowsWhole(box: HTMLElement, el: HTMLElement, marks = ".caption,.hlp-topic"): void {
+  // The press itself gives the focus: a list moved now would take the row from under the finger, and the press would be lost.
+  if (pressed) return;
   fitRows(box, marks);
   moveTo(box, el, marks);
   // In the same step, before anything is painted: left for the next frame (and under a held arrow for the moment it is

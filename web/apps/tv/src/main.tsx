@@ -15,8 +15,12 @@ import { installAndroidBack } from "./platform/android";
 import { installWebBack } from "./platform/webBack";
 import { plainAddress, takeCarried } from "./platform/msxPlain";
 import { installObservers } from "./platform/observers";
+import { loadBook } from "./state/scope";
+import { readyStreams } from "./state/streamLibrary";
+import { loadGuideView, loadWizard } from "./views/screens";
 import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
+import { openMotion } from "./platform/smooth";
 import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
 import { keepSpare } from "./state/fetchPlaylist";
@@ -62,6 +66,7 @@ installOtaCare();
 installPictureFallback();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => {
+  openMotion(); // whether the animations go here at all
   // The theme, the sizes and the colours before the first frame, not after it: the whole page was styled twice.
   try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
   setHaptics(load().haptics !== false);
@@ -71,6 +76,11 @@ const language = () => loadLanguage(load().language);
 /** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */
 const stylesheetReady = () => Promise.all(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).map((l) => (l.sheet ? undefined
   : new Promise<void>((done) => { l.addEventListener("load", () => done()); l.addEventListener("error", () => done()); setTimeout(done, 5000); })))).then(() => undefined);
+/** The first screen is not always the channels: its own code sets out together with the language, not after the first draw. */
+const firstScreen = () => {
+  const own = loadBook() === null ? loadWizard : load().liveOpensIn === "guide" ? loadGuideView : null;
+  if (own) void (own() as Promise<unknown>).catch(() => undefined); // lazyView asks again and says so
+};
 // In MSX over https most channels cannot play: on to the http address, with what is set up here.
 try { takeCarried(window); } catch { /* storage off */ }
 const plain = plainAddress(window);
@@ -82,7 +92,7 @@ if (!plain) void restoreKept().then((back) => {
   installKeep();
   watchShellStore();
   try { keepSpare(); } catch { /* storage off */ }
+  try { firstScreen(); } catch { /* storage off */ }
   void finishClearing().then(language, language).then(stylesheetReady, stylesheetReady).then(start, start);
 });
-// The stream library while the list draws, not when OK is pressed on the first channel.
-if (!OLD_TV) setTimeout(preloadHls, 1500); // the old TVs play through their own decoder
+if (!OLD_TV) readyStreams(preloadHls); // the old TVs play through their own decoder

@@ -18,7 +18,7 @@ export { memo, memoRow } from "./memo";
 export { createPortal } from "./portal";
 export { Drawer, PanelHeader, SidePanelHeader } from "./Drawer";
 export { GroupLine, Toggle, Stepper, Segmented, ToolbarButton, Button, PopupButton, MenuItem, Option, Progress, Popup, Menu } from "./Controls";
-export { Presence, EXIT_MS } from "./Presence";
+export { Presence, EXIT_MS, setExitSpeed } from "./Presence";
 export { useReturnFocus } from "./returnFocus";
 export { useOwnBack } from "./ownBack";
 export { Qr } from "./Qr";

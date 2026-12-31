@@ -72,3 +72,12 @@ describe("the name under a poster", () => {
     for (const n of ["1917", "Blade Runner 2049", "(2012)", "Мумия (HD)"]) expect(nameAndYear(n)).toEqual({ name: n, year: null });
   });
 });
+
+describe("the number a title of the library is listed under", () => {
+  it("is taken from its id: t of a series, m of a film, none of a programme added by hand", async () => {
+    const { numberOf } = await import("./filmFacts");
+    const of = (id: string, type: "movie" | "tv") => numberOf({ id: `f:kino:${id}`, name: "x" } as never, type);
+    expect([of("t238680", "tv"), of("s1396", "tv"), of("m278", "movie")]).toEqual([238680, 1396, 278]);
+    expect([of("t238680", "movie"), of("m278", "tv"), of("x12", "movie"), of("tube-1", "tv")]).toEqual([null, null, null, null]);
+  });
+});

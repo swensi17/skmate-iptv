@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { gzipSync } from "fflate";
 import type { Channel } from "@skmate/core";
 import { GuideData, serveGuideWorker, syncGuides, syncGuidesOn, WorkerLost, type GuideSink, type Port, type Programme, type SyncOptions, type WorkerLike } from "./index";
@@ -46,6 +46,46 @@ function order(sink: GuideSink, log: string[] = [], extra: Partial<SyncOptions> 
 }
 
 describe("the guide on a thread of its own", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+
+  it("lets the remote go first: what the worker sent waits until the keys rest", async () => {
+    const heard: Array<() => void> = [];
+    vi.stubGlobal("document", { addEventListener: (type: string, f: () => void) => { if (type === "keydown") heard.push(f); } });
+    vi.resetModules();
+    const own = await import("./index");
+    let pressed = -Infinity, taken = 0, early = 0;
+    const sink = new Sink(), add = sink.add.bind(sink);
+    sink.add = (id, p) => { taken++; if (performance.now() - pressed < 190) early++; add(id, p); };
+    const press = () => { pressed = performance.now(); for (const f of heard) f(); };
+    const linked: number[] = [];
+    const run = own.syncGuidesOn(fakeWorker(own.serveGuideWorker), order(sink, [], { onLinked: (d) => { linked.push(d.links.size); press(); } }));
+    const keys = setInterval(press, 350);
+    const { data } = await run;
+    clearInterval(keys);
+    expect(heard).toHaveLength(1);
+    expect(taken).toBeGreaterThan(1000);
+    expect(early).toBe(0);
+    expect(linked[0]).toBeGreaterThan(0);
+    expect(data.links.size).toBe(60);
+  }, 30_000);
+
+  it("passes a big playlist and its links in small parts, each link once", async () => {
+    const many = Array.from({ length: 3000 }, (_, i): Channel => ({ id: `c${i}`, name: `Канал ${i}`, url: "", group: "", tvgId: `g${i}` }));
+    const xml = `<tv>${many.map((_, i) => `<channel id="g${i}"><display-name>Канал ${i}</display-name><icon src="http://l/${i}.png"/></channel>`).join("")}${many.map((_, i) => `<programme channel="g${i}" start="${stamp(now)}" stop="${stamp(now + 3_600_000)}"><title>А</title></programme>`).join("")}</tv>`;
+    const sizes: number[] = [];
+    let links = 0;
+    const deep = (v: unknown): number => (Array.isArray(v) ? v.length + v.reduce((a: number, x) => a + deep(x), 0) : v && typeof v === "object" && !(v instanceof Uint8Array) ? Object.values(v).reduce((a: number, x) => a + deep(x), 0) : 0);
+    const worker = fakeWorker((p) => serveGuideWorker({
+      postMessage: (m) => { sizes.push(deep(m)); const c = m as { fn?: string; arg?: { logos: boolean; flat: string[] } }; if (c.fn === "links" && !c.arg?.logos) links += (c.arg?.flat.length ?? 0) / 2; p.postMessage(m); },
+      set onmessage(f: Port["onmessage"]) { p.onmessage = (e) => { sizes.push(deep(e.data)); f?.(e); }; },
+    } as Port));
+    const { data } = await syncGuidesOn(worker, order(new Sink(), [], { channels: many, sources: [{ id: "a", name: "A", url: "http://g/big" }], open: async () => new Response(xml) }));
+    expect(data.links.size).toBe(3000);
+    expect(data.logos.size).toBe(3000);
+    expect(links).toBe(3000);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(2000);
+  }, 30_000);
+
   it("gives the page the same rows, links, logos and steps as reading it there", async () => {
     const a = new Sink(), b = new Sink(), la: string[] = [], lb: string[] = [];
     const here = await syncGuides(order(a, la));
@@ -92,6 +132,15 @@ describe("the guide on a thread of its own", () => {
     const bad = new Sink();
     bad.flush = async () => { throw full; };
     await expect(syncGuidesOn(fakeWorker(), order(bad))).rejects.toBe(full);
+  });
+
+  it("adds nothing more once the worker has died in the middle of a batch", async () => {
+    const sink = new Sink(), worker = fakeWorker(), add = sink.add.bind(sink);
+    let after = 0, dead = false;
+    sink.add = (id, p) => { if (dead) after++; add(id, p); if (sink.all.length === 60) { const till = performance.now() + 20; while (performance.now() < till); setTimeout(() => { dead = true; worker.onerror?.({ message: "gone" }); }, 0); } };
+    await expect(syncGuidesOn(worker, order(sink))).rejects.toBeInstanceOf(WorkerLost);
+    await new Promise((ok) => setTimeout(ok, 300));
+    expect(after).toBe(0);
   });
 
   it("says that the worker was lost when it breaks", async () => {

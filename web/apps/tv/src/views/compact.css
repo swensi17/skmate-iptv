@@ -92,16 +92,16 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 /* --- Bottom sheets: the categories and every menu rise from the foot of the screen, over the heading, the clock and the
    tab bar; the tab bar slides down out of the way and comes back as they leave. The categories fill the whole screen, a
    menu is a card of its own height. Only transform moves, so a weak phone keeps up. --- */
-:root[data-layout="compact"] main.content { transition: z-index 0s linear 320ms; }
+:root[data-layout="compact"] main.content { transition: z-index 0s linear 180ms; }
 :root[data-layout="compact"]:has(.home-cats.open, .st-menu-layer:not(.closing)) main.content { z-index: 30; transition: none; }
 :root[data-layout="compact"]:has(.home-cats.open, .st-menu-layer:not(.closing)) .home-status { visibility: hidden; }
-:root[data-layout="compact"][data-orient="portrait"] nav.tb-rail { transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+:root[data-layout="compact"][data-orient="portrait"] nav.tb-rail { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 :root[data-layout="compact"][data-orient="portrait"]:has(.home-cats.open, .st-menu-layer:not(.closing), .st-sheet:not(.out)) nav.tb-rail { transform: translateY(100%); }
 :root[data-layout="compact"][data-orient="portrait"] .home aside.home-cats {
   position: fixed; top: 0; bottom: 0; padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); border-radius: 0; box-shadow: none; z-index: 40;
-  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 320ms;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 180ms;
 }
-:root[data-layout="compact"][data-orient="portrait"] .home aside.home-cats.open { transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+:root[data-layout="compact"][data-orient="portrait"] .home aside.home-cats.open { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
 :root[data-layout="compact"][data-orient="portrait"] .st-menu-layer .st-menu::before {
   content: ""; flex: none; display: block; width: 40px; height: 4px; margin: 8px auto 4px; border-radius: 2px; background: rgba(var(--st-ink-rgb), 0.22);
 }
@@ -114,9 +114,9 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .st-menu-layer.center { align-items: flex-end; justify-content: center; }
 :root[data-layout="compact"] .st-menu-layer .st-menu {
   position: static; width: 100% !important; max-width: 560px; max-height: 80%; margin: 0; padding: 0 0 calc(var(--safe-bottom) + 8px);
-  border-radius: var(--st-r-focus) var(--st-r-focus) 0 0; animation: c-sheet-in 260ms var(--st-ease) both;
+  border-radius: var(--st-r-focus) var(--st-r-focus) 0 0; animation: c-sheet-in 180ms var(--st-ease) backwards;
 }
-:root[data-layout="compact"] .st-menu-layer.closing .st-menu { animation: c-sheet-out 200ms var(--st-ease) both; }
+:root[data-layout="compact"] .st-menu-layer.closing .st-menu { animation: c-sheet-out 160ms var(--st-ease) both; }
 :root[data-layout="compact"] .st-menu-layer .st-menu-head { padding: 8px 16px 8px; }
 :root[data-layout="compact"] .st-menu-layer .st-menu-title { font-size: 18px; }
 :root[data-layout="compact"] .st-menu-layer .st-menu-sub { font-size: 13px; }
@@ -139,10 +139,10 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"][data-orient="portrait"] .ch-menu .ch-menu-panel,
 :root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top):not(:has(input, textarea)) .st-popup {
   width: 100% !important; max-width: 560px; max-height: 88%; margin: 0; border-radius: var(--st-r-focus) var(--st-r-focus) 0 0;
-  padding-bottom: calc(var(--safe-bottom) + 12px); animation: c-sheet-in 260ms var(--st-ease) both;
+  padding-bottom: calc(var(--safe-bottom) + 12px); animation: c-sheet-in 180ms var(--st-ease) backwards;
 }
 :root[data-layout="compact"][data-orient="portrait"] .ch-menu.out .ch-menu-panel,
-:root[data-layout="compact"][data-orient="portrait"] .st-popup-layer.closing:not(.top):not(:has(input, textarea)) .st-popup { animation: c-sheet-out 200ms var(--st-ease) both; }
+:root[data-layout="compact"][data-orient="portrait"] .st-popup-layer.closing:not(.top):not(:has(input, textarea)) .st-popup { animation: c-sheet-out 160ms var(--st-ease) both; }
 :root[data-layout="compact"][data-orient="portrait"] .ch-menu-panel::before,
 :root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top):not(:has(input, textarea)) .st-popup::before {
   content: ""; flex: none; display: block; width: 40px; height: 4px; margin: -8px auto 12px; border-radius: 2px; background: rgba(var(--st-ink-rgb), 0.22);
@@ -223,9 +223,9 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .screen.vod .poster-row .poster + .poster { margin-left: 10px; }
 :root[data-layout="compact"] .screen.vod .poster-frame, :root[data-layout="compact"] .screen.vod .poster-row .poster-img { height: var(--poster-h); }
 :root[data-layout="compact"] .screen.vod .poster-img.badge { font-size: 28px; }
-:root[data-layout="compact"] .screen.vod .poster-year { padding: 6px 20px 12px 7px; font-size: 14px; }
-:root[data-layout="compact"] .screen.vod .poster-channel { padding: 30px 7px 6px 14px; font-size: 12px; }
-:root[data-layout="compact"] .screen.vod .poster-chlogo { max-height: 28px; }
+:root[data-layout="compact"] .screen.vod .poster-year { padding: 4px 7px; font-size: 14px; }
+:root[data-layout="compact"] .screen.vod .poster-channel { padding: 4px 7px; font-size: 12px; }
+:root[data-layout="compact"] .screen.vod .poster-chlogo { max-width: 46px; max-height: 28px; }
 :root[data-layout="compact"] .screen.vod .poster-img.logo, :root[data-layout="compact"] .screen.vod .poster-row .poster-img.logo { padding: 24px 12px; }
 :root[data-layout="compact"] .screen.vod .poster-name { font-size: 14px; }
 :root[data-layout="compact"] .screen.vod .poster-meta { min-height: 0; font-size: 13px; line-height: 1.3; }

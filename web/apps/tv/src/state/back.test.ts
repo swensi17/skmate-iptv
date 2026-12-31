@@ -13,6 +13,22 @@ describe("Back in the channel list (#5997)", () => {
   });
 });
 
+describe("the side menu", () => {
+  it("comes and goes without the app being drawn again", () => {
+    expect(app).toMatch(/const railOpen = useRef\(false\)/);
+    expect(app).not.toMatch(/setRail\] = useState/);
+    // what its drawing says and what is written by hand are the same marks
+    for (const name of ["menu-pushed", "open", "off"]) expect(app).toContain(`"${name}", ${name === "off" ? "!open" : "open"})`);
+    for (const drawn of ['railOpen.current ? " menu-pushed" : ""', 'railOpen.current ? " open" : ""', 'railOpen.current ? "" : " off"', "data-collapsed={railOpen.current || compact ? undefined : \"\"}"]) expect(app).toContain(drawn);
+  });
+  it("leaves no film's page over the place chosen in it", () => {
+    expect(app).toMatch(/const goTo = \(id: Section\) => \{\s+fromAir\.current = null;\s+setDetails\(null\);/);
+  });
+  it("still tells the shell that Back has something to close", () => {
+    expect(app).toMatch(/railMoved\.current = \(\) => \{\s+sayBack\(\);/);
+  });
+});
+
 describe("Back over the picture", () => {
   it("does not ask for a second Back over the picture it led to (#6306)", () => {
     expect(app).toMatch(/const exitToast = backAt && !playing \?/);

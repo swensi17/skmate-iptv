@@ -1,11 +1,14 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { logoGate } from "./logoGate";
 import { runGate } from "./runGate";
 import { supportsPreventScroll } from "./legacy";
 import { createPager, getChNavConfig, pagingDirection } from "./chNav";
 import { flingStep } from "./touch";
 import { centerTop, clampIndex, follows, keepInside, pastEnd, revealTop, visibleWindow, wheelTop } from "./virtual";
+
+/** A list that has stood still for so long gives its layer back. */
+const LAYER_REST_MS = 1000;
 
 export interface VirtualListProps<T> {
   items: readonly T[];
@@ -53,6 +56,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   useEffect(() => { if (rawTop !== top && p.items.length > 0) setTop(top); }, [rawTop, top]);
   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
   const box = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
   /** The row a page jump is heading to: a second press before the first lands continues from there. */
   const heading = useRef<number | null>(null);
   /** The row that has the focus. Drawn even when a wheel has slid it away: with it gone, the next key began from the top. */
@@ -251,6 +255,17 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     else if (dy < 0) { u.up -= dy; if (u.up >= 40) setShowTop(true); }
   }, [top]);
 
+  // A layer of its own only while the list moves, and a moment longer: made and dropped at each step, it would be painted twice.
+  const still = useRef(true);
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (still.current) { still.current = false; return; } // just drawn, not moved
+    if (!el) return;
+    el.style.willChange = "transform";
+    const id = setTimeout(() => { el.style.willChange = ""; }, LAYER_REST_MS);
+    return () => clearTimeout(id);
+  }, [top]);
+
   const rows: ComponentChildren[] = [];
   const drawn: number[] = [];
   for (let i = win.first; i <= win.last; i++) drawn.push(i);
@@ -268,7 +283,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   return (
     <div class="vlist" ref={box} style={{ height: `${shownH}px` }} onFocusIn={onFocusIn} onFocusOut={() => { focused.current = null; }} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
       onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} onClickCapture={onClickCapture}>
-      <div class="vinner" style={{ transform: `translateY(${-top}px)`, ...(snap.current ? { transition: "none" } : {}) }}>{rows}</div>
+      <div class="vinner" ref={inner} style={{ transform: `translateY(${-top}px)`, ...(snap.current ? { transition: "none" } : {}) }}>{rows}</div>
       {p.toTop ? (
         <button type="button" class={`vlist-top${showTop ? " on" : ""}`} aria-label={p.toTop} tabIndex={-1} onClick={glideTop}>
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5l-7 7 1.4 1.4L11 8.8V20h2V8.8l4.6 4.6L19 12z" fill="currentColor" /></svg>

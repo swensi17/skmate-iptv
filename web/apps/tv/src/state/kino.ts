@@ -2,6 +2,7 @@ import { clipTitle } from "./clipTitle";
 import type { Episode, Movie, Show } from "@skmate/core";
 import { useEffect, useState } from "preact/hooks";
 import { FILMS, isFilmId } from "./films";
+import { during } from "../platform/smooth";
 import { askedTitles, plainName } from "./filmFacts";
 import { isAdultCategory } from "@skmate/core";
 import type { VodSource } from "./library";
@@ -47,6 +48,8 @@ const MARKS = SERVER.replace(/kino\/$/, "logo/kn-");
 /** A programme that TMDB does not know has a picture of its own site. */
 const picture = (size: string, path: string) => /^https?:/.test(path) ? path : `https://image.tmdb.org/t/p/${size}${path}`;
 export const kindOf = (it: KinoItem): "movie" | "series" => ("url" in it ? "movie" : "series");
+/** The still of a large card, 600 px of the design: 780 px are enough for it everywhere but on a screen finer than Full HD, and take a third of the memory. */
+export const bigStill = (wide: number = typeof screen === "undefined" ? 0 : screen.width * (window.devicePixelRatio || 1)): "w780" | "w1280" => (wide > 1920 ? "w1280" : "w780");
 export const stillOf = (it: KinoItem, size = "w780"): string | undefined => (it.kino?.b ? picture(size, it.kino.b) : undefined);
 
 const urls = (f: KinoFilm): string[] => f.l ?? (f.yt ? f.yt.map((k) => `yt:${k}`) : f.u ?? []);
@@ -113,7 +116,7 @@ let mark = "", news: Promise<KinoHall | null> | null = null;
 const keep = (v: string, text: string): void => { try { localStorage.setItem(KEPT, JSON.stringify({ v, text })); } catch { /* no room: asked at the next start */ } };
 /** The hall's own list: the kept one at once, the server's when there is none. What changed since comes by [kinoNews]. */
 export function kinoHall(ask: (url: string) => Promise<string> = asked): Promise<KinoHall> {
-  kept ??= (async () => {
+  if (!kept) kept = during("download", (async () => {
     try {
       const had = JSON.parse(localStorage.getItem(KEPT) ?? "null") as { v?: string; text: string } | null;
       if (had) { const hall = read(had.text); mark = had.v ?? ""; return hall; }
@@ -121,12 +124,12 @@ export function kinoHall(ask: (url: string) => Promise<string> = asked): Promise
     const text = await ask(ADDRESS), hall = read(text);
     keep("", text);
     return hall;
-  })().catch((e: unknown) => { kept = null; throw e; });
+  })().catch((e: unknown) => { kept = null; throw e; }));
   return kept.then(shown);
 }
 /** Asks for the list's mark, a few bytes, and for the list only when that is another one. Null: nothing new. */
 export function kinoNews(ask: (url: string) => Promise<string> = asked): Promise<KinoHall | null> {
-  news ??= (async () => {
+  if (!news) news = during("download", (async () => {
     await kinoHall(ask).catch(() => null);
     const { v } = JSON.parse(await ask(`${SERVER}version`)) as { v?: string }, from = hallWay();
     if (!v || v === mark) return null;
@@ -137,7 +140,7 @@ export function kinoNews(ask: (url: string) => Promise<string> = asked): Promise
     kept = Promise.resolve(hall);
     keep(v, text);
     return shown(hall);
-  })().then((x) => { news = null; return x; }, (e: unknown) => { news = null; throw e; });
+  })().then((x) => { news = null; return x; }, (e: unknown) => { news = null; throw e; }));
   return news;
 }
 
@@ -207,11 +210,11 @@ function shown(hall: KinoHall): KinoHall {
 /** Tells that the hall is to be taken anew: YouTube closed here or opened, Rutube plays or no longer. */
 export const onHall = onTube;
 /** Once a day on a TV: does Rutube's player open there by now. One of the hall's own films is what it is asked with. */
-export const tryRutube = (): Promise<void> => lookRutube(async () => {
+export const tryRutube = (calm?: () => boolean): Promise<void> => lookRutube(async () => {
   await kinoHall();
   const all = await kept, one = (all?.every ?? []).map((it) => urls(it.kino).concat(it.kino.rt ?? []).find((x) => ON_RUTUBE.test(x))).find((x) => !!x);
   return one ? one.slice(4) : null;
-}, kinoNews);
+}, kinoNews, Date.now(), calm);
 
 /** The same video stands in one of the channels. */
 export const isKnownClip = (hall: Pick<KinoHall, "tubes">, it: KinoItem): boolean => "url" in it && (hall.tubes ?? []).some((x) => tubeHere(x).some((v) => (v as Movie).url === (it as Movie).url));
@@ -265,7 +268,7 @@ const owned = new WeakMap<VodSource, Promise<KinoItem[]>>();
 export function ownFilms(source: VodSource): Promise<KinoItem[]> {
   const had = owned.get(source);
   if (had) return had;
-  const work = (async () => {
+  const work = during("download", (async () => {
     const names = (kind: "movie" | "series") => source.categories(kind).then((l) => new Map(l.map((c) => [c.id, c.name] as const)), () => new Map<string, string>());
     const [m, s, known, mc, sc] = await Promise.all([source.movies(null), source.shows(null), knownFilms(), names("movie"), names("series")]);
     const out: KinoItem[] = [];
@@ -277,7 +280,7 @@ export function ownFilms(source: VodSource): Promise<KinoItem[]> {
       if (Date.now() - from > 10) { await pause(); from = Date.now(); }
     }
     return out;
-  })().catch((e: unknown) => { owned.delete(source); throw e; });
+  })().catch((e: unknown) => { owned.delete(source); throw e; }));
   owned.set(source, work);
   return work;
 }

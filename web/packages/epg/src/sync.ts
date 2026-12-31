@@ -241,7 +241,9 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
         const todo = Array.from(unlinked.values());
         for (let i = 0; i < todo.length; i += MATCH_CHUNK) {
           for (const ch of todo.slice(i, i + MATCH_CHUNK)) {
-            await breathe(); // a match by name can take milliseconds: the thread is given back as soon as a slice is used
+            // The thread is given back as soon as a slice is used; not awaited otherwise: that alone, for every channel, costs an old TV.
+            const rest = breathe();
+            if (rest) await rest;
             const direct = (ch.tvgId && ids.get(ch.tvgId.toLowerCase())) || null;
             const exactId = direct ? null : exactOf(ch.name) ?? exactOf(ch.tvgName);
             const sure = direct ?? exactId;

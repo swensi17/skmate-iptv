@@ -25,6 +25,8 @@ export interface FsProvider {
   read(path: string): Promise<string>;
   /** A picture as a data address. */
   picture(path: string): Promise<string>;
+  /** Any other file that is not text, as a data address. */
+  packed(path: string): Promise<string>;
 }
 
 /** A playlist or a backup is text; a file bigger than this is not one, and a TV would choke on reading it. */
@@ -41,16 +43,19 @@ export const maxBytes = (kind: FileKind): number => (kind === "picture" ? PICTUR
 /** What each kind of file may be called (lower case, with the dot). */
 export const EXTENSIONS: Record<FileKind, readonly string[]> = {
   playlist: [".m3u", ".m3u8", ".txt"],
-  backup: [".json"],
+  backup: [".json", ".own"], // the Android app's copy is owntv-backup.own (#6655)
   picture: [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"],
 };
 
 /** The `accept` of the system's file dialog for a kind. */
 export const ACCEPT: Record<FileKind, string> = {
   playlist: ".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl",
-  backup: "application/json,.json",
+  backup: "application/json,.json,.own",
   picture: "image/png,image/jpeg,image/webp,image/gif,image/svg+xml",
 };
+
+/** A file read as bytes, not text: a copy of the Android app. A phone's own file dialog may not know the ending. */
+export const isPacked = (kind: FileKind, name: string): boolean => kind === "backup" && !/\.(json|txt)$/i.test(name);
 
 export function wanted(name: string, exts: readonly string[]): boolean {
   const n = name.toLowerCase();
@@ -134,6 +139,34 @@ export function readPicture(file: TFile): Promise<string> {
   });
 }
 
+/** Bytes asked of a stream at once: a multiple of three, so the pieces of base64 join. */
+const PACKED_BYTES = 300_000;
+
+/** A file of any kind whole, as a data address, a piece at a time. */
+export function readPacked(file: TFile): Promise<string> {
+  const size = file.fileSize ?? 0;
+  return new Promise<string>((done, fail) => {
+    if (size > MAX_FILE_BYTES) { fail(new Error("big")); return; }
+    if (!file.openStream || size <= 0) { fail(new Error("no stream")); return; }
+    file.openStream("r", (stream) => {
+      try {
+        const out: string[] = [];
+        for (let left = size; left > 0; left -= PACKED_BYTES) {
+          const n = Math.min(left, PACKED_BYTES);
+          if (stream.readBytes) {
+            const b = stream.readBytes(n), text: string[] = [];
+            for (let i = 0; i < b.length; i += 4096) text.push(String.fromCharCode.apply(null, b.slice(i, i + 4096).map((x) => x & 255)));
+            out.push(btoa(text.join("")));
+          } else if (stream.readBase64) out.push(stream.readBase64(n).replace(/\s+/g, ""));
+        }
+        stream.close();
+        const body = out.join("");
+        if (body) done(`data:application/octet-stream;base64,${body}`); else fail(new Error("empty"));
+      } catch (e) { try { stream.close(); } catch { /* already closed */ } fail(e); }
+    }, fail);
+  });
+}
+
 function tizenProvider(fs: TFs): FsProvider {
   const entry = (f: TFile, dir: string): FsEntry => ({
     name: f.name, path: f.fullPath || `${dir}/${f.name}`, dir: f.isDirectory, size: f.isDirectory ? undefined : f.fileSize,
@@ -165,6 +198,7 @@ function tizenProvider(fs: TFs): FsProvider {
       return readStream(file);
     },
     picture: (path) => open(fs, path).then(readPicture),
+    packed: (path) => open(fs, path).then(readPacked),
   };
 }
 
@@ -182,6 +216,7 @@ function demoProvider(): FsProvider {
       { name: "channels.m3u", path: "downloads/channels.m3u", dir: false, size: 1_450_000 },
       { name: "sport.m3u8", path: "downloads/sport.m3u8", dir: false, size: 38_000 },
       { name: "skmate-backup-2026-12-01.json", path: "downloads/b.json", dir: false, size: 9_200 },
+      { name: "owntv-backup.own", path: "downloads/a.own", dir: false, size: 14_000 },
       { name: "photo.jpg", path: "downloads/photo.jpg", dir: false, size: 3_000_000 },
       { name: "Playlists", path: "downloads/Playlists", dir: true },
       { name: ".hidden.m3u", path: "downloads/.hidden.m3u", dir: false, size: 10 },
@@ -195,6 +230,7 @@ function demoProvider(): FsProvider {
     roots: () => wait(tree[""]!),
     list: (path) => (path in tree ? wait(tree[path]!) : Promise.reject(new Error("no folder"))),
     picture: () => wait("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Crect width='320' height='200' fill='%23c22'/%3E%3C/svg%3E"),
+    packed: () => wait("data:application/octet-stream;base64,AAAA"),
     read: (path) => (path.endsWith(".json") ? wait('{"skmate":"demo"}') : path.endsWith("kids.m3u") ? wait("not a playlist") : wait(m3u)),
   };
 }

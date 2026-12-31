@@ -1,7 +1,8 @@
 import type Hls from "hls.js";
+import { loadTwice } from "../again";
 import { playWithSound } from "../autoplay";
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
-import { isDenyClip } from "../diagnose";
+import { isDenyClip, LIBRARY_LOST } from "../diagnose";
 import { codecName, type EngineFacts } from "../facts";
 import { hlsTracks, type HlsTrackApi, type TrackSource } from "../tracks";
 import { leastBuffer, mostAhead } from "../least";
@@ -71,7 +72,14 @@ function keepBandwidth(bw: number): void {
 /** The one that plays: its measure is newer than the last stream's. */
 let playing: Hls | null = null;
 /** Load hls.js ahead (it is the larger part of the player), so the first channel does not wait for it. */
-export function preloadHls(): void { void import("hls.js").catch(() => undefined); }
+export function preloadHls(): void { void library().catch(() => undefined); }
+const library = () => import("hls.js");
+/** The address of its file in the built app, read from the import itself (its name carries a hash); null where there is none. */
+export function hlsFile(code = String(library), base = import.meta.url): string | null {
+  const name = /["'`]([^"'`]*\bhls-[\w-]+\.(?:js|chunk))["'`]/.exec(code)?.[1];
+  if (!name) return null;
+  try { return new URL(name, base).href; } catch { return null; }
+}
 /** The channel at [source] made ready to open at once (warm.ts): the caller has made sure the provider allows it. */
 export function warmUp(source: Source): Promise<void> {
   const bandwidth = playing?.bandwidthEstimate || knownBandwidth();
@@ -144,7 +152,7 @@ export class HlsJsEngine implements PlayerEngine {
   async start(video: HTMLVideoElement, source: Source): Promise<void> {
     this.stopped = false;
     this.video = video;
-    const { default: HlsLib } = await import("hls.js");
+    const { default: HlsLib } = await loadTwice(library).catch(() => { throw new PlayFailure(this.id, "error", LIBRARY_LOST); });
     if (this.stopped || !HlsLib.isSupported()) throw new PlayFailure(this.id, "unsupported");
     for (let attempt = 0; ; attempt++) {
       try {

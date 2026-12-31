@@ -63,17 +63,17 @@
 (function () {
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
   var S = en ? {
-    getting: "Getting the copy from the TV", saveH: "The copy is here", saveP: "Save it as a file. To bring it back, open Settings › Backup on the TV and choose to restore from your phone.", save: "Save the file",
+    getting: "Getting the copy from the TV", saveH: "The copy is here", saveP: "The file has passwords in it, do not send it to anyone. To bring it back, open Settings › Backup on the TV and choose to restore from your phone.", save: "Save the file",
     savedH: "File saved", savedP: "It is in this phone's downloads. Keep it: the settings can be restored from it even on another TV.", again: "Save again",
-    loadH: "Choose the backup file", loadP: "Its name begins with skmate-backup. Look in the phone's downloads.", pick: "Choose the file", send: "Sending…", other: "Choose another file",
+    loadH: "Choose the backup file", loadP: "The name is skmate-backup or owntv-backup.own. Look in the phone's downloads.", pick: "Choose the file", send: "Sending…", other: "Choose another file",
     sentH: "Sent to the TV", sentP: "Confirm on the TV, and the app there restarts with your settings.",
     made: "Made", lists: "Playlists", link: "Scan the QR on the TV: this page opens from it.", gone: "This code no longer works. Open the window on the TV again and scan the new QR.",
     net: "The phone could not reach the SkMate service. Turn on a VPN or switch between Wi-Fi and mobile data, then try again.", off: "The phone has no internet. Connect it and try again.",
     old: "This browser is too old for this. Update it or open the QR in another one.", bad: "This is not a SkMate backup. Choose another file.", big: "This backup is too large to send.", busy: "Too many tries, wait a few minutes.", retry: "Try again"
   } : {
-    getting: "Забираем копию с телевизора", saveH: "Копия пришла", saveP: "Сохраните её файлом. Чтобы вернуть настройки, откройте на телевизоре Настройки › Резервная копия и выберите возврат с телефона.", save: "Сохранить файл",
+    getting: "Забираем копию с телевизора", saveH: "Копия пришла", saveP: "В файле есть пароли, никому его не отправляйте. Чтобы вернуть настройки, откройте на телевизоре Настройки › Резервная копия и выберите возврат с телефона.", save: "Сохранить файл",
     savedH: "Файл сохранён", savedP: "Он в загрузках этого телефона. Не удаляйте его: из него можно вернуть настройки даже на другом телевизоре.", again: "Сохранить ещё раз",
-    loadH: "Выберите файл копии", loadP: "Его имя начинается с skmate-backup. Ищите в загрузках телефона.", pick: "Выбрать файл", send: "Отправляем…", other: "Выбрать другой файл",
+    loadH: "Выберите файл копии", loadP: "Имя файла skmate-backup или owntv-backup.own. Ищите в загрузках телефона.", pick: "Выбрать файл", send: "Отправляем…", other: "Выбрать другой файл",
     sentH: "Отправлено на телевизор", sentP: "Подтвердите на телевизоре, и приложение перезапустится с вашими настройками.",
     made: "Сделана", lists: "Плейлисты", link: "Отсканируйте QR на телевизоре, эта страница открывается из него.", gone: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.",
     net: "Телефон не смог связаться с сервисом SkMate. Включите VPN или переключитесь между Wi-Fi и мобильным интернетом и попробуйте ещё раз.", off: "На телефоне нет интернета. Подключите его и попробуйте ещё раз.",
@@ -149,6 +149,30 @@
   }
   /** The backup as an object, or null: what the app itself takes (state/backup.ts). */
   function read(text) { try { var o = JSON.parse(text); return o && o.app === "skmate-web" && o.items && typeof o.items === "object" ? o : null; } catch (e) { return null; } }
+  /** The Android app's copy (owntv-backup.own): the backup.json of its ZIP as text; saved with a password, the whole file as a data address, the TV asks for it. */
+  function android(b) {
+    var v = new DataView(b.buffer), mark = String.fromCharCode.apply(null, b.subarray(0, 8)), whole = function () { return "data:application/octet-stream;base64," + b64u(b).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64u(b).length + 3) % 4); };
+    if (mark === "OWNTVBK1") return Promise.resolve(whole());
+    var end = b.length - 22, i, at;
+    if (mark.slice(0, 2) !== "PK") return Promise.reject(new Error("bad"));
+    while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+    if (end < 0) return Promise.reject(new Error("bad"));
+    for (i = v.getUint16(end + 10, true), at = v.getUint32(end + 16, true); i > 0 && at + 46 <= b.length; i--) {
+      var n = v.getUint16(at + 28, true), name = new TextDecoder().decode(b.subarray(at + 46, at + 46 + n));
+      if (name === "backup.json") {
+        var from = v.getUint32(at + 42, true), body = from + 30 + v.getUint16(from + 26, true) + v.getUint16(from + 28, true), piece = b.subarray(body, body + v.getUint32(at + 20, true)), z;
+        if (v.getUint16(at + 10, true) === 0) return Promise.resolve(new TextDecoder().decode(piece));
+        try { z = new DecompressionStream("deflate-raw"); } catch (e) { return Promise.resolve(whole()); }
+        return through(z, piece).then(function (x) { return new TextDecoder().decode(x); });
+      }
+      at += 46 + n + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+    }
+    return Promise.reject(new Error("bad"));
+  }
+  function told(text) {
+    var names = []; try { names = JSON.parse(text).sources.map(function (x) { return x.name; }).filter(Boolean); } catch (e) { /* closed with a password */ }
+    $("what").textContent = names.length ? S.lists + ": " + names.slice(0, 6).join(", ") + (names.length > 6 ? "…" : "") : ""; $("what").hidden = !names.length;
+  }
   function tell(o) {
     var names = [];
     try { names = (JSON.parse(o.items["skmate.playlists.v1"]).list || []).map(function (x) { return x.name; }).filter(Boolean); } catch (e) { /* none */ }
@@ -195,17 +219,19 @@
     var r = new FileReader();
     r.onerror = function () { fail(new Error("bad")); go.textContent = S.other; };
     r.onload = function () {
-      var o = read(String(r.result).replace(/^\ufeff/, ""));
-      if (!o) { fail(new Error("bad")); go.textContent = S.other; return; }
-      tell(o);
+      var b = new Uint8Array(r.result), o = read(new TextDecoder().decode(b));
+      if (o) { tell(o); hand(JSON.stringify(o)); return; }
+      Promise.resolve().then(function () { return android(b); }).then(function (text) { told(text); hand(text); }, function () { fail(new Error("bad")); go.textContent = S.other; });
+    };
+    var hand = function (text) {
       var send = function () {
         st.textContent = ""; go.disabled = true; go.textContent = S.send;
-        seal(JSON.stringify(o), cm[1]).then(function (box) { return post("send", { code: cm[1], payload: { kind: "backup", text: box } }, 40000); })
+        seal(text, cm[1]).then(function (box) { return post("send", { code: cm[1], payload: { kind: "backup", text: box } }, 40000); })
           .then(function () { view(S.sentH, S.sentP, "", null, true); }).catch(function (e) { fail(e, send); });
       };
       send();
     };
-    r.readAsText(f);
+    r.readAsArrayBuffer(f);
   };
 })();
 </script>

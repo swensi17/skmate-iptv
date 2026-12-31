@@ -5,7 +5,7 @@ import { openedAt } from "./views/archiveSeek";
 import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
-import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView, loadKinoView } from "./views/screens";
+import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView, loadKinoView, loadGuideView, loadWizard, loadFilmClip } from "./views/screens";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, canResume, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -33,7 +33,7 @@ import { useReminders } from "./state/useReminders";
 import { ProgrammeDialog, ReminderNote, ReminderPrompt } from "./views/Reminders";
 import { desktop, useFullScreen, useRecordingEnd } from "./state/desktop";
 import { Avatar, AvatarPicker } from "./views/AvatarPicker";
-import { addProfile, firstBook, loadBook, purgeProfile, removeProfile, renameProfile, saveBook, setAvatar, setKids, setPinHash, switchProfile, type ProfileBook } from "./state/scope";
+import { addProfile, firstBook, isLocked, loadBook, purgeProfile, removeProfile, renameProfile, saveBook, setAvatar, setKids, setPinHash, switchProfile, type ProfileBook } from "./state/scope";
 import { usePlaylists } from "./state/usePlaylists";
 import { Confirm } from "./views/Confirm";
 import { PinDialog } from "./views/PinDialog";
@@ -41,16 +41,24 @@ import { UpdateDialog } from "./views/UpdateDialog";
 import { Festive, festiveSeason } from "./views/Festive";
 import { OLD_TV } from "./platform/oldTv";
 import { QrDialog } from "./views/QrDialog";
+import { RestoreLeft } from "./views/RestoreLeft";
 import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
-import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
-import { GuideView, openGuideAt } from "./views/GuideView";
+// The wizard and the guide come later: the sheets they share with other screens keep their place in the cascade.
+import "./views/textEntry.css";
+import "./views/compact.css";
+import "./views/explorer.css";
+import { Terms } from "./views/Terms";
+import type { WizardResult } from "./views/Wizard";
+import { withWizardProfile } from "./views/wizardProfile";
+import { openGuideAt } from "./state/guidePlace";
 import { leftOn } from "./state/panelList";
 import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, turnPlaylist, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
 import { canExit, decodersOf, detectPlatform, exitApp, onExitKey } from "./platform";
 import { SIcon } from "./views/SettingsKit";
+import { prepareStreams } from "./state/streamLibrary";
 import { watchWake } from "./state/wake";
 import { setCategoriesPlaylist } from "./state/categories";
 import { PlayerView } from "./views/PlayerView";
@@ -65,6 +73,8 @@ const VodDetails = lazyView(loadVodDetails);
 const VodPlayer = lazyView(loadVodPlayer);
 const VodView = lazyView(loadVodView);
 const KinoView = lazyView(loadKinoView);
+const Wizard = lazyView(loadWizard);
+const GuideView = lazyView(loadGuideView);
 import { vodKindsOf, fromEntries, vodSourceOf } from "./state/library";
 import { useCinema } from "./state/useCinema";
 import { FILMS, isFilmId, joinSources, useFilms } from "./state/films";
@@ -83,9 +93,12 @@ import type { VodSource } from "./state/library";
 import { factsBy } from "./state/filmFacts";
 import { isClip, clipOf, HERE, begunOnce, isKino, kinoNews, kinoSource, playsHere, stillOf, useKinoOff, type KinoItem } from "./state/kino";
 import { clipQueue } from "./state/clipQueue";
-import { lookTube, useSitesHere } from "./state/rutube";
+import { focusLost, settingsRow } from "./platform/giveBack";
+import { channelStopsUnder } from "./platform/look";
+import { busy, forgetRough, motionRough, motionRun, watchOpenings } from "./platform/smooth";
+import { lookTube, pictureOn, useSitesHere, whenCalm } from "./state/rutube";
 import { tryRutube } from "./state/kino";
-import { FilmClip } from "./views/TrailerPlayer";
+const FilmClip = lazyView(loadFilmClip);
 import { talkOf } from "./views/clips";
 import { kinoWords } from "./views/kinoWords";
 import { ALL_FILLED, hasSport, isShown, savedFilled, saveFilled, type Filled } from "./state/sections";
@@ -174,7 +187,7 @@ export function App() {
     primeLive({ favorites: settings.startup === "favorites", rememberGroup: !!settings.browseLastCat[0], rememberItem: !!settings.browseLastItem[0] });
     return 0;
   });
-  const [throttled, setThrottled] = useState(false);
+  const [throttled, setThrottled] = useState(motionRough);
   const [favorites, setFavorites] = useState<Set<string>>(loadFavorites);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
@@ -188,8 +201,10 @@ export function App() {
     const active = b?.profiles.find((p) => p.id === b.activeId);
     let just = false;
     try { just = sessionStorage.getItem(UNLOCKED_KEY) === b?.activeId; sessionStorage.removeItem(UNLOCKED_KEY); } catch { /* asked again */ }
-    return !active?.pinHash || just;
+    return !isLocked(active) || (just && !active?.pinLost);
   });
+  /** The lock screen of a profile whose PIN the copy did not have: the new PIN typed once, to be repeated. */
+  const [gatePin, setGatePin] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   // The avatar picker: long OK on the menu's avatar (Android StageRail.kt onPickAvatar). `avatarHold` times that press.
   const [pickingAvatar, setPickingAvatar] = useState(false);
@@ -198,13 +213,27 @@ export function App() {
   const [upcoming, setUpcoming] = useState<{ channel: Channel; programme: Programme; list: readonly Channel[] } | null>(null);
   const [note, setNote] = useState<Reminder | null>(null);
   const [qr, setQr] = useState<{ name: string; address: string } | null>(null);
-  const [railOpen, setRail] = useState(false);
-  // Left and Right in quick turns must not make the menu and the screen beside it sway: the menu opens at once and
-  // closes only when nothing has asked for it for a moment, so a run of presses moves the screen once, not every time.
+  // The side menu comes and goes by its classes alone. Kept as a state of the app it drew every screen again, the channels
+  // and the categories too, before the menu's first frame. A drawing for another reason writes the same classes.
+  const railOpen = useRef(false);
+  const page = useRef<HTMLElement>(null), railBox = useRef<HTMLElement>(null), railAway = useRef<HTMLDivElement>(null);
+  /** What else follows the menu; said anew at every drawing. */
+  const railMoved = useRef<() => void>(() => undefined);
+  const setRail = (open: boolean) => {
+    if (railOpen.current === open) return;
+    railOpen.current = open;
+    const put = (el: HTMLElement | null, name: string, on: boolean) => { if (on) el?.classList.add(name); else el?.classList.remove(name); };
+    put(page.current, "menu-pushed", open); put(railBox.current, "open", open); put(railAway.current, "off", !open);
+    // The bar of a tablet (it has nothing beside it) is never out of sight.
+    if (!railAway.current || open) railBox.current?.removeAttribute("data-collapsed"); else railBox.current?.setAttribute("data-collapsed", "");
+    railMoved.current();
+  };
+  // The pointer may only pass by: moved away, the menu closes when nothing has asked for it for a moment. The remote,
+  // a press beside it and a place chosen close it [now].
   const railTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const setRailOpen = (open: boolean) => {
+  const setRailOpen = (open: boolean, now = false) => {
     clearTimeout(railTimer.current);
-    if (open) setRail(true); else railTimer.current = setTimeout(() => setRail(false), 260);
+    if (open || now) setRail(open); else railTimer.current = setTimeout(() => setRail(false), 260);
   };
   // The channels screen's way in from the side menu (its open categories, else the channel row): see LiveView.
   const liveEntry = useRef<LiveEntry | null>(null);
@@ -216,12 +245,18 @@ export function App() {
   // Read by the menu's focus entry in the very event that closes the sheet, before the screen is drawn again.
   const sheetRef = useRef(false);
   sheetRef.current = sheet;
-  // The sheet closes the moment focus lands on the screen or the picture behind it (a dialog over it keeps it open).
+  /** The settings were opened from the side menu: closed, they give the focus to the screen, not back to the menu. */
+  const sheetFromRail = useRef(true);
+  /** The row of the settings focused last: where the side menu over them gives the focus back. */
+  const sheetRow = useRef<HTMLElement | null>(null);
+  // The settings close the moment focus lands on the screen or the picture behind them (a dialog over them keeps them open).
   useEffect(() => {
     if (!sheet) return;
+    sheetRow.current = null;
     const away = (e: FocusEvent) => {
       const el = e.target as HTMLElement | null;
       if (!el || !el.dataset || !el.dataset.focus) return;
+      if (el.closest(".st-sheet-body")) sheetRow.current = el;
       if (el.closest(".st-sheet-layer, [data-modal], .tb-rail")) return;
       if (!document.querySelector(".st-sheet-layer")) return; // the settings are still loading: the list under them took its first focus
       sheetRef.current = false;
@@ -242,6 +277,7 @@ export function App() {
   // playlist picker ("Manage playlists"), never somewhere the viewer has not been.
   const [sheetFrom, setSheetFrom] = useState<"menu" | "screen" | "picker">("menu");
   const openSheet = (page: Page | null, from: "menu" | "screen" | "picker") => {
+    sheetFromRail.current = !isCompact() && !!document.activeElement?.closest(".tb-rail");
     setSheetFrom(from); setSheetPage(page); setSheet(true);
   };
   const sheetBack = () => {
@@ -271,7 +307,7 @@ export function App() {
   const later = useMemo(() => laterShift(edits, pl.channels), [edits, pl.channels]);
   const guide = useGuide(pl.loaded ? pl.channels : NO_CHANNELS, pl.active, pl.headerGuides, settings, later);
   // The playlist was read again and changed (or "Update now"): the guide follows it (#668).
-  useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
+  useEffect(() => { if (pl.renewed > 0) void guide.sync(false, false, true); }, [pl.renewed]);
   applyLanguage(settings.language); // before anything is drawn: the whole screen speaks one language
   setSoundSetting(settings.audioLang);
   useEffect(() => { soundSettingChanged(); }, [settings.audioLang, settings.language]);
@@ -281,11 +317,20 @@ export function App() {
   useEffect(() => { setHaptics(settings.haptics !== false); }, [settings.haptics]);
   useEffect(() => { factsBy(settings); }, [settings.metadataOn, settings.tmdbKey, settings.tmdbLanguage]);
   // The rarely opened screens are separate chunks; fetch them quietly once the start has settled.
-  useEffect(() => { preloadViews([SettingsSheet, SearchView, VodView, VodDetails, VodPlayer, SportView, MultiviewScreen]); }, []);
+  useEffect(() => { preloadViews([GuideView, SettingsSheet, SearchView, VodView, VodDetails, VodPlayer, SportView, MultiviewScreen]); }, []);
   useEffect(() => { void loadLanguage(settings.language).then((other) => { if (other) setLangReady((n) => n + 1); }); }, [settings.language]);
 
   useEffect(() => { applyAll(settings, throttled); save(settings); }, [settings, throttled]);
-  useEffect(() => watchFrames(() => setThrottled(true)), []);
+  // The animations are watched only where the device decides; what was found is seen when the app is opened again.
+  useEffect(() => watchOpenings(() => setThrottled(motionRough())), []);
+  const motionWas = useRef(settings.motion);
+  useEffect(() => {
+    const asked = settings.motion === "auto" && motionWas.current !== "auto";
+    motionWas.current = settings.motion;
+    if (asked) { forgetRough(); setThrottled(false); }
+    if (settings.motion !== "auto" || (throttled && !asked)) return;
+    return watchFrames(motionRun);
+  }, [settings.motion, throttled]);
   // The pointer near the left edge brings the menu out, as Left does for the remote; away from it, it goes again.
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -304,7 +349,7 @@ export function App() {
   useEffect(() => { 
     if (!pl.loaded) return;
     const moved = new Map<string, string>();
-    const next = migrateFavorites(favorites, pl.channels, moved);
+    const next = migrateFavorites(favorites, pl.channels, moved, pl.store.activeId);
     if (!next) return;
     // Their order goes with them, before the screens read it again.
     const order = loadChannelOrder(), favs = followOrder(order[FAV_ORDER], moved);
@@ -326,27 +371,24 @@ export function App() {
       const sheetLayer = before.closest(".st-sheet-layer");
       const onSheet = !!sheetLayer && !!before.closest(".st-sheet-body") && (() => { const m = document.querySelectorAll("[data-modal]"); return m[m.length - 1] === sheetLayer; })();
       if (!onSheet && (!before.closest(".content") || document.querySelector("[data-modal]"))) return;
-      sheetRow = onSheet ? before as HTMLElement : null;
       document.querySelector<HTMLElement>(".tb-rail [data-focus]")?.focus(); // the menu puts it on the open place
     };
     // ▶ from the menu while the settings sheet is still open goes back into the sheet, on the row it was left from,
     // never to the screen under it (#937: "◀ then ▶ in the settings and the remote goes wild").
-    let sheetRow: HTMLElement | null = null;
     const back = (e: KeyboardEvent) => {
       if (!(e.key === "ArrowRight" || e.keyCode === 39) || !document.activeElement?.closest(".tb-rail")) return;
-      const sheet = document.querySelector<HTMLElement>(".st-sheet-layer[data-modal] .st-sheet-body");
-      if (!sheet) { sheetRow = null; return; }
+      const row = settingsRow(sheetRow.current);
+      if (!row) return;
       e.preventDefault(); e.stopPropagation();
-      const target = sheetRow && sheet.contains(sheetRow) ? sheetRow : sheet.querySelector<HTMLElement>("[data-focus]");
-      target?.focus();
+      row.focus();
     };
     window.addEventListener("keydown", early, true);
     window.addEventListener("keydown", back, true);
     window.addEventListener("keydown", late);
     return () => { window.removeEventListener("keydown", early, true); window.removeEventListener("keydown", back, true); window.removeEventListener("keydown", late); };
   }, []);
-  // The stage never scrolls. A sheet that is still rising sits below the screen, and focusing a control in it makes the
-  // browser scroll the stage to show it, which would leave the whole screen shifted once the sheet is up.
+  // The stage never scrolls: focusing a control of a panel still on its way in makes the browser scroll the stage to
+  // show it, which would leave the whole screen shifted once the panel is there.
   useEffect(() => {
     const stage = document.getElementById("app");
     if (!stage) return;
@@ -371,11 +413,11 @@ export function App() {
     if (picking) { setPicking(false); return true; }
     if (pickingAvatar) { setPickingAvatar(false); setTimeout(() => document.querySelector<HTMLElement>('.tb-rail [data-focus="nav-profile"]')?.focus(), 0); return true; }
     if (multiview) return true; // the multiview takes Back itself
+    // The side menu lies over all that follows: Back closes it first, the focus goes back to the screen (OwnTVShell.kt closeMenuToContent).
+    if (document.activeElement?.closest(".tb-rail")) { closeMenuToContent(); return true; }
     if (details) { setDetails(details.under ?? null); return true; }
     if (sheet) { sheetBack(); return true; }
     if (playing) { exitPlayer(); return true; }
-    // The side menu: Back closes it, the focus goes back to the screen (OwnTVShell.kt closeMenuToContent).
-    if (document.activeElement?.closest(".tb-rail")) { closeMenuToContent(); return true; }
     // Opened from the picture: back to it, the same channel or the recording at its minute (#6501).
     if (fromAir.current === section) { backToWatched.current(); underAir(); return true; }
     // Live TV shown as the guide: Back turns it into the list and keeps that (EpgScreen.kt TV-box setLiveView(LIST)).
@@ -393,10 +435,17 @@ export function App() {
 
   // Whether Back has something to do here besides windows and players: platform/webBack.ts asks, Media Station X closes the
   // app on a Back nobody waits for. From the menu over the guide it leaves: there Back would only go round.
-  useEffect(() => {
-    const on = unlocked && (multiview !== null || (section === "guide" ? !railOpen : section !== "live" || railOpen));
+  const sayBack = () => {
+    const out = railOpen.current, on = unlocked && (multiview !== null || (section === "guide" ? !out : section !== "live" || out));
+    if (on === document.documentElement.hasAttribute("data-back")) return; // every write to the root costs a slow TV its styles anew
     if (on) document.documentElement.setAttribute("data-back", ""); else document.documentElement.removeAttribute("data-back");
-  }, [unlocked, multiview !== null, section, railOpen]);
+  };
+  useEffect(sayBack, [unlocked, multiview !== null, section]);
+  railMoved.current = () => {
+    sayBack();
+    // Out for a pointer, the menu brings the categories to be pressed; the remote comes to it from them.
+    if (railOpen.current && !document.activeElement?.closest(".tb-rail") && document.querySelector("main.content.home-on:not(.sheet-open)")) liveEntry.current?.showBeside();
+  };
 
   // The second Back of the two comes to the player that the first one opened: before the player's own answer to it.
   useEffect(() => {
@@ -457,6 +506,8 @@ export function App() {
     }
     wasLoading.current = loading;
   }, [pl.status.kind]);
+  // After it: "so many channels" is not what is said of a list that came empty and left the old ones standing.
+  useEffect(() => { if (pl.cameEmpty > 0) setFlash({ icon: "warning", text: t("playlistErrEmpty") }); }, [pl.cameEmpty]);
   const recEnd = useRecordingEnd();
   useEffect(() => {
     const e = recEnd.end;
@@ -584,6 +635,7 @@ export function App() {
   const allChannels = useMemo(() => pl.channels.filter((c) => !c.media && !(hideAdult && isAdultFor(c, edits))), [pl.channels, hideAdult, edits]);
   const edited = useMemo(() => applyEdits(allChannels, edits), [allChannels, edits]);
   const channels = edited.shown;
+  useEffect(() => prepareStreams(channels, settings.engine), [channels, settings.engine]);
   // Search's index of names (state/nameIndex.ts) and the player's copies of each channel (core/mirrors.ts), made in the
   // background a little after the whole list is in: built at the first press, each was a freeze on a TV.
   useEffect(() => {
@@ -620,11 +672,12 @@ export function App() {
   // Whether YouTube opens here is known before the hall is entered.
   useSitesHere();
   useEffect(() => { const id = setTimeout(() => { void lookTube(kinoNews); }, 3_000); return () => clearTimeout(id); }, []);
-  // Long after the start, and so again: it asks once a day and only on a TV.
-  useEffect(() => {
-    const first = setTimeout(() => { void tryRutube(); }, 60_000), id = setInterval(() => { void tryRutube(); }, 3_600_000);
-    return () => { clearTimeout(first); clearInterval(id); };
-  }, []);
+  // Once a day, on a TV alone, and only while nothing plays and nobody presses anything.
+  const watchingNow = useRef(false);
+  const overScreen = !!(playing || vodPlay || multiview);
+  watchingNow.current = overScreen;
+  useEffect(() => (overScreen ? busy("video") : undefined), [overScreen]); // its frames are not the app's
+  useEffect(() => whenCalm(tryRutube, () => watchingNow.current || pictureOn()), []);
   const filmShare = useMemo(() => (sheet && pl.channels.length > 0 ? pl.channels.filter((c) => c.media !== undefined).length / pl.channels.length : 0), [sheet, pl.channels]);
   const libraries = useMemo(() => pl.store.list.filter((x) => isLibrary(x) && kinoAway.indexOf(x.id) < 0), [pl.store.list, kinoAway]);
   const films = useFilms(libraries, settings.plEvery, pl.renewed, hideAdult);
@@ -760,8 +813,8 @@ export function App() {
   }, []);
   // Samsung's home screen: the recently watched channels as tiles, and the channel of the tile that was chosen there. A
   // profile with a PIN shows nothing outside of itself, and adult channels never stand there.
-  const homeRow = useMemo(() => (!pl.loaded || !book ? null : !settings.homeRow || me?.pinHash ? [] : recents.filter((c) => !isAdultFor(c, edits))),
-    [recents, pl.loaded, !book, settings.homeRow, me?.pinHash, edits]);
+  const homeRow = useMemo(() => (!pl.loaded || !book ? null : !settings.homeRow || isLocked(me) ? [] : recents.filter((c) => !isAdultFor(c, edits))),
+    [recents, pl.loaded, !book, settings.homeRow, isLocked(me), edits]);
   const tileNow = useRef<string | null>(null);
   const [tile, setTile] = useState<string | null>(null);
   useHomeRow(homeRow, !!(playing || vodPlay || multiview), t("groupRecent"), (mark) => { tileNow.current = mark; setTile(mark); });
@@ -939,7 +992,7 @@ export function App() {
   const switchTo = (id: string) => {
     const target = book?.profiles.find((p) => p.id === id);
     if (!target) return;
-    if (!target.pinHash) { goToProfile(id, false); return; }
+    if (!target.pinHash) { goToProfile(id, false); return; } // a lost PIN: its lock screen asks for a new one
     setPinAsk({ title: t("pinEnterFor", { name: target.name }), check: (pin) => verifyPin(pin, target.pinHash), onDone: () => goToProfile(id, true) });
   };
   // The latest book: a new name and kids mode saved together each start from what the other just wrote.
@@ -947,11 +1000,11 @@ export function App() {
   bookNow.current = book;
   const updateBook = (b: ProfileBook) => { bookNow.current = b; saveBook(b); setBook(b); };
   /** The active profile's lock: a new PIN typed twice; removing it, or making it no longer a kids profile, takes the PIN. */
-  const askNewPin = () => {
+  const askNewPin = (id: string = book?.activeId ?? "", hint?: string) => {
     if (!book) return;
-    setPinAsk({ title: t("pinNew"), check: validPin, onDone: (first) => setPinAsk({
+    setPinAsk({ title: t("pinNew"), hint, check: validPin, onDone: (first) => setPinAsk({
       title: t("pinRepeat"), check: (again) => again === first,
-      onDone: () => { const b = bookNow.current ?? book; updateBook(setPinHash(b, b.activeId, hashPin(first))); setPinAsk(null); },
+      onDone: () => { const b = bookNow.current ?? book; updateBook(setPinHash(b, id, hashPin(first))); setPinAsk(null); },
     }) });
   };
   const withOwnPin = (then: () => void) => {
@@ -977,11 +1030,23 @@ export function App() {
   // The control last focused on the page, so Right from the menu (or its icon of the open place) returns exactly there.
   const lastContent = useRef<string | null>(null);
   const backToContent = () => {
-    if (section === "live" && !sheet && liveEntry.current?.enter()) return;
+    const row = sheetRef.current ? settingsRow(sheetRow.current) : null;
+    if (row) { row.focus(); return; } // the menu lay over the settings
+    if (section === "live" && liveEntry.current?.enter()) return;
     const all = Array.from(document.querySelectorAll<HTMLElement>(".content [data-focus]"));
     // Never a text field first: it would open the TV's keyboard.
     (all.find((e) => e.dataset.focus === lastContent.current) ?? all.find((e) => !(e instanceof HTMLInputElement)))?.focus();
   };
+  // The settings are closed: the screen under them has the focus again, where it was. Their opener gets it first, if it
+  // was not the side menu; a window that opens in their place takes its own.
+  const sheetWas = useRef(sheet);
+  useEffect(() => {
+    if (sheetWas.current === sheet) return;
+    sheetWas.current = sheet;
+    if (sheet) return;
+    const id = setTimeout(() => { if (focusLost() && !redo && !document.querySelector("[data-modal]")) backToContent(); }, 0);
+    return () => clearTimeout(id);
+  }, [sheet]);
   /** The menu's place lit now: Live TV drawn as the guide is still Home. */
   const railSection: Section = section === "guide" && guideAsLive ? "live" : section;
   /** Live TV as the list or as the guide (Вид экрана › Прямой эфир открывается в виде; the toolbar's «Вид телегида»). */
@@ -995,14 +1060,24 @@ export function App() {
   const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
   const focusRail = () => { document.querySelector<HTMLElement>(`.tb-rail [data-focus="${railTarget()}"]`)?.focus(); };
   /** Closes the menu: focus back into the screen (the channels: the open categories, else the current row). */
-  const closeMenuToContent = () => { backToContent(); setRailOpen(false); };
+  const closeMenuToContent = () => { backToContent(); setRailOpen(false, true); };
+  /** A press beside the open menu: the menu closes; a focus that never left the screen stays where it is. */
+  const pressBeside = () => { if (document.activeElement?.closest(".tb-rail")) closeMenuToContent(); else setRailOpen(false, true); };
   /**
    * OK on a menu item (OwnTVShell.kt selectFromNav, TV-box): another place opens with the focus in it and the menu
    * closes; the place already open closes the menu (on the channels, the categories beside it first).
    */
   const goTo = (id: Section) => {
     fromAir.current = null;
-    if (id !== railSection || sheet) {
+    setDetails(null); // the mouse brings the menu over a film's page too: it stayed over the place chosen
+    if (id === railSection && sheet) {
+      // The settings close, the screen under them is this very place.
+      sheetRef.current = false;
+      setSheet(false);
+      setTimeout(backToContent, 0);
+      return;
+    }
+    if (id !== railSection) {
       setSheet(false);
       // Home opens Live TV the way it is set to open; the menu's Guide is the plain guide.
       const asGuide = id === "live" && settings.liveOpensIn === "guide";
@@ -1041,12 +1116,20 @@ export function App() {
   ) : null;
 
   // The lock screen of a profile with a PIN: nothing of it shows before the PIN, another profile can be chosen.
-  if (book && !unlocked && me?.pinHash) {
+  if (book && !unlocked && me && isLocked(me)) {
     const others = book.profiles.filter((x) => x.id !== me.id);
+    const lost = me.pinLost === true;
     return (
       <PinDialog
-        title={t("pinEnterFor", { name: me.guest ? t("guestName") : me.name })}
-        check={(pin) => verifyPin(pin, me.pinHash)} onDone={() => setUnlocked(true)}
+        key={lost ? `new-${gatePin !== null}` : "pin"}
+        title={lost ? t(gatePin === null ? "pinNew" : "pinRepeat") : t("pinEnterFor", { name: me.guest ? t("guestName") : me.name })}
+        hint={lost ? t("bkPinGone", { name: me.guest ? t("guestName") : me.name }) : undefined}
+        check={(pin) => (!lost ? verifyPin(pin, me.pinHash) : gatePin === null ? validPin(pin) : pin === gatePin)}
+        onDone={(pin) => {
+          if (lost && gatePin === null) { setGatePin(pin); return; }
+          if (lost) { updateBook(setPinHash(book, me.id, hashPin(pin))); setGatePin(null); }
+          setUnlocked(true);
+        }}
         extra={others.map((o) => (
           <button class="btn" key={o.id} data-focus={`gate-${o.id}`} onClick={() => goToProfile(o.id, false)}>
             {t("pinOtherProfile")}: {o.guest ? t("guestName") : o.name}
@@ -1056,13 +1139,11 @@ export function App() {
     );
   }
 
-  // The Settings sheet (Android: the side menu's gear): over the screens and over the live picture alike.
-  const settingsLayer = (
-    <Presence show={sheet} ms={300}>
-      {(out) => (
+  // The settings (Android: the side menu's gear): over the screens and over the live picture alike, there and gone at once.
+  const settingsLayer = sheet ? (
         <Guard area="settings" onFail={(m) => { setSheet(false); setFlash({ icon: "warning", text: m }); }}>
         <SettingsSheet
-          show={!out} page={sheetPage} onPage={(pg) => { setSheetFrom("menu"); setSheetPage(pg); }} onClose={() => setSheet(false)} onBack={sheetBack}
+          page={sheetPage} returnFocus={!sheetFromRail.current} onPage={(pg) => { setSheetFrom("menu"); setSheetPage(pg); }} onClose={() => setSheet(false)} onBack={sheetBack}
           settings={settings} onChange={setSettings} store={pl.store} status={pl.status}
           onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onRefreshPlaylist={pl.refresh} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
           onAskReset={() => setResetting(true)}
@@ -1075,9 +1156,7 @@ export function App() {
           update={update} onRedoWizard={() => { setSheet(false); setPlaying(null); setVodPlay(null); setRedo(true); }} channels={channels}
         />
         </Guard>
-      )}
-    </Presence>
-  );
+  ) : null;
 
   // Over any picture (a channel, a film, the multiview) and over the screens alike: a reminder and the short notes.
   const overPicture = (
@@ -1254,14 +1333,14 @@ export function App() {
   return (
     <UiContext.Provider value={ui}>
     <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
-      <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
+      <main ref={page} class={`content${section === "live" ? " home-on" : ""}${railOpen.current ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}${details ? " film-on" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
         {section === "live" ? (
           <LiveView
             channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings} onSettings={changeFromPlayer}
             onOpen={open} onFav={toggleFavorite} left={left} onOpenLeft={openLeft} onForgetLeft={() => setLeft(null)}
             onAddPlaylist={() => openSheet("playlists", "screen")}
             playlists={pl.lives.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.lives] : pl.lives} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}
-            recents={recents} paused={book === null || redo || (sheet && OLD_TV && detectPlatform() === "tizen") /* Tizen 2.4 draws the picture through the settings (#3394) */} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
+            recents={recents} paused={book === null || redo || (sheet && channelStopsUnder())} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
             onGuideView={() => showLiveAs("guide")} onUpcoming={openUpcoming} onArchive={openArchive} entry={liveEntry}
             adultLocked={settings.adultLock ? adultLocked : null} onAdult={toggleAdult}
           />
@@ -1301,9 +1380,11 @@ export function App() {
           вид), under the sheets and popups; the oldest TVs and "animations off" show none. */}
       {section === "live" && settings.festive && festiveSeason() && !OLD_TV && settings.motion !== "off" ? <Festive snow /> : null}
       {/* After the page in the document, so a plain "first control" is never in the menu. The side menu (StageRail.kt, TV-box): out of sight until ◀ brings the focus to it; then an 84-wide strip at the
-          left edge, the screen pushed right by its width. "sk" on top, the places in the middle, the profile at the bottom. */}
+          left edge, over the screen, which stays where it is. "sk" on top, the places in the middle, the profile at the bottom. */}
+      {!compact ? <div ref={railAway} class={`tb-rail-away${railOpen.current ? "" : " off"}`} aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onClick={pressBeside}
+        onMouseMove={() => { if (document.querySelector(".home-cats.open") && !document.activeElement?.closest(".tb-rail")) setRailOpen(false, true); /* at once, or a quick press on a category would land here */ }} /> : null}
       <nav
-        class={`tb-rail${railOpen ? " open" : ""}`} data-collapsed={railOpen || compact ? undefined : ""}
+        ref={railBox} class={`tb-rail${railOpen.current ? " open" : ""}`} data-collapsed={railOpen.current || compact ? undefined : ""}
         onFocusIn={(e) => {
           setRailOpen(true);
           // Every entry from the screen lands on the place open now, not on whatever icon lines up (a finger's tap stays on what it hit).
@@ -1330,7 +1411,7 @@ export function App() {
           const at = all.indexOf(document.activeElement as HTMLElement);
           all[Math.max(0, Math.min(all.length - 1, at + dir))]?.focus();
         }}
-        onFocusOut={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) setRailOpen(false); }}
+        onFocusOut={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) setRailOpen(false, true); }}
       >
         {compact ? null : <img class="tb-rail-logo" src={skLogo} alt="" onClick={() => goTo("live")} />}
         <div class="tb-rail-mid">
@@ -1341,7 +1422,7 @@ export function App() {
             </button>
           ))}
           <button class={`st-focusable tb-rail-item${sheet ? " active" : ""}`} data-focus="nav-settings" aria-label={t("homeNavMore")} aria-current={sheet}
-            onClick={() => { if (section === "live") liveEntry.current?.closeBeside(); openSheet(null, "menu"); }}>
+            onClick={() => { if (sheet && !sheetPage) { closeMenuToContent(); return; } if (section === "live" && !sheet) liveEntry.current?.closeBeside(); openSheet(null, "menu"); }}>
             <StageIcon name="gear" size={32} />
             {compact ? <span class="tb-rail-label">{t("homeNavMore")}</span> : null}
           </button>
@@ -1389,6 +1470,7 @@ export function App() {
       {update.dialog ? (
         <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} failed={update.failed} onInstall={update.press} onLater={update.later} />
       ) : null}
+      <RestoreLeft profiles={book?.profiles ?? []} onPin={(p) => askNewPin(p.id, p.name)} quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog} />
       <TelegramWelcome quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog && section === "live"} />
       <Presence show={pickingAvatar && !!me}>
         {(out) => (

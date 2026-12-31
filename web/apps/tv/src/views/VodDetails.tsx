@@ -4,6 +4,7 @@ import { canResume, isWatched, seasonsOf, type Episode, type Movie, type Show } 
 import { focusFirst, Icon, useLayout, useReturnFocus, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { askedTitles, countryName, dollars, longDate, photoUrl, posterUrl, useFilmFacts, type FactsSettings, type FilmFacts } from "../state/filmFacts";
+import { isLite } from "../platform/look";
 import { knownHere } from "../state/kino";
 import type { VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
@@ -241,7 +242,7 @@ export function VodDetails(p: {
     document.head.appendChild(link);
     return () => link.remove();
   }, [trailers.length > 0]);
-  const clips = !noTube && !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
+  const clips = !(compact && isLite()) && !noTube && !p.watching && !p.covered && p.settings.filmTrailer && p.settings.motion !== "off" && trailerHere() ? facts?.trailers ?? [] : [];
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).
@@ -313,7 +314,7 @@ export function VodDetails(p: {
     </>
   );
   return (
-    <div class={`film${low ? " low" : ""}${clip ? " clip" : ""}`} data-modal={p.covered ? undefined : ""} style={p.covered ? { visibility: "hidden" } : undefined} ref={root} role="dialog" aria-label={name}>
+    <div class={`film${low ? " low" : ""}${clip ? " clip" : ""}${!still && !wait && !facts?.backdrop ? " bare" : ""}`} data-modal={p.covered ? undefined : ""} style={p.covered ? { visibility: "hidden" } : undefined} ref={root} role="dialog" aria-label={name}>
       <div class="film-art" aria-hidden="true">{still ? <img key={still} src={still} alt="" decoding="async" /> : null}
         {clips.length > 0 ? <FilmTrailer key={clips[0]} keys={clips} hold={low} /> : null}
       </div>

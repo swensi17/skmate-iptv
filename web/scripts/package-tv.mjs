@@ -16,6 +16,7 @@ import { zipSync } from "fflate";
 import { createHash, createPrivateKey, sign } from "node:crypto";
 import { homedir } from "node:os";
 import { lanPage } from "../apps/tv/platform/lan/page.mjs";
+import { packedAssets } from "../apps/tv/platform/shell/files.mjs";
 import { qrConfig, qrService, PREVIEW_FILE, previewService, SERVICE_FILE, WIDE_ICON } from "../apps/tv/platform/tizen/qr.mjs";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
@@ -47,7 +48,7 @@ const pick = (re) => { const m = html.match(re); if (!m) { console.error("index.
 const polyfills = pick(/id="vite-legacy-polyfill" src="([^"]+)"/);
 const entry = pick(/id="vite-legacy-entry" data-src="([^"]+)"/);
 const css = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\.\/assets\/([^"]+)"/g)].map((m) => m[1]);
-const assets = readdirSync(join(dist, "assets")).filter((n) => !n.endsWith(".map") && (!n.endsWith(".js") || n.includes("-legacy")));
+const assets = packedAssets(readdirSync(join(dist, "assets")), css);
 const build = JSON.parse(readFileSync(join(dist, "version.json"), "utf8")).build;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const filesOf = {};

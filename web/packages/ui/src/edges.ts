@@ -1,5 +1,5 @@
 import { runGate } from "./runGate";
-import { fitRows, keepRowsWhole } from "./wholeRows";
+import { fitRows, holdRows, keepRowsWhole } from "./wholeRows";
 
 /**
  * Nothing is shown cut in half at the top or bottom of a list or a panel: a row that does not fit is not drawn at all,
@@ -214,6 +214,8 @@ export function installEdges(touch: () => boolean, restMs = 0): () => void {
   // The text size, the language and the layout are written on the root.
   const root = new MutationObserver(askAll);
   root.observe(document.documentElement, { attributes: true });
+  const onPress = (e: Event) => holdRows(e.type === "mousedown");
+  for (const n of ["mousedown", "mouseup", "dragend", "keydown"]) document.addEventListener(n, onPress, true);
   document.addEventListener("scroll", onScroll, true);
   document.addEventListener("wheel", onWheel, { passive: true, capture: true } as AddEventListenerOptions);
   document.addEventListener("focusin", onAny);
@@ -228,6 +230,7 @@ export function installEdges(touch: () => boolean, restMs = 0): () => void {
     clearTimeout(rest);
     clearTimeout(calm);
     later?.();
+    for (const n of ["mousedown", "mouseup", "dragend", "keydown"]) document.removeEventListener(n, onPress, true);
     document.removeEventListener("scroll", onScroll, true);
     document.removeEventListener("wheel", onWheel, true);
     document.removeEventListener("focusin", onAny);

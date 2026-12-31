@@ -1,4 +1,4 @@
-import { isFavorite } from "../state/favorites";
+import { favoritesOf, isFavorite } from "../state/favorites";
 import { COMPACT_ROWS, type Settings } from "../state/settings";
 import { sorted, type Sort, useSort } from "../state/listSort";
 import { ListLook, type LookStep } from "./ListLook";
@@ -54,8 +54,6 @@ export type Go = "live" | "kino" | "guide" | "sport" | "search";
 const STAGE_W = 1728;
 const DOCK_LEFT = 680;
 const DOCK_TOP = 36;
-const CATS_W = 440;
-const MENU_W = 84;
 /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 10 below). */
 const ROW = 92;
 /** The room the list has; it holds whole rows, taller ones for a large text size. */
@@ -75,25 +73,21 @@ const RUN_MS = 350;
 
 export interface DockRect { x: number; y: number; w: number; h: number }
 
-/** The picture's corner while the panel is open: right of the list (and of the categories), 36 from the top. */
 /** Where the channels screen's preview card is from the top (home.css .hp-pane), in the same stage pixels. */
 const HOME_TOP = 120;
 const COLS_LIST_W = 440;
 const COLS_GUIDE_W = 644;
-export function dockRect(inset: number, menu: number, cols = false, size: PreviewSize = 0): DockRect {
+/** The picture's corner while the panel is open. The categories and the side menu lie over the list and never move it. */
+export function dockRect(cols: boolean, size: PreviewSize = 0): DockRect {
   if (cols) {
     // Three columns (2.7.1, as TiviMate): the picture at the right, the programme between it and the list.
     const w = COLS_WINDOW_W[size];
-    // With the categories open all three columns slide right together (Android); the picture goes partly off.
-    return { x: STAGE_W - 36 - w + inset + menu, y: DOCK_TOP, w, h: Math.round((w * 9) / 16) };
+    return { x: STAGE_W - 36 - w, y: DOCK_TOP, w, h: Math.round((w * 9) / 16) };
   }
   // One layout with the channels screen (2.7.2): the picture exactly where and as big as the screen's preview.
   const { x, w } = HOME_WINDOW[size];
-  return { x: Math.round(x) + inset + menu, y: HOME_TOP, w: Math.round(w), h: Math.round((w * 9) / 16) };
+  return { x: Math.round(x), y: HOME_TOP, w: Math.round(w), h: Math.round((w * 9) / 16) };
 }
-
-/** The picture [by] px narrower, still 16:9: no black bars above and below it. */
-const narrowed = (r: DockRect, by: number): DockRect => (by ? { ...r, w: r.w - by, h: Math.round(((r.w - by) * 9) / 16) } : r);
 
 /** The category the panel was last on: reopening it lands there while the picture still plays from it. */
 const memory: { key: string | null } = { key: null };
@@ -113,7 +107,7 @@ const RAIL: Array<[string, IconName, Key, Go | "home" | "settings"]> = [
 /**
  * The TV-box player's panel (TvBoxChannelPanel.kt + TvBoxPlayerPanels.kt): dark glass over everything but the
  * picture's corner, the channel list on the left, under the picture the focused channel and its day. ◀ in the
- * channels opens the categories beside them (◀ again the side menu); ▶ walks back. OK watches; resting on a row
+ * channels opens the categories over them (◀ again the side menu); ▶ walks back. OK watches; resting on a row
  * plays it in the corner after 3-2-1 (the live preview setting); Back closes, back to the channel that was on.
  * [onDock] tells the player where the picture goes, so it is laid out there once (never animated: a TV's hardware
  * video plane does not follow a transform).
@@ -195,7 +189,7 @@ export function PlayerPanel(p: {
   // with the same marks: Favourites and Recently watched always (empty too), Catch-up, All channels, the groups.
   const cats = useMemo<CatItem[]>(() => {
     const order = loadChannelOrder();
-    const favs = orderChannels(p.catalog.filter((c) => isFavorite(p.favorites, c)), order[FAV_ORDER]);
+    const favs = orderChannels(favoritesOf(p.catalog, p.favorites), order[FAV_ORDER]);
     const archive = p.catalog.filter((c) => (c.catchupDays ?? 0) > 0);
     const groups = groupsOf(p.catalog);
     const byName = new Map(groups.map((g) => [g.name, g.channels] as const));
@@ -252,17 +246,11 @@ export function PlayerPanel(p: {
 
   const [catsOpen, setCatsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const inset = catsOpen ? CATS_W : 0;
-  const menu = menuOpen ? MENU_W : 0;
   const cols = !!p.columns && !history;
-  // The categories narrow the list; a large window (Settings › preview window) is the usual one meanwhile, as on the channels screen.
-  const chosen = phone() ? 0 : previewSizeOf(saved);
-  const size = catsOpen && !cols ? 0 : chosen;
-  const full = dockRect(0, 0, cols, size);
-  // The side menu pushes the screen right: the picture and what is under it give up its width, nothing leaves the edge.
-  const dock = narrowed(full, menu); // the group is pushed by the menu as a whole (tp-group), the picture with it
+  const size = phone() ? 0 : previewSizeOf(saved);
+  const dock = dockRect(cols, size);
   // Before the first draw: the panel was seen with the picture still full screen behind its hole.
-  useLayoutEffect(() => { p.onDock(narrowed(dockRect(0, menu, cols, size), menu)); }, [menu, cols, size]);
+  useLayoutEffect(() => { p.onDock(dockRect(cols, size)); }, [cols, size]);
   useLayoutEffect(() => () => p.onDock(null), []);
 
   // Focus is kept by channel: on opening, and back from the categories, the playing one.
@@ -386,6 +374,8 @@ export function PlayerPanel(p: {
     setCatsOpen(false);
   };
 
+  /** A press beside the menu or the categories closes both and plays nothing. */
+  const closeSide = () => { setMenuOpen(false); setCatsOpen(false); setFocused(list.find((c) => c.id === p.playing.id) ?? focused); };
   const focusRail = () => setTimeout(() => focusFirst(document, "pr-home"), 30);
   const focusCats = () => setTimeout(() => focusFirst(document, `pg:${catKey}`), 30);
   useEffect(() => { if (menuOpen) focusRail(); }, [menuOpen]);
@@ -546,7 +536,7 @@ export function PlayerPanel(p: {
         <div class={`tp-in${history ? " from-right" : ""}`}>
           <div class="tp-hole" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }} />
           {p.loading ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
-          <div class={`tp-list tp-shift${catsOpen ? " narrow" : ""}`} style={{ transform: `translateX(${inset}px)` }}>
+          <div class="tp-list">
             <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={() => p.onDismiss()}><Icon name="close" size={22} /></button> : null}</div>
             {history ? null : (
               <button class="st-focusable st-tool boxed tp-look" data-focus="pl-look" aria-label={t("sa_settings_channel_view")} onClick={() => setLook(phone() ? "sort" : "main")}>
@@ -572,8 +562,8 @@ export function PlayerPanel(p: {
               )}
             </div>
           </div>
-          {cols && head && !menuOpen && !catsOpen ? (
-            <div class="tp-mid tp-shift" style={{ transform: `translateX(${inset}px)` }}>
+          {cols && head ? (
+            <div class="tp-mid">
               <GuideSide channel={head} at={recordedAt(head)} art={p.art} compact active={colActive} onClose={() => (straight.current ? p.onDismiss(true) : leaveCol())} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
                 onWatch={(c) => { setColActive(false); watchLive(c); }}
                 onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }}
@@ -584,6 +574,7 @@ export function PlayerPanel(p: {
             {head ? <ProgCard channel={guideCh ?? head} prog={guideCh || colActive ? cardProg : null} now={recordedAt(guideCh ?? head) ?? now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : null}
           </div>
         </div>
+        {catsOpen || menuOpen ? <div class="tp-away" onClick={closeSide} /> : null}
         {catsOpen ? (
           <div class="tp-cats">
             <div class="tp-cats-title">{t("tbCategories")}</div>

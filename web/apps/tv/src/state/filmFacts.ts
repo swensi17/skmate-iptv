@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { Movie, Show } from "@skmate/core";
 import { OLD_TV } from "../platform/oldTv";
+import { isLite } from "../platform/look";
 import { trailerButton } from "./filmExtras";
 import { fold, IMAGE_BASE, keyFor, langFor, parseResults, spend, titleScore, type ArtKind, type ArtSettings, type Result } from "./tmdb";
 import { askTmdb, loadPicture, searchTmdb } from "./tmdbVia";
@@ -177,9 +178,9 @@ const keyOf = (item: Movie | Show, type: ArtKind, lang: string) => `${lang}|${ty
 
 interface Listed { id: string; y: number; g: string[]; c: string[]; m: number | null; r: number | null; b: string | null; d: string }
 const listed = (item: Movie | Show): Listed | null => (item as { kino?: Listed }).kino ?? null;
-/** A film of the hall is listed under its number in TMDB ("m550"): it need not be looked for by name. */
+/** A film of the hall is listed under its number in TMDB ("m550", a series "t1396"; "s1396" in the lists before): it need not be looked for by name. */
 export function numberOf(item: Movie | Show, type: ArtKind): number | null {
-  const m = /^f:kino:([ms])(\d+)$/.exec(item.id);
+  const m = /^f:kino:([mst])(\d+)$/.exec(item.id);
   return m && (m[1] === "m") === (type === "movie") ? Number(m[2]) : null;
 }
 /** What the list a film was opened from says of it already: the page stands on this until TMDB has answered. */
@@ -239,8 +240,8 @@ export function lookupFacts(item: Movie | Show, type: ArtKind, s: FactsSettings,
   return work;
 }
 
-/** The still behind the page: no wider than the screen it is drawn on, and the smaller one on the oldest TVs. */
-export const stillUrl = (path: string, compact: boolean): string => `${IMAGE_BASE}/${compact || OLD_TV ? "w780" : "w1280"}${path}`;
+/** The still behind the page: no wider than the screen it is drawn on, and the smaller one on the oldest TVs and in the light look, where it stands 640 wide. */
+export const stillUrl = (path: string, compact: boolean): string => `${IMAGE_BASE}/${compact || OLD_TV || isLite() ? "w780" : "w1280"}${path}`;
 /** TMDB draws its SVG names as PNG too, and every TV shows that. */
 export const logoUrl = (path: string): string => `${IMAGE_BASE}/w500${path.replace(/\.svg$/, ".png")}`;
 export const photoUrl = (path: string): string => `${IMAGE_BASE}/w185${path}`;

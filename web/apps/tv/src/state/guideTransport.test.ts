@@ -94,3 +94,35 @@ describe("a guide on a TV whose fetch is made of XMLHttpRequest (Tizen 2.4, #499
     expect(stops).toBe(1);
   });
 });
+
+describe("an update by hand", () => {
+  const SIGNED = "http://tv.example/list.m3u?e=1&sign=abc";
+  const seen: Array<[string, string | undefined, string | undefined]> = [];
+  const answers = (refuse: boolean) => vi.fn(async (u: string, init?: RequestInit) => {
+    const said = (init?.headers as Record<string, string> | undefined)?.["Cache-Control"];
+    seen.push([u, said, init?.cache]);
+    if (refuse && said) throw new TypeError("Failed to fetch"); // a web page: the server does not let the header through
+    return ok(u);
+  });
+  beforeEach(() => { seen.length = 0; });
+
+  it("goes past the disk of an engine that passes over no-store, the address left as it is", async () => {
+    vi.stubGlobal("Request", class {});
+    vi.stubGlobal("fetch", answers(false));
+    await playlistOpener(true)(SIGNED, { cache: "no-store" });
+    await guideOpener("", true, true)("http://tv.example/g.xml");
+    await playlistOpener()(SIGNED); // by itself: as before
+    expect(seen).toEqual([[SIGNED, "no-cache", "no-store"], ["http://tv.example/g.xml", "no-cache", undefined], [SIGNED, undefined, undefined]]);
+  });
+  it("asks as before where the header is refused, nobody else is troubled", async () => {
+    vi.stubGlobal("Request", class {});
+    vi.stubGlobal("fetch", answers(true));
+    expect((await guideOpener("", true, true)("http://tv.example/h.xml")).status).toBe(200);
+    expect(seen.map((x) => [x[0], x[1]])).toEqual([["http://tv.example/h.xml", "no-cache"], ["http://tv.example/h.xml", undefined]]);
+  });
+  it("adds nothing on an engine that heeds no-store", async () => {
+    vi.stubGlobal("fetch", answers(false));
+    await playlistOpener(true)(SIGNED, { cache: "no-store" });
+    expect(seen).toEqual([[SIGNED, undefined, "no-store"]]);
+  });
+});

@@ -6,13 +6,14 @@ export { LG_SUBTITLE_BASE } from "./lgTracks";
 export * from "./zoom";
 export * from "./memory";
 export * from "./facts";
+export * from "./again";
 export * from "./diagnose";
 export * from "./engineMemory";
 export * from "./probe";
 export * from "./wake";
 export { NativeEngine } from "./engines/native";
 export * from "./warm";
-export { HlsJsEngine, preloadHls, warmUp, type HlsOptions } from "./engines/hls";
+export { HlsJsEngine, hlsFile, looksLikeHls, preloadHls, warmUp, type HlsOptions } from "./engines/hls";
 export { MpegTsEngine } from "./engines/mpegts";
 export { AvPlayEngine, agentOf, avFacts, avPicture, avTrackOption, PLANE_ATTR } from "./engines/avplay";
 

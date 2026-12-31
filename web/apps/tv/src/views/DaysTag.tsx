@@ -14,7 +14,7 @@ function fitName(el: HTMLElement | null): void {
   // No CSS variables there: nobody reads the answer, and the measuring laid the whole list out before it was shown.
   if (OLD_TV) return;
   const row = el?.parentElement;
-  if (!el || !row || !row.classList.contains("has-days") || row.closest(".guide-on, .tp-guide-on, .pushed")) return;
+  if (!el || !row || !row.classList.contains("has-days") || row.closest(".guide-on, .tp-guide-on")) return;
   const list = row.classList.contains("tp-row") ? "--days-room-tp" : row.classList.contains("sr-row") ? "--days-room-sr" : "--days-room";
   const root = document.documentElement;
   const of = [root.lang, root.style.getPropertyValue("--fs"), row.closest<HTMLElement>(".home-rows")?.style.getPropertyValue("--fs"), root.dataset.daysLook, root.dataset.layout, !!row.closest(".lrow-short"), el.textContent].join("|");

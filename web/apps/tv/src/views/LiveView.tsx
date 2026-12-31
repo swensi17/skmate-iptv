@@ -1,4 +1,4 @@
-import { isFavorite, migrateFavorites } from "../state/favorites";
+import { favoritesOf, isFavorite, migrateFavorites } from "../state/favorites";
 import { wholeRows } from "./posterGrid";
 import { HiddenChannels } from "./ChannelMenu";
 import { EditsContext } from "../state/EditsContext";
@@ -35,6 +35,7 @@ import { GroupIcon, StageIcon } from "./GroupIcon";
 import { ChannelRow } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
 import { previewClass, previewSizeOf, tilesAcross } from "./previewSize";
+import { leftOfCats } from "../platform/giveBack";
 import { canTake } from "../state/handOver";
 import type { LeftArchive } from "../state/leftArchive";
 import { SearchEntry } from "./EntryRow";
@@ -113,6 +114,8 @@ export interface LiveEntry {
   enter: () => boolean;
   /** The categories beside the menu close and the channel row gets the focus; false when they were not open. */
   closeBeside: () => boolean;
+  /** The pointer brought the menu out: the categories come too, to be pressed, and go when it leaves them. */
+  showBeside: () => void;
   /** Full screen again with what goes on in the picture; false when it follows the cursor and says nothing of what was watched. */
   back: () => boolean;
 }
@@ -212,7 +215,7 @@ export function allListFor(c: Channel | null, channels: readonly Channel[]): rea
 
 /** What a category holds; null for "All channels" and a category that is not there. */
 export const channelsOf = (g: string, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] | null =>
-  g === FAV ? orderChannels(channels.filter((x) => isFavorite(favorites, x)), loadChannelOrder()[FAV])
+  g === FAV ? orderChannels(favoritesOf(channels, favorites), loadChannelOrder()[FAV])
     : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : g && g !== ALL ? groupList(channels, g) : null;
 
 /**
@@ -246,7 +249,7 @@ function listKey(list: readonly Channel[], channels: readonly Channel[], favorit
   if (same(channelsOf(memory.group, channels, favorites, recents))) return memory.group;
   if (list === recents) return RECENT;
   if (list.length === channels.length) return ALL;
-  if (same(channels.filter((x) => isFavorite(favorites, x)))) return FAV;
+  if (same(favoritesOf(channels, favorites))) return FAV;
   if (same(channels.filter((x) => (x.catchupDays ?? 0) > 0))) return ARCHIVE;
   const group = list[0]?.group;
   return group && same(groupList(channels, group)) ? group : null;
@@ -392,7 +395,7 @@ export function LiveView(p: Props) {
   const orderFavs = useRef(p.favorites);
   if (orderFavs.current !== p.favorites) { orderFavs.current = p.favorites; setOrder(loadChannelOrder()); }
   const [moving, setMoving] = useState<Channel | null>(null);
-  const favs = useMemo(() => orderChannels(p.channels.filter((c) => isFavorite(p.favorites, c)), order[FAV]), [p.channels, p.favorites, order]);
+  const favs = useMemo(() => orderChannels(favoritesOf(p.channels, p.favorites), order[FAV]), [p.channels, p.favorites, order]);
   const perGroup = p.settings.numberPerGroup === true;
   const numbers = useMemo(() => new Map(p.channels.map((c, i) => [c.id, i + 1])), [p.channels]);
   const [group, setGroupState] = useState<string>(memory.group);
@@ -719,10 +722,18 @@ export function LiveView(p: Props) {
   };
   const catsRef = useRef(catsOpen);
   catsRef.current = catsOpen;
+  /** The categories came out for a pointer passing the edge: they go when it is past them, a focus on the list stays there. */
+  const byPointer = useRef(false);
+  if (!catsOpen) byPointer.current = false;
+  const pointerPast = () => {
+    if (!byPointer.current) return;
+    if (document.activeElement?.closest(".home-cats")) closeCats(); else setCatsOpen(false);
+  };
   if (p.entry) {
     p.entry.current = {
       enter: () => (catsRef.current ? focusSelectedCategory() : focusCurrentRow()),
       closeBeside: () => { if (!catsRef.current) return false; closeCats(); return true; },
+      showBeside: () => { if (compact || catsRef.current) return; byPointer.current = true; setCatsOpen(true); },
       back: () => {
         if (p.left && p.onOpenLeft) { p.onOpenLeft(shown, leftAt.current ?? p.left.at); return true; }
         if (!manual || !preview) return false;
@@ -753,7 +764,7 @@ export function LiveView(p: Props) {
   // app's own Back, which would leave the screen). Back in a toolbar menu closes it and returns to its tool.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!isBack(e)) return;
+      if (!isBack(e) || document.activeElement?.closest(".tb-rail")) return; // the menu over it all closes first
       // Back in the move window keeps the order, as it says there.
       if (moving) { e.stopPropagation(); e.preventDefault(); document.querySelector<HTMLElement>('[data-focus="mv-save"]')?.click(); return; }
       if (catLayer) { e.stopPropagation(); e.preventDefault(); const save = catLayer.kind === "move" ? document.querySelector<HTMLElement>('[data-focus="mv-save"]') : null; if (save) save.click(); else if (catLayer.kind === "restore") setCatLayer({ kind: "menu", name: catLayer.name }); else closeCatLayer(); return; }
@@ -803,7 +814,8 @@ export function LiveView(p: Props) {
     catStop.current?.();
     catStop.current = null;
     const catFocus = catRest.current;
-    if (!catsOpen || catFocus === null || catFocus === group || menu !== null || catLayer !== null) return;
+    // Nor under a pointer the categories came out for: it may only be on its way over them, a press picks one.
+    if (!catsOpen || byPointer.current || catFocus === null || catFocus === group || menu !== null || catLayer !== null) return;
     // Not under a held ▲ ▼: the pause before a remote's first repeat is as long as this rest.
     let off: (() => void) | undefined;
     const id = setTimeout(() => { off = runGate.wait(() => { memory.channel = preview?.id ?? null; setGroup(catFocus); }); }, CATEGORY_FOLLOW_MS);
@@ -912,6 +924,7 @@ export function LiveView(p: Props) {
     if (r.to !== null) all[r.to]?.focus();
   };
   const onCatsKey = (e: KeyboardEvent) => {
+    byPointer.current = false; // the remote has taken over
     const k = catKeyOf(catEl());
     if (hasCatMenu(k)) {
       // OK held (or the Menu key) opens the category menu; a short OK picks it on the release.
@@ -924,6 +937,8 @@ export function LiveView(p: Props) {
     }
     if (pagingDirection(e) !== 0 && catPager.current.down(e)) { stop(e); return; }
     if (key(e, "ArrowRight", 39)) { stop(e); closeCats(); return; }
+    // The list lies under them, a little further to the left: ◀ would find its rows before the menu.
+    if (key(e, "ArrowLeft", 37) && !compact && !(document.activeElement instanceof HTMLInputElement)) { stop(e); leftOfCats(document.activeElement)?.focus(); return; }
     const dir = key(e, "ArrowUp", 38) ? -1 : key(e, "ArrowDown", 40) ? 1 : 0;
     if (dir === 0) return;
     stop(e);
@@ -974,12 +989,11 @@ export function LiveView(p: Props) {
   const [over] = useState(() => !!preview && canTake(preview.url));
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
-  // Beside the open categories the list has no room to give: the usual window there (three columns have it: the programme steps aside).
-  const pvClass = previewClass(catsOpen && !cols ? 0 : pvSize);
+  const pvClass = previewClass(pvSize);
 
   return (
     <div class={`screen home${over ? " over" : ""}`}>
-      <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${pvClass}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
+      <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${shape && guideActive ? " guide-on" : ""}${pvClass}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{groupLabel}</h1>
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
@@ -1067,11 +1081,11 @@ export function LiveView(p: Props) {
         ) : null}
       </div>
 
-      {/* Compact: a tap outside the sheet closes it. */}
-      {compact ? <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} aria-hidden="true" /> : null}
-      {/* Built once and only slid in and out (2.6.3): no long first frame on ◀, the list and the panel move as one. */}
+      {/* A press outside the categories closes them and does nothing else. */}
+      <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} onMouseMove={pointerPast} aria-hidden="true" />
+      {/* Built once and only shown and hidden (2.6.3), over the list: no long first frame on ◀. */}
       {(
-          <aside class={`home-cats${catsOpen ? " open" : ""}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void} onKeyUp={onCatsKeyUp as unknown as (e: Event) => void}
+          <aside class={`home-cats${catsOpen ? " open" : ""}${compact ? "" : `${cols ? " cols" : ""}${pvClass}`}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void} onKeyUp={onCatsKeyUp as unknown as (e: Event) => void}
             onFocusIn={onCatsFocus as unknown as (e: Event) => void} onFocusOut={() => setCatFocus(null)}>
             <div class="home-cats-title">
               {t("homeCategories")}

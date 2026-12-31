@@ -1,3 +1,6 @@
+import { LOOK_KEY } from "../platform/look";
+import { ROUGH_KEY } from "../platform/smooth";
+
 /**
  * A backup of everything the viewer set up: profiles, playlists, favourites, history, settings. The playlist and
  * guide caches are left out (they are downloaded again), so the file stays small enough to move around.
@@ -9,9 +12,9 @@ const PREFIX = "skmate.";
 const CACHES = ["skmate.cache.", "skmate.epg.", "skmate.kino.v1", "skmate.kinoSeen."];
 
 /** Of this installation or this run (the update shell's builds, the journal, a pairing): never moved to another TV, never put back. */
-const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather", "skmate.hlsdebug"];
-/** Set by how the app was opened here, and the folder of logos, whose pictures stay on this device. */
-const HERE = ["skmate.msx", "skmate.startplay", "skmate.logoFolder"];
+const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather", "skmate.hlsdebug", "skmate.restoreLeft"];
+/** Set by how the app was opened here, the folder of logos, whose pictures stay on this device, and the look, which goes by the device. */
+const HERE = ["skmate.msx", "skmate.startplay", "skmate.logoFolder", LOOK_KEY, ROUGH_KEY];
 
 const wanted = (key: string) => key.startsWith(PREFIX) && !CACHES.some((c) => key.startsWith(c)) && !PASSING.some((p) => key.startsWith(p)) && HERE.indexOf(key) < 0;
 

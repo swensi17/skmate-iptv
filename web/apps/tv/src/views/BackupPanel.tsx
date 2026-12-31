@@ -3,7 +3,8 @@ import { focusFirst } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop } from "../state/desktop";
 import { canSeal } from "../state/pairCrypto";
-import { buildBackup, parseBackup, restoreBackup } from "../state/backup";
+import { buildBackup, parseBackup } from "../state/backup";
+import { restoreCopy, unableWhy } from "../state/androidBackup";
 import { copyFault, copyTime, saveCopy, savedCopies, type SavedCopy } from "../state/savedCopies";
 import { loadFavorites } from "../state/favorites";
 import { loadHistory } from "../state/history";
@@ -14,6 +15,7 @@ import { Confirm } from "./Confirm";
 import { pl, SRow, tf } from "./SettingsKit";
 import { PhoneCopy } from "./PhoneCopy";
 import { SyncDialog } from "./SyncDialog";
+import { TextEntry } from "./TextEntry";
 import { useFilePicker } from "./useFilePicker";
 
 /** How many playlists a copy holds, in every profile. */
@@ -74,12 +76,14 @@ export function BackupPanel({ playlists }: { playlists: number }) {
     }
   };
 
-  const load = async (_name: string, text: string): Promise<string | null> => {
+  /** An Android copy saved with a password: its file waits for it. */
+  const [locked, setLocked] = useState<{ name: string; text: string; wrong: boolean } | null>(null);
+
+  const load = async (name: string, text: string, password?: string): Promise<string | null> => {
     setStatus({ text: t("sa_settings_backup_working") });
-    const backup = parseBackup(text);
-    if (!backup) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
-    const n = restoreBackup(backup, localStorage);
-    if (n === 0) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
+    const n = await restoreCopy(text, localStorage, password);
+    if (n === "password" || n === "wrong") { setStatus(null); setLocked({ name, text, wrong: n === "wrong" }); return null; }
+    if (typeof n === "string") { const why = t(n === "unable" ? unableWhy() : "sa_settings_backup_read_error"); setStatus({ text: why, error: true }); return why; }
     setStatus({ text: pl("sa_settings_backup_restored", n), ok: true });
     setTimeout(() => location.reload(), 900); // the restored profile, playlists and settings take effect from a clean start
     return null;
@@ -104,7 +108,7 @@ export function BackupPanel({ playlists }: { playlists: number }) {
         <SRow id="bk-phone" icon="PHONE" title={t("bkPhoneSave")} line={t("bkPhoneSaveLine")} onOk={() => setPhone("save")} />
         <SRow id="bk-phone-load" icon="REFRESH" title={t("bkPhoneLoad")} onOk={() => setPhone("load")} />
       </> : null}
-      <SRow id="bk-save" icon="FOLDER" title={t("sa_more_backup_save_here")} onOk={() => void save()} />
+      <SRow id="bk-save" icon="FOLDER" title={t("sa_more_backup_save_here")} line={t("bkPasswords")} onOk={() => void save()} />
       {copies.map((c, i) => {
         const held = parseBackup(c.text);
         return <SRow key={c.at} id={`bk-copy-${i}`} icon="REFRESH" title={t("bkFrom", { when: copyTime(c.at) })}
@@ -117,6 +121,9 @@ export function BackupPanel({ playlists }: { playlists: number }) {
       {picker.node}
       {asked ? <Confirm title={t("bkAsk", { when: copyTime(asked.at) })} body={t("bkAskBody")} confirm={t("sa_settings_backup_restore_action")}
         onConfirm={() => { const c = asked; setAsked(null); void load("", c.text); }} onCancel={() => setAsked(null)} /> : null}
+      {locked ? <TextEntry key={String(locked.wrong)} title={t("sa_setup_password")} hint={locked.wrong ? t("bkWrong") : locked.name} value="" type="password"
+        onCancel={() => { setLocked(null); setTimeout(() => focusFirst(document, "bk-load"), 0); }}
+        onDone={(v, how) => { const l = locked; setLocked(null); if (v && how !== "back") void load(l.name, l.text, v); else setTimeout(() => focusFirst(document, "bk-load"), 0); }} /> : null}
       {phone ? <PhoneCopy way={phone} onClose={() => { const id = phone === "save" ? "bk-phone" : "bk-phone-load"; setPhone(null); setTimeout(() => focusFirst(document, id), 0); }} /> : null}
       {sync ? <SyncDialog onClose={() => setSync(false)} /> : null}
     </>
