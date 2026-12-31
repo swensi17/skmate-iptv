@@ -1837,16 +1837,10 @@ def fon():
         for n in (4,5,3,6):
             start(); away(n); time.sleep(3); r=dump(); x='' if r is None else texts(r)
             if 'Поиск по' in x or 'Канал, передача или фильм' in x: return n
-    place=seek(); say('the search is',place)
-    def serial(t,first=False):
-        start(); away(place); time.sleep(3); sh("input text 'Serial'"); time.sleep(5); key(66,wait=3)
-        if first: png(t+'-poisk')
-        key(20,wait=1.5); say('found',focused()[:90]); key(23,wait=9); png(t+'-serial'); key(20,20,wait=1.5); png(t+'-serial-vniz')
-    for th in ('DARK','LIGHT','OLED'): store('theme_mode',th); serial(th.lower(),th=='DARK')
-    store('theme_mode','DARK'); say('install',adb('install','-r','-d','apk/glav.apk'))
-    # this build begins with Home, which is out of the menu of the others
+    # this build begins with Home, which is out of the menu of the others; the sixth of its titles is a series
     for th in ('DARK','LIGHT','OLED'):
         t=th.lower(); store('theme_mode',th); start(); time.sleep(9); png(t+'-glavnaya'); key(20,wait=1); key(20,wait=2.5); png(t+'-glavnaya-vniz')
+        start(); time.sleep(9); key(20,wait=1); key(22,22,22,22,22,22,wait=1.2); time.sleep(3); png(t+'-glavnaya-serial'); key(19,wait=1.5); key(23,wait=9); png(t+'-serial'); key(20,20,wait=1.5); png(t+'-serial-serii'); key(22,22,22,wait=1); png(t+'-serial-vpravo')
     store('theme_mode','DARK'); lang('ar'); start(); time.sleep(9); png('ar-glavnaya'); lang('ru'); start()
     ok('alive at the end',alive())
 def part(f):

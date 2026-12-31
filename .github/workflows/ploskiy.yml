@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
-        with: { ref: '4d7f55d268c0b5cb27e186a272427d101893a7a4', fetch-depth: 0 }
+        with: { ref: 'd337dec03781fc17a0215b4547fde0acd3c664ae', fetch-depth: 0 }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '21' }
       - run: |
@@ -17,7 +17,7 @@ jobs:
           make() { chmod +x gradlew; rm -rf app/build/outputs/apk; ./gradlew -q :app:assembleX86_64Debug -x verifyI18nLiterals; cp app/build/outputs/apk/x86_64/debug/*.apk /tmp/o/$1.apk; }
           make posle
           # Home is taken out of the menu on a TV; this build alone has it back, to be photographed
-          sed -i 's/TvBoxHiddenSections = setOf(MainSection.HOME)/TvBoxHiddenSections = emptySet<MainSection>()/' $G; make glav; git checkout -f -q ac7bce173ee9ebf79c9b4b9ee331532a498543bd; make do; ls -l /tmp/o
+          sed -i 's/TvBoxHiddenSections = setOf(MainSection.HOME)/TvBoxHiddenSections = emptySet<MainSection>()/' $G; make glav; ls -l /tmp/o
       - uses: actions/upload-artifact@v7
         with: { name: apk-vse, path: /tmp/o }
   part:
@@ -28,16 +28,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { tv: fon-posle, scen: fon, mem: 4096, cores: 4 }
-          - { tv: fon-2gb, scen: fon, mem: 2048, cores: 4 }
-          - { tv: krug-4, scen: profil, mem: 4096, cores: 2, order: do posle, rounds: 3, opens: 6 }
-          - { tv: krug-2, scen: profil, mem: 2048, cores: 2, order: do posle, rounds: 3, opens: 6 }
-          - { tv: stek-4, scen: profil, mem: 4096, cores: 2, order: do posle, rounds: 1, opens: 5, stacks: 1 }
-          - { tv: stek-2, scen: profil, mem: 2048, cores: 2, order: posle do, rounds: 1, opens: 5, stacks: 1 }
+          - { tv: fon-posle, scen: fon, mem: 4096, cores: 4, apk: glav }
+          - { tv: ryad-4, scen: order27, mem: 4096, cores: 4, apk: posle }
     env:
       ANDROID_AVD_HOME: /home/runner/avd
       TV: ${{ matrix.tv }}
-      APK: posle
+      APK: ${{ matrix.apk }}
       SCEN: ${{ matrix.scen }}
       MEM: ${{ matrix.mem }}
       CORES: ${{ matrix.cores }}
