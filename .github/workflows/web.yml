@@ -27,7 +27,7 @@ jobs:
   kursor:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { v: [ "kopiya:0dd42aa7a8c9315e65e0753a8aac7bcfad1fd875", "vid:83a480b62a3a62ccff4748fb370bfad1a8d3d861" ] } }
+    strategy: { fail-fast: false, matrix: { v: [ "kopiya:0dd42aa7a8c9315e65e0753a8aac7bcfad1fd875", "vid:e26b24b3b2d40fe0b64da8ab7ee6a8033f732ba8" ] } }
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v7
