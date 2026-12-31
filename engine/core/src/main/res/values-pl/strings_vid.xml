@@ -6,4 +6,5 @@
     <string name="look_now_light">Teraz lekki</string>
     <string name="look_now_full">Teraz pełny</string>
     <string name="motion_auto_short">Krótkie na słabym urządzeniu, wyłączone przy zacięciach</string>
+    <string name="look_put_back">Przywrócono zwykły wygląd</string>
 </resources>

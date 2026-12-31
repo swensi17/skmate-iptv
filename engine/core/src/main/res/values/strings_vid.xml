@@ -12,4 +12,6 @@
     <string name="look_now_full">Full now</string>
     <!-- Under the setting "Adapt to the device": what happens to the animations. -->
     <string name="motion_auto_short">Short on a weak box, off when frames drop</string>
+    <!-- A short message at the start: the app kept crashing, so its usual look was put back. -->
+    <string name="look_put_back">The look is back to the usual one</string>
 </resources>

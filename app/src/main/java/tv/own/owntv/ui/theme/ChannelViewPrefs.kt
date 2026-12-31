@@ -29,17 +29,14 @@ object ChannelViewPrefs {
 
     private var prefs: android.content.SharedPreferences? = null
 
+    /** The choices stored here and their usual values. */
+    val usual: Map<String, Any> get() = mapOf(KEY_MODE to LIST, KEY_ROWS to 0, KEY_PROGRAMME to false)
+
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
         mode = p.getInt(KEY_MODE, LIST).coerceIn(LIST, TILES)
         programmeFirst = p.getBoolean(KEY_PROGRAMME, false)
         rows = p.getInt(KEY_ROWS, 0).takeIf { it in rowChoices } ?: 0
-        // The app went down right after its start more than once: the usual list, so the viewer gets in.
-        if (EarlyCrashes.takeRepeated(context)) {
-            mode = LIST
-            rows = 0
-            p.edit().remove(KEY_MODE).remove(KEY_ROWS).apply()
-        }
     }
 
     fun nextMode() {
@@ -77,7 +74,7 @@ object ChannelViewPrefs {
 
     private const val TILES_AUTO = 12
     private const val MODES = 3
-    private const val FILE = "channel_view"
+    const val FILE = "channel_view"
     private const val KEY_MODE = "mode"
     private const val KEY_ROWS = "rows"
     private const val KEY_PROGRAMME = "programme_first"

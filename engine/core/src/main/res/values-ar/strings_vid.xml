@@ -6,4 +6,5 @@
     <string name="look_now_light">الآن خفيف</string>
     <string name="look_now_full">الآن كامل</string>
     <string name="motion_auto_short">قصيرة على الجهاز الضعيف، ومتوقفة عند التقطع</string>
+    <string name="look_put_back">عاد المظهر إلى الشكل المعتاد</string>
 </resources>

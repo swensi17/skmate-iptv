@@ -6,4 +6,5 @@
     <string name="look_now_light">Şu an hafif</string>
     <string name="look_now_full">Şu an tam</string>
     <string name="motion_auto_short">Zayıf kutuda kısa, kare düşünce kapalı</string>
+    <string name="look_put_back">Görünüm normale döndürüldü</string>
 </resources>

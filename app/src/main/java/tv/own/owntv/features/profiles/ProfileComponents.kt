@@ -172,7 +172,7 @@ internal fun ProfileEditorDialog(
                     idle = if (id == avatarId) Modifier.border(3.mpx, accent, CircleShape) else Modifier,
                     contentAlignment = Alignment.Center,
                 ) { _ ->
-                    OwnTVAvatar(avatarId = id, modifier = Modifier.size(70.mpx))
+                    OwnTVAvatar(avatarId = id, modifier = Modifier.size(70.mpx), isChosen = id == avatarId)
                 }
             }
         }

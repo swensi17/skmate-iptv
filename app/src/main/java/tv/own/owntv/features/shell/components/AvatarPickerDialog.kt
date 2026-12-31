@@ -88,7 +88,7 @@ fun AvatarPickerDialog(
                     rowIds.forEach { id ->
                         val isSelected = id == selectedId
                         AvatarTile(selected = isSelected, onClick = { onSelect(id); onDismiss() }, focus = selectedFocus.takeIf { isSelected }) {
-                            OwnTVAvatar(avatarId = id, modifier = Modifier.size(90.mpx))
+                            OwnTVAvatar(avatarId = id, modifier = Modifier.size(90.mpx), isChosen = isSelected)
                         }
                     }
                 }

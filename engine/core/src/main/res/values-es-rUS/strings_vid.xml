@@ -6,4 +6,5 @@
     <string name="look_now_light">Ahora ligero</string>
     <string name="look_now_full">Ahora completo</string>
     <string name="motion_auto_short">Cortas en un equipo lento, apagadas si hay tirones</string>
+    <string name="look_put_back">La apariencia volvió a ser la habitual</string>
 </resources>

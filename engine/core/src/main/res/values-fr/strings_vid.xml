@@ -6,4 +6,5 @@
     <string name="look_now_light">Actuellement léger</string>
     <string name="look_now_full">Actuellement complet</string>
     <string name="motion_auto_short">Courtes sur un boîtier lent, coupées en cas de saccades</string>
+    <string name="look_put_back">L’apparence habituelle est rétablie</string>
 </resources>

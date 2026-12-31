@@ -471,7 +471,7 @@
     <ID>FunctionNaming:OpenSubtitlesAccountScreen.kt$@Composable private fun OpenSubtitlesApiPopup( key: String, url: String, onKeyChange: (String) -&gt; Unit, onUrlChange: (String) -&gt; Unit, onRemote: () -&gt; Unit, onRemove: () -&gt; Unit, onSave: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:OpenSubtitlesAccountScreen.kt$@Composable private fun OpenSubtitlesSetupChooser(onRemote: () -&gt; Unit, onLocal: () -&gt; Unit, onDismiss: () -&gt; Unit)</ID>
     <ID>FunctionNaming:OpenSubtitlesAccountScreen.kt$@Composable private fun OpenSubtitlesSignInDialog( username: String, onUsernameChange: (String) -&gt; Unit, password: String, onPasswordChange: (String) -&gt; Unit, staySignedIn: Boolean, onStayChange: (Boolean) -&gt; Unit, apiKey: String, onApiKeyChange: (String) -&gt; Unit, serverUrl: String, onServerUrlChange: (String) -&gt; Unit, onSubmit: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:OwnTVAvatar.kt$@Composable fun OwnTVAvatar(avatarId: Int, modifier: Modifier = Modifier, imagePath: String = "")</ID>
+    <ID>FunctionNaming:OwnTVAvatar.kt$@Composable fun OwnTVAvatar(avatarId: Int, modifier: Modifier = Modifier, imagePath: String = "", isChosen: Boolean = false)</ID>
     <ID>FunctionNaming:OwnTVIcon.kt$@Composable fun OwnTVIcon( icon: OwnTVIcon, tint: Color, modifier: Modifier = Modifier, filled: Boolean = false, )</ID>
     <ID>FunctionNaming:OwnTVIcon.kt$@Composable internal fun SettingsGroupMark(name: String?, fallback: OwnTVIcon, tint: Color, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:OwnTVPopup.kt$@Composable fun OwnTVPopup( onDismissRequest: () -&gt; Unit, dismissOnBackPress: Boolean = true, dismissOnClickOutside: Boolean = true, fontScale: Float = 0.70f, stageLayout: Boolean = false, /** Stage popups follow Popup size and popup font size (the drawn size = 100%). False for a full-screen player. */ stageScaled: Boolean = true, content: @Composable () -&gt; Unit, )</ID>
@@ -4000,7 +4000,6 @@
     <ID>MaxLineLength:MoreScreen.kt$style = stageText(15.5f, 500)</ID>
     <ID>MaxLineLength:MoreScreen.kt$tv.own.owntv.features.settings.TelegramRemoteScreen(onBack = { if (sheetOnly) { selected = MoreItem.SETTINGS; pageEntry = null } else backToSheet() }, modifier = Modifier.fillMaxSize())</ID>
     <ID>MaxLineLength:MoreScreen.kt$val enterPage: () -&gt; Boolean = { pageEntry?.invoke() ?: runCatching { pageTarget.requestFocus() }.getOrDefault(false) }</ID>
-    <ID>MaxLineLength:MoreScreen.kt$val sheetAway by androidx.compose.animation.core.animateFloatAsState(if (settingsOnly) 1f else 0f, androidx.compose.animation.core.snap(), label = "moreSheetAway")</ID>
     <ID>MaxLineLength:MotionPrefs.kt$MotionPrefs$/** Watch the frames while the app is on screen (call from onStart); the first seconds, which compile and load, do not count. */</ID>
     <ID>MaxLineLength:MotionPrefs.kt$MotionPrefs$fun nextSpeed()</ID>
     <ID>MaxLineLength:MoveOrderOverlay.kt$val fullyVisible = row != null &amp;&amp; row.offset &gt;= info.viewportStartOffset &amp;&amp; row.offset + row.size &lt;= info.viewportEndOffset</ID>

@@ -362,20 +362,20 @@ private fun rememberFirstFocus(): FocusRequester {
 }
 
 /**
- * The TV above "Welcome!": a small vector Lottie (res/raw/welcome_tv.json, 120 frames at 24 fps)
- * looping forever. Hardware-rendered and cached by Lottie, so it costs nothing per frame.
+ * The TV above "Welcome!": a small vector Lottie (res/raw/welcome_tv.json, 120 frames at 24 fps),
+ * played once and left standing: the first page waits as long as the viewer reads it.
  */
 @Composable
 private fun WelcomeTv() {
-    val composition by com.airbnb.lottie.compose.rememberLottieComposition(
-        com.airbnb.lottie.compose.LottieCompositionSpec.RawRes(R.raw.welcome_tv),
-    )
-    com.airbnb.lottie.compose.LottieAnimation(
-        composition = composition,
-        iterations = com.airbnb.lottie.compose.LottieConstants.IterateForever,
+    tv.own.owntv.ui.components.LottieStill(
+        file = R.raw.welcome_tv,
+        stillAt = WELCOME_STILL,
+        isMoving = true,
         modifier = Modifier.padding(bottom = 8.mpx).size(width = 220.mpx, height = 198.mpx),
     )
 }
+
+private const val WELCOME_STILL = 0.5f
 
 /** The TV animation, "Welcome" under it, then Get started with the language globe to its right; all centred. */
 @Composable
@@ -629,7 +629,7 @@ private fun AvatarStrip(ids: List<Int>, chosen: Int) {
             Box(
                 Modifier.size(50.mpx).then(if (id == chosen) Modifier.border(3.mpx, tv.own.owntv.ui.theme.liveAccent, CircleShape) else Modifier),
                 contentAlignment = Alignment.Center,
-            ) { OwnTVAvatar(avatarId = id, modifier = Modifier.size(44.mpx)) }
+            ) { OwnTVAvatar(avatarId = id, modifier = Modifier.size(44.mpx), isChosen = id == chosen) }
         }
         if (ids.size > shown.size) Text("+" + localizedInteger(ids.size - shown.size, grouping = false), style = stageText(17, 700), color = StageColors.Muted)
     }

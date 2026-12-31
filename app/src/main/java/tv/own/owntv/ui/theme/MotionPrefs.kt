@@ -53,6 +53,11 @@ object MotionPrefs {
 
     private var prefs: SharedPreferences? = null
 
+    /** The viewer's choices stored here and their usual values; what the box was seen to do is not among them. */
+    val usual: Map<String, Any>
+        get() = mapOf(KEY_SPEED to Speed.NORMAL.ordinal, KEY_AUTO to true) +
+            Part.entries.map { KEY_PART + it.name to true }
+
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
         still = Part.entries.filterTo(mutableSetOf()) { !p.getBoolean(KEY_PART + it.name, true) }
@@ -241,7 +246,7 @@ object MotionPrefs {
 
     private var isKeyHeld = false
     private const val SHORT_MS = 140
-    private const val FILE = "motion"
+    const val FILE = "motion"
     private const val KEY_SPEED = "speed"
     private const val KEY_AUTO = "auto"
     private const val KEY_PART = "phone_"
