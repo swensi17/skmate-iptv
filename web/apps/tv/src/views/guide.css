@@ -4,12 +4,10 @@
  * move; margins, not flex gap (Chromium 63).
  */
 
-/* The whole stage, whatever padding the content area has. */
+/* The whole stage, whatever padding the content area has. Enter: PanelEnter(fromY = 24 dp, startAlpha = 0.7), 260 ms. */
 .screen.gd { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; overflow: hidden;
-  font-family: var(--st-font); color: var(--st-text); animation: none; }
-/* The grid stands at once, the words of the programme come in by a step. */
-.gd-block { animation: gd-step 140ms cubic-bezier(.2, 0, 0, 1); }
-@keyframes gd-step { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  font-family: var(--st-font); color: var(--st-text); animation: gd-enter 260ms var(--st-ease) both; }
+@keyframes gd-enter { from { opacity: 0.7; transform: translateY(43px); } to { opacity: 1; transform: none; } }
 
 /* ===== Top: the video (640×360, radius 28) and the programme under the cursor ===== */
 .gd-video { position: absolute; left: 57.6px; top: 44px; width: 640px; height: 360px; border-radius: var(--st-r-focus); background: #000; overflow: hidden; }
@@ -24,6 +22,11 @@
 .gd-cap { position: absolute; left: 0; bottom: 0; max-width: 100%; box-sizing: border-box; padding: 8px 14px; border-radius: 0 var(--st-r-focus) 0 0; background: rgba(0, 0, 0, .6); font-size: 19px; font-weight: 700; line-height: 1.27; color: #ffffff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-cap > span { color: #ececec; font-weight: 600; }
+
+/* The guide stands at once: a sheet as large as the screen does not move. The words of the programme come in by a step. */
+.gd-block { animation: gd-step 140ms cubic-bezier(.2, 0, 0, 1); }
+@keyframes gd-step { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.screen.gd { animation: none; }
 
 /* The group of channels the grid shows, on the picture's top line (#5898). */
 .gd-group { position: absolute; left: 743.6px; top: 44px; max-width: 560px; height: 52px; padding: 0 18px; display: flex; align-items: center; border: 0; border-radius: var(--st-r-focus);

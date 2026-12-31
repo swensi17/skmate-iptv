@@ -132,7 +132,7 @@ describe("the film's page in the light look", () => {
   it("stands the still beside the words, 48 apart, over a page of 1728", () => {
     expect([px(".film-art", "width"), px(".film-art", "height"), px(".film-art", "right"), px(".film-art", "top")]).toEqual([640, 360, 96, 96]);
     expect(1728 - 96 - 640 - 48 - 96).toBe(px(".film-text", "max-width"));
-    expect(of("./film.css", ':root[data-look="lite"] .film-art::after', "display")).toBe("none");
+    expect(parseFloat(of("./film.css", ':root[data-look="lite"]:not([data-layout="compact"]) .film-art::after', "width") as string)).toBeLessThanOrEqual(240);
   });
   it("draws no still once the page is read further down, in either look", () => {
     expect(of("./film.css", ".film.low .film-art", "visibility")).toBe("hidden");

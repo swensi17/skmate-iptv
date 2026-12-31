@@ -58,7 +58,7 @@
 :root[data-layout="compact"] .fw-sub { margin-top: 14px; font-size: 15px; }
 .trl-none { position: relative; }
 .trl-none { max-width: 900px; padding: 0 32px; font: 600 32px/1.35 var(--st-font); text-align: center; }
-.trl-top, .trl-low { position: absolute; left: 0; right: 0; display: flex; align-items: center; box-sizing: border-box; padding: 40px 64px; opacity: 0; transition: opacity 200ms linear; pointer-events: none; }
+.trl-top, .trl-low { position: absolute; left: 0; right: 0; display: flex; align-items: center; box-sizing: border-box; padding: 40px 64px; opacity: 0; transition: opacity 160ms linear; pointer-events: none; }
 .trl.hud .trl-top, .trl.hud .trl-low { opacity: 1; pointer-events: auto; }
 .trl-top { top: 0; justify-content: flex-end; }
 .trl-btn + .trl-btn { margin-left: 16px; }

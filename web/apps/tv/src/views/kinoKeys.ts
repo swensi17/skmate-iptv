@@ -1,6 +1,8 @@
 import { logoGate } from "@skmate/ui";
 
 const ARROWS = [37, 38, 39, 40];
+/** On the page while each arrow is a press of its own. */
+export const STEP = "data-step";
 /** A row stands this far under the top edge: with it a card, 63 px lower, is clear of the margin it is scrolled into view with (72, kino.css), and the browser moves the page no further. */
 export const ROW_AIR = 12;
 
@@ -13,10 +15,15 @@ export const ROW_AIR = 12;
  * mouse, a finger, ◀ ▶ and what is focused on the way back leave the page where it stands. [flat]: the phone's layout.
  */
 export function kinoKeys(page: () => HTMLElement | null, flat: () => boolean): { onKeyDown: (e: KeyboardEvent) => void; onWheel: () => void; onFocusIn: (e: FocusEvent) => void } {
-  let step = false, row: HTMLElement | null = null;
+  let step = false, single = false, row: HTMLElement | null = null;
   return {
     onKeyDown: (e) => {
-      if (e.repeat && ARROWS.indexOf(e.keyCode) >= 0) logoGate.busy();
+      if (ARROWS.indexOf(e.keyCode) >= 0) {
+        if (e.repeat) logoGate.busy();
+        // The frame of the card arrives by a step (kino.css); under a held arrow it is there at once.
+        const el = page();
+        if (el && single !== !e.repeat) { single = !e.repeat; if (single) el.setAttribute(STEP, ""); else el.removeAttribute(STEP); }
+      }
       if (e.keyCode !== 38 && e.keyCode !== 40) return;
       // The focus moves inside this very press; one moved later is not the arrow's.
       step = true;

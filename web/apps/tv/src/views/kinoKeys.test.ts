@@ -1,6 +1,6 @@
 import { logoGate } from "@skmate/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { kinoKeys as keysOf, ROW_AIR } from "./kinoKeys";
+import { kinoKeys as keysOf, ROW_AIR, STEP } from "./kinoKeys";
 
 const kinoKeys = () => keysOf(() => null, () => false);
 const press = (keyCode: number, repeat = false) => ({ keyCode, repeat }) as KeyboardEvent;
@@ -28,6 +28,16 @@ describe("the pictures of the library under a held arrow", () => {
   });
 });
 
+const marks = () => { const on = new Set<string>(); return { hasAttribute: (k: string) => on.has(k), setAttribute: (k: string) => { on.add(k); }, removeAttribute: (k: string) => { on.delete(k); } }; };
+describe("the frame of the card", () => {
+  it("comes by a step for a press, at once under a held arrow, and by a step again after it", () => {
+    vi.useFakeTimers();
+    const page = marks(), keys = keysOf(() => page as unknown as HTMLElement, () => false), on = (code: number, repeat = false) => { keys.onKeyDown(press(code, repeat)); return page.hasAttribute(STEP); };
+    expect([on(39), on(39, true), on(39, true), on(40), on(13, true)]).toEqual([true, false, false, true, true]);
+    vi.runAllTimers(); vi.useRealTimers();
+  });
+});
+
 describe("the step of the page from row to row", () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.runAllTimers(); vi.useRealTimers(); });
@@ -36,7 +46,7 @@ describe("the step of the page from row to row", () => {
   const rows = Array.from({ length: 6 }, (_, i) => ({ offsetTop: HEAD + i * HIGH }));
   const card = (i: number | null) => ({ target: { closest: () => (i === null ? null : rows[i]) } }) as unknown as FocusEvent;
   const stand = (flat = false) => {
-    const page = { scrollTop: 0, offsetTop: HEAD } as HTMLElement, keys = keysOf(() => page, () => flat);
+    const page = { scrollTop: 0, offsetTop: HEAD, ...marks() } as unknown as HTMLElement, keys = keysOf(() => page, () => flat);
     /** An arrow and the focus it moves, in one press. */
     const go = (keyCode: number, to: number | null) => { keys.onKeyDown(press(keyCode)); keys.onFocusIn(card(to)); vi.runAllTimers(); return page.scrollTop; };
     return { page, keys, go };
