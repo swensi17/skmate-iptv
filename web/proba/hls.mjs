@@ -50,7 +50,7 @@ async function open(o = {}) {
 const CH = `!!document.querySelector('[data-focus^="ch-"]')`, click = (id) => `(function(){var e=document.querySelector('[data-focus="${id}"]');if(!e)return false;e.click();return true})()`;
 const med = (a) => { const b = a.filter((x) => x != null).sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : null; };
 // Каждые полсекунды и с передышками до 5 с: одинаково в каждом проходе.
-const RITM = { chasto: Array(60).fill(500), pauzy: [500, 500, 500, 500, 2000, 400, 400, 400, 3000, 500, 500, 500, 1500, 500, 500, 4000, 400, 400, 400, 400, 2800, 500, 500, 500, 3300, 500, 500, 5000, 400, 400] };
+const RITM = { chasto: Array(60).fill(500), pauzy: [400, 400, 500, 500, 500, 500, 2000, 400, 400, 400, 3000, 500, 500, 500, 1500, 500, 500, 4000, 400, 400, 400, 400, 2800, 500, 500, 500, 3300, 500, 500, 5000, 400, 400] };
 const meshok = `(function(){var t=performance.now(),x=0;for(var i=0;i<3e7;i++)x=(x+i*7)%1000003;return Math.round(performance.now()-t)})()`;
 const press = async (L, ritm) => { const sends = []; await L.ev(`document.querySelector('[data-focus^="ch-"]').focus();__m.ends=[];0`); let i = 0; for (const ms of ritm) { const k = Math.floor(i++ / 4) % 2 ? "ArrowUp" : "ArrowDown", x = { key: k, code: k, windowsVirtualKeyCode: CODES[k] }; sends.push(Date.now()); void L.send("Input.dispatchKeyEvent", { type: "keyDown", ...x }); void L.send("Input.dispatchKeyEvent", { type: "keyUp", ...x }); await sleep(ms); }
   await sleep(1500); const ends = await L.ev("__m.ends"); return { n: sends.length, got: ends.length, ms: sends.map((s, j) => (ends[j] ? ends[j] - s : null)) }; };

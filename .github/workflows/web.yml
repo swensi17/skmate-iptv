@@ -21,7 +21,7 @@ jobs:
         run: |
           openssl genpkey -algorithm ed25519 -out /tmp/k.pem; export SKMATE_OTA_KEY=/tmp/k.pem
           PUB=$(openssl pkey -in /tmp/k.pem -pubout -outform DER | tail -c 32 | base64 -w0); BOEV=$(sed -n 's/.*var PUBLIC_KEY = "\([^"]*\)".*/\1/p' web/apps/tv/platform/shell/shell.js)
-          mkdir -p /tmp/s/vyl; cp web/proba/*.mjs /tmp/s/; cp web/apps/tv/src/main.tsx /tmp/main.tsx
+          mkdir -p /tmp/s/vyl; cp web/proba/*.mjs web/proba/*.py /tmp/s/; cp web/apps/tv/src/main.tsx /tmp/main.tsx
           key() { for f in $(find "$1" -name shell.js); do grep -qF "$BOEV" $f || { echo "нет ключа в $f"; exit 1; }; sed -i "s|$BOEV|$PUB|" $f; done; }
           cd web
           for x in B:2.9.33 C:2.9.35; do n=${x%%:*} v=${x##*:}
@@ -55,8 +55,10 @@ jobs:
           cd /tmp/s; export HLSDIST=/tmp/s/hlsdist CPU=6
           s() { CRV=$1 DPORT=93$1 CHROME=/tmp/s/staryi.sh STOP="docker rm -f staryi$1" timeout 3000 node hls.mjs c$1-$2 file tv-$2 $3 < /dev/null > c$1-$2.txt 2>&1 || echo "== НЕТ c$1-$2 прервано" >> c$1-$2.txt; }
           n() { timeout 3000 node hls.mjs novyi-$1 file tv-$1 $2 < /dev/null > novyi-$1.txt 2>&1 || echo "== НЕТ novyi-$1 прервано" >> novyi-$1.txt; }
-          (s 53 do bench,zamer; s 53 posle zamer) & (s 56 do bench,zamer; s 56 posle zamer) & wait
-          (n do bench,zamer; n posle zamer) & (s 47 do zamer; s 47 posle zamer) & wait
+          for v in 47 53 56; do python3 medlenno.py el-$v/ 6 & done
+          (s 53 do zamer; s 53 posle zamer) & A=$!; (s 56 do zamer; s 56 posle zamer) & wait $A $!
+          (n do zamer; n posle zamer) & A=$!; (s 47 do zamer; s 47 posle zamer) & wait $A $!
+          pkill -TERM -f medlenno.py || true; sleep 1
           cat c5*.txt novyi*.txt c47*.txt; tail -4 cr-*.log
       - name: нужен ли плеер, обновление из file
         if: always()
@@ -64,9 +66,9 @@ jobs:
         run: |
           cd /tmp/s
           (timeout 900 node hls.mjs nuzhno-sait web web-posle nuzhno < /dev/null > n1.txt 2>&1; timeout 900 node hls.mjs nuzhno-tv file tv-posle nuzhno < /dev/null > n2.txt 2>&1) &
-          timeout 1800 node ota.mjs tizen file tizen-2.9.32 obnova < /dev/null > o1.txt 2>&1 & wait
+          (timeout 1800 node ota.mjs tizen file tizen-2.9.32 obnova < /dev/null > o1.txt 2>&1; timeout 600 node ota.mjs tizen-2915 file tizen-2.9.15 prezhnie < /dev/null > o4.txt 2>&1) & wait
           export CHROME=/tmp/s/staryi.sh
-          (CRV=53 DPORT=9353 STOP="docker rm -f staryi53" timeout 1800 node ota.mjs c53 file webos-2.9.32 obnova < /dev/null > o2.txt 2>&1) & (CRV=47 OLD=1 DPORT=9347 STOP="docker rm -f staryi47" timeout 1800 node ota.mjs c47 file tizen-2.9.32 obnova < /dev/null > o3.txt 2>&1) & wait
+          (CRV=53 DPORT=9353 STOP="docker rm -f staryi53" timeout 1800 node ota.mjs c53 file webos-2.9.32 obnova < /dev/null > o2.txt 2>&1) & (CRV=47 NOPLAY=1 OLD=1 DPORT=9347 STOP="docker rm -f staryi47" timeout 1800 node ota.mjs c47 file tizen-2.9.32 obnova < /dev/null > o3.txt 2>&1) & wait
           cat n?.txt o?.txt
       - uses: actions/upload-artifact@v4
         if: always()
