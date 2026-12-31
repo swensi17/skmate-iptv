@@ -51,6 +51,10 @@ describe("the settings in two columns", () => {
     expect(sheet).toContain("row: r.key, icon: r.icon, title: r.title, line: r.line, end: r.end");
     expect(sheet).toContain("profileFace(x, x.id === p.book.activeId)");
   });
+  it("the section whose rows are shown is marked before it is opened, for a mouse and a finger", () => {
+    expect(peek).toContain('line?.setAttribute("data-shown", "")');
+    expect(peek).toContain('line?.removeAttribute("data-shown")');
+  });
   it("a press on such a row opens the page on it and does what the row does", () => {
     expect(peek).toContain("e.stopPropagation(); p.onOpen(id, r.row);");
     expect(sheet).toContain("row.focus(); const r = rows[to]; if (r && !r.disabled) okOf(r)?.(); return;");

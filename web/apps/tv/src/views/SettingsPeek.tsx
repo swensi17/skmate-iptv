@@ -1,5 +1,5 @@
 import { runGate, useLayout } from "@skmate/ui";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { PEEK_REST_MS, PEEK_ROWS } from "./settingsColumns";
 import { RowFace, SHeading, SNote, type RowProps } from "./SettingsKit";
 
@@ -27,6 +27,12 @@ export function SettingsPeek(p: { first: string | null; tell: { current: (id: st
     stop.current = () => { clearTimeout(timer); off?.(); };
   };
   useEffect(() => () => { stop.current(); p.tell.current = () => undefined; }, []);
+  // A mouse and a finger leave no plate on the line whose rows these are: it is marked, without the list being drawn again.
+  useLayoutEffect(() => {
+    const line = id === null ? null : document.querySelector(`.set-sections [data-focus="sheet-${id}"]`);
+    line?.setAttribute("data-shown", "");
+    return () => line?.removeAttribute("data-shown");
+  }, [id]);
   const it = id === null ? null : p.of(id);
   if (!it || id === null) return null;
   return (
