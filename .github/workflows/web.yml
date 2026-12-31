@@ -14,9 +14,13 @@ jobs:
         run: |
           npm run build > /tmp/b1.log 2>&1 || { tail -30 /tmp/b1.log; exit 1; }; echo x > /tmp/clip.mp4; CLIP=/tmp/clip.mp4 VHOD=1 timeout 200 node proba/kopiya.mjs apps/tv/dist proba
       - name: весь проход
+        if: always()
         run: |
           npm run build:old > /tmp/b2.log 2>&1 || { tail -30 /tmp/b2.log; exit 1; }; export CLIP=/tmp/clip.mp4; r=0
           for d in dist dist-old; do timeout 800 node proba/kopiya.mjs apps/tv/$d $d || r=1; done; exit $r
+      - name: типы и все тесты
+        if: always()
+        run: npm run typecheck > /tmp/t.log 2>&1 || { tail -20 /tmp/t.log; exit 1; }; npx vitest run --reporter=dot > /tmp/v.log 2>&1; r=$?; tail -12 /tmp/v.log; exit $r
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: kopiya, path: "web/*.jpg" }
