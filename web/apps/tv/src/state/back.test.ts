@@ -21,6 +21,9 @@ describe("the side menu", () => {
     for (const name of ["menu-pushed", "open", "off"]) expect(app).toContain(`"${name}", ${name === "off" ? "!open" : "open"})`);
     for (const drawn of ['railOpen.current ? " menu-pushed" : ""', 'railOpen.current ? " open" : ""', 'railOpen.current ? "" : " off"', "data-collapsed={railOpen.current || compact ? undefined : \"\"}"]) expect(app).toContain(drawn);
   });
+  it("leaves no film's page over the place chosen in it", () => {
+    expect(app).toMatch(/const goTo = \(id: Section\) => \{\s+fromAir\.current = null;\s+setDetails\(null\);/);
+  });
   it("still tells the shell that Back has something to close", () => {
     expect(app).toMatch(/railMoved\.current = \(\) => \{\s+sayBack\(\);/);
   });

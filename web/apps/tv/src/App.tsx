@@ -1069,6 +1069,7 @@ export function App() {
    */
   const goTo = (id: Section) => {
     fromAir.current = null;
+    setDetails(null); // the mouse brings the menu over a film's page too: it stayed over the place chosen
     if (id === railSection && sheet) {
       // The settings close, the screen under them is this very place.
       sheetRef.current = false;
