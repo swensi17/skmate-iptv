@@ -371,10 +371,12 @@ open class MainActivity : ComponentActivity() {
                     slept = visible
                     // Also when the app is already off screen: an archive or a saved copy waits there for the viewer.
                     engines.onAppAsleep()
+                    viewerFirst.left()
                     closeIfAsked()
                 }
                 android.content.Intent.ACTION_SCREEN_ON -> {
                     if (visible) away.back()
+                    if (visible) viewerFirst.returned()
                     wake()
                 }
             }
@@ -439,7 +441,7 @@ open class MainActivity : ComponentActivity() {
         // Every engine: mpv, the Live engine (its audio must stop too), each Multiview tile and the hero.
         // Another window of the app already in front (a new one opened over this) keeps what it plays.
         if (!isChangingConfigurations && resumed == null) {
-            if (isFinishing) closePlayback() else if (!away.leave()) engines.onAppBackgrounded()
+            if (isFinishing) closePlayback() else if (!away.leave()) engines.onAppBackgrounded().also { viewerFirst.left() }
         }
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
@@ -452,6 +454,7 @@ open class MainActivity : ComponentActivity() {
         // kicks in during a long pause) — a VOD restored paused at its position, and a live channel re-tuned
         // to the live edge — so Play resumes instead of sitting on a dead/empty stream. No-op on fresh launch.
         away.back()
+        viewerFirst.returned()
         engines.onAppForegrounded(playbackSession.interrupted)
         // Staleness-based auto refresh on resume (interval modes only — STARTUP is cold-start only). The
         // ViewModel throttles this internally so a quick toggle doesn't re-run the check.

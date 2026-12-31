@@ -69,6 +69,24 @@ class ViewerFirstTest {
     }
 
     @Test
+    fun `it begins when the app is left with the player open`() = runTest {
+        val first = viewerFirst()
+        watch.open(1)
+        launch { kotlinx.coroutines.delay(200_000); first.left() }
+        assertNotNull(first.turn())
+        assertEquals(200_000L, currentTime)
+    }
+
+    @Test
+    fun `back on the screen the open player counts again`() = runTest {
+        val first = viewerFirst()
+        watch.open(1)
+        first.left()
+        first.returned()
+        assertNull(first.turn())
+    }
+
+    @Test
     fun `under endless playback it is put off, but not for ever`() = runTest {
         val first = viewerFirst()
         watch.open(1)

@@ -13,6 +13,7 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -37,23 +38,40 @@ class ViewerFirst(
     @Volatile private var openedAt = clock()
     @Volatile private var touchedAt = Long.MIN_VALUE / 2
     private val asked = MutableStateFlow(0)
+    private val gone = MutableStateFlow(false)
 
     /** The app came to the screen. */
     fun opened() {
         openedAt = clock()
     }
 
+    /**
+     * The app left the screen and nothing of it plays on. The player under it stays open for the way back, so
+     * [watch] still names its playlist, although nobody is watching.
+     */
+    fun left() {
+        gone.value = true
+    }
+
+    /** The app is on the screen again. */
+    fun returned() {
+        gone.value = false
+    }
+
     /** A key of the remote or a finger on the screen: until it has been quiet for a while, the screen comes first. */
     fun touched() {
         touchedAt = clock()
+        gone.value = false
     }
 
-    private fun isBusy(): Boolean = watch.watching.value.isNotEmpty() || clock() - touchedAt < CALM_MS
+    private fun isWatched(): Boolean = !gone.value && watch.watching.value.isNotEmpty()
+
+    private fun isBusy(): Boolean = isWatched() || clock() - touchedAt < CALM_MS
 
     /** Nothing plays, and the remote has been left alone for [CALM_MS]. */
     private suspend fun awaitCalm() {
         while (isBusy()) {
-            watch.awaitIdle()
+            combine(watch.watching, gone) { _, _ -> isWatched() }.first { !it }
             delay((touchedAt + CALM_MS - clock()).coerceAtLeast(0))
         }
     }
