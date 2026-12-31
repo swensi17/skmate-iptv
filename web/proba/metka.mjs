@@ -1,0 +1,4 @@
+// Отметки в файле плеера: когда движок его разобрал и когда запустил. node metka.mjs <папка>...
+import fs from "node:fs"; import path from "node:path";
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+for (const d of process.argv.slice(2)) for (const f of walk(d)) if (/^hls-.*\.(js|chunk)$/.test(path.basename(f))) { let c = fs.readFileSync(f, "utf8").replace(/\n?\/\/# sourceMappingURL.*\s*$/, ""); const legacy = /-legacy-/.test(f); if (legacy) c = c.replace(/(execute:\s*\(?function\s*\(\)\s*\{)((?:\s*"use strict";)?)/, "$1$2window.__hlsRun=performance.now();"); fs.writeFileSync(f, c + `\n;window.__hlsEval=performance.now();\n`); console.log(path.relative(".", f), /__hlsRun/.test(c) ? "обе отметки" : "одна отметка"); }

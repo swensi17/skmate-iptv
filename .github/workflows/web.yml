@@ -1,12 +1,13 @@
 name: Web (webOS / Tizen)
-on: { push: { branches: [ proverka-33-zapusk ] } }
+on: { push: { branches: [ proverka-33-hls ] } }
 jobs:
-  obnova:
+  pleer:
     runs-on: ubuntu-latest
     timeout-minutes: 170
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: cd web && npm ci > /dev/null
@@ -28,19 +29,45 @@ jobs:
             npm run build > /tmp/b-$n.log 2>&1 && npm run package >> /tmp/b-$n.log 2>&1 || { tail -40 /tmp/b-$n.log; exit 1; }
             cp -r apps/tv/dist /tmp/s/vyl/$n; cp -r apps/tv/dist-old /tmp/s/vyl/$n/old; [ $n = B ] && cp -r release/webos /tmp/s/novyi && key /tmp/s/novyi
           done
-          cd /tmp/s; node gotov.mjs vyl /tmp/k.pem; ls vyl
+          cd $GITHUB_WORKSPACE/web; git checkout -q apps/tv
+          git worktree add -q /tmp/do 3805e2b68; (cd /tmp/do/web && npm ci > /dev/null)
+          for x in do posle; do [ $x = do ] && W=/tmp/do/web || W=$GITHUB_WORKSPACE/web; cd $W
+            npm run build > /tmp/b-$x.log 2>&1 && npm run package >> /tmp/b-$x.log 2>&1 || { tail -40 /tmp/b-$x.log; exit 1; }
+            cp -r release/webos /tmp/s/tv-$x; cp -r apps/tv/dist /tmp/s/web-$x; done
+          cp -r $GITHUB_WORKSPACE/web/node_modules/hls.js/dist /tmp/s/hlsdist
+          cd /tmp/s; cp -r $GITHUB_WORKSPACE/web/proba/elapp .; cp -r tv-posle tv-chisto; node metka.mjs tv-do tv-posle web-posle; node gotov.mjs vyl /tmp/k.pem; ls vyl
           G=https://github.com/swensi17/skmate-iptv/releases/download
           for v in 2.9.32 2.9.15 2.7.5; do curl -sfLo t.wgt $G/v$v/SkMate-IPTV-tizen-v$v.wgt && mkdir tizen-$v && unzip -q t.wgt -d tizen-$v && key tizen-$v; done
           curl -sfLo w.ipk $G/v2.9.32/SkMate-IPTV-webos-v2.9.32.ipk; mkdir ipk; (cd ipk; ar x ../w.ipk; tar xf data.tar.*); cp -r $(dirname $(find ipk -name shell.js)) webos-2.9.32; key webos-2.9.32
           git clone -q --filter=blob:none --no-checkout https://github.com/swensi17/skmate-tv.git gh; (cd gh; git sparse-checkout set --no-cone '/*.*' '/assets/'; git checkout -q 90800f494); ls gh; ls gh/assets | wc -l; ls -d tizen-* webos-* novyi
           ffm() { ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libx264 -preset ultrafast -g 50 -pix_fmt yuv420p -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_flags omit_endlist hls/live.m3u8; }
           mkdir -p hls; ffm || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffm; }; ls hls | wc -l
-      - name: само, сломанная, прежние пакеты
+      - name: старые движки, подготовка
+        run: |
+          cd /tmp/s
+          for v in 47:0.36.12 53:1.4.15 56:1.6.18; do n=${v%%:*}; curl -sfLo e.zip https://github.com/electron/electron/releases/download/v${v##*:}/electron-v${v##*:}-linux-x64.zip; mkdir el-$n; unzip -q e.zip -d el-$n; done
+          printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx libnotify4 fonts-dejavu-core ca-certificates\n' > Dockerfile
+          docker build -q -t staryi - < Dockerfile; mkdir -p dom
+          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*|about:blank) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi$CRV --network host --user %s:%s -e HOME=/tmp/s/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/s/el-$CRV/electron --disable-gpu "${a[@]}" /tmp/s/elapp > /tmp/s/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh
+      - name: замер
+        continue-on-error: true
+        run: |
+          cd /tmp/s; export HLSDIST=/tmp/s/hlsdist CPU=6
+          s() { CRV=$1 DPORT=93$1 CHROME=/tmp/s/staryi.sh STOP="docker rm -f staryi$1" timeout 3000 node hls.mjs c$1-$2 file tv-$2 $3 < /dev/null > c$1-$2.txt 2>&1 || echo "== НЕТ c$1-$2 прервано" >> c$1-$2.txt; }
+          n() { timeout 3000 node hls.mjs novyi-$1 file tv-$1 $2 < /dev/null > novyi-$1.txt 2>&1 || echo "== НЕТ novyi-$1 прервано" >> novyi-$1.txt; }
+          (s 53 do bench,zamer; s 53 posle zamer) & (s 56 do bench,zamer; s 56 posle zamer) & wait
+          (n do bench,zamer; n posle zamer) & (s 47 do zamer; s 47 posle zamer) & wait
+          cat c5*.txt novyi*.txt c47*.txt; tail -4 cr-*.log
+      - name: нужен ли плеер, обновление из file
         if: always()
         continue-on-error: true
         run: |
-          cd /tmp/s; r() { l=$1; shift; timeout 2700 node ota.mjs $l "$@" < /dev/null > $l.txt 2>&1 || echo "== НЕТ $l прервано" >> $l.txt; }
-          NOV=vyl/C r pleer web vyl/B pleer; cat pleer.txt
+          cd /tmp/s
+          (timeout 900 node hls.mjs nuzhno-sait web web-posle nuzhno < /dev/null > n1.txt 2>&1; timeout 900 node hls.mjs nuzhno-tv file tv-posle nuzhno < /dev/null > n2.txt 2>&1) &
+          timeout 1800 node ota.mjs tizen file tizen-2.9.32 obnova < /dev/null > o1.txt 2>&1 & wait
+          export CHROME=/tmp/s/staryi.sh
+          (CRV=53 DPORT=9353 STOP="docker rm -f staryi53" timeout 1800 node ota.mjs c53 file webos-2.9.32 obnova < /dev/null > o2.txt 2>&1) & (CRV=47 OLD=1 DPORT=9347 STOP="docker rm -f staryi47" timeout 1800 node ota.mjs c47 file tizen-2.9.32 obnova < /dev/null > o3.txt 2>&1) & wait
+          cat n?.txt o?.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: obnova, path: "/tmp/s/*.jpg\n/tmp/s/*.txt\n/tmp/s/cr-*.log\n/tmp/b-*.log" }
+        with: { name: pleer, path: "/tmp/s/*.json\n/tmp/s/*.jpg\n/tmp/s/*.txt\n/tmp/s/cr-*.log\n/tmp/b-*.log" }
