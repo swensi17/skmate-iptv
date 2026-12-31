@@ -82,9 +82,10 @@ def refresh(v):
     put(v,s,'после канала',**{'процессор до тишины, мс':threads()['all']-a['all'],'до тишины, с':round(time.time()-t),'обновление прошло, 1 да':int(len(obnova.asked(t0))>1)}); obnova.guide_state(v,'refresh'); crash(v)
 def home_(v):
     # Back to the channels in the same process: one Back leads there from any screen, a second one soon after would close the app.
-    for i in range(3):
+    for i in range(8):
         r=dump(); s='' if r is None else texts(r)
         if 'Вид телегида' in s: return
+        if not s: time.sleep(2); continue  # the picture moves, nothing to read yet
         say('not home yet',v,i,s[:200]); key(4,wait=4)
     say('NOT HOME',v); begin()
 def memory_(v):
