@@ -30,6 +30,12 @@ export function guideWindow(now: number, lastStop: number): Window {
   return { start: aligned - VISIBLE_PAST_MS, end };
 }
 
+/** Some [count] of [list] (fewer than twice as many), evenly from its first to its last; all of a short one. */
+export function sampled<T>(list: readonly T[], count: number): readonly T[] {
+  const step = Math.floor(list.length / count);
+  return step < 2 ? list : list.filter((_, i) => i % step === 0);
+}
+
 /** Where [t] is on the timeline, from the window's start. */
 export function pxAt(t: number, windowStart: number): number {
   return ((t - windowStart) / 60_000) * PX_PER_MIN;

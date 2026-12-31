@@ -8,7 +8,7 @@ import { SeekTimeline } from "./SeekTimeline";
 import { FiniteWatch } from "../state/finite";
 import { Marquee } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
-import { isFavorite } from "../state/favorites";
+import { favoritesOf, isFavorite } from "../state/favorites";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   behindLive, earlierArchiveUrls, flussonicCopies, flussonicRecordingUrl, lagBehind, LIVE_EDGE_S, pickMirrors, timeshiftPhpAlternate,
@@ -669,7 +669,7 @@ export function PlayerView(p: Props) {
   const [tuneNote, setTuneNote] = useState<{ digits: string; error: string } | { channel: Channel; n: number } | null>(null);
   const tuneTimer = useRef<ReturnType<typeof setTimeout>>();
   // Playing from Favourites (or with numbers per category) the numbers are places in this list, and the digits tune in it.
-  const favList = useMemo(() => channels.length < catalog.length && channels.every((c) => isFavorite(p.favorites, c)) && channels.length === catalog.filter((c) => isFavorite(p.favorites, c)).length, [channels, catalog, p.favorites]);
+  const favList = useMemo(() => channels.length < catalog.length && channels.every((c) => isFavorite(p.favorites, c)) && channels.length === favoritesOf(catalog, p.favorites).length, [channels, catalog, p.favorites]);
   const ownNumbers = settings.numberPerGroup === true || favList;
   const submit = (d: string) => {
     clearTimeout(tuneTimer.current);

@@ -14,6 +14,7 @@ import type { GuideStatus } from "../state/useGuide";
 import type { Settings } from "../state/settings";
 import {
   cellsIn, cursorStep, followCursor, gapAround, guideWindow, programmeAt, pxAt, ROW_GAP, ROW_STEP, SLOT_MIN, stepScroll, timeAt,
+  sampled,
 } from "../state/guideGrid";
 import { FAVORITE_ROWS, guideGroups, keepGuideGroup, openingGroup, rowsOf } from "../state/guideGroup";
 import { clock, dayText } from "../time";
@@ -48,6 +49,7 @@ const fx = (n: number) => (W * n) / 1920;
  */
 const LABEL_MIN = (W * 260) / 1920;
 const LABEL_MAX = (W * 420) / 1920;
+const NAMES_MEASURED = 400;
 
 /** The column's width for these names: the widest of them (measured once per list) with the number and the logo. */
 function labelWidth(names: readonly string[], numLeft: number): number {
@@ -59,7 +61,8 @@ function labelWidth(names: readonly string[], numLeft: number): number {
       // The names' own font (the app's), so the measure is the drawn width.
       ctx.font = `700 21px ${getComputedStyle(document.body).fontFamily || "sans-serif"}`;
       const widths: number[] = [];
-      for (let i = 0; i < names.length && i < 3000; i++) widths.push(ctx.measureText(names[i] as string).width);
+      // A few hundred of them, from the whole list, tell the same width: three thousand held the guide back as it opened.
+      for (const name of sampled(names, NAMES_MEASURED)) widths.push(ctx.measureText(name).width);
       widths.sort((a, b) => a - b);
       widest = widths.length > 0 ? (widths[Math.floor((widths.length - 1) * 0.9)] as number) : 0;
     }
@@ -132,7 +135,8 @@ function GuideGrid(p: Props) {
   const [picking, setPicking] = useState(false);
   /** Another group was chosen: the grid starts at its first channel when the one in focus is not in it. */
   const regrouped = useRef(false);
-  const every = useMemo(() => channels.filter((c) => data.stored(c.id) || (firstGuide && data.links.has(c.id))), [channels, data, firstGuide]);
+  // The hours read in as the grid scrolls change none of it: only another guide does.
+  const every = useMemo(() => channels.filter((c) => data.stored(c.id) || (firstGuide && data.links.has(c.id))), [channels, data.links, data.storedKey, firstGuide]);
   const rows = useMemo(() => {
     const own = rowsOf(every, group, favorites);
     const next = own.length > 0 ? own as Channel[] : every; // the group has gone (another playlist)
@@ -147,11 +151,12 @@ function GuideGrid(p: Props) {
   const TIMELINE_W = W - fx(48) - labelW - fx(64);
   const halfHour = Math.floor(now / (30 * MINUTE));
   const win = useMemo(() => {
+    // A guide kept in IndexedDB says itself how far it reaches: the days kept (Settings).
+    if (data.horizon > 0) return guideWindow(now, data.horizon);
     let last = 0;
     for (const c of rows) { const l = data.of(c.id); const s = l.length ? (l[l.length - 1] as Programme).stop : 0; if (s > last) last = s; }
-    // A guide kept in IndexedDB reaches further than what is in memory: the days kept (Settings).
-    return guideWindow(now, Math.max(last, data.horizon));
-  }, [rows, data, halfHour]);
+    return guideWindow(now, last);
+  }, [rows, data.horizon > 0 ? data.horizon : data, halfHour]);
   const maxX = Math.max(0, Math.round(pxAt(win.end, win.start) - TIMELINE_W));
   const maxY = Math.max(0, rows.length * ROW_STEP - ROW_GAP - VIEW_H);
 

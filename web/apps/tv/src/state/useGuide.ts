@@ -257,7 +257,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     if (view.current && !first) ranges.push(view.current);
     let changed = await c.ensure(ranges, at);
     const nearBucket = Math.floor(at / NEAR_EVERY_MS);
-    if (!first && (changed || nearAt.current !== nearBucket)) { // descriptions come with the second read
+    // Descriptions come with the second read; a later day read in for the grid changes nothing near now.
+    if (!first && ((changed && c.nearStale) || nearAt.current !== nearBucket)) {
       nearAt.current = nearBucket;
       if (await c.refreshNear(at)) changed = true;
     }

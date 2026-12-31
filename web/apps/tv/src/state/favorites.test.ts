@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
-import { favKey, isFavorite, migrateFavorites, toggle } from "./favorites";
+import { favKey, favoritesOf, isFavorite, migrateFavorites, toggle } from "./favorites";
 
 const ch = (id: string, name: string, tvgId?: string, url = `http://p/live/u/p/${id}.ts`): Channel => ({ id, name, url, group: "", ...(tvgId ? { tvgId } : {}) });
 
@@ -14,6 +14,16 @@ describe("favourites (2.6.2)", () => {
     expect(group.filter((c) => isFavorite(favs, c))).toEqual([group[0]]);
     const two = toggle(new Set(), favKey(twins[0] as Channel));
     expect(twins.filter((c) => isFavorite(two, c))).toEqual([twins[0]]);
+  });
+
+  it("finds a playlist's favourites once, and again when either changes", () => {
+    const favs = new Set([favKey(group[3] as Channel), favKey(group[1] as Channel)]);
+    const found = favoritesOf(group, favs);
+    expect(found).toEqual([group[1], group[3]]);
+    expect(favoritesOf(group, favs)).toBe(found);
+    expect(favoritesOf(group, toggle(favs, favKey(group[1] as Channel)))).toEqual([group[3]]);
+    expect(favoritesOf(group.slice(2), favs)).toEqual([group[3]]);
+    expect(favoritesOf(group, new Set())).toEqual([]);
   });
 
   it("two added are two after the playlist is read again, also when a stream id moved", () => {

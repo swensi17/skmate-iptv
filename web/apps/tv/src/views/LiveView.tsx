@@ -1,4 +1,4 @@
-import { isFavorite, migrateFavorites } from "../state/favorites";
+import { favoritesOf, isFavorite, migrateFavorites } from "../state/favorites";
 import { wholeRows } from "./posterGrid";
 import { HiddenChannels } from "./ChannelMenu";
 import { EditsContext } from "../state/EditsContext";
@@ -215,7 +215,7 @@ export function allListFor(c: Channel | null, channels: readonly Channel[]): rea
 
 /** What a category holds; null for "All channels" and a category that is not there. */
 export const channelsOf = (g: string, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] | null =>
-  g === FAV ? orderChannels(channels.filter((x) => isFavorite(favorites, x)), loadChannelOrder()[FAV])
+  g === FAV ? orderChannels(favoritesOf(channels, favorites), loadChannelOrder()[FAV])
     : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : g && g !== ALL ? groupList(channels, g) : null;
 
 /**
@@ -249,7 +249,7 @@ function listKey(list: readonly Channel[], channels: readonly Channel[], favorit
   if (same(channelsOf(memory.group, channels, favorites, recents))) return memory.group;
   if (list === recents) return RECENT;
   if (list.length === channels.length) return ALL;
-  if (same(channels.filter((x) => isFavorite(favorites, x)))) return FAV;
+  if (same(favoritesOf(channels, favorites))) return FAV;
   if (same(channels.filter((x) => (x.catchupDays ?? 0) > 0))) return ARCHIVE;
   const group = list[0]?.group;
   return group && same(groupList(channels, group)) ? group : null;
@@ -395,7 +395,7 @@ export function LiveView(p: Props) {
   const orderFavs = useRef(p.favorites);
   if (orderFavs.current !== p.favorites) { orderFavs.current = p.favorites; setOrder(loadChannelOrder()); }
   const [moving, setMoving] = useState<Channel | null>(null);
-  const favs = useMemo(() => orderChannels(p.channels.filter((c) => isFavorite(p.favorites, c)), order[FAV]), [p.channels, p.favorites, order]);
+  const favs = useMemo(() => orderChannels(favoritesOf(p.channels, p.favorites), order[FAV]), [p.channels, p.favorites, order]);
   const perGroup = p.settings.numberPerGroup === true;
   const numbers = useMemo(() => new Map(p.channels.map((c, i) => [c.id, i + 1])), [p.channels]);
   const [group, setGroupState] = useState<string>(memory.group);

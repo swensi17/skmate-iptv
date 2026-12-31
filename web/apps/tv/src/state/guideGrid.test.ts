@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
 import { GuideData, type Programme } from "@skmate/epg";
-import { cellsIn, cursorStep, followCursor, guideWindow, programmeAt, pxAt, ROW_H, ROW_STEP, stepScroll } from "./guideGrid";
+import { cellsIn, cursorStep, followCursor, guideWindow, programmeAt, pxAt, ROW_H, ROW_STEP, sampled, stepScroll } from "./guideGrid";
 import { applyBoard, countryOfName, sportOf, sportOnChannels } from "./guideSport";
 
 const M = 60_000;
@@ -9,6 +9,16 @@ const T0 = Date.UTC(2026, 10, 25, 12, 0);
 const prog = (startMin: number, stopMin: number, title = `p${startMin}`): Programme => ({ start: T0 + startMin * M, stop: T0 + stopMin * M, title });
 
 describe("guide grid", () => {
+  it("takes names for the column's width from the whole list, and all of a short one", () => {
+    const many = Array.from({ length: 20_000 }, (_, i) => i);
+    const some = sampled(many, 400);
+    expect(some.length).toBe(400);
+    expect(some[0]).toBe(0);
+    expect(some[some.length - 1]).toBeGreaterThan(19_900);
+    expect(sampled(many.slice(0, 700), 400)).toHaveLength(700);
+    expect(sampled([], 400)).toEqual([]);
+  });
+
   const list = [prog(0, 30), prog(30, 90), prog(180, 210)];
   const ws = T0 - 120 * M;
   const we = T0 + 600 * M;

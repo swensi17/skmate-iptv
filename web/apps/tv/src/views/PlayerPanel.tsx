@@ -1,4 +1,4 @@
-import { isFavorite } from "../state/favorites";
+import { favoritesOf, isFavorite } from "../state/favorites";
 import { COMPACT_ROWS, type Settings } from "../state/settings";
 import { sorted, type Sort, useSort } from "../state/listSort";
 import { ListLook, type LookStep } from "./ListLook";
@@ -189,7 +189,7 @@ export function PlayerPanel(p: {
   // with the same marks: Favourites and Recently watched always (empty too), Catch-up, All channels, the groups.
   const cats = useMemo<CatItem[]>(() => {
     const order = loadChannelOrder();
-    const favs = orderChannels(p.catalog.filter((c) => isFavorite(p.favorites, c)), order[FAV_ORDER]);
+    const favs = orderChannels(favoritesOf(p.catalog, p.favorites), order[FAV_ORDER]);
     const archive = p.catalog.filter((c) => (c.catchupDays ?? 0) > 0);
     const groups = groupsOf(p.catalog);
     const byName = new Map(groups.map((g) => [g.name, g.channels] as const));

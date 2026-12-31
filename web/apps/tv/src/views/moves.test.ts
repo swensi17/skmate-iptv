@@ -44,7 +44,10 @@ describe("what moves on the screens", () => {
   });
   it("comes in by its words: the film's page, the player's list and categories, the guide's programme", () => {
     expect(read("./film.css")).toMatch(/\.film-side \{ animation: film-on 140ms /);
-    expect(read("./player.css")).toMatch(/\.tp-in \.tp-list \{ animation: tp-step 140ms /);
+    // The player's channel list stands at once on a TV; only a phone has its step.
+    const lists = read("./player.css").match(/^.*\.tp-list \{[^}]*animation[^}]*\}/gm) ?? [];
+    expect(lists.length).toBe(2);
+    for (const rule of lists) expect(rule).toMatch(/^:root\[data-layout="compact"\] /);
     expect(read("./player.css")).toMatch(/\.tp-cats \{ animation: tp-step 140ms /);
     expect(read("./guide.css")).toMatch(/\.gd-block \{ animation: gd-step 140ms /);
   });

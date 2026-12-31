@@ -39,11 +39,24 @@ export interface GuideExtent {
 const DESC_MAX = 220;
 const BUDGET_CHARS = 4_200_000;
 
+/** The programmes by guide channel: a Map, or a table that joins a channel's pieces when it is asked for (cache.ts). */
+export interface ProgrammeTable {
+  get(id: string): Programme[] | undefined;
+  has(id: string): boolean;
+  set(id: string, list: Programme[]): unknown;
+  delete(id: string): boolean;
+  readonly size: number;
+  forEach(each: (list: Programme[], id: string) => void): void;
+}
+
+/** A channel with nothing in memory: the same empty list each time, so its row is not drawn anew. */
+const NOTHING: Programme[] = [];
+
 /** Guide data: which guide channel each playlist channel is linked to, and the programmes of those. */
 export class GuideData {
   constructor(
     readonly links: Map<string, string> = new Map(),
-    readonly programmes: Map<string, Programme[]> = new Map(),
+    readonly programmes: ProgrammeTable = new Map<string, Programme[]>(),
     public updatedAt = 0,
     /** Logo address by guide channel id: the logos a playlist without `tvg-logo` lacks. */
     readonly logos: Map<string, string> = new Map(),
@@ -58,9 +71,13 @@ export class GuideData {
   stored(channelId: string): boolean {
     const epg = this.links.get(channelId);
     if (epg === undefined) return false;
+    if (this.extent.stored?.has(epg)) return true;
     const list = this.programmes.get(epg);
-    return (list !== undefined && list.length > 0) || (this.extent.stored?.has(epg) ?? false);
+    return list !== undefined && list.length > 0;
   }
+
+  /** Two guides with the same [links] and the same of this have the same channels [stored], whatever hours are in memory. */
+  get storedKey(): object { return this.extent.stored ?? this; }
 
   /** Asks for the programmes of [from]..[to] (a guide kept in IndexedDB reads them in; otherwise nothing to do). */
   need(from: number, to: number): void { this.extent.backing?.need(from, to); }
@@ -116,7 +133,7 @@ export class GuideData {
 
   of(channelId: string): Programme[] {
     const epg = this.links.get(channelId);
-    return epg === undefined ? [] : this.programmes.get(epg) ?? [];
+    return epg === undefined ? NOTHING : this.programmes.get(epg) ?? NOTHING;
   }
 
   /** The logo the guide gives the channel linked to [channelId], if any. */
