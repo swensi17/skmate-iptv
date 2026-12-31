@@ -4,6 +4,9 @@ import android.app.Application
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -48,7 +51,6 @@ class PanelStepTest {
     @Before
     fun open() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         val shape = arrayOf(MetadataProvider::class.java)
         val nobody = Proxy.newProxyInstance(javaClass.classLoader, shape) { _, _, _ -> null }
         startKoin {
@@ -65,7 +67,10 @@ class PanelStepTest {
         screen.mainClock.autoAdvance = false
         screen.setContent {
             Stage {
-                CompositionLocalProvider(LocalOnAirAsk provides { asked += it.map(ChannelEntity::id) }) {
+                CompositionLocalProvider(
+                    LocalInputModeManager provides Remote,
+                    LocalOnAirAsk provides { asked += it.map(ChannelEntity::id) },
+                ) {
                     TvBoxChannelPanel(
                         channels = channels, currentId = PLAYING, title = "All", nowProgrammes = emptyMap(),
                         scheduleFor = { null }, playingGuide = null, onSelect = { chosen += it.id }, onDismiss = {},
@@ -117,6 +122,13 @@ class PanelStepTest {
         val near = (PLAYING - 30)..(PLAYING + 30)
         assertTrue("$asked", asked.containsAll(near.toList()))
         assertTrue("${asked.size} rows", asked.size <= MOST_ROWS)
+    }
+
+    /** The screen of a test takes itself for a touched one, and rows are not given the cursor there. */
+    private object Remote : InputModeManager {
+        override val inputMode = InputMode.Keyboard
+
+        override fun requestInputMode(inputMode: InputMode) = inputMode == InputMode.Keyboard
     }
 
     private companion object {
