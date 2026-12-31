@@ -253,9 +253,9 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 state = importState,
                 progress = progress,
                 name = importName,
-                onContinue = { vm.finish(onDone) }, // playlist + its EPG synced (auto)
+                onContinue = { vm.goOn(onDone) }, // playlist + its EPG synced (auto)
                 // "Add a TV guide": finish setup, then the shell opens Settings › EPG sources › Add.
-                onAddGuide = { PendingShellRequest.addEpg = true; vm.finish(onDone) },
+                onAddGuide = { PendingShellRequest.addEpg = true; vm.goOn(onDone) },
                 onRetry = {
                     // With the playlist added, only what did not load is asked for again.
                     if (importState is SourceImporter.ImportState.Success) {

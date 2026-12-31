@@ -15,6 +15,7 @@ import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.setup.SourceImporter
 import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.core.sync.SyncScopeChoice
+import tv.own.owntv.core.sync.notLoaded
 import java.io.File
 
 /**
@@ -124,6 +125,16 @@ class SetupViewModel(
         }
     }
 
+    private fun askForGuide(source: SourceEntity) {
+        _epgSync.value = tv.own.owntv.features.settings.EpgSyncUi.Ask(source.name)
+    }
+
+    /** On from the last page: to the guide first, when it waited for a section that did not load. */
+    fun goOn(onDone: (Long?) -> Unit) {
+        val waiting = pendingEpgSource?.takeIf { _epgSync.value is tv.own.owntv.features.settings.EpgSyncUi.Hidden }
+        if (waiting != null) askForGuide(waiting) else finish(onDone)
+    }
+
     fun dismissPendingEpg() { pendingEpgSource = null; _epgSync.value = tv.own.owntv.features.settings.EpgSyncUi.Hidden }
 
     /**
@@ -218,6 +229,7 @@ class SetupViewModel(
      */
     private fun runImport(trusting: Boolean = false, block: suspend () -> Unit) {
         lastImport = block
+        pendingEpgSource = null
         val previous = importJob
         previous?.cancel()
         val job = viewModelScope.launch {
@@ -234,7 +246,9 @@ class SetupViewModel(
             val source = done.source ?: return@launch
             if (!importer.backgroundHandoff && epgRepository.guideUrl(source) != null) {
                 pendingEpgSource = source
-                _epgSync.value = tv.own.owntv.features.settings.EpgSyncUi.Ask(source.name)
+                // The guide ends the wizard on a TV: with a section missing it waits for [goOn], or the page
+                // that says so and its Retry would be gone before anyone saw them.
+                if (!done.warnings.notLoaded().hasAny) askForGuide(source)
             }
         }
         importJob = job

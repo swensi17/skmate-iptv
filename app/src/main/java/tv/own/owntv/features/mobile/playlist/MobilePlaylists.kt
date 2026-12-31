@@ -52,6 +52,7 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
     val libraries by vm.librarySourceIds.collectAsStateWithLifecycle()
     val kinoOff by vm.kinoOff.collectAsStateWithLifecycle()
     val deleting by vm.deletingSourceIds.collectAsStateWithLifecycle()
+    val troubles = refreshTroubles()
     var menuFor by remember { mutableStateOf<SourceEntity?>(null) }
     var removing by remember { mutableStateOf<SourceEntity?>(null) }
     val add = { nav.open(MobileRoute.AddPlaylist) }
@@ -67,7 +68,7 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
             MobileRow(
                 source.name, { menuFor = source }, icon = OwnTVIcon.PLAYLIST,
                 titleColor = if (source.id in hidden) StageColors.Dim else StageColors.Text,
-                line = listOfNotNull(
+                line = troubles[source.id] ?: listOfNotNull(
                     source.kindName(), expiry[source.id]?.let { stringResource(R.string.settings_sources_expiry, it) },
                     if (source.id == defaultId) stringResource(R.string.setup_default_playlist) else null,
                 ).joinToString(" \u00b7 "),
