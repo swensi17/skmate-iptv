@@ -154,6 +154,7 @@ export const nl: Record<keyof typeof en, string> = {
   playlistErrHttps: "Laden mislukt: controleer de link, het netwerk en het certificaat van de site",
   playlistErrHttp: "De server gaf de afspeellijst niet",
   playlistErrInvalid: "Deze link is geen M3U-afspeellijst",
+  playlistErrEmpty: "De lijst kwam leeg aan",
   playlistErrTimeout: "De server antwoordt te traag",
   playlistErrCors: "De server van de afspeellijst staat openen in een browser niet toe. Installeer de app op de tv of gebruik een andere link",
   playlistBadUrl: "Vul een link in die begint met http of https",

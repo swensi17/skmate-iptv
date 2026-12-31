@@ -154,6 +154,7 @@ export const hi: Record<keyof typeof en, string> = {
   playlistErrHttps: "लोड नहीं हुई: लिंक, नेटवर्क और साइट का प्रमाणपत्र जाँचें",
   playlistErrHttp: "सर्वर ने प्लेलिस्ट नहीं दी",
   playlistErrInvalid: "यह लिंक M3U प्लेलिस्ट नहीं है",
+  playlistErrEmpty: "सूची खाली आई",
   playlistErrTimeout: "सर्वर बहुत देर से जवाब दे रहा है",
   playlistErrCors: "प्लेलिस्ट का सर्वर इसे ब्राउज़र से खोलने नहीं देता। टीवी पर ऐप इंस्टॉल करें या दूसरा लिंक इस्तेमाल करें",
   playlistBadUrl: "http या https से शुरू होने वाला लिंक डालें",

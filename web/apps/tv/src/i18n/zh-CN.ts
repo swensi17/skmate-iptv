@@ -154,6 +154,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   playlistErrHttps: "无法加载：请检查链接、网络和网站证书",
   playlistErrHttp: "服务器未返回播放列表",
   playlistErrInvalid: "该链接不是 M3U 播放列表",
+  playlistErrEmpty: "收到的列表是空的",
   playlistErrTimeout: "服务器响应超时",
   playlistErrCors: "播放列表服务器不允许从浏览器打开。请在电视上安装应用或使用其他链接",
   playlistBadUrl: "请输入以 http 或 https 开头的链接",

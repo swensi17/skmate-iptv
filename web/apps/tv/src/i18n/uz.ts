@@ -156,6 +156,7 @@ export const uz: Record<keyof typeof en, string> = {
   playlistErrHttps: "Pleylist yuklanmadi, havola, tarmoq va sayt sertifikatini tekshiring",
   playlistErrHttp: "Server pleylistni bermadi",
   playlistErrInvalid: "Havoladagi M3U pleylist emas",
+  playlistErrEmpty: "Roʻyxat boʻsh keldi",
   playlistErrTimeout: "Server juda uzoq javob beryapti",
   playlistErrCors: "Server pleylistni brauzerda ochishga ruxsat bermayapti, ilovani televizorga oʻrnating yoki boshqa havola oling",
   playlistBadUrl: "http yoki https bilan boshlanadigan havolani kiriting",

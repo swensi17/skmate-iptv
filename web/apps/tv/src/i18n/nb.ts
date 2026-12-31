@@ -154,6 +154,7 @@ export const nb: Record<keyof typeof en, string> = {
   playlistErrHttps: "Kunne ikke laste inn: sjekk lenken, nettverket og nettstedets sertifikat",
   playlistErrHttp: "Serveren ga ikke ut spillelisten",
   playlistErrInvalid: "Lenken er ikke en M3U-spilleliste",
+  playlistErrEmpty: "Listen kom tom",
   playlistErrTimeout: "Serveren svarer for tregt",
   playlistErrCors: "Serveren til spillelisten tillater ikke åpning i en nettleser. Installer appen på TV-en eller bruk en annen lenke",
   playlistBadUrl: "Skriv inn en lenke som starter med http eller https",

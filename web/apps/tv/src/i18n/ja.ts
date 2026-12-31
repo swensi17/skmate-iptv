@@ -154,6 +154,7 @@ export const ja: Record<keyof typeof en, string> = {
   playlistErrHttps: "読み込めません: リンク、ネットワーク、サイトの証明書を確認してください",
   playlistErrHttp: "サーバーがプレイリストを返しませんでした",
   playlistErrInvalid: "このリンクは M3U プレイリストではありません",
+  playlistErrEmpty: "空のリストが届きました",
   playlistErrTimeout: "サーバーの応答が遅すぎます",
   playlistErrCors: "プレイリストのサーバーがブラウザからの接続を許可していません。テレビにアプリを入れるか、別のリンクを使ってください",
   playlistBadUrl: "http または https で始まるリンクを入力してください",

@@ -154,6 +154,7 @@ export const da: Record<keyof typeof en, string> = {
   playlistErrHttps: "Kunne ikke indlæse: tjek linket, netværket og sidens certifikat",
   playlistErrHttp: "Serveren udleverede ikke afspilningslisten",
   playlistErrInvalid: "Linket er ikke en M3U-afspilningsliste",
+  playlistErrEmpty: "Listen kom tom",
   playlistErrTimeout: "Serveren svarer for langsomt",
   playlistErrCors: "Afspilningslistens server tillader ikke åbning i en browser. Installer appen på tv'et, eller brug et andet link",
   playlistBadUrl: "Angiv et link, der starter med http eller https",

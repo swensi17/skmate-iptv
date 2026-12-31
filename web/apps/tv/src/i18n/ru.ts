@@ -152,6 +152,7 @@ export const ru = {
   playlistErrHttps: "Плейлист не загрузился, проверьте ссылку, сеть и сертификат сайта",
   playlistErrHttp: "Сервер не отдал плейлист",
   playlistErrInvalid: "По ссылке не M3U-плейлист",
+  playlistErrEmpty: "Список пришёл пустым",
   playlistErrTimeout: "Сервер отвечает слишком долго",
   playlistErrCors: "Сервер не даёт открыть плейлист в браузере, установите приложение на телевизор или возьмите другую ссылку",
   playlistBadUrl: "Введите ссылку, которая начинается с http или https",

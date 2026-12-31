@@ -154,6 +154,7 @@ export const ar: Record<keyof typeof en, string> = {
   playlistErrHttps: "تعذّر التحميل: تحقّق من الرابط والشبكة وشهادة الموقع",
   playlistErrHttp: "لم يُرسل الخادم القائمة",
   playlistErrInvalid: "هذا الرابط ليس قائمة M3U",
+  playlistErrEmpty: "القائمة وصلت فارغة",
   playlistErrTimeout: "الخادم يتأخر كثيرًا في الرد",
   playlistErrCors: "خادم القائمة لا يسمح بفتحها من المتصفح. ثبّت التطبيق على التلفاز أو استخدم رابطًا آخر",
   playlistBadUrl: "أدخل رابطًا يبدأ بـ http أو https",

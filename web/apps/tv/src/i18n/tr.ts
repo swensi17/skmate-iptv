@@ -154,6 +154,7 @@ export const tr: Record<keyof typeof en, string> = {
   playlistErrHttps: "Yüklenemedi: bağlantıyı, ağı ve sitenin sertifikasını kontrol edin",
   playlistErrHttp: "Sunucu listeyi vermedi",
   playlistErrInvalid: "Bu bağlantı bir M3U listesi değil",
+  playlistErrEmpty: "Liste boş geldi",
   playlistErrTimeout: "Sunucu çok geç yanıt veriyor",
   playlistErrCors: "Liste sunucusu tarayıcıdan açılmasına izin vermiyor. Uygulamayı TV'ye yükleyin veya başka bir bağlantı kullanın",
   playlistBadUrl: "http veya https ile başlayan bir bağlantı girin",

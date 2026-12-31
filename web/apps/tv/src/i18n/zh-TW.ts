@@ -154,6 +154,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   playlistErrHttps: "無法載入：請檢查連結、網路和網站憑證",
   playlistErrHttp: "伺服器沒有提供播放清單",
   playlistErrInvalid: "此連結不是 M3U 播放清單",
+  playlistErrEmpty: "收到的清單是空的",
   playlistErrTimeout: "伺服器回應逾時",
   playlistErrCors: "播放清單伺服器不允許從瀏覽器開啟。請在電視上安裝應用程式或使用其他連結",
   playlistBadUrl: "請輸入以 http 或 https 開頭的連結",

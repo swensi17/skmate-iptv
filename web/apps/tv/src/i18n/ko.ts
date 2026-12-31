@@ -154,6 +154,7 @@ export const ko: Record<keyof typeof en, string> = {
   playlistErrHttps: "불러오지 못했습니다: 링크, 네트워크, 사이트 인증서를 확인하세요",
   playlistErrHttp: "서버가 플레이리스트를 주지 않았습니다",
   playlistErrInvalid: "이 링크는 M3U 플레이리스트가 아닙니다",
+  playlistErrEmpty: "빈 목록이 도착했습니다",
   playlistErrTimeout: "서버 응답이 너무 느립니다",
   playlistErrCors: "재생목록 서버가 브라우저에서 여는 것을 허용하지 않습니다. TV에 앱을 설치하거나 다른 링크를 사용하세요",
   playlistBadUrl: "http 또는 https로 시작하는 링크를 입력하세요",

@@ -156,6 +156,7 @@ export const tg: Record<keyof typeof en, string> = {
   playlistErrHttps: "Плейлист бор нашуд, пайванд, шабака ва сертификати сайтро санҷед",
   playlistErrHttp: "Сервер плейлистро надод",
   playlistErrInvalid: "Дар пайванд плейлисти M3U нест",
+  playlistErrEmpty: "Рӯйхат холӣ омад",
   playlistErrTimeout: "Сервер хеле дер ҷавоб медиҳад",
   playlistErrCors: "Сервер кушодани плейлистро дар браузер намемонад, барномаро дар телевизор насб кунед ё пайванди дигар гиред",
   playlistBadUrl: "Пайвандеро нависед, ки бо http ё https сар мешавад",

@@ -156,6 +156,7 @@ export const ky: Record<keyof typeof en, string> = {
   playlistErrHttps: "Плейлист жүктөлгөн жок, шилтемени, тармакты жана сайттын сертификатын текшериңиз",
   playlistErrHttp: "Сервер плейлистти берген жок",
   playlistErrInvalid: "Шилтемеде M3U плейлист эмес",
+  playlistErrEmpty: "Тизме бош келди",
   playlistErrTimeout: "Сервер өтө көпкө жооп берет",
   playlistErrCors: "Сервер плейлистти браузерден ачтырбайт, телевизорго колдонмону орнотуңуз же башка шилтеме алыңыз",
   playlistBadUrl: "http же https менен башталган шилтемени киргизиңиз",

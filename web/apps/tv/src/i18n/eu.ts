@@ -154,6 +154,7 @@ export const eu: Record<keyof typeof en, string> = {
   playlistErrHttps: "Ezin izan da kargatu: egiaztatu esteka, sarea eta guneko ziurtagiria",
   playlistErrHttp: "Zerbitzariak ez du zerrenda eman",
   playlistErrInvalid: "Esteka hori ez da M3U zerrenda bat",
+  playlistErrEmpty: "Zerrenda hutsik iritsi da",
   playlistErrTimeout: "Zerbitzariak gehiegi behar du erantzuteko",
   playlistErrCors: "Zerrendaren zerbitzariak ez du nabigatzailetik irekitzen uzten. Instalatu aplikazioa telebistan edo erabili beste esteka bat",
   playlistBadUrl: "Idatzi http edo https-rekin hasten den esteka",

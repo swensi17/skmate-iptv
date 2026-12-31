@@ -154,6 +154,7 @@ export const ml: Record<keyof typeof en, string> = {
   playlistErrHttps: "ലോഡ് ആയില്ല: ലിങ്കും നെറ്റ്‌വർക്കും സൈറ്റിന്റെ സർട്ടിഫിക്കറ്റും പരിശോധിക്കുക",
   playlistErrHttp: "സെർവർ പ്ലേലിസ്റ്റ് നൽകിയില്ല",
   playlistErrInvalid: "ഈ ലിങ്ക് M3U പ്ലേലിസ്റ്റ് അല്ല",
+  playlistErrEmpty: "ലിസ്റ്റ് ശൂന്യമായി വന്നു",
   playlistErrTimeout: "സെർവർ മറുപടി നൽകാൻ വൈകുന്നു",
   playlistErrCors: "പ്ലേലിസ്റ്റ് സെർവർ ബ്രൗസറിൽ നിന്ന് തുറക്കാൻ അനുവദിക്കുന്നില്ല. ടിവിയിൽ ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക അല്ലെങ്കിൽ മറ്റൊരു ലിങ്ക് ഉപയോഗിക്കുക",
   playlistBadUrl: "http അല്ലെങ്കിൽ https-ൽ തുടങ്ങുന്ന ലിങ്ക് നൽകുക",

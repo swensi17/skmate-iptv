@@ -154,6 +154,7 @@ export const sv: Record<keyof typeof en, string> = {
   playlistErrHttps: "Kunde inte läsa in: kontrollera länken, nätverket och webbplatsens certifikat",
   playlistErrHttp: "Servern lämnade inte ut spellistan",
   playlistErrInvalid: "Länken är ingen M3U-spellista",
+  playlistErrEmpty: "Listan kom tom",
   playlistErrTimeout: "Servern svarar för långsamt",
   playlistErrCors: "Spellistans server tillåter inte att den öppnas i en webbläsare. Installera appen på tv:n eller använd en annan länk",
   playlistBadUrl: "Ange en länk som börjar med http eller https",

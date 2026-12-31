@@ -154,6 +154,7 @@ export const hu: Record<keyof typeof en, string> = {
   playlistErrHttps: "Nem tölthető be: ellenőrizd a hivatkozást, a hálózatot és a webhely tanúsítványát",
   playlistErrHttp: "A kiszolgáló nem adta ki a listát",
   playlistErrInvalid: "Ez a hivatkozás nem M3U lista",
+  playlistErrEmpty: "A lista üresen érkezett",
   playlistErrTimeout: "A kiszolgáló túl lassan válaszol",
   playlistErrCors: "A lejátszási lista kiszolgálója nem engedi a böngészőből való megnyitást. Telepítse az alkalmazást a tévére, vagy használjon másik linket",
   playlistBadUrl: "http-vel vagy https-sel kezdődő hivatkozást adj meg",

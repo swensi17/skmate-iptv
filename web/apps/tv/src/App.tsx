@@ -293,7 +293,7 @@ export function App() {
   const later = useMemo(() => laterShift(edits, pl.channels), [edits, pl.channels]);
   const guide = useGuide(pl.loaded ? pl.channels : NO_CHANNELS, pl.active, pl.headerGuides, settings, later);
   // The playlist was read again and changed (or "Update now"): the guide follows it (#668).
-  useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
+  useEffect(() => { if (pl.renewed > 0) void guide.sync(false, false, true); }, [pl.renewed]);
   applyLanguage(settings.language); // before anything is drawn: the whole screen speaks one language
   setSoundSetting(settings.audioLang);
   useEffect(() => { soundSettingChanged(); }, [settings.audioLang, settings.language]);
@@ -489,6 +489,8 @@ export function App() {
     }
     wasLoading.current = loading;
   }, [pl.status.kind]);
+  // After it: "so many channels" is not what is said of a list that came empty and left the old ones standing.
+  useEffect(() => { if (pl.cameEmpty > 0) setFlash({ icon: "warning", text: t("playlistErrEmpty") }); }, [pl.cameEmpty]);
   const recEnd = useRecordingEnd();
   useEffect(() => {
     const e = recEnd.end;

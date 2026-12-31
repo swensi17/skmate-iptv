@@ -154,6 +154,7 @@ export const en: Record<keyof typeof ru, string> = {
   playlistErrHttps: "Could not load it: check the link, the network and the site's certificate",
   playlistErrHttp: "The server did not give the playlist",
   playlistErrInvalid: "That link is not an M3U playlist",
+  playlistErrEmpty: "The list came empty",
   playlistErrTimeout: "The server takes too long to answer",
   playlistErrCors: "The playlist server does not allow opening it from a browser. Install the app on the TV or use another link",
   playlistBadUrl: "Enter a link that starts with http or https",

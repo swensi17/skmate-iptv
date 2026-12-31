@@ -154,6 +154,7 @@ export const cs: Record<keyof typeof en, string> = {
   playlistErrHttps: "Nelze načíst: zkontrolujte odkaz, síť a certifikát webu",
   playlistErrHttp: "Server playlist nevydal",
   playlistErrInvalid: "Tento odkaz není playlist M3U",
+  playlistErrEmpty: "Seznam přišel prázdný",
   playlistErrTimeout: "Server odpovídá příliš dlouho",
   playlistErrCors: "Server playlistu nedovoluje otevřít ho v prohlížeči. Nainstalujte aplikaci do televize nebo použijte jiný odkaz",
   playlistBadUrl: "Zadejte odkaz začínající http nebo https",

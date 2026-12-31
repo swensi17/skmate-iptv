@@ -91,7 +91,7 @@ export function useFilms(films: readonly PlaylistEntry[], every: number, renewed
   const [found, setFound] = useState(0);
   const of = films.map((p) => `${p.id} ${p.url}`).join("\n");
   const source = useMemo(() => (films.length === 0 ? null : kidsSafe(filmsSource(films,
-    async (p) => (await textOf(p, renewed > 0 || (!isLocal(p.url) && playlistDue(every, cacheAt(p.id), Date.now(), true)))).text,
+    async (p) => (await textOf(p, renewed > 0 || (!isLocal(p.url) && playlistDue(every, cacheAt(p.id), Date.now(), true)), renewed > 0)).text,
     (id, has) => { saveHas(id, has); setFound((n) => n + 1); }), kids)), [of, renewed, kids]);
   const has = useMemo(() => (films.length === 0 ? { movies: false, series: false } : hasOf(films)), [of, found]);
   return { source, has };
