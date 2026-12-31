@@ -43,12 +43,14 @@ import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.LocalListRoom
 import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.rememberListRoom
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 
 /*
  * Settings in two columns: the list of sections stands on the left all the while, and on the right is the section the
- * cursor is on, or the page that is open. On a screen too narrow for both there is one column, as before.
+ * cursor is on, or the page that is open. On a screen too narrow for both, and in the light look, there is one column
+ * in the middle.
  */
 
 /** Where a settings page starts: the open side menu (84) does not cover it. */
@@ -64,6 +66,12 @@ private val PageColumn = PAGE_COLUMN.mpx
 
 /** Both columns fit a screen [screenW] wide with the right one still wide enough for its rows. */
 internal fun fitsTwoColumns(screenW: Dp): Boolean = screenW - BesideStart - BesideEnd >= LeastBeside
+
+/**
+ * Two columns are drawn: they fit, and the look is the full one. On two small cores the rows on the right make a step
+ * down the list about a quarter dearer, so the light look keeps the list alone.
+ */
+internal fun showsTwoColumns(screenW: Dp): Boolean = !DevicePerf.lite && fitsTwoColumns(screenW)
 
 /** How wide the right column is on a screen [screenW] wide. */
 internal fun besideWidth(screenW: Dp): Dp = minOf(PageColumn, screenW - BesideStart - BesideEnd).coerceAtLeast(0.mpx)

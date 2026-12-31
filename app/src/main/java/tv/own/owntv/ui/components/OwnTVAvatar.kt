@@ -15,10 +15,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import tv.own.owntv.R
-import tv.own.owntv.ui.theme.DevicePerf
 
 /**
  * The profile avatars: [OwnTVAvatars.COUNT] animated people (res/raw/avatar_1…7.json, vector Lottie,
@@ -51,9 +49,10 @@ fun OwnTVAvatar(avatarId: Int, modifier: Modifier = Modifier, imagePath: String 
             // The animations are drawn on a wide stage, each person in a circle of its own size: Crop
             // drops the empty sides, the scale takes every circle past the avatar's edge, and the clip
             // above cuts them all to one circle, so no person looks bigger than the next.
+            // Played once: the menu keeps its avatar while it is hidden, and a looping one redrew every screen.
             LottieAnimation(
                 composition = composition,
-                iterations = if (DevicePerf.lite) 1 else LottieConstants.IterateForever,
+                iterations = 1,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize().graphicsLayer { scaleX = PERSON_SCALE; scaleY = PERSON_SCALE },
             )

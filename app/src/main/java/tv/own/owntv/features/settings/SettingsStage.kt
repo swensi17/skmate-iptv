@@ -295,7 +295,9 @@ fun StageSettingsPage(
     val searching = searchQuery.isNotBlank()
     androidx.compose.runtime.LaunchedEffect(searching) { if (searching) panel.help = null }
     CompositionLocalProvider(LocalSettingsPanel provides panel) {
-        if (SettingsAsSidePanel) {
+        if (LocalPagePeek.current) {
+            PagePeek(group, rows)
+        } else if (SettingsAsSidePanel) {
             SettingsSidePage(
                 parent = if (crumb) ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull() else null,
                 group = group, count = count, panel = panel, modifier = modifier,
@@ -553,7 +555,7 @@ fun SettingsSheet(
             tv.own.owntv.ui.theme.LocalInSettingsSheet provides true,
         ) {
             val onPick = LocalSettingsColumn.current
-            val two = (beside != null || onPick != null) && fitsTwoColumns(screenW)
+            val two = (beside != null || onPick != null) && showsTwoColumns(screenW)
             val paged = two && beside == null
             if (paged && onPick != null) SettingsSections(onPick, Modifier.padding(start = SettingsPageStart))
             val pageStart = when {
@@ -567,7 +569,7 @@ fun SettingsSheet(
                 else -> settingsPageWidth(screenW, wide)
             }
             val inPlace = remember { SettingsPlace.isEntering.also { SettingsPlace.isEntering = false } }
-            val coming = if (comesIn && !inPlace) Modifier.arrives(title) else Modifier
+            val coming = if (comesIn && !(two && inPlace)) Modifier.arrives(title) else Modifier
             if (two && beside != null) {
                 Box(
                     Modifier.padding(start = BesideStart).then(coming).width(besideWidth(screenW)).fillMaxHeight(),

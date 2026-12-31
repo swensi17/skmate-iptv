@@ -42,6 +42,7 @@ import tv.own.owntv.features.more.lineOfGroup
 import tv.own.owntv.features.shell.components.SettingsGroup
 import tv.own.owntv.features.shell.components.TvBoxPanels
 import tv.own.owntv.features.touch.TouchNav
+import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.mpx
 
 /** Settings take the whole screen: the list, the page beside it, the first row in focus, Back for a mouse and by ◀. */
@@ -84,7 +85,10 @@ class SettingsPageTest {
     private fun remoteKey() = TouchNav.onKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
 
     @After
-    fun back() = remoteKey()
+    fun back() {
+        remoteKey()
+        DevicePerf.pick(DevicePerf.Look.AUTO)
+    }
 
     @Test
     fun `the column keeps its width and the menu does not reach it`() {
@@ -131,6 +135,19 @@ class SettingsPageTest {
         screen.onNodeWithTag(ROW).assertIsFocused().assertLeftPositionInRootIsEqualTo(BesideStart)
         screen.onNodeWithText(screen.activity.getString(R.string.settings_design)).performClick()
         assertEquals(DESIGN_LINE, picked)
+    }
+
+    @Test
+    fun `the light look keeps one column in the middle`() {
+        DevicePerf.pick(DevicePerf.Look.LIGHT)
+        assertFalse(showsTwoColumns(1920.mpx))
+        open { }
+        screen.mainClock.advanceTimeBy(SETTLED_MS)
+        val middle = (1920.dp - 1040.mpx) / 2
+        screen.onNodeWithTag(ROW).assertIsFocused().assertLeftPositionInRootIsEqualTo(middle)
+        screen.onNodeWithText(screen.activity.getString(R.string.settings_design)).assertDoesNotExist()
+        DevicePerf.pick(DevicePerf.Look.FULL)
+        assertTrue(showsTwoColumns(1920.mpx))
     }
 
     @Test

@@ -146,8 +146,16 @@ private val HelpTopics = listOf(
 )
 
 /** The questions, by topic, as the settings list shows them beside it. */
+@Composable
 internal fun helpPeek(): List<PeekRow> = HelpTopics.flatMap { topic ->
-    listOf(PeekRow(null, topic.label)) + topic.items.map { PeekRow(it.icon, it.question) }
+    listOf(PeekRow(null, topic.label)) + topic.questions().map { (item, name) -> PeekRow(item.icon, 0, name) }
+}
+
+/** The topic's questions by name, in the alphabet of the app's language. */
+@Composable
+private fun HelpTopic.questions(): List<Pair<HelpItem, String>> {
+    val collator = remember { java.text.Collator.getInstance() }
+    return items.map { it to stringResource(it.question) }.sortedWith(compareBy(collator) { it.second })
 }
 
 /**
@@ -161,15 +169,12 @@ internal fun helpPage(entry: FocusRequester) {
     val requesters = remember { HelpTopics.flatMap { it.items }.associateWith { FocusRequester() } }
     val end = rememberListEnd()
     Column(Modifier.fillMaxSize().focusGroup().listScroll(rememberScrollState(), end), verticalArrangement = end) {
-        val collator = remember { java.text.Collator.getInstance() }
         HelpTopics.forEachIndexed { t, topic ->
             topicTitle(stringResource(topic.label), first = t == 0)
-            // In each topic the questions run in the alphabet of the app's language.
-            val titles = topic.items.associateWith { stringResource(it.question) }
-            topic.items.sortedWith(compareBy(collator) { titles.getValue(it) }).forEachIndexed { i, item ->
+            topic.questions().forEachIndexed { i, (item, name) ->
                 StageSettingRow(
                     icon = item.icon,
-                    title = titles.getValue(item),
+                    title = name,
                     // What it is, under the question: the list reads as a short guide on its own.
                     desc = stringResource(item.about),
                     value = SettingValue.Opens(null),
