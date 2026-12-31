@@ -17,7 +17,7 @@ jobs:
           for x in 32:7df000d4 33:$NEW; do n=${x%%:*}; git checkout -q -f ${x##*:}; git log -1 --format="$n %h %s"
             (cd web/apps/tv && npx vite build && npx vite build --mode old) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }
             cp -r web/apps/tv/dist /tmp/d/$n-norm; cp -r web/apps/tv/dist-old /tmp/d/$n-old
-            (cd web && npx esbuild packages/core/src/index.ts --bundle --format=esm --platform=node --outfile=/tmp/d/core-$n.mjs --log-level=error && npx esbuild packages/epg/src/pack.ts --bundle --format=esm --platform=node --outfile=/tmp/d/pack.mjs --log-level=error); done
+            (cd web && npx esbuild packages/core/src/index.ts --bundle --format=esm --platform=node --outfile=/tmp/d/core-$n.mjs --log-level=error && npx esbuild packages/epg/src/pack.ts --bundle --format=esm --platform=node --outfile=/tmp/d/pack.mjs --log-level=error && npx esbuild packages/epg/src/stream.ts --bundle --format=iife --global-name=__s --target=es2015 --outfile=/tmp/d/stream.js --log-level=error); done
           sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libvpx -deadline realtime -b:v 500k -g 50 -c:a libvorbis /tmp/d/clip.webm
           tar -C /tmp/d -czf /tmp/d.tgz .
       - name: разбор списков, 2.9.32 против новой
@@ -60,6 +60,7 @@ jobs:
           go() { m=$1; shift; timeout 900 node proba/import.mjs /tmp/$D $m "$@" < /dev/null || r=1; docker kill staryi > /dev/null 2>&1 || true; sleep 2; }
           for s in ssylka gz szhat xtream fayl avtor stranica dlina visit obnovleniya; do go $M $s; done
           N=14000 go $M-14000 ssylka; N=14000 go $M-14000 obnovleniya
+          [ $M = c47 ] && for s in ssylka gz fayl; do D=32-old go c47-2932 $s; done
           [ -n "${{ matrix.b }}" ] && go $M poverh /tmp/${{ matrix.b }}; exit $r
       - uses: actions/upload-artifact@v4
         if: always()

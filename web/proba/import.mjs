@@ -42,20 +42,22 @@ const route2 = (q, s, p) => { if (p === "/fayl.txt") { s.writeHead(200, { "Conte
 // Десять минут часов приложения за три секунды: иначе обновления «каждые N часов» не дождаться. Язык русский.
 const early = `(function(){var I=window.setInterval;window.setInterval=function(f,ms){if(ms===600000)ms=3000;return I.apply(window,[f,ms].concat([].slice.call(arguments,2)))};try{Object.defineProperty(navigator,"language",{get:function(){return "ru-RU"}});Object.defineProperty(navigator,"languages",{get:function(){return ["ru-RU"]}})}catch(e){}})();${fayl}`;
 const TIZEN = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36";
-const L = await lab({ dist: before || dist, port: PORT, early, boot: 0, seeded: false, route: route2, rules: "MAP nutrokstore.xyz:80 127.0.0.1:8970 , ", ...(what === "fayl" ? { ua: TIZEN } : {}) });
+const L = await lab({ dist: before || dist, port: PORT, early, boot: 0, seeded: false, route: route2, rules: "MAP nutrokstore.xyz:80 127.0.0.1:8970 , ", ...(what === "fayl" ? { ua: TIZEN, uaOld: OLD } : {}) });
 const ev = L.ev, foc = () => ev(`(function(){var e=document.activeElement;return e?(e.getAttribute("data-focus")||String(e.className)||e.tagName):""})()`);
+/** Приветствие с адресом канала встаёт поверх списка один раз: его закрывают кнопкой, как зритель. */
+const privet = async () => { if ((await foc()) === "tgw-ok") { await L.key("Enter", 1200); return true; } return false; };
 const has = (s) => ev(`!!document.querySelector(${JSON.stringify(s)})`), text = (s) => ev(`document.body.innerText.indexOf(${JSON.stringify(s)})>=0`), vidno = () => ev(`document.body.innerText.replace(/\\s+/g," ").slice(0,400)`);
 const until = async (e, name, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(`!!(${e})`)) return Date.now() - t; } catch {} await sleep(150); } throw new Error(`не дождались: ${name}; фокус ${await foc()}; окно: ${await vidno()}`); };
 const js = async (f, name, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return; await sleep(100); } throw new Error("не дождались: " + name); };
 const D = ["ArrowDown", 45], Up = ["ArrowUp", 45], R = ["ArrowRight", 5], Le = ["ArrowLeft", 5];
 const go = async (test, name, keys = [D, Up, R, Le]) => { const on = () => ev(`(function(){var a=document.activeElement;return !!(a&&(${test}))})()`), way = [await foc()]; if (await on()) return;
-  for (const [k, n] of keys) for (let i = 0; i < n; i++) { const was = way[way.length - 1]; await L.key(k, 260); const f = await foc(); way.push(f); if (await on()) return; if (f === was) break; } 
+  for (const [k, n] of keys) for (let i = 0; i < n; i++) { const was = way[way.length - 1]; if (await privet()) await sleep(200); await L.key(k, 260); const f = await foc(); way.push(f); if (await on()) return; if (f === was && f !== "tgw-ok") break; } 
   if (await has(".setup-wizard")) { const done = {}; for (let i = 0; i < 80; i++) { const f = way[way.length - 1], tried = done[f] ??= [], next = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].filter((k) => tried.indexOf(k) < 0)[0] ?? ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"][Math.floor(Math.random() * 4)]; tried.push(next); await L.key(next, 260); way.push(await foc()); if (await on()) return; } }
   throw new Error(`стрелками не дошли: ${name}; путь ${way.join(" > ")}; окно: ${await vidno()}`); };
 const id = (x) => `a.getAttribute("data-focus")===${JSON.stringify(x)}`, says = (x) => `a.hasAttribute("data-focus")&&a.innerText.indexOf(${JSON.stringify(x)})>=0`;
 const ok = async (test, name, keys, ms = 900) => { await go(test, name, keys); await sleep(250); await L.key("Enter", ms); };
 const reload = async (ms = 5000) => { await ev(`setTimeout(function(){location.reload()},30);0`); await sleep(ms); };
-const naKanale = (ms) => until(`document.activeElement&&(document.activeElement.getAttribute("data-focus")||"").indexOf("ch-")===0&&!document.querySelector("[data-modal]")`, "курсор на канале", ms);
+const naKanale = async (ms = 30000) => { await sleep(300); await privet(); try { return await until(`document.activeElement&&(document.activeElement.getAttribute("data-focus")||"").indexOf("ch-")===0&&!document.querySelector("[data-modal]")`, "курсор на канале", Math.min(ms, 12000)); } catch (e) { if (!(await privet()) && ms <= 12000) throw e; return until(`document.activeElement&&(document.activeElement.getAttribute("data-focus")||"").indexOf("ch-")===0&&!document.querySelector("[data-modal]")`, "курсор на канале", ms); } };
 
 // ---- хранилище как оно есть на диске -----
 const DUMP = `(function(){window.__d=null;var out={ls:{},files:[],kv:[]};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);out.ls[k]=localStorage.getItem(k)}
@@ -99,14 +101,19 @@ async function doIstochnika() {
   await ok(id("sw-card-type"), "ввести здесь", [Up, R, Le]);
 }
 async function vvod(kind, fields) { await ok(id("sw-kind-" + kind), "вид источника", [D, Up]); await until(`document.querySelector('[data-focus="sw-type"]')`, "форма"); await sleep(400); for (const [f, v] of fields) await pechat("sw-f-" + f, v); await ok(id("sw-go"), "начать импорт", [D, Up]); }
+/** Почему m3u.gz не читается: какими кусками он приходит и что говорит распаковка самого приложения. */
+async function gzRazbor() { const fs = await import("node:fs"); await ev(fs.readFileSync("/tmp/stream.js", "utf8") + ";0");
+  await ev(`(function(){var o=window.__gz={k:[]};fetch(${JSON.stringify(U + "/pl.m3u.gz")}).then(function(r){o.telo=String(r.body);o.tip=r.headers.get("content-type");var rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return;var all=[];var next=function(){return rd.read().then(function(x){if(x.done)return;o.k.push([x.value.length,x.value[0],x.value[1]]);for(var i=0;i<x.value.length;i++)all.push(x.value[i]);return next()})};return next().then(function(){var t="";return __s.readGuide({body:null,arrayBuffer:function(){return Promise.resolve(new Uint8Array(all).buffer)}},function(x){t+=x}).then(function(){o.dlina=t.length;o.nachalo=t.slice(0,60)},function(e){o.dlina=t.length;o.oshibka=String(e&&e.stack||e)})})}).then(function(){o.vse=1},function(e){o.oshibka2=String(e&&e.stack||e);o.vse=1})})();0`);
+  await until("window.__gz&&window.__gz.vse", "разбор gz"); console.log(tag, "== разбор gz", await ev("JSON.stringify(window.__gz)")); }
 const VID = { ssylka: ["m3u", [["url", `${U}/pl.m3u`]]], gz: ["m3u", [["url", `${U}/pl.m3u.gz`]]], szhat: ["m3u", [["url", `${U}/szhat.m3u`]]], xtream: ["xtream", [["server", U], ["user", "zritel"], ["pass", "parol"]]], avtor: ["m3u", [["url", "https://nutrokstore.xyz/skmate/p/test.m3u"]]] };
 async function import1(kind) {
   await doIstochnika(); const t = Date.now();
   if (kind === "fayl") { await ok(id("sw-kind-m3u"), "вид источника", [D, Up]); await ok(id("sw-file"), "файл", [D, Up], 1500); if (!(await text("moi.m3u"))) await ok(says("usb1"), "флешка"); await until(`document.body.innerText.indexOf("moi.m3u")>=0`, "файл в списке"); await ok(says("moi.m3u"), "moi.m3u"); await until(`document.activeElement&&document.activeElement.getAttribute("data-focus")==="entry-field"`, "имя"); await sleep(400); await L.key("Enter", 900); }
   else await vvod(...VID[kind]);
+  if (kind === "gz" && OLD) setTimeout(() => void gzRazbor().catch((e) => console.log(tag, "разбор gz ERR", e.message)), 12000);
   await until(`document.querySelector('[data-focus="sw-guide"],[data-focus="sw-back"]')&&!document.querySelector(".sw-progress")&&!document.querySelector('[data-focus="sw-go"]')`, "конец импорта", 150000); const gotov = await has('[data-focus="sw-guide"]'); console.log(tag, what, `мастер за ${Date.now() - t} мс:`, await vidno()); await L.shot(`imp-${tag}-${what}-master.jpg`); return gotov;
 }
-const izMastera = async () => { await ok(id("sw-next"), "в приложение", [D, R, Le]); await sleep(1500); await naKanale(60000); };
+const izMastera = async () => { await ok(id("sw-next"), "в приложение", [D, R, Le]); await sleep(1500); await naKanale(60000); await sleep(4000); await privet(); await naKanale(); };
 /** Перезапуск без сети: на экране то, что лежит в хранилище. */
 async function bezSeti(name, first = "Канал номер 0 HD") { S.off = true; const t = Date.now(); await reload(1500); let e = ""; try { await naKanale(60000); } catch (x) { e = x.message; } const vis = await text(first); await L.shot(`imp-${tag}-${what}-bez-seti.jpg`); await L.key("ArrowDown", 400); await L.key("ArrowDown", 400); say(name, !e && vis && (await foc()).startsWith("ch-"), e || `за ${Date.now() - t} мс, фокус ${await foc()}`); S.off = false; }
 /** Каналы › Настройки › источники › Плейлисты. */
