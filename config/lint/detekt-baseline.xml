@@ -1092,7 +1092,6 @@
     <ID>LongParameterList:SettingsStage.kt$( parent: String?, group: String, count: String, panel: SettingsPanelState, modifier: Modifier, search: (@Composable () -&gt; Unit)?, tools: (@Composable RowScope.() -&gt; Unit)?, toolbar: (@Composable RowScope.() -&gt; Unit)?, list: (@Composable (Modifier) -&gt; Unit)?, scroll: ScrollState, rowsFocus: FocusRequester, rows: @Composable ColumnScope.() -&gt; Unit, /** What a page shows above its rows (the remote pages' QR, address and PIN). */ top: (@Composable ColumnScope.() -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( parents: List&lt;String&gt;, title: String, count: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, scroll: ScrollState = androidx.compose.foundation.rememberScrollState(), rowsFocus: FocusRequester = remember { FocusRequester() }, tools: (@Composable RowScope.() -&gt; Unit)? = null, panelTop: (@Composable ColumnScope.() -&gt; Unit)? = null, toolbar: (@Composable RowScope.() -&gt; Unit)? = null, list: (@Composable (Modifier) -&gt; Unit)? = null, /** Off when the page handles Back itself (Customize cancels a span first). */ handleBack: Boolean = true, /** Off for a page opened from another page: its path starts at that page. */ settingsRoot: Boolean = true, rows: @Composable ColumnScope.() -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( parents: List&lt;String&gt;, title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, rowsFocus: FocusRequester = remember { FocusRequester() }, /** The step's mark on the left. */ icon: OwnTVIcon = OwnTVIcon.PLAYLIST, /** One or two lines under the title: what this step is for. */ description: String? = null, footer: @Composable () -&gt; Unit = {}, /** The rows at the top of their side, not in its middle: a one-field page the TV's keyboard would cover. */ rowsAtTop: Boolean = false, rows: @Composable ColumnScope.() -&gt; Unit, )</ID>
-    <ID>LongParameterList:SettingsStage.kt$( title: String, modifier: Modifier = Modifier, headerTools: (@Composable RowScope.() -&gt; Unit)? = null, /** Pages laid out for a wide screen (backup, sync, the log) take all of it between the margins. */ wide: Boolean = false, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( title: String, modifier: Modifier = Modifier, label: String? = null, body: String? = null, icon: OwnTVIcon? = null, onClick: (() -&gt; Unit)? = null, /** No fill behind the card: only the focus plate shows (the About page's rows, split by lines). */ plain: Boolean = false, /** Drawn in place of [icon] (a social mark). */ iconContent: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( value: String, onStep: (Int) -&gt; Unit, onReset: (() -&gt; Unit)?, onDone: () -&gt; Unit, /** Drawn above the value: what the setting does, live (Popup size's sample popup). */ preview: (@Composable () -&gt; Unit)? = null, /** The value is kept only on OK (the day steppers): the button says OK and Back cancels. */ confirm: Boolean = false, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( title: String, modifier: Modifier = Modifier, headerTools: (@Composable RowScope.() -&gt; Unit)? = null, /** Pages laid out for a wide screen (backup, sync, the log) take all of it between the margins. */ wide: Boolean = false, /** The settings list alone: what its line opens, shown on the right while the cursor is on it. */ beside: (@Composable () -&gt; Unit)? = null, /** Off when the page comes back standing where it was. */ comesIn: Boolean = true, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
@@ -2703,8 +2702,6 @@
     <ID>MagicNumber:StageSidePanel.kt$700</ID>
     <ID>MagicNumber:StageSidePanel.kt$800</ID>
     <ID>MagicNumber:StageStatus.kt$0.5</ID>
-    <ID>MagicNumber:StageStatus.kt$0.55f</ID>
-    <ID>MagicNumber:StageStatus.kt$1.2f</ID>
     <ID>MagicNumber:StageStatus.kt$15_000</ID>
     <ID>MagicNumber:StageStatus.kt$17</ID>
     <ID>MagicNumber:StageStatus.kt$19</ID>
@@ -5403,15 +5400,12 @@
     <ID>MaxLineLength:StageStatus.kt$)</ID>
     <ID>MaxLineLength:StageStatus.kt$ContinuePill$data</ID>
     <ID>MaxLineLength:StageStatus.kt$RollingText(stringResource(R.string.common_weather_degrees_city, degrees, weatherInfo.city).trim(), sub, weatherColor)</ID>
-    <ID>MaxLineLength:StageStatus.kt$RollingText(time, stageText(40, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", shadow = shadow, lineHeight = 40.mpxSp), timeColor)</ID>
     <ID>MaxLineLength:StageStatus.kt$Row</ID>
     <ID>MaxLineLength:StageStatus.kt$Text("·", style = sub, color = StageColors.Muted.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageStatus.kt$androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(RollMs)))</ID>
     <ID>MaxLineLength:StageStatus.kt$androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(RollMs)))</ID>
     <ID>MaxLineLength:StageStatus.kt$androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(RollMs))) { -it }</ID>
-    <ID>MaxLineLength:StageStatus.kt$style = stageText(40, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", shadow = shadow, lineHeight = 40.mpxSp)</ID>
     <ID>MaxLineLength:StageStatus.kt$val degrees = if (fahrenheit) (weatherInfo.temperatureC * 9 / 5 + 32).toInt() else weatherInfo.temperatureC.toInt()</ID>
-    <ID>MaxLineLength:StageStatus.kt$val shadow = if (light) null else with(LocalDensity.current) { Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 1.mpx.toPx()), 3.mpx.toPx()) }</ID>
     <ID>MaxLineLength:StageTokens.kt$if (LocalStagePalette.current.isLight) Color(244, 247, 245).copy(alpha = (alpha * 1.15f).coerceAtMost(0.92f)) else Color.Black.copy(alpha = alpha)</ID>
     <ID>MaxLineLength:StateViews.kt$*</ID>
     <ID>MaxLineLength:StorageBrowser.kt$BrowserRow(OwnTVIcon.PLAYLIST, f.name, if (first) Modifier.focusRequester(firstFocus) else Modifier) { onPick(f) }</ID>

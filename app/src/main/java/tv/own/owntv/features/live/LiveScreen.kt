@@ -2350,8 +2350,6 @@ private const val RETURN_PREVIEW_MS = 350L
 /** How long a step waits for the row it goes to. */
 private const val STEP_LOAD_WAIT_MS = 3_000L
 
-/** The categories in and out: as long as the menu, which they come and go with. */
-
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619
 
