@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
+import java.lang.reflect.Modifier as Member
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,7 +37,6 @@ import tv.own.owntv.features.kino.kinoRows
 import tv.own.owntv.features.movies.PickPlace
 import tv.own.owntv.features.sports.SportsBoardMemory
 import tv.own.owntv.features.title.MorePlace
-import java.lang.reflect.Modifier as Member
 
 /** What a screen leaves behind for the way back to it: where its lists stood, and nothing of the screen itself. */
 @RunWith(RobolectricTestRunner::class)
