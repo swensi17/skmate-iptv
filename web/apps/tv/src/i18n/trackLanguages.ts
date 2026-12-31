@@ -26,6 +26,10 @@ export function languageName(code: string): string {
   return c.toUpperCase();
 }
 
-/** Every language by its name, for the setting. */
-export const languageChoices = (): Array<{ code: string; name: string }> =>
-  TRACK_LANGUAGES.map((code) => ({ code, name: languageName(code) })).sort((a, b) => a.name.localeCompare(b.name));
+let sorted: { names: string; list: ReadonlyArray<{ code: string; name: string }> } | null = null;
+/** Every language by its name, for the setting; named and sorted once in each language of the app: Settings ask at every drawing. */
+export function languageChoices(): ReadonlyArray<{ code: string; name: string }> {
+  const names = t("languageNames");
+  if (sorted?.names !== names) sorted = { names, list: TRACK_LANGUAGES.map((code) => ({ code, name: languageName(code) })).sort((a, b) => a.name.localeCompare(b.name)) };
+  return sorted.list;
+}
