@@ -1,7 +1,7 @@
 # The acceptance of a release, all scenarios of the list: python3 priyomka.py <steps|short|refresh|memory> <apks>. Lines "R {json}" go to out/num.txt, svodka.py makes the table.
 # Two cores, 2 GB, 10 000 channels with a guide, animations on. ROUND turns the order of the apks.
 from osnova import *
-import plavno, obnova
+import subprocess, plavno, obnova
 KIND,NAMES=sys.argv[1],sys.argv[2].split(','); ROUND=int(os.environ.get('ROUND','0')); API=sh('getprop ro.build.version.sdk').strip()
 BACK=None  # the device of the keys has no Back that reaches the app: it is sent by the system's own command
 def one_(k): sh(tap1(k)) if k else sh('input keyevent 4')
@@ -97,13 +97,22 @@ def home_(v):
             time.sleep(2); continue  # the picture moves, nothing to read yet
         say('not home yet',v,i,s[:200]); key(4,wait=4)
     say('NOT HOME',v); begin()
+def heap_(name):
+    # Read and thrown away on the runner: the dump itself holds keys and is never kept.
+    p=pid(); sh('rm -f /data/local/tmp/h.hprof'); sh(f'kill -10 {p}'); time.sleep(4); sh(f'am dumpheap -g {p} /data/local/tmp/h.hprof' if int(sh('getprop ro.build.version.sdk'))>=26 else f'am dumpheap {p} /data/local/tmp/h.hprof'); was=-1
+    for i in range(40):
+        time.sleep(3); n=int((sh('stat -c %s /data/local/tmp/h.hprof 2>/dev/null') or '0').split()[0]); 
+        if n and n==was: break
+        was=n
+    say('heap',name,adb('pull','/data/local/tmp/h.hprof',f'/tmp/{name}.hprof'),was); sh('rm -f /data/local/tmp/h.hprof')
 def memory_(v):
     # Half an hour of turning over the same screens; after every lap the garbage is collected and the memory read.
     begin(); i=go_hall(); begin(); t=time.time(); n=0; first=None
     while time.time()-t<1800:
         n+=1; [ (hold(DOWN,6),hold(UP,6)) for _ in range(3) ]; key(21,wait=1.5); key(20,wait=1); key(23,wait=3); home_(v)
         if i: to_rail(i); key(23,wait=5); hold(DOWN,3); hold(UP,3); [ (key(23,wait=4),key(4,wait=3),key(22,wait=.6)) for _ in range(4) ]; key(4,wait=5); home_(v)
-        key(20,wait=1); key(23,wait=2); key(23,wait=6); key(4,wait=4); home_(v); p=pid(); sh(f'kill -10 {p}'); time.sleep(6); m=sh(f'dumpsys meminfo {P}'); g=lambda q:int((re.search(q,m) or [0,'0'])[1])//1024; x={'всего, МБ':g(r'TOTAL[: ]+(\d+)'),'java, МБ':g(r'Java Heap: +(\d+)'),'native, МБ':g(r'Native Heap: +(\d+)')}; rec('LAP',v,n,round(time.time()-t),p,json.dumps(x,ensure_ascii=False)); first=first or (n>=2 and (x,p)) or None
+        key(20,wait=1); key(23,wait=2); key(23,wait=6); key(4,wait=4); home_(v); p=pid(); sh(f'kill -10 {p}'); time.sleep(6); m=sh(f'dumpsys meminfo {P}'); g=lambda q:int((re.search(q,m) or [0,'0'])[1])//1024; x={'всего, МБ':g(r'TOTAL[: ]+(\d+)'),'java, МБ':g(r'Java Heap: +(\d+)'),'native, МБ':g(r'Native Heap: +(\d+)')}; rec('LAP',v,n,round(time.time()-t),p,json.dumps(x,ensure_ascii=False)); first=first or (n>=2 and (x,p)) or None; n==2 and heap_('rano')
+    heap_('pozdno'); o=subprocess.run(['python3','.github/tv/kucha.py','/tmp/rano.hprof','/tmp/pozdno.hprof',f'a/{v}.map'],capture_output=True,text=True); open(f'out/kucha-{v}.txt','w',encoding='utf8').write(o.stdout+o.stderr); os.system('rm -f /tmp/*.hprof')
     put(v,'профиль','память, 30 минут',**{'кругов':n,**x,**{'рост '+k:x[k]-first[0][k] for k in x},'процесс тот же, 1 да':int(first[1]==p)}); crash(v)
 def wizard(v):
     say('install',v,adb('install','-r','-d',f'a/{v}.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh('logcat -c'); dec26.fresh('http://10.0.2.2:8000/big.m3u'); dec26.see('^(Ваши каналы|Все каналы)[|]',240)
