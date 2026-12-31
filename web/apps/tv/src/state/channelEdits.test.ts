@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { GuideData } from "@skmate/epg";
+import { GuideData, normalizeForEpg } from "@skmate/epg";
 import type { Channel } from "@skmate/core";
-import { followEdits, applyEdits, laterShift, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits } from "./channelEdits";
+import { followEdits, applyEdits, laterShift, editGuide, editKey, isAdultFor, loadEdits, mayBeOneOf, patchEdit, saveEdits, zoneCopies } from "./channelEdits";
 
 const ch = (id: string, name: string): Channel => ({ id, name, url: `http://x/${id}`, group: "" });
 const a = ch("a", "Первый"), b = ch("b", "Первый +2"), c = ch("c", "Россия");
@@ -122,6 +122,19 @@ describe("the guide of another channel", () => {
 });
 
 describe("copies of a network for other time zones", () => {
+  it("looks closely only at names that can be the network's, and misses none", () => {
+    const nets = ["НТВ", "Пятый канал", "Five", "СТС Love", "Канал one", "Ё-TV 24", "5"];
+    const forms = (n: string) => [n, `${n} HD`, `RU| ${n.toUpperCase()} [FHD]`, `${n.replace(/ /g, ".")} ᴴᴰ`, `(RU) ${n} 1080p`, n.replace("one", "1").replace("Five", "5"), `${n} Плюс`, `Мой ${n}`];
+    const names = nets.concat("Ностальгия", "Канал 8", "Love Story", "Матч! Пятый", "").reduce<string[]>((out, n) => out.concat(forms(n)), []);
+    for (const some of [nets, nets.slice(0, 4), ["НТВ"], ["Пятый канал", "Канал one"]]) {
+      const wanted = new Set(some.map(normalizeForEpg)), may = mayBeOneOf(wanted);
+      for (const n of names) if (wanted.has(normalizeForEpg(n))) expect(may(n), n).toBe(true);
+    }
+    const many = Array.from({ length: 6000 }, (_, i) => `Канал о природе ${i} HD`).concat("НТВ HD", "НТВ Мир");
+    expect(many.filter(mayBeOneOf(new Set(["нтв", "пятый канал"])))).toEqual(["НТВ HD", "НТВ Мир"]);
+    const list = many.map((n, i) => zone(`c${i}`, n)).concat(zone("two", "НТВ +2"));
+    expect(Array.from(zoneCopies(new GuideData(new Map([["c6000", "g"]]), new Map([["g", [p]]])), list))).toEqual([["two", { epg: "g", min: -120 }]]);
+  });
   const H = 3_600_000, p = { start: 100 * H, stop: 101 * H, title: "Время" };
   const zone = (id: string, name: string, group = "Плюсовые (RU)"): Channel => ({ ...ch(id, name), group });
   it("without a programme of its own take the network's, so many hours earlier", () => {
