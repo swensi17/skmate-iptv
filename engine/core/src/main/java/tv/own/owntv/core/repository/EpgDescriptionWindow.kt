@@ -28,7 +28,10 @@ object EpgDescriptionWindow {
     /** The end of tomorrow: the guide is synced every day, so the day after gets its text in time. */
     fun to(now: Long): Long = today(now) + 2 * DAY_MS
 
-    fun keeps(startMs: Long, stopMs: Long, now: Long): Boolean = stopMs > from(now) && startMs < to(now)
+    fun keeps(startMs: Long, stopMs: Long, now: Long): Boolean = keeps(startMs, stopMs, from(now), to(now))
+
+    /** With the borders worked out before: a calendar for each programme of a guide is hundreds of thousands of them. */
+    fun keeps(startMs: Long, stopMs: Long, from: Long, to: Long): Boolean = stopMs > from && startMs < to
 
     /** [description] if this programme keeps it, otherwise nothing. */
     fun description(description: String?, startMs: Long, stopMs: Long, now: Long): String? =

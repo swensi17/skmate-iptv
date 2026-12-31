@@ -12,13 +12,39 @@ object EpgText {
 
     private val pictographs = Regex("[\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{25A0}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{1F000}-\\x{1FAFF}\\x{FE0F}\\x{200D}]")
 
-    fun clean(text: String?): String? = text
+    /** Most texts need nothing of this, and a guide has hundreds of thousands: each rule runs only where it has work. */
+    fun clean(text: String?): String? {
+        if (text == null) return null
+        val work = workFor(text)
+        if (work == 0) return text.trim().takeIf { it.isNotEmpty() }
+        var clean: String = text
         // Emoji, arrows and pictographs: most TVs have no glyph for them and draw an empty box.
-        ?.replace(pictographs, "")
-        ?.replace(lineBreaks, "\n")
-        ?.replace("\\t", " ")
-        ?.replace(spaces, " ")
-        ?.lines()?.joinToString("\n") { it.trim() }
-        ?.trim()
-        ?.takeIf { it.isNotEmpty() }
+        if (work and PICTURES != 0) clean = clean.replace(pictographs, "")
+        if (work and ESCAPES != 0) clean = clean.replace(lineBreaks, "\n").replace("\\t", " ")
+        clean = clean.replace(spaces, " ")
+        return clean.lines().joinToString("\n") { it.trim() }.trim().takeIf { it.isNotEmpty() }
+    }
+
+    private fun workFor(text: String): Int {
+        var work = 0
+        var before = 'x'
+        for (c in text) {
+            when {
+                c == '\\' -> work = work or ESCAPES
+                c == '\n' || c == '\r' || c == '\t' -> work = work or SPACING
+                c == ' ' -> if (before == ' ') work = work or SPACING
+                c >= FIRST_PICTURE && mayBePicture(c) -> work = work or PICTURES
+            }
+            before = c
+        }
+        return work
+    }
+
+    private fun mayBePicture(c: Char): Boolean =
+        c == FIRST_PICTURE || c in '\u2190'..'\u2BFF' || c in '\uD83C'..'\uD83E' || c == '\uFE0F'
+
+    private const val FIRST_PICTURE = '\u200D'
+    private const val PICTURES = 1
+    private const val ESCAPES = 2
+    private const val SPACING = 4
 }

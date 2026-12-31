@@ -73,4 +73,11 @@ internal class GuideSeenNotes(context: Context) {
     fun put(storeId: Long, seen: GuideSeen) = notes.edit().putString(storeId.toString(), seen.written()).apply()
 
     fun forget(storeId: Long) = notes.edit().remove(storeId.toString()).apply()
+
+    /** The feed read last names every channel it has programmes for; not known until a feed was read to its end. */
+    fun listsItsChannels(storeId: Long): Boolean = notes.getBoolean(listed(storeId), false)
+
+    fun setListsItsChannels(storeId: Long, all: Boolean) = notes.edit().putBoolean(listed(storeId), all).apply()
+
+    private fun listed(storeId: Long) = "$storeId-listed"
 }

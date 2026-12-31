@@ -26,7 +26,7 @@ interface EpgDao {
     suspend fun clearSource(sourceId: Long)
 
     /** Hash snapshot for one channel — an indexed prefix query on the natural key, loaded lazily per channel. */
-    @Query("SELECT id, epgChannelId, startMs, contentHash FROM epg_programmes WHERE sourceId = :sourceId AND epgChannelId = :epgChannelId")
+    @Query("SELECT id, epgChannelId, startMs, stopMs, contentHash FROM epg_programmes WHERE sourceId = :sourceId AND epgChannelId = :epgChannelId")
     suspend fun epgHashesForChannel(sourceId: Long, epgChannelId: String): List<EpgHashProjection>
 
     @Query("DELETE FROM epg_programmes WHERE id IN (:ids)")
