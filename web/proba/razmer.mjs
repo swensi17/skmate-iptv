@@ -1,0 +1,6 @@
+import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
+// What the first screen loads: the files index.html names and all they import at once.
+for (const d of process.argv.slice(2)) { const html = fs.readFileSync(path.join(d, "index.html"), "utf8"), seen = new Set(), add = (n) => { n = n.replace(/^.*assets\//, "").replace(/^\.\//, ""); const F = path.join(d, "assets", n); if (seen.has(n) || !fs.existsSync(F)) return; seen.add(n); if (!/\.(js|chunk)$/.test(n)) return; const s = fs.readFileSync(F, "utf8"); for (const m of s.matchAll(/(?:from|import)\s*"(\.\/[^"]+)"/g)) add(m[1]); const r = /System\.register\(\[([^\]]*)\]/.exec(s); if (r) for (const m of r[1].matchAll(/"(\.\/[^"]+)"/g)) add(m[1]); };
+  for (const m of html.matchAll(/(?:src|href|data-src)="([^"]*assets\/[^"]+\.(?:js|chunk|css))"/g)) add(m[1]);
+  let raw = 0, gz = 0; const l = []; for (const n of seen) { const b = fs.readFileSync(path.join(d, "assets", n)), z = zlib.gzipSync(b).length; raw += b.length; gz += z; l.push([n, b.length, z]); }
+  console.log("РАЗМЕР", d, "файлов", seen.size, "байт", raw, "gzip", gz, "html", html.length); l.sort((a, b) => b[1] - a[1]).slice(0, 8).forEach((x) => console.log("   ", ...x)); }
