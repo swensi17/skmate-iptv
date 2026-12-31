@@ -25,8 +25,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: |
           git fetch -q --depth 1 origin ${{ github.sha }}; mkdir -p keep; T=app/src/test/java/tv/own/owntv/ui/components
-          chmod +x gradlew; ./gradlew -q :app:testStandardDebugUnitTest --tests '*OwnTVAvatarTest' --tests '*ProfileGate*' --tests '*Setup*' > keep/tests.txt 2>&1 && echo "TESTS PASSED" || echo "TESTS FAILED"; tail -60 keep/tests.txt
-          git show ${{ github.sha }}:.github/tv/proof/LottieSheetTest.kt > $T/LottieSheetTest.kt; ./gradlew -q :app:testStandardDebugUnitTest --tests '*LottieSheetTest' -x verifyI18nLiterals 2>&1 | tail -30; cp app/build/sheet.png keep/; cp app/build/test-results/testStandardDebugUnitTest/*Avatar*.xml keep/ || true
+          chmod +x gradlew; ./gradlew -q :app:testStandardDebugUnitTest --tests '*OwnTVAvatarTest' --tests '*MoreScreenTest' --tests '*ProfileGate*' --tests '*Setup*' > keep/tests.txt 2>&1 && echo "TESTS PASSED" || echo "TESTS FAILED"; tail -60 keep/tests.txt
+          git show ${{ github.sha }}:.github/tv/proof/LottieSheetTest.kt > $T/LottieSheetTest.kt; ./gradlew -q :app:testStandardDebugUnitTest --tests '*LottieSheetTest' -x verifyI18nLiterals 2>&1 | tail -30; cp app/build/sheet.png keep/; cp app/build/test-results/testStandardDebugUnitTest/*Avatar*.xml app/build/test-results/testStandardDebugUnitTest/*MoreScreen*.xml keep/ || true
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: "proof", path: "keep/*" }

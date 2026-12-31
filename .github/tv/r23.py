@@ -1859,6 +1859,44 @@ def sboku():
     for look in ('LIGHT','FULL'):
         put('look',f'<string name="interface_look">{look}</string>'); start(); away(1); time.sleep(6); key(*[21]*4,wait=.8); key(22,wait=1.5); frames(look+' menu x12',lambda: key(21,22,wait=.7))
     lang('ar'); start(); key(*[22]*4,wait=1.2); key(*[19]*14,wait=.3); key(20,wait=.6); key(23,wait=8); png('ar-b1-ekran'); key(*[22]*4,wait=1.2); png('ar-b1-menu'); lang('ru')
+def avatar():
+    # who draws while nothing moves: the menu, the settings just opened, the profiles; then the usual look after two crashes
+    tag=os.environ.get('TV','x'); isphone='phone' in tag; new='do' not in tag; db=f'{D}/databases/owntv.db'
+    def png(n): b=adb('exec-out','screencap -p',out=True); i=cv2.imdecode(np.frombuffer(b,np.uint8),1); cv2.imwrite(f'out/{n}-{tag}.jpg',i,[1,88]) if i is not None else say('no picture',n)
+    def count(what,go,secs=8,rest=0):
+        go(); time.sleep(rest); sh(f'dumpsys gfxinfo {P} reset >/dev/null'); time.sleep(secs); g=sh(f'dumpsys gfxinfo {P}'); h=[]
+        for ms,n in re.findall(r'(\d+)ms=(\d+)',(re.search(r'^HISTOGRAM:(.*)$',g,re.M) or [0,''])[1]): h+=[int(ms)]*int(n)
+        say('KADRY',tag,what,'frames',len(h),'work ms',sum(h)); return len(h)
+    def sql(q): sh(f'am force-stop {P}'); time.sleep(1); c=pull(); c.execute(q); c.commit(); c.execute('pragma wal_checkpoint(truncate)'); c.close(); o=sh(f'stat -c %u:%g {D}'); adb('push','d/owntv.db',db); sh(f'rm -f {db}-wal {db}-shm; chown {o} {db}; restorecon {db}')
+    def look(x): put('look',f'<string name="interface_look">{x}</string>')
+    phone(U+'rich.m3u') if isphone else fresh(U+'rich.m3u'); time.sleep(25); sh('settings put global animator_duration_scale 1'); flag('update_check_on_start',False); store('theme_mode','DARK'); look('FULL')
+    open('own.png','wb').write(cv2.imencode('.png',np.full((256,256,3),(60,160,240),np.uint8))[1].tobytes()); adb('push','own.png',f'{D}/files/own.png'); sh(f'chown $(stat -c %U:%G {D}) {D}/files/own.png; restorecon {D}/files/own.png')
+    for who,q in (('avatar','avatarId=1,avatarPath=null'),('own',f"avatarId=1,avatarPath='{D}/files/own.png'")):
+        sql('update profiles set '+q)
+        if isphone: front(); time.sleep(6); png(who+'-nachalo'); continue
+        start(); key(20,20,wait=1); time.sleep(4); n=count(who+' menu',lambda: key(21,21,21,21,wait=.8)); png(who+'-menu'); new and ok(who+': the menu stands still',n<30,n)
+        start(); key(20,20,wait=1); time.sleep(4); key(21,21,21,21,wait=1); key(*[20]*14,wait=.3); key(19,wait=1); time.sleep(6)
+        n=count(who+' settings opened',lambda: key(23,wait=0),rest=1.5); png(who+'-nastroiki'); new and ok(who+': the settings opened stand still',n<30,n)
+    if not isphone:
+        key(20,20,20,20,wait=.5); a=focused(); key(23,wait=3); key(4,wait=2); b=focused(); ok('back is on the same line',a==b and a not in ('','?'),a[:60],'|',b[:60])
+        key(*[20]*12,wait=.3); key(19,wait=.6); a=focused(); png('nizhe'); key(23,wait=3); key(4,wait=2); b=focused(); png('nizhe-nazad'); ok('back is on the same line further down',a==b and a not in ('','?'),a[:60],'|',b[:60])
+        key(4,wait=2); f=focused(); say('back from the settings',f[:80]); ok('back leaves the settings',alive() and f!=b,f[:80])
+        sql("update profiles set avatarId=1,avatarPath=null"); start(); key(20,20,wait=1); key(21,21,21,21,wait=1); key(*[19]*14,wait=.3); say('profile row',focused()[:80])
+        d=sh('getevent -pl 2>/dev/null | grep -B30 -m1 KEY_DOWN | grep -oE "/dev/input/event[0-9]+" | tail -1').strip(); sh(f'for e in /dev/input/event*; do sendevent $e 1 28 1; sendevent $e 0 0 0; done; sleep 1.2; for e in /dev/input/event*; do sendevent $e 1 28 0; sendevent $e 0 0 0; done'); time.sleep(1.5); png('vybor-1'); time.sleep(1); png('vybor-2'); n=count('avatar window after its move',lambda:0,rest=6); png('vybor-stoit'); say('window',texts(still_dump())[:200]); new and ok('the window stands after one move',n<30,n)
+    c=pull(); cols=[x[1] for x in c.execute('pragma table_info(profiles)')]; one=dict(zip(cols,c.execute('select * from profiles').fetchone())); c.close(); one.update(id=one['id']+50,name='Второй',avatarId=4,avatarPath=None)
+    q=lambda v:'null' if v is None else str(v) if isinstance(v,(int,float)) else "'"+str(v)+"'"
+    sql(f"insert into profiles ({','.join(one)}) values ({','.join(q(v) for v in one.values())})"); sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1') if not isphone else sh('am start -n '+sh(f'cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {P} | tail -1').strip())
+    for i in range(6): time.sleep(2); png(f'profili-{i}')
+    n=count('profiles after the move',lambda:0,rest=5); png('profili-stoit'); new and ok('the profiles stand',n<30,n)
+    if isphone: ok('alive',alive()); return
+    key(22,wait=1.5); png('profili-sosed'); n=count('the next profile after its move',lambda:0,rest=6); new and ok('the next profile stands',n<30,n)
+    look('LIGHT'); start(); n=count('profiles, light look',lambda:key(22,21,wait=.5),rest=1); png('profili-legkiy'); new and ok('nothing moves on a weak box',n<30,n)
+    if not new: return
+    # two starts that ended in a crash: the usual look is back, and says so
+    store('focus_highlight_width',6); store('focus_highlight_color','#F5B400'); store('theme_mode','LIGHT'); sh(f'mkdir -p {D}/no_backup; echo -n 2 > {D}/no_backup/early-crashes; chown -R $(stat -c %U:%G {D}) {D}/no_backup; restorecon -R {D}/no_backup'); sh('logcat -c')
+    sh(f'monkey -p {P} -c android.intent.category.LEANBACK_LAUNCHER 1')
+    for i in range(7): time.sleep(1); png(f'sbros-{i}')
+    time.sleep(6); b=adb('exec-out',f'cat {D}/files/datastore/owntv_settings.preferences_pb',out=True); say('kept before',sh(f'cat {D}/shared_prefs/look_before.xml')[:900]); ok('the frame is the usual one',b'#F5B400' not in b); ok('the count began anew','No such' in sh(f'ls {D}/no_backup/early-crashes 2>&1')); ok('alive after the reset',alive())
 def moves():
     # the picture is another one three seconds later: a clock in the corner is too small to count
     x=picture(); time.sleep(3); y=picture(); return float((abs(x.astype(int)-y.astype(int))>25).mean())

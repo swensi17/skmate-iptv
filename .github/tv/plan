@@ -1,3 +1,3 @@
-refs=[]
-runs=[]
-proof=a743398a721d8a75a4ae16147733fa3891ea33f9
+refs=[{"name": "do", "sha": "9583f456b5b45d886e3b34c79b97492e40018235"}, {"name": "novyy", "sha": "1e2d38b78abbbac5cfcacd84da36327fabc939e3"}]
+runs=[{"name": "tv34-do", "apk": "do", "part": "avatar", "api": 34}, {"name": "phone34-do", "apk": "do", "part": "avatar", "api": 34}, {"name": "tv34-novyy", "apk": "novyy", "part": "avatar", "api": 34}, {"name": "phone34-novyy", "apk": "novyy", "part": "avatar", "api": 34}]
+proof=1e2d38b78abbbac5cfcacd84da36327fabc939e3
