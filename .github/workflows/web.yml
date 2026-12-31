@@ -1,13 +1,12 @@
 name: Web (webOS / Tizen)
 on: { push: { branches: [ proverka-33-zapusk ] } }
 jobs:
-  zapusk:
+  obnova:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
-    env: { BASE: 1de4f3b3 }
+    timeout-minutes: 170
+    permissions: { contents: read }
     steps:
       - uses: actions/checkout@v7
-        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: cd web && npm ci > /dev/null
@@ -20,25 +19,50 @@ jobs:
       - name: сборки
         run: |
           openssl genpkey -algorithm ed25519 -out /tmp/k.pem; export SKMATE_OTA_KEY=/tmp/k.pem
-          git worktree add -q /tmp/do $BASE && (cd /tmp/do/web && npm ci > /dev/null)
-          mkdir -p /tmp/s; cp -r web/proba/*.mjs /tmp/s/
-          for x in posle; do
-            [ $x = do ] && W=/tmp/do/web || W=$GITHUB_WORKSPACE/web; cd $W
-            npm run build > /tmp/b-$x.log 2>&1 && npm run package >> /tmp/b-$x.log 2>&1 || { tail -40 /tmp/b-$x.log; exit 1; }
-            grep -iE 'warn|dynamic import will not|circular' /tmp/b-$x.log | head -8 || true
-            cp -r apps/tv/dist /tmp/s/web-$x; cp -r apps/tv/dist-old /tmp/s/old-$x; cp -r release/webos /tmp/s/tv-$x
-            echo "== $x пакеты: $(ls -l release/*.wgt release/*.zip | awk '{print $9, $5}' | tr '\n' ' ')"
-            for d in dist dist-old; do echo "== $x $d"; (cd apps/tv/$d/assets; for f in $(ls -S *.js *.chunk *.css 2>/dev/null | grep -vE '^(de|fr|es|it|pt|nl|sv|da|nb|pl|cs|hu|tr|eu|ar|hi|bn|ml|ja|ko|uz|tg|kk|ky|zh)' | head -45); do echo "   $f $(stat -c %s $f) $(gzip -c $f | wc -c)"; done); done
-            node -e 'const m=JSON.parse(JSON.parse(require("fs").readFileSync("apps/tv/dist/update.json")).payload);console.log("== '$x' подписанный список: файлов",Object.keys(m.files).length,"css",Object.keys(m.files).filter(n=>/css$/.test(n)).join(),"новые куски",Object.keys(m.files).filter(n=>/^(GuideView|Wizard|TrailerPlayer|en)-/.test(n)).join())'
+          PUB=$(openssl pkey -in /tmp/k.pem -pubout -outform DER | tail -c 32 | base64 -w0); BOEV=$(sed -n 's/.*var PUBLIC_KEY = "\([^"]*\)".*/\1/p' web/apps/tv/platform/shell/shell.js)
+          mkdir -p /tmp/s/vyl; cp web/proba/*.mjs /tmp/s/; cp web/apps/tv/src/main.tsx /tmp/main.tsx
+          key() { for f in $(find "$1" -name shell.js); do grep -qF "$BOEV" $f || { echo "нет ключа в $f"; exit 1; }; sed -i "s|$BOEV|$PUB|" $f; done; }
+          cd web
+          for x in B:2.9.33 C:2.9.35; do n=${x%%:*} v=${x##*:}
+            sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$v\"/" apps/tv/package.json; cp /tmp/main.tsx apps/tv/src/main.tsx; echo "(window as unknown as { __versiya: string }).__versiya = \"$v\";" >> apps/tv/src/main.tsx
+            npm run build > /tmp/b-$n.log 2>&1 && npm run package >> /tmp/b-$n.log 2>&1 || { tail -40 /tmp/b-$n.log; exit 1; }
+            cp -r apps/tv/dist /tmp/s/vyl/$n; cp -r apps/tv/dist-old /tmp/s/vyl/$n/old; [ $n = B ] && cp -r release/webos /tmp/s/novyi && key /tmp/s/novyi
           done
-          cd /tmp/s && mkdir -p hls && ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libx264 -preset ultrafast -g 50 -pix_fmt yuv420p -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_flags omit_endlist hls/live.m3u8 || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libx264 -preset ultrafast -g 50 -pix_fmt yuv420p -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_flags omit_endlist hls/live.m3u8; }
-          google-chrome --version; ls hls | wc -l
-      - name: сбои
+          cd /tmp/s; node gotov.mjs vyl /tmp/k.pem; ls vyl
+          G=https://github.com/swensi17/skmate-iptv/releases/download
+          for v in 2.9.32 2.9.15 2.7.5; do curl -sfLo t.wgt $G/v$v/SkMate-IPTV-tizen-v$v.wgt && mkdir tizen-$v && unzip -q t.wgt -d tizen-$v && key tizen-$v; done
+          curl -sfLo w.ipk $G/v2.9.32/SkMate-IPTV-webos-v2.9.32.ipk; mkdir ipk; (cd ipk; ar x ../w.ipk; tar xf data.tar.*); cp -r $(dirname $(find ipk -name shell.js)) webos-2.9.32; key webos-2.9.32
+          git clone -q --filter=blob:none --no-checkout https://github.com/swensi17/skmate-tv.git gh; (cd gh; git sparse-checkout set --no-cone '/*.*' '/assets/'; git checkout -q 90800f494); ls gh; ls gh/assets | wc -l; ls -d tizen-* webos-* novyi
+          ffm() { ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libx264 -preset ultrafast -g 50 -pix_fmt yuv420p -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_flags omit_endlist hls/live.m3u8; }
+          mkdir -p hls; ffm || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffm; }; ls hls | wc -l
+      - name: пакеты 2.9.32 и сайт
         if: always()
         continue-on-error: true
         run: |
-          cd /tmp/s; timeout 600 node start.mjs web-posle-sboi web web-posle sboi < /dev/null || true
-          cp -r tv-posle tv-sboi; for n in 1 2 3; do timeout 600 node start.mjs tv-posle-sboi$n file tv-sboi sboi < /dev/null || true; done
+          cd /tmp/s; r() { l=$1; shift; timeout 2700 node ota.mjs $l "$@" < /dev/null > $l.txt 2>&1 || echo "== НЕТ $l прервано" >> $l.txt; }
+          r tizen file tizen-2.9.32 obnova,sboi & r webos file webos-2.9.32 obnova,sboi & (NOV=vyl/B r sait-32-B web gh vkladka; NOV=vyl/C r sait-B-C web vyl/B vkladka) & wait
+          cat tizen.txt webos.txt sait-*.txt
+      - name: само, сломанная, прежние пакеты
+        if: always()
+        continue-on-error: true
+        run: |
+          cd /tmp/s; r() { l=$1; shift; timeout 2700 node ota.mjs $l "$@" < /dev/null > $l.txt 2>&1 || echo "== НЕТ $l прервано" >> $l.txt; }
+          (r tizen-samo file tizen-2.9.32 samo; r tizen-2915 file tizen-2.9.15 prezhnie) & (r webos-samo file webos-2.9.32 samo; r tizen-275 file tizen-2.7.5 prezhnie) & r slom-32 file webos-2.9.32 slomana & PV=2.9.33 ZHDEM=1 r slom-nov file novyi slomana & wait
+          cat tizen-samo.txt webos-samo.txt tizen-2915.txt tizen-275.txt slom-*.txt
+      - name: старые движки
+        if: always()
+        continue-on-error: true
+        run: |
+          cd /tmp/s; B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
+          for v in 47:352221 53:403382; do n=${v%%:*}; p=${v##*:}
+            for i in $(seq 0 300); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then echo "== chromium $n: $((p-i))"; curl -sfo c$n.zip $u; mkdir -p cr-$n; unzip -q c$n.zip -d cr-$n; break; fi; done; done
+          printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
+          docker build -q -t staryi - < Dockerfile; mkdir -p dom
+          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi$CRV --network host --user %s:%s -e HOME=/tmp/s/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/s/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/s/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh
+          export CHROME=/tmp/s/staryi.sh NOPLAY=1
+          (CRV=47 OLD=1 DPORT=9347 STOP="docker rm -f staryi47" timeout 3000 node ota.mjs c47 file tizen-2.9.32 obnova,sboi < /dev/null > c47.txt 2>&1) &
+          (CRV=53 DPORT=9353 STOP="docker rm -f staryi53" timeout 3000 node ota.mjs c53 file webos-2.9.32 obnova < /dev/null > c53.txt 2>&1) & wait
+          cat c47.txt c53.txt; tail -5 cr-*.log
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: zapusk, path: "/tmp/s/*.jpg\n/tmp/s/cr-*.log\n/tmp/b-*.log" }
+        with: { name: obnova, path: "/tmp/s/*.jpg\n/tmp/s/*.txt\n/tmp/s/cr-*.log\n/tmp/b-*.log" }
