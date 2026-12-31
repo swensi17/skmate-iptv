@@ -49,7 +49,9 @@ const until = async (e, name, ms = 30000) => { const t = Date.now(); while (Date
 const js = async (f, name, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return; await sleep(100); } throw new Error("не дождались: " + name); };
 const D = ["ArrowDown", 45], Up = ["ArrowUp", 45], R = ["ArrowRight", 5], Le = ["ArrowLeft", 5];
 const go = async (test, name, keys = [D, Up, R, Le]) => { const on = () => ev(`(function(){var a=document.activeElement;return !!(a&&(${test}))})()`), way = [await foc()]; if (await on()) return;
-  for (const [k, n] of keys) for (let i = 0; i < n; i++) { const was = way[way.length - 1]; await L.key(k, 260); const f = await foc(); way.push(f); if (await on()) return; if (f === was) break; } throw new Error(`стрелками не дошли: ${name}; путь ${way.join(" > ")}; окно: ${await vidno()}`); };
+  for (const [k, n] of keys) for (let i = 0; i < n; i++) { const was = way[way.length - 1]; await L.key(k, 260); const f = await foc(); way.push(f); if (await on()) return; if (f === was) break; } 
+  if (await has(".setup-wizard")) { const done = {}; for (let i = 0; i < 80; i++) { const f = way[way.length - 1], tried = done[f] ??= [], next = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].filter((k) => tried.indexOf(k) < 0)[0] ?? ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"][Math.floor(Math.random() * 4)]; tried.push(next); await L.key(next, 260); way.push(await foc()); if (await on()) return; } }
+  throw new Error(`стрелками не дошли: ${name}; путь ${way.join(" > ")}; окно: ${await vidno()}`); };
 const id = (x) => `a.getAttribute("data-focus")===${JSON.stringify(x)}`, says = (x) => `a.hasAttribute("data-focus")&&a.innerText.indexOf(${JSON.stringify(x)})>=0`;
 const ok = async (test, name, keys, ms = 900) => { await go(test, name, keys); await sleep(250); await L.key("Enter", ms); };
 const reload = async (ms = 5000) => { await ev(`setTimeout(function(){location.reload()},30);0`); await sleep(ms); };
@@ -94,7 +96,7 @@ async function doIstochnika() {
   await until(`document.querySelector(".terms,[data-focus='sw-next']")`, "первый экран", 40000); await sleep(1500); say("чистый старт: базы и плейлиста нет", !Object.keys((await snimok()).lists).length);
   if (await has(".terms")) await ok(id("terms-accept"), "условия", [R, Le]);
   for (let i = 0; i < 9 && !(await has('[data-focus="sw-card-type"]')); i++) { if (await has('[data-focus="sw-card-profile"]')) await ok(id("sw-card-profile"), "новый профиль"); else if (await has('[data-focus="sw-next"]')) await ok(id("sw-next"), "дальше", [D, R, Le]); else await ok(`(a.getAttribute("data-focus")||"").indexOf("sw-design-")===0`, "вид"); await sleep(400); }
-  await ok(id("sw-card-type"), "ввести здесь", [D, R, Le, Up]);
+  await ok(id("sw-card-type"), "ввести здесь", [Up, R, Le]);
 }
 async function vvod(kind, fields) { await ok(id("sw-kind-" + kind), "вид источника", [D, Up]); await until(`document.querySelector('[data-focus="sw-type"]')`, "форма"); await sleep(400); for (const [f, v] of fields) await pechat("sw-f-" + f, v); await ok(id("sw-go"), "начать импорт", [D, Up]); }
 const VID = { ssylka: ["m3u", [["url", `${U}/pl.m3u`]]], gz: ["m3u", [["url", `${U}/pl.m3u.gz`]]], szhat: ["m3u", [["url", `${U}/szhat.m3u`]]], xtream: ["xtream", [["server", U], ["user", "zritel"], ["pass", "parol"]]], avtor: ["m3u", [["url", "https://nutrokstore.xyz/skmate/p/test.m3u"]]] };
@@ -133,7 +135,7 @@ if (what === "obnovleniya") {
 if (what === "poverh") await part("поверх 2.9.32", async () => {
   say("2.9.32: импорт удался", await import1("ssylka")); await izMastera(); await zhdemGid(1);
   for (let i = 0; i < 3; i++) await L.key("ArrowDown", 300); await L.key("Enter", 3500); if (!(await has(".player"))) await L.key("Enter", 3500); await sleep(6000); for (let i = 0; i < 5 && !(await foc()).startsWith("ch-"); i++) await L.key("Escape", 1200); await L.key("ArrowDown", 400);
-  await L.down("Enter"); for (let i = 0; i < 12; i++) { await sleep(90); await L.down("Enter", true); } await L.up("Enter"); await sleep(900); console.log(tag, "меню канала:", (await vidno()).slice(-300)); await ok(says("збранн"), "в избранное", [D, Up]); await sleep(600); await naKanaly();
+  await L.down("Enter"); for (let i = 0; i < 12; i++) { await sleep(90); await L.down("Enter", true); } await L.up("Enter"); await sleep(900); console.log(tag, "меню канала:", (await vidno()).slice(-300)); await ok(id("cm-fav"), "в избранное", [D, Up]); await sleep(600); await naKanaly();
   await ev(`(function(){var s=JSON.parse(localStorage.getItem("skmate.settings.v1"));s.theme="light";s.plEvery=6;s.uiScale=90;s.listWrap=true;localStorage.setItem("skmate.settings.v1",JSON.stringify(s))})();0`); await reload(7000); await naKanale(); await sleep(2500);
   const a = await snimok(), J = (s, k) => JSON.parse(s.ls[k] || "null"); say("2.9.32: есть избранное и история", J(a, "skmate.favorites.v1")?.length === 1 && J(a, "skmate.history.v1")?.length >= 1, `${a.ls["skmate.favorites.v1"]} | ${a.ls["skmate.history.v1"]}`);
   await L.shot(`imp-${tag}-poverh-1.jpg`); L.root(dist); const t = Date.now(); S.off = true; await reload(1500); await naKanale(60000); console.log(tag, `новая сборка поверх, без сети: курсор на канале за ${Date.now() - t} мс`); await sleep(5000); const b = await snimok(); await L.shot(`imp-${tag}-poverh-2.jpg`);
