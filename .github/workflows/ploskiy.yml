@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: posle, sha: 484f1438ebc65e3ff9ceb570a56578c2e2920742 }
+          - { n: posle, sha: ac7bce173ee9ebf79c9b4b9ee331532a498543bd }
     steps:
       - uses: actions/checkout@v7
         with: { ref: '${{ matrix.sha }}' }
@@ -30,11 +30,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { tv: film-posle, apk: posle, part: film, scen: ploskiy, mem: 4096, cores: 4 }
-          - { tv: film-do, apk: do, part: film, scen: ploskiy, mem: 4096, cores: 4 }
-          - { tv: otkr-1, apk: posle, part: otkr, scen: vremya, mem: 4096, cores: 2, order: do posle }
-          - { tv: otkr-2, apk: posle, part: otkr, scen: vremya, mem: 4096, cores: 2, order: posle do }
-          - { tv: otkr-slab, apk: posle, part: otkr, scen: vremya, mem: 2048, cores: 2, order: do posle }
+          - { tv: prof-4, apk: posle, part: x, scen: profil, mem: 4096, cores: 2, order: posle }
+          - { tv: prof-2, apk: posle, part: x, scen: profil, mem: 2048, cores: 2, order: posle }
     env:
       ANDROID_AVD_HOME: /home/runner/avd
       TV: ${{ matrix.tv }}

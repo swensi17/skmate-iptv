@@ -1645,11 +1645,11 @@ def ploskiy():
             t='ar-'+th.lower(); store('theme_mode',th); start(); key(20,20,wait=2); time.sleep(4); png(t+'-kanaly'); start()
             # the menu is on the right there
             key(*[22]*4,wait=1.2); key(*[19]*14,wait=.3); key(*[20]*place.get('hall',2),wait=.6); key(23,wait=12); png(t+'-hall'); key(20,20,wait=1.5); png(t+'-hall-vniz'); key(*[21]*4,wait=1); png(t+'-hall-vdol'); key(23,wait=9); png(t+'-film')
-        lang('ru')
+        lang('ru'); start()
     if part in ('dark','light'): store('theme_mode',part.upper()); look(part)
     if part=='extra':
         find_hall(); store('theme_mode','OLED'); channels('oled'); hallof('oled',False); store('theme_mode','DARK')
-        lang('ar'); start(); key(20,20,wait=2); time.sleep(5); png('ar-kanaly'); start(); away(place.get('hall',2)); time.sleep(6); png('ar-hall'); key(20,20,wait=1.5); png('ar-hall-vniz'); key(23,wait=9); png('ar-film'); lang('ru')
+        lang('ar'); start(); key(20,20,wait=2); time.sleep(5); png('ar-kanaly'); start(); away(place.get('hall',2)); time.sleep(6); png('ar-hall'); key(20,20,wait=1.5); png('ar-hall-vniz'); key(23,wait=9); png('ar-film'); lang('ru'); start()
         sh('settings put system font_scale 1.3'); channels('font130'); hallof('font130',False); sh('settings put system font_scale 1.0')
         for z in (120,80): zoom(z); channels(f'z{z}'); hallof(f'z{z}',False)
     if part=='film':
@@ -1664,7 +1664,7 @@ def ploskiy():
                 if j==0: key(20,20,wait=1.2); png(f'{t}-film{j}-vniz')
         for th in ('DARK','LIGHT','OLED'): store('theme_mode',th); films(th.lower())
         store('theme_mode','DARK'); sh('settings put system font_scale 1.3'); films('font130'); sh('settings put system font_scale 1.0')
-        lang('ar'); films('ar',True); store('theme_mode','LIGHT'); films('ar-light',True); lang('ru')
+        lang('ar'); films('ar',True); store('theme_mode','LIGHT'); films('ar-light',True); lang('ru'); start()
     ok('no crash',not lost(),lost()); ok('alive at the end',alive())
 
 def vremya():
@@ -1745,6 +1745,63 @@ def vremya():
         if os.environ.get('PART')!='otkr': moves(apk,hall)
         if apk=='posle' and os.environ.get('PART')!='otkr': store('animation_level','OFF'); moves('posle without motion',hall)
         say('MEMORY',apk,re.sub(r'\s+',' ',(re.search(r'TOTAL.*',sh(f'dumpsys meminfo {P}')) or ['?'])[0]))
+def profil():
+    # opening a film and going back: every frame by window, the stacks of the main thread, the native threads
+    from stack import Stacks
+    ms=lambda v:round(v/1e6)
+    def table(t0):
+        head=None; out=[]; w=0; open('out/framestats.txt','w').write(sh(f'dumpsys gfxinfo {P} framestats')) if not os.path.exists('out/framestats.txt') else None
+        for l in sh(f'dumpsys gfxinfo {P} framestats').split('\n'):
+            c=l.strip().split(',')
+            if 'PROFILEDATA' in l: w+=1
+            if c[0]=='Flags': head={n:i for i,n in enumerate(c)}; continue
+            if head is None or len(c)<14 or not c[0].isdigit(): continue
+            g=lambda n:int(c[head[n]]); end=g('FrameCompleted')
+            if end>t0 and end<1<<62: out.append((g('IntendedVsync')-t0,end-t0,g('SyncQueued')-g('HandleInputStart'),g('SyncQueued')-g('DrawStart'),end-g('SyncStart'),(w+1)//2,g('PerformTraversalsStart')-g('AnimationStart'),g('DrawStart')-g('PerformTraversalsStart')))
+        return sorted(set(out))
+    def tap_ok(code,wait=1.8):
+        t=sh(f'sendevent {KEYS[0]} 1 {code} 1; sendevent {KEYS[0]} 0 0 0; sleep 0.06; cat /proc/uptime; sendevent {KEYS[0]} 1 {code} 0; sendevent {KEYS[0]} 0 0 0; sleep {wait}').split(); return int(float(t[0])*1e9)
+    dev=None
+    for l in sh('getevent -lp').splitlines():
+        m=re.search(r'add device \d+: (\S+)',l); dev=m[1] if m else dev
+        if re.search(r'\bKEY_ENTER\b',l) and re.search(r'KEY_BACK|KEY_ESC',sh('getevent -lp '+dev)) and not KEYS: KEYS.append(dev)
+    say('keys go through',KEYS); still(True); sums={}
+    def ready(apk):
+        adb('uninstall',P); say('install',apk,adb('install',f'apk/{apk}.apk')); sh(f'cmd package compile -m speed -f {P}'); fresh(U+'rich.m3u'); time.sleep(40); say('RAM',sh('grep MemTotal /proc/meminfo'))
+        sh('settings put global animator_duration_scale 1')
+        for n in (2,1,3,4):
+            start(); away(n); time.sleep(3); x=dump(); x='' if x is None else texts(x)
+            if 'Источник' in x and 'Категория' in x: break
+        time.sleep(4); key(20,20,wait=1.5)
+    def one(apk,r,what,code,full=False):
+        sh(f'dumpsys gfxinfo {P} reset >/dev/null'); t=tap_ok(code); f=table(t); L=sums.setdefault((apk,what),[])
+        if not f: say('no frames',apk,what); return
+        L.append((ms(f[0][1]),ms(max(x[2] for x in f)),ms(sum(x[2] for x in f)),sum(x[2]>32e6 for x in f),len(f),len([x for x in f if x[5]!=f[-1][5]]),ms(sum(x[4] for x in f))))
+        if full: say('LIST',apk,what); [print('  window',x[5],'from',ms(x[0]),'to',ms(x[1]),'main',ms(x[2]),'(compose',ms(x[6]),'layout',ms(x[7]),'draw',ms(x[3]),') render',ms(x[4])) for x in f]
+    rounds=int(os.environ.get('ROUNDS','1')); order=os.environ.get('ORDER','posle').split()
+    for r in range(rounds):
+        for apk in (order if r%2==0 else order[::-1]):
+            ready(apk)
+            for i in range(9):
+                one(apk,r,'open',28,i in (1,4)); time.sleep(1.5)
+                if i==2:
+                    sh(f'dumpsys gfxinfo {P} reset >/dev/null'); time.sleep(4); say('IDLE',apk,'on the page 4 s, frames by window',re.findall(r'Total frames rendered: (\d+)',sh(f'dumpsys gfxinfo {P}')))
+                one(apk,r,'back',158,i in (1,4)); time.sleep(1.5); here=focused() if i==8 else ''; key(22 if i<4 else 21,wait=1)
+            say('focus at the end',here[:80])
+            if r==0 and os.environ.get('STACKS','1')=='1':
+                S={'open':Stacks(),'back':Stacks()}
+                for i in range(5):
+                    for what,code in (('open',28),('back',158)):
+                        q='/data/local/tmp/t.trace'; sh(f'rm -f {q}; am profile start --sampling 500 {P} {q}'); time.sleep(1); tap_ok(code,1.6); sh(f'am profile stop {P}'); time.sleep(4); adb('pull',q,'t.trace')
+                        try: S[what].add('t.trace')
+                        except Exception as e: say('trace',what,repr(e))
+                    key(22,wait=1)
+                for w in S: S[w].write(f'out/stack-{apk}-{w}.txt')
+                for what,code in (('open',28),('back',158)):
+                    q='/data/local/tmp/p.data'; say('simpleperf',sh(f'which simpleperf; (simpleperf record -e cpu-clock -f 2000 -p $(pidof {P}) --duration 2.5 -o {q} >/data/local/tmp/sp.log 2>&1 &) ; sleep 0.7'),tap_ok(code,2.5)); time.sleep(2)
+                    open(f'out/native-{apk}-{what}.txt','w').write(sh('cat /data/local/tmp/sp.log')+sh(f'simpleperf report -i {q} --sort comm 2>&1 | head -40')+sh(f'simpleperf report -i {q} --sort comm,dso,symbol 2>&1 | head -120'))
+        for k,L in sums.items(): m=lambda i:sorted(x[i] for x in L)[len(L)//2]; say('SUM after round',r+1,*k,'n',len(L),*[f'{n} {m(i)} (max {max(x[i] for x in L)});' for i,n in enumerate(('first ms','main worst ms','main sum ms','main >32 ms','frames','of the other window','render sum ms'))])
+    ok('alive at the end',alive())
 def part(f):
     # a scenario that did not reach its end is not a passed one
     try: f()
