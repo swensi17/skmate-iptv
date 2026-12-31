@@ -1,0 +1,62 @@
+name: Стенд
+on:
+  push:
+    branches: [ dec31-potok-stend ]
+permissions:
+  contents: read
+concurrency: { group: stend-potok, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { v: [ staraya, novaya ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      # The old one is the same branch before the work on the joints.
+      - if: matrix.v == 'staraya'
+        run: git checkout -q 523c0296 -- app engine
+      - id: k
+        uses: actions/cache@v5
+        with: { path: apk, key: "potok-${{ matrix.v }}-${{ hashFiles('app/src/main/**', 'engine/*/src/main/**', 'app/build.gradle.kts') }}" }
+      - if: steps.k.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - if: steps.k.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@v6
+      - if: steps.k.outputs.cache-hit != 'true'
+        run: |
+          if [ ${{ matrix.v }} = staraya ]; then rm -f engine/player-core/src/main/java/tv/own/owntv/player/{SteadyClock,SteadyTs,StandingBuffer}.kt; fi
+          chmod +x gradlew; ./gradlew :app:assembleX86_64Debug
+          mkdir -p apk; cp $(find app/build/outputs/apk -name '*.apk' | head -1) apk/a.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: "apk-${{ matrix.v }}", path: apk, retention-days: 3 }
+  ekran:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix: { v: [ staraya, novaya ], api: [ 28, 34 ] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: "apk-${{ matrix.v }}" }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p srv out; bash .github/potok/potok.sh; ls -l srv
+          nohup python3 -u .github/potok/srv.py > out/server.txt 2>&1 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: false
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: python3 -u .github/potok/hod.py
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "ekran-${{ matrix.v }}-${{ matrix.api }}", path: out }
