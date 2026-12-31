@@ -7,6 +7,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import org.koin.core.context.GlobalContext
+import tv.own.owntv.core.util.ReportCleaner
 import tv.own.owntv.player.PlaybackErrorLog
 
 /**
@@ -18,26 +19,12 @@ object ProblemReport {
     private const val MAX_CHARS = 60_000
     private const val TIMEOUT_MS = 20_000L
 
-    private val URL = Regex("(?i)\\b([a-z][a-z0-9+.-]*)://[^\\s\"'<>)\\]]+")
-    private val SECRET = Regex(
-        "(?i)\\b(username|password|passwd|user|pass|token|api[_-]?key|key|secret|mac|auth|authorization|signature)" +
-            "(\\s*[=:]\\s*)(\"[^\"]*\"|'[^']*'|[^\\s&,;]+)",
-    )
-
-    /** Every link cut to its host, every login, password, key or token erased. */
-    fun redact(text: String): String {
-        val cut = URL.replace(text) { m ->
-            val scheme = m.groupValues[1]
-            val rest = m.value.substringAfter("://").substringBefore('/').substringAfterLast('@')
-            val host = rest.takeWhile { it != '?' && it != '#' }
-            "$scheme://$host"
-        }
-        return SECRET.replace(cut) { "${it.groupValues[1]}${it.groupValues[2]}***" }
-    }
+    /** Every link cut to its server, every login, password, key or token erased. */
+    fun redact(text: String): String = ReportCleaner.clean(text)
 
     /** The text that would be sent: cleaned, without channel names, cut to the server's limit. */
     fun text(context: Context): String =
-        redact(PlaybackErrorLog.reportText(context, withTitles = false)).take(MAX_CHARS)
+        PlaybackErrorLog.reportText(context, withTitles = false).take(MAX_CHARS)
 
     /** Sends [text]; returns the code the server gave, or null when it did not go through. */
     fun send(text: String): String? = runCatching {

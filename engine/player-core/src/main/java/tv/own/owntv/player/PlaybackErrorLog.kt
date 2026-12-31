@@ -8,7 +8,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import org.json.JSONArray
 import org.json.JSONObject
-import tv.own.owntv.core.network.HttpClient
+import tv.own.owntv.core.util.ReportCleaner
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -126,7 +126,7 @@ object PlaybackErrorLog {
                 live = live,
                 reason = info.reason,
                 spec = null,
-                raw = info.raw?.let(HttpClient::redactUrl),
+                raw = info.raw?.let(ReportCleaner::clean),
                 model = deviceModel(),
                 android = androidVersion(),
                 codec = info.spec?.codec,
@@ -156,7 +156,7 @@ object PlaybackErrorLog {
                 live = live,
                 reason = reason,
                 spec = null,
-                raw = detail?.let(HttpClient::redactUrl),
+                raw = detail?.let(ReportCleaner::clean),
                 model = deviceModel(),
                 android = androidVersion(),
                 kind = Kind.EVENT,
@@ -173,8 +173,8 @@ object PlaybackErrorLog {
                 engine = engine,
                 live = live,
                 reason = PlayerFailureReason.STREAM_REPORT,
-                spec = title?.let(HttpClient::redactUrl),
-                raw = snapshot.let(HttpClient::redactUrl),
+                spec = title?.let(ReportCleaner::clean),
+                raw = snapshot.let(ReportCleaner::clean),
                 model = deviceModel(),
                 android = androidVersion(),
                 kind = Kind.REPORT,
@@ -240,8 +240,8 @@ object PlaybackErrorLog {
                 live = o.optBoolean("live"),
                 reason = persistedReason.semantic,
                 legacyReason = persistedReason.legacyText,
-                spec = o.optString("spec").takeIf { it.isNotEmpty() }?.let(HttpClient::redactUrl),
-                raw = o.optString("raw").takeIf { it.isNotEmpty() }?.let(HttpClient::redactUrl),
+                spec = o.optString("spec").takeIf { it.isNotEmpty() }?.let(ReportCleaner::clean),
+                raw = o.optString("raw").takeIf { it.isNotEmpty() }?.let(ReportCleaner::clean),
                 model = o.optString("model"),
                 android = o.optString("android"),
                 codec = o.optString("codec").takeIf { it.isNotEmpty() },
@@ -295,7 +295,9 @@ object PlaybackErrorLog {
     }.getOrNull()
 
     /** The report as text. [withTitles] false leaves channel names out (the one a person sends on). */
-    fun reportText(context: Context, withTitles: Boolean = true): String {
+    fun reportText(context: Context, withTitles: Boolean = true): String = ReportCleaner.clean(wholeText(context, withTitles))
+
+    private fun wholeText(context: Context, withTitles: Boolean): String {
         val appContext = context.applicationContext
         val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
         return buildString {

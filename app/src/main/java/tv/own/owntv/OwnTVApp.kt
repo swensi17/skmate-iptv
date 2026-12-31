@@ -173,6 +173,13 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
                 GlobalContext.get().get<tv.own.owntv.core.settings.SettingsRepository>().applyStageDefaults()
             }
         }
+        // What a report must never say: the accounts of the playlists as they are now.
+        appScope.launch {
+            runCatching {
+                GlobalContext.get().get<tv.own.owntv.core.database.dao.SourceDao>().observeAll()
+                    .collect(tv.own.owntv.core.util.ReportCleaner::remember)
+            }
+        }
         watchAdultLock()
         tv.own.owntv.ui.theme.watchDownloads(appScope)
         // A downloaded guide older than an hour: a file read, a few deletes, no database work.
