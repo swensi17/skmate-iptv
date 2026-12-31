@@ -1,16 +1,10 @@
 package tv.own.owntv.features.epg
 
-import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
-import tv.own.owntv.ui.theme.StageCornerShape
-import tv.own.owntv.ui.theme.StageCorner
 import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.roomFor
-import tv.own.owntv.ui.stage.shownByList
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,19 +12,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.background
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -78,18 +67,19 @@ import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
-import tv.own.owntv.ui.components.pageTo
-import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.NumberingPrefs
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
-import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
+import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.ui.theme.fontGrowth
 
 @Composable
 private fun epgMessageText(message: EpgMessage): String = when (message) {
@@ -119,60 +109,8 @@ internal fun epgMatchSummaryText(summary: EpgMatchSummary): String = when (summa
     }
 }
 
-/** The programme on at [time] in a row, or null in a stretch with nothing on. */
-private fun programmeAt(progs: List<EpgProgrammeEntity>?, time: Long): EpgProgrammeEntity? =
-    progs?.firstOrNull { time in it.startMs until it.stopMs }
-
 /** How far the clock runs ahead of a resting cursor before it follows: every tick would restart the tile's title. */
 private const val CURSOR_LAG_MS = 5L * 60 * 1000
-
-/** Across a gap the cursor moves by half an hour, rather than leaping hours to the next programme. */
-private const val GAP_STEP_MS = 30L * 60 * 1000
-
-/** Cursor passed to rows that are not focused, so a cursor move does not recompose them. */
-internal const val NO_CURSOR = -1L
-
-internal data class GuideRowFocusArgs(val selectedRow: Boolean, val cursorTime: Long, val cellMode: Boolean)
-
-internal fun guideRowFocusArgs(
-    index: Int,
-    focusedRow: Int,
-    cursorTime: Long,
-    inCellMode: Boolean,
-    gridHasFocus: Boolean,
-): GuideRowFocusArgs {
-    val sel = index == focusedRow
-    return GuideRowFocusArgs(
-        selectedRow = gridHasFocus && sel,
-        cursorTime = if (sel) cursorTime else NO_CURSOR,
-        cellMode = sel && inCellMode,
-    )
-}
-
-/** Where ◀ ([dir] -1) or ▶ (+1) takes the cursor: programme by programme, half an hour at a time across gaps. */
-private fun cursorStep(progs: List<EpgProgrammeEntity>, cursor: Long, dir: Int, windowStart: Long, windowEnd: Long): Long {
-    val cur = programmeAt(progs, cursor)
-    val target = if (dir > 0) {
-        val from = cur?.stopMs ?: cursor
-        val next = progs.firstOrNull { it.startMs >= from && it.startMs > cursor }
-        when {
-            cur != null && (next == null || next.startMs - cur.stopMs > GAP_STEP_MS) -> cur.stopMs
-            cur != null -> next!!.startMs
-            next != null && next.startMs - cursor <= GAP_STEP_MS -> next.startMs
-            else -> cursor + GAP_STEP_MS
-        }
-    } else {
-        val until = cur?.startMs ?: cursor
-        val prev = progs.lastOrNull { it.stopMs <= until }
-        when {
-            cur != null && (prev == null || cur.startMs - prev.stopMs > GAP_STEP_MS) -> cur.startMs - GAP_STEP_MS
-            cur != null -> prev!!.startMs
-            prev != null && cursor - prev.stopMs <= GAP_STEP_MS -> prev.startMs
-            else -> cursor - GAP_STEP_MS
-        }
-    }
-    return target.coerceIn(windowStart, windowEnd - 1)
-}
 
 /**
  * The TV Guide in the Stage design: the focused channel's preview and the focused programme
@@ -186,7 +124,6 @@ private fun cursorStep(progs: List<EpgProgrammeEntity>, cursor: Long, dir: Int, 
  * With [liveMode] this is Live TV's Guide view: the category is Live TV's own, the title says
  * Live TV, and List view goes back to the channel list.
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun EpgScreen(
     modifier: Modifier = Modifier,
@@ -276,7 +213,6 @@ fun EpgScreen(
 
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val rowListState = rememberLazyListState()
 
     // --- The time axis: one scroll position shared by the ruler, the now-line and every row. ----------
     val ppm = with(density) { GuideGridDefaults.PxPerMin.toPx() }
@@ -298,40 +234,51 @@ fun EpgScreen(
     var shownFrom by remember { mutableStateOf(0L) }
 
     // --- Rows, focus and the cursor ------------------------------------------------------------------
-    val rowRequesters = remember { HashMap<Int, FocusRequester>() }
-    fun rowFocus(i: Int): FocusRequester = rowRequesters.getOrPut(i) { FocusRequester() }
-    var focusedRow by remember { mutableIntStateOf(0) }
-    // Rows are keyed by channel, the cursor by number: when the list grows or changes order behind the grid, the
+    // The rows, the cursor and what the places on screen show: nothing of it is read here, so a step of the remote
+    // does not go through this screen at all.
+    val grid = remember { GuideGridState() }
+    val gridFocus = remember { FocusRequester() }
+    // Rows are kept by channel, the cursor by number: when the list grows or changes order behind the grid, the
     // cursor stays on its channel. A category just picked starts from its first row instead.
-    var focusedId by remember { mutableStateOf<Long?>(null) }
     var toFirstRow by remember { mutableStateOf(false) }
     // A group was picked and the cursor has not landed yet: with nothing in it, it lands on the button there.
     var groupPicked by remember { mutableStateOf(false) }
-    var gridHasFocus by remember { mutableStateOf(false) }
     LaunchedEffect(state.channels, state.filter) {
         if (toFirstRow) {
             toFirstRow = false
-            focusedRow = 0
-            runCatching { rowListState.scrollToItem(0) }
+            grid.toStart()
             withFrameNanos { }
-            if (gridHasFocus) runCatching { rowFocus(0).requestFocus() }
-        } else {
-            val at = state.channels.indexOfFirst { it.id == focusedId }
-            if (at >= 0) focusedRow = at
+            if (grid.hasFocus) runCatching { gridFocus.requestFocus() }
         }
     }
-    var cursorTime by remember { mutableStateOf(0L) }
     // Row stage (false): ▲ ▼ move between channels, ◀ opens the groups. Cell stage (true): ◀ ▶ go
     // through the programmes. Without it, reaching the channel list meant ◀ past every programme.
     var inCellMode by remember { mutableStateOf(false) }
     // The cursor stands on what is on now, and goes along with the clock; false on a time the viewer chose.
     var cursorAtNow by remember { mutableStateOf(true) }
-    fun cursorToNow() { cursorTime = System.currentTimeMillis(); cursorAtNow = true }
+    // The cursor stays in view: scroll only when it reaches an edge, by one slot of room.
+    fun keepCursorInView() {
+        if (!grid.hasFocus || timelinePx <= 0 || grid.cursor <= 0L) return
+        val x = pxAt(grid.cursor)
+        val margin = GuideGridDefaults.SlotMin * ppm
+        when {
+            x < scrollPx + margin -> scrollPx = (x - margin).toInt().coerceIn(0, maxScroll())
+            x > scrollPx + timelinePx - margin -> scrollPx = (x - timelinePx + margin).toInt().coerceIn(0, maxScroll())
+        }
+    }
+    fun cursorTo(time: Long) {
+        grid.setTime(time)
+        keepCursorInView()
+    }
+    fun cursorToNow() {
+        cursorTo(System.currentTimeMillis())
+        cursorAtNow = true
+    }
     // The time a day picked in the menu was opened at: ▶ goes into the programmes there, not back on today.
     var pickedDayAt by remember { mutableStateOf(0L) }
     LaunchedEffect(liveNow, inCellMode) {
-        val behind = cursorTime > 0L && liveNow - cursorTime > CURSOR_LAG_MS
-        if (behind && cursorAtNow && !inCellMode) cursorTime = liveNow
+        val behind = grid.cursor > 0L && liveNow - grid.cursor > CURSOR_LAG_MS
+        if (behind && cursorAtNow && !inCellMode) cursorTo(liveNow)
     }
     LaunchedEffect(state.windowStart, timelinePx, state.channels.isNotEmpty()) {
         if (timelinePx <= 0 || state.channels.isEmpty()) return@LaunchedEffect
@@ -350,60 +297,19 @@ fun EpgScreen(
     // Over the picture it leads to the channel from the programmes too, the aired ones among them.
     val leavesAtOnce = overlay || !inCellMode
     BackHandler(enabled = tv.own.owntv.features.shell.TvBoxNav && liveMode && leavesAtOnce) { onListView() }
-    BackHandler(enabled = inCellMode && gridHasFocus && !overlay) { inCellMode = false }
-    // The programme the block on top shows and the buttons act on: the one under the cursor.
-    var selected by remember { mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity?>?>(null) }
-
-    // ▲ ▼ by row number (playbook 2): scroll just enough, wait a frame, focus. A held key keeps counting
-    // from the target, and the newest press cancels the step still in flight.
-    var stepTarget by remember { mutableStateOf<Int?>(null) }
-    var stepJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    fun stepTo(i: Int) {
-        stepTarget = i
-        stepJob?.cancel()
-        stepJob = scope.launch {
-            val info = rowListState.layoutInfo
-            val row = info.visibleItemsInfo.firstOrNull { it.index == i }
-            val step = ((info.visibleItemsInfo.firstOrNull()?.size ?: 0) + info.mainAxisItemSpacing).toFloat()
-            val delta = if (row == null) {
-                if (i > (info.visibleItemsInfo.lastOrNull()?.index ?: 0)) step else -step
-            } else {
-                guideScroll.over(info.mainAxisItemSpacing.toFloat()).calculateScrollDistance(
-                    offset = (row.offset - info.viewportStartOffset).toFloat(),
-                    size = row.size.toFloat(),
-                    containerSize = (info.viewportEndOffset - info.viewportStartOffset).toFloat(),
-                )
-            }
-            if (delta != 0f) runCatching { rowListState.scrollBy(delta) }
-            if (rowListState.layoutInfo.visibleItemsInfo.none { it.index == i }) runCatching { rowListState.scrollToItem(i) }
-            withFrameNanos { }
-            runCatching { rowFocus(i).requestFocus() }
-            stepTarget = null
-        }
-    }
+    BackHandler(enabled = inCellMode && grid.hasFocus && !overlay) { inCellMode = false }
     // Back to the grid at the row focus was on (after a menu, the sheet, a jump).
-    fun focusGrid(row: Int = focusedRow) {
-        val i = row.coerceIn(0, (state.channels.size - 1).coerceAtLeast(0))
+    fun focusGrid(row: Int = grid.focused) {
+        grid.move(row)
         scope.launch {
-            val visible = rowListState.layoutInfo.visibleItemsInfo.any { it.index == i }
-            if (!visible) runCatching { rowListState.scrollToItem(i) }
             withFrameNanos { }
-            if (!runCatching { rowFocus(i).requestFocus() }.getOrDefault(false)) {
+            if (!runCatching { gridFocus.requestFocus() }.getOrDefault(false)) {
                 withFrameNanos { }
-                runCatching { rowFocus(i).requestFocus() }
+                runCatching { gridFocus.requestFocus() }
             }
         }
     }
-    // The cursor stays in view: scroll only when it reaches an edge, by one slot of room.
-    LaunchedEffect(cursorTime, timelinePx) {
-        if (!gridHasFocus || timelinePx <= 0 || cursorTime <= 0L) return@LaunchedEffect
-        val x = pxAt(cursorTime)
-        val margin = GuideGridDefaults.SlotMin * ppm
-        when {
-            x < scrollPx + margin -> scrollPx = (x - margin).toInt().coerceIn(0, maxScroll())
-            x > scrollPx + timelinePx - margin -> scrollPx = (x - timelinePx + margin).toInt().coerceIn(0, maxScroll())
-        }
-    }
+    LaunchedEffect(timelinePx) { keepCursorInView() }
 
     // Back from a channel tuned in the guide: its row again, once the reload has the grid on screen.
     var overlayRestored by remember { mutableStateOf(false) }
@@ -414,7 +320,7 @@ fun EpgScreen(
         val asked = state.pinnedId == focusChannelId && state.filter == liveKey.takeUnless { it == LiveKey.All }
         if (overlay && (overlayRestored || !asked)) return@LaunchedEffect
         val idx = (focusChannelId ?: vm.lastTunedChannelId)?.let { id -> state.channels.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: 0
-        focusedRow = idx
+        grid.move(idx)
         delay(80)
         focusGrid(idx)
         overlayRestored = true
@@ -448,7 +354,7 @@ fun EpgScreen(
         (returnTo ?: { focusGrid() }).invoke()
     }
     // Leaving the grid (not for one of its own menus) goes back to the row stage.
-    LaunchedEffect(gridHasFocus, anyOverlay) { if (!gridHasFocus && !anyOverlay) inCellMode = false }
+    LaunchedEffect(grid.hasFocus, anyOverlay) { if (!grid.hasFocus && !anyOverlay) inCellMode = false }
     // The one-line outcome beside Auto-match EPG goes after a while (the review, when there is one, says it instead).
     LaunchedEffect(matchSummary, review.isEmpty()) {
         if (matchSummary != null && review.isEmpty()) { delay(8_000); vm.clearSummary() }
@@ -485,15 +391,25 @@ fun EpgScreen(
     val categoryEntry = entries.firstOrNull { it.item.key == (categoryKey ?: LiveKey.All) }
     val categoryLabel = categoryEntry?.label ?: stringResource(R.string.content_category_all_channels)
     val prefix = categoryLabel.takeIf { categoryKey is LiveKey.Folder || categoryKey is LiveKey.Custom }
-    fun rowName(ch: ChannelEntity): String {
-        val name = ProviderTags.parse(ch.name).name
-        val rest = prefix?.let { p -> name.takeIf { it.startsWith("$p ", ignoreCase = true) }?.substring(p.length)?.trim() }
-        return rest?.takeIf { it.isNotEmpty() } ?: name
+    val rowName = remember(prefix) {
+        { ch: ChannelEntity ->
+            val name = ProviderTags.parse(ch.name).name
+            val rest = prefix?.let { p -> name.takeIf { it.startsWith("$p ", ignoreCase = true) }?.substring(p.length)?.trim() }
+            rest?.takeIf { it.isNotEmpty() } ?: name
+        }
     }
-    val remindersByChannel = remember(reminderRows) { reminderRows.groupBy({ it.channelId }, { it.startMs }).mapValues { it.value.toSet() } }
-    val recordingsByChannel = remember(recordingRows) {
-        recordingRows.filter { it.status != RecordingStatus.CANCELLED }
-            .groupBy({ it.channelId }, { it.programmeStartMs }).mapValues { it.value.toSet() }
+    val logoContext = coil3.compose.LocalPlatformContext.current
+    val logos = remember(logoContext) { GuideLogos(logoContext, scope) { grid.refresh() } }
+    val guideRows = remember(state.channels, state.windowStart, state.windowEnd, rowName, logos) {
+        GuideRows(state.channels, state.windowStart, state.windowEnd, rowName, vm::guideRow) { logos.of(it.displayLogoUrl) }
+    }
+    SideEffect { grid.show(guideRows) }
+    val marks = remember(reminderRows, recordingRows) {
+        GuideMarks(
+            recordings = recordingRows.filter { it.status != RecordingStatus.CANCELLED }
+                .groupBy({ it.channelId }, { it.programmeStartMs }).mapValues { it.value.toSet() },
+            reminders = reminderRows.groupBy({ it.channelId }, { it.startMs }).mapValues { it.value.toSet() },
+        )
     }
 
     val dayTool = remember { FocusRequester() }
@@ -505,8 +421,7 @@ fun EpgScreen(
 
     DisposableEffect(onEntryHook) {
         onEntryHook?.invoke {
-            state.channels.isNotEmpty() &&
-                runCatching { rowFocus(focusedRow.coerceIn(0, state.channels.size - 1)).requestFocus() }.getOrDefault(false)
+            state.channels.isNotEmpty() && runCatching { gridFocus.requestFocus() }.getOrDefault(false)
         }
         onDispose { onEntryHook?.invoke(null) }
     }
@@ -530,7 +445,7 @@ fun EpgScreen(
             .focusProperties {
                 onEnter = {
                     if (state.channels.isNotEmpty() && !(searchOpen && !searchHadFocus)) {
-                        runCatching { rowFocus(focusedRow.coerceIn(0, state.channels.size - 1)).requestFocus() }
+                        runCatching { gridFocus.requestFocus() }
                     }
                 }
             }
@@ -542,63 +457,39 @@ fun EpgScreen(
         val timelineW = screenW - fx(48) - labelW - fx(64)
         LaunchedEffect(timelineW) { timelinePx = with(density) { timelineW.roundToPx() } }
 
-        // Read so the block fills in when the row's programmes arrive, not only once a row is focused.
-        val cacheRevision by vm.cacheRevision.collectAsStateWithLifecycle()
-        // Holding ▲ ▼ passes channel after channel: the logo, the title and the text follow the one it stops on.
-        val top = tv.own.owntv.ui.components.rememberRested(selected)
-            ?: state.channels.getOrNull(focusedRow)?.let { ch ->
-                cacheRevision.let { ch to programmeAt(vm.cachedProgrammes(ch), liveNow) }
-            }
-        val topChannel = top?.first
-        val topProgramme = top?.second
-        val full by produceState<EpgProgrammeEntity?>(null, topProgramme?.id) {
-            value = topProgramme?.id?.takeIf { it > 0 }?.let { vm.programmeFull(it) }
-        }
-        // Until the full text is read, [full] is still the programme before this one.
-        val shown = full?.takeIf { it.id == topProgramme?.id } ?: topProgramme
-
         Column(Modifier.fillMaxSize()) {
         // Top (44 → 404): the video, and beside it the programme under the cursor.
         Row(Modifier.padding(start = fx(64), end = fx(64), top = 44.mpx).fillMaxWidth().height(360.mpx)) {
-        val videoChannel = if (effectivePreview) previewChannel ?: topChannel else topChannel
-        if (!overlay) GuideVideo(
-            channel = videoChannel,
-            channelLine = numbered(videoChannel)?.let {
-                listOfNotNull(it.number?.toString(), ProviderTags.parse(it.name).name).joinToString(" · ")
-            },
-            nowTitle = videoChannel?.let { ch -> programmeAt(vm.cachedProgrammes(ch), liveNow)?.takeIf { liveNow < it.stopMs }?.title },
-            previewEngine = liveVm.previewEngine,
-            showVideo = effectivePreview && previewArmed,
-            modifier = Modifier.width(640.mpx),
-        )
-        // … and the programme under the cursor, with what it can do.
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            if (topChannel != null) {
-                val chName = ProviderTags.parse(topChannel.name).name
-                GuideProgrammeBlock(
-                    eyebrow = shown?.let { programmeEyebrow(it, chName, liveNow) },
-                    title = shown?.title ?: chName,
-                    details = if (shown == null) stringResource(R.string.content_epg_no_programme) else programmeDetailsLine(shown),
-                    synopsis = shown?.description,
-                    // A larger font takes its room from the gap above, not from the last line of the text.
-                    modifier = Modifier.padding(
-                        start = if (overlay) 0.mpx else 46.mpx, top = (76f / tv.own.owntv.ui.theme.fontGrowth()).mpx,
-                    ).widthIn(max = 1080.mpx),
-                )
+            GuideTop(
+                grid = grid,
+                now = liveNow,
+                full = vm::programmeFull,
+                video = if (overlay) null else ({ top ->
+                    val videoChannel = if (effectivePreview) previewChannel ?: top else top
+                    GuideVideo(
+                        channel = videoChannel,
+                        channelLine = numbered(videoChannel)?.let {
+                            listOfNotNull(it.number?.toString(), ProviderTags.parse(it.name).name).joinToString(" · ")
+                        },
+                        nowTitle = videoChannel?.let { ch -> programmeAt(vm.cachedProgrammes(ch), liveNow)?.takeIf { liveNow < it.stopMs }?.title },
+                        previewEngine = liveVm.previewEngine,
+                        showVideo = effectivePreview && previewArmed,
+                        modifier = Modifier.width(640.mpx),
+                    )
+                }),
+            ) {
+                // The key hints at the bottom right of the top area, level with the video's bottom edge.
+                Box(Modifier.align(Alignment.BottomEnd)) {
+                    GuideKeyHints(cellMode = inCellMode && grid.hasFocus, overPicture = overlay)
+                }
+                // TV-box look: the way back to the channel list, in sight — not only behind Back.
+                if (tv.own.owntv.features.shell.TvBoxNav && liveMode && !overlay) {
+                    StageTool(
+                        text = stringResource(R.string.content_live_list_view), icon = OwnTVIcon.LIST, onClick = onListView, boxed = true,
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                    )
+                }
             }
-            // The key hints at the bottom right of the top area, level with the video's bottom edge.
-            Box(Modifier.align(Alignment.BottomEnd)) {
-                GuideKeyHints(cellMode = inCellMode && gridHasFocus, overPicture = overlay)
-            }
-            // TV-box look: the way back to the channel list, in sight — not only behind Back.
-            if (tv.own.owntv.features.shell.TvBoxNav && liveMode && !overlay) {
-                StageTool(
-                    text = stringResource(R.string.content_live_list_view), icon = OwnTVIcon.LIST, onClick = onListView, boxed = true,
-                    modifier = Modifier.align(Alignment.BottomEnd),
-                )
-            }
-        }
-
         }
 
         // The control line (452): one row with every guide header button.
@@ -725,95 +616,72 @@ fun EpgScreen(
                     // The row the cursor rests on is the chosen channel, and the preview, when on, plays it: the first
                     // one at once. Over the full-screen player the picture is the channel being watched: moving
                     // through the rows must not change it — only OK does.
-                    LaunchedEffect(focusedRow, effectivePreview, previewEnabled, gridHasFocus, state.channels) {
-                        val chosen = tv.own.owntv.features.live.guideRowIsChosen(overlay, !previewEnabled, gridHasFocus)
-                        if (!chosen) return@LaunchedEffect
-                        val ch = state.channels.getOrNull(focusedRow) ?: return@LaunchedEffect
-                        if (previewArmed && previewChannel?.id == ch.id) return@LaunchedEffect
+                    LaunchedEffect(effectivePreview, previewEnabled, grid.hasFocus, state.channels) {
+                        if (!tv.own.owntv.features.live.guideRowIsChosen(overlay, !previewEnabled, grid.hasFocus)) return@LaunchedEffect
                         val rest = if (effectivePreview) PREVIEW_DWELL_MS else CHANNEL_REST_MS
-                        if (previewChannel != null) delay(rest)
-                        liveVm.onChannelFocused(ch)
+                        snapshotFlow { grid.channel }.collectLatest { ch ->
+                            if (ch == null || (previewArmed && previewChannel?.id == ch.id)) return@collectLatest
+                            if (previewChannel != null) delay(rest)
+                            liveVm.onChannelFocused(ch)
+                        }
                     }
                     GuideRuler(
                         windowStart = state.windowStart, windowEnd = state.windowEnd, now = liveNow, scrollPx = readScrollPx,
                         modifier = Modifier.padding(start = gx).width(timelineW).height(rulerH),
                     )
-                    CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides guideScroll) {
-                        ListColumn(
-                            state = rowListState,
-                            modifier = Modifier
-                                // The last row keeps its distance from the screen's edge wherever the list stands.
-                                .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = ListFoot)
-                                .fillMaxSize()
-                                .shownByList()
-                                .onFocusChanged { gridHasFocus = it.hasFocus }
-                                .groupsKey({ !inCellMode }) { sheetOpen = true }
-                                .guidePaging(
-                                    focused = { gridHasFocus },
-                                    lastIndex = { state.channels.lastIndex },
-                                    current = { focusedRow },
-                                    view = { rowListState.pageView() },
-                                ) { row ->
-                                    val from = focusedRow
-                                    focusedRow = row
-                                    scope.launch {
-                                        rowListState.pageTo(from, row)
-                                        focusGrid(row)
-                                    }
-                                }
-                                .focusProperties { onEnter = { runCatching { rowFocus(focusedRow.coerceIn(0, state.channels.size - 1)).requestFocus() } } }
-                                .focusGroup(),
-                            verticalArrangement = Arrangement.spacedBy(GuideGridDefaults.RowGap),
-                        ) {
-                            itemsIndexed(state.channels, key = { _, ch -> ch.id }) { index, channel ->
-                                val focus = guideRowFocusArgs(index, focusedRow, cursorTime, inCellMode, gridHasFocus)
-                                GuideRow(
-                                    vm = vm,
-                                    channel = if (byPlace) channel.copy(number = index + 1) else channel,
-                                    name = rowName(channel),
-                                    labelWidth = labelW,
-                                    numberWidth = numberWidth,
-                                    windowStart = state.windowStart,
-                                    windowEnd = state.windowEnd,
-                                    now = liveNow,
-                                    scrollPx = readScrollPx,
-                                    focusRequester = rowFocus(index),
-                                    selectedRow = focus.selectedRow,
-                                    cursorTime = focus.cursorTime,
-                                    cellMode = focus.cellMode,
-                                    onEnterCell = {
-                                        if (cursorTime != pickedDayAt) cursorToNow()
-                                        inCellMode = true
-                                    },
-                                    recordingStarts = recordingsByChannel[channel.id].orEmpty(),
-                                    reminderStarts = remindersByChannel[channel.id].orEmpty(),
-                                    onFocused = {
-                                        groupPicked = false
-                                        focusedRow = index
-                                        focusedId = channel.id
-                                        if (cursorTime !in state.windowStart until state.windowEnd) cursorToNow()
-                                    },
-                                    onCursor = { cursorTime = it; cursorAtNow = false },
-                                    onShow = { p -> selected = channel to p },
-                                    onStep = { delta ->
-                                        val from = stepTarget ?: index
-                                        val to = from + delta
-                                        when {
-                                            to < 0 -> false // ▲ from the first row: up to the control line
-                                            to >= state.channels.size -> true
-                                            else -> { stepTo(to); true }
-                                        }
-                                    },
-                                    onOk = { p -> onOk(channel, p) },
-                                    onMenu = { p -> returnTo = null; if (p != null) menuFor = channel to p else channelMenuFor = channel },
-                                )
-                            }
-                        }
+                    val columns = GuideColumns(labelW, timelineW, numberWidth, fontGrowth())
+                    val look = rememberGuideLook(columns)
+                    val places = rememberGuidePlaces(columns)
+                    val hours = remember(state.windowStart, state.windowEnd, liveNow, ppm) {
+                        GuideHours(state.windowStart, state.windowEnd, liveNow, ppm, readScrollPx)
                     }
+                    val clock = remember { GuideClock() }
+                    val painter = remember(look, places, hours, marks, byPlace) {
+                        val number = { row: Int, ch: ChannelEntity -> if (byPlace) (row + 1).toString() else ch.number?.toString().orEmpty() }
+                        GuideRowPainter(
+                            places, GuideChannelPainter(look, places, number, clock), GuideTilePainter(look, hours, marks, clock), clock,
+                        )
+                    }
+                    val actions = GuideActions(
+                        isInside = { inCellMode },
+                        onEnter = {
+                            if (grid.cursor != pickedDayAt) cursorToNow()
+                            inCellMode = true
+                        },
+                        onRow = {
+                            groupPicked = false
+                            if (grid.cursor !in state.windowStart until state.windowEnd) cursorToNow()
+                        },
+                        onTime = { cursorTo(it); cursorAtNow = false },
+                        onOk = onOk,
+                        onMenu = { ch, p -> returnTo = null; if (p != null) menuFor = ch to p else channelMenuFor = ch },
+                    )
+                    val keys = remember { GuideKeys(grid) }
+                    SideEffect {
+                        keys.places = places
+                        keys.hours = hours
+                        keys.actions = actions
+                    }
+                    GuideReading(grid, vm, logos)
+                    GuideRunningLines(grid, clock)
+                    GuideGrid(
+                        state = grid, painter = painter, keys = keys, focus = gridFocus,
+                        modifier = Modifier
+                            // The last row keeps its distance from the screen's edge wherever the list stands.
+                            .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = ListFoot)
+                            .fillMaxSize()
+                            .groupsKey({ !inCellMode }) { sheetOpen = true }
+                            .guidePaging(
+                                focused = { grid.hasFocus },
+                                lastIndex = { state.channels.lastIndex },
+                                current = { grid.focused },
+                                view = { grid.view() },
+                                onJump = { grid.page(it) },
+                            ),
+                    )
                     if (liveNow in state.windowStart..state.windowEnd) {
                         val at = { pxAt(liveNow) - scrollPx }
-                        val hours = Modifier.padding(start = gx, top = rulerH - 2.mpx).width(timelineW)
-                        GuideNowLine(at, hours.whileOnScreen(at))
+                        GuideNowLine(at, Modifier.padding(start = gx, top = rulerH - 2.mpx).width(timelineW))
                     }
                 }
             }
@@ -843,8 +711,7 @@ fun EpgScreen(
                         if (liveMode) liveVm.select(key) else vm.setCategoryFilter(key)
                     }
                     sheetOpen = false
-                    focusedRow = 0
-                    scope.launch { runCatching { rowListState.scrollToItem(0) } }
+                    grid.toStart()
                     focusGrid(0)
                 },
                 onLongSelect = {},
@@ -919,7 +786,7 @@ fun EpgScreen(
                 val now = System.currentTimeMillis()
                 val at = (day + (now - localMidnight(now))).coerceIn(state.windowStart, state.windowEnd - 1)
                 showTime(at)
-                cursorTime = at
+                grid.setTime(at)
                 cursorAtNow = false
                 pickedDayAt = at
             },
@@ -965,148 +832,6 @@ fun EpgScreen(
             chNavUpSkip = chNavUpSkip,
             chNavDownSkip = chNavDownSkip,
         )
-    }
-}
-
-/**
- * One guide row: the channel label, then the programmes as one focus target with a cursor. ◀ ▶ move the
- * cursor programme by programme (◀ from the first leaves to the rail), ▲ ▼ step rows ([onStep]), OK
- * watches, holding OK or ☰ opens the programme menu. Programmes are read when the row comes into view.
- */
-@Composable
-private fun GuideRow(
-    vm: EpgViewModel,
-    channel: ChannelEntity,
-    name: String,
-    labelWidth: androidx.compose.ui.unit.Dp,
-    numberWidth: androidx.compose.ui.unit.Dp,
-    windowStart: Long,
-    windowEnd: Long,
-    now: Long,
-    scrollPx: () -> Int,
-    focusRequester: FocusRequester,
-    selectedRow: Boolean,
-    cursorTime: Long,
-    cellMode: Boolean,
-    onEnterCell: () -> Unit,
-    recordingStarts: Set<Long>,
-    reminderStarts: Set<Long>,
-    onFocused: () -> Unit,
-    onCursor: (Long) -> Unit,
-    onShow: (EpgProgrammeEntity?) -> Unit,
-    onStep: (Int) -> Boolean,
-    onOk: (EpgProgrammeEntity?) -> Unit,
-    onMenu: (EpgProgrammeEntity?) -> Unit,
-) {
-    // Cache peek first, so a row scrolled back into view draws at once; a miss reads this one channel.
-    val cacheRevision by vm.cacheRevision.collectAsStateWithLifecycle()
-    val programmes by produceState(initialValue = vm.cachedProgrammes(channel), channel.id, windowStart, cacheRevision) {
-        value = vm.cachedProgrammes(channel) ?: vm.programmesFor(channel)
-        // Still empty: ask again a little later, twice, before the row settles on "No program".
-        repeat(2) {
-            if (value?.isNotEmpty() == true) return@produceState
-            delay(3_000)
-            value = vm.programmesFor(channel)
-        }
-    }
-    var focused by remember { mutableStateOf(false) }
-    var okDown by remember { mutableStateOf(false) }
-    LaunchedEffect(focused, cursorTime, programmes) { if (focused) onShow(programmeAt(programmes, cursorTime)) }
-    val rowSelected = focused && !cellMode
-    val pxPerMin = with(LocalDensity.current) { GuideGridDefaults.PxPerMin.toPx() }
-    val tvBox = tv.own.owntv.features.shell.TvBoxNav
-    // The lit tile's running title: a clock that ticks only while this row has the cursor.
-    val marqueeClock = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
-    // Drawing asks for the time only while the title does not fit; unasked, the clock rests instead of waking
-    // the screen on every frame. Each programme's title starts from its beginning.
-    val marqueeAsked = remember { booleanArrayOf(false) }
-    LaunchedEffect(focused, tvBox, cursorTime) {
-        marqueeClock.longValue = 0L
-        if (!focused || !tvBox) return@LaunchedEffect
-        val start = withFrameMillis { it }
-        var quiet = 0
-        while (true) {
-            quiet = if (marqueeAsked[0]) 0 else quiet + 1
-            marqueeAsked[0] = false
-            if (quiet > MARQUEE_QUIET_FRAMES) delay(MARQUEE_REST_MS)
-            withFrameMillis { marqueeClock.longValue = it - start }
-        }
-    }
-    Row(Modifier.fillMaxWidth().height(fittedRow(guideRowHeight(), fewest = 1)), verticalAlignment = Alignment.CenterVertically) {
-        GuideChannelLabel(channel, name, selected = selectedRow, numberWidth = numberWidth, width = labelWidth)
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .focusRequester(focusRequester)
-                .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
-                .onPreviewKeyEvent { e ->
-                    val progs = programmes.orEmpty()
-                    val down = e.type == KeyEventType.KeyDown
-                    when (e.key) {
-                        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
-                            val repeat = e.nativeKeyEvent.repeatCount
-                            if (down && repeat == 0) okDown = true
-                            else if (down && okDown) { okDown = false; onMenu(programmeAt(progs, cursorTime)) }
-                            else if (!down && okDown) { okDown = false; if (cellMode) onOk(programmeAt(progs, cursorTime)) else onEnterCell() }
-                            true
-                        }
-                        Key.Menu -> { if (down) onMenu(programmeAt(progs, cursorTime)); true }
-                        // Row stage: the side of the menu is [groupsKey]'s, the other steps into the row.
-                        // Inside a row the keys are physical: the timeline runs left to right in every language.
-                        Key.DirectionLeft, Key.DirectionRight -> {
-                            val inside = cellMode || e.sideKey == Key.DirectionRight
-                            val step = if (e.key == Key.DirectionLeft) -1 else +1
-                            if (down && cellMode) onCursor(cursorStep(progs, cursorTime, step, windowStart, windowEnd))
-                            if (down && !cellMode && inside) onEnterCell()
-                            inside
-                        }
-                        Key.DirectionUp -> if (down) onStep(-1) else true
-                        Key.DirectionDown -> if (down) onStep(+1) else true
-                        else -> false
-                    }
-                }
-                .focusable()
-                .guidePointer(
-                    timeAt = { x -> windowStart + guideTime(x + scrollPx(), pxPerMin) },
-                    onPick = { at -> focusRequester.requestFocus(); onCursor(at); onOk(programmeAt(programmes, at)) },
-                    onHold = { at -> focusRequester.requestFocus(); onCursor(at); onMenu(programmeAt(programmes, at)) },
-                )
-                // TV-box look: no bar over the row, the lit programme tile says where the cursor is.
-                .then(if (rowSelected && !tvBox) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, StageCorner) else Modifier),
-        ) {
-            // While the row is read, a quiet bar where its programmes go, so the grid never opens on empty rows.
-            if (programmes == null) {
-                Box(
-                    Modifier.fillMaxSize().padding(vertical = GUIDE_SKELETON_PAD.mpx)
-                        .background(StageColors.Text.copy(alpha = GUIDE_SKELETON_ALPHA), StageCornerShape),
-                )
-            }
-            programmes?.let { progs ->
-                // The TV-box tiles have no catch-up mark, so nothing is looked up for them.
-                val catchupIds = remember(progs, channel, now) {
-                    val shown = if (tvBox) emptyList() else progs
-                    shown.filter { vm.canCatchup(channel, it, now) }.mapTo(HashSet()) { it.id }
-                }
-                ProgrammeStripCanvas(
-                    programmes = progs,
-                    windowStart = windowStart,
-                    windowEnd = windowEnd,
-                    now = now,
-                    // TV-box look: in row stage the programme at the cursor (on now when the row is entered) is lit too.
-                    focusTime = if (focused && (cellMode || tvBox)) cursorTime else null,
-                    catchupIds = catchupIds,
-                    recordingStarts = recordingStarts,
-                    reminderStarts = reminderStarts,
-                    scrollPx = scrollPx,
-                    onLightBar = rowSelected,
-                    marqueeMs = {
-                        marqueeAsked[0] = true
-                        marqueeClock.longValue
-                    },
-                )
-            }
-        }
     }
 }
 
@@ -1181,11 +906,3 @@ private const val PREVIEW_DWELL_MS = 600L
 
 /** With no preview: how long the cursor rests on a row before its channel becomes the chosen one. */
 private const val CHANNEL_REST_MS = 200L
-
-/** Frames with nobody reading the running title's clock before it rests, and for how long. */
-private const val MARQUEE_QUIET_FRAMES = 10
-private const val MARQUEE_REST_MS = 250L
-
-/** The bar a guide row shows while its programmes are read. */
-private const val GUIDE_SKELETON_PAD = 6
-private const val GUIDE_SKELETON_ALPHA = 0.05f

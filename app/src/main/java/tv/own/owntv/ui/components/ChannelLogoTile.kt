@@ -17,12 +17,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import coil3.BitmapImage
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
+import coil3.compose.asPainter
 import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import java.util.concurrent.ConcurrentHashMap
@@ -36,7 +41,7 @@ import tv.own.owntv.ui.theme.mpx
 private val LocalLogoOnPicture = staticCompositionLocalOf { false }
 
 @Composable
-private fun logoSurfaceLuminance(): Float =
+internal fun logoSurfaceLuminance(): Float =
     if (LocalLogoOnPicture.current) 0f else tv.own.owntv.ui.theme.StageColors.GlassOff.luminance()
 
 /** [ChannelLogoTile] over the picture or on black. */
@@ -82,47 +87,18 @@ fun ChannelLogoTile(
     LaunchedEffect(logoUrl, pending) {
         val bitmap = pending ?: return@LaunchedEffect
         val url = logoUrl ?: return@LaunchedEffect
-        val (measured, framed) = withContext(Dispatchers.Default) {
-            if (bitmap.isRecycled) LOGO_INK_NONE to null else bitmap.measureInk() to bitmap.framed()
-        }
-        // One int per logo, but a catalog can hold six figures of them. Start over rather than grow
-        // without limit; re-measuring a logo the user scrolls back to costs a fraction of a frame.
-        if (logoInk.size > MAX_MEASURED_LOGOS) {
-            logoInk.clear()
-            logoCrops.clear()
-        }
-        if (framed != null) logoCrops[url] = framed
-        crop.value = framed
-        logoInk[url] = measured
-        ink = measured
+        ink = measureLogo(url, bitmap)
+        crop.value = logoCrops[url]
         pending = null
     }
 
     val surfaceLuminance = logoSurfaceLuminance()
-    val needsPlate = ink != LOGO_INK_NONE && contrastRatio(Color(ink).luminance(), surfaceLuminance) < MIN_CONTRAST
-    val background = when {
-        !showLogo -> fill
-        needsPlate -> if (surfaceLuminance < 0.5f) LightPlate else DarkPlate
-        else -> Color.Transparent
-    }
+    val background = if (showLogo) logoPlate(ink, surfaceLuminance) ?: Color.Transparent else fill
 
     // Hardware bitmaps cannot be read back pixel by pixel. Logo tiles are tiny, so giving up the
     // hardware config costs nothing and is what makes the ink measurement possible at all.
     val platformContext = LocalPlatformContext.current
-    val request = remember(logoUrl, platformContext) {
-        // Decoded at the size it is drawn at (a channel logo can be a 1000 px picture): a bitmap that big
-        // costs a slow decode, a slow upload to the GPU and memory, which is what made a fast scroll stutter.
-        // A logo already measured goes to the GPU once (a hardware bitmap) instead of being uploaded from
-        // memory every time a row is drawn; only a logo seen for the first time stays readable for measuring.
-        val measured = logoUrl != null && logoInk.containsKey(logoUrl)
-        ImageRequest.Builder(platformContext).data(logoUrl).allowHardware(measured)
-            .size(coil3.size.Size(LogoDecodePx, LogoDecodePx))
-            .precision(coil3.size.Precision.INEXACT)
-            // No fade per logo: a fast scroll brought a dozen fades at once, each one redrawing its row for
-            // every frame of it, all while the list moved. The grey placeholder already softens the change.
-            .crossfade(false)
-            .build()
-    }
+    val request = remember(logoUrl, platformContext) { logoRequest(platformContext, logoUrl) }
 
     Box(modifier.background(background), contentAlignment = Alignment.Center) {
         // While the logo is on its way: a soft grey placeholder, so the row never pops from empty to full.
@@ -164,6 +140,64 @@ fun ChannelLogoTile(
             fallback()
         }
     }
+}
+
+private fun logoRequest(context: PlatformContext, logoUrl: String?): ImageRequest {
+    // Decoded at the size it is drawn at (a channel logo can be a 1000 px picture): a bitmap that big
+    // costs a slow decode, a slow upload to the GPU and memory, which is what made a fast scroll stutter.
+    // A logo already measured goes to the GPU once (a hardware bitmap) instead of being uploaded from
+    // memory every time a row is drawn; only a logo seen for the first time stays readable for measuring.
+    val measured = logoUrl != null && logoInk.containsKey(logoUrl)
+    return ImageRequest.Builder(context).data(logoUrl).allowHardware(measured)
+        .size(coil3.size.Size(LogoDecodePx, LogoDecodePx))
+        .precision(coil3.size.Precision.INEXACT)
+        // No fade per logo: a fast scroll brought a dozen fades at once, each one redrawing its row for
+        // every frame of it, all while the list moved. The grey placeholder already softens the change.
+        .crossfade(false)
+        .build()
+}
+
+/** The ink of a logo just loaded, and its white frame; both are remembered. */
+private suspend fun measureLogo(url: String, bitmap: Bitmap): Int {
+    val (measured, framed) = withContext(Dispatchers.Default) {
+        if (bitmap.isRecycled) LOGO_INK_NONE to null else bitmap.measureInk() to bitmap.framed()
+    }
+    // One int per logo, but a catalog can hold six figures of them. Start over rather than grow
+    // without limit; re-measuring a logo the user scrolls back to costs a fraction of a frame.
+    if (logoInk.size > MAX_MEASURED_LOGOS) {
+        logoInk.clear()
+        logoCrops.clear()
+    }
+    if (framed != null) logoCrops[url] = framed
+    logoInk[url] = measured
+    return measured
+}
+
+/** What goes under a logo of this [ink] that would not be seen on a surface as light as [surface]; null for none. */
+private fun logoPlate(ink: Int, surface: Float): Color? {
+    val isLost = ink != LOGO_INK_NONE && contrastRatio(Color(ink).luminance(), surface) < MIN_CONTRAST
+    return if (isLost) (if (surface < 0.5f) LightPlate else DarkPlate) else null
+}
+
+/**
+ * A logo as [ChannelLogoTile] shows it, for rows that are drawn and have no node for each of their parts. No [painter]
+ * where the channel has no logo or it could not be loaded.
+ */
+internal class LogoPicture(val painter: Painter? = null, private val ink: Int = LOGO_INK_NONE) {
+    fun plate(surface: Float): Color? = logoPlate(ink, surface)
+}
+
+internal suspend fun loadLogo(context: PlatformContext, url: String): LogoPicture {
+    val result = SingletonImageLoader.get(context).execute(logoRequest(context, url))
+    if (result !is SuccessResult) {
+        // A file gone from the folder of logos gives way to the channel's usual logo.
+        EpgLogoStore.onLogoFailed(url)
+        return LogoPicture()
+    }
+    val bitmap = (result.image as? BitmapImage)?.bitmap?.takeIf { canBeRead(it.config) }
+    if (bitmap != null && !logoInk.containsKey(url)) measureLogo(url, bitmap)
+    val painter = CroppedLogo(result.image.asPainter(context), mutableStateOf(logoCrops[url]))
+    return LogoPicture(painter, logoInk[url] ?: LOGO_INK_NONE)
 }
 
 /** The side, in pixels, a logo is decoded to: more than a row or a tile ever shows. */

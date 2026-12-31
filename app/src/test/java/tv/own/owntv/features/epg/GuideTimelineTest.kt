@@ -23,20 +23,4 @@ class GuideTimelineTest {
         assertEquals(0f, tileFrom(-120f))
         assertEquals(64f, tileFrom(64f))
     }
-
-    /** At the largest font two rows fit; the list stopped half a row off, and only one of them was shown. */
-    @Test
-    fun `the rows stop whole however few fit`() {
-        val row = 80f
-        val gap = 8f
-        val spec = guideScroll.over(gap)
-        for (fit in 1..6) {
-            val list = fit * (row + gap) - gap
-            for (slot in -1..fit) {
-                val moved = spec.calculateScrollDistance(slot * (row + gap), row, list)
-                assertEquals("$fit rows, slot $slot", 0f, moved % (row + gap), 0.01f)
-                assertEquals(true, slot * (row + gap) - moved in 0f..list - row)
-            }
-        }
-    }
 }

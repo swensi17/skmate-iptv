@@ -310,6 +310,7 @@ class EpgViewModel(
 
     private fun clearRows() {
         synchronized(rowCache) { rowCache.clear() }
+        viewModelScope.launch { ahead.forget() }
     }
 
     /** Forgets the rows read so far, and the visible ones ask again. */
@@ -320,8 +321,19 @@ class EpgViewModel(
 
     private fun cachedRowCount(): Int = synchronized(rowCache) { rowCache.size }
 
-    /** The row prefetch in flight. One at a time — see [prefetchAfter]. */
-    private var prefetchJob: kotlinx.coroutines.Job? = null
+    /** The rows the grid asked for last, by channel. */
+    private var wantedRows: Map<Long, ChannelEntity> = emptyMap()
+
+    private val ahead = AheadReader<Long>(
+        viewModelScope,
+        isKnown = { id -> wantedRows[id]?.let { cachedProgrammes(it) } != null },
+        read = { id -> wantedRows[id]?.let { programmesFor(it).isNotEmpty() } ?: false },
+        onRead = { _rowsRead.value++ },
+    )
+
+    /** Grows with every row read, so the grid shows it. */
+    private val _rowsRead = MutableStateFlow(0)
+    val rowsRead: StateFlow<Int> = _rowsRead.asStateFlow()
 
     /** The load in flight, so the next one can cancel it instead of racing it. */
     private var loadJob: kotlinx.coroutines.Job? = null
@@ -361,41 +373,21 @@ class EpgViewModel(
         // An empty answer is not kept: while many rows load at once the provider fallback can still be
         // on its way, and a cached empty row stayed blank until something else re-read it.
         if (list.isNotEmpty()) putRow(key, list)
-        prefetchAfter(channel)
         return list
     }
 
     /**
-     * Warm the rows just below the one that was asked for, so flinging the grid does not draw blanks.
-     *
-     * One job at a time, and the newest wins: rows come into view one after another, so each request
-     * cancels the previous run rather than adding to it. That is what keeps this a prefetch and not
-     * the N+1 query storm the deleted batch load was originally written to prevent — at most
-     * [PREFETCH_AHEAD] small indexed reads are ever in flight, sequentially, and the LRU bounds what
-     * they cost to keep.
+     * The rows on screen and those further on, the nearest first, [atOnce] of them read together. Only these are read:
+     * what the list has left meanwhile is dropped, so a held key leaves no queue of queries behind it.
      */
-    private var channelIndex: Pair<List<ChannelEntity>, Map<Long, Int>>? = null
-
-    private fun prefetchAfter(channel: ChannelEntity) {
-        val channels = _state.value.channels
-        // One id → position map per channel list, not a scan of up to 20 000 channels for each row in view.
-        val index = channelIndex?.takeIf { it.first === channels }?.second
-            ?: channels.withIndex().associate { (i, c) -> c.id to i }.also { channelIndex = channels to it }
-        val from = index[channel.id] ?: -1
-        if (from < 0) return
-        val next = channels.subList((from + 1).coerceAtMost(channels.size), (from + 1 + PREFETCH_AHEAD).coerceAtMost(channels.size))
-        if (next.isEmpty()) return
-        prefetchJob?.cancel()
-        prefetchJob = viewModelScope.launch {
-            val s = _state.value
-            for (ahead in next) {
-                val key = cacheKey(ahead, shiftFor(ahead))
-                if (cachedRow(key) != null) continue
-                guideReader.row(ahead, custom.value, epgOffset.value, s.windowStart, s.windowEnd)
-                    .takeIf { it.isNotEmpty() }?.let { putRow(key, it) }
-            }
-        }
+    fun wantRows(channels: List<ChannelEntity>, atOnce: Int) {
+        wantedRows = channels.associateBy { it.id }
+        ahead.want(channels.map { it.id }, atOnce)
     }
+
+    /** A row for the grid: null while it is read, empty when there is nothing on. */
+    fun guideRow(channel: ChannelEntity): List<EpgProgrammeEntity>? =
+        cachedProgrammes(channel) ?: if (ahead.isEmpty(channel.id)) emptyList() else null
 
     /** The whole programme — synopsis and details — for the programme block (the grid load drops both). */
     suspend fun programmeFull(programmeId: Long): EpgProgrammeEntity? =
@@ -1170,9 +1162,6 @@ class EpgViewModel(
         // back never re-reads, and small enough that the grid's memory does not grow with the
         // catalogue. ~100 programmes a row, so a few megabytes at the cap.
         private const val MAX_CACHED_ROWS = 240
-        // Rows read ahead of the one that came into view. Roughly a screen's worth on a television,
-        // measure before making it two screens; do not raise it on a hunch.
-        private const val PREFETCH_AHEAD = 10
         private const val DAY_MS = 24L * 60 * 60 * 1000
         // How far back the Guide may extend for catch-up (must stay within EpgRepository's retention).
         private const val CATCHUP_LOOKBACK_CAP_MS = 7L * 24 * 60 * 60 * 1000
