@@ -62,6 +62,59 @@ describe("the guide kept in storage", () => {
     expect(cache.inMemory).toBe(first);
   });
 
+  it("joins a channel's hours only when it is looked at, and keeps its list while they stay the same", async () => {
+    const kv = new MemoryKv();
+    const cache = new GuideCache(kv, "p1", await stored(kv, 20, 8, 7));
+    const base: [number, number] = [now - MEMORY_PAST_MS, now + 30 * H], far = now + 5 * DAY_MS;
+    await cache.ensure([base], now);
+    const sorts = vi.spyOn(Array.prototype, "concat");
+    const data = cache.snapshot(now);
+    expect(sorts).not.toHaveBeenCalled();
+    sorts.mockRestore();
+    const list = data.of("4");
+    expect(list.length).toBeGreaterThan(30);
+    expect(list.every((p, i) => i === 0 || p.start > (list[i - 1] as { start: number }).start)).toBe(true);
+    expect(data.of("4")).toBe(list);
+    expect(cache.snapshot(now).of("4")).toBe(list); // nothing new: the very list, its row is not drawn anew
+    await cache.ensure([base, [far, far + 4 * H]], now);
+    const next = cache.snapshot(now);
+    expect(next.of("4").length).toBeGreaterThan(list.length);
+    expect(data.of("5").some((p) => p.start > now + 4 * DAY_MS)).toBe(false); // the guide taken before is as it was
+    expect(next.storedKey).toBe(data.storedKey);
+    expect(next.links).toBe(data.links);
+    expect(next.programmes.size).toBe(20);
+    expect(next.programmeCount).toBe(cache.inMemory);
+    expect(next.of("999")).toBe(next.of("998"));
+  });
+
+  it("looks for descriptions again when hours near now came in, not for a later day of the grid", async () => {
+    const kv = new MemoryKv();
+    const cache = new GuideCache(kv, "p1", await stored(kv, 3, 8, 7));
+    const base: [number, number] = [now - MEMORY_PAST_MS, now + 30 * H], far = now + 5 * DAY_MS;
+    await cache.ensure([base], now);
+    expect(cache.nearStale).toBe(true);
+    await cache.refreshNear(now);
+    await cache.ensure([base, [far, far + 4 * H]], now);
+    expect(cache.nearStale).toBe(false);
+    expect(cache.snapshot(now).nowNext("2", now).now?.desc).toBeDefined();
+    await cache.ensure([[far, far + 4 * H]], now);
+    await cache.ensure([base], now);
+    expect(cache.nearStale).toBe(true);
+    await cache.refreshNear(now);
+    await cache.setShift(60);
+    expect(cache.nearStale).toBe(true);
+  });
+
+  it("gives the description to the programme shown when two downloads' batches hold it twice", async () => {
+    const kv = new MemoryKv();
+    const w = new GuideWriter(kv, "p", 5), p = { start: now, stop: now + H, title: "A", desc: "О чём" };
+    w.add("a", p); await w.flush(); w.add("a", p);
+    const cache = new GuideCache(kv, "p", await w.commit(new Map([["1", "a"]]), new Map(), now, 7));
+    await cache.ensure([[now, now + 3 * H]], now);
+    await cache.refreshNear(now);
+    expect(cache.snapshot(now).of("1").map((x) => x.desc)).toEqual(["О чём"]);
+  });
+
   it("reads one channel's whole programme and keeps none of it: the archive's days of the other channels stay on disk (#5413)", async () => {
     const kv = new MemoryKv();
     const cache = new GuideCache(kv, "p1", await stored(kv, 20, 3), 60);

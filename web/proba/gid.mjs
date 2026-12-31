@@ -26,10 +26,10 @@ const run = async () => {
   await seg("гид: шаги вниз", taps("ArrowDown", 12)); await seg("гид: удержание вниз", hold("ArrowDown", 40)); await sleep(600);
   await seg("гид: шаги вверх", taps("ArrowUp", 12)); await seg("гид: удержание вверх", hold("ArrowUp", 30)); await sleep(600);
   await L.key("ArrowRight", 500);
-  await seg("гид: шаги вправо", taps("ArrowRight", 10)); await seg("гид: удержание вправо, дни", hold("ArrowRight", 22)); await sleep(600);
-  await seg("гид: вниз в другом дне", async () => { await taps("ArrowDown", 3)(); }); await L.key("ArrowRight", 500);
+  await seg("гид: шаги вправо", taps("ArrowRight", 10)); await seg("гид: удержание вправо, дни", hold("ArrowRight", 22)); await sleep(900);
   if (out && !R.shot) { R.shot = 1; await L.shot(`${tag}-gid.jpg`); }
-  await seg("гид: шаги влево", taps("ArrowLeft", 8)); await seg("гид: удержание влево", hold("ArrowLeft", 22)); await sleep(500);
+  await seg("гид: удержание влево, дни", hold("ArrowLeft", 24)); await sleep(900); await seg("гид: шаги влево", taps("ArrowLeft", 6));
+  await hold("ArrowRight", 30)(); await sleep(1200); await seg("гид: вниз в другом дне", taps("ArrowDown", 6)); await sleep(400);
   await L.key("Escape", 600); await q(`document.querySelector('[data-focus="nav-live"]').click();0`); await sleep(1800);
   for (let i = 0; i < 6 && !(await q(`!!document.querySelector(".player.pv")`)); i++) await L.key("Enter", 1800);
   await sleep(1500); for (let i = 0; i < 5 && (await q(`!!document.querySelector(".tb-hud:not(.out)")`)); i++) await L.key("Escape", 900);

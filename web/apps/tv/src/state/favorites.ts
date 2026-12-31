@@ -15,6 +15,21 @@ export const favKey = (c: Channel): string => `f3|${c.ownName ?? c.name}|${c.url
 
 export const isFavorite = (favs: ReadonlySet<string>, c: Channel): boolean => favs.has(favKey(c));
 
+const FAVOURITES = new WeakMap<readonly Channel[], { favs: ReadonlySet<string>; list: readonly Channel[] }>();
+
+/**
+ * The favourites among [channels], in the playlist's order. Worked out once per list: each opening of the player's
+ * panel made a key of every channel of the playlist again, a tenth of a second of twenty thousand on a TV.
+ */
+export function favoritesOf(channels: readonly Channel[], favs: ReadonlySet<string>): readonly Channel[] {
+  if (favs.size === 0) return [];
+  const had = FAVOURITES.get(channels);
+  if (had && had.favs === favs) return had.list;
+  const list = channels.filter((c) => isFavorite(favs, c));
+  FAVOURITES.set(channels, { favs, list });
+  return list;
+}
+
 /**
  * The saved favourites set to this playlist, once it is in (as Android's UserDataResolver):
  * - a key of a channel that is here stays;

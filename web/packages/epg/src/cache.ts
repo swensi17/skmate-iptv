@@ -1,6 +1,6 @@
 import { normalize, QueryVariants } from "@skmate/core";
 import { isQuotaError, MemoryKv, prefixRange, type GuideKv, type KeyRange } from "./kv";
-import { GuideData, type GuideBacking } from "./store";
+import { GuideData, type GuideBacking, type ProgrammeTable } from "./store";
 import type { GuideSink } from "./sync";
 import type { Programme } from "./xmltv";
 import { breathe } from "./yielder";
@@ -453,6 +453,60 @@ function tidy(list: Programme[]): Programme[] {
   return out;
 }
 
+/** How many channels' joined lists go from one snapshot to the next: those on screen, not every channel looked through. */
+const JOINED_KEPT = 500;
+interface Joined { parts: Programme[][]; list: Programme[] }
+
+/**
+ * The blocks in memory as one table of channels. A channel's pieces are joined when it is first asked for: joining
+ * all twenty thousand each time the grid read some hours held the remote for a third of a second on a TV. A channel
+ * whose pieces are the same as before keeps its very list, so its row is not drawn anew.
+ */
+class JoinedProgrammes implements ProgrammeTable {
+  private made = new Map<string, Programme[]>();
+  constructor(private pieces: ReadonlyArray<Map<string, Programme[]>>, private readonly kept: Map<string, Joined>) {}
+
+  get(id: string): Programme[] | undefined {
+    const had = this.made.get(id);
+    if (had) return had;
+    const parts: Programme[][] = [];
+    for (const m of this.pieces) { const l = m.get(id); if (l) parts.push(l); }
+    if (parts.length === 0) return undefined;
+    const was = this.kept.get(id);
+    let list: Programme[];
+    if (was && was.parts.length === parts.length && was.parts.every((x, i) => x === parts[i])) list = was.list;
+    else {
+      let all = parts[0] as Programme[];
+      for (let i = 1; i < parts.length; i++) all = all.concat(parts[i] as Programme[]);
+      list = tidy(all);
+      if (was || this.kept.size < JOINED_KEPT) this.kept.set(id, { parts, list });
+    }
+    this.made.set(id, list);
+    return list;
+  }
+
+  has(id: string): boolean { return this.made.has(id) || this.pieces.some((m) => m.has(id)); }
+
+  forEach(each: (list: Programme[], id: string) => void): void {
+    this.ids().forEach((id) => each(this.get(id) as Programme[], id));
+  }
+
+  get size(): number { return this.ids().size; }
+
+  set(id: string, list: Programme[]): this { this.whole(); this.made.set(id, list); return this; }
+  delete(id: string): boolean { this.whole(); return this.made.delete(id); }
+
+  private ids(): Set<string> {
+    const ids = new Set<string>();
+    this.pieces.forEach((m) => m.forEach((_l, id) => ids.add(id)));
+    this.made.forEach((_l, id) => ids.add(id));
+    return ids;
+  }
+
+  /** Changed by hand: from here on a table of its own. */
+  private whole(): void { this.ids().forEach((id) => this.get(id)); this.pieces = []; }
+}
+
 /**
  * The stored guide of one playlist as it is read: the blocks in memory (already moved by the time shift), the
  * descriptions of what is on soon, and the [GuideData] the screens get. Every change goes through one queue, so a
@@ -470,8 +524,12 @@ export class GuideCache {
   private near: Programme[] = [];
   private queue: Promise<unknown> = Promise.resolve();
   private closed = false;
+  /** See [JoinedProgrammes]. */
+  private joined = new Map<string, Joined>();
+  /** Hours near now were read in (or moved) since the descriptions were last given out: [refreshNear] has work. */
+  nearStale = true;
   /** Programmes in memory now (tests, logs). */
-  inMemory = 0;
+  get inMemory(): number { let n = 0; this.pieces.forEach((m) => m.forEach((l) => { n += l.length; })); return n; }
 
   constructor(
     private readonly kv: GuideKv, private readonly pid: string, readonly meta: GuideMeta,
@@ -522,6 +580,7 @@ export class GuideCache {
       for (const b of missing) {
         if (this.closed) return false;
         this.pieces.set(b, await this.readBlock(b, now));
+        if (b * BLOCK_MS + shift < now + BASE_AHEAD_MS) this.nearStale = true;
         changed = true;
       }
       this.asked = asked;
@@ -609,8 +668,7 @@ export class GuideCache {
         }
       }
     });
-    out.forEach((list, id) => out.set(id, tidy(list)));
-    return out;
+    return out; // sorted, and rid of a programme met twice, where a channel's pieces are joined
   }
 
   /** Moves the guide to [minutes] of shift (Settings › guide time shift). True when that changed it. */
@@ -619,8 +677,14 @@ export class GuideCache {
       const delta = (minutes - this.shiftMin) * 60_000;
       if (delta === 0) return false;
       this.shiftMin = minutes;
-      this.pieces.forEach((m) => m.forEach((list, id) => m.set(id, list.map((p) => ({ start: p.start + delta, stop: p.stop + delta, title: p.title })))));
+      // Tables of their own: a snapshot taken before still reads the old ones.
+      Array.from(this.pieces.keys()).forEach((b) => {
+        const moved = new Map<string, Programme[]>();
+        (this.pieces.get(b) as Map<string, Programme[]>).forEach((list, id) => moved.set(id, list.map((p) => ({ start: p.start + delta, stop: p.stop + delta, title: p.title }))));
+        this.pieces.set(b, moved);
+      });
       this.near = [];
+      this.nearStale = true;
       this.tables.clear();
       return true;
     });
@@ -643,7 +707,8 @@ export class GuideCache {
           if (p.stop <= now || p.start >= until) continue;
           let byStart = want.get(id);
           if (!byStart) want.set(id, (byStart = new Map()));
-          byStart.set(p.start - shift, p);
+          // The same programme met twice: the first is the one shown.
+          if (byStart.get(p.start - shift)?.title !== p.title) byStart.set(p.start - shift, p);
           if (p.start < earliest) earliest = p.start;
         }
       }));
@@ -671,6 +736,7 @@ export class GuideCache {
         if (!keep.has(p) && p.desc !== undefined) { delete p.desc; changed = true; }
       }
       this.near = next;
+      this.nearStale = false;
       return changed;
     });
   }
@@ -722,22 +788,9 @@ export class GuideCache {
    */
   snapshot(now: number, onNeed?: (from: number, to: number) => void): GuideData {
     const backing: GuideBacking = { need: (from, to) => onNeed?.(from, to), describe: (epg, start) => this.describe(epg, start), describeWhole: (epg, start) => this.describeWhole(epg, start), find: (q, limit) => this.findTitles(q, limit), channel: (epg) => this.channel(epg) };
-    const merged = new Map<string, Programme[]>();
-    const owned = new Set<string>();
+    if (this.joined.size >= JOINED_KEPT) this.joined = new Map();
     const order = Array.from(this.pieces.keys()).sort((a, b) => a - b);
-    for (const b of order) {
-      (this.pieces.get(b) as Map<string, Programme[]>).forEach((list, id) => {
-        const prev = merged.get(id);
-        if (!prev) { merged.set(id, list); return; }
-        if (owned.has(id)) { for (const p of list) prev.push(p); return; }
-        merged.set(id, prev.concat(list));
-        owned.add(id);
-      });
-    }
-    let count = 0;
-    owned.forEach((id) => merged.set(id, tidy(merged.get(id) as Programme[])));
-    merged.forEach((l) => { count += l.length; });
-    this.inMemory = count;
+    const merged = new JoinedProgrammes(order.map((b) => this.pieces.get(b) as Map<string, Programme[]>), this.joined);
     const asked = this.asked, shift = this.shiftMin * 60_000;
     const loaded = (from: number, to: number) => {
       for (let b = Math.floor((from - shift) / BLOCK_MS); b <= blockOf(to - shift); b++) if (!asked.has(b)) return false;
