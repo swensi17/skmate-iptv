@@ -1,0 +1,66 @@
+name: Две резервные копии
+on:
+  push:
+    branches: [ proverka-33-telefon ]
+    paths: [ '.github/kopiya/**' ]
+permissions:
+  contents: read
+concurrency: { group: kopiya, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - id: k
+        uses: actions/cache@v5
+        with: { path: apk, key: "obsh-${{ hashFiles('.github/kopiya/sborki') }}" }
+      - if: steps.k.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - if: steps.k.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@v6
+      - if: steps.k.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p apk; cp .github/kopiya/sborki /tmp/sborki
+          while read imya ref; do
+            git checkout -qf $ref; chmod +x gradlew; ./gradlew :app:assembleX86_64Debug </dev/null
+            cp $(find app/build/outputs/apk -name '*.apk' | head -1) apk/$imya.apk
+          done < /tmp/sborki
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: apk, retention-days: 5 }
+  hod:
+    name: ${{ matrix.imya }}
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { imya: kopiya, profil: tv_1080p, hod: "kopiya.py" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: .github }
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: apk }
+      - run: bash .github/obshaya/pered.sh
+      - id: hod
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profil }}
+          ram-size: 4096M
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: PYTHONIOENCODING=utf8 python3 -u .github/kopiya/${{ matrix.hod }} 2>&1 | tee out/hod.txt
+      - if: startsWith(matrix.imya, 'import')
+        run: grep -qx ok out/itog
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "obsh-${{ matrix.imya }}", path: out }
