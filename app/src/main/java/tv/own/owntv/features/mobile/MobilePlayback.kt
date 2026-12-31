@@ -107,10 +107,10 @@ internal class MobilePlayback(
 
     /** The channel whose guide is open over everything, or null. */
     var guideOf by mutableStateOf<ChannelEntity?>(null)
+        private set
 
     /** The strip while it is there: the picture in it follows its motion. */
     var stripMotion by mutableStateOf<StripMotion?>(null)
-        private set
 
     fun programmeOf(channel: ChannelEntity) {
         guideOf = channel
