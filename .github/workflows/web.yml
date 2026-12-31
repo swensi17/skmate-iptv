@@ -1,75 +1,40 @@
 name: Web (webOS / Tizen)
-on: { push: { branches: [ proverka-33-priyomka ] } }
-concurrency: { group: priyomka, cancel-in-progress: true }
+on: { push: { branches: [ proverka-33-podbor ] } }
 jobs:
-  sborka:
+  podbor:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: cd web && npm ci > /dev/null
-      - run: |
-          mkdir -p /tmp/d; grep -v '^#' web/proba/vetki.txt | while read -r n r; do
-            c=$(git rev-parse -q --verify "origin/$r^{commit}" || git rev-parse --verify "$r^{commit}"); git worktree add -q -f /tmp/w-$n $c; cp -a web/node_modules /tmp/w-$n/web/
-            (cd /tmp/w-$n/web/apps/tv && npx vite build --sourcemap && npx vite build --mode old --sourcemap) > /tmp/b.log 2>&1 < /dev/null || { tail -30 /tmp/b.log; exit 1; }
-            cp -r /tmp/w-$n/web/apps/tv/dist /tmp/d/$n-norm; cp -r /tmp/w-$n/web/apps/tv/dist-old /tmp/d/$n-old; mkdir -p /tmp/d/src-$n; cp -r /tmp/w-$n/web/apps /tmp/w-$n/web/packages /tmp/d/src-$n/; mkdir -p /tmp/d/src-$n/node_modules; cp -rL web/node_modules/@jridgewell /tmp/d/src-$n/node_modules/; cp web/package.json /tmp/d/src-$n/; rm -rf /tmp/d/src-$n/apps/tv/dist*; echo "== $n: $r = $c"
-          done
-          curl -sfL -o /tmp/d/channels.csv https://raw.githubusercontent.com/iptv-org/database/master/data/channels.csv
-          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 240 -c:v libvpx -deadline realtime -b:v 700k -g 50 -c:a libvorbis /tmp/d/clip.webm
-          cp -r web/proba /tmp/d/proba; gcc -O2 -o /tmp/d/tormoz web/proba/tormoz.c; tar -C /tmp/d -czf /tmp/d.tgz .
-      - uses: actions/upload-artifact@v4
-        with: { name: sborki, path: /tmp/d.tgz, retention-days: 3 }
-  zamer:
-    needs: sborka
-    runs-on: ubuntu-latest
-    timeout-minutes: 170
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: "Chromium 47, лёгкая, в 6 раз", v: 47, p: 352221, d: old, slow: 6 }
-          - { name: "Chromium 53, обычная, в 6 раз", v: 53, p: 403382, d: norm, slow: 6 }
-          - { name: "Chromium 56, обычная, в 6 раз", v: 56, p: 433059, d: norm, slow: 6 }
-          - { name: "Chromium 63, обычная, в 6 раз", v: 63, p: 508578, d: norm, slow: 6 }
-          - { name: "Свежий Chrome, обычная", v: 0, d: norm, slow: 1 }
-          - { name: "память", v: 0, d: norm, slow: 1, mem: 30 }
-          - { name: "povtor", v: 0, d: old, slow: 1 }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
-        with: { name: sborki, path: /tmp }
-      - run: |
-          cd /tmp && tar xzf d.tgz && rm d.tgz; mkdir -p r dom; google-chrome --version; nproc; grep -m1 'model name' /proc/cpuinfo; grep -v '^#' proba/vetki.txt
-          [ "${{ matrix.v }}" = 0 ] && exit 0
-          B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64; p=${{ matrix.p }}
-          for i in $(seq 0 400); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then curl -sfo c.zip $u; mkdir cr; unzip -q c.zip -d cr; break; fi; done
+      - name: проверки
+        run: |
+          git worktree add -q /tmp/w-posle 391de9ccb83ab8b1cc3b223a1afe8f359fabbb6d && git worktree add -q /tmp/w-do 1de4f3b3; for x in do posle; do cp -a web/node_modules /tmp/w-$x/web/; done
+          cd /tmp/w-posle/web && npm run typecheck && npx vitest run --reporter=dot 2>&1 | tail -25
+      - name: замер
+        if: always()
+        run: |
+          cp -r web/proba /tmp/proba; grep -m1 'model name' /proc/cpuinfo
+          for x in do posle; do (cd /tmp/w-$x/web/apps/tv && npx vite build --sourcemap && npx vite build --mode old --sourcemap) > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; cp -r /tmp/w-$x/web/apps/tv/dist /tmp/$x-norm; cp -r /tmp/w-$x/web/apps/tv/dist-old /tmp/$x-old; done
+          cd /tmp; B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
+          for v in 47:352221 53:403382 56:433059; do n=${v%%:*}; p=${v##*:}
+            for i in $(seq 0 400); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then curl -sfo c$n.zip $u; mkdir -p cr-$n; unzip -q c$n.zip -d cr-$n; break; fi; done; done
           printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
           docker build -q -t staryi - < Dockerfile
-          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi --network host --user %s:%s -e HOME=/tmp/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/cr/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/cr.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh
-          docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp/dom -v /tmp:/tmp staryi /tmp/cr/chrome-linux/chrome --version || true
-      - run: |
-          cd /tmp; export CLIP=/tmp/clip.webm SLOW=${{ matrix.slow }}; V=$(grep -v '^#' proba/vetki.txt | cut -d' ' -f1)
-          if [ "${{ matrix.name }}" = povtor ]; then
-            for n in 1 2 3; do PROF=1 RATE=6 N=20000 timeout 420 node proba/zapusk.mjs /tmp/2.9.32-old prof-$n z-prof-$n.json < /dev/null || true; node proba/funkcii.mjs /tmp/2.9.32-old /tmp/src-2.9.32 prof-$n.cpuprofile || true; RATE=6 N=20000 timeout 420 node proba/zapusk.mjs /tmp/2.9.32-old bez-$n z-bez-$n.json < /dev/null || true; ONLY=nichego timeout 170 node proba/zamer.mjs /tmp/2.9.32-old zamer-$n z-zamer-$n.json < /dev/null || true; pkill -f remote-debugging-port || true; sleep 2; done; exit 0; fi
-          if [ -n "${{ matrix.mem }}" ]; then i=0; for v in $V; do i=$((i+1)); mkdir -p m$i; cp channels.csv m$i/; (cd m$i; PORT=$((8950+i)) MEM=${{ matrix.mem }} timeout 3000 node ../proba/priyomka.mjs /tmp/$v-norm pam-$v "/tmp/r/память~$v~1.json" < /dev/null) & done; wait; exit 0; fi
-          if [ "${{ matrix.v }}" != 0 ]; then export CHROME=/tmp/staryi.sh DPORT=9399; [ "${{ matrix.v }}" -lt 60 ] && export STARYI=1 || true; fi
-          for n in 1 2 3; do for v in $V; do timeout 900 node proba/priyomka.mjs /tmp/$v-${{ matrix.d }} "s${{ matrix.v }}-$v-$n" "/tmp/r/${{ matrix.name }}~$v~$n.json" < /dev/null || tail -4 cr.log 2>/dev/null || true; sudo pkill -x tormoz || true; [ "${{ matrix.v }}" != 0 ] && docker kill staryi > /dev/null 2>&1 || true; sleep 2; done; done; true
-      - run: cd /tmp && node proba/priyomka-svod.mjs r | tee -a $GITHUB_STEP_SUMMARY
-        if: always()
+          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi-$DPORT --network host --user %s:%s -e HOME=/tmp/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh; mkdir -p dom
+          echo x > clip.mp4; export CLIP=/tmp/clip.mp4; curl -sfL -o channels.csv https://raw.githubusercontent.com/iptv-org/database/master/data/channels.csv
+          st() { v=$1; shift; CRV=$v DPORT=$((9300+v)) CHROME=/tmp/staryi.sh timeout 420 node proba/zapusk.mjs "$@" < /dev/null || tail -3 cr-$v.log; docker kill staryi-$((9300+v)) > /dev/null 2>&1 || true; sleep 2; }
+          no() { timeout 420 node proba/zapusk.mjs "$@" < /dev/null || true; }
+          for n in 1 2 3; do for x in do posle; do
+            RATE=6 no /tmp/$x-old vydum6-$x-$n z-vydum6~$x~$n.json; REAL=1 G=5000 RATE=6 no /tmp/$x-old real6-$x-$n z-real6~$x~$n.json; RATE=6 VAR=noguide no /tmp/$x-old bezgida6-$x-$n z-bezgida6~$x~$n.json
+            REAL=1 G=5000 st 47 /tmp/$x-old c47-$x-$n z-c47~$x~$n.json; REAL=1 G=5000 st 53 /tmp/$x-norm c53-$x-$n z-c53~$x~$n.json; REAL=1 G=5000 st 56 /tmp/$x-norm c56-$x-$n z-c56~$x~$n.json
+          done; done
+          for v in vydum6 real6; do [ $v = real6 ] && export REAL=1 G=5000; PROF=1 RATE=6 no /tmp/posle-old prof-$v z-prof-$v.json; node proba/funkcii.mjs /tmp/posle-old /tmp/w-posle/web prof-$v.cpuprofile || true; done
+          REAL=1 G=5000 PROF=1 st 53 /tmp/posle-norm prof-c53 z-prof-c53.json; node proba/funkcii.mjs /tmp/posle-norm /tmp/w-posle/web prof-c53.cpuprofile || true
+          node -e 'const fs=require("fs"),G={};for(const f of fs.readdirSync(".").filter(x=>/^z-.*~.*~/.test(x))){const [a,b]=f.slice(2,-5).split("~"),r=JSON.parse(fs.readFileSync(f));((G[a]??={})[b]??=[]).push(r)}const s=a=>{a=a.filter(x=>typeof x=="number").sort((x,y)=>x-y);return a.length?a[a.length>>1]+" ("+a[0]+"-"+a[a.length-1]+")":"нет"};for(const a in G)for(const k of ["list","main","task","all","longMax"])console.log("==СВОД",a,k,"до",s((G[a].do??[]).map(r=>r[k])),"после",s((G[a].posle??[]).map(r=>r[k])))'
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "r-${{ matrix.v }}-${{ matrix.d }}-${{ matrix.mem }}-${{ strategy.job-index }}", path: "/tmp/r/*.json\n/tmp/z-*.json\n/tmp/*.cpuprofile\n/tmp/*.jpg\n/tmp/m*/*.jpg\n/tmp/cr.log" }
-  itog:
-    needs: zamer
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
-        with: { path: /tmp/r, pattern: "r-*" }
-      - run: node web/proba/priyomka-svod.mjs /tmp/r | tee -a $GITHUB_STEP_SUMMARY
+        with: { name: podbor, path: "/tmp/*.jpg\n/tmp/z-*.json\n/tmp/cr-*.log\n/tmp/prof-*.cpuprofile" }
