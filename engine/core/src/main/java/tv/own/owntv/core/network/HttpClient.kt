@@ -71,7 +71,7 @@ class HttpClient(private val client: OkHttpClient) {
         val host = "${request.url.host}:${request.url.port}"
         var attempt = 1
         var wasDropped = false
-        while (true) {
+        while (attempt <= maxOf(attempts, 1 + repeatsOnDrop)) {
             coroutineContext.ensureActive()
             val from = if (wasDropped || host in silentClosers) unpooled else client
             val call = from.newCall(request)
@@ -141,6 +141,7 @@ class HttpClient(private val client: OkHttpClient) {
             delay((RETRY_DELAY_MS * attempt).coerceAtMost(MAX_RETRY_DELAY_MS))
             attempt++
         }
+        throw IOException("GET failed for $safeUrl")
     }
 
     /** The server closed the connection: one kept from an earlier request, or after it had read this one. */
