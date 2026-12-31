@@ -7,7 +7,7 @@ const body = (extra = {}) => Buffer.from(zipSync({ "backup.json": strToU8(JSON.s
   sources: [{ id: 7, name: "С телефона", type: "M3U", url: `http://127.0.0.1:${PORT}/pl.m3u?a=1` }, { id: 8, name: "Логин", type: "XTREAM", url: "http://127.0.0.1:1", username: "u", password: null }],
   links: [{ profileId: 1, sourceId: 7 }, { profileId: 1, sourceId: 8 }], epgSources: "[]", userData: [5, 9].map((i) => ({ t: "LIVE", src: 7, rid: "", name: `Канал номер ${i} HD`, p: 1, kind: "fav", at: i })), settings: { theme_mode: "LIGHT", seek_step_sec: 30 }, ...extra })), "wallpaper/w.jpg": randomBytes(400000) }));
 const own = () => body(), locked = () => { const [k1, b1] = kdf(), [k, head] = kdf(), h = Buffer.from(JSON.stringify(head)), n = Buffer.alloc(4); n.writeUInt32BE(h.length); return Buffer.concat([Buffer.from("OWNTVBK1"), n, h, ...sealBox(k, body({ crypto: b1 }))]); };
-const early = `(function(){var D={"owntv-backup.own":"${own().toString("base64")}","parol.own":"${locked().toString("base64")}","photo.jpg":"AAAA"};
+const early = `(function(){var D={"owntv-backup.own":"${own().toString("base64")}","parol.own":"${locked().toString("base64")}","pin.own":"${body({ profiles: [{ id: 1, name: "A", isKids: false, pinHash: null, pinLocked: true }] }).toString("base64")}","photo.jpg":"AAAA"};
 var file=function(n){var s=atob(D[n]);return{name:n,fullPath:"usb1/"+n,isDirectory:false,fileSize:s.length,readAsText:function(a,b){a("")},openStream:function(m,ok){var at=0;ok({eof:false,close:function(){},readBytes:function(k){var r=[],i;for(i=0;i<k&&at<s.length;i++,at++){var c=s.charCodeAt(at);r.push(c>127?c-256:c)}return r}})}}};
 var dir={name:"usb1",fullPath:"usb1",isDirectory:true,listFiles:function(ok){ok(Object.keys(D).map(file))}};
 window.tizen={filesystem:{listStorages:function(ok){ok([{label:"usb1",type:"EXTERNAL",state:"MOUNTED"}])},resolve:function(p,ok,no){if(p==="usb1")ok(dir);else if(p.indexOf("usb1/")===0)ok(file(p.slice(5)));else no(new Error("none"))}}}})();`;
@@ -29,6 +29,16 @@ async function round(name, pass) {
   out[`${name}: окно`] = await L.ev(`document.querySelector('[data-focus="bkl-ok"]').closest("[data-modal]").innerText.replace(/\\s+/g," ")`); out[`${name}: фокус на Готово`] = (await L.focus()).startsWith("bkl-ok");
   await L.key("Enter", 800); out[`${name}: окно закрыто`] = await L.ev(`!document.querySelector('[data-focus="bkl-ok"]')&&localStorage.getItem("skmate.restoreLeft")===null`); await sleep(4000);
 }
+const word = async (p) => { await until(`document.querySelector('input[type="password"]')`, "поле"); await sleep(600); await L.send("Input.insertText", { text: p }); await sleep(300); await L.key("Enter", 1500); };
+// Первый запуск: мастер, Восстановить из копии.
+async function wizard(name, pass) {
+  await L.ev(`(function(){localStorage.clear();localStorage.setItem("skmate.playlists.v1",'{"list":[],"activeId":null}');localStorage.setItem("skmate.termsAccepted","99");localStorage.setItem("skmate.tgWelcome",String(Date.now()));setTimeout(function(){location.reload()},50);return 0})()`); await sleep(5000);
+  const card = `document.querySelector('[data-focus="sw-card-restore"]')`;
+  for (let i = 0; i < 12 && !(await L.ev(`!!${card}`)); i++) { await L.ev(`(function(){var e=document.querySelector('[data-focus^="sw-design-"]')||document.querySelector('[data-focus="sw-next"]');if(e)e.click();return 0})()`); await sleep(900); }
+  await press(card, "карточка Восстановить"); await press(by("usb1") + "||" + `document.querySelector('[data-focus="fx-0"]')`, "флешка"); await press(by(name), name);
+  if (pass) { await word("не тот"); await L.shot(`${tag}-master-parol.jpg`); await word(pass); }
+  await until(`JSON.parse(localStorage.getItem("skmate.playlists.v1")).list.length===1`, "плейлист после мастера"); await sleep(5000);
+}
 try {
   await until("document.readyState==='complete'", "страница"); await round("owntv-backup.own");
   const pl = await store("skmate.playlists.v1"), id = pl.list[pl.list.length - 1].id; out["плейлистов"] = pl.list.length; out["логин без пароля пропущен"] = !pl.list.some((p) => p.name === "Логин");
@@ -37,6 +47,12 @@ try {
   await sleep(8000); out["избранное после открытия"] = await store("skmate.favorites.v1"); await L.shot(`${tag}-posle.jpg`);
   await L.ev(`(function(){var s=JSON.parse(localStorage.getItem("skmate.settings.v1"));s.theme="dark";localStorage.setItem("skmate.settings.v1",JSON.stringify(s));setTimeout(function(){location.reload()},50);return 0})()`); await sleep(6000);
   await round("parol.own", PASS); out["с паролем прочитан"] = true;
-  const f = out["избранное после открытия"]; out["итог"] = out["owntv-backup.own виден, лишнего нет"] && out["тема"] === "light" && out["логин без пароля пропущен"] && f.length === 2 && f.every((k) => k.startsWith("f3|")) && Object.keys(out).every((k) => !/фокус|закрыто/.test(k) || out[k]) && /Логин/.test(out["owntv-backup.own: окно"]);
+  await wizard("parol.own", PASS); await until(`document.querySelector('[data-focus="bkl-ok"]')`, "окно после мастера", 30000); out["мастер: пароль"] = true;
+  await wizard("pin.own"); await until(`document.querySelector(".pin-input")`, "просьба задать PIN"); await L.shot(`${tag}-pin.jpg`);
+  out["PIN: экран"] = await L.ev(`document.body.innerText.replace(/\\s+/g," ").slice(0,200)`); out["PIN: до него ничего не видно"] = !(await L.ev(`!!document.querySelector('[data-focus^="ch-"]')`));
+  await word("1234"); await word("9999"); out["PIN: другой повтор не принят"] = await L.ev(`!!document.querySelector(".pin-input")`); await word("1234");
+  await until(`document.querySelector('[data-focus="bkl-ok"]')`, "окно после PIN", 30000); const b = (await store("skmate.profiles.v1")).profiles[0]; out["PIN: сохранён"] = !!b.pinHash && !b.pinLost;
+  out["PIN: в окне его уже нет"] = !(await L.ev(`document.querySelector('[data-focus="bkl-ok"]').closest("[data-modal]").innerText.indexOf("PIN")>=0`));
+  const f = out["избранное после открытия"]; out["итог"] = out["owntv-backup.own виден, лишнего нет"] && out["тема"] === "light" && out["логин без пароля пропущен"] && f.length === 2 && f.every((k) => k.startsWith("f3|")) && Object.keys(out).every((k) => !/фокус|закрыто|мастер|PIN/.test(k) || out[k]) && /Логин/.test(out["owntv-backup.own: окно"]);
 } catch (e) { out["сбой"] = String(e.message); }
 out["ошибки"] = L.errors.slice(0, 5); await L.close(); console.log("==СВОД", JSON.stringify(out, null, 1)); process.exit(out["итог"] ? 0 : 1);

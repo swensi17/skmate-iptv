@@ -1,0 +1,6 @@
+import { lab, sleep } from "./lab.mjs";
+const [dist, tag] = process.argv.slice(2);
+const early = `window.__e=[];window.addEventListener("error",function(e){window.__e.push("ошибка: "+(e.message||(e.target&&(e.target.src||e.target.href))||"?")+" "+(e.filename||"")+":"+(e.lineno||""))},true);window.addEventListener("unhandledrejection",function(e){window.__e.push("отказ: "+String(e.reason))});var ce=console.error;console.error=function(){window.__e.push("console: "+[].slice.call(arguments).join(" ").slice(0,300));return ce.apply(console,arguments)};`;
+const L = await lab({ dist, N: 2000, G: 500, port: 8962, early, boot: 0, ...(process.env.UA ? { ua: process.env.UA } : {}) });
+for (const s of [5, 15, 40]) { await sleep(s === 5 ? 5000 : s === 15 ? 10000 : 25000); try { console.log("==СВОД", tag, s + " с", await L.ev(`JSON.stringify({движок:navigator.userAgent.slice(-60),каналов:document.querySelectorAll('[data-focus^="ch-"]').length,текст:document.body.innerText.replace(/\\s+/g," ").slice(0,300),сеяно:!!localStorage.getItem("skmate.playlists.v1"),e:window.__e})`), JSON.stringify(L.errors.slice(0, 3)).slice(0, 900)); } catch (e) { console.log("==СВОД", tag, s, "сбой", e.message); } }
+await L.shot(`${tag}.jpg`).catch(() => 0); await L.close(); process.exit(0);
