@@ -1,23 +1,44 @@
 name: Web (webOS / Tizen)
 on: { push: { branches: [ proverka-33-ploskiy ] } }
 jobs:
-  vid:
+  gid:
+    strategy: { fail-fast: false, matrix: { m: [ prof, novyi-5000, novyi-20000, staryi-53, staryi-47, postery ] } }
     runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env: { M: "${{ matrix.m }}" }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
-      - run: |
-          cd web && curl -sf -o v1.json https://skmate.uz/zal/kino/v1.json && echo '{"v":"1"}' > version && cp v1.json ../v1.vid.json
-          P=$(node -e 'const d=JSON.parse(require("fs").readFileSync("v1.json"));console.log(d.films.find(x=>x.id===d.top[0]).b)'); curl -sf -o /tmp/k.jpg https://image.tmdb.org/t/p/w1280$P
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra >/dev/null
-          ffmpeg -loglevel error -loop 1 -i /tmp/k.jpg -f lavfi -i sine=frequency=200 -t 60 -r 25 -vf scale=1280:720 -c:v libx264 -preset ultrafast -g 25 -pix_fmt yuv420p -c:a aac -movflags +faststart clip.mp4
-      - run: cd web && npm ci && npm run typecheck && npm test && npm run build:old && npm run build && mv apps/tv/dist /tmp/posle
-      - run: |
-          cd web && cp ../v1.vid.json v1.json && export REAL=1 CLIP=$PWD/clip.mp4; curl -sf -o known.json https://skmate.uz/zal/kino/known.json
-          node -e 'const f=require("fs"),d=JSON.parse(f.readFileSync("v1.json"));d.films.forEach((x)=>{if(x.l){delete x.rt;delete x.rp;x.l=["yt:YihPA42fdQ8"]}});f.writeFileSync("v1.json",JSON.stringify(d))'
-          node proba/yazyk.mjs /tmp/posle posle 8952
+      - name: сборки
+        run: |
+          mkdir -p /tmp/s; cp web/proba/* /tmp/s/; cd web; npm ci > /dev/null
+          (ffmpeg -version || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }) > /dev/null 2>&1
+          ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libx264 -preset ultrafast -g 50 -pix_fmt yuv420p -c:a aac -movflags +faststart /tmp/s/clip.mp4
+          b() { npm run $1 > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }; }
+          case $M in
+            prof) cd apps/tv; npx vite build --minify false --outDir /tmp/s/d-prof > /tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; };;
+            postery) b build; cp -r apps/tv/dist /tmp/s/d-posle;;
+            *) S=build; D=dist; [ $M = staryi-47 ] && S=build:old && D=dist-old; b $S; cp -r apps/tv/$D /tmp/s/d-posle; git checkout -q -f v2.9.32; b $S; cp -r apps/tv/$D /tmp/s/d-do;;
+          esac; ls /tmp/s
+      - name: старый движок
+        if: startsWith(matrix.m, 'staryi')
+        run: |
+          cd /tmp/s; n=${M##*-}; v=1.4.15; [ $n = 47 ] && v=0.36.12; mkdir elapp el-$n dom; cp elapp_main.js elapp/main.js; cp elapp_package.json elapp/package.json
+          curl -sfLo e.zip https://github.com/electron/electron/releases/download/v$v/electron-v$v-linux-x64.zip; unzip -q e.zip -d el-$n
+          printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx libnotify4 fonts-dejavu-core ca-certificates\n' > Dockerfile
+          docker build -q -t staryi - < Dockerfile
+          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*|about:blank) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi$CRV --network host --user %s:%s -e HOME=/tmp/s/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/s/el-$CRV/electron --disable-gpu "${a[@]}" /tmp/s/elapp > /tmp/s/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh
+      - name: замер
+        run: |
+          cd /tmp/s; export CLIP=/tmp/s/clip.mp4
+          case $M in
+            prof) PROF=1 timeout 1500 node gid.mjs d-prof prof5000 5000 1 < /dev/null || true; PROF=1 timeout 2400 node gid.mjs d-prof prof20000 20000 1 < /dev/null || true;;
+            postery) curl -sf -o v1.json https://skmate.uz/zal/kino/v1.json; curl -sf -o known.json https://skmate.uz/zal/kino/known.json; echo '{"v":"1"}' > version; REAL=1 timeout 900 node derzhat.mjs d-posle derzhat 8953 < /dev/null || true;;
+            novyi-*) n=${M##*-}; for x in do posle; do timeout 5000 node gid.mjs d-$x $x-new-$n $n 3 < /dev/null || true; done;;
+            staryi-*) v=${M##*-}; export CRV=$v DPORT=93$v PART=el-$v/ CHROME=/tmp/s/staryi.sh; for n in 5000 20000; do for x in do posle; do timeout 2800 node gid.mjs d-$x $x-$v-$n $n 2 < /dev/null || tail -5 cr-$v.log; pkill -f medl.py || true; docker rm -f staryi$v > /dev/null 2>&1 || true; sleep 2; done; done;;
+          esac
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: vid, path: "web/*.jpg" }
+        with: { name: "gid-${{ matrix.m }}", path: "/tmp/s/*.jpg\n/tmp/s/z-*.json\n/tmp/s/p-*.json\n/tmp/s/cr-*.log" }
