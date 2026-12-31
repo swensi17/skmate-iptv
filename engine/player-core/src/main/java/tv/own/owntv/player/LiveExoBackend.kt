@@ -3,6 +3,8 @@ package tv.own.owntv.player
 import android.content.Context
 import android.media.MediaFormat
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.Surface
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -229,6 +231,7 @@ internal class LiveExoBackend(
         /** Straight from the air, not something kept: a jump of its clock is smoothed out ([SteadyClock]). */
         fromAir: Boolean = false,
     ) {
+        main.removeCallbacks(anew)
         this.url = url
         this.startAtMs = startAtMs
         archive = startAtMs == 0L
@@ -283,12 +286,25 @@ internal class LiveExoBackend(
         p.playWhenReady = true
     }
 
-    /** The stream once more from where it is now, in the player and on the decoders there are; its last picture stays up. */
+    /**
+     * The stream once more from where it is now, in the same player; its last picture stays up. The connection is
+     * closed first and the new one waits [READ_ANEW_AFTER_MS]: many providers allow one, and refuse the second.
+     */
     fun readAnew() {
         val p = player ?: return
-        val plays = p.playWhenReady
-        prepare(p, if (triedHls) MimeTypes.APPLICATION_M3U8 else mime)
-        p.playWhenReady = plays
+        p.stop()
+        calls.cancel()
+        main.removeCallbacks(anew)
+        main.postDelayed(anew, READ_ANEW_AFTER_MS)
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val anew = Runnable {
+        player?.let { p ->
+            val plays = p.playWhenReady
+            prepare(p, if (triedHls) MimeTypes.APPLICATION_M3U8 else mime)
+            p.playWhenReady = plays
+        }
     }
 
     private fun mediaSource(url: String, mimeHint: String?): MediaSource {
@@ -413,6 +429,7 @@ internal class LiveExoBackend(
     }
 
     fun stop() {
+        main.removeCallbacks(anew)
         url = null
         player?.run { stop(); clearMediaItems() }
         calls.cancel()
@@ -420,6 +437,7 @@ internal class LiveExoBackend(
 
     /** Gives up the player, its decoders and its connections; the surface is free when this returns. */
     fun release() {
+        main.removeCallbacks(anew)
         url = null
         player?.run { removeListener(events); removeAnalyticsListener(analytics); release() }
         calls.cancel()
@@ -487,6 +505,8 @@ internal class LiveExoBackend(
          */
         const val TS_FLAGS = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES
         val IO_ERRORS = 2000..2999
+        /** After this the server has the old connection counted out; a channel opened again waits as long. */
+        const val READ_ANEW_AFTER_MS = 1_000L
         const val DEFAULT_BUFFER_MS = 1_000
         const val MIN_START_MS = 500
         const val MAX_START_MS = 10_000
