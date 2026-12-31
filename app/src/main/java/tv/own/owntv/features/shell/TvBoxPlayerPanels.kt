@@ -388,7 +388,9 @@ private val DockAnimMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smooth
  */
 @Composable
 private fun Modifier.slideInFromLeft(key: Any, over: Dp? = null): Modifier {
-    val time = tv.own.owntv.ui.theme.MotionPrefs.layerMs(PANEL_SLIDE_MS)
+    // The categories, wide and full of rows, are there at once with the light look, as on the channels screen.
+    val motion = tv.own.owntv.ui.theme.MotionPrefs
+    val time = if (over != null) motion.dur(PANEL_SLIDE_MS) else motion.layerMs(PANEL_SLIDE_MS)
     val isFading = tv.own.owntv.ui.theme.MotionPrefs.active
     val shift = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(if (time > 0) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(shift) {
