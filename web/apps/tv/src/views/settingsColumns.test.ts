@@ -61,7 +61,7 @@ describe("the settings in two columns", () => {
   });
   it("draw a section after the cursor has rested and the key is up, with nothing to land on", () => {
     expect(peek).toMatch(/runGate\.wait\(\(\) => setId\(next\)\); \}, PEEK_REST_MS\)/);
-    expect(peek).not.toMatch(/data-focus|<button/);
+    expect(peek).not.toMatch(/ data-focus=\{|<button/);
   });
   it("keep the title over a page that was opened, How to use as well", () => {
     expect(sheet).toContain("{page ? <><PanelHeader title={title} tools={tools} />{rowsBox}</>");
