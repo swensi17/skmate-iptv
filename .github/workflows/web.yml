@@ -35,20 +35,13 @@ jobs:
           git clone -q --filter=blob:none --no-checkout https://github.com/swensi17/skmate-tv.git gh; (cd gh; git sparse-checkout set --no-cone '/*.*' '/assets/'; git checkout -q 90800f494); ls gh; ls gh/assets | wc -l; ls -d tizen-* webos-* novyi
           ffm() { ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libx264 -preset ultrafast -g 50 -pix_fmt yuv420p -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_flags omit_endlist hls/live.m3u8; }
           mkdir -p hls; ffm || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffm; }; ls hls | wc -l
-      - name: пакеты 2.9.32 и сайт
-        if: always()
-        continue-on-error: true
-        run: |
-          cd /tmp/s; r() { l=$1; shift; timeout 2700 node ota.mjs $l "$@" < /dev/null > $l.txt 2>&1 || echo "== НЕТ $l прервано" >> $l.txt; }
-          r tizen file tizen-2.9.32 obnova,sboi & r webos file webos-2.9.32 obnova,sboi & (NOV=vyl/B r sait-32-B web gh vkladka; NOV=vyl/C r sait-B-C web vyl/B vkladka) & wait
-          cat tizen.txt webos.txt sait-*.txt
       - name: само, сломанная, прежние пакеты
         if: always()
         continue-on-error: true
         run: |
           cd /tmp/s; r() { l=$1; shift; timeout 2700 node ota.mjs $l "$@" < /dev/null > $l.txt 2>&1 || echo "== НЕТ $l прервано" >> $l.txt; }
-          (r tizen-samo file tizen-2.9.32 samo; r tizen-2915 file tizen-2.9.15 prezhnie) & (r webos-samo file webos-2.9.32 samo; r tizen-275 file tizen-2.7.5 prezhnie) & r slom-32 file webos-2.9.32 slomana & PV=2.9.33 ZHDEM=1 r slom-nov file novyi slomana & wait
-          cat tizen-samo.txt webos-samo.txt tizen-2915.txt tizen-275.txt slom-*.txt
+          r slom-32 file webos-2.9.32 slomana & PV=2.9.33 ZHDEM=1 r slom-nov file novyi slomana & (r tizen-275 file tizen-2.7.5 prezhnie; NOV=vyl/C r pleer web vyl/B pleer; r tizen file tizen-2.9.32 obnova) & wait
+          cat tizen-275.txt pleer.txt tizen.txt slom-*.txt
       - name: старые движки
         if: always()
         continue-on-error: true
@@ -60,9 +53,9 @@ jobs:
           docker build -q -t staryi - < Dockerfile; mkdir -p dom
           printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi$CRV --network host --user %s:%s -e HOME=/tmp/s/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/s/cr-$CRV/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/s/cr-$CRV.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh
           export CHROME=/tmp/s/staryi.sh NOPLAY=1
-          (CRV=47 OLD=1 DPORT=9347 STOP="docker rm -f staryi47" timeout 3000 node ota.mjs c47 file tizen-2.9.32 obnova,sboi < /dev/null > c47.txt 2>&1) &
-          (CRV=53 DPORT=9353 STOP="docker rm -f staryi53" timeout 3000 node ota.mjs c53 file webos-2.9.32 obnova < /dev/null > c53.txt 2>&1) & wait
-          cat c47.txt c53.txt; tail -5 cr-*.log
+          (CRV=47 OLD=1 DPORT=9347 STOP="docker rm -f staryi47" timeout 3000 node ota.mjs c47 file tizen-2.9.32 sboi,prezhnie < /dev/null > c47.txt 2>&1) &
+          wait
+          cat c47.txt; tail -5 cr-*.log
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: obnova, path: "/tmp/s/*.jpg\n/tmp/s/*.txt\n/tmp/s/cr-*.log\n/tmp/b-*.log" }

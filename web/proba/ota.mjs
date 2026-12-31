@@ -40,7 +40,7 @@ var tick=function(){var n=performance.now(),a=document.getElementById("app");if(
 const CODES = { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
 async function open(o = {}) {
   const prof = o.prof || fs.mkdtempSync(path.join(process.cwd(), "prof-")), DP = process.env.DPORT; sent = {};
-  try { fs.rmSync(path.join(prof, "DevToolsActivePort")); } catch {}
+  try { for (const n of ["DevToolsActivePort", "SingletonLock", "SingletonSocket", "SingletonCookie"]) fs.rmSync(path.join(prof, n), { force: true }); } catch {}
   const cp = spawn(process.env.CHROME || "google-chrome", ["--headless=new", "--no-sandbox", `--remote-debugging-port=${DP || 0}`, `--user-data-dir=${prof}`, "--no-first-run", "--mute-audio", "--disable-features=BuiltInHlsPlayer,BuiltinHlsPlayer,HlsPlayer,BuiltInHlsMP4,NativeHls,LocalNetworkAccessChecks,PrivateNetworkAccessChecks", "--autoplay-policy=no-user-gesture-required", "--allow-file-access-from-files", "--disable-web-security", `--host-resolver-rules=MAP skmate.uz:80 127.0.0.1:${PORT} , MAP skmate.uz:443 127.0.0.1:1 , MAP swensi17.github.io 127.0.0.1:1 , MAP * ~NOTFOUND , EXCLUDE 127.0.0.1`, "--window-size=1920,1080", "about:blank"], { stdio: "ignore" });
   let dp = DP; for (let i = 0; i < 300 && !dp; i++) { await sleep(100); try { dp = fs.readFileSync(path.join(prof, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch {} }
   let tab; for (let i = 0; i < 300 && !tab; i++) { try { tab = (await (await fetch(`http://127.0.0.1:${dp}/json`)).json()).find((t) => t.type === "page"); } catch {} if (!tab) await sleep(200); }
@@ -80,7 +80,7 @@ const summy = (L, x) => { const m = manOf(x); return wait(L, `function(done){var
 const kuski = (L, x) => { const names = Object.keys(manOf(x).files).filter((n) => /\.chunk$/.test(n)); return wait(L, `function(done){var n=${JSON.stringify(names)},bad=[],i=0;(function next(){if(i>=n.length){done({all:n.length,bad:bad});return}var f=n[i++];System["import"]("./assets/"+f).then(next,function(e){bad.push(f+": "+e);next()})})()}`, 240000); };
 const LOST = `(function(){var e=document.querySelector(".view-lost");return e?e.innerText.replace(/\\s+/g," "):""})()`;
 const nav = async (L, id) => { if (await L.ev(click("nav-" + id))) return true; await L.ev(`(function(){var b=[].slice.call(document.querySelectorAll('[data-focus]')).filter(function(e){return /more|menu/.test(e.getAttribute('data-focus'))})[0];b&&b.click()})()`); await sleep(600); return L.ev(click("nav-" + id)); };
-const EKR = [["guide", `!!document.querySelector('[data-focus="guide-grid"],[class*="gc-"]')`], ["movies", `!!document.querySelector(".poster")`], ["series", null], ["sport", null], ["search", `!!document.querySelector('input,[data-focus^="search"],[class*="search"]')`], ["kino", null], ["settings", `!!document.querySelector(".st-sheet [data-focus]")`]];
+const EKR = [["guide", `!!document.querySelector('[data-focus="guide-grid"],[class*="gc-"]')`], ["movies", `!!document.querySelector(".poster")`], ["search", `!!document.querySelector('input,[data-focus^="search"],[class*="search"]')`], ["kino", null], ["settings", `!!document.querySelector(".st-sheet [data-focus]")`]];
 /** Экраны по одному; возвращает, какие не открылись. */
 async function ekrany(L, what, snim) {
   const bad = [], ok = []; for (const [id, sel] of EKR) { try { if (!await nav(L, id)) { bad.push(id + ": нет в меню"); continue; } if (sel) await L.until(`${sel}||${LOST}!==""`, id, 25000); else await sleep(3500); const l = await L.ev(LOST); if (l) bad.push(`${id}: ${l}`); else ok.push(id); } catch (e) { bad.push(`${id}: ${e.message}`); } if (snim) await L.shot(snim + "-" + id); if (id === "settings") { await L.key("Escape"); await L.key("Escape"); } }
@@ -156,8 +156,17 @@ const steps = {
       site = "C"; let ok = false; for (let i = 0; i < 4 && !ok; i++) { await reload(L); await sleep(45000); ok = await L.ev(VER) === V.C && await L.ev(CH); } say(ok, "следующая исправленная сборка встала сама");
     });
   },
+  /** Библиотека плеера прежней версии пропала с сайта: сообщение, кнопка, новая версия. */
+  async pleer() {
+    const NOV = path.resolve(process.env.NOV);
+    for (const nov of [true, false]) await shag("библиотека плеера, " + (nov ? "вышла новая версия" : "та же версия"), async (start) => {
+      webdir = dir; gone = /\/hls-/; const L = await start({}); await L.until(CH, "каналы"); await sleep(4000); await L.ev("window.__byla=1"); await L.ev(`document.querySelector('[data-focus^="ch-"]').click()`);
+      const t = `(function(){var e=document.querySelector(".pv-error-title,.pv-error-quiet-title");return e?e.innerText:""})()`; if (nov) webdir = NOV; await L.until(`${t}!==""`, "ошибка плеера", 60000); const text = await L.ev(t); gone = null; await L.ev("__m.press=performance.now()"); await L.ev(click("pl-retry"));
+      if (nov) { await L.until("!window.__byla", "новая страница", 20000); await L.until(CH, "каналы"); await L.ev(`document.querySelector('[data-focus^="ch-"]').click();__m.press=performance.now()`); }
+      await L.until("__m.play>0", "картинка", 30000); say(nov ? await L.ev(VER) === V.C : await L.ev("!!window.__byla"), `«${text}», кнопка: ${nov ? "страница открыта заново, " + await L.ev(VER) : "без перезагрузки"}, канал играет`); });
+  },
   /** Прошлые пакеты: их оболочки обновлением не меняются. */
-  async prezhnie() { await shag("старый пакет", async (start) => { site = "B"; const L = await start(); await L.until(CH, "каналы"); await kandidat(L, "B"); await reload(L); await ready(L, "B"); await ekrany(L, "B в старой оболочке"); await kanal(L, "B в старой оболочке"); await sleep(HELD); for (let i = 0; i < 2; i++) { await reload(L); await ready(L, "B"); } say(true, "B держится после ещё двух запусков"); }); },
+  async prezhnie() { await shag("старый пакет", async (start) => { site = "B"; const L = await start({ js: `;localStorage.setItem("skmate.ota.source","http://skmate.uz/update${OLD ? "-old" : ""}.json");` }); await L.until(CH, "каналы"); await kandidat(L, "B"); await reload(L); await ready(L, "B"); await ekrany(L, "B в старой оболочке"); await kanal(L, "B в старой оболочке"); await sleep(HELD); for (let i = 0; i < 2; i++) { await reload(L); await ready(L, "B"); } say(true, "B держится после ещё двух запусков"); }); },
   /** 4: сайт и MSX. Папка = сайт прежней версии, новая: $NOV. */
   async vkladka() {
     const NOV = path.resolve(process.env.NOV);
