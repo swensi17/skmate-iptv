@@ -68,8 +68,8 @@ private val PageColumn = PAGE_COLUMN.mpx
 internal fun fitsTwoColumns(screenW: Dp): Boolean = screenW - BesideStart - BesideEnd >= LeastBeside
 
 /**
- * Two columns are drawn: they fit, and the look is the full one. On two small cores the rows on the right made every
- * step down the list cost three times as much, so the light look keeps the list alone.
+ * Two columns are drawn: they fit, and the look is the full one. On two small cores the rows on the right make a step
+ * down the list about a quarter dearer, so the light look keeps the list alone.
  */
 internal fun showsTwoColumns(screenW: Dp): Boolean = !DevicePerf.lite && fitsTwoColumns(screenW)
 
