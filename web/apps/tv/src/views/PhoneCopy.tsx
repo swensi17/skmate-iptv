@@ -58,7 +58,7 @@ export function PhoneCopy({ way, onClose }: { way: "save" | "load"; onClose: () 
     );
   }
   return (
-    <StepWindow title={t(way === "save" ? "bkPhoneSave" : "bkPhoneLoad")} onClose={onClose}
+    <StepWindow title={t(way === "save" ? "bkPhoneSave" : "bkPhoneLoad")} {...(way === "save" ? { body: t("bkPasswords") } : {})} onClose={onClose}
       buttons={<>{fault ? <Button small id="ts-retry" text={t("playerRetry")} onClick={() => setRound((n) => n + 1)} /> : null}<Button small id="ts-done" text={t("done")} onClick={onClose} /></>}>
       {fault ? <Note text={fault} error /> : code ? <CodeCard key={code.link} big qr={code.link} code="" until={code.until} hint={t(way === "save" ? "bkPhoneSaveHint" : "bkPhoneLoadHint")} /> : <CodeCard big loading bare code="" hint={t("phoneGetting")} />}
       {note ? <Note {...note} /> : null}

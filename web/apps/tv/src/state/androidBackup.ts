@@ -2,6 +2,7 @@ import { fileInZip } from "@skmate/epg";
 import { type Backup, buildBackup, parseBackup, restoreBackup } from "./backup";
 import { androidFavorite } from "./favorites";
 import { gcmOpen } from "./gcm";
+import { filmMarkOf } from "./filmMarks";
 import { forgetPlace } from "./place";
 import { nameFromUrl, normalizeUrl, type PlaylistEntry, stalkerSource, xtreamUrl } from "./playlists";
 import type { Profile, ProfileBook } from "./scope";
@@ -11,7 +12,7 @@ import { fromAndroidSettings } from "./androidSettings";
  * The Android app's backup, owntv-backup.own (#6655): a ZIP with backup.json in it, or, saved with a password, the mark
  * OWNTV…, the length of a header, the header (how the key is made) and the ZIP sealed whole (BackupContainer.kt).
  *
- * What comes over: profiles, playlists by link and Xtream logins, guides, the favourite channels and the settings both
+ * What comes over: profiles, playlists by link and Xtream logins, guides, the favourite channels, an Xtream login's favourite films and shows, and the settings both
  * apps have. The rest is passed over. A copy without a password holds no passwords (the Android app leaves them out),
  * so an Xtream login in it cannot be used. Nothing here is taken away: what the copy holds is put to what is here.
  */
@@ -157,6 +158,11 @@ function read<T>(items: Record<string, string>, key: string, none: T): T {
   try { return (JSON.parse(items[key] ?? "null") as T | null) ?? none; } catch { return none; }
 }
 
+/** The server and login of an Xtream guide (xmltv.php) or playlist (get.php), to tell whose guide it is; null for any other address. */
+function loginAt(url: string, page: RegExp): string | null {
+  try { const u = new URL(url.trim()), user = u.searchParams.get("username"); return page.test(u.pathname) && user ? `${u.host.toLowerCase()} ${user.trim()}` : null; } catch { return null; }
+}
+
 /** [o] put to [now], what this app keeps; [left]: the playlists that cannot be used here. */
 async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unknown) => Promise<string | null>): Promise<{ copy: Backup; left: Left }> {
   const items = { ...now };
@@ -243,10 +249,27 @@ async function fromAndroid(o: Json, now: Record<string, string>, open: (v: unkno
     items[key] = JSON.stringify(next);
   }
 
+  // Favourite films and shows of an Xtream login: the provider's own numbers, the same in both apps (parseXtreamMovies).
+  // Those of a playlist by link go by a number made here from the whole list, which is not read yet: passed over.
+  const xtream = sources.filter((s) => s.type === "XTREAM").map((s) => String(s.id)), films: Record<string, string[]> = {};
+  for (const e of list(o.userData).filter((x) => x.kind === "fav" && (x.t === "MOVIE" || x.t === "SERIES")).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))) {
+    const playlist = here[`${String(e.p)}|${String(e.src)}`], rid = str(e.rid);
+    if (playlist && xtream.indexOf(String(e.src)) >= 0 && /^\d+$/.test(rid)) (films[String(e.p)] ??= []).push(filmMarkOf(playlist, e.t === "MOVIE" ? "movie" : "series", rid));
+  }
+  for (const pid of Object.keys(films)) {
+    const key = of("skmate.vodFavorites.v1", who[pid] as string), old = read<string[]>(items, key, []), next = Array.isArray(old) ? old.slice() : [];
+    for (const k of films[pid] as string[]) if (next.indexOf(k) < 0) next.push(k);
+    items[key] = JSON.stringify(next);
+  }
+
   // Guides: the viewer's own and those set to a playlist.
   let guides: Json[] = [];
   try { guides = list(JSON.parse(str(o.epgSources) || "[]")); } catch { /* none */ }
   for (const s of sources) if (urls[String(s.id)] && str(s.epgUrl)) guides.push({ url: s.epgUrl, name: "" });
+  // The guide of an Xtream login is made from the login itself (xtreamGuide). Up to 2.9.33 the Android app put it here with
+  // the password in it, also in a copy that says it holds none: it is not kept a second time.
+  const logins = sources.map((s) => loginAt((s.type === "XTREAM" ? xtreamUrl(str(s.url), str(s.username), "-") : str(s.url)) ?? "", /\/get\.php$/i));
+  guides = guides.filter((g) => { const of = loginAt(str(g.url), /\/xmltv\.php$/i); return of === null || logins.indexOf(of) < 0; });
   const feeds = guides.map((g) => ({ url: /^https?:/i.test(str(g.url).trim()) ? normalizeUrl(str(g.url)) : null, name: str(g.name).trim() }))
     .filter((g): g is { url: string; name: string } => g.url !== null);
   fromAndroidSettings(items, obj(o.settings), feeds.map((g) => ({ id: `own:${g.url}`, name: g.name || nameFromUrl(g.url), url: g.url })));

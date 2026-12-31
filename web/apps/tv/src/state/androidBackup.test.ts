@@ -1,3 +1,4 @@
+import { xtreamGuide } from "./playlists";
 import { readFileSync } from "node:fs";
 import { createCipheriv, pbkdf2Sync, webcrypto } from "node:crypto";
 import { strToU8, zipSync } from "fflate";
@@ -192,6 +193,31 @@ describe("a backup of the Android app", () => {
       expect(code, f).toMatch(/type="password"/);
       expect(code, f).toContain("unableWhy()");
     }
+  });
+  it("does not keep the guide of an Xtream login beside it, with the password an older Android app left in the copy", async () => {
+    const guide = (url: string, id: number) => ({ id, name: `Г${id}`, url });
+    const copy = (password: string | null) => own(zip({
+      version: 25, profiles: [{ id: 1, name: "Дом" }], links: [{ profileId: 1, sourceId: 1 }, { profileId: 1, sourceId: 2 }],
+      sources: [{ id: 1, type: "XTREAM", name: "X", url: "http://panel.example:8080/c/", username: "ulogin", password }, { id: 2, type: "M3U", name: "M", url: "http://list.example/get.php?username=u2&password=p2&type=m3u" }],
+      epgSources: JSON.stringify([guide("http://panel.example:8080/c/xmltv.php?username=ulogin&password=psecret", -1), guide("http://list.example/xmltv.php?username=u2&password=p2", -2),
+        guide("http://panel.example:8080/xmltv.php?username=other&password=p3", -3), guide("https://guide.example/all.xml", -4), { id: -5, name: "X", url: "", sourceId: 1 }]),
+    }));
+    const bare = (await good(copy(null))).copy;
+    expect(JSON.stringify(bare)).not.toContain("psecret");
+    expect(at(bare, "skmate.settings.v1").epgSources.map((x: { name: string }) => x.name)).toEqual(["Г-3", "Г-4"]);
+    const full = (await good(copy("psecret"))).copy, url = at(full, "skmate.playlists.v1").list[0].url;
+    expect([url, xtreamGuide(url)]).toEqual(["http://panel.example:8080/get.php?username=ulogin&password=psecret&type=m3u_plus&output=m3u8", "http://panel.example:8080/xmltv.php?username=ulogin&password=psecret"]);
+    expect(at(full, "skmate.settings.v1").epgSources).toHaveLength(2);
+  });
+  it("brings the favourite films and shows of an Xtream login by their numbers, those of a playlist by link are passed over", async () => {
+    const fav = (t: string, src: number, rid: string | null, p: number, at: number) => ({ t, src, rid, name: "Н", p, kind: "fav", at });
+    const o = { version: 25, profiles: [{ id: 1, name: "Дом" }, { id: 2, name: "Дача" }], sources: [{ id: 1, type: "M3U", name: "M", url: "http://list.example/a.m3u" }, { id: 2, type: "XTREAM", name: "X", url: "http://panel.example", username: "u", password: "p" }],
+      links: [{ profileId: 1, sourceId: 1 }, { profileId: 1, sourceId: 2 }, { profileId: 2, sourceId: 2 }],
+      userData: [fav("MOVIE", 2, "3", 1, 1), fav("SERIES", 2, "44", 1, 2), fav("MOVIE", 1, "Фильм\u0001Группа", 1, 3), fav("MOVIE", 2, null, 1, 4), fav("MOVIE", 2, "9", 2, 5), { ...fav("MOVIE", 2, "8", 1, 6), kind: "hist" }] };
+    const here = store({ "skmate.vodFavorites.v1": '["7|movie|1"]' });
+    for (let i = 0; i < 2; i++) restoreBackup((await good(own(zip(o)), here)).copy, here);
+    const b = buildBackup(here);
+    expect([at(b, "skmate.vodFavorites.v1"), at(b, "skmate.vodFavorites.v1@p1")]).toEqual([["7|movie|1", "2|series|44", "2|movie|3"], ["1|movie|9"]]);
   });
   it("lives through a copy with odd values in it", async () => {
     const o = { version: 25, profiles: [null, { id: "x" }], sources: [null, { id: 1, type: "M3U" }, { id: 2, type: "M3U", name: 5, url: "http://a.example/x.m3u" }], links: 5, userData: [null, { kind: "fav", t: "LIVE", name: "А", src: 2, p: 1 }], epgSources: "{", settings: [] };

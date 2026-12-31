@@ -51,7 +51,7 @@ describe("fetchPlaylist: an http address on the secure page", () => {
   it("stays as it is in a packaged app and on the http page", async () => {
     for (const protocol of ["file:", "http:"]) {
       g.location = { protocol };
-      const f = asked(() => new Response("#EXTM3U"));
+      const f = asked(() => new Response("#EXTM3U\n#EXTINF:-1,A\nhttp://a/1"));
       await fetchPlaylist("http://example.com/a.m3u", f.fn);
       expect(f.urls).toEqual(["http://example.com/a.m3u"]);
     }
@@ -79,16 +79,16 @@ describe("fetchPlaylist: the proxy fallback", () => {
 
   it("does not use the proxy when the direct request works", async () => {
     g.location = { protocol: "http:" };
-    const fetchFn = vi.fn(async () => new Response("#EXTM3U\n")) as unknown as typeof fetch;
+    const fetchFn = vi.fn(async () => new Response("#EXTM3U\n#EXTINF:-1,A\nhttp://a/1\n")) as unknown as typeof fetch;
     await fetchPlaylist("http://x.tv/a.m3u8", fetchFn, 5000, PROXY);
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
   it("never uses it in a packaged app, nor without an address, nor for a dead server", async () => {
     g.location = { protocol: "file:" };
-    await expect(fetchPlaylist("http://x.tv/a.m3u8", blocked(() => new Response("#EXTM3U")), 5000, PROXY)).rejects.toBeInstanceOf(PlaylistError);
+    await expect(fetchPlaylist("http://x.tv/a.m3u8", blocked(() => new Response("#EXTM3U\n#EXTINF:-1,A\nhttp://a/1")), 5000, PROXY)).rejects.toBeInstanceOf(PlaylistError);
     g.location = { protocol: "http:" };
-    await expect(fetchPlaylist("http://x.tv/a.m3u8", blocked(() => new Response("#EXTM3U")), 5000, "")).rejects.toMatchObject({ kind: "cors" });
+    await expect(fetchPlaylist("http://x.tv/a.m3u8", blocked(() => new Response("#EXTM3U\n#EXTINF:-1,A\nhttp://a/1")), 5000, "")).rejects.toMatchObject({ kind: "cors" });
     const dead = vi.fn(async () => { throw new TypeError("x"); }) as unknown as typeof fetch;
     await expect(fetchPlaylist("http://x.tv/a.m3u8", dead, 5000, PROXY)).rejects.toMatchObject({ kind: "network" });
   });

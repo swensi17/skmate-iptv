@@ -21,7 +21,7 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
   // The first piece says how the file is written (<?xml … encoding="windows-1251"?>): read as UTF-8, a Cyrillic guide in
   // another encoding had no readable name or title at all.
   let known: TextDecoder | null = null;
-  const decoder = { decode: (b?: Uint8Array, o?: { stream: boolean }): string => { if (!known) known = decoderFor(b); return known.decode(b, o); } };
+  const decoder = { decode: (b?: Uint8Array, o?: { stream: boolean }): string => { if (!known) known = decoderFor(b); return b ? known.decode(b, o) : known.decode(); } }; // Chromium 47 throws at an `undefined` given in so many words
   let gz: Gunzip | null = null;
   let pending: Promise<void> | void = undefined;
   // Pieces are handed on strictly in order, also when one push unpacks into several.

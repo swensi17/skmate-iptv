@@ -383,7 +383,7 @@ export function SettingsSheet(p: Props) {
         .map(([v, name, what]) => ({ icon: "LAYERS", title: t(name), line: t(what), end: s.design === v ? <span class="set-tick"><SIcon name="CHECK" size={24} /></span> : undefined })) };
       case "profile": return { title, rows: [...p.book.profiles.map((x) => profileFace(x, x.id === p.book.activeId)), { icon: "ADD", title: t("sa_settings_profile_add") },
         { title: t("adultHeading") }, { icon: "LOCK", title: t("adultLockTitle"), end: <Toggle on={s.adultLock} /> }] };
-      case "backup": return { title, rows: [{ icon: "FOLDER", title: t("sa_more_backup_save_here") }, { icon: "NETWORK", title: t("sa_more_backup_send_other") }, { icon: "NETWORK", title: t("sa_more_backup_restore_other") }] };
+      case "backup": return { title, rows: [{ icon: "FOLDER", title: t("sa_more_backup_save_here"), line: t("bkPasswords") }, { icon: "NETWORK", title: t("sa_more_backup_send_other") }, { icon: "NETWORK", title: t("sa_more_backup_restore_other") }] };
       case "sync": return { title, rows: [{ icon: "PHONE", title: t("sa_local_sync_mode"), line: t("sa_more_sync_mode_description"), end: <Toggle on={false} /> }, { icon: "SEARCH", title: t("sa_local_sync_connect"), line: t("sa_local_sync_connect_description") }] };
       case "help": return { title, rows: helpNames() };
       case "about": return { title, rows: [{ icon: "SEND", title: t("sa_about_social_chat") }, { icon: "SEND", title: t("sa_about_social_telegram") }, { icon: "CODE", title: t("sa_about_social_code") }] };

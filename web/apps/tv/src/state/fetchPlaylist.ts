@@ -1,7 +1,8 @@
+import { m3uStart, m3uStep } from "@skmate/core";
 import { readGuide } from "@skmate/epg";
 import { secureTwin } from "@skmate/player";
 
-export type FetchFailure = "network" | "http" | "invalid" | "timeout" | "cors";
+export type FetchFailure = "network" | "http" | "invalid" | "empty" | "timeout" | "cors";
 
 export class PlaylistError extends Error {
   constructor(readonly kind: FetchFailure, detail?: string) {
@@ -16,6 +17,12 @@ export const FETCH_TIMEOUT_MS = 20_000;
 export function looksLikeM3U(text: string): boolean {
   const head = text.replace(/^[\uFEFF\s]+/, "").slice(0, 4096);
   return head.startsWith("#EXTM3U") || head.includes("#EXTINF:");
+}
+
+/** True when at least one channel can be read from it. A provider in trouble answers with the first line of a list and nothing under it. */
+export function hasChannels(text: string): boolean {
+  const any = (part: string): boolean => { const st = m3uStart(part); while (!m3uStep(st, () => st.channels.length > 0) && st.channels.length === 0); return st.channels.length > 0; };
+  return any(text.slice(0, 65_536)) || (text.length > 65_536 && any(text));
 }
 
 /** True when the address answers at all, even if a page may not read the answer (the server sends no CORS header). */
@@ -90,7 +97,13 @@ async function readText(url: string, fetchFn: typeof fetch, silentMs: number): P
       text = await unpacked(all);
     } else text += decoder.decode();
   }
+  return checked(text);
+}
+
+/** A list with a channel in it: an error page or an empty list must never take the place of the kept one. */
+function checked(text: string): string {
   if (!looksLikeM3U(text)) throw new PlaylistError("invalid");
+  if (!hasChannels(text)) throw new PlaylistError("empty");
   return text;
 }
 
@@ -105,7 +118,7 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
   const twin = secureTwin(url);
   if (twin) {
     try { return await readText(twin, fetchFn, timeoutMs); } catch (e) {
-      if (e instanceof PlaylistError && (e.kind === "http" || e.kind === "invalid")) throw e;
+      if (e instanceof PlaylistError && (e.kind === "http" || e.kind === "invalid" || e.kind === "empty")) throw e;
       if (proxy) return viaProxy(url, proxy, fetchFn, timeoutMs, e);
       throw new PlaylistError("cors", String(e));
     }
@@ -135,9 +148,7 @@ async function viaProxy(url: string, proxy: string, fetchFn: typeof fetch, timeo
   try {
     const res = await fetchFn(`${proxy}?url=${encodeURIComponent(url)}`, ctl ? { signal: ctl.signal } : undefined);
     if (!res.ok) throw new PlaylistError(res.status === 403 || res.status === 404 ? "http" : "cors", String(res.status));
-    const text = await res.text();
-    if (!looksLikeM3U(text)) throw new PlaylistError("invalid");
-    return text;
+    return checked(await res.text());
   } catch (e) {
     if (e instanceof PlaylistError) throw e;
     throw new PlaylistError("cors", String(first));

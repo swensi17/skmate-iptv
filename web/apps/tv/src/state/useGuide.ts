@@ -430,11 +430,16 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   const missKey = `${active?.id ?? ""}|${chosen}`;
   /** Counts the downloads given up for another playlist (see the end of [sync]). */
   const [freed, setFreed] = useState(0);
-  const sync = useCallback(async (byHand = false, onlyNewer = false) => {
-    if (running.current) { asked.current = true; return; }
+  /** An update by hand that waits for the one under way. */
+  const askedAnew = useRef(false);
+  /** [anew]: the viewer asked for it, a copy on the TV's own disk does not do (guideTransport). */
+  const sync = useCallback(async (byHand = false, onlyNewer = false, anew = byHand) => {
+    if (running.current) { asked.current = true; askedAnew.current = askedAnew.current || anew; return; }
     if (!active || onAir.length === 0 || sources.length === 0) return;
     running.current = true;
     asked.current = again.current = false;
+    const fresh = anew || askedAnew.current;
+    askedAnew.current = false;
     const pid = active.id;
     /** [silent]: no server answered at all, as on a TV just switched on, whose network is not up yet. */
     const missed = (silent = false) => {
@@ -486,7 +491,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       writer.descUntil = span.until;
       if (kept.brief) { const back = reach - STORED_PAST_MS; writer.brief(back, OLD_TV ? BRIEF_BUDGET_OLD : undefined); writer.descFrom = at - back; writer.descUntil = at + BRIEF_AHEAD_MS; }
       const stamps = new Map<string, string>();
-      const read = restingOpener((url) => guardedOpener(guideOpener(settings.proxy), () => activeId.current !== pid || off(url))(url), byHand);
+      const read = restingOpener((url) => guardedOpener(guideOpener(settings.proxy, true, fresh), () => activeId.current !== pid || off(url))(url), byHand);
       const open = async (url: string) => { stamps.set(url, NO_ANSWER); const res = await read(url); if (res.ok) stamps.set(url, stampOf(res.headers)); return res; };
       const worker = await guideWorker();
       const order: Parameters<typeof syncGuidesOn>[1] = {

@@ -5,6 +5,12 @@ describe("journal", () => {
   beforeEach(() => clearJournal());
   it("cuts addresses to the host and removes secrets", () => {
     expect(clean("GET http://user:pass@iptv.example.com:8080/get.php?username=a&password=b failed")).toBe("GET http://iptv.example.com/… failed");
+    for (const s of [
+      "/__proxy?url=http%3A%2F%2Fh.tv%2Fget.php%3Fusername%3Dulogin%26password%3Dpsecret 502", "http%253A%252F%252Fh.tv%252Fget.php%253Fusername%253Dulogin%2526password%253Dpsecret",
+      'Unexpected token \',\', "{"username":"ulogin","password":"psecret"}" is not valid JSON', "{'user': 'ulogin', 'pass': 'psecret'}", 'cut short {"password":"psecr psecret',
+      "/ulogin/psecret/3005.ts failed", "http://ulogin:psecret@h.tv/x", "xmltv.php?username=ulogin&password=psecret",
+    ]) expect(clean(s)).not.toMatch(/ulogin|psecret/);
+    expect(clean("text/html at 12:30 HTTP 404 /assets/index.js")).toBe("text/html at 12:30 HTTP 404 /assets/index.js");
     expect(clean("password=hunter2 token: abcDEF")).toBe("password=… token=…");
     expect(clean("id 0123456789abcdef0123456789abcdef0123 ok")).toBe("id … ok");
     expect(clean("mac aa:bb:cc:dd:ee:ff")).toBe("mac xx:xx:xx:xx:xx:xx");
