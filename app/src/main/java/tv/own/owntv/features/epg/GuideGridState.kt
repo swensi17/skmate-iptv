@@ -90,6 +90,10 @@ internal class GuideGridState {
     var need by mutableStateOf(GuideNeed())
         private set
 
+    /** The row under the cursor in words: the grid has the focus, so a screen reader says it for the grid. */
+    var spoken by mutableStateOf("")
+        private set
+
     val stride: Int get() = measure.stride
 
     val channel: ChannelEntity? get() = rows.channels.getOrNull(focused)
@@ -210,12 +214,13 @@ internal class GuideGridState {
     /** What the running lines start anew from. */
     fun resting(): GuideRest = GuideRest(hasFocus, focused, cursor, slotOf(focused)?.cells)
 
-    /** The rows on screen in words, for a screen reader. */
-    fun speak() {
+    /** The rows on screen in words: the channel and what is on there under the cursor, or [none]. */
+    fun speak(none: String) {
         slots.forEach { slot ->
-            val on = if (slot.cursor == NO_CURSOR) null else programmeAt(slot.cells?.programmes, slot.cursor)?.title
+            val on = slot.cells?.let { programmeAt(it.programmes, cursor)?.title ?: none }
             slot.spoken = if (slot.row == NO_ROW) "" else listOfNotNull(slot.name, on).joinToString()
         }
+        spoken = slotOf(focused)?.spoken.orEmpty()
     }
 
     /** The channel under the cursor and what is on there at the cursor's time, or [now] before there is one. */

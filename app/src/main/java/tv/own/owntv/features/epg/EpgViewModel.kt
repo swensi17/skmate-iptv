@@ -494,9 +494,14 @@ class EpgViewModel(
 
     /** Record that this channel was tuned from the guide, so focus returns to its row on Back.
      *  Call this before delegating playback to liveVm, so lastTunedChannelId is set correctly. */
-    fun noteChannelTuned(channel: ChannelEntity) {
+    fun noteChannelTuned(channel: ChannelEntity, at: Long? = null) {
         lastTunedChannelId = channel.id
+        lastTunedAt = at
     }
+
+    /** The time the cursor stood at then; null for now. */
+    var lastTunedAt: Long? = null
+        private set
 
     // Two more live-start paths used to live here — a `play(channel)` that tuned a Guide channel
     // straight on mpv, and a `playCatchup(...)` that opened the archive itself. Both bypassed the

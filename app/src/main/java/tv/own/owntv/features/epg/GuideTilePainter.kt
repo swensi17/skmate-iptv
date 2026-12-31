@@ -103,7 +103,9 @@ internal class GuideTilePainter(
         val px = 1.mpx.toPx()
         // Text starts at the visible part of a tile that began before the timeline's left edge.
         if (to - from - TILE_SIDES * px > LEAST_TITLE * px) {
-            words(programme, channel, from + TILE_PAD * px, to - TILE_PAD * px, isLit)
+            // Under the cursor a title longer than what is seen of its tile runs, also where the tile goes off screen.
+            val end = if (isLit) minOf(to, size.width) else to
+            words(programme, channel, from + TILE_PAD * px, end - TILE_PAD * px, isLit)
         } else if (to - from > TILE_GAP * px) {
             dot((from + to) / 2f, isLit, isPast)
         }

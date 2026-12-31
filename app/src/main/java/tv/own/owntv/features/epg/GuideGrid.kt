@@ -31,12 +31,18 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.displayLogoUrl
@@ -83,6 +89,12 @@ internal fun GuideGrid(
             .focusable()
             // After the focus: it brings a focus part of its own, which never has the cursor.
             .scrollable(scroll, Orientation.Vertical)
+            .semantics {
+                contentDescription = state.spoken
+                liveRegion = LiveRegionMode.Polite
+                onClick { keys.press(isHeld = false) }
+                onLongClick { keys.press(isHeld = true) }
+            }
             .guidePointer(
                 onPick = { keys.onPress(it, focus, isHeld = false) },
                 onHold = { keys.onPress(it, focus, isHeld = true) },
@@ -204,8 +216,14 @@ internal class GuideKeys(private val state: GuideGridState) {
         state.move(row)
         actions.onRow()
         actions.onTime(hours.time(x))
-        val channel = state.channel ?: return
+        press(isHeld)
+    }
+
+    /** The programme under the cursor. */
+    fun press(isHeld: Boolean): Boolean {
+        val channel = state.channel ?: return false
         if (isHeld) actions.onMenu(channel, picked) else actions.onOk(channel, picked)
+        return true
     }
 }
 
@@ -226,8 +244,6 @@ internal fun GuideReading(state: GuideGridState, vm: EpgViewModel, logos: GuideL
             if (need.isHeld) {
                 delay(HOLD_OVER_MS)
                 state.rest()
-            } else {
-                state.speak()
             }
         }
     }
@@ -242,6 +258,19 @@ internal fun <T> List<T>.needed(need: GuideNeed): List<T> {
         part(first, last).asReversed() + part(last + 1, (last + READ_AHEAD).coerceAtMost(lastIndex))
     } else {
         part(first, last) + part((first - READ_AHEAD).coerceAtLeast(0), first - 1).asReversed()
+    }
+}
+
+/** Tells a screen reader where the cursor is once it rests, and not every row a held key passes. */
+@Suppress("FunctionNaming")
+@Composable
+internal fun GuideSpeech(state: GuideGridState) {
+    val none = stringResource(R.string.content_epg_no_programme)
+    LaunchedEffect(state, none) {
+        snapshotFlow { state.resting() to state.need }.collectLatest {
+            delay(SPEAK_AFTER_MS)
+            state.speak(none)
+        }
     }
 }
 
@@ -263,6 +292,7 @@ internal fun GuideRunningLines(state: GuideGridState, clock: GuideClock) {
 /** A key is taken for let go this long after its last repeat, should its release go to another window. */
 private const val HOLD_OVER_MS = 200L
 private const val READ_AT_ONCE = 4
+private const val SPEAK_AFTER_MS = 200L
 
 /** Roughly a screen's worth on a television. */
 private const val READ_AHEAD = 10

@@ -324,6 +324,12 @@ fun EpgScreen(
         val idx = (focusChannelId ?: vm.lastTunedChannelId)?.let { id -> state.channels.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: 0
         grid.move(idx)
         delay(80)
+        vm.lastTunedAt?.takeIf { !overlay && it in state.windowStart until state.windowEnd }?.let { at ->
+            showTime(at)
+            grid.setTime(at)
+            cursorAtNow = false
+            pickedDayAt = at
+        }
         focusGrid(idx)
         overlayRestored = true
         onRestored()
@@ -363,12 +369,14 @@ fun EpgScreen(
     }
 
     val channelsNow = state.channels
-    val watch: (ChannelEntity) -> Unit = { ch -> vm.noteChannelTuned(ch); onPlayChannel(ch, channelsNow) }
+    // Back from the player the cursor is on the same programme: a time the viewer chose is kept, now is found anew.
+    val noteTuned: (ChannelEntity) -> Unit = { ch -> vm.noteChannelTuned(ch, grid.cursor.takeUnless { cursorAtNow }) }
+    val watch: (ChannelEntity) -> Unit = { ch -> noteTuned(ch); onPlayChannel(ch, channelsNow) }
     val playFromStart: (ChannelEntity, EpgProgrammeEntity) -> Unit = { ch, p ->
         when (catchupPlayer) {
             SettingsRepository.CatchupPlayer.ASK -> askPlayerFor = ch to p
-            SettingsRepository.CatchupPlayer.INTERNAL -> { vm.noteChannelTuned(ch); onPlayCatchup(ch, p) }
-            SettingsRepository.CatchupPlayer.EXTERNAL -> { vm.noteChannelTuned(ch); vm.playCatchupExternal(ch, p) }
+            SettingsRepository.CatchupPlayer.INTERNAL -> { noteTuned(ch); onPlayCatchup(ch, p) }
+            SettingsRepository.CatchupPlayer.EXTERNAL -> { noteTuned(ch); vm.playCatchupExternal(ch, p) }
         }
     }
     // OK on a programme: watch — the archive for one that has been on and can be replayed, else the channel.
@@ -668,6 +676,7 @@ fun EpgScreen(
                     }
                     GuideReading(grid, vm, logos)
                     GuideRunningLines(grid, clock)
+                    GuideSpeech(grid)
                     GuideGrid(
                         state = grid, painter = painter, keys = keys, focus = gridFocus,
                         modifier = Modifier
@@ -751,8 +760,8 @@ fun EpgScreen(
     recordMenuFor?.let { (ch, p) -> GuideRecordMenu(title = p.title, actions = actionsFor(ch, p), onDismiss = { recordMenuFor = null }) }
     askPlayerFor?.let { (ch, p) ->
         GuideCatchupChooser(
-            onInternal = { vm.noteChannelTuned(ch); onPlayCatchup(ch, p) },
-            onExternal = { vm.noteChannelTuned(ch); vm.playCatchupExternal(ch, p) },
+            onInternal = { noteTuned(ch); onPlayCatchup(ch, p) },
+            onExternal = { noteTuned(ch); vm.playCatchupExternal(ch, p) },
             onDismiss = { askPlayerFor = null },
         )
     }

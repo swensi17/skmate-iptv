@@ -67,6 +67,22 @@ class GuideGridStateTest {
         assertEquals("0", grid.picked(now = 0L)?.second?.title)
     }
 
+    /** The guide is read anew every few minutes: the rows went grey and the cursor to the start. */
+    @Test
+    fun `a guide read anew under the hand changes nothing but what is new`() {
+        read = (0L..99L).toSet()
+        open()
+        grid.move(40)
+        grid.setTime(30 * MINUTE)
+        val top = grid.top
+        read = emptySet()
+        grid.askAgain()
+        show((0L until 100L).toList())
+        assertEquals(listOf(40, 30 * MINUTE, top), listOf(grid.focused, grid.cursor, grid.top))
+        assertTrue("what was there stays while it is read", shown().all { it.cells != null })
+        assertEquals("0", grid.picked(now = 0L)?.second?.title)
+    }
+
     @Test
     fun `a finger stops between two rows only until it lets go`() {
         open()
