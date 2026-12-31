@@ -227,6 +227,12 @@ class TimeshiftSession(
      */
     fun open(fromIndex: Long?): InputStream = Reader(fromIndex)
 
+    /** [open] for a player: an MPEG-TS stream is given with a clock that never jumps, whatever the provider's did. */
+    fun openSteady(fromIndex: Long?): InputStream {
+        val reader = Reader(fromIndex)
+        return if (container == Container.TS) SteadyTsInput(reader, reader::takeHole) else reader
+    }
+
     /**
      * Where the newest reader's stream starts on the wall clock. The player's position counts from
      * there, whichever way it (re)opened the buffer — which makes "what is on screen" exact even after an
@@ -254,6 +260,12 @@ class TimeshiftSession(
         private var init: ByteArray? = synchronized(lock) { if (container == Container.FMP4) initBytes else null }
         private var initPos = 0
         private var done = false
+        private var startedAtWallMs = 0L
+        private var lastOpened = -1L
+        private var hole: Long? = null
+
+        /** Told once: what is read now was saved so long after the first piece read, with something missing before it. */
+        fun takeHole(): Long? = hole.also { hole = null }
 
         init {
             readers.incrementAndGet()
@@ -307,6 +319,10 @@ class TimeshiftSession(
                     val stream = runCatching { FileInputStream(piece.file) }.getOrNull()
                     if (stream != null) {
                         input = stream
+                        if (lastOpened < 0) startedAtWallMs = piece.wallStartMs
+                        val isNext = !piece.gapBefore && piece.index == lastOpened + 1
+                        if (lastOpened >= 0 && !isNext) hole = piece.wallStartMs - startedAtWallMs
+                        lastOpened = piece.index
                         return stream
                     }
                     index++ // dropped between the lookup and the open
