@@ -61,6 +61,7 @@ isTv=False
 adb('logcat','-G','8M'); print(adb('root')); time.sleep(4); adb('wait-for-device')
 print(adb('install','-r','-g','a.apk',t=200)); sh('settings put system accelerometer_rotation 0'); sh('settings put secure immersive_mode_confirmations confirmed'); sh('settings put global hide_error_dialogs 1')
 VER=sys.argv[1]
+for c in ('iptables','ip6tables'): print(sh(f'{c} -I OUTPUT -p tcp --dport 443 -j REJECT; {c} -I OUTPUT -p udp --dport 443 -j REJECT; {c} -L OUTPUT -n | head -5'))
 mode('PHONE')
 for raz in range(3):
     start(25); shot('pervyi'); tap('Принять',must=False); 
@@ -75,27 +76,46 @@ def nastr(*f):
     if f: keep('files/datastore/owntv_settings.preferences_pb',b''.join(f))
 def dvizhok(m): sh(f'am force-stop {P}; rm -f /data/data/{P}/shared_prefs/live_player.xml'); (keep('shared_prefs/live_player.xml',f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"choice\">{m}</string>\n</map>\n".encode()) if m else None)
 nastr(); mode('TV'); sh('wm size 1920x1080'); sh('wm density 320'); time.sleep(4)
-def otkryt(tag,wait=14):
-    start(16); shot(tag+'-dom')
-    if any('Больше не напоминать' in t for t,_,_,_ in nodes()): key(DOWN); key(DOWN); key(OK); time.sleep(2)
-    N=nodes(); print('  дом',[s+('*' if f else '') for s,_,_,f in N][:30]); key(OK); time.sleep(wait); shot(tag+'-efir')
 K={'OK':OK,'vniz':DOWN,'vverh':UP,'vlevo':LEFT,'vpravo':RIGHT,'nazad':BACK}
-def proba(tag,klav='OK vpravo vpravo vlevo vniz vpravo vverh vverh nazad'):
-    print('  проба',tag); time.sleep(9)
-    for i,k in enumerate(klav.split()): key(K[k],.9); shot(f'{tag}-{i}{k}')
-    alive(tag); time.sleep(1); key(BACK) if klav.split()[-1]!='nazad' else None; time.sleep(1)
-    sh(f'am start -n {P}/tv.own.owntv.MainActivity')
+def spisok(N): return any('Вид телегида' in t for t,_,_,_ in N)
+def okna():
+    for _ in range(4):
+        N=nodes(); T=[t for t,_,_,_ in N]
+        if any('Больше не напоминать' in t for t in T): key(DOWN); key(DOWN); key(OK,2)
+        elif any(w in t for t in T for w in ('Доступно обновление','Обновление скачано','Сортировка каналов')): print('  лишнее окно',T[:4]); key(BACK,2)
+        else: return N
+    return N
+def vpleer(tag):
+    """Плеер на весь экран: из списка вниз до строк и OK."""
+    for i in range(5):
+        N=okna()
+        if not spisok(N): print('  в плеере',tag); return True
+        key(DOWN,.6); key(OK,9)
+    print('НЕТ плеера',tag); shot(tag+'-net-pleera'); return False
+def otkryt(tag):
+    start(16); okna(); shot(tag+'-dom')
+    if spisok(nodes()): key(OK,9)
+    vpleer(tag); time.sleep(4)
+def proba(tag,klav='OK vpravo vpravo vlevo vniz vpravo vverh',gap=.9):
+    if not vpleer(tag): return
+    time.sleep(9); print('  проба',tag)
+    for i,k in enumerate(klav.split()): key(K[k],gap); shot(f'{tag}-{i}{k}')
+    time.sleep(12); key(OK,1.2); shot(tag+'-snova'); key(BACK,1.5); shot(tag+'-nazad'); alive(tag)
 def zap(n):
-    for _ in range(n): time.sleep(7); key(UP,8)
+    for _ in range(n): vpleer('zap'); time.sleep(6); key(UP,7)
+def razom(tag,*k,zhdat=1.2):
+    """Клавиши одной командой, почти без промежутка: OK до того, как недавние прочитаны."""
+    vpleer(tag); time.sleep(8); sh('input keyevent '+' '.join(str(K[x]) for x in k)); time.sleep(zhdat); shot(tag+'-0'); key(RIGHT,.9); shot(tag+'-1vpravo'); key(RIGHT,.9); shot(tag+'-2vpravo'); key(DOWN,.9); shot(tag+'-3vniz'); time.sleep(12)
 if VER=='31-32':
     otkryt('do'); zap(3); proba('do31'); print(adb('install','-r','-g','b.apk',t=200)); print('  версия',sh(f'dumpsys package {P} | grep versionName').strip())
-print('=== недавние'); otkryt('n'); proba('n0')
-zap(1); proba('n1'); zap(2); proba('n3')
-key(OK,.5); shot('srazu-ok'); key(RIGHT,.3); key(RIGHT,.8); shot('srazu-vpravo'); key(BACK,2)
-key(UP,2.5); shot('info-sama'); key(OK,.9); shot('info-ok'); key(RIGHT,.9); shot('info-vpravo'); key(RIGHT,.9); shot('info-vpravo2'); key(DOWN,.9); shot('info-vniz'); key(BACK,2)
-zap(7); proba('n10'); proba('n10b','OK vlevo vniz vpravo vpravo vverh vpravo nazad')
-print('=== архив'); zap(1); names('где'); proba('dalshe')
-for tag,f in (('bez-nedavnih',[flag('player_recents',False)]),('pauza-efira',[flag('player_recents',True),flag('timeshift_enabled',True)]),('steklo',[flag('timeshift_enabled',False),flag('player_glass_panel',True),flag('player_about',False)])):
+print('=== недавние'); otkryt('n'); proba('n0'); zap(1); proba('n1'); zap(2); proba('n3')
+print('=== быстро'); razom('b1','vverh','OK'); razom('b2','vverh','OK','vpravo'); vpleer('b3'); time.sleep(8); key(UP,.25); key(OK,1); shot('b3-0'); key(RIGHT); shot('b3-1vpravo'); key(DOWN); shot('b3-2vniz'); time.sleep(12)
+vpleer('info'); key(UP,3); shot('info-sama'); key(OK); shot('info-ok'); key(RIGHT); shot('info-vpravo'); key(DOWN); shot('info-vniz'); time.sleep(12)
+zap(6); proba('n10')
+print('=== медленно'); S.Popen(['adb','shell','for i in 1 2 3 4 5 6 7 8; do (while :; do :; done) & done; wait'],stdout=S.DEVNULL,stderr=S.DEVNULL)
+time.sleep(3); proba('medl','OK vpravo vpravo vniz vpravo',2.5); razom('medl-b','vverh','OK',zhdat=4); print(sh("top -b -n1 | head -8")); start(1); sh("for p in $(ps -A -o PID,NAME | grep -w sh | sed 's/^ *//' | cut -d' ' -f1); do [ $p != $$ ] && kill -9 $p; done"); time.sleep(15)
+for tag,f in (('bez-nedavnih',[flag('player_recents',False)]),('pauza-efira',[flag('player_recents',True),flag('timeshift_enabled',True)]),('steklo',[flag('timeshift_enabled',False),flag('player_glass_panel',True),flag('player_about',False)]),('kolonki',[flag('player_glass_panel',False),flag('player_panel_columns',True),flag('player_programme_first',True)])):
     print('===',tag); nastr(*f); otkryt(tag); proba(tag)
 print('=== системный плеер'); dvizhok('SYSTEM'); otkryt('sys'); proba('sys')
+print('=== vlc'); dvizhok('VLC'); otkryt('vlc'); proba('vlc')
 print('жив в конце',sh(f'pidof {P}').strip())
