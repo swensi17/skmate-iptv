@@ -126,6 +126,7 @@ class LiveTuneController(
 
     init {
         engines.onResume(::resumeAtMoment)
+        engines.onJoint(::passJoint)
         engines.onMpvReturn(::retuneOnReturn)
         host.timeshift?.let { manager ->
             scope.launch {
@@ -464,8 +465,22 @@ class LiveTuneController(
 
     private fun openCopyAt(wallMs: Long?, continues: Boolean): Boolean {
         val session = ts?.takeIf { current != null } ?: return false
-        val request = tsRequest?.copy(continues = continues) ?: return false
-        tsFromIndex = if (wallMs == null) null else session.pieceAt(wallMs) ?: return false
+        return openCopyFrom(if (wallMs == null) null else session.pieceAt(wallMs) ?: return false, continues)
+    }
+
+    /**
+     * The player stands at a joint of the saved copy it cannot follow (other tracks begin there). A piece starts with
+     * its own tables: the one after it plays, with a piece's time at most left out.
+     */
+    private fun passJoint(): Boolean {
+        val session = ts ?: return false
+        val next = (session.pieceAt(timeshiftWatchingWallMs() ?: return false) ?: return false) + 1
+        return session.wallStartOf(next) != null && openCopyFrom(next, continues = true)
+    }
+
+    private fun openCopyFrom(index: Long?, continues: Boolean): Boolean {
+        val request = tsRequest?.takeIf { ts != null && current != null }?.copy(continues = continues) ?: return false
+        tsFromIndex = index
         publishTimeshift(resumeAtWallMs = null)
         val url = localUrl() ?: return false
         if (_liveOnExo.value) engines.exoPlay(url, muted = false, request) else engines.mpvPlay(url, request)

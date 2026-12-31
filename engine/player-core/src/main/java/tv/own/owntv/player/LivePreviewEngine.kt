@@ -1,17 +1,17 @@
 package tv.own.owntv.player
 
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Surface
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
@@ -19,6 +19,7 @@ import org.videolan.libvlc.interfaces.IMedia
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.player.PlaybackPrefsStore
 import tv.own.owntv.core.settings.LiveBuffer
+import tv.own.owntv.core.timeshift.TimeshiftServer
 import tv.own.owntv.player.engine.VlcEngine
 
 /**
@@ -507,7 +508,7 @@ class LivePreviewEngine(
     ) {
         LiveDiagnosticsLog.event("play() engine=$engineId url=${HttpClient.redactUrl(url)} muted=$muted")
         // The probe of the channel being left is a second connection; many providers allow one.
-        if (url != currentUrl) { fieldProbe.cancel(); standing.forget() }
+        if (url != currentUrl) { fieldProbe.cancel(); if (!continues) standing.forget() }
         warmer.cancel(keep = url)
         currentUrl = url
         readyAddress = readyChannel.take(url)
@@ -1434,7 +1435,9 @@ class LivePreviewEngine(
         // The system player went on asking for the playlist, and that alone counted as data: a stream it could not
         // take any further stood under the spinner for good.
         val buffered = if (onExo) (exoBackend?.bufferedMs ?: 0L).toFloat() else bufferedPercent
-        if (onExo && playsFromAir(url) && readsAnew(loading, shown, read)) return
+        // A saved copy paused on a joint is left as it is: opened further on, it would play by itself.
+        val follows = playsFromAir(url) || TimeshiftServer.isLocal(url) && exoBackend?.wantsPlay == true
+        if (onExo && follows && readsAnew(url, loading, shown, read)) return
         if (bufferingWatch.isStuck(SystemClock.elapsedRealtime(), loading, buffered, shown)) {
             // The next look belongs to the reopened channel, which arms the watchdog itself.
             main.removeCallbacks(watchdog)
@@ -1469,9 +1472,16 @@ class LivePreviewEngine(
     private fun playsFromAir(url: String): Boolean = !hasClock(url) && exoBackend?.finishedLengthMs() == 0L
 
     /** Data comes and nothing of it can be played ([StandingBuffer]); true when the channel is being opened again. */
-    private fun readsAnew(loading: Boolean, shown: Int, read: Long): Boolean {
+    private fun readsAnew(url: String, loading: Boolean, shown: Int, read: Long): Boolean {
         val now = SystemClock.elapsedRealtime()
-        when (standing.look(now, loading, exoBackend?.bufferedMs ?: 0L, shown, read)) {
+        val verdict = standing.look(now, loading, exoBackend?.bufferedMs ?: 0L, shown, read)
+        // Read anew from its address a saved copy would begin where the rewind did: it is opened past the joint instead.
+        if (verdict != StandingBuffer.Verdict.WAIT && TimeshiftServer.isLocal(url)) {
+            LiveDiagnosticsLog.event("system player: the saved copy cannot be played on from here, opened a little further")
+            if (passJoint?.invoke() == true) return true
+            if (verdict == StandingBuffer.Verdict.READ_ANEW) return false
+        }
+        when (verdict) {
             StandingBuffer.Verdict.WAIT -> return false
             StandingBuffer.Verdict.READ_ANEW -> {
                 LiveDiagnosticsLog.event("system player: data comes and nothing plays, the stream is read anew")
@@ -1591,8 +1601,11 @@ class LivePreviewEngine(
      */
     var resumeAtMoment: ((played: Boolean) -> Boolean)? = null
 
+    /** Opens the saved copy on screen at the piece after the one it stands in; false when there is none yet. */
+    var passJoint: (() -> Boolean)? = null
+
     private fun hasClock(url: String): Boolean =
-        fromStart || tv.own.owntv.core.timeshift.TimeshiftServer.isLocal(url)
+        fromStart || TimeshiftServer.isLocal(url)
 
     /** [open] for the stream that was on screen a moment ago. */
     private fun reopen(url: String, played: Boolean) {

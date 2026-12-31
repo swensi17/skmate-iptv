@@ -405,6 +405,7 @@ internal class LiveExoBackend(
 
     /** How far the live picture trails the stream's own clock, as ExoPlayer measures it; null when it cannot say. */
     fun liveOffsetMs(): Long? = player?.currentLiveOffset?.takeIf { it != C.TIME_UNSET && it >= 0 }
+    val wantsPlay: Boolean get() = player?.playWhenReady == true
     fun pause() { player?.playWhenReady = false }
     fun resume() { if (url != null) player?.playWhenReady = true }
     fun togglePause() { player?.let { it.playWhenReady = !it.playWhenReady } }

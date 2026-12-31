@@ -35,7 +35,8 @@ class TsCutter(
     private var firstPesPid = -1
     private var sawRandomAccess = false
 
-    private var pieceStartPcrMs = -1L
+    /** Below nothing when the clock was thrown back within the piece. */
+    private var pieceStartPcrMs = NO_CLOCK
     private var lastPcrMs = -1L
     private var pieceStartWallMs = -1L
 
@@ -159,18 +160,20 @@ class TsCutter(
     }
 
     private fun startPiece() {
-        pieceStartPcrMs = lastPcrMs
+        pieceStartPcrMs = if (lastPcrMs < 0) NO_CLOCK else lastPcrMs
         pieceStartWallMs = wallClock()
     }
 
     private fun onPcr(ms: Long) {
         // A PCR that jumps (a reconnect, a wrap, a provider reset) restarts the piece's clock rather
         // than producing a negative or hour-long piece.
+        // What the piece had by then stays counted: a burst brings seconds of television in no time. Several
+        // programmes in one stream jump from clock to clock at every step: there only the time gone by counts.
         if (lastPcrMs >= 0 && (ms < lastPcrMs || ms - lastPcrMs > PCR_JUMP_MS)) {
-            pieceStartPcrMs = -1L
+            pieceStartPcrMs = ms - maxOf(pieceDurationMs(), wallClock() - pieceStartWallMs)
         }
         lastPcrMs = ms
-        if (pieceStartPcrMs < 0 && pieceStartWallMs >= 0) {
+        if (pieceStartPcrMs == NO_CLOCK && pieceStartWallMs >= 0) {
             // The piece began without a usable clock; start counting from here, crediting the wall time so far.
             pieceStartPcrMs = ms - (wallClock() - pieceStartWallMs).coerceAtLeast(0)
         }
@@ -178,7 +181,7 @@ class TsCutter(
 
     /** How long the running piece has lasted: stream clock when there is one, wall clock otherwise. */
     fun pieceDurationMs(): Long =
-        if (pieceStartPcrMs >= 0 && lastPcrMs >= pieceStartPcrMs) lastPcrMs - pieceStartPcrMs
+        if (pieceStartPcrMs != NO_CLOCK && lastPcrMs >= pieceStartPcrMs) lastPcrMs - pieceStartPcrMs
         else (wallClock() - pieceStartWallMs).coerceAtLeast(0)
 
     private fun parsePat(b: ByteArray, payloadStart: Int, end: Int) {
@@ -228,9 +231,10 @@ class TsCutter(
         const val TARGET_PIECE_MS = 2_000L
 
         private const val NO_KEYFRAME_FACTOR = 3
+        private const val NO_CLOCK = Long.MIN_VALUE
 
         /** A PCR step bigger than this is a discontinuity, not time passing. */
-        private const val PCR_JUMP_MS = 10_000L
+        internal const val PCR_JUMP_MS = 10_000L
 
         /** MPEG-1/2, MPEG-4 Part 2, H.264, HEVC, VVC, AVS2/AVS3, VC-1 (private 0xEA). */
         private val VIDEO_STREAM_TYPES = setOf(0x01, 0x02, 0x10, 0x1B, 0x24, 0x33, 0x42, 0xD2, 0xD4, 0xEA)
