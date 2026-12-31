@@ -129,6 +129,24 @@ export function applyEdits(channels: readonly Channel[], edits: ChannelEdits): {
 const COPY = /^(.*\S)\s+\(?\+\s*(\d{1,2})\)?(?=\s|$)/;
 const CYRILLIC = /[а-яё]/i;
 
+/** A number up to ten may be spelled out in a name ("One" is read as "1"): it is no word to look for. */
+const DIGITS = /^(?:[1-9]|10)$/;
+/**
+ * Whether a channel's name can be one of the normalised [names] at all: it holds every word of one of them. Normalising a
+ * name takes long on an old TV, and doing it for a whole playlist held the remote for a second or two each time the guide
+ * changed. Nothing is missed: a normalised name is made only of words the name has.
+ */
+export function mayBeOneOf(names: ReadonlySet<string>): (name: string) => boolean {
+  const words = Array.from(names).map((n) => n.split(" ").filter((w) => !DIGITS.test(w)));
+  if (words.some((w) => w.length === 0)) return () => true;
+  const longest = new Set(words.map((w) => w.reduce((a, b) => (b.length > a.length ? b : a))));
+  const any = new RegExp(Array.from(longest).join("|")); // letters and digits alone, nothing to escape
+  return (name) => {
+    const low = name.normalize("NFKC").toLowerCase();
+    return any.test(low) && words.some((w) => w.every((x) => low.indexOf(x) >= 0));
+  };
+}
+
 /**
  * The copies of a network for other time zones that no guide has a programme for: each takes the network's own from the
  * same playlist. "+2" goes out two hours EARLIER than Moscow's (94 to 99 programmes of 100 in the guides that have both);
@@ -144,9 +162,9 @@ export function zoneCopies(data: GuideData, channels: readonly Channel[]): Map<s
     asked.push([c.id, normalizeForEpg(m[1] as string), h]);
   }
   if (asked.length === 0) return out;
-  const names = new Set(asked.map((a) => a[1])), base = new Map<string, string>();
+  const names = new Set(asked.map((a) => a[1])), base = new Map<string, string>(), may = mayBeOneOf(names);
   for (const c of channels) {
-    if (c.media || COPY.test(c.name)) continue;
+    if (c.media || !may(c.name) || COPY.test(c.name)) continue;
     const n = normalizeForEpg(c.name), epg = names.has(n) && !base.has(n) && data.stored(c.id) ? data.links.get(c.id) : undefined;
     if (epg) base.set(n, epg);
   }
