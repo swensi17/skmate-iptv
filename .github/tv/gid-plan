@@ -1,2 +1,2 @@
-refs=[]
-runs=[{"name":"spis-prof","script":"spiski","args":"prof gid","env":"N=20000 LIMIT=1500","from":"52929645788"},{"name":"spis-look","script":"spiski","args":"look gid","env":"N=20000 LIMIT=1500","from":"52929645788"}]
+refs=[{"name":"spis","sha":"8aad4ad706b6515db1d9463f771c171f62967d99"}]
+runs=[{"name":"spis-hold-0","script":"spiski","args":"hold gid,spis","env":"N=20000 ROUND=0 LAPS=2 LIMIT=2100","from":"52929645788,SELF"},{"name":"spis-hold-1","script":"spiski","args":"hold gid,spis","env":"N=20000 ROUND=1 LAPS=2 LIMIT=2100","from":"52929645788,SELF"},{"name":"spis-hold-2","script":"spiski","args":"hold gid,spis","env":"N=20000 ROUND=2 LAPS=2 LIMIT=2100","from":"52929645788,SELF"},{"name":"spis-ret","script":"spiski","args":"look gid","env":"N=20000 LIMIT=1500","from":"52929645788"},{"name":"spis-prof","script":"spiski","args":"prof spis","env":"N=20000 LIMIT=1500","from":"SELF"}]
