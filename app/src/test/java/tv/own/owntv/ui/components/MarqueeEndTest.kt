@@ -4,7 +4,13 @@ import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -26,14 +32,20 @@ class MarqueeEndTest {
     val screen = createAndroidComposeRule<ComponentActivity>()
     private var laid: TextLayoutResult? = null
 
+    private val window = object : WindowInfo {
+        override var isWindowFocused by mutableStateOf(true)
+    }
+
     private fun open(passes: Int? = null) {
         screen.mainClock.autoAdvance = false
         val line = if (passes == null) Modifier.focusMarquee(true) else Modifier.focusMarquee(true, passes)
         screen.setContent {
-            BasicText(
-                "A name too long to be seen whole", Modifier.width(ROOM.dp).then(line), onTextLayout = { laid = it },
-                maxLines = 1, overflow = marqueeOverflow(true),
-            )
+            CompositionLocalProvider(LocalWindowInfo provides window) {
+                BasicText(
+                    "A name too long to be seen whole", Modifier.width(ROOM.dp).then(line), onTextLayout = { laid = it },
+                    maxLines = 1, overflow = marqueeOverflow(true),
+                )
+            }
         }
         screen.mainClock.advanceTimeByFrame()
         screen.waitForIdle()
@@ -51,6 +63,19 @@ class MarqueeEndTest {
         assertFalse("half the way", isCut())
         screen.mainClock.advanceTimeBy(whole)
         assertTrue("the end", isCut())
+    }
+
+    @Test
+    fun `under another window it stands and begins anew after it`() {
+        open()
+        screen.mainClock.advanceTimeBy(2_000)
+        assertFalse(isCut())
+        screen.runOnIdle { window.isWindowFocused = false }
+        screen.mainClock.advanceTimeByFrame()
+        assertTrue("it stands", isCut())
+        screen.runOnIdle { window.isWindowFocused = true }
+        screen.mainClock.advanceTimeByFrame()
+        assertFalse("it goes again", isCut())
     }
 
     @Test
