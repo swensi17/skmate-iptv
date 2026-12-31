@@ -1771,7 +1771,7 @@ def profil():
         # all of them are signed with one key: the films and the settings stay as they are
         first=not been
         if first: adb('uninstall',P)
-        say('install',apk,adb('install','-r',f'apk/{apk}.apk')); sh(f'cmd package compile -m speed -f {P}')
+        say('install',apk,adb('install','-r','-d',f'apk/{apk}.apk')); sh(f'cmd package compile -m speed -f {P}')
         if first: fresh(U+'rich.m3u'); time.sleep(40); say('RAM',sh('grep MemTotal /proc/meminfo'))
         sh('settings put global animator_duration_scale 1')
         for n in ([been['hall']] if 'hall' in been else (3,2,1,4)):
@@ -1843,7 +1843,7 @@ def fon():
         if first: png(t+'-poisk')
         key(20,wait=1.5); say('found',focused()[:90]); key(23,wait=9); png(t+'-serial'); key(20,20,wait=1.5); png(t+'-serial-vniz')
     for th in ('DARK','LIGHT','OLED'): store('theme_mode',th); serial(th.lower(),th=='DARK')
-    store('theme_mode','DARK'); say('install',adb('install','-r','apk/glav.apk'))
+    store('theme_mode','DARK'); say('install',adb('install','-r','-d','apk/glav.apk'))
     # this build begins with Home, which is out of the menu of the others
     for th in ('DARK','LIGHT','OLED'):
         t=th.lower(); store('theme_mode',th); start(); time.sleep(9); png(t+'-glavnaya'); key(20,wait=1); key(20,wait=2.5); png(t+'-glavnaya-vniz')
