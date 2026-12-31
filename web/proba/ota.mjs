@@ -26,7 +26,7 @@ const srv = http.createServer((q, s) => {
   if (p === "/g.xml") { s.writeHead(200, C); return s.end(g); }
   if (p.startsWith("/hls/")) { const F = path.join(HLS, path.basename(p)); if (!fs.existsSync(F)) { s.writeHead(404, C); return s.end(); } s.writeHead(200, { ...C, "Content-Type": T[path.extname(F)] }); return s.end(fs.readFileSync(F)); }
   const F = path.join(webdir, p === "/" ? "index.html" : p);
-  if (kind !== "web" || !F.startsWith(webdir) || !fs.existsSync(F) || (gone && gone.test(p))) { s.writeHead(404, C); return s.end(); }
+  if (kind !== "web" || !F.startsWith(webdir) || !fs.existsSync(F) || (gone && gone.test(p))) { s.writeHead(404, { "Access-Control-Allow-Origin": "*" }); return s.end(); }
   const raw = fs.readFileSync(F), text = /\.(html|js|chunk|css|json|svg)$/.test(F); if (text && !zipped.has(F)) zipped.set(F, zlib.gzipSync(raw)); const b = text ? zipped.get(F) : raw;
   sent[p] = [raw.length, b.length]; s.writeHead(200, { ...C, "Content-Type": T[path.extname(F)] || "application/octet-stream", ...(text ? { "Content-Encoding": "gzip" } : {}), "Content-Length": b.length }); s.end(b);
 });
