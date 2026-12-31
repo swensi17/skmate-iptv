@@ -48,4 +48,7 @@ def whole(v,title,act):
         print('=====',v,title,'samples',n,'cpu ms',all_,'|',o[-300:].replace('\n',' '),file=w); print('-- threads, ms',*[f'{ms(c):8d} {k}' for k,c in th.most_common(40)],sep='\n',file=w); print('-- stages, ms',*[f'{ms(c):8d} {k}' for k,c in st.most_common()],sep='\n',file=w)
         for k in own:
             for t,c,m in (('own',own[k],25),('nearest of the app',near[k],25),('with callees',inc[k],50)): print('--',k,t,*[f'{ms(q):8d} {g}' for g,q in c.most_common(m)],sep='\n',file=w)
+    lib=collections.Counter(b.rsplit('/',1)[-1] for _,x in heads() for b in {b for _,b in x}); print('-- libraries in the stacks',*[f'{ms(c):8d} {k}' for k,c in lib.most_common(30)],sep='\n',file=open('out/whole.txt','a',encoding='utf8')); clock=sum(1 for _,x in heads() if any(re.search('clock_gettime|gettimeofday',a) for a,_ in x)); print('-- reading the clock, ms',ms(clock),file=open('out/whole.txt','a',encoding='utf8'))
+    with open('out/stacks.txt','a',encoding='utf8') as w:
+        c=collections.Counter(';'.join(a[:80]+'@'+b.rsplit('/',1)[-1][:20] for a,b in x[:28]) for _,x in heads() if kind(_)=='работа'); [print(ms(q),s,file=w) for s,q in c.most_common(150)]
     rec(v,'whole',title,json.dumps({'cpu ms':all_,'samples':n,'stages':{k:ms(c) for k,c in st.items()}},ensure_ascii=False)); os.system(f'gzip -c perf.data > "out/{v}-{title.replace(" ","-")}.perf.gz"')

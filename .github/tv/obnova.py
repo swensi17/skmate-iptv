@@ -72,7 +72,7 @@ def on_list(v,tag):
     say('NOT ON LIST',v,tag,f[:200]); return False
 def prof(v):
     # Where the refresh spends the processor. The app is compiled with names of functions left in it.
-    say('==',v,'prof','install',adb('install','-r','-d',f'a/{v}.apk')); sh(f'cmd package compile -m speed-profile -f {P}'); files('1'); back(); age(); files('2'); sh(f'am force-stop {P}'); time.sleep(4); t0=time.time(); launch(v,'prof')
+    say('==',v,'prof','install',adb('install','-r','-d',f'a/{v}.apk')); say(sh(f'cmd package compile -m speed -f {P}')); sh('ls -l /data/app/*skmate*/oat/x86_64; getprop dalvik.vm.dex2oat-flags'); files('1'); back(); age(); files('2'); sh(f'am force-stop {P}'); time.sleep(4); t0=time.time(); launch(v,'prof')
     def quiet(most):
         # Till the guide is stored and eight seconds pass quietly.
         q=0; t=time.time()
