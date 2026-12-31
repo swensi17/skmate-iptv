@@ -69,15 +69,23 @@ describe("what slides over the TV", () => {
     for (const path of [UI, "../app.css"]) expect(css(path)).not.toMatch(/will-change/);
   });
   const TV = (s: string) => s.indexOf("compact") < 0;
-  it("the page stands still for the menu and the categories: neither moves it nor lays it out again", () => {
+  it("the channels stand still for the menu and the categories: neither moves them nor lays them out again", () => {
     for (const path of ["../views/home.css", "../app.css"]) {
-      for (const r of rules(path, (s) => TV(s) && /(^|\s|main)\.content(\.[\w-]+)*$/.test(s))) expect(r).not.toMatch(/transform|transition|will-change/);
+      for (const r of rules(path, (s) => TV(s) && /(^|\s|main)\.content(\.[\w-]+)*$/.test(s) && !/sheet-open/.test(s))) expect(r).not.toMatch(/transform|transition|will-change/);
       expect(rules(path, (s) => /\.pushed\b/.test(s))).toEqual([]);
     }
     // Nor the categories, which begin clear of it; it only brings them out.
-    const beside = rules("../views/home.css", (s) => /menu-pushed/.test(s));
+    const beside = rules("../views/home.css", (s) => /menu-pushed.* \.home/.test(s));
     expect(beside).toHaveLength(1);
     expect(beside[0]).toMatch(/\.home-cats \{ transform: none; visibility: visible;/);
+  });
+  it("the other screens step aside with the menu, by its width and as one layer, so it cuts no title", () => {
+    const of = (selector: string) => rules("../views/home.css", (s) => s === selector).join("\n");
+    const [page, menu] = [of("main.content:not(.home-on)"), of("nav.tb-rail")].map((r) => /transition: (transform [^;]+);/.exec(r)?.[1]);
+    expect(page).toBe(menu);
+    expect(of("main.content.menu-pushed:not(.home-on)")).toBe("main.content.menu-pushed:not(.home-on) { transform: translateX(84px); }");
+    expect(of(':root[data-layout="compact"] main.content.menu-pushed:not(.home-on)')).toMatch(/transform: none/);
+    expect(of('main.content.menu-pushed.sheet-open, :root[data-motion="off"] main.content:not(.home-on)')).toMatch(/transition: none/);
   });
   it("the menu slides alone, opaque, 84 wide with a line at its edge", () => {
     const [own, open] = [rules("../views/home.css", (s) => s === "nav.tb-rail")[0]!, rules("../views/home.css", (s) => s === "nav.tb-rail.open")[0]!];

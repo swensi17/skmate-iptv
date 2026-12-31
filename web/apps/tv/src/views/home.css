@@ -10,8 +10,14 @@
 
 /* ===== Shell: the page, the clock ===== */
 main.content.home-on { padding: 0; }
-/* The menu, the categories and the settings lie over the page: it never moves, is never laid out again for them. */
+/* The menu, the categories and the settings lie over the page: it is never laid out again for them, and the channels never move. */
 :root:not([data-layout="compact"]) main.content { z-index: 0; }
+/* The library, the guide and the search begin at 58-64, where the menu (84) would cut their titles and first cards: they
+   step aside with it, as one layer, nothing on them laid out again. The clock stands apart and stays. */
+main.content:not(.home-on) { transition: transform 160ms var(--st-ease); }
+main.content.menu-pushed:not(.home-on) { transform: translateX(84px); }
+:root[data-layout="compact"] main.content.menu-pushed:not(.home-on) { transform: none; }
+main.content.menu-pushed.sheet-open, :root[data-motion="off"] main.content:not(.home-on) { transition: none; }
 /* Under the settings nothing of the screen is drawn; it keeps its size, and its lists where they were scrolled to. */
 main.content.sheet-open { visibility: hidden; }
 
