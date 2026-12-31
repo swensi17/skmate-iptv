@@ -21,6 +21,10 @@ for k in sorted(r,key=lambda k:(k[0],k[1],k[2])):
             j+=[f'мало прогонов ({len(c)})' if len(c)<3 else f'хуже на всех {len(c)} машинах' if up==len(c) else f'лучше на всех {len(c)} машинах' if dn==len(c) else 'в разбросе']
     o.append(f'| {k[2]} | {k[3]} | '+' | '.join(cell(s(v)) for v in V)+f' | {"до "+str(g) if g is not None else ""} | {", ".join(j)} |')
 # Without the first import by the build itself nothing else counts.
-imp=[(k,[x for _,x in r[k].get(last,[])]) for k in r if 'чистая установка' in k[1] and k[2]=='импорт по ссылке' and k[3].startswith('прошёл')]; fail=[f'Android API {k[0]}, {k[1]}' for k,a in imp if not a or min(a)<1]
-o[2:2]=['**Чистая установка и импорт по ссылке: '+('не проверены, приёмка не пройдена' if not imp else 'НЕ ПРОШЛИ ('+'; '.join(fail)+'), приёмка не пройдена' if fail else 'прошли')+'.**','']
+MUST=('импорт по ссылке','список после перезапуска','обновление вручную','рамка 1 и свой цвет','рамка 1, цвет обычный')
+imp={}
+for k in r:
+    if 'чистая установка' in k[1] and k[2] in MUST and '1 да' in k[3]: imp.setdefault((k[0],k[1]),{})[k[2]]=[x for _,x in r[k].get(last,[])]
+fail=[f'Android API {a}, {b}: {w}' for (a,b),d in imp.items() for w in MUST if not d.get(w) or min(d[w])<1]
+o[2:2]=['**Обязательный шаг, чистая установка: '+('не проверен, приёмка не пройдена' if not imp else 'НЕ ПРОШЁЛ ('+'; '.join(fail)+'), приёмка не пройдена' if fail else 'прошёл')+'.**','']
 o+=['','Удержание судим по главному потоку. Плавность на живой приставке этим не доказана.','','Падений и зависаний в журналах: '+(str(len(bad)) if bad else 'нет')]+bad[:10]; open('itog.md','w',encoding='utf8').write('\n'.join(o)+'\n'); print('\n'.join(o))

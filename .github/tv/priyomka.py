@@ -126,20 +126,31 @@ def import_(v):
         # The same way of reading the file, asked for by hand in the settings: Playlists, the playlist, sync again.
         c=obnova.pull(); name=c.execute('select name from sources').fetchone()[0]; c.close(); sh('logcat -c')
         if tel: way=['^Настройки','^Плейлисты[|]',re.escape(name),'^(Обновить сейчас|Повторная синхр)']
-        else: begin(); slab.touch((42,710)); time.sleep(6); way=['^Плейлисты[|]',re.escape(name),'^Повторная синхр','^Повторно синхронизировать сейчас']
+        else: begin(); slab.touch((42,710)); time.sleep(6); way=['^Плейлисты и EPG','^Плейлисты[|]',re.escape(name),'^Повторная синхр','^Повторно синхронизировать сейчас']
         for n,w in enumerate(way):
             m=None
             for k in range(4):
                 m=slab.spot(w,10,3)
                 if m: break
+                if n>2 and k==0 and not tel: key(23,wait=3); continue  # a tap may only bring the cursor to the row
                 sh('input swipe 500 1300 500 600 400') if tel else key(20,20,20,wait=.5)
             say('way',v,w,m); snap(f'{v}-hand-{n}')
+            if not m and n==0 and not tel: continue
             if not m: break
             slab.touch(m); time.sleep(4)
         time.sleep(60); snap(f'{v}-import-hand'); say('hand log',v,sh("logcat -d | grep -aE 'SyncManager|HttpClient|enqueue'")[-1800:])
         try: a=base_()
         except Exception as e: say('no base',v,e); a=(0,0,0)
         put(v,state,'обновление вручную',**{'прошло, 1 да':int(a[2]>at and a[0]==want)}); say('by hand',v,a,at)
+        # A thin frame around the focused item: kept in the settings, met when the app is opened again.
+        for how,colour in (('рамка 1 и свой цвет','#FF6D00'),('рамка 1, цвет обычный','')):
+            store('focus_highlight_color',colour); store('focus_highlight_width',1); sh('logcat -b crash -c')
+            for k in range(2):
+                sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launcher()}'); time.sleep(12); a=pid(); there=slab.spot('Первый канал',10,8)
+                if tel: sh('input swipe 500 1300 500 600 400')
+                else: key(20,20,21,20,wait=1)
+                time.sleep(3); b=pid(); bad=sh('logcat -d -b crash'); ok=int(bool(a) and a==b and on() and there is not None and P not in bad); say('frame',v,how,k,a,b,on(),there,bad[-1200:]); snap(f'{v}-frame-{len(colour)}-{k}'); put(v,state,how,**{'открылось и живо, 1 да':ok})
+        store('focus_highlight_color',''); store('focus_highlight_width',2)
     crash(v)
 def screen():
     # The touch screen itself: its device and the size of its field.
