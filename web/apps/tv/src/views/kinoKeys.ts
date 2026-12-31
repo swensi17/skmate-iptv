@@ -1,5 +1,4 @@
 import { type Direction, logoGate, nextFocus } from "@skmate/ui";
-import { OLD_TV } from "../platform/oldTv";
 
 const ARROWS = [37, 38, 39, 40], WAY: Record<number, Direction> = { 37: "left", 38: "up", 39: "right", 40: "down" };
 /** Asks an emptied row (KinoView.tsx Row) for its cards. */
@@ -29,16 +28,13 @@ function toCard(e: KeyboardEvent): boolean {
   setTimeout(() => { if (document.activeElement === on) go(); }, 0);
   return true;
 }
-/** On the page while each arrow is a press of its own. */
-export const STEP = "data-step";
 /** A row stands this far under the top edge: with it a card, 63 px lower, is clear of the margin it is scrolled into view with (72, kino.css), and the browser moves the page no further. */
 export const ROW_AIR = 12;
-/**
- * The page comes to its new row by the last px of the way, moved by the compositor alone. Measured on Chrome 63 slowed
- * six times: no frame over 32 ms, against 83 % of them with none; the whole way by scrollTop left 33 %.
+/*
+ * The page and the frame come to their place at once. A move of the page by 36 px and a growing frame, both by transform,
+ * cost 133 ms of processor for a row stepped ▲ against 26 with none, the frame alone 48: the picture is painted anew on
+ * every frame of them (Chrome without a graphics card, December 2026).
  */
-export const SHIFT = 36, SHIFT_MS = 140;
-
 /**
  * The remote and the wheel in the library. While an arrow is held or the wheel turns no picture starts loading: they
  * come once the page stands, as the logos of the lists do. A single press holds nothing back.
@@ -48,23 +44,11 @@ export const SHIFT = 36, SHIFT_MS = 140;
  * mouse, a finger, ◀ ▶ and what is focused on the way back leave the page where it stands. [flat]: the phone's layout.
  */
 export function kinoKeys(page: () => HTMLElement | null, flat: () => boolean): { onKeyDown: (e: KeyboardEvent) => void; onWheel: () => void; onFocusIn: (e: FocusEvent) => void } {
-  let step = false, single = false, row: HTMLElement | null = null, moving: Animation | null = null;
-  /** Never two at once: the next press ends the one before it where it is. */
-  const still = () => { if (moving) { moving.cancel(); moving = null; } };
-  const shift = (el: HTMLElement, way: number) => {
-    still();
-    if (OLD_TV || !single || !way || !el.animate || document.documentElement.getAttribute("data-motion") === "off") return;
-    moving = el.animate([{ transform: `translateY(${way > 0 ? SHIFT : -SHIFT}px)` }, { transform: "none" }], { duration: SHIFT_MS, easing: "cubic-bezier(.2, 0, 0, 1)" });
-  };
+  let step = false, row: HTMLElement | null = null;
   return {
     onKeyDown: (e) => {
-      if (ARROWS.indexOf(e.keyCode) >= 0) {
-        if (e.repeat) { logoGate.busy(); still(); }
-        // The frame of the card arrives by a step (kino.css); under a held arrow it is there at once.
-        const el = page();
-        if (el && single !== !e.repeat) { single = !e.repeat; if (single) el.setAttribute(STEP, ""); else el.removeAttribute(STEP); }
-      }
       if (ARROWS.indexOf(e.keyCode) < 0) return;
+      if (e.repeat) logoGate.busy();
       // The focus moves inside this very press; one moved later is not the arrow's.
       if (e.keyCode === 38 || e.keyCode === 40) step = true;
       if (!flat() && toCard(e)) { e.preventDefault(); e.stopPropagation(); }
@@ -76,9 +60,7 @@ export function kinoKeys(page: () => HTMLElement | null, flat: () => boolean): {
       row = to;
       if (!to || !other || !step || !el || flat()) return;
       // Both are measured from the same box: the page is not positioned, so a row's place counts what stands over the page.
-      const from = el.scrollTop;
       el.scrollTop = Math.max(0, to.offsetTop - el.offsetTop - ROW_AIR);
-      shift(el, el.scrollTop - from);
     },
   };
 }

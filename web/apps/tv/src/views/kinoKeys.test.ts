@@ -1,6 +1,6 @@
 import { logoGate } from "@skmate/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { kinoKeys as keysOf, MAKE, ROW_AIR, SHIFT, SHIFT_MS, STEP } from "./kinoKeys";
+import { kinoKeys as keysOf, MAKE, ROW_AIR } from "./kinoKeys";
 
 const kinoKeys = () => keysOf(() => null, () => false);
 const press = (keyCode: number, repeat = false) => ({ keyCode, repeat }) as KeyboardEvent;
@@ -28,16 +28,6 @@ describe("the pictures of the library under a held arrow", () => {
   });
 });
 
-const marks = () => { const on = new Set<string>(); return { hasAttribute: (k: string) => on.has(k), setAttribute: (k: string) => { on.add(k); }, removeAttribute: (k: string) => { on.delete(k); } }; };
-describe("the frame of the card", () => {
-  it("comes by a step for a press, at once under a held arrow, and by a step again after it", () => {
-    vi.useFakeTimers();
-    const page = marks(), keys = keysOf(() => page as unknown as HTMLElement, () => false), on = (code: number, repeat = false) => { keys.onKeyDown(press(code, repeat)); return page.hasAttribute(STEP); };
-    expect([on(39), on(39, true), on(39, true), on(40), on(13, true)]).toEqual([true, false, false, true, true]);
-    vi.runAllTimers(); vi.useRealTimers();
-  });
-});
-
 describe("the step of the page from row to row", () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.runAllTimers(); vi.useRealTimers(); });
@@ -46,7 +36,7 @@ describe("the step of the page from row to row", () => {
   const rows = Array.from({ length: 6 }, (_, i) => ({ offsetTop: HEAD + i * HIGH }));
   const card = (i: number | null) => ({ target: { closest: () => (i === null ? null : rows[i]) } }) as unknown as FocusEvent;
   const stand = (flat = false) => {
-    const page = { scrollTop: 0, offsetTop: HEAD, ...marks() } as unknown as HTMLElement, keys = keysOf(() => page, () => flat);
+    const page = { scrollTop: 0, offsetTop: HEAD } as unknown as HTMLElement, keys = keysOf(() => page, () => flat);
     /** An arrow and the focus it moves, in one press. */
     const go = (keyCode: number, to: number | null) => { keys.onKeyDown(press(keyCode)); keys.onFocusIn(card(to)); vi.runAllTimers(); return page.scrollTop; };
     return { page, keys, go };
@@ -75,41 +65,6 @@ describe("the step of the page from row to row", () => {
     page.scrollTop = 90;
     expect(go(40, 0)).toBe(0);
     expect(stand(true).go(40, 3)).toBe(0);
-  });
-});
-
-describe("the short move of the page to its row", () => {
-  let motion: string | null = null;
-  beforeEach(() => { vi.useFakeTimers(); motion = null; vi.stubGlobal("document", { documentElement: { getAttribute: () => motion } }); });
-  afterEach(() => { vi.runAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
-  const rows = Array.from({ length: 6 }, (_, i) => ({ offsetTop: i * 400 }));
-  const stand = () => {
-    const cancel = vi.fn(), animate = vi.fn((_: Keyframe[], __: KeyframeAnimationOptions) => ({ cancel }));
-    const page = { scrollTop: 0, offsetTop: 0, animate, ...marks() } as unknown as HTMLElement, keys = keysOf(() => page, () => false);
-    const go = (code: number, to: number, repeat = false) => { keys.onKeyDown(press(code, repeat)); keys.onFocusIn({ target: { closest: () => rows[to] } } as unknown as FocusEvent); vi.runAllTimers(); };
-    return { go, animate, cancel };
-  };
-
-  it("goes the way of the arrow by transform alone, and is short", () => {
-    const { go, animate } = stand();
-    go(40, 2); go(38, 1);
-    expect(animate.mock.calls.map((c) => c[0])).toEqual([SHIFT, -SHIFT].map((px) => [{ transform: `translateY(${px}px)` }, { transform: "none" }]));
-    expect(SHIFT_MS).toBeLessThanOrEqual(180);
-  });
-  it("is ended by the next press and by a held arrow, which has none", () => {
-    const { go, animate, cancel } = stand();
-    go(40, 1); go(40, 2);
-    expect(cancel).toHaveBeenCalledTimes(1);
-    go(40, 3, true); go(40, 4, true);
-    expect(cancel).toHaveBeenCalledTimes(2);
-    expect(animate).toHaveBeenCalledTimes(2);
-  });
-  it("is not made where the page did not move, nor once the TV is found too slow for it", () => {
-    const { go, animate } = stand();
-    go(40, 0);
-    motion = "off";
-    go(40, 1);
-    expect(animate).not.toHaveBeenCalled();
   });
 });
 
