@@ -1,0 +1,21 @@
+name: Ryad
+on:
+  push:
+    branches: [ proverka-33-and-ploskiy ]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { row: [ step, lazy ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: 0860e11ef90c79ecb77c876bb95042fb64807833 }
+      - uses: actions/checkout@v7
+        with: { path: s }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - run: |
+          cp s/.github/EveryRowTest.kt app/src/test/java/tv/own/owntv/ui/stage/; rm -rf s; chmod +x gradlew
+          [ ${{ matrix.row }} = step ] || sed -i 's/^        StepRow(/        androidx.compose.foundation.lazy.LazyRow(/' app/src/main/java/tv/own/owntv/player/TvBoxLiveHud.kt
+          ./gradlew -q :app:testStandardDebugUnitTest --tests '*EveryRowTest' -i 2>&1 | grep -E "^ *ROW |FAILED|PASSED|^e: |AssertionError" || true

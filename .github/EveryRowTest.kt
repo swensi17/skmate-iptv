@@ -64,7 +64,8 @@ class EveryRowTest {
         repeat(SEEN) {
             println("ROW $it: К0 at ${runCatching { at("К0") }.getOrNull()}, ${held()}")
             right()
-            frames(REST)
+            println("ROW at once ${held()}")
+            repeat(REST) { f -> frames(1); if (it < 3 && f < 14) println("ROW frame $f ${held()}") }
         }
         val before = at(MIDDLE)
         right()
