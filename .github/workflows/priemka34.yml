@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: |
-          gh run download ${{ needs.plan.outputs.from }} -R ${{ github.repository }} -n proba-k34 -D g; mkdir -p apk srv out; cp g/k34.apk a.apk; cp g/k34.apk apk/prod.apk
+          V=${{ matrix.r.v || 'k34' }}; gh run download ${{ matrix.r.from || needs.plan.outputs.from }} -R ${{ github.repository }} -n proba-$V -D g; mkdir -p apk srv out; cp g/$V.apk a.apk; cp g/$V.apk apk/prod.apk
           bash .github/obshaya/pered.sh; [ ${{ matrix.r.dir }} = kopiya ] || { pkill -f obshaya/srv.py; sleep 1; rm -f srv/*; bash .github/${{ matrix.r.dir }}/potok.sh; nohup python3 -u .github/${{ matrix.r.dir }}/srv.py > out/server.txt 2>&1 & }
           sleep 3
       - uses: reactivecircus/android-emulator-runner@v2
