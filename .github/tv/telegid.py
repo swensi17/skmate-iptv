@@ -14,7 +14,7 @@ def guide():
     b=open('w/big.xml',encoding='utf8').read(); b=re.sub(r'<programme [^>]*channel="c[0-3]">.*?</programme>\n','',b); i=b.index('<programme'); open('w/big.xml','w',encoding='utf8').write(b[:i]+own+b[i:])
 def nodes(): r=dump(); return [] if r is None else [(label(n).strip('|'),box(n),n.get('selected')=='true') for n in r.iter('node')]
 def marks():
-    s=nodes(); W=max((b[2] for _,b,_ in s),default=0); H=max((b[3] for _,b,_ in s),default=0); return s,{w:next((b for t,b,_ in s if re.match(f'{w}([|]|$)',t) and b[1]<H*.45),None) for w in LOOKS},W,H
+    s=nodes(); W=max((b[2] for _,b,_ in s),default=0); H=max((b[3] for _,b,_ in s),default=0); return s,{w:next((b for t,b,_ in s if re.match(f'{w}([|]|$)',t) and b[1]<H*.52),None) for w in LOOKS},W,H
 def mid_(b): return (b[0]+b[2])//2,(b[1]+b[3])//2
 def pick(w,name):
     s,m,W,H=marks(); b=m.get(w)
