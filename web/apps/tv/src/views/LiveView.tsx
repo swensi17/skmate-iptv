@@ -1052,7 +1052,7 @@ export function LiveView(p: Props) {
               </div>
             ) : tiles ? (
               // A list of its own per category: the one before it must not leave its scroll behind (#3229).
-              <VirtualList key={`${group}.${compact ? `${rowsH}.${TILES_PER_ROW}` : 0}.${orderRev}.${landed}`}
+              <VirtualList key={`tiles.${group}.${compact ? `${rowsH}.${TILES_PER_ROW}` : 0}.${orderRev}.${landed}`}
                 items={tileRows} rowHeight={tilePitch} height={compact ? rowsH : LIST_HEIGHT} toTop={compact ? t("homeToTop") : undefined} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                 renderRow={(row, r) => (

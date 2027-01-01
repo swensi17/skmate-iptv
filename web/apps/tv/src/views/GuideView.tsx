@@ -684,8 +684,8 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
         const vx = x - scrollX;
         const tx = Math.max(vx, 0);
         // The title keeps to what is seen of its programme, on the right as on the left.
-        const over = vx < TIMELINE_W ? Math.max(0, vx + w - TIMELINE_W) : 0;
-        const textW = vx + w - over - tx - 40;
+        const over = Math.max(0, vx + w - TIMELINE_W);
+        const textW = (vx < TIMELINE_W ? vx + w - over - tx : w) - 40; // one still to come has its words ready
         const pad = tx > vx || over > 0 ? { paddingLeft: `${16 + tx - vx}px`, right: `${16 + over}px` } : undefined;
         const bell = p.start > now && reminded(channel, p);
         return (
