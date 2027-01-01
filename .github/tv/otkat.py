@@ -4,6 +4,14 @@ import json,os,re,sys,time
 from osnova import *
 import dec26, plavno, obnova, sqlite3
 KIND,NAMES=sys.argv[1],sys.argv[2].split(','); API=int(sh('getprop ro.build.version.sdk')); BAD=[]
+def seen():
+    # The reader of the screen now and then answers with nothing.
+    import xml.etree.ElementTree as ET
+    for _ in range(8):
+        r=dump()
+        if r is not None: return r
+        time.sleep(2)
+    return ET.Element('none')
 def ok(name,cond,*more): say('PASS' if cond else 'FAIL',name,*more); cond or BAD.append(name)
 def words(): r=dump(); return '' if r is None else texts(r)
 def pic(n):
@@ -119,11 +127,11 @@ def stavit(v):
             if 'ettings' in front(): key(4,wait=6)
             continue
         if 'nstaller' in f:
-            n=find(dump(),'^(Update|Install|Обновить|Установить)[|]',10); 
+            n=find(seen(),'^(Update|Install|Обновить|Установить)[|]',10); 
             if n is not None: tap(n); time.sleep(25); continue
             key(4,wait=5); continue
         if P not in f: sh(f'am start -n {launcher()}'); time.sleep(20); continue
-        n=find(dump(),'^(Установить|Попробовать ещё раз|Обновить сейчас)[|]',10)
+        n=find(seen(),'^(Установить|Попробовать ещё раз|Обновить сейчас)[|]',10)
         if n is not None: tap(n); time.sleep(12); continue
         time.sleep(15)
         if not re.search('Установить|Попробовать',words()): window()
@@ -137,7 +145,7 @@ def choose(pat):
         if k: key(k,wait=.8)
         f=cursor()
         if re.search(pat,f) and len(f)<60: say('by the remote',pat,k); key(23,wait=3); return True
-    n=find(dump(),pat,10); say('by the finger',pat,n is not None); n is not None and tap(n); time.sleep(3); return n is not None
+    n=find(seen(),pat,10); say('by the finger',pat,n is not None); n is not None and tap(n); time.sleep(3); return n is not None
 def otkat(v):
     old=os.environ.get('OLD','2.9.20'); enter(v,'http://10.0.2.2:8000/vse.m3u'); time.sleep(60); sh(f'am force-stop {P}'); time.sleep(3); c=obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
     for (i,) in c.execute('select id from channels order by id limit 4 offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
@@ -156,7 +164,7 @@ def otkat(v):
         if f'v{old}' in m and '.own' in m and 'Загрузка' not in t: break
         time.sleep(4)
     pic('otkat-gotovo'); f=cursor(); ok('the cursor is on the third step by itself','3.' in f,f[:120]); say('files',sh('ls -l /sdcard/Download')); key(23,wait=5); say('front',front()); pic('otkat-udalit')
-    n=find(dump(),'^(OK|ОК|Uninstall|Удалить)[|]',10)
+    n=find(seen(),'^(OK|ОК|Uninstall|Удалить)[|]',10)
     if n is not None: tap(n)
     time.sleep(12); ok('the app is removed',P not in sh(f'pm list packages {P}')); files=sh('ls /sdcard/Download'); ok('both files stay','.own' in files and old in files,files)
     # By hand a viewer opens the file with a file manager; here the same file goes in by the shell.
@@ -169,7 +177,7 @@ def otkat(v):
             # Nothing is ticked at first, so the button does nothing until everything is chosen.
             picked=globals().get('PICKED',0); globals()['PICKED']=picked+1; n=find(r,'^Всё[|]?$|^Всё[|]',10)
             if picked%2==0 and n is not None: tap(n); pic(f'vybor-{picked}')
-            n=find(dump(),'^Восстановить[|]?$|^Восстановить[|]',10); say('restore',n is not None)
+            n=find(seen(),'^Восстановить[|]?$|^Восстановить[|]',10); say('restore',n is not None)
             if n is not None: tap(n); time.sleep(8)
             continue
         for p in ('Больше не напоминать',*(() if globals().get('PICKED') else ('SkMate-IPTV-backup',)),'^Локальный файл','^Восстановление резервной|^Восстановить из резервной|^Восстановить копию|^Резервная копия|Из резервной копии','^Download[|]|^Загрузки[|]','Внутренн|Внутренняя память|^Память','^Восстановить[|]','^Выбрать файл|^Файл на','^Обычная версия','^Принять|^Понятно|^Я понимаю','^Продолжить','^Готово','^Далее','^Начать'):
