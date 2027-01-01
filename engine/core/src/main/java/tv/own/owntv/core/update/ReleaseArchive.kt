@@ -1,6 +1,7 @@
 package tv.own.owntv.core.update
 
 import android.content.Context
+import android.util.Log
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -98,6 +99,7 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
         }
         part.delete()
         currentCoroutineContext().ensureActive()
+        saved.onFailure { Log.w(TAG, "version ${chosen.version} not saved: ${it.message}", it.cause ?: it) }
         saved
     }
 
@@ -156,6 +158,7 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
     }
 
     private companion object {
+        const val TAG = "ReleaseArchive"
         const val LIST_FILE = "releases.json"
         const val TAG_FILE = "releases.etag"
         const val APK_MIME = "application/vnd.android.package-archive"
