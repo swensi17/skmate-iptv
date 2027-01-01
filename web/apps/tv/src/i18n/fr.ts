@@ -343,7 +343,7 @@ export const fr: Record<keyof typeof en, string> = {
   epgBringBack: "Rétablir les supprimées : {n}",
   // home (Android)
   homeSearchIn: "Rechercher dans {name}",
-  homeGuideView: "Vue guide", homeLookColumns: "Colonnes", homeLookGrid: "Grille",
+  homeGuideView: "Vue guide", homeLookColumns: "Colonnes", homeLookGrid: "Grille", guideGap: "Aucun programme",
   homeProvider: "Fournisseur",
   homeSortTitle: "Trier les chaînes",
   homeSortApplies: "S’applique à toutes les catégories de cette section",

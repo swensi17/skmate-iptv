@@ -670,11 +670,11 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
   return (
     <div class={`gd-row${lit ? " lit" : ""}`} style={{ top: `${top}px` }}>
       {gap ? (
-        <div class="gd-cell cur gap" style={{ left: `${gap[0]}px`, width: `${gap[1] - gap[0]}px` }}><span class="gd-none">{t("gssNoProgramme")}</span></div>
+        <div class="gd-cell cur gap" style={{ left: `${gap[0]}px`, width: `${gap[1] - gap[0]}px` }}><span class="gd-none">{t("guideGap")}</span></div>
       ) : null}
       {free.map(([a, b], i) => (
         <div class="gd-cell empty" key={`-${i}`} style={{ left: `${a}px`, width: `${b - a}px` }} onClick={() => onCell(index, null, timeAt(a, ws))}>
-          <span class="gd-none">{t("gssNoProgramme")}</span>
+          <span class="gd-none">{t("guideGap")}</span>
         </div>
       ))}
       {cells.map(({ p, x, w }) => {

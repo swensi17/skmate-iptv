@@ -343,7 +343,7 @@ export const ja: Record<keyof typeof en, string> = {
   epgBringBack: "削除したものを戻す: {n}",
   // home (Android)
   homeSearchIn: "{name}を検索",
-  homeGuideView: "番組表ビュー", homeLookColumns: "列", homeLookGrid: "グリッド",
+  homeGuideView: "番組表ビュー", homeLookColumns: "列", homeLookGrid: "グリッド", guideGap: "番組なし",
   homeProvider: "プロバイダー",
   homeSortTitle: "チャンネルを並べ替え",
   homeSortApplies: "このセクションのすべてのカテゴリに適用",

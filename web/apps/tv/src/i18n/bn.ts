@@ -343,7 +343,7 @@ export const bn: Record<keyof typeof en, string> = {
   epgBringBack: "মুছে ফেলা ফেরান: {n}",
   // home (Android)
   homeSearchIn: "{name}-এ খুঁজুন",
-  homeGuideView: "গাইড ভিউ", homeLookColumns: "কলাম", homeLookGrid: "গ্রিড",
+  homeGuideView: "গাইড ভিউ", homeLookColumns: "কলাম", homeLookGrid: "গ্রিড", guideGap: "অনুষ্ঠান নেই",
   homeProvider: "প্রদানকারী",
   homeSortTitle: "চ্যানেল সাজান",
   homeSortApplies: "এই বিভাগের প্রতিটি ক্যাটাগরিতে প্রযোজ্য",

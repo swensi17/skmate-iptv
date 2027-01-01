@@ -343,7 +343,7 @@ export const pt: Record<keyof typeof en, string> = {
   epgBringBack: "Recuperar excluídas: {n}",
   // home (Android)
   homeSearchIn: "Buscar em {name}",
-  homeGuideView: "Visualização do guia", homeLookColumns: "Colunas", homeLookGrid: "Grade",
+  homeGuideView: "Visualização do guia", homeLookColumns: "Colunas", homeLookGrid: "Grade", guideGap: "Sem programa",
   homeProvider: "Provedor",
   homeSortTitle: "Ordenar canais",
   homeSortApplies: "Vale para todas as categorias desta seção",

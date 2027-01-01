@@ -69,8 +69,6 @@ const LIST_HEIGHT = 972 - LIST_TOP;
 /** Compact: a row of tiles and the least width of one. */
 const TILE_C = 148;
 const TILE_C_W = 150;
-/** The tile the styles draw when nothing sets its size (the light build for old TVs): it is scaled as a whole there. */
-const TILE_OWN = 196;
 /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
 const DWELL_MS = 1000;
 const TYPING_PAUSE_MS = 180;
@@ -481,7 +479,8 @@ export function LiveView(p: Props) {
   // A larger window takes room from the list: fewer tiles across, each as big as before. A phone and a tablet: as many as
   // the width has room for, the finger has the rest.
   const TILES_PER_ROW = compact ? Math.max(2, Math.floor(rowsW / TILE_C_W)) : tilesAcross(tileColumns(tileShown), pvSize);
-  const tilePitch = compact ? TILE_C : Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
+  // Whole rows of them on a phone: what is left of the height goes to the tiles.
+  const tilePitch = compact ? Math.max(TILE_C - 28, Math.floor(rowsH / Math.max(1, Math.round(rowsH / TILE_C)))) : Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
   const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
   const [lineProg, setLineProg] = useState<Programme | null>(null);
   // The list stays shrunk only while the focus is in the programme column (its days included).
@@ -1013,6 +1012,8 @@ export function LiveView(p: Props) {
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
   const pvClass = previewClass(pvSize);
+  /** Three columns: the middle one is never empty, also before the cursor has moved. */
+  const sideCh = cols ? guideCh ?? preview ?? shown[Math.max(0, back)] ?? null : null;
 
   return (
     <div class={`screen home${over ? " over" : ""}`}>
@@ -1055,7 +1056,7 @@ export function LiveView(p: Props) {
                 items={tileRows} rowHeight={tilePitch} height={compact ? rowsH : LIST_HEIGHT} toTop={compact ? t("homeToTop") : undefined} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                 renderRow={(row, r) => (
-                  <div class="ltiles" style={OLD_TV && !compact ? zoomStyle(tilePitch / TILE_OWN) : undefined}>
+                  <div class={`ltiles${OLD_TV ? " whole" : ""}`} style={OLD_TV ? zoomStyle(tileScale) : undefined}>
                     {row.map((c, k) => (
                       <ChannelRow key={c.id} variant="tile" showPlaylist={mixed} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={r * TILES_PER_ROW + k} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                         previewing={sidePane && playing === c.id} watched={watchedIds.has(c.id)}
@@ -1090,8 +1091,8 @@ export function LiveView(p: Props) {
             onArchive={(c, prog) => { closeGuide(); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
-        {cols && (guideCh ?? preview) ? (
-          <GuideSide channel={(guideCh ?? preview) as Channel} at={p.left?.channel.id === (guideCh ?? preview)?.id ? p.left?.at : null} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
+        {sideCh ? (
+          <GuideSide channel={sideCh} at={p.left?.channel.id === sideCh.id ? p.left?.at : null} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
             onWatch={(c) => { setGuideActive(false); clearTimeout(timer.current); p.onOpen(c, shown); }}
             onArchive={(c, prog) => { setGuideActive(false); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />

@@ -344,7 +344,7 @@ export const uz: Record<keyof typeof en, string> = {
   epgTurnOff: "Oʻchirish",
   epgBringBack: "Oʻchirilganlarni qaytarish: {n}",
   homeSearchIn: "Qidiruv: {name}",
-  homeGuideView: "Teledastur koʻrinishi", homeLookColumns: "Ustunlar", homeLookGrid: "Setka",
+  homeGuideView: "Teledastur koʻrinishi", homeLookColumns: "Ustunlar", homeLookGrid: "Setka", guideGap: "Koʻrsatuv yoʻq",
   homeProvider: "Provayder",
   homeSortTitle: "Kanallarni saralash",
   homeSortApplies: "Boʻlimning barcha toifalariga qoʻllanadi",

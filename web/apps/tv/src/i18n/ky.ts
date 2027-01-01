@@ -344,7 +344,7 @@ export const ky: Record<keyof typeof en, string> = {
   epgTurnOff: "Өчүрүү",
   epgBringBack: "Өчүрүлгөндөрдү кайтаруу: {n}",
   homeSearchIn: "Издөө: {name}",
-  homeGuideView: "Телегиддин көрүнүшү", homeLookColumns: "Тилкелер", homeLookGrid: "Тор",
+  homeGuideView: "Телегиддин көрүнүшү", homeLookColumns: "Тилкелер", homeLookGrid: "Тор", guideGap: "Берүү жок",
   homeProvider: "Провайдер",
   homeSortTitle: "Каналдарды иреттөө",
   homeSortApplies: "Бөлүмдүн бардык категорияларына тиешелүү",

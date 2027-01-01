@@ -343,7 +343,7 @@ export const sv: Record<keyof typeof en, string> = {
   epgBringBack: "Återställ borttagna: {n}",
   // home (Android)
   homeSearchIn: "Sök i {name}",
-  homeGuideView: "Guidevy", homeLookColumns: "Kolumner", homeLookGrid: "Rutnät",
+  homeGuideView: "Guidevy", homeLookColumns: "Kolumner", homeLookGrid: "Rutnät", guideGap: "Inget program",
   homeProvider: "Leverantör",
   homeSortTitle: "Sortera kanaler",
   homeSortApplies: "Gäller alla kategorier i det här avsnittet",
