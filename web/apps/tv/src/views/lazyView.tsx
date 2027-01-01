@@ -28,6 +28,29 @@ export async function canReopen(page: Pick<Location, "protocol" | "href"> = loca
   try { return (await fetch(page.href.split("#")[0] as string, { cache: "no-store" })).ok; } catch { return false; }
 }
 
+const REOPENED = "skmate.reopened.v1";
+const REOPEN_MOST = 2, REOPEN_SPAN_MS = 120_000;
+const ASK_AGAIN_MS = 5_000;
+
+/**
+ * Whether the app may open itself anew for a part that did not come. An older engine (seen on Chrome 80) remembers a module
+ * it once failed to fetch and never asks for it again, so only a new page gets it (MSX on Android TV). Twice in two
+ * minutes at most, and never where that cannot be counted: a part that is broken for good must not reload for ever.
+ */
+export function mayReopen(now = Date.now(), store: Pick<Storage, "getItem" | "setItem"> | null = session()): boolean {
+  if (!store) return false;
+  try {
+    const kept: unknown = JSON.parse(store.getItem(REOPENED) ?? "[]");
+    const times = (Array.isArray(kept) ? kept : []).filter((at): at is number => typeof at === "number" && at <= now && now - at < REOPEN_SPAN_MS);
+    if (times.length >= REOPEN_MOST) return false;
+    store.setItem(REOPENED, JSON.stringify([...times, now]));
+    return true;
+  } catch { return false; }
+}
+function session(): Storage | null {
+  try { return typeof sessionStorage === "undefined" ? null : sessionStorage; } catch { return null; }
+}
+
 export function lazyView<P>(load: () => Promise<ComponentType<P>>, wait?: number): LazyView<P> {
   let loaded: ComponentType<P> | null = null;
   let pending: Promise<boolean> | null = null;
@@ -57,6 +80,7 @@ export function lazyView<P>(load: () => Promise<ComponentType<P>>, wait?: number
         if (ok) { bump((n) => n + 1); return; }
         // Asked for by hand and still nothing: most likely a newer version is out. The app comes back to this place (state/place.ts).
         if (again && await canReopen()) { location.reload(); return; }
+        if (!again && await canReopen() && live.current && mayReopen()) { location.reload(); return; }
         if (live.current) setState("failed");
       });
       return slow;
@@ -66,6 +90,12 @@ export function lazyView<P>(load: () => Promise<ComponentType<P>>, wait?: number
       const slow = loaded ? undefined : get(false);
       return () => { live.current = false; clearTimeout(slow); };
     }, []);
+    // Without a line the message stays; once the site answers, the app opens anew without a press.
+    useEffect(() => {
+      if (state !== "failed" || !offlineNow()) return;
+      const ask = setInterval(() => { void canReopen().then((ok) => { if (ok && live.current && mayReopen()) location.reload(); }); }, ASK_AGAIN_MS);
+      return () => clearInterval(ask);
+    }, [state]);
     const C = loaded;
     if (C) return <C {...(props as P & object)} />;
     // The screens over the whole page take Back themselves: until one is here, Back closes its empty place.
@@ -93,7 +123,7 @@ function Missing(p: { failed: boolean; slow: boolean; onAgain: () => void; onClo
     return () => window.removeEventListener("keydown", key, true);
   }, []);
   if (p.failed) return (
-    <div class="view-lost" role="alert" ref={box} {...(p.over ? { "data-modal": "" } : {})}>
+    <div class={p.over ? "view-lost over" : "view-lost"} role="alert" ref={box} {...(p.over ? { "data-modal": "" } : {})}>
       <p>{offlineNow() ? t("tbErrInternet") : loadWords().screen}</p>
       <Button id="view-again" text={t("playerRetry")} onClick={p.onAgain} />
     </div>

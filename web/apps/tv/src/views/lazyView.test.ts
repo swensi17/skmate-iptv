@@ -86,3 +86,39 @@ it("a package on the TV is always there to be opened anew", async () => {
   expect(await canReopen({ protocol: "file:", href: "file:///app/index.html" })).toBe(true);
   expect(await canReopen({ protocol: "https:", href: "https://tv.example/" })).toBe(false);
 });
+
+/** Where the app can count how often it opened itself anew. */
+const counted = () => {
+  const kept = new Map<string, string>();
+  const store = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) };
+  vi.stubGlobal("sessionStorage", store);
+  return store;
+};
+
+it("an engine that remembers the failure gets a new page by itself, without the message", async () => {
+  counted();
+  await show(async () => { throw new Error("remembered"); });
+  await until(() => reload.mock.calls.length > 0);
+  expect(words(root)).not.toContain("Экран не загрузился");
+});
+
+it("without a line the app does not reload by itself", async () => {
+  counted(); online = false;
+  await show(async () => { throw new Error("no line"); });
+  await until(() => button(root));
+  expect(reload).not.toHaveBeenCalled();
+});
+
+it("a part broken for good is said after two new pages", async () => {
+  const { mayReopen } = await import("./lazyView");
+  const store = counted();
+  expect(mayReopen(1_000, store)).toBe(true);
+  expect(mayReopen(2_000, store)).toBe(true);
+  expect(mayReopen(3_000, store)).toBe(false);
+  expect(mayReopen(200_000, store)).toBe(true);
+  expect(mayReopen(1_000, null)).toBe(false);
+  store.setItem("skmate.reopened.v1", JSON.stringify([Date.now(), Date.now()]));
+  await show(async () => { throw new Error("gone"); });
+  await until(() => button(root));
+  expect(reload).not.toHaveBeenCalled();
+});
