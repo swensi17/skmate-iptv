@@ -1,31 +1,62 @@
 name: Web (webOS / Tizen)
-
-# Только когда меняется веб-версия: типы, тесты и сборка бандла для ТВ.
-on:
-  push:
-    branches: [ main ]
-    paths: [ "web/**", ".github/workflows/web.yml" ]
-  pull_request:
-    paths: [ "web/**", ".github/workflows/web.yml" ]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
+on: { push: { branches: [ proverka-35-veb ] } }
+concurrency: { group: v35, cancel-in-progress: true }
 jobs:
-  web:
+  sborka:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web && npm ci > /dev/null
+      - run: cd web && npm run check 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+      - run: cd web && (npm run build && npm run build:old) 2>&1 | tail -25; exit ${PIPESTATUS[0]}
+      - run: |
+          mkdir -p /tmp/d; cd web; bash ../web/proba/ota35.sh; cp -r apps/tv/dist /tmp/d/norm; cp -r apps/tv/dist-old /tmp/d/old; cp -r proba /tmp/d/proba; cp proba/v1.json /tmp/d/; 
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=200 -t 120 -c:v libvpx -deadline realtime -b:v 500k -g 50 -c:a libvorbis /tmp/d/clip.webm; tar -C /tmp/d -czf /tmp/d.tgz .
+      - uses: actions/upload-artifact@v4
+        with: { name: sborki, path: /tmp/d.tgz, retention-days: 3 }
+  proba:
+    needs: sborka
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "вид, свежий Chrome", v: 0, d: norm, chto: vybor, temy: "светлая,тёмная,чёрная" }
+          - { name: "вид, свежий Chrome 2", v: 0, d: norm, chto: vybor, temy: "светлая лёгкая,тёмная лёгкая,midnight,coffee,светлая, жёлтый,тёмная, синий" }
+          - { name: "вид, Chromium 64", v: 64, p: 520840, d: norm, chto: vybor, temy: "светлая,тёмная лёгкая" }
+          - { name: "вид, Chromium 53", v: 53, p: 403382, d: norm, chto: vybor, temy: "светлая,тёмная лёгкая" }
+          - { name: "вид, Chromium 47", v: 47, p: 352221, d: old, chto: vybor }
+          - { name: "откат, свежий Chrome", v: 0, d: norm, chto: otkat }
+          - { name: "откат, Chromium 47", v: 47, p: 352221, d: old, chto: otkat, vers: "2.9.34 2.9.20 2.9.10 2.9.0 2.8.5 2.7.5" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: sborki, path: /tmp }
+      - run: |
+          cd /tmp && tar xzf d.tgz && rm d.tgz; mkdir -p dom s; google-chrome --version
+          [ "${{ matrix.v }}" = 0 ] && exit 0
+          B=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64; p=${{ matrix.p }}
+          for i in $(seq 0 400); do u=$B/$((p-i))/chrome-linux.zip; if curl -sfI $u > /dev/null; then curl -sfo c.zip $u; mkdir cr; unzip -q c.zip -d cr; break; fi; done
+          printf 'FROM ubuntu:18.04\nRUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgconf-2-4 libgtk2.0-0 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libx11-xcb1 libcups2 libpango1.0-0 libcairo2 libatk-bridge2.0-0 libdbus-1-3 libgl1-mesa-glx fonts-dejavu-core ca-certificates\n' > Dockerfile
+          docker build -q -t staryi - < Dockerfile
+          printf '#!/bin/bash\na=(); for x in "$@"; do case "$x" in --headless*) ;; *) a+=("$x");; esac; done\nexec docker run --rm --init --name staryi --network host --user %s:%s -e HOME=/tmp/dom -v /tmp:/tmp --shm-size=1g staryi xvfb-run -a -s "-screen 0 1920x1080x24" /tmp/cr/chrome-linux/chrome --disable-gpu "${a[@]}" > /tmp/cr.log 2>&1\n' $(id -u) $(id -g) > staryi.sh; chmod +x staryi.sh
+          docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp/dom -v /tmp:/tmp staryi /tmp/cr/chrome-linux/chrome --version || true
+      - if: matrix.chto == 'otkat'
+        env: { T: "${{ github.token }}" }
+        run: |
+          cd /tmp; mkdir gh; R=swensi17/skmate-tv; git clone -q --bare --filter=blob:none --single-branch -b gh-pages https://github.com/$R.git site.git
+          a() { curl -sf --retry 4 -H "Authorization: Bearer $T" "https://api.github.com/repos/$R/$1" -o "gh/$2"; }; a git/matching-refs/tags/v tags.json
+          for f in update.json update-old.json; do for n in 1 2 3 4 5; do a "commits?sha=gh-pages&path=$f&per_page=100&page=$n" $f-$n.json; done; done; ls -la gh
+      - run: |
+          cd /tmp; export CLIP=/tmp/clip.webm TEMY="${{ matrix.temy }}" VERS="${{ matrix.vers }}"; [ "${{ matrix.d }}" = old ] && export OLD=1 || true
+          if [ "${{ matrix.v }}" != 0 ]; then export CHROME=/tmp/staryi.sh DPORT=9399; [ "${{ matrix.v }}" -lt 60 ] && export STARYI=1 || true; fi
+          if [ ${{ matrix.chto }} = vybor ]; then node proba/vybor.mjs /tmp/${{ matrix.d }} "c${{ matrix.v }}" s; else timeout 9600 node proba/otkat.mjs /tmp/pkg "c${{ matrix.v }}" s; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "s-${{ matrix.chto }}-${{ matrix.v }}-${{ strategy.job-index }}", path: "/tmp/s" }
