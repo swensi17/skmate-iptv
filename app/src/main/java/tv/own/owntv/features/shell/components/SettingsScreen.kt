@@ -1175,7 +1175,10 @@ fun SettingsScreen(
             },
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },
-            SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.content_live_guide_view), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
+            SettingsSearchEntry(
+                stringResource(R.string.settings_group_layout), stringResource(R.string.content_live_guide_view),
+                stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY,
+            ) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_reminders), stringResource(R.string.settings_search_keywords_reminders), OwnTVIcon.BELL, TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.REMINDERS },
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_paging), stringResource(R.string.settings_search_keywords_ch), OwnTVIcon.CH_NAV, TileTone.PRIMARY,
@@ -2445,7 +2448,8 @@ private fun channelsLookNow(settingsVm: SettingsViewModel): ChannelsLook {
 @Composable
 private fun channelsLooksHere(settingsVm: SettingsViewModel): List<ChannelsLook> {
     val layout by settingsVm.liveLayout.collectAsStateWithLifecycle()
-    val isOne = tv.own.owntv.features.shell.TvBoxNav && layout == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE
+    val isOne = tv.own.owntv.features.shell.TvBoxNav &&
+        layout == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE
     return ChannelsLook.entries.filter { isOne || it != ChannelsLook.COLUMNS }
 }
 

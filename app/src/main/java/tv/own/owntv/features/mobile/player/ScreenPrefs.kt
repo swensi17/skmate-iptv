@@ -12,7 +12,7 @@ import tv.own.owntv.core.backup.ProfilePrefs
 @Suppress("MagicNumber")
 internal enum class DragSpeed(val factor: Float) { SLOW(0.6f), NORMAL(1f), FAST(1.7f) }
 
-/** How an open player holds the screen: as the phone is turned, always upright or always on its side. The names are stored. */
+/** How an open player holds the screen: as the phone is turned, upright, on its side. The names are stored. */
 internal enum class ScreenTurn { AUTO, UPRIGHT, SIDEWAYS }
 
 /** A profile's own player on this phone: its brightness, how long its buttons stay, its swipes and its turn. */

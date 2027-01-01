@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,10 +88,16 @@ internal fun SiteControls(engine: SiteEngine, onBack: () -> Unit) {
         )
         PhoneSkip(place, canShow = sheet == null, Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
     }
-    val close = { sheet = null }
+    SiteSheet(engine, sheet) { sheet = it }
+}
+
+@Composable
+private fun SiteSheet(engine: SiteEngine, sheet: PlayerSheet?, onSheet: (PlayerSheet?) -> Unit) {
+    val now by rememberUpdatedState(sheet)
+    val close = { onSheet(null) }
     when (sheet) {
         PlayerSheet.SKIPS -> SkipSheet(close)
-        PlayerSheet.MORE -> MoreSheet(engine, { if (sheet == PlayerSheet.MORE) sheet = null }) { sheet = it }
+        PlayerSheet.MORE -> MoreSheet(engine, { if (now == PlayerSheet.MORE) onSheet(null) }) { onSheet(it) }
         PlayerSheet.SPEED -> SpeedSheet(engine, close)
         PlayerSheet.ZOOM -> ZoomSheet(engine, close)
         PlayerSheet.SLEEP -> SleepSheet(close)

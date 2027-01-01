@@ -105,6 +105,7 @@ class SettingsViewModel(
     }
 
     // ---- Remote (companion) add-source: a LAN web form fills the Add Source screen from another device. ----
+
     /** Server lifecycle (Idle / Starting / Listening with PIN+QR / Failed) for the Remote screen. */
     val remoteState get() = companion.state
 
@@ -1223,7 +1224,9 @@ class SettingsViewModel(
 
     val liveView: StateFlow<tv.own.owntv.core.settings.SettingsRepository.LiveView> =
         settings.liveView.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST)
-    internal fun lookAt(look: tv.own.owntv.features.live.ChannelsLook) { viewModelScope.launch { settings.lookAtChannels(look) } }
+    internal fun lookAt(look: tv.own.owntv.features.live.ChannelsLook) {
+        viewModelScope.launch { settings.lookAtChannels(look) }
+    }
     val reminderMode: StateFlow<tv.own.owntv.core.settings.SettingsRepository.ReminderMode> =
         settings.reminderMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK)
     fun setReminderMode(mode: tv.own.owntv.core.settings.SettingsRepository.ReminderMode) { viewModelScope.launch { settings.setReminderMode(mode) } }

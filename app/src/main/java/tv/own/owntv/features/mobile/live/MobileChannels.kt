@@ -136,7 +136,7 @@ private fun ChannelList(
         return
     }
     // Whose programme stands beside the list, until another one is picked: the one that plays, or the first.
-    var picked by remember { mutableStateOf<ChannelEntity?>(null) }
+    var picked by remember(places.list) { mutableStateOf<ChannelEntity?>(null) }
     val isSplit = places.look == ChannelsLook.COLUMNS
     val beside = if (isSplit) picked ?: playing?.takeIf { playback.live && playback.shown } ?: channels.itemSnapshotList.firstOrNull() else null
     val rowState = { channel: ChannelEntity ->

@@ -46,13 +46,6 @@ enum class OwnTVIcon {
     // archive box stood for a paired phone, for "let this one be found", and for "send to it" — three
     // meanings on one screen, and all three already meant "backup" everywhere else in the app.
     PHONE, SEND,
-
-    /** How the player holds the phone: as it is turned, upright or on its side. */
-    ROTATE,
-
-    /** Lists side by side. */
-    COLUMNS,
-
     // The sleep timer: a crescent moon, the phone's mark for the same button.
     BEDTIME,
     // Stage marks with no older counterpart (see StageGlyphs.kt). TILES is the More destination.
@@ -65,6 +58,12 @@ enum class OwnTVIcon {
 
     /** A screen over rows of seats: the film hall. */
     KINO,
+
+    /** How the player holds the phone: as it is turned, upright or on its side. */
+    ROTATE,
+
+    /** Lists side by side. */
+    COLUMNS,
 
     // "How to use": a question in a circle, so the guide is not one more ⓘ among the settings.
     HELP,

@@ -67,7 +67,8 @@ internal class GuideTilePainter(
         // A few minutes between two programmes are no news.
         if (to - from <= LEAST_GAP.mpx.toPx()) return
         drawRoundRect(
-            colors.ink.copy(alpha = PAST), Offset(from, 0f), Size(to - from, size.height), CornerRadius(CORNER.mpx.toPx()),
+            colors.ink.copy(alpha = PAST), Offset(from, 0f), Size(to - from, size.height),
+            CornerRadius(CORNER.mpx.toPx()),
         )
         val pad = TILE_PAD.mpx.toPx()
         val label = look.texts.none.fitted(look.none, stepped(to - from - 2 * pad))

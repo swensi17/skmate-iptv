@@ -70,6 +70,34 @@ internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack
     val engine = playback.engine()
     val playing by engine.isPlaying.collectAsStateWithLifecycle()
     val error by engine.error.collectAsStateWithLifecycle()
+    HideEffects(state, playing)
+    val dp = LocalDensity.current
+    var high by remember { mutableStateOf(0.dp) }
+    var bar by remember { mutableStateOf(UsualBar) }
+    val place = KeyPlace(high, bar, state.controls)
+    val canOffer = state.canOffer && error == null
+    val next = rememberPhoneNext(engine, playback.live)
+    val isNext = canOffer && next.stands
+    val isOffered = isNext || (canOffer && LocalFilmSkips.current?.offer != null)
+    val hasFailed = error != null
+    Box(Modifier.fillMaxSize().onSizeChanged { high = with(dp) { it.height.toDp() } }) {
+        // Under the list of channels they would only show through it.
+        PlayerCover(
+            (state.controls && !state.channels) || hasFailed, cutout(state.full),
+            top = { TopButtons(playback, state, onBack, it) },
+            middle = { MiddleButtons(playback, state, it.over(isOffered, place), isLow = isOffered && place.lift > 0.dp) },
+            bottom = { BottomButtons(playback, state, onFull, it.onSizeChanged { size -> bar = with(dp) { size.height.toDp() } }) },
+            hasFailed = hasFailed,
+        )
+        PhoneSkip(place, canShow = canOffer && !isNext, Modifier.windowInsetsPadding(cutout(state.full)))
+        if (isNext) PhoneNext(next, place, Modifier.windowInsetsPadding(cutout(state.full)))
+        if (hasFailed) PlayerError(playback, Modifier.align(Alignment.Center))
+        state.hint?.let { PlayerHintView(it, Modifier.align(Alignment.Center)) }
+    }
+}
+
+@Composable
+private fun HideEffects(state: PlayerState, playing: Boolean) {
     LaunchedEffect(state.controls, state.touched, playing) {
         // Paused, the buttons stay: the way back to playing must be in sight.
         if (state.controls && playing) {
@@ -81,29 +109,10 @@ internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack
         delay(HINT_MS)
         state.clearHint()
     }
-    val dp = LocalDensity.current
-    var high by remember { mutableStateOf(0.dp) }
-    var bar by remember { mutableStateOf(UsualBar) }
-    val place = KeyPlace(high, bar, state.controls)
-    val canOffer = !state.channels && error == null && state.sheet == null
-    val next = rememberPhoneNext(engine, playback.live)
-    val isNext = canOffer && next.stands
-    val isOffered = isNext || (canOffer && LocalFilmSkips.current?.offer != null)
-    Box(Modifier.fillMaxSize().onSizeChanged { high = with(dp) { it.height.toDp() } }) {
-        // Under the list of channels they would only show through it.
-        PlayerCover(
-            (state.controls && !state.channels) || error != null, cutout(state.full),
-            top = { TopButtons(playback, state, onBack, it) },
-            middle = { MiddleButtons(playback, state, if (isOffered) it.offset(y = -place.lift) else it, isLow = isOffered && place.lift > 0.dp) },
-            bottom = { BottomButtons(playback, state, onFull, it.onSizeChanged { size -> bar = with(dp) { size.height.toDp() } }) },
-            hasFailed = error != null,
-        )
-        PhoneSkip(place, canShow = canOffer && !isNext, Modifier.windowInsetsPadding(cutout(state.full)))
-        if (isNext) PhoneNext(next, place, Modifier.windowInsetsPadding(cutout(state.full)))
-        if (error != null) PlayerError(playback, Modifier.align(Alignment.Center))
-        state.hint?.let { PlayerHintView(it, Modifier.align(Alignment.Center)) }
-    }
 }
+
+/** The buttons over the picture step up where a key stands in the bottom corner. */
+private fun Modifier.over(key: Boolean, place: KeyPlace): Modifier = if (key) offset(y = -place.lift) else this
 
 @Composable
 private fun cutout(full: Boolean): WindowInsets = if (full) WindowInsets.displayCutout else WindowInsets(0, 0, 0, 0)

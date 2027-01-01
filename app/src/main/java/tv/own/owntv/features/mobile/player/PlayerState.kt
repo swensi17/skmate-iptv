@@ -38,6 +38,9 @@ internal class PlayerState(
         private set
     var sheet by mutableStateOf<PlayerSheet?>(null)
     var channels by mutableStateOf(false)
+
+    /** Nothing lies over the picture: a key may stand in its corner. */
+    val canOffer: Boolean get() = !channels && sheet == null
     var hint by mutableStateOf<PlayerHint?>(null)
         private set
 

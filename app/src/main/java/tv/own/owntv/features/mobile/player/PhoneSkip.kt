@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming")
+@file:Suppress("FunctionNaming", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.player
 
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -151,7 +152,7 @@ private fun PhoneKeys(place: KeyPlace, modifier: Modifier, keys: @Composable Row
 
 @Composable
 private fun PhoneKey(text: String, modifier: Modifier, onPress: () -> Unit, fill: @Composable BoxScope.() -> Unit) =
-    Box(modifier.clickable(role = Role.Button, onClick = felt(action = onPress)), Alignment.Center) {
+    Box(modifier.widthIn(min = 48.dp).clickable(role = Role.Button, onClick = felt(action = onPress)), Alignment.Center) {
         fill()
         Text(
             text, Modifier.padding(horizontal = 16.dp), style = MobileType.Button,

@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength")
+
 package tv.own.owntv.features.mobile
 
 import android.app.Application
@@ -36,6 +38,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.features.mobile.player.KeyPlace
 import tv.own.owntv.features.mobile.player.PhoneNext
 import tv.own.owntv.features.mobile.player.PhoneNextOffer
@@ -50,6 +53,7 @@ import tv.own.owntv.ui.theme.MotionPrefs
 
 /** The keys over a film on a phone lie on no other button, whatever the phone, its turn and its type. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, sdk = [34], qualifiers = "w1300dp-h1300dp-mdpi")
 class PhoneKeysTest {
     @get:Rule
@@ -98,14 +102,16 @@ class PhoneKeysTest {
             val picture = place("picture")
             val keys = screen.onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }
             assertEquals(name, 2, keys.size)
-            keys.forEach { key ->
-                assertTrue("$name: whole in the picture", picture.contains(key.topLeft) && picture.contains(key.bottomRight))
-                assertTrue("$name: large enough for a finger", key.height >= 36f && key.width >= 44f)
-                if (now.isUp) listOf("top", "middle", "bottom").forEach { assertFalse("$name: clear of $it", key.overlaps(place(it))) }
-            }
+            keys.forEach { stands(name, it, picture, if (now.isUp) listOf("top", "middle", "bottom") else emptyList()) }
             assertFalse("$name: apart", keys[0].overlaps(keys[1]))
             if (now.isUp) assertFalse("$name: the middle is clear of the top", place("middle").overlaps(place("top")))
         }
+    }
+
+    private fun stands(name: String, key: Rect, picture: Rect, others: List<String>) {
+        assertTrue("$name: whole in the picture", picture.contains(key.topLeft) && picture.contains(key.bottomRight))
+        assertTrue("$name: large enough for a finger", key.height >= 36f && key.width >= 44f)
+        others.forEach { assertFalse("$name: clear of $it", key.overlaps(place(it))) }
     }
 
     private fun place(tag: String): Rect = screen.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot

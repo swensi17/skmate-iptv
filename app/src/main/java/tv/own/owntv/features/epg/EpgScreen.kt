@@ -228,6 +228,7 @@ fun EpgScreen(
     fun pxAt(t: Long): Float = (t - state.windowStart) / 60_000f * ppm
     fun maxScroll(): Int = (pxAt(state.windowEnd) - timelinePx).toInt().coerceAtLeast(0)
     fun timeAt(px: Float): Long = state.windowStart + (px / ppm * 60_000f).toLong()
+
     // A time is shown 3/8 of the way across, as the guide always had it: the programme on now keeps room
     // on both sides and its title is never cut.
     fun showTime(t: Long) {
@@ -491,7 +492,7 @@ fun EpgScreen(
                 // TV-box look: the way back to the channel list, in sight — not only behind Back.
                 if (tv.own.owntv.features.shell.TvBoxNav && looks.isNotEmpty()) {
                     Row(
-                        Modifier.align(Alignment.BottomEnd).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.mpx),
+                        Modifier.align(Alignment.BottomEnd).focusGroup(), Arrangement.spacedBy(8.mpx),
                     ) { LookTools(ChannelsLook.GRID, looks, isNamed = true, onPick = liveVm::lookAt) }
                 }
             }
@@ -543,7 +544,8 @@ fun EpgScreen(
             } else {
                 StageTool(text = null, icon = OwnTVIcon.SEARCH, onClick = { searchOpen = true })
             }
-            LookTools(ChannelsLook.GRID, looks.filter { it != ChannelsLook.COLUMNS }, isNamed = true, onPick = liveVm::lookAt)
+            val narrow = looks.filter { it != ChannelsLook.COLUMNS }
+            LookTools(ChannelsLook.GRID, narrow, isNamed = true, onPick = liveVm::lookAt)
             Spacer(Modifier.weight(1f))
             matchSummary?.takeIf { review.isEmpty() }?.let {
                 Text(
@@ -697,7 +699,6 @@ fun EpgScreen(
                 }
             }
         }
-
         }
 
         // ◀ … Category ▾: Live TV's own list as the sheet, titled for the guide.

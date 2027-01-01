@@ -1174,9 +1174,13 @@ fun LiveScreen(
                         iconOnly = true,
                         onClick = { sortOpen = true },
                     )
-                    val canSplit = tv.own.owntv.features.shell.TvBoxNav && !separate && previewShown && lockedKey == null
+                    val canSplit = tv.own.owntv.features.shell.TvBoxNav &&
+                        !separate && previewShown && lockedKey == null
                     LookTools(
-                        now = channelsLook(tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST, programmeBeside && canSplit, tv.own.owntv.ui.theme.ChannelViewPrefs.mode),
+                        now = channelsLook(
+                            tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST,
+                            programmeBeside && canSplit, tv.own.owntv.ui.theme.ChannelViewPrefs.mode,
+                        ),
                         looks = ChannelsLook.entries.filter { canSplit || it != ChannelsLook.COLUMNS },
                         isNamed = !threeColumnsNow && !separate,
                         onPick = vm::lookAt,
