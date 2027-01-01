@@ -1,7 +1,7 @@
 name: Плеер
 on:
   push:
-    branches: [ desktop, desktop-player ]
+    branches: [ proverka-pk-2935, desktop, desktop-player ]
 concurrency: { group: 'desktop-pleer-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: read, actions: read }
 jobs:

@@ -1,8 +1,8 @@
 name: Окно и экраны
 on:
   push:
-    branches: [ desktop, desktop-ui ]
-concurrency: { group: 'desktop-ui-check', cancel-in-progress: true }
+    branches: [ proverka-pk-2935, desktop, desktop-ui ]
+concurrency: { group: 'proverka-pk-ui', cancel-in-progress: true }
 permissions: { contents: read, actions: read }
 jobs:
   web:
