@@ -385,6 +385,10 @@ html.old-tv:not([data-days-color="2"]) .st-focusable.st-lit .st-archive.days *,
 html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days),
 html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days) * { color: #fff !important; }
 
+/* The marks' own colour on that plate (ui.css sets it by a variable): a pale accent is not read on it. */
+html.old-tv:not([data-days-color="1"]):not([data-days-color="2"]) [data-focus]:focus .st-archive { background: var(--st-plate-blue); }
+html.old-tv .tp-row.playing:focus .tp-row-name .t { color: var(--st-plate-blue); }
+
 /* CodeCard (Android HostingCard): the QR on a white plate rounded 18 with 14 of padding, the code 48/700 in the accent
    with wide spacing right under it, the address and one quiet line; all centred. */
 .code-card { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 22px 0 26px; }

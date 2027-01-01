@@ -31,8 +31,9 @@ import { COMPACT_ROWS, TILES_AUTO, tileColumns, type Settings } from "../state/s
 import type { Status } from "../state/usePlaylists";
 import { ChannelSearch } from "../state/channelSearch";
 import { interestRank } from "../state/interests";
-import { mixesPlaylists } from "../state/playlistMark";
+import { mixesPlaylists, showsMarks } from "../state/playlistMark";
 import { GuideContext } from "../state/GuideContext";
+import { UiContext } from "../state/UiContext";
 import { GroupIcon, StageIcon } from "./GroupIcon";
 import { ChannelRow, zoomStyle } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
@@ -44,7 +45,7 @@ import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
 import { holdProps, holdSpent } from "./longPress";
 import "./home.css";
-import { rowNeed, rowZoom, textScale, tileText } from "./rowFit";
+import { rowNeed, rowZoom, textScale, tileLines, tileText } from "./rowFit";
 
 /*
  * The channels screen (the open category), Android's Live TV in the TV-box look: features/live/LiveScreen.kt (state, keys,
@@ -540,6 +541,7 @@ export function LiveView(p: Props) {
     setTimeout(() => focusFirst(document, `ch-${c.id}`), 60);
   };
   const guide = useContext(GuideContext);
+  const ui = useContext(UiContext);
   const index = useMemo(() => new ChannelSearch(base, guide.data, guide.now), [base, guide.data, Math.floor(guide.now / 60_000)]);
   // The search runs in short slices (the remote and the picture stay alive: one pass over thousands of names is seconds on a TV);
   // the list on screen stays until the answer is ready.
@@ -1012,6 +1014,13 @@ export function LiveView(p: Props) {
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
   const pvClass = previewClass(pvSize);
+  /** The playlist's name stands in a tile only when the joined list has more than one. */
+  const named = showsMarks(mixed, ui.marks);
+  /** The light build draws the tile at the styles' own size and scales it as a whole: nothing in it is scaled once more. */
+  const tileStyle = OLD_TV ? { "--ts": "1", "--tt": String(tileText(tilePitch / tileScale - 10, 1, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) }
+    : { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) };
+  const lines = OLD_TV ? tileLines(tilePitch / tileScale - 10, 1, Math.max(60, Math.min(140, p.settings.fontSize)) / 100, named)
+    : tileLines(tilePitch - 12, tileScale, tileText(tilePitch - 12, tileScale, p.settings.fontSize), named);
   /** Three columns: the middle one is never empty, also before the cursor has moved. */
   const sideCh = cols ? guideCh ?? preview ?? shown[Math.max(0, back)] ?? null : null;
 
@@ -1044,7 +1053,7 @@ export function LiveView(p: Props) {
               ))}
             </div>
           ) : null}
-          <div class={`home-rows${tiles ? " in-tiles" : ""}${zoom ? ` rows-zoom${zoom.tight ? " rows-tight" : ""}` : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : !zoom && rowPitch !== ROW_PITCH ? { "--lh": `${rowPitch}px`, "--ls": "1", "--lt": "1" } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class={`home-rows${tiles ? ` in-tiles${lines.name > 1 ? " two-names" : ""}${lines.prog > 1 ? " two-progs" : ""}` : ""}${zoom ? ` rows-zoom${zoom.tight ? " rows-tight" : ""}` : ""}`} style={tiles ? tileStyle : !zoom && rowPitch !== ROW_PITCH ? { "--lh": `${rowPitch}px`, "--ls": "1", "--lt": "1" } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />

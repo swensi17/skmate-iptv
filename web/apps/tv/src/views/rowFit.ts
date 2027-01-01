@@ -27,3 +27,10 @@ export const markScale = (k: number, line: number, row: number): number =>
 /** The text of a channel tile [height] high whose picture is drawn at [scale]: the chosen size, or as much of it as the tile holds. */
 export const tileText = (height: number, scale: number, fontSize: number): number =>
   Math.min(Math.max(60, Math.min(140, fontSize)) / 100, Math.max(0.6, (height - 22 - 94 * scale) / (43.3 * scale)));
+
+/** Lines of the name and of the programme in that tile, [text] being [tileText]: the name first, each up to two, only whole lines. [mark]: the playlist's name stands under them. */
+export function tileLines(height: number, scale: number, text: number, mark = false): { name: 1 | 2; prog: 1 | 2 } {
+  const room = height - 23 - (94 + (mark ? 20.5 : 0)) * scale, name = 21.6 * scale * text, prog = 20.8 * scale * text;
+  const two = room >= 2 * name + prog + 2;
+  return { name: two ? 2 : 1, prog: two && room >= 2 * name + 2 * prog + 2 ? 2 : 1 };
+}

@@ -31,3 +31,6 @@ export function mixesPlaylists(channels: ReadonlyArray<{ id: string }>): boolean
   const first = channels[0] ? of(channels[0].id) : "";
   return channels.some((c) => of(c.id) !== first);
 }
+
+/** Whether the rows of a list really show a playlist's name: ids of a single playlist say nothing of it, and there are no marks then. */
+export const showsMarks = (mixed: boolean, marks: ReadonlyMap<string, PlaylistMark> | undefined): boolean => mixed && marks !== undefined && marks.size > 0;

@@ -4,7 +4,8 @@ import { applyDeviceLook } from "../platform/look";
 import { motionRough } from "../platform/smooth";
 import { OLD_TV } from "../platform/oldTv";
 import { contrast, inkOn, legible } from "./contrast";
-import { applyLook, fontStack, setVar } from "./look";
+import { applyLook, fontStack, setVar, sheetsRewritten } from "./look";
+import { recolour } from "./oldColours";
 
 /** "black": the dark look on a full black ground (OLED screens). */
 export type ThemeSetting = "system" | "dark" | "light" | "black" | Tone;
@@ -572,6 +573,12 @@ export function applyAll(s: Settings, throttled: boolean): void {
   applyDeviceLook(root);
   // Remote buttons: the list paging keys (CH+/CH-, rewind/forward) follow Settings › Remote buttons in every list.
   setChNavConfig({ enabled: s.chNav, up: s.chNavUp, down: s.chNavDown });
+  // An engine without CSS variables reads none of them: the theme's colours go into the stylesheet itself. The focus plate is the usual one there.
+  if (OLD_TV) {
+    const onUsual = legible(hue ?? BLUE, PLATE);
+    if (recolour(root, { "--st-accent": accent, "--st-blue": hue, "--st-blue-rgb": hue ? rgbOf(hue) : null, "--st-on-blue": hue ? inkOn(hue) : null,
+      "--st-edge": edgeOf(hue, root.getAttribute("data-theme") !== "light"), "--st-plate-blue": hue ? onUsual : null, "--st-on-plate-blue": hue ? inkOn(onUsual) : null })) sheetsRewritten();
+  }
   // settings functions (Android): fonts, popup size, animation speed, focus highlight colour (state/look.ts).
   applyLook(s);
   if (s.logoPlate === "light" || s.logoPlate === "dark") root.setAttribute("data-logo-plate", s.logoPlate); else root.removeAttribute("data-logo-plate");
