@@ -27,7 +27,7 @@ class ProfilePrefs(private val file: SharedPreferences, private val profile: Lon
         fun keyOf(key: String, profile: Long): String = "$key$MARK$profile"
 
         /** Whose the stored [key] is, or null when it is everyone's. */
-        fun profileOf(key: String): Long? = key.substringAfterLast(MARK, "").toLongOrNull()
+        fun profileOf(key: String): Long? = key.substringAfterLast(MARK).toLongOrNull()
 
         fun nameOf(key: String): String = if (profileOf(key) == null) key else key.substringBeforeLast(MARK)
     }
