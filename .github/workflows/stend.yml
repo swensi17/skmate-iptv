@@ -39,8 +39,8 @@ jobs:
           H="Authorization: Bearer $GH_TOKEN"; A=https://api.github.com/repos/${{ github.repository }}/releases; mkdir -p out
           take() { id=$(curl -sf -H "$H" $A/$1 | python3 -c "import json,sys; print(next(a['id'] for a in json.load(sys.stdin)['assets'] if a['name']=='$2'))"); curl -sfL -H "$H" -H 'Accept: application/octet-stream' -o $3 $A/assets/$id; }
           case "${{ matrix.run.signed }}" in arm64) N=SkMate-Phone-arm64.apk; M=$N;; *) N=SkMate-IPTV-v2.9.33-x86_64.apk; M=SkMate-IPTV-v2.9.34-x86_64.apk;; esac
-          take tags/v2.9.33 $N a/s33.apk; take tags/v2.9.34 $M a/s34.apk; B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          for f in a/s33.apk a/s34.apk; do echo "$f $(sha256sum < $f)"; $B/apksigner verify --print-certs $f | grep SHA-256; $B/aapt dump badging $f | grep -E '^package|native-code|debuggable'; done | tee out/podpis.txt
+          take tags/v2.9.33 $N a/s33.apk; take tags/v2.9.34 $M a/s34.apk; [ "${{ matrix.run.signed }}" = x86 ] && take tags/v2.9.32 SkMate-IPTV-v2.9.32-x86_64.apk a/s32.apk; B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for f in a/s3*.apk; do echo "$f $(sha256sum < $f)"; $B/apksigner verify --print-certs $f | grep SHA-256; $B/aapt dump badging $f | grep -E '^package|native-code|debuggable'; done | tee out/podpis.txt
       - name: Emulator
         run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
