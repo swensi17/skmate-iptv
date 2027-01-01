@@ -64,9 +64,12 @@ def vid(v):
 def versions():
     # From either window: the one at start leads through What's new.
     if 'Доступно обновление' in words(): key(21,21,wait=1); key(23,wait=5); pic('novoe')
-    t=words(); r=dump(); n=None if r is None else find(r,'^Другие версии',10)
-    if n is None: say('no way to the versions',t[:400]); return False
-    key(21,21,wait=1); say('focus',focused()[:120]); key(23,wait=7); return True
+    for i in range(4):
+        r=dump(); n=None if r is None else find(r,'^Другие версии',10)
+        if n is not None: break
+        time.sleep(4)
+    if n is None: say('no way to the versions',words()[:400]); return False
+    say('starts on',focused()[:60]); key(21,21,wait=1); say('focus',focused()[:120]); key(23,wait=7); return True
 def count():
     # Every version the list shows, top to foot.
     got=[]; same=0
