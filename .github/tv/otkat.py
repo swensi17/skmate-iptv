@@ -33,19 +33,24 @@ def row(pat,n=60):
         if re.search(pat,focused()): return True
         key(20,wait=.35)
     say('no row',pat,words()[:500]); return False
+def touch(pat,n=30):
+    # By the finger: the row is brought into sight by the arrow first.
+    for i in range(n):
+        r=dump(); x=None if r is None else find(r,pat,10)
+        if x is not None and box(x)[3]<1060: tap(x); return True
+        key(20,wait=.5)
+    say('no such row',pat,words()[:700]); return False
 def app_page():
-    if not settings(): return False
-    for i in range(30):
-        f=focused()
-        if re.search('^ *Приложение',f): break
-        key(20,wait=.4)
-    key(23,wait=4); say('group',words()[:600]); return True
+    for i in (5,4,6):
+        begin(); time.sleep(4); to_rail(i); key(23,wait=6)
+        if touch('^Приложение[|]',18): time.sleep(3); return True
+    return False
 def window():
     # Check for updates, up to three times: GitHub's API may be tired of the runner's address.
     begin(); time.sleep(8)
     if re.search('Доступна версия',words()): return True
     if not app_page(): pic('no-settings'); return False
-    row('Проверить обновления'); key(23,wait=9); return True
+    ok_=touch('^Проверить обновления|^Проверить наличие',40); time.sleep(9); return ok_
 def theme(t): store('theme_mode',t)
 def vid(v):
     enter(v)
@@ -54,8 +59,14 @@ def vid(v):
         begin(); time.sleep(8)
         if 'Доступна версия' in words(): key(4,wait=2)
         key(21,21,wait=1.5); pic(f'{t}-menu'); key(20,wait=1); pic(f'{t}-menu-2')
-    theme('LIGHT'); window(); key(21,21,wait=1); key(23,wait=6); pic('LIGHT-versii'); count(); theme('DARK'); window(); key(21,21,wait=1); key(23,wait=6); pic('DARK-versii')
+    theme('LIGHT'); window(); versions(); pic('LIGHT-versii'); count(); theme('DARK'); window(); versions(); pic('DARK-versii')
     store('theme_mode','LIGHT'); put('look','<string name="interface_look">LIGHT</string>'); window(); key(21,wait=1); pic('LIGHT-okno-legkiy')
+def versions():
+    # From either window: the one at start leads through What's new.
+    if 'Доступно обновление' in words(): key(21,21,wait=1); key(23,wait=5); pic('novoe')
+    t=words(); r=dump(); n=None if r is None else find(r,'^Другие версии',10)
+    if n is None: say('no way to the versions',t[:400]); return False
+    key(21,21,wait=1); say('focus',focused()[:120]); key(23,wait=7); return True
 def count():
     # Every version the list shows, top to foot.
     got=[]; same=0
@@ -73,7 +84,7 @@ def grant():
         d=dump(); n=None
         if d is not None:
             n=next((x for x in d.iter('node') if 'Switch' in x.get('class','')),None)
-            if n is None: n=find(d,'Allow from this source|Разрешить установку|Разрешить|SkMate')
+            if n is None: n=find(d,'^Allow from this source|^Разрешить')
         if n is None: key(20,wait=1); continue
         say('switch',label(n),n.get('checked'),box(n)); tap(n); time.sleep(2); say('allowed now',allowed(),'pid',pid(),'checked',[x.get('checked') for x in (dump() or []) .iter('node') if 'Switch' in x.get('class','')] if dump() is not None else '-'); return
 def stavit(v):
@@ -112,8 +123,8 @@ def otkat(v):
     old=os.environ.get('OLD','2.9.20'); enter(v,'http://10.0.2.2:8000/vse.m3u'); time.sleep(60); sh(f'am force-stop {P}'); time.sleep(3); c=obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
     for (i,) in c.execute('select id from channels order by id limit 4 offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
     c.commit(); c.execute('pragma wal_checkpoint(TRUNCATE)'); c.close(); d=obnova.DD+'/databases'; sh(f'rm -f {d}/owntv.db-wal {d}/owntv.db-shm'); adb('push','db/owntv.db',f'{d}/owntv.db'); obnova.own(d)
-    was=state(); say('BEFORE',json.dumps(was,ensure_ascii=False)); window(); key(21,21,wait=1); pic('otkat-okno'); key(23,wait=6); pic('otkat-versii'); all_=count()
-    begin(); window(); key(21,21,wait=1); key(23,wait=6)
+    was=state(); say('BEFORE',json.dumps(was,ensure_ascii=False)); window(); pic('otkat-okno'); versions(); pic('otkat-versii'); all_=count()
+    begin(); window(); versions()
     if not row(r'(^| )'+re.escape(old)+r'( |$)',130): pic('otkat-net'); return
     key(23,wait=4); pic('otkat-shagi'); row('1\\.'); key(23,wait=3); pic('otkat-parol')
     n=find(dump(),'llow|азрешить',10) if P not in front() else None
