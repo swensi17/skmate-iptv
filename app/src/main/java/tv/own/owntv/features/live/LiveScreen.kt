@@ -953,6 +953,13 @@ fun LiveScreen(
         LaunchedEffect(threeColumns, previewChannel?.id) {
             if (threeColumns && guideChannel == null) guideChannel = previewChannel
         }
+        // The column put away: its programme must not come to stand in the list's place.
+        LaunchedEffect(threeColumns) {
+            if (!threeColumns) {
+                guideChannel = null
+                inGuide = false
+            }
+        }
         if (threeColumns) {
             stageW = fx(STAGE_COLUMN)
             listW = row - stageW - guideW - gapStage * 2

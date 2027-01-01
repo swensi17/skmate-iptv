@@ -61,7 +61,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 internal class KeyPlace(height: Dp, bar: Dp, isUp: Boolean) {
     private val isTight = height < Roomy
     private val isPressed = isTight && isUp
-    val bottom: Dp = if (isPressed) bar + 4.dp else if (isTight) 12.dp else bar + 12.dp
+    val bottom: Dp = if (isPressed) bar + 6.dp else if (isTight) 12.dp else bar + 12.dp
     val size: Dp = if (isPressed) 36.dp else 48.dp
     val lift: Dp = if (isPressed) size / 2 else 0.dp
 }
