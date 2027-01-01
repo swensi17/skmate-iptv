@@ -3042,23 +3042,14 @@ fun OwnTVShell(
             }
         }
         if (showChangelog) {
-            // Full "What's New" changelog (same dialog the manual Settings check uses), shown when
-            // the startup card's "What's New" is pressed. No re-check — the release is already loaded.
-            val dismissChangelog: () -> Unit = {
-                showChangelog = false
-                showStartupToast = false
-                updateManager.reset()
+            // What's New of the startup card: the release is already loaded. From here the older versions open too.
+            val dismissChangelog: () -> Unit = { showChangelog = false; showStartupToast = false; updateManager.reset() }
+            val toVersions: () -> Unit = {
+                dismissChangelog(); contentFocusPending = true
+                settingsStart = tv.own.owntv.features.shell.components.SettingsStart.versions()
+                onSelectSection(MainSection.SETTINGS)
             }
-            UpdateDialog(
-                onDismiss = dismissChangelog,
-                checkOnOpen = false,
-                onVersions = {
-                    dismissChangelog()
-                    settingsStart = tv.own.owntv.features.shell.components.SettingsStart.versions()
-                    contentFocusPending = true
-                    onSelectSection(MainSection.SETTINGS)
-                },
-            )
+            UpdateDialog(onDismiss = dismissChangelog, checkOnOpen = false, onVersions = toVersions)
         } else if (showStartupToast && selectedSection != MainSection.SETTINGS && playerMode == PlayerMode.NONE) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
                 androidx.compose.foundation.layout.Column(

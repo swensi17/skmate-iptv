@@ -2269,6 +2269,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/update/UpdateNotes.kt	**
 2	compiler	app/src/main/java/tv/own/owntv/features/update/UpdateNotes.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/update/UpdateNotes.kt	•
+1	compiler	app/src/main/java/tv/own/owntv/features/update/UpdateStatusToast.kt	FunctionNaming
 2	empty	app/src/main/java/tv/own/owntv/features/update/VersionsScreen.kt	\0
 2	file-path	app/src/main/java/tv/own/owntv/features/update/VersionsScreen.kt	${VersionsViewModel.DOWNLOAD_FOLDER}/${step.file}
 5	technical	app/src/main/java/tv/own/owntv/features/update/VersionsScreen.kt	FunctionNaming
