@@ -29,7 +29,7 @@ it("a list of one playlist's channels alone needs no marks", () => {
   expect(mixesPlaylists([{ id: "1@a" }, { id: "1@b" }])).toBe(true);
 });
 
-test("the place for a playlist's name is kept only where one is shown", () => {
+it("the place for a playlist's name is kept only where one is shown", () => {
   const list = [{ id: "a", name: "A" }, { id: "b", name: "B" }];
   const own = mixesPlaylists([{ id: "1" }, { id: "2" }]); // one playlist alone: its ids carry no playlist
   expect(showsMarks(own, playlistMarks(list, false))).toBe(false);
