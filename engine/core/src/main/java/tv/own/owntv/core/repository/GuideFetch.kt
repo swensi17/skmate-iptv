@@ -11,6 +11,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import okhttp3.Headers
 import tv.own.owntv.core.epg.SeenFile
+import tv.own.owntv.core.live.paceUnderViewer
 import tv.own.owntv.core.network.HttpClient
 
 /** How a guide file is recognised next time: the server's marks and a sum of its bytes. */
@@ -67,6 +68,7 @@ internal class GuideFetch(private val http: HttpClient) {
                         if (n < 0) break
                         out.write(buffer, 0, n)
                         received += n
+                        paceUnderViewer(n)
                     }
                     marks.sum = summed.sum()
                 }

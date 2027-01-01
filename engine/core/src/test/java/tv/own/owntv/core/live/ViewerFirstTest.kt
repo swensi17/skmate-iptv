@@ -113,6 +113,24 @@ class ViewerFirstTest {
     }
 
     @Test
+    fun `a download beside a playing channel keeps to its pace`() = runTest {
+        val first = viewerFirst()
+        withContext(first.pauses(0L)) {
+            paceUnderViewer(1024 * 1024)
+            assertEquals("nothing plays", 0L, currentTime)
+            watch.open(1)
+            repeat(10) { paceUnderViewer(160 * 1024) }
+            assertEquals(10_000L, currentTime)
+            first.left()
+            paceUnderViewer(1024 * 1024)
+            assertEquals("nobody watches", 10_000L, currentTime)
+        }
+        first.returned()
+        paceUnderViewer(1024 * 1024)
+        assertEquals("asked for by hand", 10_000L, currentTime)
+    }
+
+    @Test
     fun `runs spent waiting are not failures`() = runTest {
         val first = viewerFirst()
         watch.open(1)

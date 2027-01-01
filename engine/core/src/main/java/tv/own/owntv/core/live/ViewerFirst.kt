@@ -141,6 +141,14 @@ class ViewerFirst(
             }
             spent.addAndGet(clock() - from)
         }
+
+        /**
+         * [bytes] of a download have come. At full speed it takes half of a narrow line, and the channel on it stops
+         * every half a minute till the file is in: under a picture it takes no more than [PACE_BYTES] a second.
+         */
+        suspend fun pace(bytes: Int) {
+            if (isWatched() && asked.value == 0) delay(bytes * MS_IN_SEC / PACE_BYTES)
+        }
     }
 
     internal companion object {
@@ -160,6 +168,10 @@ class ViewerFirst(
 
         /** For the waiting and the pauses of one run together. */
         const val PAUSES_MS = 4 * 60_000L
+
+        /** A download beside a playing channel, bytes a second: about 1.3 Mbit/s. */
+        const val PACE_BYTES = 160 * 1024L
+        private const val MS_IN_SEC = 1_000L
     }
 }
 
@@ -220,4 +232,9 @@ private val quietThread: CoroutineDispatcher by lazy {
 /** Between two portions: an automatic refresh stops here while something plays or keys are pressed, others go on. */
 internal suspend fun yieldToViewer() {
     currentCoroutineContext()[PausesKey]?.pause()
+}
+
+/** After every [bytes] downloaded: an automatic refresh leaves the line to the channel that is playing. */
+internal suspend fun paceUnderViewer(bytes: Int) {
+    currentCoroutineContext()[PausesKey]?.pace(bytes)
 }
