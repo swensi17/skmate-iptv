@@ -10,6 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: cd web && npm ci > /dev/null
+      - run: cd web && sed -i 's/"version": "2.9.34"/"version": "2.9.35"/' package.json apps/tv/package.json && grep '"version"' package.json apps/tv/package.json
       - run: cd web && npm run check 2>&1 | tail -40; exit ${PIPESTATUS[0]}
       - run: cd web && (npm run build && npm run build:old) 2>&1 | tail -25; exit ${PIPESTATUS[0]}
       - run: |
@@ -54,7 +55,7 @@ jobs:
           a() { curl -sf --retry 4 -H "Authorization: Bearer $T" "https://api.github.com/repos/$R/$1" -o "gh/$2"; }; a git/matching-refs/tags/v tags.json
           for f in update.json update-old.json; do for n in 1 2 3 4 5; do a "commits?sha=gh-pages&path=$f&per_page=100&page=$n" $f-$n.json; done; done; ls -la gh
       - run: |
-          cd /tmp; export CLIP=/tmp/clip.webm TEMY="${{ matrix.temy }}" VERS="${{ matrix.vers }}"; [ "${{ matrix.d }}" = old ] && export OLD=1 || true
+          cd /tmp; export DLINNO=1 CLIP=/tmp/clip.webm TEMY="${{ matrix.temy }}" VERS="${{ matrix.vers }}"; [ "${{ matrix.d }}" = old ] && export OLD=1 || true
           if [ "${{ matrix.v }}" != 0 ]; then export CHROME=/tmp/staryi.sh DPORT=9399; [ "${{ matrix.v }}" -lt 60 ] && export STARYI=1 || true; fi
           if [ ${{ matrix.chto }} = vybor ]; then node proba/vybor.mjs /tmp/${{ matrix.d }} "c${{ matrix.v }}" s; else timeout 9600 node proba/otkat.mjs /tmp/pkg "c${{ matrix.v }}" s; fi
       - uses: actions/upload-artifact@v4

@@ -120,7 +120,6 @@
 .tb-tile.active { color: var(--st-blue); }
 .tb-tile.active[data-focus="tb-fav"], .tb-tile.active[data-focus="vod-fav"] { color: #fff; } /* the filled heart says it */
 .tb-tile:focus .tb-disc { background: var(--st-focus-plate, #fff); color: #16181d; }
-:root:not([data-input="touch"]) .tb-tile:focus .tb-disc { box-shadow: 0 0 0 3px rgba(0, 0, 0, .7), 0 0 0 6px #fff; }
 .tb-tile:focus .tb-tile-label { font-weight: 700; color: #fff; }
 /* The row runs from the timeline's first pixel to its last: the tiles touch, a thin line stands between them, the chosen one is white whole. */
 :root:not([data-layout="compact"]) .tb-col > .tb-tiles { margin-top: 20px; }
