@@ -6,6 +6,7 @@ import { GuideContext } from "../state/GuideContext";
 import { capitalize } from "../text";
 import { clock } from "../time";
 import { leftLabel } from "./Left";
+import { RunName } from "./RunName";
 
 
 /**
@@ -78,7 +79,7 @@ export function Schedule({ channel, onWatch, onArchive, onUpcoming }: {
             {shown.map((x, i) => (
               <button class={`sc-row${x === live ? " sc-now" : ""}`} key={x.start} data-focus={`sc-${i}`} onFocus={(e) => { setPicked(x); pin(e.currentTarget as HTMLElement); }} onClick={() => press(x)} tabIndex={-1}>
                 <span class="sc-at">{clock(x.start)}</span>
-                <span class="sc-t">{x.title}</span>
+                <RunName class="sc-t" text={x.title} />
               </button>
             ))}
           </div>

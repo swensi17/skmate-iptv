@@ -34,6 +34,12 @@ describe("rollbackTarget", () => {
     expect(reload).toHaveBeenCalled();
   });
 
+  it("starts the package's own build on demand, whatever else is kept", () => {
+    const store = storeWith({ current: { build: 300, version: "2.9.20" }, previous: { build: 200, version: "2.9.10" }, candidate: null, tries: 0, bad: [] });
+    expect(goBackTo(null, 300, false, store, () => undefined)).toBe(true);
+    expect(store.read()).toMatchObject({ current: null, previous: null, bad: [300] });
+  });
+
   it("offers nothing while the package's own build runs, or in a browser", () => {
     const store = storeWith({ current: null, previous: null, candidate: null, tries: 0, bad: [] });
     expect(rollbackTarget(100, win, store)).toBeNull();

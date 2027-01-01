@@ -453,7 +453,7 @@ function GuideGrid(p: Props) {
       {topChannel ? (
         <div class="gd-block">
           {shown ? <div class="gd-eyebrow"><Icon name="clock" size={18} /><span>{eyebrow(shown, topChannel.name, now)}</span></div> : null}
-          <div class="gd-title">{shown?.title ?? topChannel.name}</div>
+          <div class={`gd-title${titleSize(shown?.title ?? topChannel.name)}`}>{shown?.title ?? topChannel.name}</div>
           {shown ? null : <div class="gd-details">{t("gssNoProgramme")}</div>}
           <div class="gd-syn">{synopsis}</div>
         </div>
@@ -726,6 +726,9 @@ function GuideMenu(p: {
     </div>
   );
 }
+
+/** The name of the programme under the cursor has two lines over the grid: the longer it is, the smaller it is written. */
+export const titleSize = (title: string): string => (title.length > 90 ? " small" : title.length > 44 ? " long" : "");
 
 /** The groups of the guide's channels, from the button over the grid (Back closes it); the chosen one is ticked. */
 function GroupMenu(p: { every: readonly Channel[]; group: string | null; favorites: boolean; onPick: (g: string | null) => void; onClose: () => void }) {

@@ -18,9 +18,9 @@ describe("versions", () => {
 });
 
 describe("parseRelease", () => {
-  it("reads a release, cuts long notes", () => {
+  it("reads a release with the whole of its notes", () => {
     expect(parseRelease('{"version":"2.1.0","build":5}')).toEqual({ version: "2.1.0", build: 5, notes: undefined });
-    expect(parseRelease(JSON.stringify({ version: "2.1.0", build: 5, notes: "x".repeat(2000) }))?.notes?.length).toBe(600);
+    expect(parseRelease(JSON.stringify({ version: "2.1.0", build: 5, notes: "x".repeat(2000) }))?.notes?.length).toBe(2000);
   });
   it("is null for anything else: a page, a broken file, wrong types", () => {
     expect(parseRelease("<html>index</html>")).toBeNull();

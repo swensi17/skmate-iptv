@@ -175,13 +175,21 @@ function workerForOldTvs(): Plugin {
   };
 }
 
+/** What is new on the TVs in this version: its section of CHANGELOG.md. The update window of the version before shows it (package-tv.mjs signs it). */
+function whatsNew(): string | undefined {
+  try {
+    const parts = readFileSync(new URL("../../../CHANGELOG.md", import.meta.url), "utf8").split(/\r?\n(?=## )/);
+    return parts.find((p) => p.startsWith(`## ${pkg.version}, LG`))?.split(/\r?\n/).slice(1).join("\n").trim() || undefined;
+  } catch { return undefined; }
+}
+
 /** Next to the app, `version.json` says which build is deployed: a running app compares it with its own to find an update. */
 function versionFile(): Plugin {
   return {
     name: "skmate-version-file",
     apply: "build",
     generateBundle() {
-      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ version: pkg.version, build: BUILD }) });
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ version: pkg.version, build: BUILD, notes: whatsNew() }) });
     },
   };
 }

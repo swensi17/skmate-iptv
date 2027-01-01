@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Marquee } from "./ChannelRow";
+import { Marquee, Title } from "./ChannelRow";
 
 /**
- * A film's name under its poster: cut with "…" at rest, it runs sideways while its card is chosen or under the mouse.
+ * A film's name under its poster, a programme's in a list: cut with "…" at rest, it runs sideways while its card is chosen or under the mouse.
  * The name listens for itself, so nothing but this line is drawn again, and one that fits never moves.
  */
 export function RunName(p: { class: string; text: string }) {
@@ -23,7 +23,7 @@ export function RunName(p: { class: string; text: string }) {
   }, [p.text]);
   return (
     <span class="run-name" ref={box} style={tall === null ? undefined : { minHeight: `${tall}px` }}>
-      {tall === null ? <span class={p.class}>{p.text}</span> : <Marquee class={`${p.class} run-one`} text={p.text} on />}
+      {tall === null ? <span class={p.class}><Title text={p.text} /></span> : <Marquee class={`${p.class} run-one`} text={p.text} on />}
     </span>
   );
 }

@@ -81,7 +81,7 @@
 /* A choice list in the sheet (PanelChoices): rows 84 high, 30 inside, 24/600; the tick of the chosen one. */
 .set-choices { display: block; }
 .set-choice { display: flex; align-items: center; width: 100%; min-height: 84px; padding: 8px 30px; margin-bottom: 2px; background: none; color: var(--st-text); }
-.set-choice.off { opacity: 0.45; }
+.set-choice.off:not(:focus) .set-choice-label { color: var(--st-dim); }
 /* Android 2.5.2 (a90e933, SettingsStage.kt sheetBleed): in the sheet a list of choices reaches past the editor's 24 side padding
    to the sheet's edges and its rows touch; their text, 30 in, is on the heading's line (the heading sits 30 − 24 = 6 in). */
 .set-editor .set-choice { width: calc(100% + 48px); margin: 0 -24px; }
@@ -198,7 +198,19 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .st-popup .st-option > .st-switch { margin-left: 18px; }
 .set-update { padding: 0 18px; }
 .set-update-version { font-size: 19px; font-weight: 600; color: var(--st-text); }
-.set-update-notes { font-size: 18px; font-weight: 400; line-height: 1.5; color: var(--st-muted); white-space: pre-line; max-height: 420px; overflow: hidden; }
+.set-update-box { position: relative; }
+.set-update-notes { max-height: 420px; padding-right: 30px; font-size: 20px; font-weight: 400; line-height: 1.45; color: var(--st-text); overflow-x: hidden; overflow-y: auto; outline: none; scrollbar-width: none; overflow-wrap: break-word; word-wrap: break-word; }
+.set-update-notes::-webkit-scrollbar { width: 0; height: 0; }
+.set-update-notes > div { margin-bottom: 8px; }
+.set-update-notes > .heading { margin: 16px 0 8px; font-weight: 700; }
+.set-update-notes > .point { position: relative; padding-left: 22px; }
+.set-update-notes > .point::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--st-muted); }
+/* More than the window holds: how far it is read, at the side, and an arrow under it while there is more below. */
+.set-update-bar { position: absolute; right: 4px; top: 0; bottom: 0; width: 5px; border-radius: 3px; background: rgba(var(--st-ink-rgb), 0.14); }
+.set-update-bar > i { position: absolute; left: 0; right: 0; border-radius: 3px; background: var(--st-text); }
+.set-update-more { height: 34px; margin-top: 4px; text-align: center; color: var(--st-text); line-height: 0; cursor: pointer; }
+.set-update-more.end { visibility: hidden; }
+.set-update-more > svg { width: 30px; height: 30px; -webkit-transform: rotate(90deg); transform: rotate(90deg); }
 .set-update-busy { display: flex; align-items: center; padding: 0 18px; font-size: 18px; color: var(--st-muted); }
 .set-update-busy > * + * { margin-left: 14px; }
 .set-update-busy .spinner { position: relative; left: auto; top: auto; flex: none; width: 40px; height: 40px; margin: 0; }
