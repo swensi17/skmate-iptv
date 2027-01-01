@@ -1,1 +1,1 @@
-runs=[{"name": "http", "script": "http", "args": "x", "env": "GITHUB_OPEN=1 LIMIT=900", "signed": "x86", "api": 28, "cores": 4, "ram": 4096, "from": "53150483538"}]
+runs=[{"name": "seti", "script": "seti", "args": "x", "env": "GITHUB_OPEN=1 LIMIT=900", "signed": "x86", "api": 28, "cores": 4, "ram": 4096, "from": "53150483538"}]
