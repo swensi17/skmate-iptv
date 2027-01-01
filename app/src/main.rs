@@ -2,10 +2,11 @@
 //! SkMate IPTV для Windows и Linux: готовые экраны телевизора в своём окне, всё остальное на Rust.
 //!
 //! Каждая часть живёт в своём файле и сама регистрирует свои команды и свой кусок моста страницы:
-//! `window` (окно и экраны), `player` (картинка и звук), `data` (сеть, списки, телегид, база).
+//! `window` (окно и экраны), `player` (картинка и звук), `data` (сеть, списки, телегид, база), `past` (другие версии).
 #[cfg(feature = "check")]
 mod check;
 mod data;
+mod past;
 mod player;
 mod window;
 
@@ -14,12 +15,13 @@ use tauri::Manager;
 
 /// Скрипт, который страница получает до своего кода. WebView2 выполняет его и в чужих вставках страницы (трейлер), а там
 /// ему делать нечего: он забрал бы себе их запросы.
-fn bridge() -> String {
+fn bridge(paths: &Paths) -> String {
     #[allow(unused_mut)]
     let mut parts = vec![include_str!("../../ui/bridge/base.js"), player::BRIDGE, data::BRIDGE, window::BRIDGE];
     #[cfg(feature = "check")]
     parts.push(include_str!("../../ui/bridge/check.js"));
     let mut all: String = parts.iter().map(|p| format!("(() => {{\nif (window !== window.top) return;\n{p}\n}})();\n")).collect();
+    all.insert_str(0, &past::script(paths));
     #[cfg(feature = "check")]
     all.push_str(&check::script());
     all.push('\n');
@@ -73,7 +75,7 @@ fn main() {
         journal::open(paths.data.join("journal.log"));
         journal::note("app", &format!("start {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS));
         app.manage(paths.clone());
-        window::open(app.handle(), &paths, &bridge())?;
+        window::open(app.handle(), &paths, &bridge(&paths))?;
         Ok(())
     });
     let app = data::register(player::register(app));
@@ -83,15 +85,27 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             player::player_ask,
             data::data_keep,
+            past::past_list,
+            past::past_fetch,
+            past::past_share,
+            past::past_drop,
+            past::past_go,
             window::fullscreen_set,
             window::fullscreen_get,
             window::window_ask,
             #[cfg(feature = "check")]
             check::check_mark,
         ])
-        .run(tauri::generate_context!());
-    if let Err(e) = done {
-        journal::note("app", &format!("stopped: {e}"));
-        std::process::exit(1);
+        .build(tauri::generate_context!());
+    match done {
+        Ok(app) => app.run(|_, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                past::launch();
+            }
+        }),
+        Err(e) => {
+            journal::note("app", &format!("stopped: {e}"));
+            std::process::exit(1);
+        }
     }
 }

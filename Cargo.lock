@@ -2995,18 +2995,21 @@ checksum = "cec46f711611ccc34f2e73b2c8a1ae785dc993c84467a374c7f9f70cc30acfb5"
 
 [[package]]
 name = "skmate-data"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
+ "flate2",
  "reqwest",
+ "ring",
  "rustls",
  "serde",
+ "serde_json",
  "skmate-types",
  "tokio",
 ]
 
 [[package]]
 name = "skmate-iptv"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "percent-encoding",
  "serde",
@@ -3024,7 +3027,7 @@ dependencies = [
 
 [[package]]
 name = "skmate-player"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "gtk",
  "libloading",
@@ -3035,7 +3038,7 @@ dependencies = [
 
 [[package]]
 name = "skmate-types"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "serde",
  "serde_json",

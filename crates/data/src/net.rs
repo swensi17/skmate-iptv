@@ -91,7 +91,7 @@ pub fn cancel(id: &str) {
     }
 }
 
-fn client() -> Result<&'static reqwest::Client, Fail> {
+pub(crate) fn client() -> Result<&'static reqwest::Client, Fail> {
     static CLIENT: OnceLock<Option<reqwest::Client>> = OnceLock::new();
     CLIENT
         .get_or_init(|| {
@@ -111,7 +111,7 @@ fn client() -> Result<&'static reqwest::Client, Fail> {
 }
 
 /// Причина без адреса: в адресе провайдера стоят логин и пароль. `timeout` страница показывает отдельно.
-fn lost(e: reqwest::Error) -> Fail {
+pub(crate) fn lost(e: reqwest::Error) -> Fail {
     if e.is_timeout() {
         return Fail::Network("timeout".into());
     }
