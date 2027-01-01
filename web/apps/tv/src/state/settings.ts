@@ -580,13 +580,13 @@ export function applyAll(s: Settings, throttled: boolean): void {
   const k = Math.max(70, Math.min(130, s.logoSize || 100)) / 100;
   setVar(root, "--st-row-logo-w", `${Math.round(100 * k)}px`);
   setVar(root, "--st-row-logo-h", `${Math.round(66 * k)}px`);
-  // The focus colour reaches only the ring styles on TV-box (the poster ring of the profile); "" = the accent.
-  setVar(root, "--st-focus-ring", /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : null);
   // The focus plates take the chosen colour too (#webos: "the highlight stays white whatever colour is picked").
   setVar(root, "--st-focus-plate", /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : null);
   // On a dark chosen colour the text on the plate turns white (ui.css [data-plate="dark"]): whichever reads better.
   if (!OLD_TV && /^#[0-9a-fA-F]{6}$/.test(s.focusColor) && plateWantsLightText(s.focusColor)) root.setAttribute("data-plate", "dark");
   else root.removeAttribute("data-plate");
+  setVar(root, "--st-edge", edgeOf(hue, root.getAttribute("data-theme") !== "light"));
+  setVar(root, "--st-edge-w", EDGE_WIDTHS[s.focusWidth] ?? null);
   // What is drawn in the marks' colour, and the quiet words, on the focused row and on plates of that colour.
   const plate = /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : PLATE, onPlate = legible(hue ?? BLUE, plate);
   setVar(root, "--st-on-blue", hue ? inkOn(hue) : null);
@@ -595,6 +595,13 @@ export function applyAll(s: Settings, throttled: boolean): void {
   setVar(root, "--st-plate-muted", legible("#474645", plate));
   setVar(root, "--st-plate-dim", legible("#5C5C5B", plate));
 }
+
+/** The frame of the chosen item by the width picked in the settings; null is the usual one (tokens.css). */
+const EDGE_WIDTHS = ["2px", null, "5px", "7px"];
+/** Of all the grounds a chosen item may lie on, the one hardest to be told from: the lightest plate of the dark themes, the darkest of the light one. */
+export const EDGE_GROUND = { dark: "#3A3A3C", light: "#E0E2E4" };
+/** The colour of that frame: the accent, 3 to 1 on every ground; null (the theme's own ink) without a coloured one. */
+export const edgeOf = (hue: string | null, dark: boolean): string | null => (hue ? legible(hue, dark ? EDGE_GROUND.dark : EDGE_GROUND.light, 3) : null);
 
 /** SkMate's blue, and the darkest of the focus plates drawn while no colour is chosen (white in the lists, a light grey elsewhere). */
 const BLUE = "#0086FC", PLATE = "#E0E2E4";

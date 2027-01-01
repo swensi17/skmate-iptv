@@ -41,7 +41,9 @@
 .gd-eyebrow > svg { flex: none; width: calc(18px * var(--ic, 1)); height: calc(18px * var(--ic, 1)); margin-right: 10px; }
 .gd-eyebrow > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .gd-title { margin: 10px 0 6px; font-size: calc(60px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -1.5px; line-height: 1.27; color: var(--st-text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; word-wrap: break-word; }
+.gd-title.long { font-size: calc(42px * var(--fs-h, 1)); letter-spacing: -0.8px; }
+.gd-title.small { font-size: calc(30px * var(--fs-h, 1)); letter-spacing: -0.3px; -webkit-line-clamp: 3; }
 .gd-details { font-size: 19px; line-height: 1.27; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Exactly two lines are kept for it, empty or not (minLines = 2). */
 .gd-syn { max-width: 1000px; height: 3em; margin-top: 12px; font-size: 19px; line-height: 1.5; color: #ccd6d2; overflow: hidden;

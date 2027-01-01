@@ -394,7 +394,7 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"] .set-qr-addr { font-size: 17px; text-align: center; overflow-wrap: anywhere; }
 :root[data-layout="compact"] .set-update { padding: 0 16px; }
 :root[data-layout="compact"] .set-update-version { font-size: 16px; }
-:root[data-layout="compact"] .set-update-notes { font-size: 16px; max-height: 40vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+:root[data-layout="compact"] .set-update-notes { font-size: 16px; max-height: 40vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
 :root[data-layout="compact"] .set-update-busy, :root[data-layout="compact"] .set-update-text { padding: 0 16px; font-size: 16px; }
 :root[data-layout="compact"] .av-grid, :root[data-layout="compact"] .av-row { gap: 10px; padding-left: 16px; padding-right: 16px; }
 :root[data-layout="compact"] .av-row { padding: 0; }

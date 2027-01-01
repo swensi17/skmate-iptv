@@ -1247,7 +1247,7 @@ export function PlayerView(p: Props) {
           {at.next ? (
             <div class="tb-line tb-next">
               {at.next ? <span>{t("tbRange", { a: clock(at.next.start), b: clock(at.next.stop) })}</span> : null}
-              {compactLayout() ? <Marquee class="tb-next-title" text={at.next ? at.next.title : ""} on={shown} /> : <span class="tb-next-title">{at.next ? at.next.title : ""}</span>}
+              <Marquee class="tb-next-title" text={at.next.title} on={shown} />
             </div>
           ) : null}
         </div>

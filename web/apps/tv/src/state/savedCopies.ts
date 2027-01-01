@@ -17,7 +17,7 @@ export interface CopyStore { all(): Promise<SavedCopy[]>; put(c: SavedCopy): Pro
 /** A store that is full or broken may say nothing at all, neither success nor error: "Working" stood there for good. */
 export const SILENT_MS = 20_000;
 
-function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => { readonly result: T }): Promise<T> {
   return new Promise((yes, fail) => {
     if (typeof indexedDB === "undefined") { fail(new Error("no IndexedDB")); return; }
     const timer = setTimeout(() => fail(new Error("the store did not answer")), SILENT_MS);
@@ -37,8 +37,16 @@ function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBReques
   });
 }
 
+/** All there is, one by one: Chrome before 48 (Tizen 2.4-3.0, webOS 1-3) has no getAll, and no copy was ever kept there. */
+export function everyCopy(s: Pick<IDBObjectStore, "openCursor">): { readonly result: SavedCopy[] } {
+  const result: SavedCopy[] = [];
+  const c = s.openCursor();
+  c.onsuccess = () => { const at = c.result; if (at) { result.push(at.value as SavedCopy); at.continue(); } };
+  return { result };
+}
+
 const device: CopyStore = {
-  all: () => run<SavedCopy[]>("readonly", (s) => s.getAll() as IDBRequest<SavedCopy[]>),
+  all: () => run("readonly", everyCopy),
   put: (c) => run("readwrite", (s) => s.put(c, c.at)).then(() => undefined),
   drop: (at) => run("readwrite", (s) => s.delete(at)).then(() => undefined),
 };

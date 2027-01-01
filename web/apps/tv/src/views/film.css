@@ -170,7 +170,7 @@
 button.film-person { margin: 0 20px 0 -12px; padding: 12px 12px 14px; width: 200px; box-sizing: border-box; border: 0; border-radius: var(--st-r-focus); background: none; color: inherit; font: inherit; outline: none; cursor: pointer; }
 button.film-person + button.film-person { margin-left: 0; }
 button.film-person:focus, button.film-person.on { background: var(--st-marked); }
-button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
+button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-edge); }
 .film-person-name { display: block; margin-top: 14px; font-size: 22px; font-weight: 600; line-height: 1.3; color: var(--st-item); overflow-wrap: break-word; }
 /* --- Under the cast: an actor's films, the other parts, films like it --- */
 .film-none { margin: 20px 0 0; font-size: 26px; line-height: 1.4; color: var(--st-item); }
@@ -231,7 +231,7 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 :root[data-layout="compact"][data-input="touch"] .film-mark.on:focus { background: var(--st-control-solid); color: var(--st-blue); }
 :root[data-layout="compact"][data-input="touch"] .film-mark.whole.on:focus { color: var(--st-text); }
 :root[data-layout="compact"] .film-btn:active { opacity: .7; }
-:root[data-layout="compact"]:not([data-input="touch"]) .film-btn:focus { box-shadow: 0 0 0 2px var(--st-page), 0 0 0 4px var(--st-accent); }
+:root[data-layout="compact"]:not([data-input="touch"]) .film-btn:focus { box-shadow: 0 0 0 2px var(--st-page), 0 0 0 4px var(--st-edge); }
 :root[data-layout="compact"] .film-eps { margin-bottom: 28px; }
 :root[data-layout="compact"] .film-seasons { flex-wrap: nowrap; margin: 0 calc(-1 * var(--pad-r)) 4px 0; overflow-x: auto; touch-action: pan-x; scrollbar-width: none; }
 :root[data-layout="compact"] .film-seasons::-webkit-scrollbar, :root[data-layout="compact"] .film-cast::-webkit-scrollbar { display: none; }
@@ -261,7 +261,7 @@ button.film-person:focus .film-face { box-shadow: 0 0 0 4px var(--st-accent); }
 :root[data-layout="compact"] button.film-person { width: 84px; margin: 0 12px 0 0; padding: 0; border-radius: var(--st-r-focus); touch-action: manipulation; }
 :root[data-layout="compact"] button.film-person:focus, :root[data-layout="compact"] button.film-person.on { background: none; }
 :root[data-layout="compact"] button.film-person:focus .film-face { box-shadow: none; }
-:root[data-layout="compact"]:not([data-input="touch"]) button.film-person:focus .film-face, :root[data-layout="compact"] button.film-person.on .film-face { box-shadow: 0 0 0 3px var(--st-accent); }
+:root[data-layout="compact"]:not([data-input="touch"]) button.film-person:focus .film-face, :root[data-layout="compact"] button.film-person.on .film-face { box-shadow: 0 0 0 3px var(--st-edge); }
 :root[data-layout="compact"] button.film-person .film-face { margin-top: 4px; }
 :root[data-layout="compact"] .film-none { margin-top: 14px; font-size: 15px; }
 :root[data-layout="compact"] .film-more { margin-top: 24px; }

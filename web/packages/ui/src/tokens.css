@@ -94,6 +94,8 @@
   --st-focus-dim: #7e7e7d;
   --st-focus-line: #343433;
   --st-focus-radius: 4px;    /* FocusBarShape */
+  --st-edge: #ffffff;        /* the line round the chosen item, see ui.css */
+  --st-edge-w: 3px;
 
   /* Surfaces */
   --st-sheet-fill: #232629;        /* the Settings sheet (SettingsStage.kt SideFill) */
@@ -177,6 +179,7 @@
   --st-still-back: rgba(18, 18, 18, 0.06);
   --st-accent: #121212;
   --st-on-accent: #fbfaf9;
+  --st-edge: #121212;
   --st-focus-fill: var(--st-focus-plate, #e7e8ea);   /* LightFocusFill: a grey a step darker than the page */
   --st-sheet-fill: #ffffff;
   --st-side-panel-fill: #ffffff;

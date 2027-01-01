@@ -5,6 +5,7 @@ import { focusFirst, Icon, logoGate, memoRow, Menu, MenuItem, Progress, runGate,
 import { t, type Key } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import { logoOf } from "./logoPick";
+import { RunName } from "./RunName";
 import {
   applyBoard, BOARD_SORTS, countries as countriesOf, countryOf, GUIDE_SPORTS, preferredCountries, sportOnChannels,
   type BoardSort, type GuideSport, type GuideSportItem,
@@ -266,7 +267,7 @@ const Card = memoRow(function Card({ item, now, onClick, onFocus }: { item: Guid
     <button class="st-focusable sp-card" data-focus={`sp-${cardKey(item)}`} onClick={onClick} onFocus={onFocus}>
       <span class="sp-logo">{pic.failed ? <Icon name="live_tv" size={26} /> : pic.ready ? <img src={logo} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} /> : null}</span>
       <span class="sp-body">
-        <span class="sp-l1">{sportLabel(item.sport)} · {item.title}</span>
+        <RunName class="sp-l1" text={`${sportLabel(item.sport)} · ${item.title}`} />
         <span class="sp-l2">{ch.name}{more} · {t("gssTimeRange", { a: clock(item.start), b: clock(item.stop) })}</span>
         <Progress flat value={(now - item.start) / span} />
       </span>

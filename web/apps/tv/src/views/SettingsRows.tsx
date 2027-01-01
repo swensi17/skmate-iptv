@@ -2,7 +2,7 @@ import { kinoWords } from "./kinoWords";
 import { skipChoices } from "./skipChoices";
 import { decodersOf, detectPlatform } from "../platform";
 import { picksHere, trailerHere } from "../state/filmExtras";
-import { rollbackTarget } from "../state/rollback";
+import { packageVersion } from "../state/rollback";
 import { RollbackList } from "./RollbackList";
 import { chosenLook, isLite, LOOKS, pickLook, type Look } from "../platform/look";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
@@ -263,8 +263,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({
     key: "focus_highlight", icon: "FOCUS_HIGHLIGHT", title: t("sa_settings_focus_highlight"), find: t("sa_settings_focus_highlight_description"),
     end: <span class="set-swatch-end"><i class="set-swatch sm" style={{ background: s.focusColor || accentNow }} /><span class="set-hex">{t(FOCUS_WIDTHS[s.focusWidth] ?? FOCUS_WIDTHS[1]!)}</span><span class="set-chev">›</span></span>,
-    // The colour popup's presets and the four widths (SettingsScreen.kt FocusHighlightPopup). On the TV-box look the
-    // colour reaches the ring styles only; Android reads the width nowhere but in the popup's sample.
+    // The colour popup's presets and the four widths (SettingsScreen.kt FocusHighlightPopup). The colour paints
+    // the plate under the chosen item, the width is that of the frame round it (ui.css, --st-edge).
     editor: () => (
       <ColorWindow title={t("sa_settings_focus_highlight")} value={s.focusColor ? s.focusColor.toUpperCase() : "accent"}
         own={FOCUS_PRESETS.map((f) => ({ value: f.hex ? f.hex.toUpperCase() : "accent", label: t(f.key as Key), hex: f.hex || accentNow }))}
@@ -590,9 +590,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), find: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
     ok: () => { setHaptics(!s.haptics); if (!s.haptics) haptic("select"); set({ haptics: !s.haptics }); } });
   add({ key: "check_updates", icon: "REFRESH", title: t("sa_settings_check_updates"), find: t("sa_settings_check_now"), ok: c.openUpdate });
-  const back = typeof window === "undefined" ? null : rollbackTarget(__APP_BUILD__);
-  add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: t("memClearDesc"), find: t("setRollbackDesc"), hidden: !back, pin: false,
-    editor: () => (back ? <RollbackList kept={back} onClose={close} /> : null) });
+  // In a TV package only: a browser always opens what the site has.
+  add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: t("memClearDesc"), find: t("setRollbackDesc"), hidden: !packageVersion(), pin: false,
+    editor: () => <RollbackList onClose={close} /> });
   add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), find: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
   const looks = updateCheckOf(s);
   add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === looks)?.k ?? "sa_update_every_6h"), find: t("sa_settings_update_startup"),
