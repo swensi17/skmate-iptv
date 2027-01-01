@@ -256,23 +256,25 @@ internal fun GuideRuler(
     Canvas(modifier) {
         val scroll = scrollPx()
         fun xOf(t: Long) = ((t - windowStart) * pxPerMs - scroll).toInt().toFloat()
+        val chip = chips.whole(formatTime(now))
+        val side = 9.mpx.toPx()
+        val foot = 3.mpx.toPx()
+        val from = xOf(now) - 34.mpx.toPx()
+        val room = Size(chip.size.width + 2 * side, chip.size.height + 2 * foot)
         var t = first + rulerFirstSlot(scroll, pxPerMs, first - windowStart, slotMs) * slotMs
         while (t < windowEnd && xOf(t) <= size.width) {
+            val hour = hours.whole(formatTime(t))
+            val x = xOf(t)
+            // An hour the chip would cover is left out: in large type, or with the hours close together, that is more.
+            val isUnder = kotlin.math.abs(t - now) <= 12 * 60_000L || (x < from + room.width && x + hour.size.width > from)
             // The chip sits 4 higher than the labels (top 518 against 522).
-            val isClear = kotlin.math.abs(t - now) > 12 * 60_000L && (isOverDay || xOf(t) >= 0f)
-            if (isClear) drawText(hours.whole(formatTime(t)), color, Offset(xOf(t), 4.mpx.toPx()))
+            if (!isUnder && (isOverDay || x >= 0f)) drawText(hour, color, Offset(x, 4.mpx.toPx()))
             t += slotMs
         }
-        if (now in windowStart..windowEnd) {
-            val chip = chips.whole(formatTime(now))
-            val from = xOf(now) - 34.mpx.toPx()
-            val side = 9.mpx.toPx()
-            val foot = 3.mpx.toPx()
-            val room = Size(chip.size.width + 2 * side, chip.size.height + 2 * foot)
-            if (from + (if (isOverDay) room.width else 0f) >= 0f && from <= size.width) {
-                drawRoundRect(chipFill, Offset(from, 0f), room, CornerRadius(4.mpx.toPx()))
-                drawText(chip, chipText, Offset(from + side, foot))
-            }
+        val least = if (isOverDay) -room.width else 0f
+        if (now in windowStart..windowEnd && from >= least && from <= size.width) {
+            drawRoundRect(chipFill, Offset(from, 0f), room, CornerRadius(4.mpx.toPx()))
+            drawText(chip, chipText, Offset(from + side, foot))
         }
     }
 }
