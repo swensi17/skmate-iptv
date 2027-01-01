@@ -7786,6 +7786,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	Accept
 1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	ETag
 1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	If-None-Match
+1	log	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	ReleaseArchive
 1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	SHA-256
 2	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	User-Agent
 1	mime	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	application/vnd.android.package-archive
@@ -7799,6 +7800,7 @@
 1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases.json
 1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases: ${more.code}
 1	log	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases: ${response.code}
+1	log	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	version ${chosen.version} not saved: ${it.message}
 1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	UTC
 1	regex	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	^sha256:([0-9a-f]{64})$
 1	regex	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	^v?(\\d+(?:\\.\\d+){1,3})$
