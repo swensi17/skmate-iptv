@@ -531,6 +531,8 @@ html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
    light build has none of (light-tv.cjs): there the line above is the only mark, so it stays. */
 :root:root:root:not(.old-tv) button.st-pbutton:focus, :root:root:root:not(.old-tv) button.kn-card:focus, :root:root:root:not(.old-tv) button.tb-rail-avatar:focus, :root:root:root:not(.old-tv) button.tb-tile:focus, :root:root:root:not(.old-tv) button.film-person:focus, :root:root:root:not(.old-tv) button.tr-card:focus,
 :root:root:root:not(.old-tv) button.mv-tile:focus, :root:root:root:not(.old-tv) button.st-focusable.st-button:focus, :root:root:root:not(.old-tv) .cw-sv:focus, :root:root:root:not(.old-tv) .cw-hue:focus, :root:root:root:not(.old-tv) .tb-time:focus { outline: none; }
+/* There the words of the chosen one are always dark (app.css): a button the light theme fills black would lose them. */
+:root:root.old-tv[data-theme="light"] .st-button.st-button:focus, :root:root.old-tv[data-theme="light"] .st-pbutton.st-pbutton:focus > .st-pbutton-in { background: #e4e5e7; }
 :root:root:root.old-tv button.kn-card:focus { outline-offset: 2px; } /* off the words under the picture */
 /* A button: the line stands off it by a gap of the ground, and under it a soft step of shade, which the light look goes without. */
 :root:not([data-input="touch"]) .st-button:focus, :root:not([data-input="touch"]) .st-pbutton:focus > .st-pbutton-in { box-shadow: 0 0 0 3px var(--st-page), 0 0 0 6px var(--st-edge); }

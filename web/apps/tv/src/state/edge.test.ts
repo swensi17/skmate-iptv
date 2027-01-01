@@ -34,6 +34,10 @@ describe("the frame of the chosen item", () => {
   it("stays on the cards of the light build, whose own frames are shadows it drops", () => {
     for (const [, sel] of UI.matchAll(/([^{}]*:focus[^{}]*)\{ outline: none; \}/g)) if (/kn-card/.test(sel!)) for (const one of sel!.split(",")) expect(one).toContain(":not(.old-tv)");
   });
+  it("leaves the words of a chosen button readable on the light build, where they are always dark", () => {
+    const fill = /\.old-tv\[data-theme="light"\] \.st-button[^{]*:focus[^{]*\{ background: (#[0-9a-f]{6}); \}/.exec(UI)![1]!;
+    expect(contrast("#121212", fill)).toBeGreaterThanOrEqual(4.5);
+  });
   it("casts no shade in the light look", () => {
     for (const [, sel] of UI.matchAll(/([^{}]*:focus[^{}]*)\{[^}]*0 5px 0 10px/g)) expect(sel).toMatch(/data-look="full"/);
   });
