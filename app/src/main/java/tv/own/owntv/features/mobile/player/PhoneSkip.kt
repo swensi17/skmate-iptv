@@ -63,7 +63,7 @@ internal class KeyPlace(height: Dp, bar: Dp, isUp: Boolean) {
     private val isPressed = isTight && isUp
     val bottom: Dp = if (isPressed) bar + 6.dp else if (isTight) 12.dp else bar + 12.dp
     val size: Dp = if (isPressed) 36.dp else 48.dp
-    val lift: Dp = if (isPressed) size / 2 else 0.dp
+    val lift: Dp = if (isPressed) 21.dp else 0.dp
 }
 
 /** Leaves the ad or the intro, or lets it play. */
