@@ -1,0 +1,52 @@
+/* The switch of the looks (Android LookTools): one slab, the look in use on a plate with its name. */
+.look-tools { display: flex; align-items: center; flex: none; box-sizing: border-box; height: 52px; padding: 4px; border-radius: var(--st-r-focus); background: var(--st-control-solid); }
+.look-tools > * + * { margin-left: 4px; }
+button.look-tool { height: 44px; padding: 0 13px; border: 0; font-family: var(--st-font); cursor: pointer; }
+button.look-tool > svg { width: 22px; height: 22px; }
+button.look-tool.on { background-color: rgba(var(--st-ink-rgb), 0.16); color: var(--st-text); }
+/* Both colours said outright: the light build for old TVs keeps the dark text colour in the light theme. */
+:root[data-theme="light"] button.look-tool.on { background-color: #ffffff; color: #121212; }
+:root[data-theme="light"] button.look-tool.on > .st-tool-value { color: #121212; }
+button.look-tool:focus, :root[data-theme="light"] button.look-tool:focus { background-color: var(--st-focus-fill); color: #121212; }
+button.look-tool:focus .st-tool-value { color: #121212; }
+
+/* The channels screen: on the heading's line, over the column right of the list. */
+.home-look { position: absolute; left: 882px; top: 36px; z-index: 1; }
+.home-side.pv-1 .home-look { left: 666.8px; }
+.home-side.pv-2 .home-look { left: 493px; }
+.home-3col .home-look { left: 519px; }
+.home-3col .home-title { width: 460px; }
+.home-side.home-3col.pv-1 .home-look, .home-side.home-3col.pv-2 .home-look { left: 479px; }
+
+/* The guide: beside the group of channels, on the picture's top line; a large picture leaves it a line of its own. */
+.gd-top { position: absolute; left: 743.6px; top: 44px; width: 680px; display: flex; align-items: center; }
+.gd.pv-1 .gd-top { left: 871.6px; width: 552px; }
+.gd.pv-2 .gd-top { left: 999.6px; width: 424px; display: block; }
+.gd-top > .gd-group + .look-tools { margin-left: 12px; }
+.gd.pv-2 .gd-top > .gd-group + .look-tools { display: inline-flex; margin: 10px 0 0; }
+
+/* The phone and the tablet: in the toolbar, after the search; on a phone held upright and beside the picture the buttons have a line of their own. */
+:root[data-layout="compact"] .home-look { position: static; margin-right: 6px; }
+:root[data-layout="compact"] .look-tools { height: 44px; padding: 2px; }
+:root[data-layout="compact"] button.look-tool { height: 40px; min-height: 40px; min-width: 44px; padding: 0 11px; justify-content: center; font-size: 15px; }
+:root[data-layout="compact"][data-input="touch"] button.look-tool:focus { background-color: transparent; color: var(--st-muted); }
+:root[data-layout="compact"][data-input="touch"] button.look-tool.on:focus { background-color: rgba(var(--st-ink-rgb), 0.16); color: var(--st-text); }
+:root[data-layout="compact"][data-input="touch"] button.look-tool.on:focus .st-tool-value { color: var(--st-text); }
+:root[data-theme="light"][data-layout="compact"][data-input="touch"] button.look-tool.on:focus { background-color: #ffffff; }
+:root[data-layout="compact"] .home .with-pane .home-tools,
+:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .home .home-tools { flex-wrap: wrap; height: 104px; align-content: space-between; }
+:root[data-layout="compact"] .home .with-pane .home-tools .search-entry, :root[data-layout="compact"] .home .with-pane .home-tools .in-search,
+:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .home .home-tools .search-entry,
+:root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .home .home-tools .in-search { flex: 1 0 100%; margin-right: 0; }
+:root[data-layout="compact"] .with-pane .home-look, :root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .home-look { margin-left: 0; margin-right: auto; }
+:root[data-layout="compact"] .gc-head .look-tools { margin-left: auto; }
+:root[data-layout="compact"] .gc-head .st-tool-value { display: none; }
+
+/* The light build draws the tile at the styles' own size, scaled as a whole (LiveView): it fills its row. */
+.ltiles.whole { padding-bottom: 10px; }
+.ltiles.whole > .ltile { height: 100%; }
+
+/* Tiles by the width of the screen. */
+:root[data-layout="compact"] .home-rows.in-tiles .vrow::after { display: none; }
+:root[data-layout="compact"] .home-rows.in-tiles .ltiles { padding: 0 var(--hr) 0 var(--hx); }
+:root[data-layout="compact"] .home-rows.in-tiles .ltiles > .ltile + .ltile { margin-left: 8px; }

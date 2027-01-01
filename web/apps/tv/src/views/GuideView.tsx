@@ -13,7 +13,7 @@ import { GuideContext } from "../state/GuideContext";
 import type { GuideStatus } from "../state/useGuide";
 import type { Settings } from "../state/settings";
 import {
-  cellsIn, cursorStep, followCursor, gapAround, guideWindow, programmeAt, pxAt, ROW_GAP, ROW_STEP, SLOT_MIN, stepScroll, timeAt,
+  cellsIn, cursorStep, followCursor, gapAround, gapsIn, guideWindow, programmeAt, pxAt, ROW_GAP, ROW_STEP, SLOT_MIN, stepScroll, timeAt,
   sampled,
 } from "../state/guideGrid";
 import { FAVORITE_ROWS, guideGroups, keepGuideGroup, openingGroup, rowsOf } from "../state/guideGroup";
@@ -25,6 +25,8 @@ import { Ticks } from "./Spinner";
 import { holdProps } from "./longPress";
 import { lastTuned, tunedTo } from "../state/guidePlace";
 import "./guide.css";
+import type { Look } from "../state/guideLook";
+import { LookTools } from "./LookTools";
 import { GUIDE_WINDOW_H, previewClass, type PreviewSize, previewSizeOf } from "./previewSize";
 
 /*
@@ -101,8 +103,8 @@ interface Props {
   onRemind?: (c: Channel, p: Programme) => void;
   /** Add or remove the channel from favourites (the programme menu). */
   onFav?: (c: Channel) => void;
-  /** Live TV opened as the guide (phone): the way back to the channel list, which has no Back key to go by. */
-  onList?: (() => void) | undefined;
+  /** Another way to see the channels, chosen over the guide. */
+  onLook: (look: Look) => void;
   /** To the channels from a guide with nothing in it (#4296: opened as the guide, it had no visible way out). */
   onNoGuide?: () => void;
 }
@@ -333,8 +335,8 @@ function GuideGrid(p: Props) {
       return;
     }
     if (k === "ArrowUp" || code === 38) {
-      if (s.row === 0) return; // up to whatever is above (nothing, in the guide)
       consume();
+      if (s.row === 0) { if (!e.repeat) focusFirst(document, "guide-group"); return; } // the line over the grid
       setCellMode(false);
       stepRow(s.row - 1);
       return;
@@ -428,6 +430,20 @@ function GuideGrid(p: Props) {
   }, [shown, topChannel?.id, data]);
   const synopsis = shown?.desc ?? (desc && shown && desc.p.start === shown.start && desc.p.title === shown.title ? desc.text : "");
 
+  /** The line over the grid: ◀ ▶ along it, ▼ back into the rows; ◀ from its first button is the side menu's. */
+  const onTopKey = (e: KeyboardEvent) => {
+    const is = (name: string, code: number) => e.key === name || e.keyCode === code;
+    const dir = is("ArrowLeft", 37) ? -1 : is("ArrowRight", 39) ? 1 : 0;
+    const down = is("ArrowDown", 40);
+    if (dir === 0 && !down && !is("ArrowUp", 38)) return;
+    const all = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("[data-focus]"));
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    if (dir < 0 && at <= 0) return;
+    if (down && !grid) return; // to the buttons of an empty guide
+    e.preventDefault(); e.stopPropagation();
+    if (down) { if (view.current) focusWithoutScroll(view.current); } else if (dir !== 0) all[at + dir]?.focus();
+  };
+
   // --- Rows and cells in view ---
   const first = Math.max(0, Math.floor(scrollY / ROW_STEP) - 1);
   const last = Math.min(rows.length - 1, Math.floor((scrollY + VIEW_H) / ROW_STEP) + 1);
@@ -459,6 +475,15 @@ function GuideGrid(p: Props) {
         </div>
       ) : null}
 
+      <div class="gd-top" onKeyDown={onTopKey as unknown as (e: Event) => void}>
+        {grid ? (
+          <button class="st-focusable gd-group" data-focus="guide-group" onClick={() => setPicking(true)}>
+            <Icon name="list" size={22} /><span>{groupName}</span><Icon name="chevron" size={20} />
+          </button>
+        ) : null}
+        <LookTools now="grid" onPick={p.onLook} />
+      </div>
+
       {loading ? (
         <div class="gd-state" role="status" aria-label={t("guideLoading")}>
           <span class="gd-spin"><Ticks /></span>
@@ -472,9 +497,6 @@ function GuideGrid(p: Props) {
         </div>
       ) : (
         <>
-          <button class="st-focusable gd-group" data-focus="guide-group" onClick={() => setPicking(true)}>
-            <Icon name="list" size={22} /><span>{groupName}</span><Icon name="chevron" size={20} />
-          </button>
           <div class="gd-day" style={{ width: `${labelW - 24}px` }}>{dayLabel(dayAt)}</div>
           {syncing ? <div class="gd-sync" role="status"><span class="gd-sync-spin"><Ticks /></span>{status.text}</div> : null}
           <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W} />
@@ -635,7 +657,8 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
     const x1 = Math.min(scrollX + TIMELINE_W, pxAt(g1, ws) - 3);
     if (x1 > x0) gap = [x0, x1];
   }
-  const inView = cells.some((c) => c.x + c.w > scrollX && c.x < scrollX + TIMELINE_W);
+  // What is not under the cursor says it too, on the part of it that is seen.
+  const free = gapsIn(cells, scrollX, scrollX + TIMELINE_W).filter(([a, b]) => !gap || b <= gap[0] || a >= gap[1]);
   // While the row is read, a quiet bar where its programmes go, so the grid never opens on empty rows (2.5.2).
   if (reading && list.length === 0) {
     return (
@@ -647,20 +670,23 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
   return (
     <div class={`gd-row${lit ? " lit" : ""}`} style={{ top: `${top}px` }}>
       {gap ? (
-        <div class="gd-cell cur gap" style={{ left: `${gap[0]}px`, width: `${gap[1] - gap[0]}px` }}><span class="gd-none">{t("gssNoProgramme")}</span></div>
+        <div class="gd-cell cur gap" style={{ left: `${gap[0]}px`, width: `${gap[1] - gap[0]}px` }}><span class="gd-none">{t("guideGap")}</span></div>
       ) : null}
-      {!inView && !gap ? (
-        <div class="gd-cell empty" style={{ left: `${scrollX + 3}px`, width: `${TIMELINE_W - 6}px` }} onClick={() => onCell(index, null, timeAt(scrollX, ws))}>
-          <span class="gd-none">{t("gssNoProgramme")}</span>
+      {free.map(([a, b], i) => (
+        <div class="gd-cell empty" key={`-${i}`} style={{ left: `${a}px`, width: `${b - a}px` }} onClick={() => onCell(index, null, timeAt(a, ws))}>
+          <span class="gd-none">{t("guideGap")}</span>
         </div>
-      ) : null}
+      ))}
       {cells.map(({ p, x, w }) => {
         const focused = focusOn === p;
         const isNow = p.start <= now && now < p.stop;
         const past = !focused && p.stop <= now;
         const vx = x - scrollX;
         const tx = Math.max(vx, 0);
-        const textW = vx + w - tx - 40;
+        // The title keeps to what is seen of its programme, on the right as on the left.
+        const over = Math.max(0, vx + w - TIMELINE_W);
+        const textW = (vx < TIMELINE_W ? vx + w - over - tx : w) - 40; // one still to come has its words ready
+        const pad = tx > vx || over > 0 ? { paddingLeft: `${16 + tx - vx}px`, right: `${16 + over}px` } : undefined;
         const bell = p.start > now && reminded(channel, p);
         return (
           <div
@@ -669,7 +695,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); onMenu(index, p); }}
           >
             {textW > 44 ? (
-              <div class="gd-in" style={tx > vx ? { paddingLeft: `${16 + tx - vx}px` } : undefined}>
+              <div class="gd-in" style={pad}>
                 <div class="gd-t">
                   {bell ? <Icon name="bell" size={18} /> : null}
                   <Marquee class="gd-tt" text={p.title} on={focused} />

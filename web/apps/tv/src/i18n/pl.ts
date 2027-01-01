@@ -343,7 +343,7 @@ export const pl: Record<keyof typeof en, string> = {
   epgBringBack: "Przywróć usunięte: {n}",
   // home (Android)
   homeSearchIn: "Szukaj w: {name}",
-  homeGuideView: "Widok przewodnika",
+  homeGuideView: "Widok przewodnika", homeLookColumns: "Kolumny", homeLookGrid: "Siatka", guideGap: "Brak programu",
   homeProvider: "Dostawca",
   homeSortTitle: "Sortuj kanały",
   homeSortApplies: "Dotyczy każdej kategorii w tej sekcji",

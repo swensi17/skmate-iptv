@@ -343,7 +343,7 @@ export const eu: Record<keyof typeof en, string> = {
   epgBringBack: "Berreskuratu ezabatuak: {n}",
   // home (Android)
   homeSearchIn: "Bilatu: {name}",
-  homeGuideView: "Gida-ikuspegia",
+  homeGuideView: "Gida-ikuspegia", homeLookColumns: "Zutabeak", homeLookGrid: "Sareta", guideGap: "Programarik ez",
   homeProvider: "Hornitzailea",
   homeSortTitle: "Ordenatu kanalak",
   homeSortApplies: "Atal honetako kategoria guztietan aplikatzen da",

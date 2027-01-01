@@ -343,7 +343,7 @@ export const hu: Record<keyof typeof en, string> = {
   epgBringBack: "Töröltek visszaállítása: {n}",
   // home (Android)
   homeSearchIn: "Keresés: {name}",
-  homeGuideView: "Műsorújság nézet",
+  homeGuideView: "Műsorújság nézet", homeLookColumns: "Oszlopok", homeLookGrid: "Rács", guideGap: "Nincs műsor",
   homeProvider: "Szolgáltató",
   homeSortTitle: "Csatornák rendezése",
   homeSortApplies: "A szakasz minden kategóriájára vonatkozik",

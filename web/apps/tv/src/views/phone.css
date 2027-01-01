@@ -92,7 +92,6 @@ html:root[data-layout="compact"] .cw-label { font-size: 11px; letter-spacing: -0
 /* The same in the menus: the first line has the focus without its light plate. */
 html:root[data-layout="compact"][data-input="touch"] .st-menu-item:focus > .st-check { color: var(--st-blue); }
 html:root[data-layout="compact"][data-input="touch"] .home-menu .st-menu-item:focus > .st-icon, html:root[data-layout="compact"][data-input="touch"] .home-menu .st-menu-item:focus > svg:not(.st-check) { color: var(--st-muted); }
-html:root[data-layout="compact"] .gc-list-view { min-height: 44px; }
 /* The note about leaving: one line where it fits. */
 html:root[data-layout="compact"] .toast.home-exit-toast { width: max-content; max-width: calc(100% - 32px); text-align: center; }
 /* Posters: the last, shorter row keeps the width of the others. */

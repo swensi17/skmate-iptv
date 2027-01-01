@@ -15,6 +15,7 @@ import { setSoundSetting, soundSettingChanged } from "./state/soundSetting";
 import skLogo from "./assets/skmate-sk.png";
 import { FAV_ORDER, followOrder, loadChannelOrder, saveChannelOrder } from "./state/channelOrder";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
+import { type Look, withLook } from "./state/guideLook";
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
 import { EditsContext, type EditsApi } from "./state/EditsContext";
@@ -1055,6 +1056,19 @@ export function App() {
     setGuideAsLive(view === "guide");
     setSection(view === "guide" ? "guide" : "live");
   };
+  /** The switch over the channels and the guide: the look is kept and its screen opens at once. */
+  const lookAt = (look: Look) => {
+    setSettings((cur) => withLook(cur, look));
+    setGuideAsLive(look === "grid");
+    setSection(look === "grid" ? "guide" : "live");
+  };
+  // The look chosen in the settings: Live TV stands that way when they are closed.
+  const opensIn = useRef(settings.liveOpensIn);
+  useEffect(() => {
+    if (sheet || opensIn.current === settings.liveOpensIn) return;
+    opensIn.current = settings.liveOpensIn;
+    if (railSection === "live") showLiveAs(settings.liveOpensIn);
+  }, [settings.liveOpensIn, sheet]);
   /** The menu's item of the place open now (or the gear while Settings is up): where focus lands on entering the menu. */
   const nav = navWith(filled, settings.emptySections, settings.vodApart);
   const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
@@ -1341,12 +1355,12 @@ export function App() {
             onAddPlaylist={() => openSheet("playlists", "screen")}
             playlists={pl.lives.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.lives] : pl.lives} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}
             recents={recents} paused={book === null || redo || (sheet && channelStopsUnder())} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
-            onGuideView={() => showLiveAs("guide")} onUpcoming={openUpcoming} onArchive={openArchive} entry={liveEntry}
+            onLook={lookAt} onUpcoming={openUpcoming} onArchive={openArchive} entry={liveEntry}
             adultLocked={settings.adultLock ? adultLocked : null} onAdult={toggleAdult}
           />
         ) : null}
         {/* guide-sport-search: the programme menu sets or cancels a reminder and (un)favours the channel in place (Android GuideProgrammeMenu). */}
-        {section === "guide" ? <GuideView onNoGuide={() => { setGuideAsLive(false); setSection("live"); }} onList={guideAsLive ? () => showLiveAs("list") : undefined} settings={settings} channels={channels} favorites={favorites} status={guide.status} onRefresh={() => void guide.sync(true)} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded}
+        {section === "guide" ? <GuideView onNoGuide={() => { setGuideAsLive(false); setSection("live"); }} onLook={lookAt} settings={settings} channels={channels} favorites={favorites} status={guide.status} onRefresh={() => void guide.sync(true)} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded}
           onFav={toggleFavorite}
           onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), of: playlistOf(c, pl.active?.id ?? ""), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}

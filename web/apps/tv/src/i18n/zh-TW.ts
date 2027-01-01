@@ -343,7 +343,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   epgBringBack: "恢復已刪除：{n}",
   // home (Android)
   homeSearchIn: "搜尋{name}",
-  homeGuideView: "節目表檢視",
+  homeGuideView: "節目表檢視", homeLookColumns: "分欄", homeLookGrid: "網格", guideGap: "無節目",
   homeProvider: "供應商",
   homeSortTitle: "頻道排序",
   homeSortApplies: "套用至此區塊的所有分類",

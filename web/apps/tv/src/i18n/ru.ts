@@ -341,7 +341,7 @@ export const ru = {
   epgBringBack: "Вернуть удалённые: {n}",
   // home (Android)
   homeSearchIn: "Поиск: {name}",
-  homeGuideView: "Вид телегида",
+  homeGuideView: "Вид телегида", homeLookColumns: "Колонки", homeLookGrid: "Сетка", guideGap: "Нет программы",
   homeProvider: "Поставщик",
   homeSortTitle: "Сортировка каналов",
   homeSortApplies: "Применяется ко всем категориям раздела",

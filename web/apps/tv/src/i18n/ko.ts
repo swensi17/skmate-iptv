@@ -343,7 +343,7 @@ export const ko: Record<keyof typeof en, string> = {
   epgBringBack: "삭제한 항목 되돌리기: {n}",
   // home (Android)
   homeSearchIn: "{name} 검색",
-  homeGuideView: "편성표 보기",
+  homeGuideView: "편성표 보기", homeLookColumns: "열", homeLookGrid: "격자", guideGap: "프로그램 없음",
   homeProvider: "제공업체",
   homeSortTitle: "채널 정렬",
   homeSortApplies: "이 섹션의 모든 카테고리에 적용",

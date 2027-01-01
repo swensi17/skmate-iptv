@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
 import { GuideData, type Programme } from "@skmate/epg";
-import { cellsIn, cursorStep, followCursor, guideWindow, programmeAt, pxAt, ROW_H, ROW_STEP, sampled, stepScroll } from "./guideGrid";
+import { type Cell, cellsIn, cursorStep, followCursor, gapsIn, guideWindow, programmeAt, pxAt, ROW_H, ROW_STEP, sampled, stepScroll } from "./guideGrid";
 import { applyBoard, countryOfName, sportOf, sportOnChannels } from "./guideSport";
 
 const M = 60_000;
@@ -112,4 +112,16 @@ describe("sport on channels", () => {
     expect(applyBoard(items, "зенит", new Set(), new Set(), "RELEVANCE").length).toBe(1);
     expect(applyBoard(items, "", new Set(["OTHER"]), new Set(), "TIME").map((i) => i.title)).toEqual(["Kiel – Magdeburg"]);
   });
+});
+
+describe("gapsIn", () => {
+  const cell = (x: number, w: number): Cell => ({ p: { start: x, stop: x + w, title: "" } as Programme, x: x + 3, w: w - 6 });
+  it("says every stretch in view with nothing on, and only what is seen of it", () => {
+    expect(gapsIn([cell(300, 200), cell(700, 100)], 100, 1000)).toEqual([[103, 297], [503, 697], [803, 997]]);
+  });
+  it("is the whole view when no programme reaches it", () => {
+    expect(gapsIn([], 0, 1000)).toEqual([[3, 997]]);
+    expect(gapsIn([cell(-400, 200), cell(1100, 100)], 0, 1000)).toEqual([[3, 997]]);
+  });
+  it("leaves out a few minutes between two programmes", () => expect(gapsIn([cell(0, 500), cell(560, 440)], 0, 1000)).toEqual([]));
 });

@@ -439,6 +439,7 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 /* The channels as tiles (Settings › channel list view, 2.7.2): four in a row, the list's width and height. */
 .ltiles { display: flex; height: 100%; padding: 0 2px; box-sizing: border-box; }
 .ltiles > .ltile + .ltile { margin-left: 12px; }
+.ltiles > .ltile-gap { flex: 1 1 0%; min-width: 0; margin-left: 12px; padding: 0 12px; box-sizing: border-box; }
 button.ltile { position: relative; flex: 1 1 0%; min-width: 0; height: var(--th, 184px); display: flex; flex-direction: column; align-items: stretch;
   padding: 10px 12px 10px; box-sizing: border-box; border: 0; border-radius: var(--st-r-focus); background: rgba(255, 255, 255, .05); color: var(--st-text);
   font-family: var(--st-font); text-align: left; outline: none; overflow: hidden; }

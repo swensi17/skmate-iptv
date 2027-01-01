@@ -343,7 +343,7 @@ export const hi: Record<keyof typeof en, string> = {
   epgBringBack: "हटाए गए वापस लाएँ: {n}",
   // home (Android)
   homeSearchIn: "{name} में खोजें",
-  homeGuideView: "गाइड व्यू",
+  homeGuideView: "गाइड व्यू", homeLookColumns: "कॉलम", homeLookGrid: "ग्रिड", guideGap: "कोई कार्यक्रम नहीं",
   homeProvider: "प्रदाता",
   homeSortTitle: "चैनल क्रम से लगाएँ",
   homeSortApplies: "इस सेक्शन की हर श्रेणी पर लागू",

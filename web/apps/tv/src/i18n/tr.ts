@@ -343,7 +343,7 @@ export const tr: Record<keyof typeof en, string> = {
   epgBringBack: "Silinenleri geri getir: {n}",
   // home (Android)
   homeSearchIn: "{name} içinde ara",
-  homeGuideView: "Rehber görünümü",
+  homeGuideView: "Rehber görünümü", homeLookColumns: "Sütunlar", homeLookGrid: "Izgara", guideGap: "Program yok",
   homeProvider: "Sağlayıcı",
   homeSortTitle: "Kanalları sırala",
   homeSortApplies: "Bu bölümdeki tüm kategorilere uygulanır",

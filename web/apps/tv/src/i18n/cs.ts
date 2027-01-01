@@ -343,7 +343,7 @@ export const cs: Record<keyof typeof en, string> = {
   epgBringBack: "Vrátit smazané: {n}",
   // home (Android)
   homeSearchIn: "Hledat v {name}",
-  homeGuideView: "Zobrazení průvodce",
+  homeGuideView: "Zobrazení průvodce", homeLookColumns: "Sloupce", homeLookGrid: "Mřížka", guideGap: "Žádný pořad",
   homeProvider: "Poskytovatel",
   homeSortTitle: "Řazení kanálů",
   homeSortApplies: "Platí pro každou kategorii v této sekci",
