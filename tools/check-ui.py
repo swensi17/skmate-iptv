@@ -353,7 +353,21 @@ try:
             rail("guide"); need(until('!!document.querySelector(".gd-cell")', 15), "телегид не открылся"); time.sleep(1); a = js("document.querySelector('.gd-view .gd-plane').style.transform"); move(.6, .75); wheel(4); time.sleep(.5)
             say(a != js("document.querySelector('.gd-view .gd-plane').style.transform"), "колесо крутит телегид"); button(3); time.sleep(.5)
             say(js("!!document.querySelector('[data-focus=\"gm-watch\"]')"), "правая кнопка в телегиде"); shot("telegid-menu"); key("Escape"); time.sleep(.3)
-        for name, run in (("избранное", favourites), ("категории", categories), ("поиск", find), ("телегид", guide)): step(name, run)
+        def looks():
+            """Четыре вида: переключатель мышью, в каждом колесо, правая кнопка или стрелки."""
+            rail("live"); time.sleep(.8); moved = lambda sel: js(f"document.querySelector({json.dumps(sel)}).style.transform"); on = lambda: js("document.activeElement.dataset.focus || ''")
+            need(click('[data-focus="look-tiles"]'), "нет переключателя видов"); need(until("!!T.where('.ltile')", 5), "плитки не открылись"); time.sleep(1); shot("vid-plitki"); bottom("плитки")
+            p = until("T.where('.ltile', 'Канал 2 ')"); move(*p); say(js("document.activeElement.textContent.includes('Канал 2 ')"), "наведение выбирает плитку")
+            was = on(); key("Right"); time.sleep(.3); say(on() != was and js("!!document.activeElement.closest('.ltile')"), "стрелка вправо ведёт на соседнюю плитку", f"{was} {on()}"); key("Down"); time.sleep(.3); say(js("!!document.activeElement.closest('.ltile')"), "стрелка вниз остаётся в плитках", on())
+            a = moved(".vlist .vinner"); move(*p); wheel(4); time.sleep(.5); say(a != moved(".vlist .vinner"), "колесо крутит плитки"); shot("vid-plitki-koleso"); wheel(-8); time.sleep(.5)
+            say(js("[...document.querySelectorAll('.ltile')].some((t) => t.textContent.includes('Первый развлекательный о путешествиях') && [...t.querySelectorAll('*')].some((e) => !e.children.length && e.textContent.includes('путешествиях') && e.getBoundingClientRect().height > 1.6 * parseFloat(getComputedStyle(e).fontSize) * (e.getBoundingClientRect().width / e.offsetWidth || 1)))"), "длинное название плитки в две строки")
+            click(".ltile", "Канал 3 ", 3); say(bool(until("!!T.where('[data-focus=\"cm-fav\"]')", 4)), "правая кнопка открывает меню плитки"); key("Escape"); time.sleep(.5)
+            need(click('[data-focus="look-columns"]'), "нет колонок"); need(until("!!T.where('.home-3col .lrow')", 5), "колонки не открылись"); p = until("T.where('.lrow', 'Канал 2 ')"); move(*p); time.sleep(1); shot("vid-kolonki")
+            a = moved(".vlist .vinner"); wheel(4); time.sleep(.5); say(a != moved(".vlist .vinner"), "колесо крутит каналы в колонках"); wheel(-8); time.sleep(.4)
+            need(click('[data-focus="look-grid"]'), "нет сетки"); need(until("!!document.querySelector('.gd-cell')", 15), "сетка не открылась"); time.sleep(1.5); shot("vid-setka"); a = moved(".gd-view .gd-plane"); move(.6, .75); wheel(4); time.sleep(.5); say(a != moved(".gd-view .gd-plane"), "колесо крутит сетку")
+            key("Left"); time.sleep(.3); say(js("!!document.activeElement.closest('.gd')"), "стрелки остаются в сетке", on())
+            need(click('[data-focus="look-list"]'), "нет списка"); need(until("!!T.where('.home-rows .lrow') && !document.querySelector('.home-3col')", 5), "список не вернулся"); say(True, "из сетки обратно в список"); shot("vid-spisok")
+        for name, run in (("избранное", favourites), ("категории", categories), ("поиск", find), ("телегид", guide), ("виды", looks)): step(name, run)
         stop()
     elif part == "vvod": # отдельный замер, в общую проверку не входит
         start(state={"x": 20, "y": 30, "w": 1100, "h": 640}); wizard(); until("!!T.where('[data-focus=\"tgw-ok\"]')", 12) and click('[data-focus="tgw-ok"]'); time.sleep(1)

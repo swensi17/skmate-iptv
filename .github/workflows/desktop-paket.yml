@@ -66,6 +66,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'profile-${{ runner.os }}', path: "out/data\n!out/data/keep.log", include-hidden-files: true, retention-days: 3 }
+      # Ею проверяется возврат к прошлому выпуску.
+      - uses: actions/upload-artifact@v7
+        with: { name: 'check-${{ runner.os }}', path: 'out/skmate-iptv*', retention-days: 3 }
 
   paket:
     needs: ui
@@ -130,9 +133,10 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { pattern: gotovo-* }
       - run: |
-          v=$(basename gotovo-Linux/*.AppImage | sed -E 's/^SkMate-IPTV-(.*)-linux-x64\.AppImage$/\1/'); mkdir arhiv sdacha
-          cp gotovo-Windows/*-setup.exe sdacha/SkMate-IPTV-windows-$v.exe; cp gotovo-Linux/*.AppImage sdacha/SkMate-IPTV-linux-$v.AppImage
-          cd sdacha; chmod 644 *.exe; chmod 755 *.AppImage; zip -X ../arhiv/SkMate-IPTV-desktop-$v.zip *; cd ..
+          mkdir arhiv sdacha
+          # Имена без версии: на них ведут постоянные ссылки и возврат к прошлым выпускам.
+          cp gotovo-Windows/*-setup.exe sdacha/SkMate-IPTV-windows.exe; cp gotovo-Linux/*.AppImage sdacha/SkMate-IPTV-linux.AppImage
+          cd sdacha; chmod 644 *.exe; chmod 755 *.AppImage; zip -X ../arhiv/SkMate-IPTV-desktop.zip *; cd ..
           zipinfo arhiv/*.zip; test "$(zipinfo -1 arhiv/*.zip | wc -l)" = 2
           { echo "Коммит $GITHUB_SHA"; echo '```'; (cd sdacha; sha256sum *); (cd arhiv; sha256sum *); echo '```'; } | tee "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
@@ -173,7 +177,7 @@ jobs:
         if: matrix.file == 'установщик'
         run: |
           7z x (Get-Item arhiv/*.zip) -osdacha | Out-Null; Get-ChildItem sdacha | Get-FileHash | select Hash, Path | Format-List
-          $s = (Get-Item sdacha/SkMate-IPTV-windows-*.exe).FullName; $own = "$env:LOCALAPPDATA/$env:DATA"; $dir = "$env:LOCALAPPDATA/SkMate IPTV"
+          $s = (Get-Item sdacha/SkMate-IPTV-windows.exe).FullName; $own = "$env:LOCALAPPDATA/$env:DATA"; $dir = "$env:LOCALAPPDATA/SkMate IPTV"
           $p = Start-Process $s '/S' -Wait -PassThru; "код установки $($p.ExitCode)"; Get-ChildItem $dir | select Name, Length
           foreach ($r in 'HKLM:\SOFTWARE\WOW6432Node', 'HKCU:\Software') { "WebView2: $((Get-ItemProperty "$r\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ea 0).pv)" }
           Get-ChildItem "$env:APPDATA/Microsoft/Windows/Start Menu/Programs" -Recurse -Filter '*SkMate*' | select FullName
@@ -181,6 +185,9 @@ jobs:
           python tools/check-paket.py vyhod ustanovshchik $own ui/hd.ts "$dir/skmate-iptv.exe"; if ($LASTEXITCODE) { exit 1 }
           # Та же версия поверх: данные остаются.
           Start-Process $s '/S' -Wait; python tools/check-paket.py vyhod poverh $own ui/hd.ts "$dir/skmate-iptv.exe"; if ($LASTEXITCODE) { exit 1 }
+          # Из настроек назад к опубликованному выпуску: он ставится сам, плейлист открывается уже в нём.
+          Copy-Item check-Windows/skmate-iptv.exe $dir -Force; python tools/check-past.py vyhod $own 2.9.34 0.1.10 "$dir/skmate-iptv.exe"; if ($LASTEXITCODE) { exit 1 }
+          python tools/check-paket.py vyhod posle-vozvrata $own ui/hd.ts "$dir/skmate-iptv.exe"; if ($LASTEXITCODE) { exit 1 }
           Start-Process "$dir/uninstall.exe" '/S' -Wait; Start-Sleep 5
           if (Test-Path "$dir/skmate-iptv.exe") { throw "программа не удалилась" }
           if (!(Test-Path "$own/web")) { throw "удаление стёрло данные человека" }
@@ -211,7 +218,7 @@ jobs:
       - name: AppImage из архива на чистой Ubuntu
         if: matrix.file == 'AppImage'
         run: |
-          unzip arhiv/*.zip -d sdacha; ls -l sdacha; sha256sum sdacha/*; app=$(realpath sdacha/SkMate-IPTV-linux-*.AppImage); test -x "$app"
+          unzip arhiv/*.zip -d sdacha; ls -l sdacha; sha256sum sdacha/*; app=$(realpath sdacha/SkMate-IPTV-linux.AppImage); test -x "$app"
           printf 'FROM ubuntu:24.04\nRUN apt-get update -q && apt-get install -yq --no-install-recommends %s && useradd -u %s -m chelovek && su chelovek -c "mkdir -p ~/.local/share/uz.skmate.desktop"\nENV HOME=/home/chelovek\n' "$(tr '\n' ' ' < sistema/pakety.txt)" "$(id -u)" | docker build -q -t chisto -
           echo "в чистой системе libmpv и WebKitGTK: $(docker run --rm chisto sh -c 'ldconfig -p | grep -cE "libmpv|webkit2gtk"')"
           bash start.sh chisto bash tools/check-data-chisto.sh "$app"
@@ -220,13 +227,18 @@ jobs:
         if: matrix.file == 'AppImage' && !cancelled()
         run: |
           sudo apt-get install -yq libjack-jackd2-0 libpipewire-0.3-0t64 libasound2t64
-          bash start.sh stol "$(realpath sdacha/SkMate-IPTV-linux-*.AppImage)"
+          bash start.sh stol "$(realpath sdacha/SkMate-IPTV-linux.AppImage)"
       - name: deb
         if: matrix.file == 'deb'
         run: |
           sudo apt-get install -yq ./gotovo-Linux/*.deb; pkg=$(dpkg-deb -f gotovo-Linux/*.deb Package); dpkg -L $pkg
           bash start.sh deb /usr/bin/skmate-iptv
           sudo apt-get install -yq --reinstall ./gotovo-Linux/*.deb; bash start.sh deb-poverh /usr/bin/skmate-iptv
+          # Возврат к опубликованному выпуску: проверочная сборка считает себя этим AppImage и меняет его файл.
+          mkdir vozvrat; image="$PWD/vozvrat/SkMate IPTV.AppImage"; cp gotovo-Linux/*.AppImage "$image"; chmod +x "$image" check-Linux/skmate-iptv
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX -ac" bash -c 'openbox & sleep 1; APPIMAGE="$1" python3 tools/check-past.py vyhod ~/.local/share/uz.skmate.desktop 2.9.34 0.1.10 check-Linux/skmate-iptv' - "$image"
+          sha256sum "$image"; grep -q "$(sha256sum "$image" | cut -d' ' -f1)" <(curl -s https://api.github.com/repos/swensi17/skmate-iptv/releases/tags/v2.9.34); ls -la vozvrat
+          bash start.sh posle-vozvrata "$image"
           sudo apt-get remove -yq $pkg; test ! -e /usr/bin/skmate-iptv; test -d ~/.local/share/uz.skmate.desktop/web; echo "удалена, данные на месте"
       - uses: actions/upload-artifact@v7
         if: always()

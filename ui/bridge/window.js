@@ -15,7 +15,22 @@ const win = (what) => ask("window_ask", { ask: { what } });
 const tellWindow = () => win("state").then((is) => watchers.forEach((l) => l(is)));
 addEventListener("resize", () => { read(); tellWindow(); });
 
+// Ошибка приходит как { fault, detail }: слова к ней подбирает страница.
+const past = (command, args) => ask(command, args).catch((e) => { throw Object.assign(new Error(e?.detail ?? String(e)), { fault: e?.fault ?? "start" }); });
+
 window.skmateDesktop = {
+  version: window.skmateProgram.version,
+  // Другие версии: `app/src/past.rs`.
+  past: {
+    byHand: window.skmateProgram.byHand,
+    list: () => past("past_list"),
+    fetch: async (version, share) => {
+      const look = setInterval(() => ask("past_share").then(share, () => undefined), 400);
+      try { await past("past_fetch", { version }); } finally { clearInterval(look); }
+    },
+    drop: () => ask("past_drop"),
+    go: () => past("past_go"),
+  },
   // Чего программа ещё не умеет, того страница не предлагает.
   can: { record: false, stalker: false, companion: false },
   leave: () => win("close"),
