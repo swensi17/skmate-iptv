@@ -16,8 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -64,7 +62,7 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false, onVersions
     }
     val buttons: @Composable RowScope.() -> Unit = {
         if (state is UpdateManager.State.Available || state is UpdateManager.State.UpToDate) OtherVersions(onVersions)
-        UpdateButtons(state, manager, focus.first, onDismiss)
+        UpdateButtons(state, manager, focus.start, onDismiss)
     }
     StagePopup(
         onDismiss = onDismiss,
@@ -94,18 +92,17 @@ private fun UpdateManager.State.isBusy(): Boolean = when (this) {
     else -> false
 }
 
-/** What can be done now; the last one is the one meant, and [focus] starts on it. */
+/** What can be done now; the last one is the one meant, and [first] marks it. */
 @Suppress("FunctionNaming")
 @Composable
 private fun UpdateButtons(
     state: UpdateManager.State,
     manager: UpdateManager,
-    focus: FocusRequester,
+    first: Modifier,
     onDismiss: () -> Unit,
 ) {
     val close = stringResource(R.string.settings_close)
     val later = stringResource(R.string.update_later)
-    val first = Modifier.focusRequester(focus)
     when (state) {
         UpdateManager.State.UpToDate -> WindowButton(close, onDismiss, first)
         is UpdateManager.State.Available -> {

@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
@@ -65,7 +64,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
         }
     }
 
-    val primary = Modifier.focusRequester(focus.first)
+    val primary = focus.start
     when (val s = state) {
         UpdateManager.State.Idle, UpdateManager.State.Checking, UpdateManager.State.UpToDate -> Unit
         is UpdateManager.State.Failed -> if (s.retryInfo != null) {

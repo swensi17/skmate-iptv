@@ -40,6 +40,9 @@ class ViewerFirst(
     private val asked = MutableStateFlow(0)
     private val gone = MutableStateFlow(false)
 
+    /** When what the downloads have taken so far is worked off; the playlist and the guide come at the same time. */
+    private val lineFreeAt = AtomicLong()
+
     /** The app came to the screen. */
     fun opened() {
         openedAt = clock()
@@ -144,10 +147,13 @@ class ViewerFirst(
 
         /**
          * [bytes] of a download have come. At full speed it takes half of a narrow line, and the channel on it stops
-         * every half a minute till the file is in: under a picture it takes no more than [PACE_BYTES] a second.
+         * every half a minute till the file is in: under a picture all of them together take [PACE_BYTES] a second.
          */
         suspend fun pace(bytes: Int) {
-            if (isWatched() && asked.value == 0) delay(bytes * MS_IN_SEC / PACE_BYTES)
+            if (!isWatched() || asked.value > 0) return
+            val now = clock()
+            val until = lineFreeAt.updateAndGet { maxOf(it, now) + bytes * MS_IN_SEC / PACE_BYTES }
+            delay(until - now)
         }
     }
 

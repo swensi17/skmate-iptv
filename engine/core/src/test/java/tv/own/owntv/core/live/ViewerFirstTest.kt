@@ -131,6 +131,15 @@ class ViewerFirstTest {
     }
 
     @Test
+    fun `two downloads share one pace`() = runTest {
+        val first = viewerFirst()
+        watch.open(1)
+        repeat(2) { launch(first.pauses(0L)) { repeat(5) { paceUnderViewer(160 * 1024) } } }
+        testScheduler.advanceUntilIdle()
+        assertEquals(10_000L, currentTime)
+    }
+
+    @Test
     fun `runs spent waiting are not failures`() = runTest {
         val first = viewerFirst()
         watch.open(1)
