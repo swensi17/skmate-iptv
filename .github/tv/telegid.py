@@ -56,7 +56,7 @@ def grid_():
     a=names_()[:120]; key(20,wait=1.5); b=names_()[:120]; say('grid',a,'|',b); return a!=b
 def size(w,h,d,f): sh(f'settings put system font_scale {f}; wm size {w}x{h}; wm density {d}'); time.sleep(6)
 def phone_():
-    for n,(w,h,d,f,want) in enumerate(((720,1280,320,1,['Плитки','Список','Сетка']),(720,1280,320,1.3,['Плитки','Список']),(1080,2400,420,1,['Плитки','Список','Сетка']),(1080,2400,420,2,['Плитки','Список']),(2400,1080,420,1,LOOKS),(1600,2560,320,1,LOOKS),(2560,1600,320,1,LOOKS))):
+    for n,(w,h,d,f,want) in enumerate(((720,1280,320,1,['Плитки','Список','Сетка']),(720,1280,320,1.3,['Плитки','Список']),(1080,2400,420,1,['Плитки','Список','Сетка']),(1080,2400,420,2,['Плитки','Список']),(2400,1080,420,1,LOOKS),(1600,2560,320,1,['Плитки','Список','Сетка']),(2560,1600,320,1,['Плитки','Список','Сетка']))):
         for t in ('LIGHT','DARK') if n in (2,5) else ('LIGHT',):
             tag=f'{w}x{h}-{f}-{t}'; theme(t); size(w,h,d,f); begin(); time.sleep(12); 'Позже' in names_() and press('^Позже',2)
             c=spot('^Прямой эфир|^Каналы|^Эфир',10,2); c and touch(c); time.sleep(4); snap(tag); edges(tag,want)
@@ -65,6 +65,9 @@ def phone_():
                     sh(f'input swipe {w//2} {h*3//4} {w//2} {h//3} 300'); time.sleep(2); snap(f'{tag}-{x}-down')
                     if x=='Сетка': sh(f'input swipe {w*3//4} {h*2//3} {w//4} {h*2//3} 300'); time.sleep(2); snap(f'{tag}-{x}-hours')
             pick('Список',f'{tag}-end')
+            if n>=5:
+                # Beside its docked channel: with one playing the programme takes its half, the grid keeps the width.
+                c=spot('Матч ТВ',10,2); c and touch(c); time.sleep(8); snap(f'{tag}-play'); pick('Сетка',f'{tag}-play-grid'); pick('Плитки',f'{tag}-play-tiles'); pick('Список',f'{tag}-play-end')
     crash('phone')
 def smooth():
     PRE={'guide':lambda:(view(0),flag('player_panel_columns',False),store('live_view','GUIDE')),'tiles':lambda:(view(2),flag('player_panel_columns',False),store('live_view','LIST')),'columns':lambda:(view(0),flag('player_panel_columns',True),store('live_view','LIST')),'list':lambda:(view(0),flag('player_panel_columns',False),store('live_view','LIST'))}
