@@ -174,9 +174,10 @@ def otkat(v):
         r=dump(); t='' if r is None else texts(r); say('wizard',s,t[:260]); s%4==0 and pic(f'vozvrat-{s}')
         if re.search('Ваши каналы|Все каналы',t) and 'Продолжить|' not in t: done=True; break
         if 'Что восстановить' in t:
-            # Nothing is ticked at first, so the button does nothing until everything is chosen.
-            picked=globals().get('PICKED',0); globals()['PICKED']=picked+1; n=find(r,'^Всё[|]?$|^Всё[|]',10)
-            if picked%2==0 and n is not None: tap(n); pic(f'vybor-{picked}')
+            # Everything is ticked at first, and the button lies under the edge: the window is scrolled to it.
+            picked=globals().get('PICKED',0); globals()['PICKED']=picked+1
+            if picked%3==2: n=find(r,'^Всё[|]?$|^Всё[|]',10); n is not None and tap(n)
+            sh('input swipe 960 850 960 300 400'); time.sleep(2); pic(f'vybor-{picked}')
             n=find(seen(),'^Восстановить[|]?$|^Восстановить[|]',10); say('restore',n is not None)
             if n is not None: tap(n); time.sleep(8)
             continue
