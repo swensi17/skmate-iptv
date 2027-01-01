@@ -10,7 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: cd web && npm ci > /dev/null
-      - run: cd web && sed -i 's/"version": "2.9.34"/"version": "2.9.35"/' package.json apps/tv/package.json && grep '"version"' package.json apps/tv/package.json
+      - run: |
+          cd web; sed -i 's/2\.9\.34/2.9.35/' apps/tv/package.json; grep version apps/tv/package.json
       - run: cd web && npm run check 2>&1 | tail -40; exit ${PIPESTATUS[0]}
       - run: cd web && (npm run build && npm run build:old) 2>&1 | tail -25; exit ${PIPESTATUS[0]}
       - run: |
