@@ -1,0 +1,23 @@
+name: Замер msx
+on: { push: { branches: [jan01-msx-zamer] } }
+permissions: { contents: read }
+jobs:
+  sayt:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix: { c: ["61:488528","64:520840","69:576753","74:638880","80:722274","87:812852","92:885287","97:938553","103:1002911","110:1084008","118:1192594"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: swensi17/skmate-tv, ref: gh-pages, path: sayt }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: прогон
+        run: |
+          n=${{ matrix.c }}; v=${n%%:*}; b=${n##*:}; U=https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64
+          for i in $(seq 0 60); do curl -sfLo c.zip $U/$((b+i))/chrome-linux.zip && break; done; unzip -q c.zip
+          sudo apt-get update -qq; sudo apt-get install -qqy libgconf-2-4 libnss3 libatk1.0-0 libatk-bridge2.0-0 libgtk-3-0 libxss1 libasound2 libgbm1 >/dev/null || true
+          chrome-linux/chrome --version || ldd chrome-linux/chrome | grep 'not found' || true
+          node zamer/msx.mjs "$PWD/sayt" "$PWD/chrome-linux/chrome" "chrome $v"
