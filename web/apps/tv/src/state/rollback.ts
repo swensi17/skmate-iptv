@@ -9,7 +9,7 @@ interface Kept { build: number; version: string }
 interface ShellState { current: Kept | null; previous: Kept | null; candidate: Kept | null; tries: number; bad: number[] }
 interface ShellWindow { __skmateShell?: { OLD?: boolean }; __SKMATE_EMBEDDED__?: Kept; __SKMATE_EMBEDDED_OLD__?: Kept }
 
-export interface Rollback { version: string; apply: () => void }
+export interface Rollback { version: string; /** Its files are the shell's, or the package's own. */ build: number; apply: () => void }
 
 /** Goes back to [to], a past release already fetched (ownInstall.ts installPast), or to the package's own with null; false when the storage took no note. */
 export function goBackTo(
@@ -49,6 +49,7 @@ export function rollbackTarget(
   const before = [s.previous, s.candidate].find((p) => !!p && p.build > own.build && p.build < running && s.bad.indexOf(p.build) < 0) ?? null;
   return {
     version: (before ?? own).version,
+    build: (before ?? own).build,
     apply: () => {
       const bad = s.bad.slice(-8).concat(running);
       if (s.candidate && s.candidate.build > running) bad.push(s.candidate.build);

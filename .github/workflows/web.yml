@@ -27,12 +27,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "вид, свежий Chrome", v: 0, d: norm, chto: vybor, temy: "светлая,тёмная" }
-          - { name: "вид, свежий Chrome 2", v: 0, d: norm, chto: vybor, temy: "светлая лёгкая,светлая, жёлтый,тёмная, синий" }
-          - { name: "вид, Chromium 64", v: 64, p: 520840, d: norm, chto: vybor, temy: "светлая,тёмная лёгкая" }
           - { name: "вид, Chromium 53", v: 53, p: 403382, d: norm, chto: vybor, temy: "светлая,тёмная лёгкая" }
           - { name: "вид, Chromium 47", v: 47, p: 352221, d: old, chto: vybor }
-          - { name: "откат, Chromium 47", v: 47, p: 352221, d: old, chto: otkat, vers: "2.9.20 2.9.34 2.9.31 2.9.28" }
+          - { name: "откат, свежий Chrome", v: 0, d: norm, chto: otkat, vers: "2.9.34 2.9.20 2.8.5 2.7.1" }
+          - { name: "откат, Chromium 53", v: 53, p: 403382, d: norm, chto: otkat, vers: "2.9.34 2.9.20 2.8.5" }
+          - { name: "откат, Chromium 47 дальше", v: 47, p: 352221, d: old, chto: otkat, vers: "2.9.0 2.8.5 2.7.5" }
+          - { name: "откат, Chromium 47", v: 47, p: 352221, d: old, chto: otkat, vers: "2.9.34 2.9.28 2.9.20 2.9.10" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { buildBackup } from "../state/backup";
 import { note } from "../state/journal";
-import { OLD_LINE } from "../state/otaStore";
+import { holdBuild, isKept, OLD_LINE } from "../state/otaStore";
 import { InstallError, installPast } from "../state/ownInstall";
 import { fetchPast, type PastBuild } from "../state/pastBuilds";
 import { goBackTo, packageVersion, rollbackTarget, type Rollback } from "../state/rollback";
@@ -45,7 +45,7 @@ export function RollbackList({ onClose }: { onClose: () => void }) {
   const go = (version: string) => {
     if (version === "") { onClose(); return; }
     if (busy) return;
-    if (kept && version === kept.version) { setBusy({ version, share: 0 }); void copy().then(() => { if (here.current) kept.apply(); }); return; }
+    if (kept && version === kept.version) { holdBuild(kept.build); setBusy({ version, share: 0 }); void copy().then(() => { if (here.current) kept.apply(); }); return; }
     if (version === own) { setBusy({ version, share: 0 }); void copy().then(() => { if (here.current && !goBackTo(null, __APP_BUILD__, OLD_LINE)) { setBusy(null); setFailed(faultText("space")); } }); return; }
     const one = past?.find((p) => p.version === version);
     if (!one || one.bar) return;
@@ -55,6 +55,7 @@ export function RollbackList({ onClose }: { onClose: () => void }) {
       // Left while it was fetched: nothing starts over by itself.
       if (!here.current) return;
       await copy();
+      if (!(await isKept(b.build))) throw new InstallError("space", "files gone");
       if (here.current && !goBackTo(b, __APP_BUILD__, OLD_LINE)) throw new InstallError("space", "no note");
     }).catch((e: InstallError) => {
       note("update", `back to ${version} not done: ${e.fault}, ${e.message}`);
