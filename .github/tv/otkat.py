@@ -27,19 +27,28 @@ def settings():
         if 'Плейлисты' in t and ('Приложение' in t or 'Плеер' in t): return True
         say('not settings',i,t[:160])
     return False
+def cursor():
+    # An empty answer is the stand's own: the page was still moving. Asked again, or a row would be stepped over.
+    f=''
+    for i in range(6):
+        f=focused()
+        if f and f!='?': break
+        time.sleep(1.5)
+    return f
 def row(pat,n=60):
     # Down the page till the row is under the cursor.
     for i in range(n):
-        if re.search(pat,focused()): return True
+        f=cursor()
+        if re.search(pat,f): return True
         key(20,wait=.35)
     say('no row',pat,words()[:500]); return False
-def touch(pat,n=30):
+def touch(pat,n=30,x0=480):
     # By the finger: the row is brought into sight by the arrow first.
     for i in range(n):
         r=dump(); x=None if r is None else find(r,pat,10)
         if x is not None and box(x)[1]<1040: tap(x); return True
-        key(20,wait=.5)
-    say('no such row',pat,words()[:700]); return False
+        sh(f'input swipe {x0} 850 {x0} 500 600'); time.sleep(1)
+    b=adb('exec-out','screencap -p',out=True); open('out/p-net-stroki.png','wb').write(b); say('no such row',pat,words()[:700]); return False
 def app_page():
     for i in (5,4,6):
         begin(); time.sleep(4); to_rail(i); key(23,wait=6)
@@ -50,7 +59,7 @@ def window():
     begin(); time.sleep(8)
     if re.search('Доступна версия',words()): return True
     if not app_page(): pic('no-settings'); return False
-    ok_=touch('^Проверить обновления|^Проверить наличие',40); time.sleep(9); return ok_
+    ok_=touch('^Проверить обновления|^Проверить наличие',40,1300); time.sleep(9); return ok_
 def theme(t): store('theme_mode',t)
 def vid(v):
     enter(v)
@@ -126,7 +135,7 @@ def choose(pat):
     # As with the remote: the arrows till the button is under the cursor; the finger only if they do not get there.
     for k in (None,22,22,20,22,22,20,22,21,21,20):
         if k: key(k,wait=.8)
-        f=focused()
+        f=cursor()
         if re.search(pat,f) and len(f)<60: say('by the remote',pat,k); key(23,wait=3); return True
     n=find(dump(),pat,10); say('by the finger',pat,n is not None); n is not None and tap(n); time.sleep(3); return n is not None
 def otkat(v):
@@ -136,14 +145,14 @@ def otkat(v):
     was=state(); say('BEFORE',json.dumps(was,ensure_ascii=False)); window(); pic('otkat-okno'); versions(); pic('otkat-versii'); all_=count()
     begin(); window(); versions()
     if not row(r'(^| )'+re.escape(old)+r'( |$)',130): pic('otkat-net'); return
-    key(23,wait=4); pic('otkat-shagi'); row('1\\.'); key(23,wait=3); pic('otkat-parol')
+    key(23,wait=4); pic('otkat-shagi'); key(*[19]*3,wait=.5); row('1\\.'); key(23,wait=3); pic('otkat-parol')
     if P not in front(): choose('(?i)^(allow|разрешить)$|^(Allow|ALLOW|Разрешить)[|]?$'); pic('otkat-parol-2')
     choose('^Экспортировать без шифрования'); pic('otkat-posle-parolya'); time.sleep(4)
     for i in range(60):
         t=words(); m=sh('ls -l /sdcard/Download')
         if f'v{old}' in m and '.own' in m and 'Загрузка' not in t: break
         time.sleep(4)
-    pic('otkat-gotovo'); f=focused(); ok('the cursor is on the third step by itself','3.' in f,f[:120]); say('files',sh('ls -l /sdcard/Download')); key(23,wait=5); say('front',front()); pic('otkat-udalit')
+    pic('otkat-gotovo'); f=cursor(); ok('the cursor is on the third step by itself','3.' in f,f[:120]); say('files',sh('ls -l /sdcard/Download')); key(23,wait=5); say('front',front()); pic('otkat-udalit')
     n=find(dump(),'^(OK|ОК|Uninstall|Удалить)[|]',10)
     if n is not None: tap(n)
     time.sleep(12); ok('the app is removed',P not in sh(f'pm list packages {P}')); files=sh('ls /sdcard/Download'); ok('both files stay','.own' in files and old in files,files)
