@@ -190,9 +190,10 @@ export interface Settings {
   recentLimit: number;
   /** The player's channel panel in three columns, the programme beside the list (2.7.1); off: by ▶ only. */
   threeColumns: boolean;
-  /** The channels screen as a list (default) or as tiles, four in a row (#936). */
   /** How the channels screen draws its list (Android ChannelViewPrefs): rows, short rows or tiles. */
   channelView: ChannelView;
+  /** Which rows, long or short, were there before the tiles: they come back after them (Android KEY_LINES). */
+  channelLines: "list" | "compact";
   /** How many channels the list shows at once: 5, 7, 10, 15 or 20; 0 keeps the usual row. */
   channelRows: ChannelRows;
   /** The player's buttons: the order the person chose (empty: the default) and the hidden ones. */
@@ -327,7 +328,7 @@ export const DEFAULTS: Settings = {
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, backToLive: true, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
-  playerRecents: true, recentPictures: true, recentPreview: false, homeRow: true, recentLimit: 0, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoClockPlace: 0, zapSpinner: true, logoSource: "auto", infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
+  playerRecents: true, recentPictures: true, recentPreview: false, homeRow: true, recentLimit: 0, threeColumns: false, channelView: "list", channelLines: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoClockPlace: 0, zapSpinner: true, logoSource: "auto", infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0, audioLang: "app",
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",

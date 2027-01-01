@@ -343,7 +343,7 @@ export const ar: Record<keyof typeof en, string> = {
   epgBringBack: "استعادة المحذوفة: {n}",
   // home (Android)
   homeSearchIn: "ابحث في {name}",
-  homeGuideView: "عرض الدليل",
+  homeGuideView: "عرض الدليل", homeLookColumns: "أعمدة", homeLookGrid: "شبكة",
   homeProvider: "المزوّد",
   homeSortTitle: "ترتيب القنوات",
   homeSortApplies: "ينطبق على كل فئة في هذا القسم",

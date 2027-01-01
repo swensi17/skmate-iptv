@@ -343,7 +343,7 @@ export const nl: Record<keyof typeof en, string> = {
   epgBringBack: "Verwijderde terughalen: {n}",
   // home (Android)
   homeSearchIn: "Zoeken in {name}",
-  homeGuideView: "Gidsweergave",
+  homeGuideView: "Gidsweergave", homeLookColumns: "Kolommen", homeLookGrid: "Raster",
   homeProvider: "Aanbieder",
   homeSortTitle: "Zenders sorteren",
   homeSortApplies: "Geldt voor elke categorie in dit onderdeel",

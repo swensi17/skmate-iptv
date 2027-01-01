@@ -343,7 +343,7 @@ export const ml: Record<keyof typeof en, string> = {
   epgBringBack: "ഇല്ലാതാക്കിയവ തിരികെ കൊണ്ടുവരിക: {n}",
   // home (Android)
   homeSearchIn: "{name}-ൽ തിരയുക",
-  homeGuideView: "ഗൈഡ് കാഴ്ച",
+  homeGuideView: "ഗൈഡ് കാഴ്ച", homeLookColumns: "നിരകൾ", homeLookGrid: "ഗ്രിഡ്",
   homeProvider: "സേവനദാതാവ്",
   homeSortTitle: "ചാനലുകൾ ക്രമീകരിക്കുക",
   homeSortApplies: "ഈ വിഭാഗത്തിലെ എല്ലാ കാറ്റഗറികൾക്കും ബാധകം",

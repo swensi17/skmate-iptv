@@ -136,6 +136,23 @@ export function cellsIn(list: readonly Programme[], windowStart: number, windowE
   return out;
 }
 
+/** A few minutes between two programmes are no news: only a stretch wider than this says that nothing is on (Android LEAST_GAP). */
+const LEAST_GAP = 84;
+
+/** The stretches between [cells] with nothing on in the view [from, to), as they are drawn: 3 in on both sides. */
+export function gapsIn(cells: readonly Cell[], from: number, to: number): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  let reached = from;
+  const add = (until: number) => { const a = reached + 3, b = Math.min(to, until) - 3; if (b - a > LEAST_GAP) out.push([a, b]); };
+  for (const c of cells) {
+    if (c.x - 3 >= to) break;
+    add(c.x - 3);
+    reached = Math.max(reached, c.x + c.w + 3);
+  }
+  add(to);
+  return out;
+}
+
 /** The stretch with nothing on around [t] (the cursor in a gap), clamped to the window. */
 export function gapAround(list: readonly Programme[], t: number, windowStart: number, windowEnd: number): [number, number] {
   let start = windowStart;

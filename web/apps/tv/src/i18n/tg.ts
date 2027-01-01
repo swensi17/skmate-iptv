@@ -344,7 +344,7 @@ export const tg: Record<keyof typeof en, string> = {
   epgTurnOff: "Хомӯш кардан",
   epgBringBack: "Баргардондани ҳазфшудаҳо: {n}",
   homeSearchIn: "Ҷустуҷӯ: {name}",
-  homeGuideView: "Намуди барномаи ТВ",
+  homeGuideView: "Намуди барномаи ТВ", homeLookColumns: "Сутунҳо", homeLookGrid: "Тӯр",
   homeProvider: "Провайдер",
   homeSortTitle: "Тартиби каналҳо",
   homeSortApplies: "Барои ҳамаи гурӯҳҳои бахш амал мекунад",

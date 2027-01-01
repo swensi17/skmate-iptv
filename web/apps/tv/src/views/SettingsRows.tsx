@@ -4,6 +4,8 @@ import { decodersOf, detectPlatform } from "../platform";
 import { picksHere, trailerHere } from "../state/filmExtras";
 import { packageVersion } from "../state/rollback";
 import { RollbackList } from "./RollbackList";
+import { lookOf, looksFor, withLook } from "../state/guideLook";
+import { lookName } from "./LookTools";
 import { chosenLook, isLite, LOOKS, pickLook, type Look } from "../platform/look";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
 import { clearDownloads } from "../state/backup";
@@ -27,7 +29,7 @@ import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import { hasHomeRow, homeRowAnswer } from "../state/homeRow";
 import type { PlaylistEntry } from "../state/playlists";
-import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, fewDays, type ChannelRows, type ChannelView, type Settings, TONES, type UpdateCheck, updateCheckOf, withUpdateCheck } from "../state/settings";
+import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, fewDays, type ChannelRows, type Settings, TONES, type UpdateCheck, updateCheckOf, withUpdateCheck } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
@@ -351,8 +353,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "nav_empty", icon: "MOVIES", title: t("navEmpty"), find: t("navEmptyDesc"), end: sw(s.emptySections), ok: () => set({ emptySections: !s.emptySections }) });
   add({ key: "nav_vod", icon: "SERIES", title: kinoWords().apart as string, end: sw(s.vodApart), ok: () => set({ vodApart: !s.vodApart }) });
   add({ key: "live_layout", icon: "LIVE_TV", title: t("sa_settings_live_layout"), line: t(s.liveLayout === "stage" ? "sa_settings_live_layout_stage" : "sa_settings_seg_separate"), ok: () => layoutAt(1), step: layoutAt });
-  const opensAt = (d: number) => set({ liveOpensIn: cyc(["list", "guide"] as const, s.liveOpensIn, d) });
-  add({ key: "live_opens_in", icon: "LIVE_TV", title: t("sa_settings_live_opens_in"), line: t(s.liveOpensIn === "list" ? "sa_settings_view_list" : "sa_settings_seg_guide"), ok: () => opensAt(1), step: opensAt });
+  const narrow = isCompact(), waysHere = looksFor(narrow), way = lookOf(s, narrow);
+  const wayAt = (d: number) => set(withLook(s, cyc(waysHere, way, d)));
+  add({ key: "live_opens_in", icon: "LIVE_TV", title: t("homeGuideView"), line: lookName(way, narrow), find: [t("sa_settings_live_opens_in"), ...waysHere.map((x) => lookName(x, narrow))].join(" "), step: wayAt,
+    editor: choice(waysHere.map((value) => ({ value, label: lookName(value, narrow) })), way, (v) => set(withLook(s, v))) });
   // Two versions, each with a line of what it is: turning it over at once left people in a screen they had not asked for.
   add({ key: "design", icon: "PALETTE", title: t("designTitle"), line: t(s.design === "drm" ? "designLite" : "designFull"),
     editor: () => (
@@ -394,8 +398,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   });
   add({ key: "vp_list_wrap", icon: "LIST_GRID", title: t("listWrapTitle"), find: t("listWrapDesc"), end: sw(s.listWrap), ok: () => set({ listWrap: !s.listWrap }) });
   add({ key: "vp_big_program", icon: "TEXT_SIZE", title: t("bigProgTitle"), find: t("bigProgDesc"), end: sw(s.bigProgram), ok: () => set({ bigProgram: !s.bigProgram }) });
-  const views: Array<Choice<ChannelView>> = [{ value: "list", label: t("sa_settings_channel_view_list") }, { value: "compact", label: t("sa_settings_channel_view_compact") }, { value: "tiles", label: t("sa_settings_channel_view_tiles") }];
-  add({ key: "vp_channel_view", icon: "GRID", title: t("sa_settings_channel_view"), line: views.find((o) => o.value === s.channelView)?.label, editor: choice(views, s.channelView, (v) => set({ channelView: v })) });
+  const lines: Array<Choice<Settings["channelLines"]>> = [{ value: "list", label: t("sa_settings_channel_view_list") }, { value: "compact", label: t("sa_settings_channel_view_compact") }];
+  const line = s.channelView === "tiles" ? s.channelLines : s.channelView;
+  add({ key: "vp_channel_view", icon: "GRID", title: t("sa_settings_channel_view"), line: lines.find((o) => o.value === line)?.label, editor: choice(lines, line, (v) => set(s.channelView === "tiles" ? { channelLines: v } : { channelView: v })) });
   const previewSizes = [t("previewSizeNormal"), t("previewSizeLarge"), t("previewSizeHuge")];
   add({ key: "vp_preview_size", icon: "GRID", title: t("previewSizeTitle"), line: previewSizes[s.previewSize | 0] ?? previewSizes[0], editor: choice(previewSizes.map((label, value) => ({ value, label })), s.previewSize | 0, (v) => set({ previewSize: v })) });
   const daysLooks = [t("daysLookFull"), t("daysLookWord"), t("daysLookClock"), t("daysLookOff")];

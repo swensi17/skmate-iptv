@@ -8,12 +8,14 @@ import { UiContext } from "../state/UiContext";
 import { GuideContext } from "../state/GuideContext";
 import type { GuideStatus } from "../state/useGuide";
 import { guideWindow, programmeAt } from "../state/guideGrid";
+import type { Look } from "../state/guideLook";
 import { nameIndex } from "../state/nameIndex";
 import { clock } from "../time";
 import { archiveDays, archiveLines } from "./dayLines";
 import { ChannelLogo } from "./ChannelLogo";
 import { InlineSearch } from "./InlineSearch";
 import { leftLabel } from "./Left";
+import { LookTools } from "./LookTools";
 import { Ticks } from "./Spinner";
 import "./compact.css";
 
@@ -34,7 +36,7 @@ interface Props {
   onArchive: (c: Channel, p: Programme, list: readonly Channel[]) => void;
   onUpcoming: (c: Channel, p: Programme, list: readonly Channel[]) => void;
   reminded: (c: Channel, p: Programme) => boolean;
-  onList?: (() => void) | undefined;
+  onLook: (look: Look) => void;
 }
 
 /** The channel and day left open: back from the player, the guide is where it was. */
@@ -67,7 +69,7 @@ export function GuideCompact(p: Props) {
     const loading = syncing || p.status.kind === "restoring";
     return (
       <div class="screen gc">
-        <div class="gc-head">{t("navGuide")}</div>
+        <div class="gc-head">{t("navGuide")}<LookTools now="grid" narrow onPick={p.onLook} /></div>
         <div class="gc-state">
           {loading ? <span class="gc-spin" role="status" aria-label={t("guideLoading")}><Ticks /></span> : (
             <>
@@ -85,7 +87,7 @@ export function GuideCompact(p: Props) {
     <div class="screen gc">
       <div class="gc-head">
         {t("navGuide")}
-        {p.onList ? <button class="st-focusable gc-list-view" data-focus="gc-list-view" onClick={p.onList}><Icon name="list" size={18} />{t("sa_settings_view_list")}</button> : null}
+        <LookTools now="grid" narrow onPick={p.onLook} />
       </div>
       <div class="gc-search">
         <InlineSearch id="guide-search" value={query} placeholder={t("filterSearch")} onChange={(v) => { setQuery(v); setLimit(PAGE); saved.scroll = 0; }} />

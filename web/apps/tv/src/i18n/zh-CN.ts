@@ -343,7 +343,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   epgBringBack: "恢复已删除：{n}",
   // home (Android)
   homeSearchIn: "搜索{name}",
-  homeGuideView: "节目指南视图",
+  homeGuideView: "节目指南视图", homeLookColumns: "分栏", homeLookGrid: "网格",
   homeProvider: "服务提供商",
   homeSortTitle: "频道排序",
   homeSortApplies: "适用于此版块的所有分类",

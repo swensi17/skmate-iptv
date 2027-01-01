@@ -343,7 +343,7 @@ export const da: Record<keyof typeof en, string> = {
   epgBringBack: "Gendan slettede: {n}",
   // home (Android)
   homeSearchIn: "Søg i {name}",
-  homeGuideView: "Guidevisning",
+  homeGuideView: "Guidevisning", homeLookColumns: "Kolonner", homeLookGrid: "Gitter",
   homeProvider: "Udbyder",
   homeSortTitle: "Sorter kanaler",
   homeSortApplies: "Gælder for alle kategorier i denne sektion",
