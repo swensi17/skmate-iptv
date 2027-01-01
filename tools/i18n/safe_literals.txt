@@ -279,13 +279,14 @@
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	totalMs=${android.os.SystemClock.elapsedRealtime() - loadStartedAt}
 1	log	app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt	window-moved
 5	technical	app/src/main/java/tv/own/owntv/features/epg/GuideGrid.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/epg/GuideGrid.kt	LongParameterList
 4	empty	app/src/main/java/tv/own/owntv/features/epg/GuideGridState.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideGridState.kt	TooManyFunctions
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideLook.kt	tnum
 1	empty	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	EEEdMMM
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	FunctionNaming
-1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	LongParameterList
+2	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	LongParameterList
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	tnum
 4	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	· $nowTitle
@@ -648,6 +649,9 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/ChannelMarks.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/ChannelMarks.kt	MaxLineLength
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/live/ChannelMarks.kt	mobile-favourite
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/ChannelTiles.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/ChannelTiles.kt	LongParameterList
+1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/ChannelTiles.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/GroupEdits.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/GroupsViewModel.kt	LongParameterList
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/live/GroupsViewModel.kt	MaxLineLength

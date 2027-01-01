@@ -1,5 +1,7 @@
 package tv.own.owntv.features.mobile
 
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,8 +16,6 @@ import tv.own.owntv.features.mobile.live.sameHour
 import tv.own.owntv.features.mobile.live.shown
 import tv.own.owntv.features.mobile.live.tileColumns
 import tv.own.owntv.ui.theme.ChannelViewPrefs
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** Which ways to see the channels a window offers, and where the hours of the phone's grid are. */
 class PhoneLooksTest {

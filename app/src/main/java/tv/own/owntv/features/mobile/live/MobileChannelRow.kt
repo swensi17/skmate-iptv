@@ -3,13 +3,11 @@
 package tv.own.owntv.features.mobile.live
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -119,46 +117,9 @@ internal fun MobileChannelRow(
     }
 }
 
-@Composable
-private fun Modifier.channelGround(state: ChannelRowState): Modifier = when {
-    state.playing -> background(mobileAccent.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
-    state.picked -> background(StageColors.Ink.copy(alpha = 0.08f), RoundedCornerShape(4.dp))
-    else -> this
-}
-
-private const val TILE_RATIO = 16f / 9f
-
-/** A channel among the tiles: its logo large, the name and what is on under it. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun MobileChannelTile(channel: ChannelEntity, state: ChannelRowState, onOpen: () -> Unit, onMenu: () -> Unit, onFavourite: () -> Unit) {
-    val feel = rememberTouch()
-    val twice = {
-        feel(if (state.favourite) MobileHaptics.OFF else MobileHaptics.DONE)
-        onFavourite()
-    }
-    Column(
-        Modifier.fillMaxWidth().channelGround(state).clip(RoundedCornerShape(4.dp))
-            .combinedClickable(onLongClick = onMenu, onDoubleClick = if (ListPrefs.doubleTap) twice else null, onClick = felt(action = onOpen))
-            .padding(4.dp),
-    ) {
-        MobileChannelLogo(channel, Modifier.fillMaxWidth().aspectRatio(TILE_RATIO))
-        Column(Modifier.padding(start = 2.dp, top = 6.dp, end = 2.dp)) {
-            ChannelName(channel, state, mobileAccent)
-            // Its place is kept with nothing known, so the tiles of a row stay level.
-            if (ListPrefs.programme) {
-                ProgrammeName(state.now?.title.orEmpty(), Modifier.padding(top = 2.dp))
-                val share = state.now?.let { programmeShare(it.startMs, it.stopMs, state.nowMs) }
-                val line = Modifier.padding(top = 5.dp)
-                if (share == null) Spacer(line.height(3.dp)) else MobileProgress(share, line, if (state.playing) mobileAccent else StageColors.Dim)
-            }
-        }
-    }
-}
-
 /** The name and its marks. Most channels have none, and need no line made for them. */
 @Composable
-private fun ChannelName(channel: ChannelEntity, state: ChannelRowState, accent: Color) {
+internal fun ChannelName(channel: ChannelEntity, state: ChannelRowState, accent: Color) {
     val wasFavourite = remember { mutableStateOf(state.favourite) }
     if (!state.favourite && wasFavourite.value) SideEffect { wasFavourite.value = false }
     if (!state.favourite && !channel.catchup && !state.recording) {
@@ -222,7 +183,7 @@ internal fun NowLine(now: XtEpgEntry, nowMs: Long, playing: Boolean, playlist: S
 }
 
 @Composable
-private fun ProgrammeName(title: String, modifier: Modifier) =
+internal fun ProgrammeName(title: String, modifier: Modifier) =
     Text(title, modifier, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 @Composable

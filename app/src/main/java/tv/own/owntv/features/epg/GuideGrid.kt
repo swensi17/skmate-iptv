@@ -51,6 +51,7 @@ import tv.own.owntv.ui.stage.fittedRow
 import tv.own.owntv.ui.stage.shownByList
 
 /** What the keys and the finger do in the grid, beside moving its cursor from row to row. */
+@Suppress("LongParameterList")
 internal class GuideActions(
     /** Inside a row ◀ ▶ go through its programmes; outside ▶ and OK go in. */
     val isInside: () -> Boolean,

@@ -230,6 +230,7 @@ internal fun GuideProgrammeBlock(
  * now, and the accent chip on the now-line ("19:07"). Drawn from the shared scroll position: a step of the hours
  * composes and lays out nothing.
  */
+@Suppress("LongParameterList")
 @Composable
 internal fun GuideRuler(
     windowStart: Long,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -25,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,13 +41,15 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileEmpty
-import tv.own.owntv.features.mobile.kit.MobileGrid
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.ui.components.rowType
 
 private const val MINUTE_MS = 60_000L
 private const val AHEAD = 12
+
+/** From this width the looks stand beside the categories. */
+private val OneLineFrom = 600.dp
 
 /** The channels of the chosen category. On a wide window the categories stand beside them. */
 @Composable
@@ -130,28 +130,26 @@ private fun ChannelList(
     val archive by vm.catchupActive.collectAsStateWithLifecycle()
     if (docked) FollowEffect(playing?.id, channels, places)
     NowPlayingEffect(vm, channels, places, nowMs)
-    val refresh = channels.loadState.refresh
     if (channels.itemCount == 0) {
-        if (refresh is LoadState.Loading) MobileLoading() else MobileEmpty(emptyText(query), if (query.isBlank()) MobileArt.CHANNELS else MobileArt.SEARCH)
+        NoChannels(channels, query)
         return
     }
-    // Whose programme stands beside the list, until another one is picked: the one that plays, or the first.
+    val onAir = playing.takeIf { playback.shown && playback.live }
     var picked by remember(places.list) { mutableStateOf<ChannelEntity?>(null) }
     val isSplit = places.look == ChannelsLook.COLUMNS
-    val beside = if (isSplit) picked ?: playing?.takeIf { playback.live && playback.shown } ?: channels.itemSnapshotList.firstOrNull() else null
+    val beside = if (isSplit) channels.beside(picked, onAir) else null
     val rowState = { channel: ChannelEntity ->
         ChannelRowState(
-            now = now[channel.id], nowMs = nowMs, playing = playback.shown && playback.live && playing?.id == channel.id,
+            now = now[channel.id], nowMs = nowMs, playing = onAir?.id == channel.id,
             favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
             playlist = playlists[channel.sourceId], picked = beside?.id == channel.id,
         )
     }
     val open: (ChannelEntity) -> Unit = { channel ->
-        val here = docked && playback.shown && playback.live && !archive && playing?.id == channel.id
         when {
             // Beside the programme the first tap picks the channel and the next one opens it.
             isSplit && beside?.id != channel.id -> picked = channel
-            here -> playback.whole()
+            docked && !archive && onAir?.id == channel.id -> playback.whole()
             else -> playback.channel(channel, channels.itemSnapshotList.items)
         }
     }
@@ -169,6 +167,18 @@ private fun ChannelList(
         MobileChannelMenu(channel, playback, onProgramme = onProgramme, onDismiss = { menuFor = null })
     }
 }
+
+@Composable
+private fun NoChannels(channels: LazyPagingItems<ChannelEntity>, query: String) =
+    if (channels.loadState.refresh is LoadState.Loading) {
+        MobileLoading()
+    } else {
+        MobileEmpty(emptyText(query), if (query.isBlank()) MobileArt.CHANNELS else MobileArt.SEARCH)
+    }
+
+/** Whose programme stands beside the list: the one picked, else the one that plays, else the first. */
+private fun LazyPagingItems<ChannelEntity>.beside(picked: ChannelEntity?, onAir: ChannelEntity?): ChannelEntity? =
+    picked ?: onAir ?: itemSnapshotList.firstOrNull()
 
 @Composable
 private fun ChannelRows(
@@ -190,34 +200,6 @@ private fun ChannelRows(
         MobileChannelRow(channel, look(channel), { onOpen(channel) }, { onMenu(channel) }, onFavourite = { onFavourite(channel) })
     }
 }
-
-/** The channels as tiles, as many across as their names have room for. */
-@Composable
-private fun ChannelTiles(
-    channels: LazyPagingItems<ChannelEntity>,
-    state: LazyGridState,
-    look: (ChannelEntity) -> ChannelRowState,
-    onOpen: (ChannelEntity) -> Unit,
-    onMenu: (ChannelEntity) -> Unit,
-    onFavourite: (ChannelEntity) -> Unit,
-) = BoxWithConstraints(Modifier.fillMaxSize()) {
-    val columns = tileColumns(maxWidth.value, LocalDensity.current.fontScale)
-    MobileGrid(columns, Modifier.fillMaxSize(), state, PaddingValues(horizontal = 8.dp, vertical = 4.dp), gap = 4.dp, rowGap = 8.dp) {
-        items(channels.itemCount, key = channels.itemKey { it.id }) { index ->
-            val channel = channels[index]
-            // Not read yet, but it takes its place.
-            if (channel == null) Spacer(Modifier.fillMaxWidth().height(UnreadTile)) else MobileChannelTile(channel, look(channel), { onOpen(channel) }, { onMenu(channel) }) { onFavourite(channel) }
-        }
-    }
-}
-
-private val UnreadTile = 120.dp
-private val OneLineFrom = 600.dp
-private const val TILE_LEAST = 108f
-private const val TILES_FEWEST = 2
-
-internal fun tileColumns(widthDp: Float, fontScale: Float): Int =
-    (widthDp / (TILE_LEAST * fontScale.coerceAtLeast(1f))).toInt().coerceAtLeast(TILES_FEWEST)
 
 /** Where the channels stand: among the tiles or in the list, each with a place of its own. */
 private class ChannelPlaces(val look: ChannelsLook, val list: LazyListState, val tiles: LazyGridState) {

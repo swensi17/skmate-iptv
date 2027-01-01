@@ -41,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import coil3.compose.LocalPlatformContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -81,9 +84,6 @@ import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.fontGrowth
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** The grid is drawn for a TV: this much larger, its rows are as high as a finger needs. */
 private const val FINGER = 1.3f
