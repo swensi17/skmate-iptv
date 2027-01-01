@@ -3043,13 +3043,13 @@ fun OwnTVShell(
         }
         if (showChangelog) {
             // What's New of the startup card: the release is already loaded. From here the older versions open too.
-            val dismissChangelog: () -> Unit = { showChangelog = false; showStartupToast = false; updateManager.reset() }
+            val closeNews: () -> Unit = { showChangelog = false; showStartupToast = false; updateManager.reset() }
             val toVersions: () -> Unit = {
-                dismissChangelog(); contentFocusPending = true
+                closeNews(); contentFocusPending = true
                 settingsStart = tv.own.owntv.features.shell.components.SettingsStart.versions()
                 onSelectSection(MainSection.SETTINGS)
             }
-            UpdateDialog(onDismiss = dismissChangelog, checkOnOpen = false, onVersions = toVersions)
+            UpdateDialog(onDismiss = closeNews, checkOnOpen = false, onVersions = toVersions)
         } else if (showStartupToast && selectedSection != MainSection.SETTINGS && playerMode == PlayerMode.NONE) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
                 androidx.compose.foundation.layout.Column(
