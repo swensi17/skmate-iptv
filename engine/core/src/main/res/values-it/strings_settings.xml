@@ -1358,8 +1358,6 @@
     <string name="settings_search_keywords_live_layout">layout tv diretta canali categorie pannello pannelli palco</string>
     <string name="settings_panel_width_live_sheet">Pannello categorie</string>
     <string name="settings_panel_width_live_sheet_hint">Quanto si aprono le categorie sopra l’elenco con Sinistra. Non rientra nel 100%%.</string>
-    <string name="settings_live_opens_in">TV in diretta si apre in</string>
-    <string name="settings_live_opens_in_description">Apri TV in diretta sull’elenco dei canali o sulla griglia della guida. Anche il pulsante Vista guida lo cambia.</string>
     <string name="settings_reminders">Promemoria dei programmi</string>
     <string name="settings_reminders_description">Cosa succede quando sta per iniziare un programma con promemoria.</string>
     <string name="settings_reminder_ask">Chiedi prima di cambiare</string>
@@ -1395,7 +1393,6 @@
     <string name="settings_line_popup_size">Ridimensiona finestre e menu senza cambiarne il testo</string>
     <string name="settings_line_animations">Disattivate, è più reattivo sui box TV meno potenti</string>
     <string name="settings_line_weather">Meteo in alto a destra: località e °C / °F</string>
-    <string name="settings_line_live_opens_in">L’elenco dei canali o la griglia della guida</string>
     <string name="settings_line_vod_layout">Pannelli separati o una vista cinematografica</string>
     <string name="settings_line_panel_width">Larghezza di categorie, elenco e anteprima</string>
     <string name="settings_line_guide_width">Elenco canali e linea temporale</string>

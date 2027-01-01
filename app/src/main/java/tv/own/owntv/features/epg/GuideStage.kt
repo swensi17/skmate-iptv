@@ -237,13 +237,14 @@ internal fun GuideRuler(
     now: Long,
     scrollPx: () -> Int,
     modifier: Modifier = Modifier,
+    perMin: Dp = GuideGridDefaults.PxPerMin,
 ) {
     val formatTime = rememberSystemTimeFormatter()
     val chipFill = tv.own.owntv.ui.theme.liveAccent
     val chipText = remember(chipFill) { chipFill.plateInk() }
     val slotMs = GuideGridDefaults.SlotMin * 60_000L
     val first = windowStart + (slotMs - windowStart % slotMs) % slotMs
-    val pxPerMs = with(LocalDensity.current) { GuideGridDefaults.PxPerMin.toPx() } / 60_000f
+    val pxPerMs = with(LocalDensity.current) { perMin.toPx() } / 60_000f
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val hourStyle = stageText(17, 700).copy(fontFeatureSettings = Tabular)
     val chipStyle = stageText(15, 800).copy(fontFeatureSettings = Tabular)

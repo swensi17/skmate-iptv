@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Tiles</string>
+    <string name="guide_view_columns">Columns</string>
+    <string name="guide_view_line">How Live TV shows its channels</string>
+</resources>

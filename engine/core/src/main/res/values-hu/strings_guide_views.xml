@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Csempék</string>
+    <string name="guide_view_columns">Oszlopok</string>
+    <string name="guide_view_line">Így jelennek meg az élő csatornák</string>
+</resources>

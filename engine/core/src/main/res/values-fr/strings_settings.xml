@@ -1358,8 +1358,6 @@
     <string name="settings_search_keywords_live_layout">disposition tv direct chaînes catégories volet panneaux scène</string>
     <string name="settings_panel_width_live_sheet">Volet des catégories</string>
     <string name="settings_panel_width_live_sheet_hint">Largeur des catégories quand elles s’ouvrent sur la liste avec la touche gauche. Hors des 100 %%.</string>
-    <string name="settings_live_opens_in">TV en direct s’ouvre en</string>
-    <string name="settings_live_opens_in_description">Ouvrir TV en direct sur la liste des chaînes ou sur la grille du guide. Le bouton Vue guide le change aussi.</string>
     <string name="settings_reminders">Rappels de programmes</string>
     <string name="settings_reminders_description">Ce qui se passe quand un programme avec rappel va commencer.</string>
     <string name="settings_reminder_ask">Demander avant de changer</string>
@@ -1395,7 +1393,6 @@
     <string name="settings_line_popup_size">Redimensionner dialogues et menus sans changer le texte</string>
     <string name="settings_line_animations">Désactivées, c’est plus vif sur les boîtiers modestes</string>
     <string name="settings_line_weather">Météo en haut à droite : lieu et °C / °F</string>
-    <string name="settings_line_live_opens_in">La liste des chaînes ou la grille du guide</string>
     <string name="settings_line_vod_layout">Panneaux séparés ou une vue cinéma</string>
     <string name="settings_line_panel_width">Largeur des catégories, de la liste et de l’aperçu</string>
     <string name="settings_line_guide_width">Liste des chaînes et frise horaire</string>

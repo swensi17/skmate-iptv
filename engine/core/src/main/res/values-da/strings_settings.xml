@@ -1331,8 +1331,6 @@
     <string name="settings_search_keywords_live_layout">layout live tv kanaler kategorier ark paneler scene</string>
     <string name="settings_panel_width_live_sheet">Kategoriark</string>
     <string name="settings_panel_width_live_sheet_hint">Hvor bredt kategorierne åbner over listen, når du trykker til venstre. Tæller ikke med i de 100 %%.</string>
-    <string name="settings_live_opens_in">Live-tv åbner i</string>
-    <string name="settings_live_opens_in_description">Åbn Live-tv med kanallisten eller guidegitteret. Knappen Guidevisning i Live-tv skifter det også.</string>
     <string name="settings_reminders">Programpåmindelser</string>
     <string name="settings_reminders_description">Hvad der sker, når et program, du har sat en påmindelse for, er ved at starte.</string>
     <string name="settings_reminder_ask">Spørg om skift</string>
@@ -1368,7 +1366,6 @@
     <string name="settings_line_popup_size">Skalér dialoger og menuer uden at ændre teksten</string>
     <string name="settings_line_animations">Fra føles hurtigere på svagere tv-bokse</string>
     <string name="settings_line_weather">Vejret øverst til højre: sted og °C / °F</string>
-    <string name="settings_line_live_opens_in">Kanallisten eller guidegitteret</string>
     <string name="settings_line_vod_layout">Separate paneler eller én filmisk visning</string>
     <string name="settings_line_panel_width">Bredde på kategorier, liste og forhåndsvisning</string>
     <string name="settings_line_guide_width">Kanalliste og tidslinje</string>

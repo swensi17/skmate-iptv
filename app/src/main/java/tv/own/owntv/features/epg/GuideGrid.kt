@@ -60,6 +60,8 @@ internal class GuideActions(
     val onTime: (Long) -> Unit,
     val onOk: (ChannelEntity, EpgProgrammeEntity?) -> Unit,
     val onMenu: (ChannelEntity, EpgProgrammeEntity?) -> Unit,
+    /** A finger on the channel itself, and whether it was held. */
+    val onChannel: (ChannelEntity, Boolean) -> Unit = { _, _ -> },
 )
 
 /**
@@ -221,7 +223,11 @@ internal class GuideKeys(private val state: GuideGridState) {
     fun onPress(at: Offset, focus: FocusRequester, isHeld: Boolean) {
         val x = at.x - places.hours
         val row = state.rowAt(at.y)
-        if (row == null || x < 0f || x > places.hoursWidth) return
+        if (row == null) return
+        if (x < 0f || x > places.hoursWidth) {
+            actions.onChannel(state.rows.channels[row], isHeld)
+            return
+        }
         focus.requestFocus()
         state.move(row)
         actions.onRow()

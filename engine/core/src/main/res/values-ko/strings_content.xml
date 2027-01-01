@@ -254,7 +254,6 @@
     <string name="content_menu_group_record">녹화</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> 이후</string>
     <string name="content_reminder_set">알림 설정됨</string>
-    <string name="content_live_list_view">목록 보기</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="other">채널 <xliff:g id="count">%1$d</xliff:g>개 연결됨</item>
     </plurals>

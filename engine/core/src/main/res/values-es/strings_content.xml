@@ -272,7 +272,6 @@
     <string name="content_menu_group_record">Grabación</string>
     <string name="content_epg_after_time">después de las <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Recordatorio activado</string>
-    <string name="content_live_list_view">Vista de lista</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> canal asociado</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> de canales asociados</item>

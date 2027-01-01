@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.inset
+import tv.own.owntv.core.database.entity.RecordingEntity
+import tv.own.owntv.core.database.entity.ReminderEntity
+import tv.own.owntv.core.model.RecordingStatus
 
 /** Which programmes are recorded and which the viewer is reminded of: by channel, the times they start. */
 internal class GuideMarks(
@@ -16,6 +19,12 @@ internal class GuideMarks(
 
     fun isReminded(channel: Long, start: Long): Boolean = reminders[channel]?.contains(start) == true
 }
+
+internal fun guideMarks(recordings: List<RecordingEntity>, reminders: List<ReminderEntity>) = GuideMarks(
+    recordings = recordings.filter { it.status != RecordingStatus.CANCELLED }
+        .groupBy({ it.channelId }, { it.programmeStartMs }).mapValues { it.value.toSet() },
+    reminders = reminders.groupBy({ it.channelId }, { it.startMs }).mapValues { it.value.toSet() },
+)
 
 /** The time of the lines that run under the cursor. Goes only while one of them [isLong] and the cursor rests. */
 @Stable

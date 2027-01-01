@@ -263,7 +263,6 @@
     <string name="content_menu_group_record">Felvétel</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> után</string>
     <string name="content_reminder_set">Emlékeztető beállítva</string>
-    <string name="content_live_list_view">Lista nézet</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> csatorna párosítva</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> csatorna párosítva</item>

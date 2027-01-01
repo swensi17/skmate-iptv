@@ -1333,8 +1333,6 @@
     <string name="settings_search_keywords_live_layout">koʻrinish jonli efir kanallar toifalar panel panellar sahna</string>
     <string name="settings_panel_width_live_sheet">Toifalar paneli</string>
     <string name="settings_panel_width_live_sheet_hint">Chap tugma bosilganda toifalar roʻyxat ustida qanchalik keng ochiladi. 100%% ga kirmaydi.</string>
-    <string name="settings_live_opens_in">Jonli efir qaysi koʻrinishda ochiladi</string>
-    <string name="settings_live_opens_in_description">Jonli efirni kanallar roʻyxati yoki teledastur setkasi bilan ochish. “Teledastur koʻrinishi” tugmasi ham buni almashtiradi.</string>
     <string name="settings_reminders">Koʻrsatuv eslatmalari</string>
     <string name="settings_reminders_description">Eslatma qoʻyilgan koʻrsatuv boshlanay deganda nima boʻladi.</string>
     <string name="settings_reminder_ask">Oʻtishni soʻrash</string>
@@ -1370,7 +1368,6 @@
     <string name="settings_line_popup_size">Matnni oʻzgartirmay oyna va menyular masshtabi</string>
     <string name="settings_line_animations">Kuchsiz TV-pristavkalarda animatsiyasiz tezroq</string>
     <string name="settings_line_weather">Yuqori oʻngda ob-havo: joy va °C / °F</string>
-    <string name="settings_line_live_opens_in">Kanallar roʻyxati yoki teledastur setkasi</string>
     <string name="settings_line_vod_layout">Alohida panellar yoki kino rejimi</string>
     <string name="settings_line_panel_width">Toifalar, roʻyxat va oldindan koʻrish kengligi</string>
     <string name="settings_line_guide_width">Kanallar roʻyxati va vaqt shkalasi</string>

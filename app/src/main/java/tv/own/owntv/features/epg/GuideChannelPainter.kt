@@ -34,6 +34,7 @@ internal class GuideChannelPainter(
     private var logoShapeAt = Offset.Unspecified
 
     fun DrawScope.label(slot: GuideSlot, channel: ChannelEntity, isLit: Boolean) {
+        if (look.columns.isLogoOnly) return badge(slot, isLit)
         val room = look.tagRoom(channel.catchupDays.takeIf { channel.catchup })
         val parts = look.parts(room)
         val ink = if (isLit) colors.chosen else colors.text
@@ -55,6 +56,17 @@ internal class GuideChannelPainter(
         val end = places.labelWidth - GUIDE_NAME_END.mpx.toPx()
         val height = name(slot.name, from, end - from - room.toPx(), ink, isLit)
         if (channel.catchup) look.tag?.let { archive(it, channel.catchupDays, maxOf(tall, height)) }
+    }
+
+    private fun DrawScope.badge(slot: GuideSlot, isLit: Boolean) {
+        val from = LABEL_START.mpx.toPx()
+        val logo = slot.logo
+        if (logo != null && logo.painter == null) {
+            name(slot.name, from, places.labelWidth - 2 * from, if (isLit) colors.chosen else colors.text, isLit)
+            return
+        }
+        val box = Size(places.labelWidth - 2 * from, LOGO_H.mpx.toPx())
+        logo(logo, Offset(places.fromStart(from, box.width), (size.height - box.height) / 2f), box)
     }
 
     private fun DrawScope.middle(line: TextLayoutResult, from: Float, color: Color) = drawText(

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">مربعات</string>
+    <string name="guide_view_columns">أعمدة</string>
+    <string name="guide_view_line">كيف تظهر القنوات في البث المباشر</string>
+</resources>

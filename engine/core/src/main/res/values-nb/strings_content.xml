@@ -263,7 +263,6 @@
     <string name="content_menu_group_record">Opptak</string>
     <string name="content_epg_after_time">etter <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Påminnelse satt</string>
-    <string name="content_live_list_view">Listevisning</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanal matchet</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kanaler matchet</item>

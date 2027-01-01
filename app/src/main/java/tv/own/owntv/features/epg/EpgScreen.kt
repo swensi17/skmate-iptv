@@ -59,10 +59,11 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.ProviderTags
-import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.features.live.ChannelsLook
 import tv.own.owntv.features.live.LiveCategories
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.live.LookTools
 import tv.own.owntv.features.live.guideRowIsChosen
 import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.live.liveEpgShiftLabel
@@ -144,6 +145,8 @@ fun EpgScreen(
     previewEnabled: Boolean = true,
     liveMode: Boolean = false,
     onListView: () -> Unit = {},
+    /** The other ways to see the channels, for the switch; none over the picture. */
+    looks: List<ChannelsLook> = emptyList(),
     /** Drawn over the full-screen player: no video of its own (the picture plays behind), and focus
      *  opens on [focusChannelId]'s row. */
     overlay: Boolean = false,
@@ -417,13 +420,7 @@ fun EpgScreen(
         GuideRows(state.channels, state.windowStart, state.windowEnd, rowName, vm::guideRow, logo)
     }
     SideEffect { grid.show(guideRows) }
-    val marks = remember(reminderRows, recordingRows) {
-        GuideMarks(
-            recordings = recordingRows.filter { it.status != RecordingStatus.CANCELLED }
-                .groupBy({ it.channelId }, { it.programmeStartMs }).mapValues { it.value.toSet() },
-            reminders = reminderRows.groupBy({ it.channelId }, { it.startMs }).mapValues { it.value.toSet() },
-        )
-    }
+    val marks = remember(reminderRows, recordingRows) { guideMarks(recordingRows, reminderRows) }
 
     val dayTool = remember { FocusRequester() }
     val categoryTool = remember { FocusRequester() }
@@ -492,11 +489,10 @@ fun EpgScreen(
                     GuideKeyHints(cellMode = inCellMode && grid.hasFocus, overPicture = overlay)
                 }
                 // TV-box look: the way back to the channel list, in sight — not only behind Back.
-                if (tv.own.owntv.features.shell.TvBoxNav && liveMode && !overlay) {
-                    StageTool(
-                        text = stringResource(R.string.content_live_list_view), icon = OwnTVIcon.LIST, onClick = onListView, boxed = true,
-                        modifier = Modifier.align(Alignment.BottomEnd),
-                    )
+                if (tv.own.owntv.features.shell.TvBoxNav && looks.isNotEmpty()) {
+                    Row(
+                        Modifier.align(Alignment.BottomEnd).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.mpx),
+                    ) { LookTools(ChannelsLook.GRID, looks, isNamed = true, onPick = liveVm::lookAt) }
                 }
             }
         }
@@ -547,7 +543,7 @@ fun EpgScreen(
             } else {
                 StageTool(text = null, icon = OwnTVIcon.SEARCH, onClick = { searchOpen = true })
             }
-            if (liveMode) StageTool(text = stringResource(R.string.content_live_list_view), icon = OwnTVIcon.LIST, onClick = onListView)
+            LookTools(ChannelsLook.GRID, looks.filter { it != ChannelsLook.COLUMNS }, isNamed = true, onPick = liveVm::lookAt)
             Spacer(Modifier.weight(1f))
             matchSummary?.takeIf { review.isEmpty() }?.let {
                 Text(

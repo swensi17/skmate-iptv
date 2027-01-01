@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,6 +71,8 @@ internal data class ChannelRowState(
     val number: Boolean,
     /** The playlist it comes from, where several are shown together. */
     val playlist: String? = null,
+    /** Its programme stands beside the list. */
+    val picked: Boolean = false,
 )
 
 internal val ChannelRowHeight: Dp get() = ListPrefs.size.height
@@ -99,7 +102,7 @@ internal fun MobileChannelRow(
     Row(
         // The light of a touch and the ground of the one watched have round corners of their own: nothing is cut.
         modifier.fillMaxWidth().heightIn(min = ChannelRowHeight)
-            .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f), RoundedCornerShape(4.dp)) else Modifier)
+            .channelGround(state)
             .combinedClickable(onLongClick = onMenu, onDoubleClick = if (ListPrefs.doubleTap) twice else null, onClick = felt(action = onOpen))
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -113,6 +116,43 @@ internal fun MobileChannelRow(
             if (state.now != null && ListPrefs.programme) NowLine(state.now, state.nowMs, state.playing, state.playlist) else state.playlist?.let { PlaylistName(it) }
         }
         MobileRowButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, StageColors.Muted)
+    }
+}
+
+@Composable
+private fun Modifier.channelGround(state: ChannelRowState): Modifier = when {
+    state.playing -> background(mobileAccent.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
+    state.picked -> background(StageColors.Ink.copy(alpha = 0.08f), RoundedCornerShape(4.dp))
+    else -> this
+}
+
+private const val TILE_RATIO = 16f / 9f
+
+/** A channel among the tiles: its logo large, the name and what is on under it. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun MobileChannelTile(channel: ChannelEntity, state: ChannelRowState, onOpen: () -> Unit, onMenu: () -> Unit, onFavourite: () -> Unit) {
+    val feel = rememberTouch()
+    val twice = {
+        feel(if (state.favourite) MobileHaptics.OFF else MobileHaptics.DONE)
+        onFavourite()
+    }
+    Column(
+        Modifier.fillMaxWidth().channelGround(state).clip(RoundedCornerShape(4.dp))
+            .combinedClickable(onLongClick = onMenu, onDoubleClick = if (ListPrefs.doubleTap) twice else null, onClick = felt(action = onOpen))
+            .padding(4.dp),
+    ) {
+        MobileChannelLogo(channel, Modifier.fillMaxWidth().aspectRatio(TILE_RATIO))
+        Column(Modifier.padding(start = 2.dp, top = 6.dp, end = 2.dp)) {
+            ChannelName(channel, state, mobileAccent)
+            // Its place is kept with nothing known, so the tiles of a row stay level.
+            if (ListPrefs.programme) {
+                ProgrammeName(state.now?.title.orEmpty(), Modifier.padding(top = 2.dp))
+                val share = state.now?.let { programmeShare(it.startMs, it.stopMs, state.nowMs) }
+                val line = Modifier.padding(top = 5.dp)
+                if (share == null) Spacer(line.height(3.dp)) else MobileProgress(share, line, if (state.playing) mobileAccent else StageColors.Dim)
+            }
+        }
     }
 }
 

@@ -1333,8 +1333,6 @@
     <string name="settings_search_keywords_live_layout">көрүнүш түз эфир каналдар категория панель панелдер сахна</string>
     <string name="settings_panel_width_live_sheet">Категориялар панели</string>
     <string name="settings_panel_width_live_sheet_hint">Сол баскыч менен категориялар тизменин үстүндө канчалык кең ачылат. 100%% эсебине кирбейт.</string>
-    <string name="settings_live_opens_in">Түз эфир ачылуучу көрүнүш</string>
-    <string name="settings_live_opens_in_description">Түз эфирди каналдар тизмеси же телегид тору менен ачуу. “Телегиддин көрүнүшү” баскычы да муну которот.</string>
     <string name="settings_reminders">Берүү эскертмелери</string>
     <string name="settings_reminders_description">Эскертме коюлган берүү башталаарда эмне болот.</string>
     <string name="settings_reminder_ask">Которуу жөнүндө суроо</string>
@@ -1370,7 +1368,6 @@
     <string name="settings_line_popup_size">Текстти өзгөртпөй терезе жана меню масштабы</string>
     <string name="settings_line_animations">Анимациясыз күчү аз ТВ-приставкаларда тезирээк</string>
     <string name="settings_line_weather">Жогорку оң жакта аба ырайы: жер жана °C / °F</string>
-    <string name="settings_line_live_opens_in">Каналдар тизмеси же телегид тору</string>
     <string name="settings_line_vod_layout">Өзүнчө панелдер же кинорежим</string>
     <string name="settings_line_panel_width">Категория, тизме, алдын ала көрүү туурасы</string>
     <string name="settings_line_guide_width">Каналдар тизмеси жана убакыт сызыгы</string>

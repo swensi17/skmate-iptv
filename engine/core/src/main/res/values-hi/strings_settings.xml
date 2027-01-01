@@ -1331,8 +1331,6 @@
     <string name="settings_search_keywords_live_layout">लेआउट लाइव टीवी चैनल श्रेणियाँ शीट पैनल स्टेज</string>
     <string name="settings_panel_width_live_sheet">श्रेणियों की शीट</string>
     <string name="settings_panel_width_live_sheet_hint">बायाँ दबाने पर सूची के ऊपर श्रेणियाँ कितनी चौड़ी खुलती हैं। 100%% में शामिल नहीं।</string>
-    <string name="settings_live_opens_in">लाइव टीवी इसमें खुलता है</string>
-    <string name="settings_live_opens_in_description">लाइव टीवी को चैनल सूची या गाइड ग्रिड पर खोलें। लाइव टीवी का गाइड व्यू बटन भी इसे बदलता है।</string>
     <string name="settings_reminders">कार्यक्रम रिमाइंडर</string>
     <string name="settings_reminders_description">जिस कार्यक्रम का रिमाइंडर लगाया है, उसके शुरू होने पर क्या हो।</string>
     <string name="settings_reminder_ask">बदलने से पहले पूछें</string>
@@ -1368,7 +1366,6 @@
     <string name="settings_line_popup_size">टेक्स्ट बदले बिना डायलॉग और मेनू का आकार बदलें</string>
     <string name="settings_line_animations">बंद करने पर कमज़ोर टीवी बॉक्स पर तेज़ लगता है</string>
     <string name="settings_line_weather">ऊपर दाईं ओर मौसम: स्थान और °C / °F</string>
-    <string name="settings_line_live_opens_in">चैनल सूची, या गाइड ग्रिड</string>
     <string name="settings_line_vod_layout">अलग पैनल, या एक सिनेमैटिक दृश्य</string>
     <string name="settings_line_panel_width">श्रेणी, सूची और प्रीव्यू की चौड़ाई</string>
     <string name="settings_line_guide_width">चैनल सूची और टाइमलाइन</string>

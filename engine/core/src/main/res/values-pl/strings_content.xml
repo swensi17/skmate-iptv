@@ -281,7 +281,6 @@
     <string name="content_menu_group_record">Nagrywanie</string>
     <string name="content_epg_after_time">po <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Przypomnienie ustawione</string>
-    <string name="content_live_list_view">Widok listy</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanał dopasowany</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> kanały dopasowane</item>

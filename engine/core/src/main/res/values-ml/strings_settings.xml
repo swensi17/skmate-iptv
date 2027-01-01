@@ -1331,8 +1331,6 @@
     <string name="settings_search_keywords_live_layout">വിന്യാസം തത്സമയ ടിവി ചാനലുകൾ വിഭാഗങ്ങൾ ഷീറ്റ് പാനലുകൾ സ്റ്റേജ്</string>
     <string name="settings_panel_width_live_sheet">വിഭാഗങ്ങളുടെ ഷീറ്റ്</string>
     <string name="settings_panel_width_live_sheet_hint">ഇടത് അമർത്തുമ്പോൾ പട്ടികയ്ക്ക് മുകളിൽ വിഭാഗങ്ങൾ എത്ര വീതിയിൽ തുറക്കുന്നു. 100%%-ൽ ഉൾപ്പെടില്ല.</string>
-    <string name="settings_live_opens_in">തത്സമയ ടിവി തുറക്കുന്നത്</string>
-    <string name="settings_live_opens_in_description">തത്സമയ ടിവി ചാനൽ ലിസ്റ്റിലോ ഗൈഡ് ഗ്രിഡിലോ തുറക്കുക. ഗൈഡ് കാഴ്ച ബട്ടണും ഇത് മാറ്റും.</string>
     <string name="settings_reminders">പരിപാടി ഓർമ്മപ്പെടുത്തലുകൾ</string>
     <string name="settings_reminders_description">ഓർമ്മപ്പെടുത്തൽ വെച്ച പരിപാടി തുടങ്ങാറാകുമ്പോൾ എന്ത് സംഭവിക്കണം.</string>
     <string name="settings_reminder_ask">മാറുന്നതിന് മുമ്പ് ചോദിക്കുക</string>
@@ -1368,7 +1366,6 @@
     <string name="settings_line_popup_size">എഴുത്ത് മാറ്റാതെ ഡയലോഗുകളുടെയും മെനുകളുടെയും വലുപ്പം മാറ്റുക</string>
     <string name="settings_line_animations">ഓഫാക്കിയാൽ ശേഷി കുറഞ്ഞ ടിവി ബോക്സുകളിൽ വേഗം തോന്നും</string>
     <string name="settings_line_weather">മുകളിൽ വലത് കാലാവസ്ഥ: സ്ഥലവും °C / °F ഉം</string>
-    <string name="settings_line_live_opens_in">ചാനൽ പട്ടിക, അല്ലെങ്കിൽ ഗൈഡ് ഗ്രിഡ്</string>
     <string name="settings_line_vod_layout">വേറിട്ട പാനലുകൾ, അല്ലെങ്കിൽ ഒരു സിനിമാറ്റിക് കാഴ്ച</string>
     <string name="settings_line_panel_width">വിഭാഗം, പട്ടിക, പ്രിവ്യൂ എന്നിവയുടെ വീതി</string>
     <string name="settings_line_guide_width">ചാനൽ പട്ടികയും ടൈംലൈനും</string>

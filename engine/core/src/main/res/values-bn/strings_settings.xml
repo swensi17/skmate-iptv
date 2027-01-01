@@ -1331,8 +1331,6 @@
     <string name="settings_search_keywords_live_layout">বিন্যাস লাইভ টিভি চ্যানেল বিভাগ শিট প্যানেল স্টেজ</string>
     <string name="settings_panel_width_live_sheet">বিভাগের শিট</string>
     <string name="settings_panel_width_live_sheet_hint">বাঁ চাপলে তালিকার ওপরে বিভাগগুলো কতটা চওড়া খোলে। ১০০%%-এর অংশ নয়।</string>
-    <string name="settings_live_opens_in">লাইভ টিভি খোলে</string>
-    <string name="settings_live_opens_in_description">লাইভ টিভি চ্যানেলের তালিকায় বা গাইড গ্রিডে খুলুন। লাইভ টিভির গাইড ভিউ বোতামও এটি বদলায়।</string>
     <string name="settings_reminders">অনুষ্ঠানের রিমাইন্ডার</string>
     <string name="settings_reminders_description">যে অনুষ্ঠানের জন্য রিমাইন্ডার সেট করেছেন, সেটি শুরু হওয়ার সময় কী হবে।</string>
     <string name="settings_reminder_ask">বদলানোর আগে জিজ্ঞাসা</string>
@@ -1368,7 +1366,6 @@
     <string name="settings_line_popup_size">লেখা না বদলে ডায়ালগ ও মেনুর আকার বদলান</string>
     <string name="settings_line_animations">বন্ধ করলে কম শক্তির টিভি বক্সে দ্রুত লাগে</string>
     <string name="settings_line_weather">উপরে ডানে আবহাওয়া: অবস্থান ও °C / °F</string>
-    <string name="settings_line_live_opens_in">চ্যানেল তালিকা, নাকি গাইড গ্রিড</string>
     <string name="settings_line_vod_layout">আলাদা প্যানেল, নাকি একটি সিনেমাটিক ভিউ</string>
     <string name="settings_line_panel_width">বিভাগ, তালিকা ও প্রিভিউয়ের প্রস্থ</string>
     <string name="settings_line_guide_width">চ্যানেল তালিকা ও টাইমলাইন</string>

@@ -495,7 +495,6 @@
     <!-- Translators: Button label once a reminder is set for the programme; pressing it again removes the reminder. -->
     <string name="content_reminder_set">Reminder set</string>
     <!-- Translators: Live TV button that switches from the guide grid back to the channel list. -->
-    <string name="content_live_list_view">List view</string>
     <!-- Translators: After Auto-match EPG: how many channels were matched on their own. Shown after "Auto-match EPG ·". -->
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> channel matched</item>

@@ -108,7 +108,7 @@ private fun ProgrammeList(
 }
 
 @Composable
-private fun dayLabel(date: LocalDate, today: LocalDate, zone: ZoneId): String {
+internal fun dayLabel(date: LocalDate, today: LocalDate, zone: ZoneId): String {
     val format = rememberBestDateFormatter("EEEd")
     return when (date) {
         today -> stringResource(R.string.content_epg_today)

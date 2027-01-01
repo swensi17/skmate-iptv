@@ -263,7 +263,6 @@
     <string name="content_menu_group_record">Aufnahme</string>
     <string name="content_epg_after_time">ab <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Erinnerung gesetzt</string>
-    <string name="content_live_list_view">Listenansicht</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Sender zugeordnet</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Sender zugeordnet</item>

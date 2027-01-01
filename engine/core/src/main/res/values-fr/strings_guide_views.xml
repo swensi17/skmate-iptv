@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Tuiles</string>
+    <string name="guide_view_columns">Colonnes</string>
+    <string name="guide_view_line">Affichage des chaînes en direct</string>
+</resources>

@@ -1325,8 +1325,13 @@ class LiveViewModel(
     val liveView: StateFlow<SettingsRepository.LiveView> = settings.liveView
         .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.LiveView.LIST)
 
-    fun setLiveView(view: SettingsRepository.LiveView) {
-        viewModelScope.launch { settings.setLiveView(view) }
+    /** Back from the grid to the channels as they were. */
+    fun leaveGrid() {
+        viewModelScope.launch { settings.setLiveView(SettingsRepository.LiveView.LIST) }
+    }
+
+    internal fun lookAt(look: ChannelsLook) {
+        viewModelScope.launch { settings.lookAtChannels(look) }
     }
 
     /** Live TV layout: the categories as a sheet on Left (Stage), or a column always on screen. */

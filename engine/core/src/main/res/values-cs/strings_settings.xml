@@ -1385,8 +1385,6 @@
     <string name="settings_search_keywords_live_layout">rozvržení živé vysílání kanály kategorie panel panely pódium</string>
     <string name="settings_panel_width_live_sheet">Panel kategorií</string>
     <string name="settings_panel_width_live_sheet_hint">Jak široce se kategorie otevřou přes seznam po stisku vlevo. Nepočítá se do 100 %%.</string>
-    <string name="settings_live_opens_in">Živé vysílání se otevře v</string>
-    <string name="settings_live_opens_in_description">Otevřít Živé vysílání se seznamem kanálů, nebo s mřížkou průvodce. Přepíná to i tlačítko Zobrazení průvodce.</string>
     <string name="settings_reminders">Připomenutí pořadů</string>
     <string name="settings_reminders_description">Co se stane, když má začít pořad, ke kterému máte připomenutí.</string>
     <string name="settings_reminder_ask">Zeptat se na přepnutí</string>
@@ -1422,7 +1420,6 @@
     <string name="settings_line_popup_size">Velikost dialogů a nabídek beze změny textu</string>
     <string name="settings_line_animations">Vypnuto působí svižněji na slabších TV boxech</string>
     <string name="settings_line_weather">Počasí vpravo nahoře: místo a °C / °F</string>
-    <string name="settings_line_live_opens_in">Seznam kanálů, nebo mřížka průvodce</string>
     <string name="settings_line_vod_layout">Samostatné panely, nebo jeden filmový pohled</string>
     <string name="settings_line_panel_width">Šířka kategorií, seznamu a náhledu</string>
     <string name="settings_line_guide_width">Seznam kanálů a časová osa</string>

@@ -44,7 +44,14 @@ internal data class GuideColors(
 
 /** The guide's columns, and how much larger than usual their letters are. */
 @Immutable
-internal data class GuideColumns(val label: Dp, val hours: Dp, val number: Dp, val growth: Float = 1f)
+internal data class GuideColumns(
+    val label: Dp,
+    val hours: Dp,
+    val number: Dp,
+    val growth: Float = 1f,
+    /** A phone upright: the logo says which channel it is, and the name only where there is none. */
+    val isLogoOnly: Boolean = false,
+)
 
 /** All that the rows are drawn with, prepared once for all of them. */
 internal class GuideLook(

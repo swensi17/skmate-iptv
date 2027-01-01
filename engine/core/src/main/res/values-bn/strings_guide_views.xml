@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">টাইলস</string>
+    <string name="guide_view_columns">কলাম</string>
+    <string name="guide_view_line">লাইভ টিভিতে চ্যানেল যেভাবে দেখা যায়</string>
+</resources>

@@ -254,7 +254,6 @@
     <string name="content_menu_group_record">録画</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g>以降</string>
     <string name="content_reminder_set">リマインド設定済み</string>
-    <string name="content_live_list_view">リストビュー</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> チャンネルを照合</item>
     </plurals>

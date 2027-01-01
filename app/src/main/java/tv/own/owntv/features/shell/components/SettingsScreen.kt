@@ -1,5 +1,7 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.features.live.ChannelsLook
+import tv.own.owntv.features.live.channelsLook
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.more.SEARCH_LINE
@@ -1173,7 +1175,7 @@ fun SettingsScreen(
             },
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },
-            SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_opens_in), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
+            SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.content_live_guide_view), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_reminders), stringResource(R.string.settings_search_keywords_reminders), OwnTVIcon.BELL, TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.REMINDERS },
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_paging), stringResource(R.string.settings_search_keywords_ch), OwnTVIcon.CH_NAV, TileTone.PRIMARY,
@@ -2419,30 +2421,43 @@ private fun StageSettingsDialogHost(settingsVm: SettingsViewModel, state: StageS
 /** Layout › Live TV opens in: List view or Guide view — the same value Live TV's toggle sets. */
 @Composable
 private fun liveOpensInRootRow(settingsVm: SettingsViewModel, focus: FocusRequester, onClick: () -> Unit): RootRow {
-    val view by settingsVm.liveView.collectAsStateWithLifecycle()
+    val look = channelsLookNow(settingsVm)
     return RootRow(
         "live_opens_in", TileTone.PRIMARY, OwnTVIcon.LIVE_TV,
-        title = stringResource(R.string.settings_live_opens_in),
-        desc = stringResource(R.string.settings_live_opens_in_description),
-        chip = stringResource(liveViewLabelRes(view)),
+        title = stringResource(R.string.content_live_guide_view),
+        desc = stringResource(R.string.guide_view_line),
+        chip = stringResource(look.label),
         chipTone = TileTone.PRIMARY,
         focus = focus,
         onClick = onClick,
     )
 }
 
-private fun liveViewLabelRes(view: tv.own.owntv.core.settings.SettingsRepository.LiveView): Int =
-    if (view == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) R.string.content_live_guide_view else R.string.content_live_list_view
+@Composable
+private fun channelsLookNow(settingsVm: SettingsViewModel): ChannelsLook {
+    val view by settingsVm.liveView.collectAsStateWithLifecycle()
+    val columns by settingsVm.playerPanelColumns.collectAsStateWithLifecycle()
+    val isSplit = columns && ChannelsLook.COLUMNS in channelsLooksHere(settingsVm)
+    return channelsLook(view, isSplit, tv.own.owntv.ui.theme.ChannelViewPrefs.mode)
+}
+
+/** The columns are there in the TV-box look alone, where the groups and the channels share one list. */
+@Composable
+private fun channelsLooksHere(settingsVm: SettingsViewModel): List<ChannelsLook> {
+    val layout by settingsVm.liveLayout.collectAsStateWithLifecycle()
+    val isOne = tv.own.owntv.features.shell.TvBoxNav && layout == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE
+    return ChannelsLook.entries.filter { isOne || it != ChannelsLook.COLUMNS }
+}
 
 @Composable
 private fun LiveOpensInDialog(settingsVm: SettingsViewModel, onClose: () -> Unit) {
-    val current by settingsVm.liveView.collectAsStateWithLifecycle()
+    val current = channelsLookNow(settingsVm)
     tv.own.owntv.features.settings.PickerDialog(
-        title = stringResource(R.string.settings_live_opens_in),
-        subtitle = stringResource(R.string.settings_live_opens_in_description),
-        options = tv.own.owntv.core.settings.SettingsRepository.LiveView.entries.map { it.name to stringResource(liveViewLabelRes(it)) },
+        title = stringResource(R.string.content_live_guide_view),
+        subtitle = stringResource(R.string.guide_view_line),
+        options = channelsLooksHere(settingsVm).map { it.name to stringResource(it.label) },
         selected = current.name,
-        onSelect = { settingsVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.valueOf(it)); onClose() },
+        onSelect = { settingsVm.lookAt(ChannelsLook.valueOf(it)); onClose() },
         onDismiss = onClose,
     )
 }
@@ -3479,7 +3494,7 @@ private fun stageRowExtras(
     val navStyle by vm.navStyle.collectAsStateWithLifecycle()
     val navSize by vm.navSize.collectAsStateWithLifecycle()
     val liveLayout by vm.liveLayout.collectAsStateWithLifecycle()
-    val liveView by vm.liveView.collectAsStateWithLifecycle()
+    val channelsLook = channelsLookNow(vm)
     val vodLayout by vm.vodLayout.collectAsStateWithLifecycle()
     val appIcon by vm.appIcon.collectAsStateWithLifecycle()
     val brandAccent by vm.brandAccentTriangle.collectAsStateWithLifecycle()
@@ -3491,7 +3506,7 @@ private fun stageRowExtras(
     val themes = ThemeMode.entries
     val themeNames = themes.map { themeLabel(it) }
     val liveLayouts = tv.own.owntv.core.settings.SettingsRepository.LiveLayout.entries
-    val liveViews = tv.own.owntv.core.settings.SettingsRepository.LiveView.entries
+    val channelsLooks = channelsLooksHere(vm)
     // Cinematic first.
     val vodLayouts = listOf(tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC, tv.own.owntv.core.settings.SettingsRepository.VodLayout.SEPARATE)
     val presets = tv.own.owntv.core.theme.AccentColor.entries
@@ -3581,9 +3596,9 @@ private fun stageRowExtras(
             onClick = { vm.setLiveLayout(cycle(liveLayouts, liveLayout, 1)) },
         ),
         "live_opens_in" to RowExtra(
-            SettingValue.Segmented(liveViews.map { stringResource(if (it == tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST) R.string.settings_view_list else R.string.settings_seg_guide) }, liveViews.indexOf(liveView)),
-            onStep = { vm.setLiveView(cycle(liveViews, liveView, it)) },
-            onClick = { vm.setLiveView(cycle(liveViews, liveView, 1)) },
+            SettingValue.Segmented(channelsLooks.map { stringResource(it.label) }, channelsLooks.indexOf(channelsLook)),
+            onStep = { vm.lookAt(cycle(channelsLooks, channelsLook, it)) },
+            onClick = { vm.lookAt(cycle(channelsLooks, channelsLook, 1)) },
         ),
         "vod_layout" to RowExtra(
             SettingValue.Segmented(vodLayouts.map { stringResource(if (it == tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC) R.string.settings_vod_layout_cinematic else R.string.settings_seg_separate) }, vodLayouts.indexOf(vodLayout)),

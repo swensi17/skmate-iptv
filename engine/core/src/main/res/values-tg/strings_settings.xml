@@ -1333,8 +1333,6 @@
     <string name="settings_search_keywords_live_layout">намуд эфири зинда каналҳо гурӯҳҳо панел панелҳо саҳна</string>
     <string name="settings_panel_width_live_sheet">Панели гурӯҳҳо</string>
     <string name="settings_panel_width_live_sheet_hint">Бо тугмаи чап гурӯҳҳо болои рӯйхат то чӣ андоза васеъ кушода мешаванд. Ба 100%% дохил нест.</string>
-    <string name="settings_live_opens_in">Эфири зинда кушода мешавад дар намуди</string>
-    <string name="settings_live_opens_in_description">Эфири зиндаро бо рӯйхати каналҳо ё тӯри барномаи ТВ кушодан. Тугмаи Намуди барномаи ТВ ҳам инро иваз мекунад.</string>
     <string name="settings_reminders">Ёдрасии барномаҳо</string>
     <string name="settings_reminders_description">Вақте барномаи дорои ёдрасӣ сар шудан мехоҳад, чӣ мешавад.</string>
     <string name="settings_reminder_ask">Дар бораи гузариш пурсидан</string>
@@ -1370,7 +1368,6 @@
     <string name="settings_line_popup_size">Миқёси равзанаҳо ва менюҳо бе ивази матн</string>
     <string name="settings_line_animations">Бе аниматсия дар ТВ-приставкаҳои суст тезтар</string>
     <string name="settings_line_weather">Обу ҳаво боло аз рост: ҷой ва °C / °F</string>
-    <string name="settings_line_live_opens_in">Рӯйхати каналҳо ё тӯри барномаи ТВ</string>
     <string name="settings_line_vod_layout">Панелҳои алоҳида ё ҳолати кино</string>
     <string name="settings_line_panel_width">Бари гурӯҳҳо, рӯйхат ва пешнамоиш</string>
     <string name="settings_line_guide_width">Рӯйхати каналҳо ва хати вақт</string>

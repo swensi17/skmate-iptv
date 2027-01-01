@@ -1387,8 +1387,6 @@
     <string name="settings_search_keywords_live_layout">оформление прямой эфир каналы категории панель панели сцена</string>
     <string name="settings_panel_width_live_sheet">Панель категорий</string>
     <string name="settings_panel_width_live_sheet_hint">Насколько широко категории открываются поверх списка по кнопке влево. Не входит в 100%%.</string>
-    <string name="settings_live_opens_in">Прямой эфир открывается в виде</string>
-    <string name="settings_live_opens_in_description">Открывать Прямой эфир со списком каналов или с сеткой телегида. Кнопка «Вид телегида» тоже переключает это.</string>
     <string name="settings_reminders">Напоминания о передачах</string>
     <string name="settings_reminders_description">Что происходит, когда передача с напоминанием вот-вот начнётся.</string>
     <string name="settings_reminder_ask">Спрашивать о переключении</string>
@@ -1424,7 +1422,6 @@
     <string name="settings_line_popup_size">Масштаб окон и меню без изменения текста</string>
     <string name="settings_line_animations">Без анимации быстрее на слабых ТВ-приставках</string>
     <string name="settings_line_weather">Погода справа вверху: место и °C / °F</string>
-    <string name="settings_line_live_opens_in">Список каналов или сетка телегида</string>
     <string name="settings_line_vod_layout">Отдельные панели или кинорежим</string>
     <string name="settings_line_panel_width">Ширина категорий, списка и превью</string>
     <string name="settings_line_guide_width">Список каналов и шкала времени</string>

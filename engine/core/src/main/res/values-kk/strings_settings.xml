@@ -1333,8 +1333,6 @@
     <string name="settings_search_keywords_live_layout">безендіру тікелей эфир арналар санаттар панель панельдер сахна</string>
     <string name="settings_panel_width_live_sheet">Санаттар панелі</string>
     <string name="settings_panel_width_live_sheet_hint">Сол батырмамен санаттар тізім үстінде қаншалық кең ашылады. 100%% ішіне кірмейді.</string>
-    <string name="settings_live_opens_in">Тікелей эфирдің ашылу түрі</string>
-    <string name="settings_live_opens_in_description">Тікелей эфирді арналар тізімімен не телегид торымен ашу. Телегид көрінісі батырмасы да мұны ауыстырады.</string>
     <string name="settings_reminders">Хабар туралы еске салу</string>
     <string name="settings_reminders_description">Еске салу қойылған хабар басталғалы тұрғанда не болады.</string>
     <string name="settings_reminder_ask">Ауыстыруды сұрау</string>
@@ -1370,7 +1368,6 @@
     <string name="settings_line_popup_size">Мәтінді өзгертпей терезе мен мәзір масштабы</string>
     <string name="settings_line_animations">Әлсіз ТВ-приставкада анимациясыз жылдамырақ</string>
     <string name="settings_line_weather">Жоғарғы оң жақта ауа райы: орын және °C / °F</string>
-    <string name="settings_line_live_opens_in">Арналар тізімі не телегид торы</string>
     <string name="settings_line_vod_layout">Бөлек панельдер не кинорежим</string>
     <string name="settings_line_panel_width">Санат, тізім және алдын ала көру ені</string>
     <string name="settings_line_guide_width">Арналар тізімі мен уақыт шкаласы</string>

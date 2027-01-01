@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Rutor</string>
+    <string name="guide_view_columns">Kolumner</string>
+    <string name="guide_view_line">Så visas kanalerna i live-tv</string>
+</resources>

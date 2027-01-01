@@ -1331,8 +1331,6 @@
     <string name="settings_search_keywords_live_layout">oppsett direkte tv kanaler kategorier ark paneler scene</string>
     <string name="settings_panel_width_live_sheet">Kategoriark</string>
     <string name="settings_panel_width_live_sheet_hint">Hvor bredt kategoriene åpner over listen når du trykker til venstre. Teller ikke med i 100 %%.</string>
-    <string name="settings_live_opens_in">Direkte-TV åpnes i</string>
-    <string name="settings_live_opens_in_description">Åpne Direkte-TV med kanallisten eller guiderutenettet. Knappen Guidevisning bytter det også.</string>
     <string name="settings_reminders">Programpåminnelser</string>
     <string name="settings_reminders_description">Hva som skjer når et program du har satt påminnelse for, snart starter.</string>
     <string name="settings_reminder_ask">Spør om bytte</string>
@@ -1368,7 +1366,6 @@
     <string name="settings_line_popup_size">Skaler dialoger og menyer uten å endre teksten</string>
     <string name="settings_line_animations">Av føles raskere på svakere TV-bokser</string>
     <string name="settings_line_weather">Vær øverst til høyre: sted og °C / °F</string>
-    <string name="settings_line_live_opens_in">Kanallisten eller guiderutenettet</string>
     <string name="settings_line_vod_layout">Separate paneler eller én filmvisning</string>
     <string name="settings_line_panel_width">Bredde på kategorier, liste og forhåndsvisning</string>
     <string name="settings_line_guide_width">Kanalliste og tidslinje</string>

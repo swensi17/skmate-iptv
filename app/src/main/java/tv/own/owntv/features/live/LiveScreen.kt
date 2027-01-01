@@ -137,8 +137,6 @@ fun LiveScreen(
      * More → History show channels without a second copy of this list existing.
      */
     lockedKey: LiveKey? = null,
-    /** Guide view (Live TV tool row): opens the TV Guide until an in-place guide exists. */
-    onOpenGuide: () -> Unit = {},
     /** Hands the shell what leaving the menu does here: back into the open categories, if any. */
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
     menuOpen: Boolean = false,
@@ -1172,16 +1170,16 @@ fun LiveScreen(
                         mode = sortMode.forLive(),
                         boxed = tv.own.owntv.features.shell.TvBoxNav,
                         modifier = Modifier.focusRequester(sortToolFocus),
-                        // Three columns leave the list narrow: the tools as icons, so the search keeps its room.
-                        iconOnly = threeColumnsNow,
+                        // As an icon: the looks beside it and the search need the room of its name.
+                        iconOnly = true,
                         onClick = { sortOpen = true },
                     )
-                    tv.own.owntv.ui.stage.StageTool(
-                        text = stringResource(R.string.content_live_guide_view)
-                            .takeUnless { threeColumnsNow },
-                        icon = OwnTVIcon.GRID,
-                        onClick = onOpenGuide,
-                        boxed = tv.own.owntv.features.shell.TvBoxNav,
+                    val canSplit = tv.own.owntv.features.shell.TvBoxNav && !separate && previewShown && lockedKey == null
+                    LookTools(
+                        now = channelsLook(tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST, programmeBeside && canSplit, tv.own.owntv.ui.theme.ChannelViewPrefs.mode),
+                        looks = ChannelsLook.entries.filter { canSplit || it != ChannelsLook.COLUMNS },
+                        isNamed = !threeColumnsNow && !separate,
+                        onPick = vm::lookAt,
                     )
                     LiveMoreTool(
                         boxed = tv.own.owntv.features.shell.TvBoxNav,

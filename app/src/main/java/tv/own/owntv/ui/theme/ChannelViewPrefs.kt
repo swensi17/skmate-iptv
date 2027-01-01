@@ -35,13 +35,24 @@ object ChannelViewPrefs {
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
         mode = p.getInt(KEY_MODE, LIST).coerceIn(LIST, TILES)
+        if (mode != TILES && !p.contains(KEY_LINES)) p.edit().putInt(KEY_LINES, mode).apply()
         programmeFirst = p.getBoolean(KEY_PROGRAMME, false)
         rows = p.getInt(KEY_ROWS, 0).takeIf { it in rowChoices } ?: 0
     }
 
-    fun nextMode() {
-        mode = (mode + 1) % MODES
-        prefs?.edit()?.putInt(KEY_MODE, mode)?.apply()
+    fun nextMode() = use((mode + 1) % MODES)
+
+    /** Tiles, or the rows as they were before them. */
+    fun useTiles(on: Boolean) {
+        if (on == (mode == TILES)) return
+        use(if (on) TILES else prefs?.getInt(KEY_LINES, LIST) ?: LIST)
+    }
+
+    private fun use(next: Int) {
+        mode = next
+        val edit = prefs?.edit()?.putInt(KEY_MODE, next) ?: return
+        if (next != TILES) edit.putInt(KEY_LINES, next)
+        edit.apply()
     }
 
     fun nextRows() {
@@ -77,5 +88,8 @@ object ChannelViewPrefs {
     const val FILE = "channel_view"
     private const val KEY_MODE = "mode"
     private const val KEY_ROWS = "rows"
+
+    /** Which rows, long or short, were there before the tiles. */
+    private const val KEY_LINES = "lines"
     private const val KEY_PROGRAMME = "programme_first"
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Плитки</string>
+    <string name="guide_view_columns">Колонки</string>
+    <string name="guide_view_line">Как показывать каналы и передачи</string>
+</resources>

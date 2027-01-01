@@ -264,7 +264,6 @@
     <string name="content_menu_group_record">Kayıt</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> sonrası</string>
     <string name="content_reminder_set">Hatırlatıcı kuruldu</string>
-    <string name="content_live_list_view">Liste görünümü</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanal eşleştirildi</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kanal eşleştirildi</item>

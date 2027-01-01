@@ -50,6 +50,9 @@ enum class OwnTVIcon {
     /** How the player holds the phone: as it is turned, upright or on its side. */
     ROTATE,
 
+    /** Lists side by side. */
+    COLUMNS,
+
     // The sleep timer: a crescent moon, the phone's mark for the same button.
     BEDTIME,
     // Stage marks with no older counterpart (see StageGlyphs.kt). TILES is the More destination.

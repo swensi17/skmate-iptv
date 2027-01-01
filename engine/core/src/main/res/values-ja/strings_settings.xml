@@ -1304,8 +1304,6 @@
     <string name="settings_search_keywords_live_layout">レイアウト ライブTV チャンネル カテゴリ シート パネル ステージ</string>
     <string name="settings_panel_width_live_sheet">カテゴリシート</string>
     <string name="settings_panel_width_live_sheet_hint">左キーで一覧の上に開くカテゴリの幅です。100%%には含まれません。</string>
-    <string name="settings_live_opens_in">ライブTVの初期表示</string>
-    <string name="settings_live_opens_in_description">ライブTVをチャンネル一覧と番組表グリッドのどちらで開くか。ライブTVの番組表ビューボタンでも切り替わります。</string>
     <string name="settings_reminders">番組リマインダー</string>
     <string name="settings_reminders_description">リマインドを設定した番組が始まるときの動作。</string>
     <string name="settings_reminder_ask">切り替えを確認</string>
@@ -1341,7 +1339,6 @@
     <string name="settings_line_popup_size">文字はそのままでダイアログとメニューの大きさを変更</string>
     <string name="settings_line_animations">オフにすると低性能のTVボックスで軽快に</string>
     <string name="settings_line_weather">右上の天気：場所と °C / °F</string>
-    <string name="settings_line_live_opens_in">チャンネル一覧か番組表グリッドか</string>
     <string name="settings_line_vod_layout">分割パネルか、シネマ表示か</string>
     <string name="settings_line_panel_width">カテゴリ・リスト・プレビューの幅</string>
     <string name="settings_line_guide_width">チャンネル一覧とタイムライン</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">磚塊</string>
+    <string name="guide_view_columns">分欄</string>
+    <string name="guide_view_line">直播頻道的顯示方式</string>
+</resources>

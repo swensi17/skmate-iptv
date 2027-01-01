@@ -1331,8 +1331,6 @@
     <string name="settings_search_keywords_live_layout">elrendezés élő tv csatornák kategóriák panel panelek színpad</string>
     <string name="settings_panel_width_live_sheet">Kategóriapanel</string>
     <string name="settings_panel_width_live_sheet_hint">Milyen szélesen nyílnak meg a kategóriák a lista fölött a Balra gombbal. Nem számít bele a 100%%-ba.</string>
-    <string name="settings_live_opens_in">Élő TV nyitó nézete</string>
-    <string name="settings_live_opens_in_description">Az Élő TV a csatornalistával vagy a műsorrács nézettel nyíljon meg. A Műsorújság nézet gomb is átváltja.</string>
     <string name="settings_reminders">Műsor-emlékeztetők</string>
     <string name="settings_reminders_description">Mi történjen, amikor egy emlékeztetővel ellátott műsor hamarosan kezdődik.</string>
     <string name="settings_reminder_ask">Kérdezzen váltás előtt</string>
@@ -1368,7 +1366,6 @@
     <string name="settings_line_popup_size">Párbeszédablakok és menük méretezése a szöveg módosítása nélkül</string>
     <string name="settings_line_animations">Kikapcsolva gyengébb tévéboxokon fürgébb</string>
     <string name="settings_line_weather">Időjárás jobbra fent: hely és °C / °F</string>
-    <string name="settings_line_live_opens_in">A csatornalista vagy a műsorrács</string>
     <string name="settings_line_vod_layout">Külön panelek vagy egy filmes nézet</string>
     <string name="settings_line_panel_width">A kategóriák, a lista és az előnézet szélessége</string>
     <string name="settings_line_guide_width">Csatornalista és idővonal</string>

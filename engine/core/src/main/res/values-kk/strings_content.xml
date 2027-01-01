@@ -264,7 +264,6 @@
     <string name="content_menu_group_record">Жазба</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g> кейін</string>
     <string name="content_reminder_set">Еске салу қойылды</string>
-    <string name="content_live_list_view">Тізім түрі</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> арна сәйкестендірілді</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> арна сәйкестендірілді</item>

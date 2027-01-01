@@ -1439,8 +1439,6 @@
     <string name="settings_search_keywords_live_layout">تخطيط بث مباشر قنوات فئات لوحة لوحات مسرح</string>
     <string name="settings_panel_width_live_sheet">لوحة الفئات</string>
     <string name="settings_panel_width_live_sheet_hint">مدى اتساع الفئات عند فتحها فوق القائمة بالضغط يسارًا. لا يدخل ضمن نسبة ‎100%%‎.</string>
-    <string name="settings_live_opens_in">يفتح البث التلفزيوني المباشر على</string>
-    <string name="settings_live_opens_in_description">افتح البث التلفزيوني المباشر على قائمة القنوات أو على شبكة الدليل. يغيّر زر عرض الدليل ذلك أيضًا.</string>
     <string name="settings_reminders">تذكيرات البرامج</string>
     <string name="settings_reminders_description">ما يحدث عندما يوشك برنامج طلبت تذكيرك به على البدء.</string>
     <string name="settings_reminder_ask">السؤال قبل التبديل</string>
@@ -1476,7 +1474,6 @@
     <string name="settings_line_popup_size">تغيير حجم النوافذ والقوائم دون تغيير نصها</string>
     <string name="settings_line_animations">الإيقاف يجعل أجهزة التلفاز الضعيفة أسرع استجابة</string>
     <string name="settings_line_weather">الطقس أعلى اليمين: الموقع و°م / °ف</string>
-    <string name="settings_line_live_opens_in">قائمة القنوات أو شبكة الدليل</string>
     <string name="settings_line_vod_layout">لوحات منفصلة أو عرض سينمائي واحد</string>
     <string name="settings_line_panel_width">عرض الفئات والقائمة والمعاينة</string>
     <string name="settings_line_guide_width">قائمة القنوات والخط الزمني</string>

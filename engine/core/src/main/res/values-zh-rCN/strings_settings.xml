@@ -1304,8 +1304,6 @@
     <string name="settings_search_keywords_live_layout">布局 直播 电视 频道 分类 侧栏 面板 舞台</string>
     <string name="settings_panel_width_live_sheet">分类侧栏</string>
     <string name="settings_panel_width_live_sheet_hint">按左键时分类在列表上方展开的宽度，不计入 100%%。</string>
-    <string name="settings_live_opens_in">直播电视打开方式</string>
-    <string name="settings_live_opens_in_description">打开直播电视时显示频道列表或节目指南网格。直播电视里的节目指南视图按钮也会切换。</string>
     <string name="settings_reminders">节目提醒</string>
     <string name="settings_reminders_description">设了提醒的节目即将开始时如何处理。</string>
     <string name="settings_reminder_ask">询问是否切换</string>
@@ -1341,7 +1339,6 @@
     <string name="settings_line_popup_size">缩放对话框和菜单，文字大小不变</string>
     <string name="settings_line_animations">关闭后在低端电视盒上更流畅</string>
     <string name="settings_line_weather">右上角天气：位置和 °C / °F</string>
-    <string name="settings_line_live_opens_in">频道列表或节目表网格</string>
     <string name="settings_line_vod_layout">分栏面板，或一个影院式视图</string>
     <string name="settings_line_panel_width">分类、列表和预览的宽度</string>
     <string name="settings_line_guide_width">频道列表和时间轴</string>

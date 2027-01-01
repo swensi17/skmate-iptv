@@ -1358,8 +1358,6 @@
     <string name="settings_search_keywords_live_layout">diseño tv directo canales categorías panel paneles escenario</string>
     <string name="settings_panel_width_live_sheet">Panel de categorías</string>
     <string name="settings_panel_width_live_sheet_hint">Qué ancho ocupan las categorías al abrirse sobre la lista con la izquierda. No cuenta en el 100 %%.</string>
-    <string name="settings_live_opens_in">TV en directo se abre en</string>
-    <string name="settings_live_opens_in_description">Abre TV en directo en la lista de canales o en la cuadrícula de la guía. El botón Vista de guía también lo cambia.</string>
     <string name="settings_reminders">Recordatorios de programas</string>
     <string name="settings_reminders_description">Qué ocurre cuando está a punto de empezar un programa con recordatorio.</string>
     <string name="settings_reminder_ask">Preguntar antes de cambiar</string>
@@ -1395,7 +1393,6 @@
     <string name="settings_line_popup_size">Escala diálogos y menús sin cambiar su texto</string>
     <string name="settings_line_animations">Desactivadas, va más ágil en reproductores modestos</string>
     <string name="settings_line_weather">El tiempo arriba a la derecha: lugar y °C / °F</string>
-    <string name="settings_line_live_opens_in">La lista de canales o la cuadrícula de la guía</string>
     <string name="settings_line_vod_layout">Paneles separados o una vista cinematográfica</string>
     <string name="settings_line_panel_width">Ancho de categorías, lista y vista previa</string>
     <string name="settings_line_guide_width">Lista de canales y línea de tiempo</string>

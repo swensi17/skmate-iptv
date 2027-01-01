@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">타일</string>
+    <string name="guide_view_columns">열</string>
+    <string name="guide_view_line">실시간 TV의 채널 표시 방식</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">平铺</string>
+    <string name="guide_view_columns">分栏</string>
+    <string name="guide_view_line">直播频道的显示方式</string>
+</resources>

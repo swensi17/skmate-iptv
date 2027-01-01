@@ -1334,8 +1334,6 @@
     <string name="settings_search_keywords_live_layout">diseinua zuzeneko telebista kanalak kategoriak orria panelak eszena layout live tv channels categories sheet panels stage</string>
     <string name="settings_panel_width_live_sheet">Kategoria-orria</string>
     <string name="settings_panel_width_live_sheet_hint">Zein zabal irekitzen diren kategoriak zerrendaren gainean Ezkerra sakatzean. Ez da 100%%ren parte.</string>
-    <string name="settings_live_opens_in">Zuzeneko telebista hemen irekitzen da</string>
-    <string name="settings_live_opens_in_description">Ireki Zuzeneko telebista kanal-zerrendan edo gida-saretan. Zuzeneko telebistako Gida-ikuspegia botoiak ere aldatzen du.</string>
     <string name="settings_reminders">Programen gogorarazpenak</string>
     <string name="settings_reminders_description">Zer gertatzen den gogorarazpena ezarri duzun programa hasteko dagoenean.</string>
     <string name="settings_reminder_ask">Galdetu aldatzeko</string>
@@ -1371,7 +1369,6 @@
     <string name="settings_line_popup_size">Eskalatu elkarrizketa-koadroak eta menuak testua aldatu gabe</string>
     <string name="settings_line_animations">Desaktibatuta arinagoa sentitzen da gama baxuko telebista-kutxetan</string>
     <string name="settings_line_weather">Goiko eskuineko eguraldia: kokalekua eta °C / °F</string>
-    <string name="settings_line_live_opens_in">Kanal-zerrenda, edo gida-sareta</string>
     <string name="settings_line_vod_layout">Panel bereiziak, edo ikuspegi zinematografiko bat</string>
     <string name="settings_line_panel_width">Kategoria-, zerrenda- eta aurrebista-panelen zabalerak</string>
     <string name="settings_line_guide_width">Kanal-zerrenda eta kronologia</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Плиткалар</string>
+    <string name="guide_view_columns">Тилкелер</string>
+    <string name="guide_view_line">Түз эфирдеги каналдардын көрүнүшү</string>
+</resources>

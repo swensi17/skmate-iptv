@@ -60,6 +60,7 @@ import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.util.BackgroundErrors
 import tv.own.owntv.core.util.FriendlySyncFailure
 import tv.own.owntv.core.util.classifySyncFailure
+import tv.own.owntv.features.live.lookAtChannels
 import tv.own.owntv.player.AudioOutputPolicy
 
 /** Manage IPTV sources (list / add / re-sync / delete) for the active profile. */
@@ -1222,7 +1223,7 @@ class SettingsViewModel(
 
     val liveView: StateFlow<tv.own.owntv.core.settings.SettingsRepository.LiveView> =
         settings.liveView.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST)
-    fun setLiveView(view: tv.own.owntv.core.settings.SettingsRepository.LiveView) { viewModelScope.launch { settings.setLiveView(view) } }
+    internal fun lookAt(look: tv.own.owntv.features.live.ChannelsLook) { viewModelScope.launch { settings.lookAtChannels(look) } }
     val reminderMode: StateFlow<tv.own.owntv.core.settings.SettingsRepository.ReminderMode> =
         settings.reminderMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.ReminderMode.ASK)
     fun setReminderMode(mode: tv.own.owntv.core.settings.SettingsRepository.ReminderMode) { viewModelScope.launch { settings.setReminderMode(mode) } }

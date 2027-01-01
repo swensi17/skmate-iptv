@@ -1385,8 +1385,6 @@
     <string name="settings_search_keywords_live_layout">układ telewizja na żywo kanały kategorie panel panele scena</string>
     <string name="settings_panel_width_live_sheet">Panel kategorii</string>
     <string name="settings_panel_width_live_sheet_hint">Jak szeroko kategorie otwierają się nad listą po naciśnięciu w lewo. Nie wlicza się do 100%%.</string>
-    <string name="settings_live_opens_in">Telewizja na żywo otwiera się w</string>
-    <string name="settings_live_opens_in_description">Otwieraj Telewizję na żywo na liście kanałów lub na siatce przewodnika. Przycisk Widok przewodnika też to zmienia.</string>
     <string name="settings_reminders">Przypomnienia o programach</string>
     <string name="settings_reminders_description">Co się dzieje, gdy program z przypomnieniem zaraz się zacznie.</string>
     <string name="settings_reminder_ask">Pytaj o przełączenie</string>
@@ -1422,7 +1420,6 @@
     <string name="settings_line_popup_size">Skaluj okna i menu bez zmiany tekstu</string>
     <string name="settings_line_animations">Wyłączone działają żwawiej na słabszych przystawkach</string>
     <string name="settings_line_weather">Pogoda w prawym górnym rogu: miejsce i °C / °F</string>
-    <string name="settings_line_live_opens_in">Lista kanałów lub siatka przewodnika</string>
     <string name="settings_line_vod_layout">Osobne panele lub jeden widok kinowy</string>
     <string name="settings_line_panel_width">Szerokość kategorii, listy i podglądu</string>
     <string name="settings_line_guide_width">Lista kanałów i oś czasu</string>

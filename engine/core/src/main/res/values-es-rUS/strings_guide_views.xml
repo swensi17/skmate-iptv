@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Mosaicos</string>
+    <string name="guide_view_columns">Columnas</string>
+    <string name="guide_view_line">Cómo se muestran los canales en vivo</string>
+</resources>

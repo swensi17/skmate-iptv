@@ -1330,8 +1330,6 @@
     <string name="settings_search_keywords_live_layout">düzen canlı tv kanallar kategoriler panel paneller sahne</string>
     <string name="settings_panel_width_live_sheet">Kategori paneli</string>
     <string name="settings_panel_width_live_sheet_hint">Sola basınca kategorilerin listenin üzerinde ne kadar geniş açılacağı. %%100’e dahil değildir.</string>
-    <string name="settings_live_opens_in">Canlı TV açılış görünümü</string>
-    <string name="settings_live_opens_in_description">Canlı TV kanal listesiyle ya da rehber ızgarasıyla açılsın. Rehber görünümü düğmesi de bunu değiştirir.</string>
     <string name="settings_reminders">Program hatırlatıcıları</string>
     <string name="settings_reminders_description">Hatırlatıcı kurduğunuz bir program başlamak üzereyken ne olacağı.</string>
     <string name="settings_reminder_ask">Geçmeden önce sor</string>
@@ -1367,7 +1365,6 @@
     <string name="settings_line_popup_size">Metni değiştirmeden iletişim kutularını ve menüleri ölçekleyin</string>
     <string name="settings_line_animations">Kapalıyken düşük güçlü TV kutularında daha akıcı</string>
     <string name="settings_line_weather">Sağ üstte hava durumu: konum ve °C / °F</string>
-    <string name="settings_line_live_opens_in">Kanal listesi veya rehber tablosu</string>
     <string name="settings_line_vod_layout">Ayrı paneller veya tek sinematik görünüm</string>
     <string name="settings_line_panel_width">Kategori, liste ve önizleme genişlikleri</string>
     <string name="settings_line_guide_width">Kanal listesi ve zaman çizelgesi</string>

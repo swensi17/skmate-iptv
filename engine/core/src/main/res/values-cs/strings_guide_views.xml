@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Dlaždice</string>
+    <string name="guide_view_columns">Sloupce</string>
+    <string name="guide_view_line">Jak se zobrazují kanály v živé TV</string>
+</resources>

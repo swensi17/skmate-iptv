@@ -43,22 +43,35 @@ internal class GuideTilePainter(
             val gap = if (cursor == NO_CURSOR) null else cells.gapAt(cursor, hours.windowStart, hours.windowEnd)
             val isGap = gap != null && litGap(gap)
             var cell = cells.firstEndingAfter(hours.time(0f))
-            val first = cell
+            var reached = if (cell > 0) cells.stop(cell - 1) else hours.windowStart
             while (cell < cells.size && hours.x(cells.start(cell)) < size.width) {
+                nothing(reached, cells.start(cell), gap.takeIf { isGap })
                 tile(cells, cell, channel, cursor)
+                reached = cells.stop(cell)
                 cell++
             }
-            // Nothing on anywhere in view: say so, rather than a row that looks broken.
-            if (cell == first && !isGap) nothing()
+            val until = if (cell < cells.size) cells.start(cell) else hours.windowEnd
+            nothing(reached, until, gap.takeIf { isGap })
         }
     }
 
-    private fun DrawScope.nothing() {
+    /**
+     * Nothing is on from [since] to [until]: said on what is seen of it, rather than a row that looks broken. [lit] is
+     * the stretch under the cursor, drawn already.
+     */
+    private fun DrawScope.nothing(since: Long, until: Long, lit: LongRange?) {
+        if (lit != null && since < lit.last && until > lit.first) return
         val half = TILE_GAP.mpx.toPx() / 2f
-        val corner = CornerRadius(CORNER.mpx.toPx())
-        drawRoundRect(colors.ink.copy(alpha = PAST), Offset(half, 0f), Size(size.width - 2 * half, size.height), corner)
-        val label = look.texts.none.whole(look.none)
-        drawText(label, colors.dim, Offset(TILE_PAD.mpx.toPx() + half, (size.height - label.size.height) / 2f))
+        val from = tileFrom(hours.x(since) + half)
+        val to = (hours.x(until) - half).coerceAtMost(size.width)
+        // A few minutes between two programmes are no news.
+        if (to - from <= LEAST_GAP.mpx.toPx()) return
+        drawRoundRect(
+            colors.ink.copy(alpha = PAST), Offset(from, 0f), Size(to - from, size.height), CornerRadius(CORNER.mpx.toPx()),
+        )
+        val pad = TILE_PAD.mpx.toPx()
+        val label = look.texts.none.fitted(look.none, stepped(to - from - 2 * pad))
+        drawText(label, colors.dim, Offset(from + pad, (size.height - label.size.height) / 2f))
     }
 
     private fun DrawScope.litGap(gap: LongRange): Boolean {
@@ -144,7 +157,7 @@ internal class GuideTilePainter(
             clock.isLong = true
             runningTitle(whole, x, to)
         } else {
-            val title = whole ?: look.texts.title.fitted(programme.title, (to - x).toInt())
+            val title = whole ?: look.texts.title.fitted(programme.title, stepped(to - x))
             val color = if (isLit) colors.litText else colors.text.copy(alpha = fade)
             drawText(title, color, Offset(x, (size.height - title.size.height) / 2f))
         }
@@ -163,6 +176,9 @@ internal class GuideTilePainter(
     }
 }
 
+/** Room for a cut title, by steps: with the hours moving every pixel of it would be another text to measure. */
+private fun stepped(room: Float): Int = (room / ROOM_STEP).toInt() * ROOM_STEP
+
 /** Rows and tiles have their corners barely softened, as everything on the TV. */
 internal const val CORNER = 4
 private const val TILE_GAP = 8
@@ -172,7 +188,9 @@ private const val TILE_SIDES = 40
 private const val TILE_ICON = 18
 private const val ICON_GAP = 10
 private const val LEAST_TITLE = 44
+private const val LEAST_GAP = 84
 private const val LEAST_ROOM = 4f
+private const val ROOM_STEP = 8
 private const val TO_COME = 0.11f
 private const val ON_NOW = 0.15f
 private const val PAST = 0.06f

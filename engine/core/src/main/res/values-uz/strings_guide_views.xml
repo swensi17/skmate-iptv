@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Plitkalar</string>
+    <string name="guide_view_columns">Ustunlar</string>
+    <string name="guide_view_line">Jonli efirda kanallar koʻrinishi</string>
+</resources>

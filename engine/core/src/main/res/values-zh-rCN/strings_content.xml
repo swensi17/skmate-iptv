@@ -254,7 +254,6 @@
     <string name="content_menu_group_record">录制</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g>之后</string>
     <string name="content_reminder_set">已设提醒</string>
-    <string name="content_live_list_view">列表视图</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="other">已匹配 <xliff:g id="count">%1$d</xliff:g> 个频道</item>
     </plurals>

@@ -263,7 +263,6 @@
     <string name="content_menu_group_record">রেকর্ডিং</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g>-এর পরে</string>
     <string name="content_reminder_set">রিমাইন্ডার সেট</string>
-    <string name="content_live_list_view">তালিকা ভিউ</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> টি চ্যানেল মিলেছে</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> টি চ্যানেল মিলেছে</item>

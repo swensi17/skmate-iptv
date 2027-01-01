@@ -1304,8 +1304,6 @@
     <string name="settings_search_keywords_live_layout">版面 直播 電視 頻道 分類 側欄 面板 舞台</string>
     <string name="settings_panel_width_live_sheet">分類側欄</string>
     <string name="settings_panel_width_live_sheet_hint">按左鍵時分類在清單上方展開的寬度，不計入 100%%。</string>
-    <string name="settings_live_opens_in">電視直播開啟方式</string>
-    <string name="settings_live_opens_in_description">開啟電視直播時顯示頻道清單或節目表格狀檢視。電視直播裡的節目表檢視按鈕也會切換。</string>
     <string name="settings_reminders">節目提醒</string>
     <string name="settings_reminders_description">設了提醒的節目即將開始時如何處理。</string>
     <string name="settings_reminder_ask">詢問是否切換</string>
@@ -1341,7 +1339,6 @@
     <string name="settings_line_popup_size">縮放對話框和選單，文字大小不變</string>
     <string name="settings_line_animations">關閉後在低階電視盒上更流暢</string>
     <string name="settings_line_weather">右上角天氣：位置和 °C / °F</string>
-    <string name="settings_line_live_opens_in">頻道清單或節目表格狀檢視</string>
     <string name="settings_line_vod_layout">分欄面板，或一個劇院式檢視</string>
     <string name="settings_line_panel_width">分類、清單和預覽的寬度</string>
     <string name="settings_line_guide_width">頻道清單和時間軸</string>

@@ -282,7 +282,6 @@
     <string name="content_menu_group_record">Запись</string>
     <string name="content_epg_after_time">после <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Напоминание установлено</string>
-    <string name="content_live_list_view">Вид списка</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one">Сопоставлен <xliff:g id="count">%1$d</xliff:g> канал</item>
         <item quantity="few">Сопоставлено <xliff:g id="count">%1$d</xliff:g> канала</item>

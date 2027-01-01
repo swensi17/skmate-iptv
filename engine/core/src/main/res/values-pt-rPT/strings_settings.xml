@@ -1358,8 +1358,6 @@
     <string name="settings_search_keywords_live_layout">esquema tv direto canais categorias painel painéis palco</string>
     <string name="settings_panel_width_live_sheet">Painel de categorias</string>
     <string name="settings_panel_width_live_sheet_hint">A largura das categorias ao abrir sobre a lista com a esquerda. Não entra nos 100%%.</string>
-    <string name="settings_live_opens_in">TV em direto abre em</string>
-    <string name="settings_live_opens_in_description">Abra a TV em direto na lista de canais ou na grelha do guia. O botão Vista do guia também alterna.</string>
     <string name="settings_reminders">Lembretes de programas</string>
     <string name="settings_reminders_description">O que acontece quando um programa com lembrete está prestes a começar.</string>
     <string name="settings_reminder_ask">Perguntar antes de mudar</string>
@@ -1395,7 +1393,6 @@
     <string name="settings_line_popup_size">Muda o tamanho de diálogos e menus sem alterar o texto</string>
     <string name="settings_line_animations">Desligadas, fica mais ágil em boxes de TV mais simples</string>
     <string name="settings_line_weather">Meteorologia no canto superior direito: local e °C / °F</string>
-    <string name="settings_line_live_opens_in">A lista de canais ou a grelha do guia</string>
     <string name="settings_line_vod_layout">Painéis separados ou uma vista cinematográfica</string>
     <string name="settings_line_panel_width">Largura das categorias, lista e pré-visualização</string>
     <string name="settings_line_guide_width">Lista de canais e linha temporal</string>

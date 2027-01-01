@@ -263,7 +263,6 @@
     <string name="content_menu_group_record">Inspelning</string>
     <string name="content_epg_after_time">efter <xliff:g id="time">%1$s</xliff:g></string>
     <string name="content_reminder_set">Påminnelse inställd</string>
-    <string name="content_live_list_view">Listvy</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kanal matchad</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kanaler matchade</item>

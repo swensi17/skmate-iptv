@@ -1738,7 +1738,6 @@ fun OwnTVShell(
                         ) {
                             LiveScreen(
                                 onFullscreen = { if (channelsHere) openFullscreen() },
-                                onOpenGuide = { liveVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) },
                                 onEntryHook = { if (channelsHere) guideEntry = it },
                                 onChildFocused = { if (channelsHere) focusedLayer = ShellLayer.CONTENT },
                                 previewEnabled = playerMode == PlayerMode.NONE && channelPlays(channelsHere),
@@ -1970,7 +1969,8 @@ fun OwnTVShell(
                             previewEnabled = playerMode == PlayerMode.NONE,
                             liveMode = true,
                             onEntryHook = { guideEntry = it },
-                            onListView = { liveVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST) },
+                            onListView = { liveVm.leaveGrid() },
+                            looks = tv.own.owntv.features.live.ChannelsLook.entries,
                             restoreFocus = restoreFocus,
                             onRestored = { restoreFocus = false },
                             modifier = Modifier

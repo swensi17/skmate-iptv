@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Tegels</string>
+    <string name="guide_view_columns">Kolommen</string>
+    <string name="guide_view_line">Hoe live-tv de zenders toont</string>
+</resources>

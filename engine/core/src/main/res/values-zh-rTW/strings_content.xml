@@ -254,7 +254,6 @@
     <string name="content_menu_group_record">錄影</string>
     <string name="content_epg_after_time"><xliff:g id="time">%1$s</xliff:g>之後</string>
     <string name="content_reminder_set">已設提醒</string>
-    <string name="content_live_list_view">清單檢視</string>
     <plurals name="content_epg_channels_matched">
         <item quantity="other">已配對 <xliff:g id="count">%1$d</xliff:g> 個頻道</item>
     </plurals>

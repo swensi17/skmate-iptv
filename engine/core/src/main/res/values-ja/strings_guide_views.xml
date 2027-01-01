@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">タイル</string>
+    <string name="guide_view_columns">列</string>
+    <string name="guide_view_line">ライブTVのチャンネルの表示方法</string>
+</resources>

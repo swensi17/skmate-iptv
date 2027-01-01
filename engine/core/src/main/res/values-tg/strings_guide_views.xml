@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_view_tiles">Плиткаҳо</string>
+    <string name="guide_view_columns">Сутунҳо</string>
+    <string name="guide_view_line">Намоиши каналҳо дар эфири зинда</string>
+</resources>

@@ -1331,8 +1331,6 @@
     <string name="settings_search_keywords_live_layout">layout live tv sender kategorien seitenleiste panels bühne</string>
     <string name="settings_panel_width_live_sheet">Kategorien-Leiste</string>
     <string name="settings_panel_width_live_sheet_hint">Wie breit sich die Kategorien mit Links über der Liste öffnen. Zählt nicht zu den 100 %%.</string>
-    <string name="settings_live_opens_in">Live-TV öffnet in</string>
-    <string name="settings_live_opens_in_description">Live-TV mit der Senderliste oder dem Programmraster öffnen. Die Schaltfläche Guide-Ansicht in Live-TV wechselt ebenfalls.</string>
     <string name="settings_reminders">Sendungserinnerungen</string>
     <string name="settings_reminders_description">Was passiert, wenn eine Sendung mit Erinnerung gleich beginnt.</string>
     <string name="settings_reminder_ask">Vor dem Umschalten fragen</string>
@@ -1368,7 +1366,6 @@
     <string name="settings_line_popup_size">Dialoge und Menüs skalieren, ohne den Text zu ändern</string>
     <string name="settings_line_animations">Aus wirkt auf schwächeren TV-Boxen flotter</string>
     <string name="settings_line_weather">Wetter oben rechts: Ort und °C / °F</string>
-    <string name="settings_line_live_opens_in">Die Senderliste oder das Guide-Raster</string>
     <string name="settings_line_vod_layout">Getrennte Bereiche oder eine Kinoansicht</string>
     <string name="settings_line_panel_width">Breite von Kategorien, Liste und Vorschau</string>
     <string name="settings_line_guide_width">Senderliste und Zeitleiste</string>

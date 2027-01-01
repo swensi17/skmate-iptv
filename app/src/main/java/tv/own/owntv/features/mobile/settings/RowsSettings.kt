@@ -24,7 +24,9 @@ import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.live.ListPrefs
 import tv.own.owntv.features.mobile.live.RowSize
+import tv.own.owntv.features.mobile.live.phoneLooks
 import tv.own.owntv.features.mobile.live.rememberLogoFolderPicker
+import tv.own.owntv.features.mobile.live.shown
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.logoFolderName
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -34,6 +36,11 @@ import tv.own.owntv.ui.components.OwnTVIcon
 internal fun MobileRowsSettings(vm: SettingsViewModel, onBack: () -> Unit) = MobileFullPage(stringResource(R.string.tel_rows), onBack) {
     MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         MobileCard {
+            val looks = phoneLooks
+            PickRow(
+                OwnTVIcon.GRID, stringResource(R.string.content_live_guide_view), looks.shown(ListPrefs.look), looks, { stringResource(it.label) },
+                onPick = ListPrefs::lookAt,
+            )
             PickRow(OwnTVIcon.TEXT_SIZE, stringResource(R.string.settings_size), ListPrefs.size, RowSize.entries, { stringResource(it.label()) }, onPick = ListPrefs::resize)
             SwitchRow(OwnTVIcon.EPG, stringResource(R.string.tel_row_programme), ListPrefs.programme, onChange = ListPrefs::showProgramme)
             SwitchRow(OwnTVIcon.LIST, stringResource(R.string.settings_quick_channel_numbers), vm.directTune, onChange = vm::setDirectTune)
