@@ -26,9 +26,10 @@ describe("the frame of the chosen item", () => {
     }
     expect(edgeOf(null, true)).toBeNull();
   });
-  it("is an outline, and the light theme's is written out for the engines without variables", () => {
+  it("is an outline; the engines without variables have a light theme with dark parts, and one blue for both", () => {
     expect(UI).toMatch(/\.st-focusable:focus[^{]*\{ outline: var\(--st-edge-w\) solid var\(--st-edge\)/);
-    expect(UI).toMatch(/data-theme="light"[^{]*\.st-focusable:focus[^{]*\{ outline-color: #121212; \}/);
+    const blue = /\.old-tv\[data-theme="light"\][^{]*\.st-focusable:focus[^{]*\{ outline-color: (#[0-9a-f]{6}); \}/.exec(UI)![1]!;
+    for (const ground of ["#fbfaf9", "#eff2f5", "#232629", "#303336", "#ffffff"]) expect(contrast(blue, ground), ground).toBeGreaterThanOrEqual(3);
   });
   it("stays on the cards of the light build, whose own frames are shadows it drops", () => {
     for (const [, sel] of UI.matchAll(/([^{}]*:focus[^{}]*)\{ outline: none; \}/g)) if (/kn-card/.test(sel!)) for (const one of sel!.split(",")) expect(one).toContain(":not(.old-tv)");
