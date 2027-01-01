@@ -33,13 +33,15 @@ def play():
     if e is not None: tap(e)
     sh('input text Kuhnya'); time.sleep(6); snap('search')
     s=nodes(); m=[b for t,b,c in s if t.startswith('Kuhnya') and b[1]>400]; say('found',m); m and touch(((m[-1][0]+m[-1][2])//2,(m[-1][1]+m[-1][3])//2)); time.sleep(6); snap('show')
-    p=spot('^Смотреть с начала',10,2) or spot('^(Смотреть|Воспроизвести|Продолжить)',10,3); p and touch(p); time.sleep(7); snap('plays')
+    p=spot(r'^\|?Смотреть с начала',10,2) or spot('^(Смотреть|Воспроизвести|Продолжить)',10,3); p and touch(p); time.sleep(7); snap('plays')
 def again(w,h,d,f): sh('input keyevent 4'); size(w,h,d,f); play()  # another type makes the screen anew and puts the player away
 def toggle(): s=raise_(); p=at(s,'^(Пауза|Воспроизвести|Воспроизведение|Приостановить)'); p and touch(p); time.sleep(1); return p
 def to(share):
     # The time line by its place: left of the whole-screen button.
     s=raise_(); f=next((b for t,b,c in s if re.search('весь экран|Мини',t)),None); say('line',f)
-    if f: touch((int(20+(f[0]-40)*share),(f[1]+f[3])//2)); time.sleep(4)
+    # Between the two times at its ends.
+    t=sorted((b for t,b,c in s if re.match(r'\d+:\d\d$',t) and f and b[1]<f[3] and b[3]>f[1]),key=lambda b:b[0]); say('times',t)
+    if len(t)>1: touch((int(t[0][2]+(t[-1][0]-t[0][2])*share),(f[1]+f[3])//2)); time.sleep(4)
 def turn(word):
     s=raise_(); p=at(s,'^Поворот экрана$'); chk(p is not None,'the turn button is there',word); p and touch(p); time.sleep(2); snap('turn-'+word); q=spot('^'+word,10,3); q and touch(q); time.sleep(5); w=wide(); snap('turned-'+word); return w
 if __name__=='__main__':
@@ -61,7 +63,7 @@ if __name__=='__main__':
     def nexts():
         to(.966); look('next-down-or-up'); toggle()
         for w,h,d,f in ((1080,2400,420,1),(720,1280,320,1),(1080,2400,420,2)): again(w,h,d,f); to(.966); raise_(); look(f'next-{w}x{h}-{f}')
-        again(1080,2400,420,1); to(.966); s=raise_(); p=at(s,'^Следующая серия'); p and touch(p); time.sleep(8); s=raise_(); snap('next-pressed'); chk(p is not None and not at(s,'^Следующая серия'),'next starts the next episode',[t for t,b,c in s if t][:12])
+        again(1080,2400,420,1); to(.966); s=raise_(); p=at(s,'^Следующая серия'); p and touch(p); time.sleep(8); s=raise_(); snap('next-pressed'); chk(p is not None and not at(s,'^Следующая серия'),'next starts the next episode',[t for t,b,c in s if re.match(r'\d+:\d\d',t)])
         to(.966); s=nodes(); p=at(s,'^Отмена$'); p and touch(p); time.sleep(3); chk(p is not None and not at(nodes(),'^Следующая серия'),'cancel puts it away')
     for f in (skips,turns,presses,nexts): part(f); crash(f.__name__)
     def pages():
