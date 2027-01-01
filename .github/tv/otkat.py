@@ -37,7 +37,7 @@ def touch(pat,n=30):
     # By the finger: the row is brought into sight by the arrow first.
     for i in range(n):
         r=dump(); x=None if r is None else find(r,pat,10)
-        if x is not None and box(x)[3]<1060: tap(x); return True
+        if x is not None and box(x)[1]<1040: tap(x); return True
         key(20,wait=.5)
     say('no such row',pat,words()[:700]); return False
 def app_page():
@@ -122,6 +122,13 @@ def stavit(v):
 def state():
     sh(f'am force-stop {P}'); time.sleep(3); c=obnova.pull(); q=lambda x:c.execute(x).fetchall()
     o={'sources':sorted(q('select name,type,url from sources')),'channels':q('select count(*) from channels')[0][0],'fav':sorted(x[0] for x in q("select c.name from favorites f join channels c on c.id=f.itemId where f.mediaType='LIVE'")),'profiles':[x[0] for x in q('select name from profiles')]}; c.close(); return o
+def choose(pat):
+    # As with the remote: the arrows till the button is under the cursor; the finger only if they do not get there.
+    for k in (None,22,22,20,22,22,20,22,21,21,20):
+        if k: key(k,wait=.8)
+        f=focused()
+        if re.search(pat,f) and len(f)<60: say('by the remote',pat,k); key(23,wait=3); return True
+    n=find(dump(),pat,10); say('by the finger',pat,n is not None); n is not None and tap(n); time.sleep(3); return n is not None
 def otkat(v):
     old=os.environ.get('OLD','2.9.20'); enter(v,'http://10.0.2.2:8000/vse.m3u'); time.sleep(60); sh(f'am force-stop {P}'); time.sleep(3); c=obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
     for (i,) in c.execute('select id from channels order by id limit 4 offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
@@ -130,9 +137,8 @@ def otkat(v):
     begin(); window(); versions()
     if not row(r'(^| )'+re.escape(old)+r'( |$)',130): pic('otkat-net'); return
     key(23,wait=4); pic('otkat-shagi'); row('1\\.'); key(23,wait=3); pic('otkat-parol')
-    n=find(dump(),'^(Allow|Разрешить)[|]',10) if P not in front() else None
-    if n is not None: tap(n); time.sleep(3); pic('otkat-parol-2')
-    n=find(dump(),'без шифрования|Без пароля|без пароля',10); n is not None and tap(n); time.sleep(4)
+    if P not in front(): choose('(?i)^(allow|разрешить)$|^(Allow|ALLOW|Разрешить)[|]?$'); pic('otkat-parol-2')
+    choose('^Экспортировать без шифрования'); pic('otkat-posle-parolya'); time.sleep(4)
     for i in range(60):
         t=words(); m=sh('ls -l /sdcard/Download')
         if f'v{old}' in m and '.own' in m and 'Загрузка' not in t: break
