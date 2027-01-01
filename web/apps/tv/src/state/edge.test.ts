@@ -30,6 +30,9 @@ describe("the frame of the chosen item", () => {
     expect(UI).toMatch(/\.st-focusable:focus[^{]*\{ outline: var\(--st-edge-w\) solid var\(--st-edge\)/);
     expect(UI).toMatch(/data-theme="light"[^{]*\.st-focusable:focus[^{]*\{ outline-color: #121212; \}/);
   });
+  it("stays on the cards of the light build, whose own frames are shadows it drops", () => {
+    for (const [, sel] of UI.matchAll(/([^{}]*:focus[^{}]*)\{ outline: none; \}/g)) if (/kn-card/.test(sel!)) for (const one of sel!.split(",")) expect(one).toContain(":not(.old-tv)");
+  });
   it("casts no shade in the light look", () => {
     for (const [, sel] of UI.matchAll(/([^{}]*:focus[^{}]*)\{[^}]*0 5px 0 10px/g)) expect(sel).toMatch(/data-look="full"/);
   });

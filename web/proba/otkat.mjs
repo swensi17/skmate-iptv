@@ -33,7 +33,7 @@ try {
     const r = { v }; R.push(r);
     try {
       if (!(await q(has(".set-choice")))) await open();
-      const before = await data(), hit = await text(new RegExp(`Вернуть ${v.replace(/\./g, "\\.")}$`)); if (!hit) { r["в списке"] = false; await L.key("Escape"); continue; }
+      const before = await data(), hit = await text(new RegExp(`Вернуть ${v.replace(/\./g, "\\.")}\\s*$`)); if (!hit) { r["в списке"] = false; await L.key("Escape"); continue; }
       const t = Date.now(); const went = await until(`(function(){var s=JSON.parse(localStorage.getItem("${KEY}")||"null");return s&&s.current&&s.current.version==="${v}"||!!document.querySelector(".set-update-text.error")})()`, `скачать ${v}`, 200000); const er = await q(`(document.querySelector(".set-update-text.error")||{}).innerText||""`); if (er || !went) { r["не поставилась"] = er + " " + (await q(`localStorage.getItem("skmate.ota.error")`)); await L.key("Escape"); continue; }
       r["скачана, с"] = Math.round((Date.now() - t) / 1000); await sleep(1500); r["каналы"] = await until(has(CH), `каналы ${v}`, 60000); const b = (await state()).current.build; await sleep(40000);
       r["идёт она"] = (await q("__got")) === String(b); await L.shot(`${dir}/${tag}-${v}.jpg`); const on = await data(); r["плейлисты те же"] = JSON.parse(on["skmate.playlists.v1"]).list.map((x) => x.url).join() === JSON.parse(before["skmate.playlists.v1"]).list.map((x) => x.url).join(); r["избранное то же"] = on["skmate.favorites.v1"] === before["skmate.favorites.v1"]; r["тема"] = await q("document.documentElement.getAttribute('data-theme')");
