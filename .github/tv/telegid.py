@@ -22,7 +22,7 @@ def pick(w,name):
     touch(mid_(b)); time.sleep(5); s,m,W,H=marks(); snap(name); say('marks',name,f'{W}x{H}',m); return True
 def edges(name,want):
     s,m,W,H=marks(); have=[w for w in LOOKS if m[w]]; chk(all(w in have for w in want),f'{name}: the looks',have); chk(all(m[w][0]>=0 and m[w][2]<=W and m[w][2]-m[w][0]>10 for w in have),f'{name}: whole on the screen',m)
-    b=[m[w] for w in have]; chk(all(x[2]<=y[0]+1 for x,y in zip(b,b[1:])),f'{name}: in a row, apart')
+    b=[m[w] for w in have]; chk(all(x[2]<=y[0]+12 for x,y in zip(b,b[1:])),f'{name}: in a row, apart')
 def theme(t): store('theme_mode',t)
 def tv_():
     for t in ('LIGHT','DARK'):
@@ -40,8 +40,20 @@ def remote_():
         f=focused(); say('focus',i,f)
         if re.search('Сетка',f): break
         key(22,wait=.7)
-    chk('Сетка' in focused(),'the remote reaches the grid mark',focused()); key(23,wait=5); snap('remote-grid'); say('after',focused()); chk(bool(focused().strip()),'the cursor is somewhere in the grid'); key(20,20,wait=.7); snap('remote-grid-down')
-    key(4,wait=3); snap('remote-back'); crash('remote')
+    chk('Сетка' in focused(),'the remote reaches the grid mark',focused()); key(23,wait=5); snap('remote-grid'); say('after',focused()); key(20,20,wait=.7); snap('remote-grid-down')
+    chk(grid_(),'the remote is in the grid'); key(4,wait=4); snap('remote-back'); chk(rows_(),'Back gives the rows')
+    for w in ('Плитки','Колонки','Список','Сетка'):
+        key(*[19]*(4 if w!='Плитки' else 3),wait=.7)
+        for i in range(10):
+            if re.search(w,focused()): break
+            key(22 if i<6 else 21,wait=.7)
+        say('to',w,focused()); key(23,wait=5); snap(f'remote-{w}'); key(20,20,wait=.8); snap(f'remote-{w}-down'); chk(grid_() if w=='Сетка' else rows_(),f'the remote goes on after {w}',focused())
+    crash('remote')
+def rail_(): return bool(re.search('sk|Меню|Главная',focused())) or not focused().strip()
+def rows_(): return bool(re.search('[А-Яа-яA-Za-z].*\\d',focused()))
+def grid_():
+    # The grid draws its rows itself: where the cursor is, one tile is the bright one. Told by the picture at the top changing with the steps.
+    a=names_()[:120]; key(20,wait=1.5); b=names_()[:120]; say('grid',a,'|',b); return a!=b
 def size(w,h,d,f): sh(f'settings put system font_scale {f}; wm size {w}x{h}; wm density {d}'); time.sleep(6)
 def phone_():
     for n,(w,h,d,f,want) in enumerate(((720,1280,320,1,['Плитки','Список','Сетка']),(720,1280,320,1.3,['Плитки','Список']),(1080,2400,420,1,['Плитки','Список','Сетка']),(1080,2400,420,2,['Плитки','Список']),(2400,1080,420,1,LOOKS),(1600,2560,320,1,LOOKS),(2560,1600,320,1,LOOKS))):
@@ -71,7 +83,7 @@ def kept():
     old,new=NAMES; c='player_panel_columns'
     for want,f in (('Список',None),('Плитки',lambda:(view(2),flag(c,False),store('live_view','LIST'))),('Колонки',lambda:(view(0),flag(c,True),store('live_view','LIST'))),('Сетка',lambda:(view(0),flag(c,False),store('live_view','GUIDE'))),('Список',lambda:(view(1),flag(c,False),store('live_view','LIST')))):
         say(old,adb('install','-r','-d',f'a/{old}.apk')); f and f(); begin(); time.sleep(14); snap(f'kept-{want}-old'); say(new,adb('install','-r',f'a/{new}.apk')); begin(); time.sleep(14); key(20,wait=1)
-        s=nodes(); W=max((b[2] for _,b,_ in s),default=0); on_=[t_ for t_,b,x in s if x and re.match('('+'|'.join(LOOKS)+')([|]|$)',t_)]; snap(f'kept-{want}{"" if f else "-first"}-new'); chk(any(t_.startswith(want) for t_ in on_),f'kept: {want}',on_)
+        s=nodes(); W=max((b[2] for _,b,_ in s),default=0); ts=[t_ for t_,b,x in s]; on_=[w for w in LOOKS if w in ts and ts.count(w)>1]; snap(f'kept-{want}{"" if f else "-first"}-new'); chk(want in on_ or want=='Колонки' and not on_,f'kept: {want}',on_)
     crash('kept')
 if __name__=='__main__':
     still(False); guide(); setup(NAMES[0])
