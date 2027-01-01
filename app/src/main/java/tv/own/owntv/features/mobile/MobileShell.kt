@@ -326,7 +326,7 @@ private fun Section(
             val docked = if (tab.section == MainSection.LIVE_TV) dock else Dock.NONE
             val plays = playback.shown && playback.live
             DockLayout(
-                docked, wide,
+                docked, wide, plays,
                 picture = { DockPicture(plays, onDockSlot) },
                 title = { if (plays) DockTitle(playback) },
                 guide = { if (plays) DockGuide(playback) },

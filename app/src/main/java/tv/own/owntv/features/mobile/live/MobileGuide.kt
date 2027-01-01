@@ -92,6 +92,9 @@ private const val MS_PER_MIN = 60_000f
 private const val BEFORE_NOW_MS = 30 * 60_000L
 private val PerMinute = 4.2.mpx
 private val LogoColumn = 72.dp
+
+/** The day stands over the logos on one line, in large type too. */
+private const val WIDEST_DAY = 1.6f
 private val NameColumn = 216.dp
 
 /** The hours on screen: kept as a time, so a guide read anew for other days stays where it was. */
@@ -148,7 +151,7 @@ private fun GuidePage(
     modifier: Modifier,
 ) = BoxWithConstraints(modifier.fillMaxSize()) {
     val isNamed = maxWidth.value >= NAMES_FROM
-    val label = if (isNamed) NameColumn else LogoColumn
+    val label = if (isNamed) NameColumn else LogoColumn * LocalDensity.current.fontScale.coerceIn(1f, WIDEST_DAY)
     val now = rememberMinute()
     val hours = remember { PhoneHours(now) }
     var details by remember { mutableStateOf<Pair<ChannelEntity, EpgProgrammeEntity>?>(null) }
@@ -166,7 +169,7 @@ private fun GuidePage(
             CompositionLocalProvider(LocalDensity provides density) {
                 GuideRuler(
                     state.windowStart, state.windowEnd, now, { -hours.px(state.windowStart).toInt() },
-                    Modifier.width(timeline / FINGER).height(roomFor(32.mpx, 17.mpxSp)), PerMinute,
+                    Modifier.width(timeline / FINGER).height(roomFor(32.mpx, 17.mpxSp)), PerMinute, isOverDay = false,
                 )
             }
         }

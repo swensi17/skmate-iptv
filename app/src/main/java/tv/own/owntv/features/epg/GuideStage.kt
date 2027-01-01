@@ -228,7 +228,7 @@ internal fun GuideProgrammeBlock(
 /**
  * The ruler above the grid: a time every half hour (17/700 muted, tabular), none within 12 minutes of
  * now, and the accent chip on the now-line ("19:07"). Drawn from the shared scroll position: a step of the hours
- * composes and lays out nothing.
+ * composes and lays out nothing. [isOverDay]: the hours may run on over what stands before them.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -239,6 +239,7 @@ internal fun GuideRuler(
     scrollPx: () -> Int,
     modifier: Modifier = Modifier,
     perMin: Dp = GuideGridDefaults.PxPerMin,
+    isOverDay: Boolean = true,
 ) {
     val formatTime = rememberSystemTimeFormatter()
     val chipFill = tv.own.owntv.ui.theme.liveAccent
@@ -258,7 +259,7 @@ internal fun GuideRuler(
         var t = first + rulerFirstSlot(scroll, pxPerMs, first - windowStart, slotMs) * slotMs
         while (t < windowEnd && xOf(t) <= size.width) {
             // The chip sits 4 higher than the labels (top 518 against 522).
-            val isClear = kotlin.math.abs(t - now) > 12 * 60_000L
+            val isClear = kotlin.math.abs(t - now) > 12 * 60_000L && (isOverDay || xOf(t) >= 0f)
             if (isClear) drawText(hours.whole(formatTime(t)), color, Offset(xOf(t), 4.mpx.toPx()))
             t += slotMs
         }
@@ -268,7 +269,7 @@ internal fun GuideRuler(
             val side = 9.mpx.toPx()
             val foot = 3.mpx.toPx()
             val room = Size(chip.size.width + 2 * side, chip.size.height + 2 * foot)
-            if (from + room.width >= 0f && from <= size.width) {
+            if (from + (if (isOverDay) room.width else 0f) >= 0f && from <= size.width) {
                 drawRoundRect(chipFill, Offset(from, 0f), room, CornerRadius(4.mpx.toPx()))
                 drawText(chip, chipText, Offset(from + side, foot))
             }

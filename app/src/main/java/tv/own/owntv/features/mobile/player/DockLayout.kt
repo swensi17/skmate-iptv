@@ -20,6 +20,8 @@ import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
+import tv.own.owntv.features.live.ChannelsLook
+import tv.own.owntv.features.mobile.live.ListPrefs
 
 /** Where a wide window keeps a place for the channel beside its list: nowhere, at the end side or on top. */
 internal enum class Dock { NONE, BESIDE, ABOVE }
@@ -51,7 +53,7 @@ private const val LOWEST_BESIDE = 0.4f
 /** The channel's title, the days and two programmes under the picture. */
 private const val UNDER_DP = 210f
 
-internal fun dockPlan(dock: Dock, width: Float, height: Float, fontScale: Float): DockPlan {
+internal fun dockPlan(dock: Dock, width: Float, height: Float, fontScale: Float, hasGuide: Boolean = true): DockPlan {
     val type = fontScale.coerceIn(1f, WIDEST_TYPE)
     return when (dock) {
         Dock.NONE -> DockPlan(0f, width, columns = false, guide = false)
@@ -62,7 +64,7 @@ internal fun dockPlan(dock: Dock, width: Float, height: Float, fontScale: Float)
             DockPlan(minOf(side, high * RATIO), width - side, columns, guide = true)
         }
         Dock.ABOVE -> {
-            val guide = width >= GUIDE_BESIDE_DP * type
+            val guide = hasGuide && width >= GUIDE_BESIDE_DP * type
             DockPlan(minOf(width, height * HIGHEST_SHARE * RATIO), if (guide) width * LIST_SHARE else width, columns = false, guide = guide)
         }
     }
@@ -70,18 +72,21 @@ internal fun dockPlan(dock: Dock, width: Float, height: Float, fontScale: Float)
 
 /**
  * A section with the channel beside its list. The list is one and the same in every arrangement, so turning the
- * tablet or resizing the window keeps its place. [columns] is what a section without a dock was told.
+ * tablet or resizing the window keeps its place. [columns] is what a section without a dock was told. Under the picture
+ * the list has the whole width until a channel [plays], and the grid always: it shows the programme itself.
  */
 @Composable
 internal fun DockLayout(
     dock: Dock,
     columns: Boolean,
+    plays: Boolean,
     picture: @Composable () -> Unit,
     title: @Composable () -> Unit,
     guide: @Composable () -> Unit,
     list: @Composable (columns: Boolean) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
-    val plan = dockPlan(dock, maxWidth.value, maxHeight.value, LocalDensity.current.fontScale)
+    val hasGuide = plays && ListPrefs.look != ChannelsLook.GRID
+    val plan = dockPlan(dock, maxWidth.value, maxHeight.value, LocalDensity.current.fontScale, hasGuide)
     val docks = dock != Dock.NONE
     Layout(
         contents = listOf(

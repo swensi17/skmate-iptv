@@ -49,6 +49,12 @@ class DockTest {
         }
     }
 
+    @Test fun `with no programme to show the channels have the whole width under the picture`() {
+        val plan = dockPlan(Dock.ABOVE, 800f, 1280f, 1f, hasGuide = false)
+        assertEquals(800f, plan.list, 0f)
+        assertFalse(plan.guide)
+    }
+
     @Test fun `a low window leaves the guide room under the picture`() {
         listOf(872f to 430f, 760f to 470f, 600f to 480f).forEach { (w, h) ->
             val high = dockPlan(Dock.BESIDE, w, h, 1f).picture * 9f / 16f
