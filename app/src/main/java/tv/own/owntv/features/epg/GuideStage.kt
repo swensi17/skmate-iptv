@@ -266,7 +266,8 @@ internal fun GuideRuler(
             val hour = hours.whole(formatTime(t))
             val x = xOf(t)
             // An hour the chip would cover is left out: in large type, or with the hours close together, that is more.
-            val isUnder = kotlin.math.abs(t - now) <= 12 * 60_000L || (x < from + room.width && x + hour.size.width > from)
+            val isNear = kotlin.math.abs(t - now) <= 12 * 60_000L
+            val isUnder = isNear || (x < from + room.width && x + hour.size.width > from)
             // The chip sits 4 higher than the labels (top 518 against 522).
             if (!isUnder && (isOverDay || x >= 0f)) drawText(hour, color, Offset(x, 4.mpx.toPx()))
             t += slotMs
