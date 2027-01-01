@@ -23,11 +23,11 @@ import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.update.ReleaseNotes
 import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
-import tv.own.owntv.core.update.ReleaseNotes
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.kit.MobileText

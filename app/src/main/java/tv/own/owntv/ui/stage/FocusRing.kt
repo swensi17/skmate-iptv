@@ -24,7 +24,7 @@ import tv.own.owntv.ui.theme.stageAccent
  * The frame round the focused item, over the content of an element that draws its focus itself; [StageSurface] has it
  * already. The viewer's own from Appearance, or else a thin one in [focusOutline]: the grey bar alone is next to
  * nothing on a light page. [usual] is the width of an element that has a frame of its own, [plain] the colour where
- * the viewer chose none. [lifted]: a soft shadow under it as well, which the light look goes without.
+ * the viewer chose none. [lift]: a soft shadow under it as well, which the light look goes without.
  *
  * Not read-only: the compiler remembers the drawing below, and without a group of its own that took the place of what
  * the caller remembers.
@@ -35,14 +35,14 @@ fun Modifier.chosenFocusRing(
     radius: Dp = FocusCorner,
     plain: Color? = null,
     usual: Dp? = null,
-    lifted: Boolean = false,
+    lift: Boolean = false,
 ): Modifier {
     val frame = LocalFocusFrame.current
     val palette = LocalStagePalette.current
     val accent = stageAccent.accent
     val width = frame?.width ?: usual ?: OUTLINE_WIDTH.mpx
     val color = frame?.color ?: plain ?: if (frame == null) focusOutline(accent, palette) else usualFrame(accent)
-    val shadow = lifted && !DevicePerf.lite
+    val shadow = lift && !DevicePerf.lite
     // There without focus too: a part that comes and goes between the others made the element lose the focus it had
     // just been given, and the cursor went to and fro.
     return drawWithContent {

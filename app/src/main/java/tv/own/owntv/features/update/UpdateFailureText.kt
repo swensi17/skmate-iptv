@@ -25,7 +25,8 @@ internal fun updateFailureText(failure: UpdateManager.Failure): String = when (f
     UpdateManager.Failure.DamagedDownload -> stringResource(R.string.update_damaged_download)
     UpdateManager.Failure.Conflict -> stringResource(R.string.update_conflict)
     // The installer's own wording names the real cause when it gives one; fall back when it doesn't.
-    is UpdateManager.Failure.InstallRejected -> failure.message
-        ?.let { stringResource(R.string.update_install_rejected, it) }
-        ?: stringResource(R.string.update_install_failed)
+    is UpdateManager.Failure.InstallRejected ->
+        failure.message
+            ?.let { stringResource(R.string.update_install_rejected, it) }
+            ?: stringResource(R.string.update_install_failed)
 }

@@ -81,7 +81,8 @@ import tv.own.owntv.ui.theme.stageText
  *  FX, FILLED, PRIMARY   rows, menu items, pills and buttons: the grey bar.
  *  POSTER                posters: a 4 px frame, 3 px off the picture.
  *
- * The bar has a thin frame ([focusOutline]), a button a soft shadow as well. Nothing glows or grows.
+ * The bar has a thin frame ([focusOutline]), a button a soft shadow as well.
+ * Nothing glows or grows.
  */
 /**
  * OUTLINE: a ring only, no fill and no lift (the navigation rail's icons). NONE: nothing; the host
@@ -140,6 +141,7 @@ private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAcce
                 if (palette.isLight) LightFocusFill else SheetFocusFill,
                 cornerRadius = CornerRadius(FocusCorner.toPx()),
             )
+            // The frame tells it apart where the page is as light as the bar.
             drawInnerRing(focusOutline(a.accent, palette), 3 * px, FocusCorner.toPx())
         }
     }
@@ -215,9 +217,7 @@ fun StageSurface(
                     else -> idle
                 },
             )
-            .chosenFocusRing(
-                inkFocus || whiteFocus || sheetFocus, lifted = whiteFocus || focusStyle == StageFocus.PRIMARY,
-            )
+            .chosenFocusRing(inkFocus || whiteFocus || sheetFocus, lift = whiteFocus || focusStyle == StageFocus.PRIMARY)
             .then(if (focusStyle == StageFocus.POSTER) Modifier.cardTouch(interaction, radius) else Modifier),
         contentAlignment = contentAlignment,
     ) {
