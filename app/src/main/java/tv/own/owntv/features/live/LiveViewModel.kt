@@ -1325,13 +1325,13 @@ class LiveViewModel(
     val liveView: StateFlow<SettingsRepository.LiveView> = settings.liveView
         .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.LiveView.LIST)
 
-    /** Back from the grid to the channels as they were. */
     /** The viewer went between the grid and the channels, and the mark under the remote went with the screen. */
     private var isLookNew = false
 
     /** Whether the screen now shown has to take the remote; said once. */
     fun takesRemote(): Boolean = isLookNew.also { isLookNew = false }
 
+    /** Back from the grid to the channels as they were. */
     fun leaveGrid() {
         isLookNew = true
         viewModelScope.launch { settings.setLiveView(SettingsRepository.LiveView.LIST) }
