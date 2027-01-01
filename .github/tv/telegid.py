@@ -43,10 +43,11 @@ def remote_():
     chk('Сетка' in focused(),'the remote reaches the grid mark',focused()); key(23,wait=5); snap('remote-grid'); say('after',focused()); key(20,20,wait=.7); snap('remote-grid-down')
     chk(grid_(),'the remote is in the grid'); key(4,wait=4); snap('remote-back'); chk(rows_(),'Back gives the rows')
     for w in ('Плитки','Колонки','Список','Сетка'):
-        key(*[19]*(4 if w!='Плитки' else 3),wait=.7)
-        for i in range(10):
-            if re.search(w,focused()): break
-            key(22 if i<6 else 21,wait=.7)
+        key(*[19]*7,wait=.5)
+        for i in range(16):
+            if re.match(w,focused()): break
+            key(22 if i<8 else 21,wait=.7)
+        chk(bool(re.match(w,focused())),f'the remote reaches {w}',focused())
         say('to',w,focused()); key(23,wait=5); snap(f'remote-{w}'); key(20,20,wait=.8); snap(f'remote-{w}-down'); chk(grid_() if w=='Сетка' else rows_(),f'the remote goes on after {w}',focused())
     crash('remote')
 def rail_(): return bool(re.search('sk|Меню|Главная',focused())) or not focused().strip()

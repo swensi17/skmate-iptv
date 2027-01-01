@@ -33,8 +33,8 @@ def play():
     if e is not None: tap(e)
     sh('input text Kuhnya'); time.sleep(6); snap('search')
     s=nodes(); m=[b for t,b,c in s if t.startswith('Kuhnya') and b[1]>400]; say('found',m); m and touch(((m[-1][0]+m[-1][2])//2,(m[-1][1]+m[-1][3])//2)); time.sleep(6); snap('show')
-    p=spot('^(Смотреть|Воспроизвести|Продолжить)',10,3); p and touch(p); time.sleep(7); snap('plays')
-def again(w,h,d,f): sh('input keyevent 4'); size(w,h,d,f); play(); to(.05)  # another type makes the screen anew and puts the player away
+    p=spot('^Смотреть с начала',10,2) or spot('^(Смотреть|Воспроизвести|Продолжить)',10,3); p and touch(p); time.sleep(7); snap('plays')
+def again(w,h,d,f): sh('input keyevent 4'); size(w,h,d,f); play()  # another type makes the screen anew and puts the player away
 def toggle(): s=raise_(); p=at(s,'^(Пауза|Воспроизвести|Воспроизведение|Приостановить)'); p and touch(p); time.sleep(1); return p
 def to(share):
     # The time line by its place: left of the whole-screen button.
@@ -43,12 +43,12 @@ def to(share):
 def turn(word):
     s=raise_(); p=at(s,'^Поворот экрана$'); chk(p is not None,'the turn button is there',word); p and touch(p); time.sleep(2); snap('turn-'+word); q=spot('^'+word,10,3); q and touch(q); time.sleep(5); w=wide(); snap('turned-'+word); return w
 if __name__=='__main__':
-    still(False); setup(V); part(play)
+    still(False); setup(V); put('phone_player','<int name="hide_secs@1" value="20" />'); part(play)
     def skips():
         for w,h,d,f in ((720,1280,320,1),(720,1280,320,1.3),(1080,2400,420,1),(1080,2400,420,2),(1600,2560,320,1)):
-            again(w,h,d,f); raise_(); look(f'skip-{w}x{h}-{f}-up'); time.sleep(7); look(f'skip-{w}x{h}-{f}-down')
+            again(w,h,d,f); raise_(); look(f'skip-{w}x{h}-{f}-up'); time.sleep(24); look(f'skip-{w}x{h}-{f}-down')
     def turns():
-        again(1080,2400,420,1); chk(turn('Горизонтально'),'sideways by choice'); raise_(); look('skip-wide-up'); time.sleep(7); look('skip-wide-down')
+        again(1080,2400,420,1); chk(turn('Горизонтально'),'sideways by choice'); raise_(); look('skip-wide-up'); time.sleep(24); look('skip-wide-down')
         again(1080,2400,420,2); raise_(); look('skip-wide-big-up')
         again(720,1280,320,1); raise_(); look('skip-wide-640-up'); again(1080,2400,420,1)
         say('file',sh(f'cat /data/data/{P}/shared_prefs/phone_player.xml')); play(); chk(wide(),'sideways is kept after a restart')
