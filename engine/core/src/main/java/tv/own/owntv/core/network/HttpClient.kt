@@ -9,7 +9,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import okhttp3.ConnectionPool
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -22,7 +21,6 @@ import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketException
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 import tv.own.owntv.core.live.workDispatcher
 
 /**
@@ -36,9 +34,7 @@ class HttpClient(private val client: OkHttpClient) {
     class HttpStatusException(val code: Int, message: String, val retryAfterMs: Long? = null) : IOException(message)
 
     /** The same client with a connection of its own for every request, closed after it. */
-    private val unpooled by lazy {
-        client.newBuilder().connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS)).build()
-    }
+    private val unpooled by lazy { client.withFreshConnections() }
 
     /** Servers that closed a connection they had not said they would: nothing is kept open to them. */
     private val silentClosers: MutableSet<String> = ConcurrentHashMap.newKeySet()

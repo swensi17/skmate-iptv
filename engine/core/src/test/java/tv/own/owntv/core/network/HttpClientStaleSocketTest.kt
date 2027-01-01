@@ -2,6 +2,7 @@ package tv.own.owntv.core.network
 
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -26,7 +27,8 @@ class HttpClientStaleSocketTest {
     private val connections = AtomicInteger()
     private val firstClosed = CountDownLatch(1)
     private val url = "http://127.0.0.1:${server.localPort}/playlist.m3u"
-    private val client = HttpClient(OkHttpClient.Builder().retryOnConnectionFailure(false).build())
+    private val plain = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
+    private val client = HttpClient(plain)
 
     init {
         Thread {
@@ -74,6 +76,17 @@ class HttpClientStaleSocketTest {
         } catch (_: IOException) {
             assertEquals("no new connection was tried", 1, connections.get())
         }
+    }
+
+    @Test
+    fun `a client with fresh connections never meets the closed socket`() {
+        val fresh = plain.withFreshConnections()
+        repeat(2) {
+            fresh.newCall(Request.Builder().url(url).build()).execute().use { answer ->
+                assertEquals("#EXTM3U", answer.body.string())
+            }
+        }
+        assertEquals(2, connections.get())
     }
 
     @Test

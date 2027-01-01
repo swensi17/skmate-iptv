@@ -12,6 +12,7 @@ import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.download.EarlierDownloads
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.network.HttpClient
+import tv.own.owntv.core.network.withFreshConnections
 import tv.own.owntv.core.parser.M3uParser
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
@@ -431,9 +432,9 @@ val dataModule = module {
     // editing, switching and deleting a profile, shared by both apps' profile gates.
     single { tv.own.owntv.core.profile.ProfileAvatarStore(androidContext()) }
     single { tv.own.owntv.core.profile.ProfileManager(get(), get(), get(), get(), get(), get()) }
-    // context, okHttpClient — in-app updates from GitHub Releases
-    single { UpdateManager(androidContext(), get(), get()) }
-    single { tv.own.owntv.core.update.ReleaseArchive(androidContext(), get()) }
+    // context, okHttpClient — in-app updates from GitHub Releases, which hangs up on connections kept open
+    single { UpdateManager(androidContext(), get<OkHttpClient>().withFreshConnections(), get()) }
+    single { tv.own.owntv.core.update.ReleaseArchive(androidContext(), get<OkHttpClient>().withFreshConnections()) }
     single { CatalogSyncScheduler(androidContext()) }
     single { EpgSyncScheduler(androidContext()) }
     // settings, sourceRepository, profileDao, catalogSyncScheduler, epgSyncScheduler, epgSourceStore,
