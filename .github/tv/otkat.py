@@ -21,7 +21,9 @@ def begin(): sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {launc
 def settings():
     # "All settings" stands at the foot of the menu.
     for i in range(5,9):
-        begin(); to_rail(i); key(23,wait=6); t=words()
+        begin(); time.sleep(5)
+        if 'Доступна версия' in words(): key(4,wait=2)
+        to_rail(i); key(23,wait=6); t=words()
         if 'Плейлисты' in t and ('Приложение' in t or 'Плеер' in t): return True
         say('not settings',i,t[:160])
     return False
@@ -40,6 +42,8 @@ def app_page():
     key(23,wait=4); say('group',words()[:600]); return True
 def window():
     # Check for updates, up to three times: GitHub's API may be tired of the runner's address.
+    begin(); time.sleep(8)
+    if re.search('Доступна версия',words()): return True
     if not app_page(): pic('no-settings'); return False
     row('Проверить обновления'); key(23,wait=9); return True
 def theme(t): store('theme_mode',t)
@@ -47,7 +51,9 @@ def vid(v):
     enter(v)
     for t in ('LIGHT','DARK','VIOLET'):
         theme(t); window(); pic(f'{t}-okno'); key(21,wait=1.5); pic(f'{t}-okno-pozzhe'); key(21,wait=1.5); pic(f'{t}-okno-versii'); key(22,22,20,wait=1.2); pic(f'{t}-okno-nizhe'); key(20,20,20,20,wait=.8); pic(f'{t}-okno-konec')
-        begin(); key(21,21,wait=1.5); pic(f'{t}-menu'); key(20,wait=1); pic(f'{t}-menu-2')
+        begin(); time.sleep(8)
+        if 'Доступна версия' in words(): key(4,wait=2)
+        key(21,21,wait=1.5); pic(f'{t}-menu'); key(20,wait=1); pic(f'{t}-menu-2')
     theme('LIGHT'); window(); key(21,21,wait=1); key(23,wait=6); pic('LIGHT-versii'); count(); theme('DARK'); window(); key(21,21,wait=1); key(23,wait=6); pic('DARK-versii')
     store('theme_mode','LIGHT'); put('look','<string name="interface_look">LIGHT</string>'); window(); key(21,wait=1); pic('LIGHT-okno-legkiy')
 def count():
