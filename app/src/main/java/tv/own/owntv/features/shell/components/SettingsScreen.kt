@@ -423,7 +423,10 @@ fun SettingsScreen(
     var videoRowKey by rememberSaveable { mutableStateOf<String?>(null) }
     var deepReturnKey by rememberSaveable { mutableStateOf<String?>(null) }
     val deepRowFocus = remember { FocusRequester() }
-    LaunchedEffect(start) { if (start?.group != null) { videoRowKey = null; deepReturnKey = null; lastTab = null } }
+    LaunchedEffect(start) {
+        if (start?.group != null) { videoRowKey = null; deepReturnKey = null; lastTab = null }
+        if (start?.versions == true) { lastTab = SettingsTab.VERSIONS; tab = SettingsTab.VERSIONS }
+    }
     val isSearch = searchMode || searchQuery.isNotBlank() || start?.search == true
     MarksPlace(if (isSearch) SEARCH_LINE else lineOfGroup(selectedGroup))
     val jumpVideo: (String, Boolean) -> Unit = { key, fromQuick ->
@@ -2701,11 +2704,14 @@ private fun CatchupSourcesHost(
 }
 
 /** More's way into this screen: a root group to open at, or the search field. */
-data class SettingsStart(val group: Int?, val search: Boolean) {
+data class SettingsStart(val group: Int?, val search: Boolean, val versions: Boolean = false) {
     internal companion object {
         /** Watching & recording, the page the recordings are opened from. */
         fun watching() = SettingsStart(SettingsGroup.WATCHING.ordinal, search = false)
         fun sources() = SettingsStart(SettingsGroup.SOURCES.ordinal, search = false)
+
+        /** The page of the older versions; Back from it lands on its row. */
+        fun versions() = SettingsStart(SettingsGroup.APP.ordinal, search = false, versions = true)
     }
 }
 

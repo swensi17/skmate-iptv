@@ -3049,7 +3049,16 @@ fun OwnTVShell(
                 showStartupToast = false
                 updateManager.reset()
             }
-            UpdateDialog(onDismiss = dismissChangelog, checkOnOpen = false)
+            UpdateDialog(
+                onDismiss = dismissChangelog,
+                checkOnOpen = false,
+                onVersions = {
+                    dismissChangelog()
+                    settingsStart = tv.own.owntv.features.shell.components.SettingsStart.versions()
+                    contentFocusPending = true
+                    onSelectSection(MainSection.SETTINGS)
+                },
+            )
         } else if (showStartupToast && selectedSection != MainSection.SETTINGS && playerMode == PlayerMode.NONE) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
                 androidx.compose.foundation.layout.Column(

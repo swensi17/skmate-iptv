@@ -52,7 +52,7 @@ import tv.own.owntv.ui.theme.stageText
 fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false, onVersions: (() -> Unit)? = null) {
     val manager: UpdateManager = koinInject()
     val state by manager.state.collectAsStateWithLifecycle()
-    val focus = remember { FocusRequester() }
+    val focus = remember { WindowFocus() }
     val notesScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
 
@@ -60,11 +60,11 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false, onVersions
         if (checkOnOpen) manager.check()
     }
     LaunchedEffect(state) {
-        if (!state.isBusy()) runCatching { focus.requestFocus() }
+        if (!state.isBusy()) focus.settle()
     }
     val buttons: @Composable RowScope.() -> Unit = {
         if (state is UpdateManager.State.Available || state is UpdateManager.State.UpToDate) OtherVersions(onVersions)
-        UpdateButtons(state, manager, focus, onDismiss)
+        UpdateButtons(state, manager, focus.first, onDismiss)
     }
     StagePopup(
         onDismiss = onDismiss,
@@ -72,7 +72,7 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false, onVersions
         width = WINDOW_WIDTH.mpx,
         scroll = false,
         // Focus stays on the buttons, so Up and Down scroll the notes.
-        modifier = Modifier.onPreviewKeyEvent { e ->
+        modifier = focus.panel.onPreviewKeyEvent { e ->
             val way = when (e.key) {
                 Key.DirectionDown -> if (notesScroll.canScrollForward) 1 else 0
                 Key.DirectionUp -> if (notesScroll.canScrollBackward) -1 else 0

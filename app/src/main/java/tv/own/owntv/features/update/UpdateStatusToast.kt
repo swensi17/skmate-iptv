@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,7 +39,7 @@ import tv.own.owntv.ui.theme.stageAccent
 fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier: Modifier = Modifier) {
     val manager: UpdateManager = koinInject()
     val state by manager.state.collectAsStateWithLifecycle()
-    val focus = remember { FocusRequester() }
+    val focus = remember { WindowFocus() }
     val auto = UpdatePrefs.auto
     val offered by manager.offeredByItself.collectAsStateWithLifecycle()
     // Once a version: after that the installer opens on the viewer's press.
@@ -52,25 +51,26 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
             UpdateManager.State.UpToDate -> { manager.reset(); onDone() }
             // A failed look for an update stays quiet; only a failed download is worth a window.
             is UpdateManager.State.Failed ->
-                if (s.retryInfo == null) { manager.reset(); onDone() } else { delay(120); runCatching { focus.requestFocus() } }
-            is UpdateManager.State.Available -> if (auto) manager.download() else { delay(120); runCatching { focus.requestFocus() } }
+                if (s.retryInfo == null) { manager.reset(); onDone() } else { focus.settle() }
+            is UpdateManager.State.Available -> if (auto) manager.download() else { focus.settle() }
             is UpdateManager.State.Ready ->
                 // On its own only when the install may go ahead; asking for the permission is left to the Install
                 // press, never Settings opening in the middle of a programme.
                 if (byItself) {
                     while (!UpdatePrefs.mayInstallNow()) delay(WINDOW_CHECK_MS)
                     manager.installByItself(s.info)
-                } else { delay(120); runCatching { focus.requestFocus() } }
+                } else { focus.settle() }
             UpdateManager.State.Idle -> onDone()
             else -> Unit
         }
     }
 
-    val primary = Modifier.focusRequester(focus)
+    val primary = Modifier.focusRequester(focus.first)
     when (val s = state) {
         UpdateManager.State.Idle, UpdateManager.State.Checking, UpdateManager.State.UpToDate -> Unit
         is UpdateManager.State.Failed -> if (s.retryInfo != null) {
             UpdateWindow(
+            panel = focus.panel,
                 title = stringResource(R.string.update_title),
                 body = updateFailureText(s.failure),
                 onDismiss = { manager.reset(); onDone() },
@@ -80,6 +80,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
             }
         }
         is UpdateManager.State.Available -> UpdateWindow(
+            panel = focus.panel,
             title = stringResource(R.string.update_available),
             body = stringResource(R.string.update_available_version, s.info.version, manager.currentVersion),
             onDismiss = onDone, // Back = Later
@@ -89,6 +90,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
             StageButton(stringResource(R.string.update_now), onClick = { manager.download() }, height = 52.mpx, textSize = 18, tinted = true, modifier = primary)
         }
         is UpdateManager.State.Downloading -> UpdateWindow(
+            panel = focus.panel,
             title = stringResource(R.string.update_title),
             body = stringResource(R.string.update_background),
             progress = s.percent,
@@ -102,6 +104,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
         // Update pressed: the file goes to the system installer, its window comes next. No buttons, so a second
         // press has nothing to start again.
         is UpdateManager.State.Installing -> UpdateWindow(
+            panel = focus.panel,
             title = stringResource(R.string.update_title),
             body = stringResource(R.string.update_preparing, s.percent),
             progress = s.percent,
@@ -109,6 +112,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
         )
         // Automatic, and waiting for the night: nothing to ask, so nothing on the screen.
         is UpdateManager.State.Ready -> if (!byItself) UpdateWindow(
+            panel = focus.panel,
             title = stringResource(R.string.update_downloaded),
             body = stringResource(R.string.update_ready, s.info.version, manager.currentVersion),
             onDismiss = onDone,
@@ -125,6 +129,7 @@ private const val WINDOW_CHECK_MS = 60_000L
 /** One compact window for every state of the prompt: a title, a line of text, an optional progress bar, the buttons. */
 @Composable
 private fun UpdateWindow(
+    panel: Modifier,
     title: String,
     body: String,
     onDismiss: () -> Unit,
@@ -133,6 +138,7 @@ private fun UpdateWindow(
 ) {
     StagePopup(
         onDismiss = onDismiss,
+        modifier = panel,
         title = title,
         body = body,
         width = 760.mpx,
