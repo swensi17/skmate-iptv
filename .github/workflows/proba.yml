@@ -30,6 +30,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - working-directory: app
         env:
+          NAME: "${{ matrix.ref.name }}"
           VERSION_NAME: "${{ matrix.ref.version || '2.9.34' }}"
           VERSION_CODE: "${{ matrix.ref.code || '20934' }}"
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

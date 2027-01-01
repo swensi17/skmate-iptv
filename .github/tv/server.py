@@ -30,7 +30,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if 'MyBox' not in (self.headers.get('User-Agent') or ''): self.send_error(403); return
             p=self.path='/'+p[5:]
         if p.startswith('/dud/'): self.dud(int(p[5:].split('.')[0]),t); return
-        if p.startswith('/movie/'):
+        if p.startswith(('/movie/','/series/')):
             b=open('film.mp4','rb').read(); g=re.match(r'bytes=(\d+)-(\d*)',self.headers.get('Range') or ''); a=int(g[1]) if g else 0; z=int(g[2]) if g and g[2] else len(b)-1
             self.send_response(206 if g else 200); self.send_header('Content-Type','video/mp4'); self.send_header('Accept-Ranges','bytes'); self.send_header('Content-Length',str(z+1-a))
             if g: self.send_header('Content-Range',f'bytes {a}-{z}/{len(b)}')

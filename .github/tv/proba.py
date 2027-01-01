@@ -10,6 +10,10 @@ put('features/kino/KinoScreen.kt','    ClipsAhead(vm, view, vm.place.grid)\n',P%
 put('features/kino/KinoRows.kt','    LaunchedEffect(head) { place.begun(id, head) }\n',P%('ряд','place.strip(id)'),'private fun <T> kinoStrip(')
 put('features/movies/PickRows.kt','    val place = shelf.place\n',P%('подборка','place.strip(row.key)' if 'fun strip(' in open(R+'features/movies/PickRows.kt',encoding='utf8').read() else 'place.state(row.key)'),'private fun <T> pickLine(')
 for f in ('features/movies/MoviesScreen.kt','features/series/SeriesScreen.kt'): put(f,'CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {\n',P%('сетка','effectiveGridState'),'Spacer(Modifier.height(VodFit.GRID_GAP.mpx))')
+# tel...: every film has an intro and a recap of its own, so that the phone's keys can be seen without a service.
+if os.environ.get('NAME','').startswith('tel'):
+    f=R+'player/FilmSkips.kt'; t=open(f,encoding='utf8').read(); a='            if (name != null) skips.begin(store.skips(name))\n'; assert t.count(a)==1
+    open(f,'w',encoding='utf8').write(t.replace(a,'            if (name != null) store.skips(name)\n            skips.begin(SkipMarks(0.0, listOf(SkipPart(3.0, 200.0, SkipKind.INTRO, false), SkipPart(300.0, 500.0, SkipKind.RECAP, false))))\n')); print('marks')
 # The app's own check of texts: the words of the probe are declared for the log, in this checkout alone.
 import subprocess
 for f,t in (('features/kino/KinoRows.kt','ряд'),('features/kino/KinoScreen.kt','зал'),('features/kino/KinoScreen.kt','жанр'),('features/series/SeriesScreen.kt','сетка'),('features/movies/MoviesScreen.kt','сетка'),('features/movies/PickRows.kt','подборка'),('probe/ScrollProbe.kt','$name-${System.identityHashCode(list)}|$it'),('probe/ScrollProbe.kt','ScrollProbe')):
