@@ -1326,11 +1326,19 @@ class LiveViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.LiveView.LIST)
 
     /** Back from the grid to the channels as they were. */
+    /** The viewer went between the grid and the channels, and the mark under the remote went with the screen. */
+    private var isLookNew = false
+
+    /** Whether the screen now shown has to take the remote; said once. */
+    fun takesRemote(): Boolean = isLookNew.also { isLookNew = false }
+
     fun leaveGrid() {
+        isLookNew = true
         viewModelScope.launch { settings.setLiveView(SettingsRepository.LiveView.LIST) }
     }
 
     internal fun lookAt(look: ChannelsLook) {
+        isLookNew = (look == ChannelsLook.GRID) != (liveView.value == SettingsRepository.LiveView.GUIDE)
         viewModelScope.launch { settings.lookAtChannels(look) }
     }
 

@@ -1662,9 +1662,9 @@ fun OwnTVShell(
                     .then(Modifier.stagePage(shellBase, darkTvBox, tv.own.owntv.ui.theme.stageAccent.accent))
                     .sduiZone("content"),
             ) {
-                // Live TV's view (List / Guide), and how a guide — the TV Guide or Live TV's Guide view —
-                // starts a channel or an archive programme: through LiveViewModel, the one live path.
+                // Live TV's view, and how either guide starts a channel or an archive: by LiveViewModel alone.
                 val liveView by liveVm.liveView.collectAsStateWithLifecycle()
+                LaunchedEffect(liveView) { if (liveVm.takesRemote()) restoreFocus = true }
                 // An external player that could not take the channel (none installed, or it closed at once):
                 // the channel plays in the built-in player instead of leaving a dead screen.
                 LaunchedEffect(liveVm) {

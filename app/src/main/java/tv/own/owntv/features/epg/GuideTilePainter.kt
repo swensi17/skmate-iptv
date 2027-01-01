@@ -41,17 +41,17 @@ internal class GuideTilePainter(
         clipRect(left = 0f, top = 0f, right = end, bottom = size.height) {
             // The cursor on a stretch with nothing on (a feed that stops): that gap is the lit tile.
             val gap = if (cursor == NO_CURSOR) null else cells.gapAt(cursor, hours.windowStart, hours.windowEnd)
-            val isGap = gap != null && litGap(gap)
+            val isGap = gap != null && litGap(gap, end)
             var cell = cells.firstEndingAfter(hours.time(0f))
             var reached = if (cell > 0) cells.stop(cell - 1) else hours.windowStart
             while (cell < cells.size && hours.x(cells.start(cell)) < size.width) {
-                nothing(reached, cells.start(cell), gap.takeIf { isGap })
+                nothing(reached, cells.start(cell), end, gap.takeIf { isGap })
                 tile(cells, cell, channel, cursor)
                 reached = cells.stop(cell)
                 cell++
             }
             val until = if (cell < cells.size) cells.start(cell) else hours.windowEnd
-            nothing(reached, until, gap.takeIf { isGap })
+            nothing(reached, until, end, gap.takeIf { isGap })
         }
     }
 
@@ -59,11 +59,11 @@ internal class GuideTilePainter(
      * Nothing is on from [since] to [until]: said on what is seen of it, rather than a row that looks broken. [lit] is
      * the stretch under the cursor, drawn already.
      */
-    private fun DrawScope.nothing(since: Long, until: Long, lit: LongRange?) {
+    private fun DrawScope.nothing(since: Long, until: Long, end: Float, lit: LongRange?) {
         if (lit != null && since < lit.last && until > lit.first) return
         val half = TILE_GAP.mpx.toPx() / 2f
         val from = tileFrom(hours.x(since) + half)
-        val to = (hours.x(until) - half).coerceAtMost(size.width)
+        val to = (hours.x(until) - half).coerceAtMost(end)
         // A few minutes between two programmes are no news.
         if (to - from <= LEAST_GAP.mpx.toPx()) return
         drawRoundRect(
@@ -75,10 +75,10 @@ internal class GuideTilePainter(
         drawText(label, colors.dim, Offset(from + pad, (size.height - label.size.height) / 2f))
     }
 
-    private fun DrawScope.litGap(gap: LongRange): Boolean {
+    private fun DrawScope.litGap(gap: LongRange, end: Float): Boolean {
         val half = TILE_GAP.mpx.toPx() / 2f
         val from = (hours.x(gap.first) + half).coerceAtLeast(0f)
-        val to = (hours.x(gap.last) - half).coerceAtMost(size.width)
+        val to = (hours.x(gap.last) - half).coerceAtMost(end)
         if (to <= from) return false
         lit(from, to)
         val label = look.texts.none.whole(look.none)
