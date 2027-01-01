@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Laufende Sendung</string>
     <string name="tel_search_start">Sender, Sendung oder Film eingeben</string>
     <string name="tel_search_busy">Suche läuft…</string>
+    <string name="tel_turn">Bildschirmdrehung</string>
+    <string name="tel_turn_upright">Hochformat</string>
+    <string name="tel_turn_sideways">Querformat</string>
 </resources>

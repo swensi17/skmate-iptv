@@ -10,4 +10,7 @@
     <string name="tel_row_programme">放送中の番組</string>
     <string name="tel_search_start">チャンネル、番組、映画を入力</string>
     <string name="tel_search_busy">検索中…</string>
+    <string name="tel_turn">画面の回転</string>
+    <string name="tel_turn_upright">縦向き</string>
+    <string name="tel_turn_sideways">横向き</string>
 </resources>

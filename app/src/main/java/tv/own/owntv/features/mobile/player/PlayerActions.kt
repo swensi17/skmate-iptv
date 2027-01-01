@@ -3,8 +3,8 @@
 package tv.own.owntv.features.mobile.player
 
 import android.content.Context
-import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateMapOf
+import tv.own.owntv.core.backup.ProfilePrefs
 import tv.own.owntv.features.mobile.player.PlayerAction.BACK
 import tv.own.owntv.features.mobile.player.PlayerAction.BRIGHTNESS
 import tv.own.owntv.features.mobile.player.PlayerAction.CHANNELS
@@ -41,36 +41,31 @@ internal enum class PlayerGesture(val usual: PlayerAction, val options: List<Pla
     UP_DOWN_RIGHT(VOLUME, UpDown),
 }
 
-/** What the viewer told each touch to do; only what differs from the usual is kept. */
+/** What the viewer told each touch to do; each profile has its own. */
 internal object GesturePrefs {
     private const val FILE = "phone_gestures"
     private val chosen = mutableStateMapOf<PlayerGesture, PlayerAction>()
-    private var prefs: SharedPreferences? = null
+    private var prefs: ProfilePrefs? = null
     val changed: Boolean get() = chosen.isNotEmpty()
 
-    fun init(context: Context) {
-        if (prefs != null) return
-        val file = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
+    /** Reads what [profile] chose. */
+    fun use(context: Context, profile: Long) {
+        val file = ProfilePrefs(context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE), profile)
+        prefs = file
+        chosen.clear()
         PlayerGesture.entries.forEach { gesture ->
-            val stored = gesture.options.firstOrNull { it.name == file.getString(gesture.name, null) }
-            if (stored != null) chosen[gesture] = stored
+            val stored = gesture.options.firstOrNull { it.name == file.string(gesture.name) }
+            if (stored != null && stored != gesture.usual) chosen[gesture] = stored
         }
     }
 
     fun of(gesture: PlayerGesture): PlayerAction = chosen[gesture] ?: gesture.usual
 
     fun set(gesture: PlayerGesture, action: PlayerAction) {
-        if (action == gesture.usual) {
-            chosen.remove(gesture)
-            prefs?.edit()?.remove(gesture.name)?.apply()
-        } else {
-            chosen[gesture] = action
-            prefs?.edit()?.putString(gesture.name, action.name)?.apply()
-        }
+        if (action == gesture.usual) chosen.remove(gesture) else chosen[gesture] = action
+        // The usual is kept too: it may differ from what the phone had for everyone.
+        prefs?.put(gesture.name, action.name)
     }
 
-    fun reset() {
-        chosen.clear()
-        prefs?.edit()?.clear()?.apply()
-    }
+    fun reset() = PlayerGesture.entries.forEach { set(it, it.usual) }
 }

@@ -69,17 +69,24 @@ internal fun rememberScreenControl(): ScreenControl {
 }
 
 /**
- * The full screen: no system bars and, on a phone, held sideways ([turn]) even while its rotation is locked.
+ * How the screen is held for an open player. [turns]: the whole screen was asked for on a phone, which then lies on its
+ * side even while its rotation is locked. Another [way] of the viewer's own is held as long as [obeys].
+ */
+internal fun orientationOf(way: ScreenTurn, turns: Boolean, obeys: Boolean): Int = when {
+    obeys && way == ScreenTurn.UPRIGHT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    (obeys && way == ScreenTurn.SIDEWAYS) || turns -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+}
+
+/**
+ * The full screen: no system bars, and the screen held by [orientation], see [orientationOf].
  * Everything goes back as it was when the picture leaves full screen.
  */
 @Composable
-internal fun FullScreenEffect(full: Boolean, turn: Boolean, screen: ScreenControl) {
+internal fun FullScreenEffect(full: Boolean, orientation: Int, screen: ScreenControl) {
     val view = LocalView.current
     val activity = MainActivity.from(LocalContext.current)
-    LaunchedEffect(turn) {
-        activity?.requestedOrientation =
-            if (turn) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-    }
+    LaunchedEffect(orientation) { activity?.requestedOrientation = orientation }
     val bars = remember(activity, view) { activity?.window?.let { WindowCompat.getInsetsController(it, view) } }
     // A sheet over the picture brings the bars out on older Android: they go again once it is closed.
     val focused = LocalWindowInfo.current.isWindowFocused

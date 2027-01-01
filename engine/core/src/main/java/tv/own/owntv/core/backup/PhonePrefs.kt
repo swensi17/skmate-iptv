@@ -13,15 +13,23 @@ import org.json.JSONObject
 class PhonePrefs(private val context: Context) {
     private fun file(name: String): SharedPreferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
-    fun export(): JSONObject = JSONObject().apply {
-        FILES.forEach { name -> file(name).all.takeIf { it.isNotEmpty() }?.let { put(name, encodePrefs(it)) } }
+    /** What is everyone's and what belongs to [profiles]. */
+    fun export(profiles: Set<Long>): JSONObject = JSONObject().apply {
+        FILES.forEach { name ->
+            val kept = file(name).all.filterKeys { key -> ProfilePrefs.profileOf(key).let { it == null || it in profiles } }
+            if (kept.isNotEmpty()) put(name, encodePrefs(kept))
+        }
     }
 
-    /** Puts back only the files named here, whatever [from] holds; what it says nothing about stays. */
-    fun import(from: JSONObject) = FILES.forEach { name ->
-        val stored = from.optJSONObject(name) ?: return@forEach
+    /**
+     * Puts back only the files named here, whatever [from] holds; what it says nothing about stays. [profiles]: who
+     * each profile of the file is on this device.
+     */
+    fun import(from: JSONObject, profiles: Map<Long, Long>) = FILES.forEach { name ->
+        val stored = decodePrefs(from.optJSONObject(name) ?: return@forEach)
         val edit = file(name).edit()
-        decodePrefs(stored).forEach { (key, value) ->
+        ownedBefore(stored, file(name).all.keys).forEach(edit::remove)
+        withProfiles(stored, profiles).forEach { (key, value) ->
             when (value) {
                 is Boolean -> edit.putBoolean(key, value)
                 is Int -> edit.putInt(key, value)
@@ -38,6 +46,23 @@ class PhonePrefs(private val context: Context) {
         val FILES = listOf("phone_gestures", "tablet_view", "phone_tags", "phone_bar", "phone_touch", "phone_recordings", "phone_lists", "phone_player")
     }
 }
+
+/** The keys of [stored] for the profiles of this device; what belongs to somebody who is not here is left out. */
+internal fun withProfiles(stored: Map<String, Any>, profiles: Map<Long, Long>): Map<String, Any> = buildMap {
+    stored.forEach { (key, value) ->
+        val from = ProfilePrefs.profileOf(key)
+        val to = profiles[from]
+        if (from == null) put(key, value) else if (to != null) put(ProfilePrefs.keyOf(ProfilePrefs.nameOf(key), to), value)
+    }
+}
+
+/** A copy made before the profiles had their own speaks for all of them: what they chose since gives way to it. */
+internal fun ownedBefore(stored: Map<String, Any>, here: Set<String>): List<String> =
+    if (stored.keys.any { ProfilePrefs.profileOf(it) != null }) {
+        emptyList()
+    } else {
+        here.filter { ProfilePrefs.profileOf(it) != null && ProfilePrefs.nameOf(it) in stored }
+    }
 
 /** Each value goes with its type: read back as another one it would throw at the page that asks for it. */
 internal fun encodePrefs(values: Map<String, *>): JSONObject = JSONObject().apply {

@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Pågående program</string>
     <string name="tel_search_start">Skriv kanal, program eller film</string>
     <string name="tel_search_busy">Söker…</string>
+    <string name="tel_turn">Skärmrotation</string>
+    <string name="tel_turn_upright">Stående</string>
+    <string name="tel_turn_sideways">Liggande</string>
 </resources>

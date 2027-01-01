@@ -10,4 +10,7 @@
     <string name="tel_row_programme">현재 프로그램</string>
     <string name="tel_search_start">채널, 프로그램 또는 영화 입력</string>
     <string name="tel_search_busy">검색 중…</string>
+    <string name="tel_turn">화면 회전</string>
+    <string name="tel_turn_upright">세로</string>
+    <string name="tel_turn_sideways">가로</string>
 </resources>

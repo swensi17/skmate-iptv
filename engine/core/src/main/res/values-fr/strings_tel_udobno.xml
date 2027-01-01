@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Programme en cours</string>
     <string name="tel_search_start">Saisissez une chaîne, un programme ou un film</string>
     <string name="tel_search_busy">Recherche…</string>
+    <string name="tel_turn">Rotation de l\'écran</string>
+    <string name="tel_turn_upright">Portrait</string>
+    <string name="tel_turn_sideways">Paysage</string>
 </resources>

@@ -379,7 +379,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, v
             )
         }
         is MobileRoute.Groups -> MobileGroups(route.playlist, route.name, route.section, nav::back)
-        MobileRoute.Gestures -> MobileGestures(nav::back)
+        MobileRoute.Gestures -> MobileGestures(settings, nav::back)
         MobileRoute.Tags -> MobileTags(nav)
         MobileRoute.Guides -> MobileGuides(nav::back)
         MobileRoute.Recordings -> MobileRecordings(playback, nav::back)

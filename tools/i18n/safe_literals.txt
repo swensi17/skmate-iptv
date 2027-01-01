@@ -781,6 +781,7 @@
 1	preference-key	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenPrefs.kt	drag_speed
 1	preference-key	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenPrefs.kt	hide_secs
 1	preference-key	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenPrefs.kt	own_brightness
+1	preference-key	app/src/main/java/tv/own/owntv/features/mobile/player/ScreenPrefs.kt	turn
 1	technical	app/src/main/java/tv/own/owntv/features/mobile/player/SiteControls.kt	${speed}x
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/SiteControls.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/player/SiteControls.kt	MaxLineLength

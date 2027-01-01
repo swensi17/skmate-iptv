@@ -10,4 +10,7 @@
     <string name="tel_row_programme">এখনকার অনুষ্ঠান</string>
     <string name="tel_search_start">চ্যানেল, অনুষ্ঠান বা সিনেমা লিখুন</string>
     <string name="tel_search_busy">খোঁজা হচ্ছে…</string>
+    <string name="tel_turn">স্ক্রিন ঘোরানো</string>
+    <string name="tel_turn_upright">লম্বালম্বি</string>
+    <string name="tel_turn_sideways">আড়াআড়ি</string>
 </resources>

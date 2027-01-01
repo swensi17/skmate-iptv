@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -28,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +47,7 @@ import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.onMobileAccent
+import tv.own.owntv.player.LocalFilmSkips
 import tv.own.owntv.player.SiteEngine
 import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -69,14 +73,19 @@ internal fun SiteControls(engine: SiteEngine, onBack: () -> Unit) {
             isUp = false
         }
     }
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { isUp = !isUp }) {
+    val dp = LocalDensity.current
+    var high by remember { mutableStateOf(0.dp) }
+    var bar by remember { mutableStateOf(UsualBar) }
+    val place = KeyPlace(high, bar, isUp)
+    val isOffered = sheet == null && LocalFilmSkips.current?.offer != null
+    Box(Modifier.fillMaxSize().onSizeChanged { high = with(dp) { it.height.toDp() } }.clickable(remember { MutableInteractionSource() }, indication = null) { isUp = !isUp }) {
         PlayerCover(
             isUp, WindowInsets.safeDrawing,
             top = { TopButtons(engine, onBack, { sheet = PlayerSheet.MORE }, it) },
-            middle = { MiddleButtons(engine, touch, it) },
-            bottom = { ClipLine(engine, touch, it) },
+            middle = { MiddleButtons(engine, touch, if (isOffered) it.offset(y = -place.lift) else it) },
+            bottom = { ClipLine(engine, touch, it.onSizeChanged { size -> bar = with(dp) { size.height.toDp() } }) },
         )
-        PhoneSkip(isUp, canShow = sheet == null, Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
+        PhoneSkip(place, canShow = sheet == null, Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
     }
     val close = { sheet = null }
     when (sheet) {

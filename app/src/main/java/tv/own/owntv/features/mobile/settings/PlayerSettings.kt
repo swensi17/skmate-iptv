@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.mobile.settings
 
+import android.os.Build
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -12,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,6 +37,9 @@ import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSlider
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.player.ScreenPrefs
+import tv.own.owntv.features.mobile.player.ScreenTurn
+import tv.own.owntv.features.mobile.player.canTurn
+import tv.own.owntv.features.mobile.player.label
 import tv.own.owntv.features.mobile.player.rememberScreenControl
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.engineLabel
@@ -56,6 +61,7 @@ internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit, onSub
             OwnTVIcon.CLOCK, stringResource(R.string.tel_hide_buttons), ScreenPrefs.hideSecs, ScreenPrefs.HideChoices,
             { stringResource(R.string.settings_live_buffer_seconds, it) }, onPick = ScreenPrefs::hideAfter,
         )
+        TurnRow()
         LeavingRow()
         ChoiceRow(
             OwnTVIcon.SEEK_FORWARD, stringResource(R.string.settings_seek_step), vm.seekStepSec, SeekSteps.SEEK_CHOICES,
@@ -87,6 +93,17 @@ internal fun PlayerSettings(vm: SettingsViewModel, onGestures: () -> Unit, onSub
         EngineRows(vm)
         ExternalRows(vm)
     }
+}
+
+/** Left out where the system turns a large screen as it likes. */
+@Composable
+private fun TurnRow() {
+    val window = LocalConfiguration.current
+    if (!canTurn(window.screenWidthDp.toFloat(), window.screenHeightDp.toFloat(), Build.VERSION.SDK_INT)) return
+    PickRow(
+        OwnTVIcon.ROTATE, stringResource(R.string.tel_turn), ScreenPrefs.turn, ScreenTurn.entries,
+        { stringResource(it.label) }, onPick = ScreenPrefs::turnTo,
+    )
 }
 
 /** The full screen's own brightness. While its line is under a finger the phone shows what it would be. */

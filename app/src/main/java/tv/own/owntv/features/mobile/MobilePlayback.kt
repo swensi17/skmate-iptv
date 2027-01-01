@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -23,6 +24,7 @@ import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.subtitles.SubtitleController
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.live.ListPrefs
@@ -235,12 +237,17 @@ internal fun rememberMobilePlayback(shell: ShellViewModel): MobilePlayback {
     val subtitles = koinInject<SubtitleController>()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    GesturePrefs.init(context)
+    val settings = koinInject<SettingsRepository>()
+    LaunchedEffect(settings) {
+        settings.activeProfileId.distinctUntilChanged().collect { profile ->
+            GesturePrefs.use(context, profile)
+            ScreenPrefs.use(context, profile)
+        }
+    }
     DockPrefs.init(context)
     TagPrefs.init(context)
     BarPrefs.init(context)
     ListPrefs.init(context)
-    ScreenPrefs.init(context)
     return remember(player) { MobilePlayback(models, player, subtitles, scope) }
 }
 

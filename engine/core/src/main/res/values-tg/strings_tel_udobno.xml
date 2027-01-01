@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Барномаи ҷорӣ</string>
     <string name="tel_search_start">Канал, барнома ё филмро нависед</string>
     <string name="tel_search_busy">Меҷӯям…</string>
+    <string name="tel_turn">Гардиши экран</string>
+    <string name="tel_turn_upright">Амудӣ</string>
+    <string name="tel_turn_sideways">Уфуқӣ</string>
 </resources>

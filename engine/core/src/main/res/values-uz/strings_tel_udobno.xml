@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Hozirgi dastur</string>
     <string name="tel_search_start">Kanal, dastur yoki film yozing</string>
     <string name="tel_search_busy">Qidiryapman…</string>
+    <string name="tel_turn">Ekranni burish</string>
+    <string name="tel_turn_upright">Tik</string>
+    <string name="tel_turn_sideways">Yotiq</string>
 </resources>

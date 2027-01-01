@@ -192,7 +192,7 @@ class BackupManager(
                     val openSubtitlesKey = settings.currentOpenSubtitlesApiKey()
                     if (seal != null && openSubtitlesKey.isNotEmpty()) s.put("opensub_api_key_enc", seal(openSubtitlesKey))
                     put("settings", s)
-                    phonePrefs?.export()?.takeIf { it.length() > 0 }?.let { put("phonePrefs", it) }
+                    phonePrefs?.export(pids)?.takeIf { it.length() > 0 }?.let { put("phonePrefs", it) }
                     // Which device wrote this, so a restore can hold back the hardware settings when
                     // it lands somewhere else (see DeviceIdentity).
                     put("device", settings.deviceIdentity().toJson())
@@ -1174,7 +1174,7 @@ class BackupManager(
                 // per-channel engine pins — only come along when the user ticked them.
                 val fromHere = DeviceIdentity.sameDevice(DeviceIdentity.fromJson(root.optJSONObject("device")), settings.deviceIdentity())
                 val keepDeviceSettings = !fromHere && !deviceSettings
-                root.optJSONObject("phonePrefs")?.let { stored -> phonePrefs?.import(stored) }
+                root.optJSONObject("phonePrefs")?.let { stored -> phonePrefs?.import(stored, profileIdMap) }
                 root.optJSONObject("settings")?.let { s ->
                     // non-secret keys (incl. proxy host/port/user/enabled)
                     val importedSettings = settings.importSettings(s, keepDeviceSettings)

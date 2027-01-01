@@ -290,8 +290,8 @@ fun PlayerHud(
     // Re-arm when the queued next episode changes (i.e. after an advance to a new item).
     LaunchedEffect(nextUp, nav.hasNext) { autoNextDismissed = false }
     // Derived, so the root recomposes when the card appears or goes, not on every position tick.
-    val msToAdvance: () -> Long = { if (!isLive && duration > 0L) (duration - 8_000L) - position.value else Long.MAX_VALUE }
-    val nextCardDue by remember(isLive, duration) { derivedStateOf { msToAdvance() in 0L..30_000L } }
+    val msToAdvance: () -> Long = { if (isLive) Long.MAX_VALUE else NextOffer.msLeft(duration, position.value) }
+    val nextCardDue by remember(isLive, duration) { derivedStateOf { NextOffer.isDue(msToAdvance()) } }
     val showNextCard = !isLive && error == null && nav.hasNext && nextUp != null && !stopsAtItemEnd &&
         nextCardDue && !autoNextDismissed
 
@@ -1247,7 +1247,7 @@ fun PlayerHud(
         // Cancel. Shown independently of the main controls so it appears even after they auto-hide.
         if (showNextCard) {
             NextEpisodeCard(
-                seconds = { ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) },
+                seconds = { NextOffer.seconds(msToAdvance()) },
                 title = nextUp?.shownTitle().orEmpty(),
                 playFocus = nextFocus,
                 onPlayNow = { autoNextDismissed = true; player.next() },

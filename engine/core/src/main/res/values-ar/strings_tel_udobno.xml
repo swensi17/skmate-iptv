@@ -10,4 +10,7 @@
     <string name="tel_row_programme">البرنامج الحالي</string>
     <string name="tel_search_start">اكتب اسم قناة أو برنامج أو فيلم</string>
     <string name="tel_search_busy">جارٍ البحث…</string>
+    <string name="tel_turn">تدوير الشاشة</string>
+    <string name="tel_turn_upright">عمودي</string>
+    <string name="tel_turn_sideways">أفقي</string>
 </resources>

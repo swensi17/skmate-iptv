@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Қазіргі бағдарлама</string>
     <string name="tel_search_start">Арна, бағдарлама не фильм жазыңыз</string>
     <string name="tel_search_busy">Іздеп жатырмын…</string>
+    <string name="tel_turn">Экранды бұру</string>
+    <string name="tel_turn_upright">Тік</string>
+    <string name="tel_turn_sideways">Көлденең</string>
 </resources>

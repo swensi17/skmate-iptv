@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
+import tv.own.owntv.core.settings.SeekSteps
 import tv.own.owntv.features.mobile.kit.MobileCard
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileHaptics
@@ -25,12 +26,13 @@ import tv.own.owntv.features.mobile.player.GesturePrefs
 import tv.own.owntv.features.mobile.player.PlayerAction
 import tv.own.owntv.features.mobile.player.PlayerGesture
 import tv.own.owntv.features.mobile.player.ScreenPrefs
+import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
 /** What each touch on the picture does, every row with what it is told to do now. */
 @Composable
-internal fun MobileGestures(onBack: () -> Unit) {
+internal fun MobileGestures(vm: SettingsViewModel, onBack: () -> Unit) {
     MobileFullPage(stringResource(R.string.mobile_gestures), onBack) {
         MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             GestureCard(R.string.mobile_gesture_tap, PlayerGesture.TAP_LEFT, PlayerGesture.TAP_CENTER, PlayerGesture.TAP_RIGHT)
@@ -40,6 +42,10 @@ internal fun MobileGestures(onBack: () -> Unit) {
             GestureCard(R.string.mobile_gesture_updown, PlayerGesture.UP_DOWN_LEFT, PlayerGesture.UP_DOWN_CENTER, PlayerGesture.UP_DOWN_RIGHT)
             Note(R.string.mobile_gestures_full)
             MobileCard(modifier = Modifier.padding(top = 12.dp)) {
+                ChoiceRow(
+                    OwnTVIcon.SEEK_FORWARD, stringResource(R.string.settings_seek_step), vm.seekStepSec, SeekSteps.SEEK_CHOICES,
+                    { stringResource(R.string.settings_live_buffer_seconds, it) }, onPick = vm::setSeekStepSec,
+                )
                 PickRow(OwnTVIcon.MOTION, stringResource(R.string.tel_drag_speed), ScreenPrefs.dragSpeed, DragSpeed.entries, { stringResource(it.label()) }, onPick = ScreenPrefs::dragAt)
             }
             if (GesturePrefs.changed) {

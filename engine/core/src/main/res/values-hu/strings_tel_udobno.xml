@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Aktuális műsor</string>
     <string name="tel_search_start">Írjon be csatornát, műsort vagy filmet</string>
     <string name="tel_search_busy">Keresés…</string>
+    <string name="tel_turn">Képernyő forgatása</string>
+    <string name="tel_turn_upright">Álló</string>
+    <string name="tel_turn_sideways">Fekvő</string>
 </resources>

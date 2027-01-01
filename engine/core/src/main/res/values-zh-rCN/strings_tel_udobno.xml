@@ -10,4 +10,7 @@
     <string name="tel_row_programme">当前节目</string>
     <string name="tel_search_start">输入频道、节目或电影</string>
     <string name="tel_search_busy">正在搜索…</string>
+    <string name="tel_turn">屏幕旋转</string>
+    <string name="tel_turn_upright">竖屏</string>
+    <string name="tel_turn_sideways">横屏</string>
 </resources>

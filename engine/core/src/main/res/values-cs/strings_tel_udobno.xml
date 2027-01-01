@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Aktuální pořad</string>
     <string name="tel_search_start">Zadejte kanál, pořad nebo film</string>
     <string name="tel_search_busy">Hledám…</string>
+    <string name="tel_turn">Otočení obrazovky</string>
+    <string name="tel_turn_upright">Na výšku</string>
+    <string name="tel_turn_sideways">Na šířku</string>
 </resources>

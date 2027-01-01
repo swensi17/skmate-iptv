@@ -2,6 +2,8 @@
 
 package tv.own.owntv.features.mobile.player
 
+import android.content.pm.ActivityInfo
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,6 +43,7 @@ import tv.own.owntv.MainActivity
 import tv.own.owntv.R
 import tv.own.owntv.features.live.LiveRevivalEffect
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.Stand
 import tv.own.owntv.features.mobile.engine
 import tv.own.owntv.features.mobile.kit.PageCover
 import tv.own.owntv.features.mobile.kit.felt
@@ -67,7 +70,7 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stands: PlayerStands, co
     val motion = remember(scope) { PlayerMotion(scope) { playback.stripMotion } }
     if (!playback.shown) {
         SideEffect { motion.idle() }
-        FullScreenEffect(full = false, turn = false, screen)
+        FullScreenEffect(full = false, ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, screen)
         return
     }
     DisposableEffect(cover, motion) {
@@ -80,22 +83,30 @@ internal fun MobilePlayerHost(playback: MobilePlayback, stands: PlayerStands, co
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val stage = playerStage(stands, playback.expanded, pip, WindowInsets.safeDrawing.asPaddingValues())
         SideEffect { motion.stand(stage) }
-        Player(playback, state, motion, stage, pip, screen)
+        val wide = maxWidth.value
+        val high = maxHeight.value
+        SideEffect { state.canTurn = canTurn(wide, high, Build.VERSION.SDK_INT) }
+        val obeys = stands.now == Stand.OPEN && holdsTurn(wide, high, playback.expanded)
+        // It lies on its side anyway: one Back is then enough to put the player away.
+        val lies = wide > high && !playback.docks
+        val isEnough = obeys && lies && ScreenPrefs.turn == ScreenTurn.SIDEWAYS
+        LaunchedEffect(isEnough, playback.expanded) { if (isEnough) playback.expanded = false }
+        Player(playback, state, motion, stage, pip, screen, obeys)
     }
 }
 
 @Suppress("CyclomaticComplexMethod")
 @Composable
-private fun BoxScope.Player(playback: MobilePlayback, state: PlayerState, motion: PlayerMotion, stage: PlayerStage, pip: Boolean, screen: ScreenControl) {
+private fun BoxScope.Player(playback: MobilePlayback, state: PlayerState, motion: PlayerMotion, stage: PlayerStage, pip: Boolean, screen: ScreenControl, obeys: Boolean) {
     val layout = stage.layout
     val full = layout == PlayerLayout.FULL
     FeedState(playback, state, full)
     // Held here, so what was left already is still known when the player comes back from the strip.
     val skips = rememberFilmSkips(playback.engine(), playback.source, playback.models.movies, playback.models.series)
     val turn = !stage.mini && playback.turnsPhone()
-    FullScreenEffect(full = full && !pip, turn = turn, screen)
+    FullScreenEffect(full = full && !pip, orientationOf(ScreenPrefs.turn, turn, obeys), screen)
     if (full) videoOnWholeScreen()
-    HeldSidewaysEffect(watch = turn) { playback.expanded = false }
+    HeldSidewaysEffect(watch = turn && ScreenPrefs.turn == ScreenTurn.AUTO) { playback.expanded = false }
     // On its way to the strip the page it leaves is still seen, but no longer in the way of a finger.
     val leaves = layout.small && (motion.moving || motion.layout != layout)
     val around = !layout.small || leaves

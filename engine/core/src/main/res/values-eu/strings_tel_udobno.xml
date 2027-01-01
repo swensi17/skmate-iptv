@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Uneko saioa</string>
     <string name="tel_search_start">Idatzi kanala, saioa edo filma</string>
     <string name="tel_search_busy">Bilatzen…</string>
+    <string name="tel_turn">Pantailaren biraketa</string>
+    <string name="tel_turn_upright">Bertikala</string>
+    <string name="tel_turn_sideways">Horizontala</string>
 </resources>

@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Текущая передача</string>
     <string name="tel_search_start">Введите канал, передачу или фильм</string>
     <string name="tel_search_busy">Ищу…</string>
+    <string name="tel_turn">Поворот экрана</string>
+    <string name="tel_turn_upright">Вертикально</string>
+    <string name="tel_turn_sideways">Горизонтально</string>
 </resources>

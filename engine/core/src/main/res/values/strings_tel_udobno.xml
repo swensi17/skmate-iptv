@@ -20,4 +20,7 @@
     <string name="tel_search_start">Type a channel, programme or film</string>
     <!-- Search page while the results are looked for. -->
     <string name="tel_search_busy">Searching…</string>
+    <string name="tel_turn">Screen rotation</string>
+    <string name="tel_turn_upright">Portrait</string>
+    <string name="tel_turn_sideways">Landscape</string>
 </resources>

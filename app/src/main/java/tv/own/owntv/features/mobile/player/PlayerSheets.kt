@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.mobile.player
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,6 +54,7 @@ internal fun PlayerSheets(playback: MobilePlayback, state: PlayerState) {
         PlayerSheet.SLEEP -> SleepSheet(close)
         PlayerSheet.EPISODES -> EpisodesSheet(playback.models.series, close)
         PlayerSheet.SKIPS -> SkipSheet(close)
+        PlayerSheet.TURN -> TurnSheet(close)
     }
 }
 
@@ -132,6 +134,21 @@ internal fun ZoomSheet(engine: PlaybackEngine, onDismiss: () -> Unit) {
         engine::setZoomModeByUser, onDismiss,
     )
 }
+
+@Composable
+private fun TurnSheet(onDismiss: () -> Unit) = MobileChoiceSheet(
+    stringResource(R.string.tel_turn), ScreenTurn.entries.map { it to stringResource(it.label) }, ScreenPrefs.turn,
+    ScreenPrefs::turnTo, onDismiss,
+)
+
+/** The same words in the player and in its settings. */
+@get:StringRes
+internal val ScreenTurn.label: Int
+    get() = when (this) {
+        ScreenTurn.AUTO -> R.string.settings_auto
+        ScreenTurn.UPRIGHT -> R.string.tel_turn_upright
+        ScreenTurn.SIDEWAYS -> R.string.tel_turn_sideways
+    }
 
 @Composable
 private fun QualitySheet(engine: PlaybackEngine, onDismiss: () -> Unit) {

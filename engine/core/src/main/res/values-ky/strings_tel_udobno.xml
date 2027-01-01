@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Азыркы берүү</string>
     <string name="tel_search_start">Канал, берүү же фильм жазыңыз</string>
     <string name="tel_search_busy">Издеп жатам…</string>
+    <string name="tel_turn">Экранды буруу</string>
+    <string name="tel_turn_upright">Тик</string>
+    <string name="tel_turn_sideways">Туурасынан</string>
 </resources>

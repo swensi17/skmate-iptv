@@ -10,4 +10,7 @@
     <string name="tel_row_programme">Huidig programma</string>
     <string name="tel_search_start">Typ een zender, programma of film</string>
     <string name="tel_search_busy">Zoeken…</string>
+    <string name="tel_turn">Schermrotatie</string>
+    <string name="tel_turn_upright">Staand</string>
+    <string name="tel_turn_sideways">Liggend</string>
 </resources>

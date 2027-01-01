@@ -24,7 +24,7 @@ internal sealed interface PlayerHint {
     data class Zoom(val mode: ZoomMode) : PlayerHint
 }
 
-internal enum class PlayerSheet { MORE, AUDIO, SUBTITLES, ZOOM, SPEED, QUALITY, SLEEP, EPISODES, SKIPS }
+internal enum class PlayerSheet { MORE, AUDIO, SUBTITLES, ZOOM, SPEED, QUALITY, SLEEP, EPISODES, SKIPS, TURN }
 
 /** The buttons, sheets and hints over the picture, and what the touches on it do. */
 @Stable
@@ -50,6 +50,9 @@ internal class PlayerState(
         private set
 
     override var full by mutableStateOf(false)
+
+    /** The window turns when it is asked to. */
+    var canTurn by mutableStateOf(true)
     var engine: PlaybackEngine = playback.mpv
 
     /** The channel keeps an archive: it can be wound back. */

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,10 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -50,6 +55,7 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.onMobileAccent
+import tv.own.owntv.player.LocalFilmSkips
 import tv.own.owntv.player.errorHeadline
 import tv.own.owntv.player.label
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -75,16 +81,25 @@ internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack
         delay(HINT_MS)
         state.clearHint()
     }
-    Box(Modifier.fillMaxSize()) {
+    val dp = LocalDensity.current
+    var high by remember { mutableStateOf(0.dp) }
+    var bar by remember { mutableStateOf(UsualBar) }
+    val place = KeyPlace(high, bar, state.controls)
+    val canOffer = !state.channels && error == null && state.sheet == null
+    val next = rememberPhoneNext(engine, playback.live)
+    val isNext = canOffer && next.stands
+    val isOffered = isNext || (canOffer && LocalFilmSkips.current?.offer != null)
+    Box(Modifier.fillMaxSize().onSizeChanged { high = with(dp) { it.height.toDp() } }) {
         // Under the list of channels they would only show through it.
         PlayerCover(
             (state.controls && !state.channels) || error != null, cutout(state.full),
             top = { TopButtons(playback, state, onBack, it) },
-            middle = { MiddleButtons(playback, state, it) },
-            bottom = { BottomButtons(playback, state, onFull, it) },
+            middle = { MiddleButtons(playback, state, if (isOffered) it.offset(y = -place.lift) else it, isLow = isOffered && place.lift > 0.dp) },
+            bottom = { BottomButtons(playback, state, onFull, it.onSizeChanged { size -> bar = with(dp) { size.height.toDp() } }) },
             hasFailed = error != null,
         )
-        PhoneSkip(state.controls, canShow = !state.channels && error == null && state.sheet == null, Modifier.windowInsetsPadding(cutout(state.full)))
+        PhoneSkip(place, canShow = canOffer && !isNext, Modifier.windowInsetsPadding(cutout(state.full)))
+        if (isNext) PhoneNext(next, place, Modifier.windowInsetsPadding(cutout(state.full)))
         if (error != null) PlayerError(playback, Modifier.align(Alignment.Center))
         state.hint?.let { PlayerHintView(it, Modifier.align(Alignment.Center)) }
     }
@@ -118,12 +133,15 @@ private fun TopButtons(playback: MobilePlayback, state: PlayerState, onBack: () 
         if (sounds > 1) {
             MobileIconButton(OwnTVIcon.AUDIO, stringResource(R.string.player_tool_audio), { state.sheet = PlayerSheet.AUDIO }, tint = Color.White)
         }
+        if (state.canTurn) {
+            MobileIconButton(OwnTVIcon.ROTATE, stringResource(R.string.tel_turn), { state.sheet = PlayerSheet.TURN }, tint = Color.White)
+        }
         MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.common_nav_more), { state.sheet = PlayerSheet.MORE }, tint = Color.White)
     }
 }
 
 @Composable
-private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, modifier: Modifier) {
+private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, modifier: Modifier, isLow: Boolean) {
     val engine = playback.engine()
     val nav by engine.nav.collectAsStateWithLifecycle()
     val winds = engine.seekable || state.rewinds
@@ -139,7 +157,7 @@ private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, modifier
             if (winds) {
                 MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { state.touch(); state.step(-1) }, RoundShade, tint = Color.White)
             }
-            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), RoundedCornerShape(4.dp)).padding(6.dp)) { PlayButton(playback, onMobileAccent, state::touch) }
+            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), RoundedCornerShape(4.dp)).padding(if (isLow) 0.dp else 6.dp)) { PlayButton(playback, onMobileAccent, state::touch) }
             if (winds) {
                 MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { state.touch(); state.step(1) }, RoundShade, tint = Color.White)
             }

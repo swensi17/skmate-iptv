@@ -10,4 +10,7 @@
     <string name="tel_row_programme">ഇപ്പോഴത്തെ പരിപാടി</string>
     <string name="tel_search_start">ചാനൽ, പരിപാടി അല്ലെങ്കിൽ സിനിമ എഴുതുക</string>
     <string name="tel_search_busy">തിരയുന്നു…</string>
+    <string name="tel_turn">സ്ക്രീൻ തിരിക്കൽ</string>
+    <string name="tel_turn_upright">ലംബം</string>
+    <string name="tel_turn_sideways">തിരശ്ചീനം</string>
 </resources>
