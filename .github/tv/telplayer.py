@@ -31,8 +31,8 @@ def play():
     begin(); time.sleep(12); 'Позже' in names_() and press('^Позже',2)
     p=spot('^Поиск'); p and touch(p); time.sleep(3); d=dump(); e=next((n for n in d.iter('node') if 'EditText' in n.get('class','')),None) if d is not None else None
     if e is not None: tap(e)
-    sh('input text Kuhnya'); time.sleep(5); sh('input keyevent 111'); time.sleep(1); snap('search')
-    s=nodes(); m=[b for t,b,c in s if t.startswith('Kuhnya')]; m and touch(((m[-1][0]+m[-1][2])//2,(m[-1][1]+m[-1][3])//2)); time.sleep(6); snap('show')
+    sh('input text Kuhnya'); time.sleep(6); snap('search')
+    s=nodes(); m=[b for t,b,c in s if t.startswith('Kuhnya') and b[1]>400]; say('found',m); m and touch(((m[-1][0]+m[-1][2])//2,(m[-1][1]+m[-1][3])//2)); time.sleep(6); snap('show')
     p=spot('^(Смотреть|Воспроизвести|Продолжить)',10,3); p and touch(p); time.sleep(7); snap('plays')
 def toggle(): s=raise_(); p=at(s,'^(Пауза|Воспроизвести|Воспроизведение|Приостановить)'); p and touch(p); time.sleep(1); return p
 def to(share):
@@ -65,8 +65,8 @@ if __name__=='__main__':
     def pages():
         size(1080,2400,420,1); begin(); time.sleep(10); press('^Настройки',4)
         for _ in range(5):
-            m=spot('^Плеер',10,1)
+            m=spot('^Жесты',10,1)
             if m: break
             sh('input swipe 500 1800 500 700 400'); time.sleep(1)
-        m and touch(m); time.sleep(3); snap('settings-player'); sh('input swipe 500 1800 500 900 400'); time.sleep(1); snap('settings-player-2'); m=spot('^(Жесты|Управление)',10,2); m and touch(m); time.sleep(3); snap('gestures'); sh('input swipe 500 1900 500 500 400'); time.sleep(1); snap('gestures-2')
+        m and touch(m); time.sleep(3); snap('gestures'); sh('input swipe 500 1900 500 500 400'); time.sleep(1); snap('gestures-2')
     part(pages); crash('end'); say('FAILED',FAIL); sys.exit(1 if FAIL else 0)
