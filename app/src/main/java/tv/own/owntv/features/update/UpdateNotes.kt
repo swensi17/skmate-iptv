@@ -38,7 +38,7 @@ import tv.own.owntv.ui.theme.stageText
 internal fun ColumnScope.WhatsNew(notes: List<NoteLine>, scroll: ScrollState) {
     Text(
         stringResource(R.string.update_whats_new).uppercase(),
-        style = stageText(SECTION_SIZE, 800, 0.12.em), color = StageColors.Dim,
+        style = stageText(SECTION_SIZE, SECTION_WEIGHT, 0.12.em), color = StageColors.Dim,
         modifier = Modifier.padding(top = 22.mpx, bottom = 10.mpx),
     )
     NotesText(notes, scroll)
@@ -68,7 +68,7 @@ private fun ColumnScope.NotesText(notes: List<NoteLine>, scroll: ScrollState) {
     val ink = StageColors.Text
     Text(
         renderReleaseNotes(notes, headingColor = ink),
-        style = stageText(NOTES_SIZE, 400).copy(lineHeight = (NOTES_SIZE * NOTES_LINE).mpxSp),
+        style = stageText(NOTES_SIZE, NOTES_WEIGHT).copy(lineHeight = (NOTES_SIZE * NOTES_LINE).mpxSp),
         color = StageColors.Muted,
         modifier = Modifier.weight(1f, fill = false).fillMaxWidth().scrollMark(scroll, ink)
             .padding(end = NOTES_END.mpx).listScroll(scroll),
@@ -95,7 +95,10 @@ private fun Modifier.scrollMark(scroll: ScrollState, ink: Color) = drawWithConte
     drawRect(ink.copy(alpha = 0.6f), Offset(x, (size.height - tall) * scroll.value / most), Size(wide, tall))
 }
 
-private const val SECTION_SIZE = 14private const val NOTES_SIZE = 17
+private const val SECTION_SIZE = 14
+private const val SECTION_WEIGHT = 800
+private const val NOTES_SIZE = 17
+private const val NOTES_WEIGHT = 400
 private const val NOTES_LINE = 1.5f
 private const val NOTES_END = 24
 private const val ARROW_SIZE = 26
@@ -103,14 +106,15 @@ private const val BAR_WIDTH = 5
 
 /** Appends [text], turning `**bold**` spans into actual bold runs (leaves other characters untouched). */
 private fun AnnotatedString.Builder.appendInline(text: String) {
-    var i = 0
-    while (i < text.length) {
-        val start = text.indexOf("**", i)
-        if (start < 0) { append(text.substring(i)); break }
-        val end = text.indexOf("**", start + 2)
-        if (end < 0) { append(text.substring(i)); break }
-        append(text.substring(i, start))
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text.substring(start + 2, end)) }
-        i = end + 2
+    val parts = text.split(BOLD)
+    parts.forEachIndexed { i, part ->
+        when {
+            i % 2 == 0 -> append(part)
+            // A mark with no other to close it is plain text.
+            i == parts.lastIndex -> append(BOLD + part)
+            else -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) }
+        }
     }
 }
+
+private const val BOLD = "**"
