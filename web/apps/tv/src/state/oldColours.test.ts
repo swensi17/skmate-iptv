@@ -44,6 +44,9 @@ describe("the themes of the light build without CSS variables", () => {
     const css = recoloured(sheet, root({ "data-theme": "light" }), {});
     expect(reads(css, ".tp-row-name .n", "color")).toBe("#a9adb2");
     expect(reads(css, ".terms-title", "color")).toBe("#f1f2f3");
+    // One rule for the page's narrow column and the player's: each has its own.
+    expect(css).toMatch(/\.home-3col\.guide-on \.lrow \.mini-num[^{}]*\{[^{}]*color:\s*#7e7e7d/);
+    expect(css).toMatch(/,\.tp-guide-on \.tp-row \.mini-num\{[^{}]*color:\s*#a9adb2/);
     expect(css).toMatch(/\.tp-in \.gs[^{}]*\{[^{}]*#(f1f2f3|a9adb2|d7dade)/);
   });
 

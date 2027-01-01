@@ -16,7 +16,7 @@ const RULE = /([^{}]*)\{([^{}]*)\}/g;
 const DARK_ROOM = /^\.(tp-in|tp-cats|terms)$/;
 const IN_ROOM = /\.(tp-(?!guide(?![\w-])|rail|hole)|terms)/;
 /** What the player's panel shares with the other screens. */
-const SHARED = /\.(st-|gs|logo|lrow-num|mini-|spinner|live-mark|n(?![\w-]))/;
+const SHARED = /\.(st-|gs|hp-|logo|lrow-num|mini-|spinner|live-mark|n(?![\w-]))/;
 
 /** `:root[data-theme=light][data-x]` and nothing under it: does the page's root answer to it? null for any other selector. */
 function rootSays(selector: string, attr: (name: string) => string | null): boolean | null {
@@ -96,7 +96,8 @@ export function recoloured(css: string, attr: (name: string) => string | null, o
 
   return css.replace(RULE, (whole, selector: string, body: string) => {
     if (body.indexOf("var(") < 0) return whole;
-    const dark = light && IN_ROOM.test(selector);
+    // One rule may be written for both: the page's colours stay in it, the room's come after for its own part.
+    const dark = light && selector.split(",").every((s) => IN_ROOM.test(s));
     const vars = dark ? inRoom : now;
     const decls = body.split(";");
     const again: string[] = [];
@@ -121,6 +122,7 @@ export function recoloured(css: string, attr: (name: string) => string | null, o
     const there: string[] = [];
     selector.split(",").forEach((one) => {
       const s = one.trim(), root = /^((?::root|html)\S*)\s+([\s\S]+)$/.exec(s);
+      if (IN_ROOM.test(s)) { there.push(s); return; }
       if (!SHARED.test(s) || s.charAt(0) === "@") return;
       [".tp-in", ".tp-cats"].forEach((r) => there.push(root ? `${root[1]} ${r} ${root[2]}` : `${r} ${s}`));
     });
