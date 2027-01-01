@@ -51,11 +51,14 @@ export function RollbackList({ onClose }: { onClose: () => void }) {
     if (!one || one.bar) return;
     setFailed(null);
     setBusy({ version, share: 0 });
-    installPast(one.version, one.bases, (share) => { if (here.current) setBusy({ version, share }); }).then(async (b) => {
+    const fetchOne = () => installPast(one.version, one.bases, (share) => { if (here.current) setBusy({ version, share }); });
+    fetchOne().then(async (b) => {
       // Left while it was fetched: nothing starts over by itself.
       if (!here.current) return;
       await copy();
-      if (!(await isKept(b.build))) throw new InstallError("space", "files gone");
+      // The shell sweeps what it has no note of 20 s after a start, once: what it took is fetched again.
+      if (!(await isKept(b.build))) { await fetchOne(); if (!(await isKept(b.build))) throw new InstallError("space", "files gone"); }
+      if (!here.current) return;
       if (here.current && !goBackTo(b, __APP_BUILD__, OLD_LINE)) throw new InstallError("space", "no note");
     }).catch((e: InstallError) => {
       note("update", `back to ${version} not done: ${e.fault}, ${e.message}`);

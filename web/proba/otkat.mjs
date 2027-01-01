@@ -44,6 +44,6 @@ try {
       if (r["настройки потеряны"].length) await q(`localStorage.setItem("skmate.settings.v1",${JSON.stringify(before["skmate.settings.v1"])});0`), await reload(), await until(has(CH), "каналы"), await sleep(3000);
     } catch (e) { r.ERR = e.message; } finally { console.log(`==ОТКАТ ${tag} ${JSON.stringify(r)}`); }
   }
-  console.log(`==КОПИИ ${tag}`, await q(`new Promise(function(y){var o=indexedDB.open("skmate-copies",1);o.onsuccess=function(){try{var r=o.result.transaction("copies").objectStore("copies").count();r.onsuccess=function(){y(r.result)}}catch(e){y(String(e))}};o.onerror=function(){y("нет")}})`).catch((e) => e.message), "нет файлов:", JSON.stringify(gone));
+  await q(`window.__c=null;(function(){var o=indexedDB.open("skmate-copies",1);o.onsuccess=function(){try{var r=o.result.transaction("copies").objectStore("copies").count();r.onsuccess=function(){window.__c="штук "+r.result}}catch(e){window.__c=String(e)}}})();0`); await sleep(2000); console.log(`==КОПИИ ${tag}`, await q("window.__c"), "нет файлов:", JSON.stringify(gone));
 } catch (e) { console.log(`== ${tag} ERR`, e.stack); await L.shot(`${dir}/${tag}-сбой.jpg`); }
 await L.close(); process.exit(0);
