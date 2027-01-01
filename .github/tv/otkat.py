@@ -43,7 +43,7 @@ def touch(pat,n=30):
 def app_page():
     for i in (5,4,6):
         begin(); time.sleep(4); to_rail(i); key(23,wait=6)
-        if touch('^Приложение[|]',18): time.sleep(3); return True
+        if touch('^Общие настройки[|]',12): time.sleep(3); return True
     return False
 def window():
     # Check for updates, up to three times: GitHub's API may be tired of the runner's address.
@@ -130,7 +130,7 @@ def otkat(v):
     begin(); window(); versions()
     if not row(r'(^| )'+re.escape(old)+r'( |$)',130): pic('otkat-net'); return
     key(23,wait=4); pic('otkat-shagi'); row('1\\.'); key(23,wait=3); pic('otkat-parol')
-    n=find(dump(),'llow|азрешить',10) if P not in front() else None
+    n=find(dump(),'^(Allow|Разрешить)[|]',10) if P not in front() else None
     if n is not None: tap(n); time.sleep(3); pic('otkat-parol-2')
     n=find(dump(),'без шифрования|Без пароля|без пароля',10); n is not None and tap(n); time.sleep(4)
     for i in range(60):
