@@ -165,11 +165,13 @@ def otkat(v):
     for s in range(50):
         r=dump(); t='' if r is None else texts(r); say('wizard',s,t[:260]); s%4==0 and pic(f'vozvrat-{s}')
         if re.search('Ваши каналы|Все каналы',t) and 'Продолжить|' not in t: done=True; break
-        for p in ('Больше не напоминать','SkMate-IPTV-backup','^Восстановить из резервной|^Восстановить копию|^Резервная копия|Из резервной копии','^Download[|]|^Загрузки[|]','Внутренн|Внутренняя память|^Память','^Восстановить[|]','^Выбрать файл|^Файл на','^Обычная версия','^Принять|^Понятно|^Я понимаю','^Продолжить','^Готово','^Далее','^Начать'):
+        for p in ('Больше не напоминать','SkMate-IPTV-backup','^Восстановление резервной|^Восстановить из резервной|^Восстановить копию|^Резервная копия|Из резервной копии','^Download[|]|^Загрузки[|]','Внутренн|Внутренняя память|^Память','^Восстановить[|]','^Выбрать файл|^Файл на','^Обычная версия','^Принять|^Понятно|^Я понимаю','^Продолжить','^Готово','^Далее','^Начать'):
             n=None if r is None else find(r,p,20)
             if n is not None: tap(n); time.sleep(3); break
         else: key(20,wait=1); (s%3==2) and key(23,wait=3)
     time.sleep(100); pic('vozvrat-itog'); now_=state(); say('AFTER',json.dumps(now_,ensure_ascii=False)); ok('came into the app',done); ok('playlists are back',was['sources']==now_['sources']); ok('favourites are back',was['fav']==now_['fav'] and bool(was['fav'])); ok('channels are back',now_['channels']==was['channels']); ok('profiles are back',was['profiles']==now_['profiles']); begin(); pic('vozvrat-app'); say('VERSION',version(),'of',len(all_))
 still(True)
+# The limit of GitHub's API is used up: the list and the files come by the ordinary pages.
+if os.environ.get('NOAPI'): sh('echo 127.0.0.1 api.github.com >> /system/etc/hosts'); say('hosts',sh('cat /system/etc/hosts'))
 for v in NAMES: part(lambda:globals()[KIND](v))
 c=sh('logcat -d -b crash'); say('CRASH' if P in c else 'no crash',c[-1500:] if P in c else ''); say('BAD',BAD)
