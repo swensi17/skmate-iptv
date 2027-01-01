@@ -27,6 +27,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: "темы, Chromium 47", v: 47, p: 352221, d: old, chto: temy }
+          - { name: "темы, Chromium 53", v: 53, p: 403382, d: old, chto: temy }
           - { name: "виды, свежий Chrome", v: 0, d: norm, chto: vidy }
           - { name: "виды, Chromium 47", v: 47, p: 352221, d: old, chto: vidy }
           - { name: "виды, Chromium 53", v: 53, p: 403382, d: old, chto: vidy }

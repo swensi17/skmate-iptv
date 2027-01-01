@@ -44,7 +44,7 @@ import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
 import { holdProps, holdSpent } from "./longPress";
 import "./home.css";
-import { rowNeed, rowZoom, textScale, tileText } from "./rowFit";
+import { rowNeed, rowZoom, textScale, tileLines, tileText } from "./rowFit";
 
 /*
  * The channels screen (the open category), Android's Live TV in the TV-box look: features/live/LiveScreen.kt (state, keys,
@@ -1012,6 +1012,9 @@ export function LiveView(p: Props) {
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
   const pvClass = previewClass(pvSize);
+  /** The light build draws the tile at the styles' own size and scales it as a whole. */
+  const lines = OLD_TV ? tileLines(tilePitch / tileScale - 10, 1, Math.max(60, Math.min(140, p.settings.fontSize)) / 100, mixed)
+    : tileLines(tilePitch - 12, tileScale, tileText(tilePitch - 12, tileScale, p.settings.fontSize), mixed);
   /** Three columns: the middle one is never empty, also before the cursor has moved. */
   const sideCh = cols ? guideCh ?? preview ?? shown[Math.max(0, back)] ?? null : null;
 
@@ -1044,7 +1047,7 @@ export function LiveView(p: Props) {
               ))}
             </div>
           ) : null}
-          <div class={`home-rows${tiles ? " in-tiles" : ""}${zoom ? ` rows-zoom${zoom.tight ? " rows-tight" : ""}` : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : !zoom && rowPitch !== ROW_PITCH ? { "--lh": `${rowPitch}px`, "--ls": "1", "--lt": "1" } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class={`home-rows${tiles ? ` in-tiles${lines.name > 1 ? " two-names" : ""}${lines.prog > 1 ? " two-progs" : ""}` : ""}${zoom ? ` rows-zoom${zoom.tight ? " rows-tight" : ""}` : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : !zoom && rowPitch !== ROW_PITCH ? { "--lh": `${rowPitch}px`, "--ls": "1", "--lt": "1" } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />

@@ -146,8 +146,8 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
           {ui.numbers ? <span class="ltile-num">{props.number ?? props.index + 1}</span> : null}
           {channel.catchupDays ? <DaysTag days={channel.catchupDays} /> : null}
           <span class="ltile-logo"><ChannelLogo channel={channel} tile /></span>
-          <Marquee class="ltile-name" text={channel.name} on={lit} />
-          {on ? <Marquee class="ltile-prog" text={on.title} on={lit} /> : <span class="ltile-prog none">{" "}</span>}
+          <Marquee class="ltile-name" text={channel.name} on={lit} lines />
+          {on ? <Marquee class="ltile-prog" text={on.title} on={lit} lines /> : <span class="ltile-prog none">{" "}</span>}
           {settled && plMark ? <span class="ltile-pl" style={{ color: plMark.color }}>{plMark.name}</span> : null}
           <span class="ltile-bar">{on ? <i style={{ width: `${(progress * 100).toFixed(1)}%` }} /> : null}</span>
           {props.previewing ? <span class="ltile-playing"><StageIcon name="pause_fill" size={22} /></span> : props.favorite ? <span class="ltile-fav"><StageIcon name="favorite_fill" size={18} /></span> : null}
@@ -277,8 +277,8 @@ function slide(el: HTMLElement, d: number, move: number, rest: number): () => vo
   return () => { clearTimeout(timer); put("none", ""); };
 }
 
-/** [endless]: the line goes round without a stop, as the player's title does. */
-export function Marquee(p: { class: string; text: string; tail?: string; on: boolean; endless?: boolean }) {
+/** [endless]: the line goes round without a stop, as the player's title does. [lines]: it may stand in two lines, and runs when they do not hold it. */
+export function Marquee(p: { class: string; text: string; tail?: string; on: boolean; endless?: boolean; lines?: boolean }) {
   // A live broadcast's title (#950): its invisible mark drawn as a red dot before the text.
   const live = liveTitle(p.text);
   const box = useRef<HTMLSpanElement>(null);
@@ -288,7 +288,7 @@ export function Marquee(p: { class: string; text: string; tail?: string; on: boo
     if (!p.on) return;
     const id = setTimeout(() => {
       const el = box.current;
-      if (el && el.scrollWidth > el.clientWidth + 1) setRun(p.endless ? 72 : Math.round(el.clientWidth / 3));
+      if (el && (el.scrollWidth > el.clientWidth + 1 || (p.lines && el.scrollHeight > el.clientHeight + 8))) setRun(p.endless ? 72 : Math.round(el.clientWidth / 3));
     }, MARQUEE_DELAY_MS);
     return () => clearTimeout(id);
   }, [p.on, p.text, p.tail]);
