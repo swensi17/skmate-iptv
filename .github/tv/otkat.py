@@ -148,8 +148,11 @@ def otkat(v):
     key(23,wait=4); pic('otkat-shagi'); key(*[19]*3,wait=.5); row('1\\.'); key(23,wait=3); pic('otkat-parol')
     if P not in front(): choose('(?i)^(allow|разрешить)$|^(Allow|ALLOW|Разрешить)[|]?$'); pic('otkat-parol-2')
     choose('^Экспортировать без шифрования'); pic('otkat-posle-parolya'); time.sleep(4)
+    again=0
     for i in range(60):
         t=words(); m=sh('ls -l /sdcard/Download')
+        if 'Не удалось скачать' in t and again<4:
+            again+=1; say('SAVE FAILED',again,sh('logcat -d -s ReleaseArchive:W | tail -30')); sh('df -h /data | tail -1'); key(*[19]*3,wait=.5); row('^2[.]'); key(23,wait=5)
         if f'v{old}' in m and '.own' in m and 'Загрузка' not in t: break
         time.sleep(4)
     pic('otkat-gotovo'); f=cursor(); ok('the cursor is on the third step by itself','3.' in f,f[:120]); say('files',sh('ls -l /sdcard/Download')); key(23,wait=5); say('front',front()); pic('otkat-udalit')
