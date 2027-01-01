@@ -1,5 +1,17 @@
 package tv.own.owntv.features.update
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.LayoutDirection
+import tv.own.owntv.core.update.NoteLine
+import tv.own.owntv.core.update.ReleaseNotes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -50,10 +62,11 @@ import kotlinx.coroutines.launch
 /**
  * The in-app update dialog (used both from Settings → Check for updates and the automatic prompt).
  * Binds to [UpdateManager]'s state machine: checking → up-to-date / available → downloading.
- * [checkOnOpen] makes opening the dialog trigger a fresh check (the Settings path).
+ * [checkOnOpen] makes opening the dialog trigger a fresh check (the Settings path). [onVersions]: the way to the older
+ * versions, for a place that has one.
  */
 @Composable
-fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
+fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false, onVersions: (() -> Unit)? = null) {
     val manager: UpdateManager = koinInject()
     val state by manager.state.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
@@ -88,9 +101,12 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
         },
         buttons = if (busy) null else ({
             when (val s = state) {
-                UpdateManager.State.UpToDate ->
+                UpdateManager.State.UpToDate -> {
+                    OtherVersions(onVersions)
                     StageButton(stringResource(R.string.settings_close), onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
+                }
                 is UpdateManager.State.Available -> {
+                    OtherVersions(onVersions)
                     StageButton(stringResource(R.string.update_later), onClick = onDismiss, height = 56.mpx, textSize = 19)
                     StageButton(stringResource(R.string.update_now), onClick = { manager.downloadAndInstall() }, icon = OwnTVIcon.DOWNLOADS, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
                 }
@@ -116,19 +132,14 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
             UpdateManager.State.UpToDate -> Text(stringResource(R.string.update_latest, manager.currentVersion), style = body, color = StageColors.Muted)
             is UpdateManager.State.Available -> {
                 Text(stringResource(R.string.update_available_version, s.info.version, manager.currentVersion), style = stageText(19, 600), color = StageColors.Text)
-                if (s.info.notes.isNotBlank()) {
+                val notes = remember(s.info.notes) { ReleaseNotes.read(s.info.notes) }
+                if (notes.isNotEmpty()) {
                     Text(
                         stringResource(R.string.update_whats_new).uppercase(),
                         style = stageText(14, 800, 0.12.em), color = StageColors.Dim,
                         modifier = Modifier.padding(top = 22.mpx, bottom = 10.mpx),
                     )
-                    Text(
-                        renderReleaseNotes(s.info.notes, headingColor = StageColors.Text),
-                        style = stageText(17, 400).copy(lineHeight = (17 * 1.5f).mpxSp),
-                        color = StageColors.Muted,
-                        // The notes scroll; the buttons under them stay on screen.
-                        modifier = Modifier.weight(1f, fill = false).listScroll(notesScroll),
-                    )
+                    NotesText(notes, notesScroll)
                 }
             }
             is UpdateManager.State.Downloading -> {
@@ -150,32 +161,69 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
     }
 }
 
-/**
- * Renders the minimal release notes (from CHANGELOG_APP.md, via the GitHub release body) for the update
- * dialog. Lightweight Markdown only — enough for our bullet-only format: `### ` section headers become
- * bold heading lines, `- ` bullets become "• ", and inline `**bold**` spans render bold. Everything else
- * is shown as-is. Not a full Markdown parser.
- */
-internal fun renderReleaseNotes(notes: String, headingColor: Color): AnnotatedString = buildAnnotatedString {
-    val lines = notes.replace("\r\n", "\n").trim().split("\n")
-    lines.forEachIndexed { index, raw ->
+@Suppress("FunctionNaming")
+@Composable
+private fun OtherVersions(open: (() -> Unit)?) {
+    if (open == null) return
+    StageButton(stringResource(R.string.versions_title), onClick = open, height = 56.mpx, textSize = 19)
+}
+
+/** What is new in a release ([ReleaseNotes]) as one text: headings and `**bold**` in bold, points with a bullet. */
+internal fun renderReleaseNotes(notes: List<NoteLine>, headingColor: Color): AnnotatedString = buildAnnotatedString {
+    notes.forEachIndexed { index, line ->
         if (index > 0) append("\n")
-        val line = raw.trimEnd()
-        when {
-            line.startsWith("### ") ->
-                withStyle(SpanStyle(color = headingColor, fontWeight = FontWeight.Bold)) {
-                    appendInline(line.removePrefix("### ").trim())
-                }
-            line.startsWith("## ") ->
-                withStyle(SpanStyle(color = headingColor, fontWeight = FontWeight.Bold)) {
-                    appendInline(line.removePrefix("## ").trim())
-                }
-            line.startsWith("- ") -> { append("•  "); appendInline(line.removePrefix("- ")) }
-            line.startsWith("* ") -> { append("•  "); appendInline(line.removePrefix("* ")) }
-            else -> appendInline(line)
+        when (line.kind) {
+            NoteLine.Kind.HEADING -> withStyle(SpanStyle(color = headingColor, fontWeight = FontWeight.Bold)) {
+                appendInline(line.text)
+            }
+            NoteLine.Kind.POINT -> { append("•  "); appendInline(line.text) }
+            NoteLine.Kind.TEXT -> appendInline(line.text)
         }
     }
 }
+
+/**
+ * The notes, which scroll while the buttons under them stay. A bar at the side and an arrow under the text tell that
+ * there is more: a line cut by the edge alone did not.
+ */
+@Suppress("FunctionNaming")
+@Composable
+private fun ColumnScope.NotesText(notes: List<NoteLine>, scroll: ScrollState) {
+    val ink = StageColors.Text
+    Text(
+        renderReleaseNotes(notes, headingColor = ink),
+        style = stageText(NOTES_SIZE, 400).copy(lineHeight = (NOTES_SIZE * NOTES_LINE).mpxSp),
+        color = StageColors.Muted,
+        modifier = Modifier.weight(1f, fill = false).fillMaxWidth().scrollMark(scroll, ink)
+            .padding(end = NOTES_END.mpx).listScroll(scroll),
+    )
+    if (scroll.maxValue in 1 until Int.MAX_VALUE) {
+        Box(Modifier.fillMaxWidth().padding(top = 6.mpx), contentAlignment = Alignment.Center) {
+            OwnTVIcon(
+                OwnTVIcon.CHEVRON_DOWN, StageColors.Text,
+                Modifier.size(ARROW_SIZE.mpx).graphicsLayer { alpha = if (scroll.canScrollForward) 1f else 0f },
+            )
+        }
+    }
+}
+
+/** How far a scrolled text has come, as a thin bar at its end; nothing where all of it is in sight. */
+private fun Modifier.scrollMark(scroll: ScrollState, ink: Color) = drawWithContent {
+    drawContent()
+    val most = scroll.maxValue
+    if (most <= 0 || most == Int.MAX_VALUE) return@drawWithContent
+    val wide = BAR_WIDTH.mpx.toPx()
+    val tall = size.height * size.height / (size.height + most)
+    val x = if (layoutDirection == LayoutDirection.Rtl) 0f else size.width - wide
+    drawRect(ink.copy(alpha = 0.12f), Offset(x, 0f), Size(wide, size.height))
+    drawRect(ink.copy(alpha = 0.6f), Offset(x, (size.height - tall) * scroll.value / most), Size(wide, tall))
+}
+
+private const val NOTES_SIZE = 17
+private const val NOTES_LINE = 1.5f
+private const val NOTES_END = 24
+private const val ARROW_SIZE = 26
+private const val BAR_WIDTH = 5
 
 /** Appends [text], turning `**bold**` spans into actual bold runs (leaves other characters untouched). */
 private fun AnnotatedString.Builder.appendInline(text: String) {

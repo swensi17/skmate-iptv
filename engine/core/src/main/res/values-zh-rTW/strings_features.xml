@@ -110,6 +110,7 @@
     <string name="update_failed_download">因網路請求失敗，無法下載更新。</string>
     <string name="update_empty_download">更新伺服器傳回空白的 APK。</string>
     <string name="update_install_failed">系統安裝程式無法開啟已下載的更新。</string>
+    <string name="update_not_allowed">系統不允許安裝。請在設定中為此應用程式開啟後再試一次。</string>
     <string name="update_not_enough_space">儲存空間不足，無法更新。請釋出約 <xliff:g id="size">%1$s</xliff:g> 後再試一次。</string>
     <string name="update_damaged_download">更新未完整下載。請檢查網路連線後再試一次。</string>
     <string name="update_install_rejected">系統安裝程式拒絕了此更新：<xliff:g id="reason">%1$s</xliff:g></string>

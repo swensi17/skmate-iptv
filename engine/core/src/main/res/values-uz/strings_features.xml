@@ -134,6 +134,7 @@
     <string name="update_failed_download">Yangilanish yuklanmadi, internetni tekshiring</string>
     <string name="update_empty_download">Yangilash serveri boʻsh APK fayl qaytardi.</string>
     <string name="update_install_failed">Oʻrnatuvchi faylni ochmadi</string>
+    <string name="update_not_allowed">Tizim o‘rnatishga ruxsat bermadi. Sozlamalarda ushbu ilova uchun yoqing va qayta urinib ko‘ring.</string>
     <string name="update_not_enough_space">Yangilash uchun joy yetarli emas. Taxminan <xliff:g id="size">%1$s</xliff:g> joy boʻshating va qayta urining.</string>
     <string name="update_damaged_download">Yangilanish toʻliq yuklanmadi. Ulanishni tekshirib, qayta urining.</string>
     <string name="update_install_rejected">Tizim oʻrnatuvchisi yangilanishni rad etdi: <xliff:g id="reason">%1$s</xliff:g></string>

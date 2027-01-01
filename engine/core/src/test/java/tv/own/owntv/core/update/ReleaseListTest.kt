@@ -77,6 +77,19 @@ class ReleaseListTest {
     }
 
     @Test
+    fun `versions past the first hundred stay in the list`() {
+        val pages = (0..2).map { page ->
+            val rows = if (page == 2) 7 else 100
+            (1..rows).joinToString(",", "[", "]") { """{"tag_name":"v$page.$it"}""" }
+        }
+        val asked = mutableListOf<Int>()
+        val all = org.json.JSONArray(ReleaseList.everyPage(pages[0], size = 100) { asked += it; pages[it - 1] })
+        assertEquals(207, all.length())
+        assertEquals(listOf(2, 3), asked)
+        assertEquals("[]", ReleaseList.everyPage("[]", size = 100) { error("no second page") })
+    }
+
+    @Test
     fun `older, installed and newer`() {
         assertEquals(ReleaseAge.OLDER, ReleaseList.ageOf("2.7.7", "2.9.19"))
         assertEquals(ReleaseAge.INSTALLED, ReleaseList.ageOf("2.9.19", "2.9.19"))

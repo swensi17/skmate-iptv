@@ -115,6 +115,7 @@
     <string name="update_failed_download">Det gick inte att hämta uppdateringen eftersom nätverksbegäran misslyckades.</string>
     <string name="update_empty_download">Uppdateringsservern returnerade en tom APK.</string>
     <string name="update_install_failed">Den hämtade uppdateringen kunde inte öppnas av systemets installationsprogram.</string>
+    <string name="update_not_allowed">Systemet tillät inte installationen. Slå på den för den här appen i inställningarna och försök igen.</string>
     <string name="update_not_enough_space">Inte tillräckligt med ledigt utrymme för uppdateringen. Frigör cirka <xliff:g id="size">%1$s</xliff:g> och försök igen.</string>
     <string name="update_damaged_download">Uppdateringen hämtades inte helt. Kontrollera anslutningen och försök igen.</string>
     <string name="update_install_rejected">Systemets installationsprogram avvisade uppdateringen: <xliff:g id="reason">%1$s</xliff:g></string>

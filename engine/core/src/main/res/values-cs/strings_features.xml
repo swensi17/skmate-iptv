@@ -125,6 +125,7 @@
     <string name="update_failed_download">Aktualizaci se nepodařilo stáhnout, protože síťový požadavek selhal.</string>
     <string name="update_empty_download">Aktualizační server vrátil prázdný soubor APK.</string>
     <string name="update_install_failed">Systémovému instalačnímu programu se nepodařilo staženou aktualizaci otevřít.</string>
+    <string name="update_not_allowed">Systém instalaci nepovolil. Zapněte ji pro tuto aplikaci v nastavení a zkuste to znovu.</string>
     <string name="update_not_enough_space">Pro aktualizaci není dost volného místa. Uvolněte přibližně <xliff:g id="size">%1$s</xliff:g> a zkuste to znovu.</string>
     <string name="update_damaged_download">Aktualizace se nestáhla celá. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="update_install_rejected">Instalátor systému aktualizaci odmítl: <xliff:g id="reason">%1$s</xliff:g></string>

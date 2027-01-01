@@ -165,6 +165,7 @@
     <string name="update_failed_download">Ezin izan da eguneraketa deskargatu sareko eskaerak huts egin duelako.</string>
     <string name="update_empty_download">Eguneraketa-zerbitzariak APK huts bat itzuli du.</string>
     <string name="update_install_failed">Sistemaren instalatzaileak ezin izan du deskargatutako eguneraketa ireki.</string>
+    <string name="update_not_allowed">Sistemak ez du instalazioa baimendu. Aktibatu aplikazio honentzat ezarpenetan eta saiatu berriro.</string>
     <string name="update_not_enough_space">Ez dago biltegiratze libre nahikorik eguneraketarako. Askatu gutxi gorabehera <xliff:g id="size">%1$s</xliff:g> eta saiatu berriro.</string>
     <string name="update_damaged_download">Eguneraketa ez da guztiz deskargatu. Egiaztatu konexioa eta saiatu berriro.</string>
     <string name="update_install_rejected">Sistemaren instalatzaileak eguneraketa baztertu du: <xliff:g id="reason">%1$s</xliff:g></string>

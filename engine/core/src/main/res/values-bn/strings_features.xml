@@ -115,6 +115,7 @@
     <string name="update_failed_download">নেটওয়ার্ক অনুরোধ ব্যর্থ হওয়ায় আপডেটটি ডাউনলোড করা যায়নি।</string>
     <string name="update_empty_download">আপডেট সার্ভার একটি খালি APK ফেরত দিয়েছে।</string>
     <string name="update_install_failed">সিস্টেম ইনস্টলার দিয়ে ডাউনলোড করা আপডেটটি খোলা যায়নি।</string>
+    <string name="update_not_allowed">সিস্টেম ইনস্টল করতে দেয়নি। সেটিংসে এই অ্যাপের জন্য এটি চালু করে আবার চেষ্টা করুন।</string>
     <string name="update_not_enough_space">আপডেটের জন্য যথেষ্ট স্টোরেজ নেই। প্রায় <xliff:g id="size">%1$s</xliff:g> খালি করে আবার চেষ্টা করুন।</string>
     <string name="update_damaged_download">আপডেটটি সম্পূর্ণ ডাউনলোড হয়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="update_install_rejected">সিস্টেম ইনস্টলার আপডেটটি প্রত্যাখ্যান করেছে: <xliff:g id="reason">%1$s</xliff:g></string>

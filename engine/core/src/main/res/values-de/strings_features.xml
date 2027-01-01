@@ -115,6 +115,7 @@
     <string name="update_failed_download">Das Update konnte nicht heruntergeladen werden, da die Netzwerkanfrage fehlgeschlagen ist.</string>
     <string name="update_empty_download">Der Update-Server hat eine leere APK-Datei zurückgegeben.</string>
     <string name="update_install_failed">Das heruntergeladene Update konnte vom Installationsprogramm des Systems nicht geöffnet werden.</string>
+    <string name="update_not_allowed">Das System hat die Installation nicht erlaubt. Aktivieren Sie sie für diese App in den Einstellungen und versuchen Sie es erneut.</string>
     <string name="update_not_enough_space">Nicht genügend freier Speicher für das Update. Gib etwa <xliff:g id="size">%1$s</xliff:g> frei und versuche es erneut.</string>
     <string name="update_damaged_download">Das Update wurde nicht vollständig heruntergeladen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="update_install_rejected">Das Installationsprogramm des Systems hat das Update abgelehnt: <xliff:g id="reason">%1$s</xliff:g></string>

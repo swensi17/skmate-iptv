@@ -120,6 +120,7 @@
     <string name="update_failed_download">Impossible de télécharger la mise à jour, car la requête réseau a échoué.</string>
     <string name="update_empty_download">Le serveur de mise à jour a renvoyé un APK vide.</string>
     <string name="update_install_failed">Le programme d’installation du système n’a pas pu ouvrir la mise à jour téléchargée.</string>
+    <string name="update_not_allowed">Le système n\'a pas autorisé l\'installation. Activez-la pour cette application dans les paramètres, puis réessayez.</string>
     <string name="update_not_enough_space">Espace de stockage insuffisant pour la mise à jour. Libérez environ <xliff:g id="size">%1$s</xliff:g>, puis réessayez.</string>
     <string name="update_damaged_download">La mise à jour n’a pas été téléchargée entièrement. Vérifiez votre connexion, puis réessayez.</string>
     <string name="update_install_rejected">Le programme d’installation du système a refusé la mise à jour : <xliff:g id="reason">%1$s</xliff:g></string>

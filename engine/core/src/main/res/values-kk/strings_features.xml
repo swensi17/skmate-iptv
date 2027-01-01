@@ -134,6 +134,7 @@
     <string name="update_failed_download">Жаңарту жүктелмеді, интернетті тексеріңіз</string>
     <string name="update_empty_download">Жаңарту сервері бос APK файлын қайтарды.</string>
     <string name="update_install_failed">Орнатқыш файлды ашпады</string>
+    <string name="update_not_allowed">Жүйе орнатуға рұқсат бермеді. Баптауларда осы қолданба үшін қосып, қайталап көріңіз.</string>
     <string name="update_not_enough_space">Жаңартуға бос орын жетпейді. Шамамен <xliff:g id="size">%1$s</xliff:g> босатып, қайталап көріңіз.</string>
     <string name="update_damaged_download">Жаңарту толық жүктелмеді. Байланысты тексеріп, қайталап көріңіз.</string>
     <string name="update_install_rejected">Жүйелік орнатқыш жаңартуды қабылдамады: <xliff:g id="reason">%1$s</xliff:g></string>

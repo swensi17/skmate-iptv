@@ -115,6 +115,7 @@
     <string name="update_failed_download">Ağ isteği başarısız olduğu için güncelleme indirilemedi.</string>
     <string name="update_empty_download">Güncelleme sunucusu boş bir APK döndürdü.</string>
     <string name="update_install_failed">İndirilen güncelleme sistem yükleyicisi tarafından açılamadı.</string>
+    <string name="update_not_allowed">Sistem yüklemeye izin vermedi. Ayarlardan bu uygulama için açıp yeniden deneyin.</string>
     <string name="update_not_enough_space">Güncelleme için yeterli depolama alanı yok. Yaklaşık <xliff:g id="size">%1$s</xliff:g> yer açıp tekrar deneyin.</string>
     <string name="update_damaged_download">Güncelleme tam olarak indirilmedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="update_install_rejected">Sistem yükleyicisi güncellemeyi reddetti: <xliff:g id="reason">%1$s</xliff:g></string>

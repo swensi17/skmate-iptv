@@ -134,6 +134,7 @@
     <string name="update_failed_download">Жаңыртуу жүктөлгөн жок, интернетти текшериңиз</string>
     <string name="update_empty_download">Жаңыртуу сервери бош APK файлын жиберди.</string>
     <string name="update_install_failed">Орноткуч файлды ачкан жок</string>
+    <string name="update_not_allowed">Система орнотууга уруксат берген жок. Жөндөөлөрдөн бул колдонмо үчүн күйгүзүп, кайра аракет кылыңыз.</string>
     <string name="update_not_enough_space">Жаңыртууга бош орун жетишпейт. Болжол менен <xliff:g id="size">%1$s</xliff:g> бошотуп, кайра аракет кылыңыз.</string>
     <string name="update_damaged_download">Жаңыртуу толук жүктөлгөн жок. Туташууну текшерип, кайра аракет кылыңыз.</string>
     <string name="update_install_rejected">Тутумдук орноткуч жаңыртууну четке какты: <xliff:g id="reason">%1$s</xliff:g></string>

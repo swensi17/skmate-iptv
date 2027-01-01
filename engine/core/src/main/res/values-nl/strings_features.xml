@@ -115,6 +115,7 @@
     <string name="update_failed_download">De update kon niet worden gedownload omdat het netwerkverzoek is mislukt.</string>
     <string name="update_empty_download">De updateserver retourneerde een lege APK.</string>
     <string name="update_install_failed">De gedownloade update kon niet door het systeeminstallatieprogramma worden geopend.</string>
+    <string name="update_not_allowed">Het systeem stond de installatie niet toe. Zet dit voor deze app aan in de instellingen en probeer het opnieuw.</string>
     <string name="update_not_enough_space">Onvoldoende vrije opslag voor de update. Maak ongeveer <xliff:g id="size">%1$s</xliff:g> vrij en probeer het opnieuw.</string>
     <string name="update_damaged_download">De update is niet volledig gedownload. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="update_install_rejected">Het installatieprogramma van het systeem heeft de update geweigerd: <xliff:g id="reason">%1$s</xliff:g></string>

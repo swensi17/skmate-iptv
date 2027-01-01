@@ -21,6 +21,7 @@ internal fun updateFailureText(failure: UpdateManager.Failure): String = when (f
         R.string.update_not_enough_space,
         Formatter.formatShortFileSize(LocalContext.current, failure.requiredBytes),
     )
+    UpdateManager.Failure.NotAllowed -> stringResource(R.string.update_not_allowed)
     UpdateManager.Failure.DamagedDownload -> stringResource(R.string.update_damaged_download)
     UpdateManager.Failure.Conflict -> stringResource(R.string.update_conflict)
     // The installer's own wording names the real cause when it gives one; fall back when it doesn't.

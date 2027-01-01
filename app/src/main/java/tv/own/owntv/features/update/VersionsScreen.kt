@@ -157,6 +157,11 @@ private fun GoBackPage(vm: VersionsViewModel, release: AppRelease, onBack: () ->
         withFrameNanos { }
         runCatching { rowsFocus.requestFocus() }
     }
+    val removeFocus = remember { FocusRequester() }
+    // Both files are safe: the cursor goes on to the next step.
+    LaunchedEffect(plan.mayRemove) {
+        if (plan.mayRemove) runCatching { removeFocus.requestFocus() }
+    }
     val allowed = rememberStoragePermission(vm::canWrite)
     StageFullPage(
         parents = listOf(stringResource(R.string.versions_title)),
@@ -182,6 +187,7 @@ private fun GoBackPage(vm: VersionsViewModel, release: AppRelease, onBack: () ->
             stringResource(R.string.versions_remove_desc), null,
             enabled = plan.mayRemove,
             onClick = { if (plan.mayRemove) AppRemoval.ask(context) },
+            modifier = Modifier.focusRequester(removeFocus),
         )
         StepsByHand(plan, release, vm.pageOf(release))
     }
@@ -191,8 +197,8 @@ private fun GoBackPage(vm: VersionsViewModel, release: AppRelease, onBack: () ->
             message = stringResource(R.string.settings_backup_encrypt_message),
             confirmLabel = stringResource(R.string.settings_backup_encrypt_export),
             skipLabel = stringResource(R.string.settings_backup_export_unencrypted),
-            onConfirm = { asking = false; vm.saveBackup(it) },
-            onSkip = { asking = false; vm.saveBackup(null) },
+            onConfirm = { asking = false; vm.saveBackup(it, release) },
+            onSkip = { asking = false; vm.saveBackup(null, release) },
             onDismiss = { asking = false },
         )
     }

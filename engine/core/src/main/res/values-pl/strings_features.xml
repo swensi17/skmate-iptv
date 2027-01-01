@@ -125,6 +125,7 @@
     <string name="update_failed_download">Nie udało się pobrać aktualizacji, ponieważ żądanie sieciowe zakończyło się niepowodzeniem.</string>
     <string name="update_empty_download">Serwer aktualizacji zwrócił pusty plik APK.</string>
     <string name="update_install_failed">Instalator systemowy nie mógł otworzyć pobranej aktualizacji.</string>
+    <string name="update_not_allowed">System nie zezwolił na instalację. Włącz ją dla tej aplikacji w ustawieniach i spróbuj ponownie.</string>
     <string name="update_not_enough_space">Za mało wolnego miejsca na aktualizację. Zwolnij około <xliff:g id="size">%1$s</xliff:g> i spróbuj ponownie.</string>
     <string name="update_damaged_download">Aktualizacja nie pobrała się w całości. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="update_install_rejected">Instalator systemu odrzucił aktualizację: <xliff:g id="reason">%1$s</xliff:g></string>

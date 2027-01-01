@@ -103,8 +103,11 @@ internal class VersionsViewModel(
 
     fun canWrite(): Boolean = PublicDownloads.canWrite(context)
 
-    /** [password] blank or null: the backup is readable by anyone and leaves the saved passwords out. */
-    fun saveBackup(password: String?) {
+    /**
+     * [password] blank or null: the backup is readable by anyone and leaves the saved passwords out. Once it is safe
+     * the file of [next] follows by itself, so one press does both steps.
+     */
+    fun saveBackup(password: String?, next: AppRelease) {
         if (_plan.value.backup is SaveStep.Working) return
         _plan.update { it.copy(backup = SaveStep.Working()) }
         viewModelScope.launch {
@@ -119,6 +122,8 @@ internal class VersionsViewModel(
                     lockedLeftOut = included.size < all.size,
                 )
             }
+            val plan = _plan.value
+            if (step is SaveStep.Done && plan.version == next.version && plan.apk !is SaveStep.Done) saveApk(next)
         }
     }
 

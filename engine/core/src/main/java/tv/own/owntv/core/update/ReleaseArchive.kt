@@ -52,24 +52,34 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
 
     private fun refresh(kept: File) {
         val tag = File(context.cacheDir, TAG_FILE)
-        val request = Request.Builder()
-            .url("https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases?per_page=$PAGE")
-            .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", BrandName.SHORT)
-            .apply { if (kept.isFile && tag.isFile) header("If-None-Match", tag.readText()) }
-            .build()
-        client.newCall(request).execute().use { response ->
+        val known = if (kept.isFile && tag.isFile) tag.readText() else null
+        ask(page = 1, known).use { response ->
             if (response.code == NOT_MODIFIED) {
                 kept.setLastModified(System.currentTimeMillis())
                 return
             }
             if (!response.isSuccessful) throw IOException("releases: ${response.code}")
-            val body = response.body.string()
+            val all = ReleaseList.everyPage(response.body.string(), PAGE) { page ->
+                ask(page, known = null).use { more ->
+                    if (!more.isSuccessful) throw IOException("releases: ${more.code}")
+                    more.body.string()
+                }
+            }
             // Read once before it is kept: an answer that is not a list must not replace a good one.
-            ReleaseList.parse(body, CoreBuildInfo.releaseRepo, ReleaseAbi.current())
-            kept.writeText(body)
+            ReleaseList.parse(all, CoreBuildInfo.releaseRepo, ReleaseAbi.current())
+            kept.writeText(all)
             tag.writeText(response.header("ETag").orEmpty())
         }
+    }
+
+    private fun ask(page: Int, known: String?): Response {
+        val request = Request.Builder()
+            .url("https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases?per_page=$PAGE&page=$page")
+            .header("Accept", "application/vnd.github+json")
+            .header("User-Agent", BrandName.SHORT)
+            .apply { if (known != null) header("If-None-Match", known) }
+            .build()
+        return client.newCall(request).execute()
     }
 
     /**
@@ -151,8 +161,8 @@ class ReleaseArchive(private val context: Context, private val client: OkHttpCli
         const val APK_MIME = "application/vnd.android.package-archive"
         const val PAGE = 100
 
-        /** Of ten releases each. */
-        const val ALL_PAGES = 5
+        /** Of ten releases each; the list ends by itself at an empty one. */
+        const val ALL_PAGES = 50
         const val FRESH_MS = 10L * 60 * 1000
         const val NOT_MODIFIED = 304
 

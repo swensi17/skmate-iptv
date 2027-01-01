@@ -27,6 +27,7 @@ import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.core.update.ReleaseNotes
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.kit.MobileText
@@ -51,8 +52,9 @@ internal fun MobileUpdateSheet(checkOnOpen: Boolean, onDismiss: () -> Unit) {
                 state.line(manager.currentVersion), Modifier.fillMaxWidth(), style = MobileType.Body, color = StageColors.Text,
                 textAlign = if (failed) TextAlign.Center else TextAlign.Start,
             )
-            val notes = (state as? UpdateManager.State.Available)?.info?.notes.orEmpty()
-            if (notes.isNotBlank()) {
+            val told = (state as? UpdateManager.State.Available)?.info?.notes.orEmpty()
+            val notes = remember(told) { ReleaseNotes.read(told) }
+            if (notes.isNotEmpty()) {
                 MobileText(renderReleaseNotes(notes, StageColors.Text), MobileType.Body, StageColors.Muted, Modifier.padding(top = 12.dp))
             }
         }

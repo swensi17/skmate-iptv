@@ -9,6 +9,8 @@ import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.core.theme.colours
 import tv.own.owntv.ui.stage.LightFocusFill
 import tv.own.owntv.ui.stage.SheetFocusFill
+import tv.own.owntv.ui.stage.focusGrounds
+import tv.own.owntv.ui.stage.focusOutline
 
 /** Every accent of the settings and of the Lite version, and the extremes of the palette, on every theme. */
 class ContrastTest {
@@ -54,6 +56,20 @@ class ContrastTest {
         assertEquals(1, asked)
         accents.forEach { ink.of(it, Color.Gray) }
         assertEquals(Color.White.legibleOn(Color.Gray), ink.of(Color.White, Color.Gray))
+    }
+
+    @Test
+    fun `the frame of the focused item stands out on every theme`() {
+        val palettes = listOf(StagePalette.Dark, StagePalette.Oled, StagePalette.Light) +
+            grounds.map { StagePalette.coloured(it) }
+        val own = grounds.map { Color(it.accent) }
+        palettes.forEach { palette ->
+            (accents + own).forEach { accent ->
+                focusGrounds(palette).forEach { ground ->
+                    reads("frame", focusOutline(accent, palette), ground, PLATE_CONTRAST)
+                }
+            }
+        }
     }
 
     @Test

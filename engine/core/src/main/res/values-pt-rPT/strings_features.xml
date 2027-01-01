@@ -120,6 +120,7 @@
     <string name="update_failed_download">Não foi possível transferir a atualização porque o pedido de rede falhou.</string>
     <string name="update_empty_download">O servidor de atualizações devolveu um APK vazio.</string>
     <string name="update_install_failed">A atualização transferida não pôde ser aberta pelo instalador do sistema.</string>
+    <string name="update_not_allowed">O sistema não permitiu a instalação. Ative-a para esta aplicação nas definições e tente novamente.</string>
     <string name="update_not_enough_space">Espaço de armazenamento insuficiente para a atualização. Liberte cerca de <xliff:g id="size">%1$s</xliff:g> e tente novamente.</string>
     <string name="update_damaged_download">A atualização não foi transferida por completo. Verifique a sua ligação e tente novamente.</string>
     <string name="update_install_rejected">O instalador do sistema recusou a atualização: <xliff:g id="reason">%1$s</xliff:g></string>

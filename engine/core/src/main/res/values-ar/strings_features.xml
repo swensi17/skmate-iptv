@@ -135,6 +135,7 @@
     <string name="update_failed_download">تعذّر تنزيل التحديث بسبب فشل طلب الشبكة.</string>
     <string name="update_empty_download">أعاد خادم التحديث ملف APK فارغًا.</string>
     <string name="update_install_failed">تعذّر على مثبّت النظام فتح التحديث الذي تم تنزيله.</string>
+    <string name="update_not_allowed">لم يسمح النظام بالتثبيت. فعّله لهذا التطبيق في الإعدادات وحاول مرة أخرى.</string>
     <string name="update_not_enough_space">لا توجد مساحة تخزين كافية للتحديث. أفرِغ نحو <xliff:g id="size">%1$s</xliff:g> ثم أعد المحاولة.</string>
     <string name="update_damaged_download">لم يكتمل تنزيل التحديث. تحقّق من اتصالك ثم أعد المحاولة.</string>
     <string name="update_install_rejected">رفض مثبّت النظام التحديث: <xliff:g id="reason">%1$s</xliff:g></string>

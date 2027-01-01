@@ -1663,7 +1663,10 @@ fun SettingsScreen(
     }
 
     if (showUpdate) {
-        UpdateDialog(onDismiss = { showUpdate = false }, checkOnOpen = true)
+        UpdateDialog(
+            onDismiss = { showUpdate = false }, checkOnOpen = true,
+            onVersions = { showUpdate = false; open(SettingsTab.VERSIONS) },
+        )
     }
     if (showCatchupTime) CatchupTimeHost(settingsVm, catchupTz, catchupOffset, catchupPlayer) { showCatchupTime = false }
     if (showCatchupSources) {

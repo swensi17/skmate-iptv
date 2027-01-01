@@ -110,6 +110,7 @@
     <string name="update_failed_download">네트워크 요청이 실패하여 업데이트를 다운로드하지 못했습니다.</string>
     <string name="update_empty_download">업데이트 서버에서 빈 APK 파일을 반환했습니다.</string>
     <string name="update_install_failed">시스템 설치 프로그램에서 다운로드한 업데이트를 열 수 없습니다.</string>
+    <string name="update_not_allowed">시스템에서 설치를 허용하지 않았습니다. 설정에서 이 앱에 허용한 후 다시 시도하세요.</string>
     <string name="update_not_enough_space">업데이트를 저장할 공간이 부족합니다. 약 <xliff:g id="size">%1$s</xliff:g>를 확보한 후 다시 시도하세요.</string>
     <string name="update_damaged_download">업데이트가 완전히 다운로드되지 않았습니다. 연결을 확인한 후 다시 시도하세요.</string>
     <string name="update_install_rejected">시스템 설치 프로그램이 업데이트를 거부했습니다: <xliff:g id="reason">%1$s</xliff:g></string>

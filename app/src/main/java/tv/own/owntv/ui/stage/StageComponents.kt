@@ -3,7 +3,6 @@ package tv.own.owntv.ui.stage
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.textColumn
 import androidx.compose.foundation.gestures.detectTapGestures
-import tv.own.owntv.ui.theme.isGrey
 import androidx.compose.ui.input.pointer.pointerInput
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.theme.stageTone
@@ -82,7 +81,7 @@ import tv.own.owntv.ui.theme.stageText
  *  FX, FILLED, PRIMARY   rows, menu items, pills and buttons: the grey bar.
  *  POSTER                posters: a 4 px frame, 3 px off the picture.
  *
- * Nothing glows, throws a shadow or grows.
+ * The bar has a thin frame ([focusOutline]), a button a soft shadow as well. Nothing glows or grows.
  */
 /**
  * OUTLINE: a ring only, no fill and no lift (the navigation rail's icons). NONE: nothing; the host
@@ -141,8 +140,7 @@ private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAcce
                 if (palette.isLight) LightFocusFill else SheetFocusFill,
                 cornerRadius = CornerRadius(FocusCorner.toPx()),
             )
-            // A coloured accent rings the grey bar (the default ink keeps it plain).
-            if (!a.accent.isGrey()) drawInnerRing(a.accent, 3 * px, FocusCorner.toPx())
+            drawInnerRing(focusOutline(a.accent, palette), 3 * px, FocusCorner.toPx())
         }
     }
 }
@@ -211,13 +209,15 @@ fun StageSurface(
             .stageLayer()
             .then(
                 when {
-                    // One focus everywhere: a plain grey bar, square, across the whole line. No card, no outline, no shadow.
+                    // One focus everywhere: a plain grey bar, square, across the whole line, in a thin frame.
                     inkFocus || whiteFocus || sheetFocus -> Modifier
                     focused -> Modifier.framedFocus(focusStyle, radius, accent)
                     else -> idle
                 },
             )
-            .chosenFocusRing(inkFocus || whiteFocus || sheetFocus)
+            .chosenFocusRing(
+                inkFocus || whiteFocus || sheetFocus, lifted = whiteFocus || focusStyle == StageFocus.PRIMARY,
+            )
             .then(if (focusStyle == StageFocus.POSTER) Modifier.cardTouch(interaction, radius) else Modifier),
         contentAlignment = contentAlignment,
     ) {

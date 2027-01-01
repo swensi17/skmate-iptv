@@ -134,6 +134,7 @@
     <string name="update_failed_download">Навсозӣ боргирӣ нашуд, интернетро санҷед</string>
     <string name="update_empty_download">Сервери навсозӣ файли холии APK фиристод.</string>
     <string name="update_install_failed">Насбкунанда файлро накушод</string>
+    <string name="update_not_allowed">Система насбро иҷозат надод. Онро барои ин барнома дар танзимот фаъол кунед ва аз нав кӯшиш кунед.</string>
     <string name="update_not_enough_space">Барои навсозӣ ҷой намерасад. Тақрибан <xliff:g id="size">%1$s</xliff:g> холӣ кунед ва боз кӯшиш кунед.</string>
     <string name="update_damaged_download">Навсозӣ пурра боргирӣ нашуд. Пайвастро санҷед ва боз кӯшиш кунед.</string>
     <string name="update_install_rejected">Насбкунандаи система навсозиро рад кард: <xliff:g id="reason">%1$s</xliff:g></string>

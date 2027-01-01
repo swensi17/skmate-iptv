@@ -68,6 +68,9 @@ class UpdateManager(
         /** The system installer refused the package; [message] is its own wording when it gave one. */
         data class InstallRejected(val message: String?) : Failure
 
+        /** The system does not let this app install anything: its "unknown apps" switch is off, or said to be. */
+        data object NotAllowed : Failure
+
         /**
          * The downloaded package is signed with another key than the installed app, or is not newer. The
          * system would refuse it as a conflict; this says so before the installer is ever opened.
@@ -154,6 +157,7 @@ class UpdateManager(
     private fun found(info: UpdateInfo) {
         if (!isNewer(info.version, currentVersion)) {
             dropOtherDownloads(keepStem = null) // the update went in: its file is not needed any more
+            attempts.forget()
             _state.value = State.UpToDate
             return
         }
@@ -293,16 +297,16 @@ class UpdateManager(
         // One press is enough: further presses while the file is handed over are ignored, where each one
         // used to start another install of its own and the system prompt came only after the third.
         val info = (_state.value as? State.Ready)?.info ?: return
-        // Android 8+: without "Install unknown apps" for this app the system installer only says it is blocked,
-        // sends the viewer to Settings and closes, and the update had to be started again — so it felt like the
-        // switch never stuck. Asked first, here, for this app directly; on the way back it goes on by itself
-        // (onAppResumed), as F-Droid and the TV players that update themselves do.
-        if (!canInstallPackages()) {
-            waitingForPermission = info
-            if (!openInstallPermissionSettings()) {
-                waitingForPermission = null
-                _state.value = State.Failed(Failure.Install, retryInfo = info)
-            }
+        // Android 8+: without "Install unknown apps" for this app the system installer only says it is blocked. The
+        // viewer is taken to that switch, but once in an attempt: after it the install goes on whatever the system
+        // says of the switch, for there are TVs that go on saying no, and each press led to the settings again.
+        val attempt = attempts.of(info.version)
+        val way = attempt.next(canInstallPackages())
+        attempts.keep(attempt.after(way, System.currentTimeMillis()), info)
+        Log.i(TAG, "install ${info.version}: $way, allowed=${canInstallPackages()}")
+        if (way == InstallWay.SETTINGS) {
+            // A TV without that page: straight on to the installer, which asks in its own way.
+            if (!openInstallPermissionSettings()) installReady()
             return
         }
         _state.value = State.Installing(info, 0)
@@ -313,8 +317,8 @@ class UpdateManager(
                 // Checked in full when it was downloaded; reading the whole file again cost a weak TV seconds.
                 // The system installer first: once the update is in it offers Open, which brings the new version
                 // up (Android does not let the app reopen itself from the background). The session install is
-                // kept for a TV whose installer cannot be opened that way.
-                if (openSystemInstaller(apk)) {
+                // kept for a TV whose installer cannot be opened that way or did not get through.
+                if (way == InstallWay.INSTALLER && openSystemInstaller(apk)) {
                     _state.value = State.Ready(info)
                 } else {
                     install(apk) { percent -> _state.value = State.Installing(info, percent) }
@@ -531,25 +535,32 @@ class UpdateManager(
                     val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                     confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     runCatching { confirm?.let { context.startActivity(it) } }
-                        .onFailure { _state.value = State.Failed(Failure.Install) }
+                        .onFailure { _state.value = State.Failed(Failure.Install, installing()) }
                 }
                 PackageInstaller.STATUS_SUCCESS -> Log.i(TAG, "update installed")
                 // Declining the system prompt is a choice, not an error — leave the dialog as it was.
+                // While the switch is off by the system's word, though, it is the system that turned it down.
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                    Log.i(TAG, "install cancelled by user")
+                    Log.i(TAG, "install aborted, allowed=${canInstallPackages()}: $message")
                     relaunchMark(context).delete()
-                    (_state.value as? State.Installing)?.let { _state.value = State.Ready(it.info) }
+                    installing()?.let { info ->
+                        _state.value =
+                            if (canInstallPackages()) State.Ready(info) else State.Failed(Failure.NotAllowed, info)
+                    }
                 }
                 else -> {
                     Log.w(TAG, "install refused status=$status message=$message")
-                    _state.value = State.Failed(Failure.InstallRejected(message?.takeIf { it.isNotBlank() }))
+                    val reason = Failure.InstallRejected(message?.takeIf { it.isNotBlank() })
+                    _state.value = State.Failed(reason, installing())
                 }
             }
         }
     }
 
-    /** An update that is waiting for "Install unknown apps" to be switched on in Settings. */
-    @Volatile private var waitingForPermission: UpdateInfo? = null
+    private fun installing(): UpdateInfo? = (_state.value as? State.Installing)?.info
+
+    /** How far the install of a version has come, over restarts of the app too. */
+    private val attempts = InstallAttempts(File(context.filesDir, ATTEMPT_FILE))
 
     /** Whether this app may hand a package to the system installer (always true before Android 8). */
     fun canInstallPackages(): Boolean =
@@ -566,20 +577,33 @@ class UpdateManager(
     }
 
     /**
-     * The app is on screen again. An update that sent the viewer to Settings for the permission installs now
-     * if it was switched on; if not, it simply waits as Ready for the next press.
+     * The app is on screen again, or started anew: turning the switch on closes it on Android 11 and newer. An update
+     * that sent the viewer to the settings is installed now, whatever the system says of the switch.
      */
     fun onAppResumed() {
-        val info = waitingForPermission ?: return
-        waitingForPermission = null
-        if (canInstallPackages() && (_state.value as? State.Ready)?.info == info) installReady()
+        scope.launch {
+            val info = attempts.waiting(System.currentTimeMillis()) ?: return@launch
+            val now = _state.value
+            val same = (now as? State.Ready)?.info?.version == info.version
+            val fresh = now is State.Idle || now is State.Checking || now is State.Available
+            val apk = apkFor(info.version)
+            val whole = isNewer(info.version, currentVersion) && apk.isFile
+            if (!whole || !same && !fresh) return@launch
+            _state.value = State.Ready(info)
+            installReady()
+        }
     }
 
     /** Retries the failed phase without losing a successfully resolved release asset. */
     fun retry() {
         val failed = _state.value as? State.Failed ?: return
         val info = failed.retryInfo
-        if (info != null && failed.failure !is Failure.CheckHttp && failed.failure !is Failure.NoCompatibleApk &&
+        if (info != null && failed.failure.isOfInstaller() && apkFor(info.version).isFile) {
+            // The file is here and whole: a new attempt, not a new download.
+            attempts.forget()
+            _state.value = State.Ready(info)
+            installReady()
+        } else if (info != null && failed.failure !is Failure.CheckHttp && failed.failure !is Failure.NoCompatibleApk &&
             failed.failure !is Failure.InvalidReleaseResponse && failed.failure !is Failure.CheckNetwork &&
             failed.failure !is Failure.Conflict
         ) {
@@ -589,6 +613,9 @@ class UpdateManager(
             check()
         }
     }
+
+    private fun Failure.isOfInstaller(): Boolean =
+        this is Failure.Install || this is Failure.InstallRejected || this is Failure.NotAllowed
 
     /** Back to quiet; a download in progress or a file waiting to be installed is kept. */
     fun reset() {
@@ -611,6 +638,7 @@ class UpdateManager(
 
     companion object {
         private const val ANSWER_FILE = "update-answer.json"
+        private const val ATTEMPT_FILE = "install-attempt.json"
         private const val RELAUNCH_FILE = "relaunch-after-update"
 
         private fun relaunchMark(context: Context) = File(context.filesDir, RELAUNCH_FILE)

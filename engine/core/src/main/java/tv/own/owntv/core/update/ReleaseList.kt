@@ -25,6 +25,7 @@ enum class ReleaseAge { OLDER, INSTALLED, NEWER }
 
 /** The releases page of the project as a list to choose a version from: what can be installed here, newest first. */
 object ReleaseList {
+    private const val MOST_PAGES = 20
     internal val VERSION = Regex("""^v?(\d+(?:\.\d+){1,3})$""")
     private val SHA256 = Regex("""^sha256:([0-9a-f]{64})$""")
 
@@ -40,6 +41,23 @@ object ReleaseList {
             .mapNotNull { release(it, "https://github.com/$repo/releases/download/", abi) }
             .distinctBy { it.version }
             .sortedWith { a, b -> compare(b.version, a.version) }
+    }
+
+    /**
+     * GitHub gives at most [size] releases to a page: [first] and, while a page is full, the ones after it from [next],
+     * as one list. Without them the oldest versions fell out of the list as new ones came.
+     */
+    fun everyPage(first: String, size: Int, next: (Int) -> String): String {
+        val all = JSONArray(first)
+        var got = all.length()
+        var page = 1
+        while (got == size && page < MOST_PAGES) {
+            page++
+            val more = JSONArray(next(page))
+            got = more.length()
+            for (i in 0 until got) all.put(more.get(i))
+        }
+        return all.toString()
     }
 
     /** [known] with the versions only [more] has, newest first. */

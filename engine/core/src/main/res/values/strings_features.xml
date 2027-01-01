@@ -300,6 +300,7 @@
     <string name="update_empty_download">The update server returned an empty APK.</string>
     <!-- Translators: Error when the system installer cannot open the downloaded update. -->
     <string name="update_install_failed">Installer couldn\'t open the file</string>
+    <string name="update_not_allowed">The system did not allow the install. Turn it on for this app in the settings and try again.</string>
     <!-- Translators: Error when there is not enough free storage to download the update. "size" is a formatted size such as "114 MB". -->
     <string name="update_not_enough_space">Not enough free storage for the update. Free up about <xliff:g id="size">%1$s</xliff:g> and try again.</string>
     <!-- Translators: Error when the downloaded update file is incomplete or corrupted. -->
