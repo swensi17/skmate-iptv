@@ -34,7 +34,7 @@ def play():
     sh('input text Kuhnya'); time.sleep(6); snap('search')
     s=nodes(); m=[b for t,b,c in s if t.startswith('Kuhnya') and b[1]>400]; say('found',m); m and touch(((m[-1][0]+m[-1][2])//2,(m[-1][1]+m[-1][3])//2)); time.sleep(6); snap('show')
     p=spot('^(Смотреть|Воспроизвести|Продолжить)',10,3); p and touch(p); time.sleep(7); snap('plays')
-def again(w,h,d,f): sh('input keyevent 4'); size(w,h,d,f); play()  # another type makes the screen anew and puts the player away
+def again(w,h,d,f): sh('input keyevent 4'); size(w,h,d,f); play(); to(.05)  # another type makes the screen anew and puts the player away
 def toggle(): s=raise_(); p=at(s,'^(Пауза|Воспроизвести|Воспроизведение|Приостановить)'); p and touch(p); time.sleep(1); return p
 def to(share):
     # The time line by its place: left of the whole-screen button.
@@ -55,6 +55,7 @@ if __name__=='__main__':
         key(4,wait=4); chk(not wide(),'one Back leaves the player and the phone stands again'); snap('after-back')
         play(); chk(not turn('Вертикально'),'upright by choice'); w=turn('Авто'); chk(not w,'auto stands as the phone does')
     def presses():
+        again(1080,2400,420,1)
         s=raise_(); p=at(s,'^Пропустить$'); t0=s; p and touch(p); time.sleep(4); s=raise_(); chk(p is not None and not at(s,'^Пропустить$'),'skip leaves the part',[t for t,b,c in s if re.match(r'\d+:\d\d',t)])
         to(.4); s=look('recap'); p=at(s,'^Смотреть$'); p and touch(p); time.sleep(2); chk(p is not None and not at(nodes(),'^Пропустить$'),'watch keeps the part')
     def nexts():
