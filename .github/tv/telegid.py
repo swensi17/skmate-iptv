@@ -66,9 +66,17 @@ def smooth():
                 if k=='guide': step(v,'guide hours',lambda:taps([RIGHT]*8,.35))
             crash(v)
 from plavno import flag
+def kept():
+    # A look chosen in the old version is there after the update; nothing chosen gives the list.
+    old,new=NAMES; c='player_panel_columns'
+    for want,f in (('Список',None),('Плитки',lambda:(view(2),flag(c,False),store('live_view','LIST'))),('Колонки',lambda:(view(0),flag(c,True),store('live_view','LIST'))),('Сетка',lambda:(view(0),flag(c,False),store('live_view','GUIDE'))),('Список',lambda:(view(1),flag(c,False),store('live_view','LIST')))):
+        say(old,adb('install','-r','-d',f'a/{old}.apk')); f and f(); begin(); time.sleep(14); snap(f'kept-{want}-old'); say(new,adb('install','-r',f'a/{new}.apk')); begin(); time.sleep(14); key(20,wait=1)
+        s=nodes(); W=max((b[2] for _,b,_ in s),default=0); on_=[t_ for t_,b,x in s if x and re.match('('+'|'.join(LOOKS)+')([|]|$)',t_)]; snap(f'kept-{want}{"" if f else "-first"}-new'); chk(any(t_.startswith(want) for t_ in on_),f'kept: {want}',on_)
+    crash('kept')
 if __name__=='__main__':
     still(False); guide(); setup(NAMES[0])
     if REAL=='plavno': smooth()
+    elif REAL=='kept': part(kept)
     elif REAL=='tv': part(tv_); part(remote_)
     else: part(phone_)
     say('FAILED',FAIL); sys.exit(1 if FAIL else 0)
