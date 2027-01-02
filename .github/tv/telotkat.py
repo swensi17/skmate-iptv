@@ -79,18 +79,25 @@ def okno():
     say('glasses',devs); say(sh("dumpsys input | grep -E 'Device [0-9]+: |AssociatedDisplay|Path: |Viewport INTERNAL'")[:3000])
     def try_(who,open_):
         res={}
-        for how in ('tap','hold','icon',*[f'glass{i}' for i in range(len(devs))]):
-            sh('am force-stop com.google.android.documentsui; am force-stop com.android.documentsui'); open_(); time.sleep(6); d=ot.seen(); n=find(d,'^proba',5)
+        for how in ('tap','hold','icon','tap-recent','hold-recent','keys'):
+            sh('am force-stop com.google.android.documentsui; am force-stop com.android.documentsui'); open_(); time.sleep(6)
+            if 'recent' not in how:
+                m=find(ot.seen(),'Show roots',5); m is not None and tap(m); time.sleep(2); m=find(ot.seen(),'^Downloads?[|]',10); m is not None and tap(m); time.sleep(4)
+            d=ot.seen(); n=find(d,'^proba',5); ot.pic(f'okno-{who}-{how}')
             if 'PickActivity' not in ot.front() or n is None: res[how]='no window or file '+ot.front(); continue
             b=box(n); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
-            if how=='tap': sh(f'input tap {x} {y}')
-            elif how=='hold': sh(f'input swipe {x} {y} {x} {y} 120')
+            if how.startswith('tap'): sh(f'input tap {x} {y}')
+            elif how.startswith('hold'): sh(f'input swipe {x} {y} {x} {y} 120')
             elif how=='icon': sh(f'input tap {size()[0]//2} {y+20}')
-            else: GL=devs[int(how[5:])]; glass(x,y)
+            else:
+                key(61,wait=.5)
+                for _ in range(8):
+                    if 'proba' in ot.focused(): key(66,wait=1); break
+                    key(20,wait=.6)
             time.sleep(5); res[how]='taken' if 'PickActivity' not in ot.front() else 'not taken'
         say('INFO',who,json.dumps(res)); ot.pic('okno-'+who)
     for i in (1,2): sh(f'echo a > /sdcard/Download/proba{i}.txt; am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/proba{i}.txt')
-    key(3,wait=2); start="am start -W -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*'"
+    say('scan',sh('content call --uri content://media --method scan_volume --arg external_primary')); say(sh('content query --uri content://media/external/file --projection _display_name:owner_package_name | grep proba')); key(3,wait=2); start="am start -W -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*'"
     sh(f'pm uninstall {P}'); try_('without-the-app',lambda:(key(3,wait=1),sh(start)))
     sh('wm size reset; wm density reset'); try_('plain-screen',lambda:(key(3,wait=1),sh(start))); sh(SMALL)
     adb('install','-g',f'a/{APK}.apk'); begin(); time.sleep(12); press('Принять',4)
