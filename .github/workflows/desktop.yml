@@ -1,7 +1,7 @@
 name: Windows и Linux
 on:
   push:
-    branches: [ desktop, 'desktop-*', '!desktop-proby*' ]
+    branches: [ proverka-pk-2936, desktop, 'desktop-*', '!desktop-proby*' ]
 concurrency: { group: 'desktop-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: read }
 env:

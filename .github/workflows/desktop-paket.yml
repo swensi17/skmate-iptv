@@ -1,7 +1,7 @@
 name: Установщики
 on:
   push:
-    branches: [ desktop, desktop-data ]
+    branches: [ proverka-pk-2936, desktop, desktop-data ]
 concurrency: { group: 'paket-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: read }
 env:
