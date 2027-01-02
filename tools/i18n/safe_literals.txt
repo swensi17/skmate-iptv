@@ -496,6 +496,7 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	LiveZapList
 1	regex	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	TooManyFunctions
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	direct tune: zap rebuild failed
+1	technical	app/src/main/java/tv/own/owntv/features/live/LookHead.kt	FunctionNaming
 2	compiler	app/src/main/java/tv/own/owntv/features/live/LookSwitch.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/live/LookSwitch.kt	LongParameterList
 1	compiler	app/src/main/java/tv/own/owntv/features/live/PlaylistHeads.kt	FunctionNaming
