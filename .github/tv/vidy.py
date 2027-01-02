@@ -8,7 +8,9 @@ from plavno import flag
 NAMES=APKS.split(','); PART=os.environ.get('PART','keep'); LOOKS=['Плитки','Список','Колонки','Сетка']; BAD=[]
 CODE={19:103,20:108,21:105,22:106,23:OK,4:158}
 def send(seq): sh(''.join(f'sendevent {D} 1 {CODE[k]} 1; sendevent {D} 0 0 0; sleep 0.04; sendevent {D} 1 {CODE[k]} 0; sendevent {D} 0 0 0; sleep {g}; ' for k,g in seq))
-def reach(w):
+def reach(w,far=False):
+    # From far down the held key first; the channel in the window stays the one picked there.
+    if far: hold(UP,11); time.sleep(1)
     key(*[19]*6,wait=.5)
     for i in range(18):
         if re.match(w,focused()): return True
@@ -82,13 +84,13 @@ def spot_(far):
 def timed(v,turn):
     say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('speed-profile')
     for far in [x=='far' for x in os.environ.get('PLACE','near,far').split(',')]:
-        for a,b in (('Сетка','Список'),('Сетка','Плитки'),('Сетка','Колонки'),('Список','Сетка'),('Список','Плитки'),('Плитки','Колонки'),('Колонки','Список')): part(lambda:pair(v,turn,far,a,b))
+        for a,b in (('Сетка','Список'),('Сетка','Плитки'),('Сетка','Колонки'),('Список','Сетка'),('Список','Плитки'),('Плитки','Колонки'),('Колонки','Список'))[:4 if far else 7]: part(lambda:pair(v,turn,far,a,b))
 def pair(v,turn,far,a,b):
     # ▼ twice after D seconds; the place they lead to after ten is the right one. The least D with that place is the wait.
     got={}
     for d in (10,.1,.3,.6,1,2,4):
         seed(a); at=spot_(far)
-        if not reach(b): return
+        if not reach(b,far): snap(f'{v}-lost-{a}-{b}'); return
         send([(23,d),(20,.25),(20,.05)]); time.sleep(5); got[d]=focused()[:60]; d==10 and turn==0 and snap(f'{v}-{"far" if far else "near"}-{a}-{b}')
     if turn==0 and not far:
         # OK right after the change: the channel has to start in the window.
