@@ -20,7 +20,7 @@ def where():
         b=box(f[-1]); w='menu' if b[2]<=100 else 'panel' if 78<=b[0]<=110 and b[2]-b[0]>300 and up else 'list' if b[0]<60 and b[2]-b[0]>150 else f'other {b}'
     return w,up,t
 def check(name,seq):
-    time.sleep(2.2); w,up,t=where(); SEEN[(w.split(' ')[0],up)]+=1
+    send(seq); time.sleep(2.2); w,up,t=where(); SEEN[(w.split(' ')[0],up)]+=1
     if up and w not in('panel','menu','?'):
         time.sleep(2); w2,up2,t=where()
         if up2 and w2 not in('panel','menu','?'):
@@ -66,4 +66,4 @@ if __name__=='__main__':
     LOAD and sh(''.join('(while :; do :; done) >/dev/null 2>&1 & ' for _ in range(LOAD)))
     for pat in os.environ.get('LOOKS','^Список|Список$;Плитки$;Колонки$').split(';'):
         part(lambda:(look(pat),quiet(),sets(pat.strip('^$').split('|')[0]),full_and_back(pat),page_and_back(pat)))
-    say('LANDED',{f'{a} {"up" if b else ""}':n for (a,b),n in SEEN.items()}); crash('kategorii'); say('FAILED',len(BAD),BAD); sys.exit(1 if BAD else 0)
+    say('LANDED',{f'{a} {"up" if b else ""}':n for (a,b),n in SEEN.items()}); crash('kategorii'); SEEN[('panel',True)]+SEEN[('menu',True)] or BAD.append('the panel never opened: the keys do not go through'); say('FAILED',len(BAD),BAD); sys.exit(1 if BAD else 0)
