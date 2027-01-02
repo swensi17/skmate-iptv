@@ -66,7 +66,7 @@ def tuda():
     go('^3\\. ',5); ot.pic('udalenie'); n=find(ot.seen(),'^(OK|ОК|Удалить|Uninstall)[|]',10); ok('the system asks to remove',n is not None,ot.front()); n is not None and tap(n); time.sleep(12); ok('the newer one is gone',ot.version()=='-',ot.version())
     apk=next((x for x in sh('ls /sdcard/Download').splitlines() if OLD in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); say('install old',apk,sh('pm install -g /data/local/tmp/old.apk')); ok('the older one is in',ot.version()==OLD,ot.version())
     older(was)
-    say('remove the older',sh(f'pm uninstall {P}')); say('install',adb('install','-g',f'a/{APK}.apk')); begin(); time.sleep(12); press('Принять',4); back_from_first('snova'); now=ot.state(); say('AGAIN',json.dumps(now,ensure_ascii=False)); same('the newer one again',was,now); ok('the version',ot.version().startswith('2.9.35'),ot.version()); crash('tuda')
+    BLIND.clear(); say('remove the older',sh(f'pm uninstall {P}')); say('install',adb('install','-g',f'a/{APK}.apk')); begin(); time.sleep(12); press('Принять',4); back_from_first('snova'); now=ot.state(); say('AGAIN',json.dumps(now,ensure_ascii=False)); same('the newer one again',was,now); ok('the version',ot.version().startswith('2.9.35'),ot.version()); crash('tuda')
 def aside():
     for i in range(3):
         if has('Обновить сейчас'): press('^Позже',4)
@@ -120,6 +120,7 @@ def vid():
         sh(wm+f'; settings put system font_scale {font}'); time.sleep(5); ot.pic(f'pervyy-{name}'); ok(f'first page {name}: three ways',all(x in names_() for x in ('Добавить плейлист','Настройки','Восстановление резервной копии')))
     go('^Восстановление резервной копии'); files(name='^plohoy',pause=1); t=names_(); ot.pic('plohoy'); ok('a file that is no copy is told',re.search('Не удалось|не читается|Не читается',t) is not None,t[:300]); time.sleep(6)
     go('^Восстановление резервной копии'); files(); ok('the first page asks the password',wait('ароль',30)); ot.pic('pervyy-parol'); d=ot.seen(); e=next((x for x in d.iter('node') if 'EditText' in x.get('class','')),None); e is not None and tap(e); time.sleep(1); sh('input text proba1'); time.sleep(1); key(4,wait=2); go('^Разблокировать',3); time.sleep(75); ot.pic('pervyy-posle'); same('from the first page with a password',was,ot.state()); crash('vid')
+BLIND=[]
 def by_eye():
     # Android 9 gives no words of the look for a TV: they are read off the picture.
     import xml.etree.ElementTree as ET
@@ -130,12 +131,17 @@ def by_eye():
         if len(c)>11 and c[11].strip() and float(c[10])>30: lines.setdefault(tuple(c[1:5]),[]).append((c[11],*map(int,c[6:10])))
     r=ET.Element('eye')
     for w in lines.values():
+        while len(w)>1 and len(re.sub(r'\W','',w[0][0]))<3: w=w[1:]  # the icon before the words
         x0=min(x[1] for x in w); y0=min(x[2] for x in w); ET.SubElement(r,'node',{'text':' '.join(x[0] for x in w),'content-desc':'','class':'','clickable':'true','bounds':f"[{x0},{y0}][{max(x[1]+x[3] for x in w)},{max(x[2]+x[4] for x in w)}]"})
     return r
 def eye_on():
     # Only where the system gives nothing.
     import drive; old=drive.dump
-    def both(name='u.xml'): r=old(name); return r if r is not None else by_eye()
+    def both(name='u.xml'):
+        # The system waits long before it gives up: once it did, it is asked every eighth time.
+        r=None if BLIND and BLIND[0]%8 else old(name)
+        if r is not None: BLIND.clear(); return r
+        BLIND[:]=[(BLIND or [0])[0]+1]; return by_eye()
     for m in list(sys.modules.values()):
         if getattr(m,'dump',None) is old: m.dump=both
 import subprocess
