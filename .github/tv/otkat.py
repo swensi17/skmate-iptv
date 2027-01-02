@@ -146,6 +146,24 @@ def choose(pat):
         f=cursor()
         if re.search(pat,f) and len(f)<60: say('by the remote',pat,k); key(23,wait=3); return True
     n=find(seen(),pat,10); say('by the finger',pat,n is not None); n is not None and tap(n); time.sleep(3); return n is not None
+def back_in():
+    os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE; appops set {P} MANAGE_EXTERNAL_STORAGE allow'); begin(); done=False
+    for s in range(50):
+        r=dump(); t='' if r is None else texts(r); say('wizard',s,t[:260]); s%4==0 and pic(f'vozvrat-{s}')
+        if re.search('Ваши каналы|Все каналы',t) and 'Продолжить|' not in t: done=True; break
+        if 'Что восстановить' in t:
+            # Everything is ticked at first, and the button lies under the edge: the window is scrolled to it.
+            picked=globals().get('PICKED',0); globals()['PICKED']=picked+1
+            if picked%3==2: n=find(r,'^Всё[|]?$|^Всё[|]',10); n is not None and tap(n)
+            sh('input swipe 960 850 960 300 400'); time.sleep(2); pic(f'vybor-{picked}')
+            n=find(seen(),'^Восстановить[|]?$|^Восстановить[|]',10); say('restore',n is not None)
+            if n is not None: tap(n); time.sleep(8)
+            continue
+        for p in ('Больше не напоминать',*(() if globals().get('PICKED') else ('SkMate-IPTV-backup',)),'^Локальный файл','^Восстановление резервной|^Восстановить из резервной|^Восстановить копию|^Резервная копия|Из резервной копии','^Download[|]|^Загрузки[|]','Внутренн|Внутренняя память|^Память','^Восстановить[|]','^Выбрать файл|^Файл на','^Обычная версия','^Принять|^Понятно|^Я понимаю','^Продолжить','^Готово','^Далее','^Начать'):
+            n=None if r is None else find(r,p,20)
+            if n is not None: tap(n); time.sleep(3); break
+        else: key(20,wait=1); (s%3==2) and key(23,wait=3)
+    return done
 def otkat(v):
     old=os.environ.get('OLD','2.9.20'); enter(v,'http://10.0.2.2:8000/vse.m3u'); time.sleep(60); sh(f'am force-stop {P}'); time.sleep(3); c=obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
     for (i,) in c.execute('select id from channels order by id limit 4 offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
@@ -169,25 +187,10 @@ def otkat(v):
     time.sleep(12); ok('the app is removed',P not in sh(f'pm list packages {P}')); files=sh('ls /sdcard/Download'); ok('both files stay','.own' in files and old in files,files)
     # By hand a viewer opens the file with a file manager; here the same file goes in by the shell.
     apk=next((x for x in files.splitlines() if old in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); say('install old',sh('pm install /data/local/tmp/old.apk')); ok('the older one is in',version()==old,version())
-    os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE; appops set {P} MANAGE_EXTERNAL_STORAGE allow'); begin(); done=False
-    for s in range(50):
-        r=dump(); t='' if r is None else texts(r); say('wizard',s,t[:260]); s%4==0 and pic(f'vozvrat-{s}')
-        if re.search('Ваши каналы|Все каналы',t) and 'Продолжить|' not in t: done=True; break
-        if 'Что восстановить' in t:
-            # Everything is ticked at first, and the button lies under the edge: the window is scrolled to it.
-            picked=globals().get('PICKED',0); globals()['PICKED']=picked+1
-            if picked%3==2: n=find(r,'^Всё[|]?$|^Всё[|]',10); n is not None and tap(n)
-            sh('input swipe 960 850 960 300 400'); time.sleep(2); pic(f'vybor-{picked}')
-            n=find(seen(),'^Восстановить[|]?$|^Восстановить[|]',10); say('restore',n is not None)
-            if n is not None: tap(n); time.sleep(8)
-            continue
-        for p in ('Больше не напоминать',*(() if globals().get('PICKED') else ('SkMate-IPTV-backup',)),'^Локальный файл','^Восстановление резервной|^Восстановить из резервной|^Восстановить копию|^Резервная копия|Из резервной копии','^Download[|]|^Загрузки[|]','Внутренн|Внутренняя память|^Память','^Восстановить[|]','^Выбрать файл|^Файл на','^Обычная версия','^Принять|^Понятно|^Я понимаю','^Продолжить','^Готово','^Далее','^Начать'):
-            n=None if r is None else find(r,p,20)
-            if n is not None: tap(n); time.sleep(3); break
-        else: key(20,wait=1); (s%3==2) and key(23,wait=3)
+    done=back_in()
     time.sleep(100); pic('vozvrat-itog'); now_=state(); say('AFTER',json.dumps(now_,ensure_ascii=False)); ok('came into the app',done); ok('playlists are back',was['sources']==now_['sources']); ok('favourites are back',was['fav']==now_['fav'] and bool(was['fav'])); ok('channels are back',now_['channels']==was['channels']); ok('profiles are back',was['profiles']==now_['profiles']); begin(); pic('vozvrat-app'); say('VERSION',version(),'of',len(all_))
 still(True)
 # The limit of GitHub's API is used up: the list and the files come by the ordinary pages.
 if os.environ.get('NOAPI'): sh('echo 127.0.0.1 api.github.com >> /system/etc/hosts'); say('hosts',sh('cat /system/etc/hosts'))
-for v in NAMES: part(lambda:globals()[KIND](v))
+for v in NAMES if KIND in globals() else []: part(lambda:globals()[KIND](v))
 c=sh('logcat -d -b crash'); say('CRASH' if P in c else 'no crash',c[-1500:] if P in c else ''); say('BAD',BAD)
