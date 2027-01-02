@@ -348,6 +348,7 @@ export function usePlaylists(every = -1) {
     setStore((s) => {
       const list = addPlaylist(s.list, url, name, kind);
       const id = list.find((p) => p.url === url)?.id ?? null;
+      if (id && s.list.some((p) => p.id === id && p.url !== url)) cacheDrop(id); // the same file by a newer link is read anew
       return { list, activeId: id };
     });
     return null;

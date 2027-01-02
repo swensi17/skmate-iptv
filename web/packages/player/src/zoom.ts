@@ -46,11 +46,12 @@ export function zoomLook(mode: ZoomMode, video: Size | null, box: Size, devicePe
   }
   // A flat 135%: cuts the bars some channels send inside their picture (#3450). Needs no picture size.
   if (mode === "135") return { objectFit: "contain", scaleX: 1.35, scaleY: 1.35 };
+  // Nor does this one: Samsung's own player tells none, and there "crop" changed nothing.
+  if (mode === "crop") return { objectFit: "contain", scaleX: ZOOM_CROP_FACTOR, scaleY: ZOOM_CROP_FACTOR };
   if (!video || !(video.w > 0) || !(video.h > 0)) return FIT;
   const aspect = video.w / video.h;
   const fitW = aspect >= boxAspect ? box.w : box.h * aspect;
   switch (mode) {
-    case "crop": return { objectFit: "contain", scaleX: ZOOM_CROP_FACTOR, scaleY: ZOOM_CROP_FACTOR };
     case "original": {
       const k = video.w / Math.max(0.01, devicePerCss) / fitW;
       return { objectFit: "contain", scaleX: k, scaleY: k };

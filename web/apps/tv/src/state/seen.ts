@@ -32,7 +32,9 @@ function part(channels: readonly Channel[], open: string, id: string): readonly 
 export function findSeen(channels: readonly Channel[], open: string, key: string, of: readonly string[] | undefined): Channel | undefined {
   if (!of || of.length === 0) return historyResolver(channels)(key);
   for (const id of of) { const c = ownResolver(part(channels, open, id))(key); if (c) return c; }
-  return undefined;
+  // Among all playlists a channel two of them have is shown once, in the earlier one (joinPlaylists).
+  const c = open === ALL_PLAYLISTS ? historyResolver(channels)(key) : undefined;
+  return c && historyKey(c) === key ? c : undefined;
 }
 
 export function recentSeen(channels: readonly Channel[], open: string, seen: Seen): Channel[] {
