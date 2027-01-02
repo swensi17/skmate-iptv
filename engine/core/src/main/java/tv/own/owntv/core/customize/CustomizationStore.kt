@@ -186,7 +186,12 @@ data class SectionCustomizations(
     val categoryColors: Map<String, String> = emptyMap(),
     /** Adult channels are hidden right now (the 18+ lock, or a kids profile). Never stored. */
     val hideAdult: Boolean = false,
+    /** Channels an earlier playlist has already ([tv.own.owntv.core.live.ChannelRepeats]). Never stored. */
+    val repeats: Set<Long> = emptySet(),
 ) {
+    /** Left out of the lists an earlier playlist's copy stands in; never out of the viewer's own. */
+    fun isRepeat(channel: ChannelEntity): Boolean = channel.id in repeats
+
     fun isAdultItem(key: String, name: String): Boolean =
         adultMarks[key]?.let { it == "1" } ?: tv.own.owntv.core.content.AdultCategoryClassifier.isAdultChannel(name)
 

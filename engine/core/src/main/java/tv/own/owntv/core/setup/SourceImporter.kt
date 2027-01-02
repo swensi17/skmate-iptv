@@ -328,27 +328,36 @@ class SourceImporter(
         _progress.value = null
         val servers = attempt
         var source: SourceEntity? = null
+        var before: SourceEntity? = null
         try {
             if (requiresNetwork && !connectivity.hasNetworkNow()) {
                 _state.value = ImportState.Failed(SetupFailure.Sync(classifySyncFailure(null, online = false)))
                 return
             }
             val profileId = createdProfileId.takeIf { it > 0 } ?: ensureFallbackProfile()
+            val known = sourceDao.observeForProfile(profileId).first()
             source = addSource(profileId)
+            // Added once more: what goes wrong now must not take away the playlist that was there.
+            before = known.firstOrNull { it.id == source.id }
             val freshSync = source.lastSyncAt == null
             val remainder = if (enqueueRemainder) {
                 enabledScope.remainderAfter(contentTypes)
             } else {
                 SyncContentTypes(live = false, movies = false, series = false)
             }
-            settings.setPlaylistAutoRefresh(source.id, autoRefresh)
+            if (before == null || autoRefresh != PlaylistRefresh.OFF) {
+                settings.setPlaylistAutoRefresh(source.id, autoRefresh)
+            }
+            if (before != null) settings.setSourceHidden(source.id, false)
             if (trustsServer) settings.setSourceTrusted(source.id, true)
             when (val result = sourceRepository.sync(source, onProgress = { _progress.value = it }, contentTypes = contentTypes)) {
                 is SyncResult.Success -> {
                     // Just the playlist content — EPG is added separately (Settings → EPG sources).
                     val counts = importFinalizer.finalize(source, deferIndexes = freshSync)
                     // A playlist the viewer has already is never moved on its own.
-                    val isLibrary = if (asLibrary) {
+                    val isLibrary = if (before != null) {
+                        source.id in settings.librarySourceIds.first()
+                    } else if (asLibrary) {
                         counts.hasFilms || remainder.movies || remainder.series
                     } else {
                         freshSync && source.type == SourceType.M3U && counts.isFilmsOnly
@@ -368,21 +377,21 @@ class SourceImporter(
                     runCatching { launcherIntegrationRepository.refreshProfile(profileId) }
                 }
                 is SyncResult.Failed -> {
-                    cleanupFailedAdd(source)
+                    cleanupFailedAdd(source, before)
                     _state.value = failed(result.message)
                 }
                 SyncResult.Cancelled -> {
-                    cleanupFailedAdd(source)
+                    cleanupFailedAdd(source, before)
                     _state.value = ImportState.Idle
                 }
             }
         } catch (c: CancellationException) {
-            cleanupFailedAdd(source)
+            cleanupFailedAdd(source, before)
             _state.value = ImportState.Idle
             _progress.value = null
             throw c
         } catch (e: Exception) {
-            cleanupFailedAdd(source)
+            cleanupFailedAdd(source, before)
             _state.value = failed(e.message)
         } finally {
             trustedServers.endTry(servers)
@@ -573,9 +582,13 @@ class SourceImporter(
         return settings.activeProfileId.first().takeIf { it >= 0L }
     }
 
-    private suspend fun cleanupFailedAdd(source: SourceEntity?) {
+    private suspend fun cleanupFailedAdd(source: SourceEntity?, before: SourceEntity?) {
         if (source == null) return
         withContext(NonCancellable) {
+            if (before != null) {
+                runCatching { sourceRepository.updateSource(before) }
+                return@withContext
+            }
             catalogSyncScheduler.cancelSync(source.id)
             if (backgroundHandoff) {
                 // The user already entered the app with "Run in background" — deleting the source

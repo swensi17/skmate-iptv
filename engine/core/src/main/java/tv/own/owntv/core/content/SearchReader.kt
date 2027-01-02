@@ -20,6 +20,7 @@ import tv.own.owntv.core.epg.EpgDedupe
 import tv.own.owntv.core.epg.EpgShift
 import tv.own.owntv.core.epg.ZoneCopies
 import tv.own.owntv.core.live.epgKeyOf
+import tv.own.owntv.core.live.withRepeats
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
@@ -118,27 +119,29 @@ class SearchReader(
         val byNumber = query.trim().takeIf { it.length in 1..MAX_NUMBER_DIGITS && it.all(Char::isDigit) }?.toIntOrNull()
             ?.takeIf { sources.liveSourceIds.isNotEmpty() }
             ?.let { channelDao.findByNumber(sources.liveSourceIds, it) }.orEmpty()
+        val named = if (sources.liveSourceIds.isEmpty()) emptyList() else
+            (
+                byNumber.map { Found(ChannelSearchResult(it, null), true) } +
+                    gather(
+                        variants, limit, indexOnly, id = { it.channel.id },
+                        fts = { f, n -> channelDao.searchListDetailedFts(f, sources.liveSourceIds, n) },
+                        like = { q, n -> channelDao.searchListDetailed(q, sources.liveSourceIds, n) },
+                    )
+                ).distinctBy { it.row.channel.id }
+        val live = channelDao.withRepeats(custLive, sources.liveSourceIds, named.map { it.row.channel })
         val found = SearchResults(
-            channels = if (sources.liveSourceIds.isEmpty()) emptyList() else
-                (
-                    byNumber.map { Found(ChannelSearchResult(it, null), true) } +
-                        gather(
-                            variants, limit, indexOnly, id = { it.channel.id },
-                            fts = { f, n -> channelDao.searchListDetailedFts(f, sources.liveSourceIds, n) },
-                            like = { q, n -> channelDao.searchListDetailed(q, sources.liveSourceIds, n) },
-                        )
-                    ).distinctBy { it.row.channel.id }
-                    .filter {
-                        !custLive.hidesChannel(it.row.channel) &&
-                            (it.row.channel.categoryId == null || it.row.channel.categoryId !in hiddenLiveCats)
-                    }
-                    .map { f ->
-                        custLive.itemNames[CustomizeKeys.channel(f.row.channel)]
-                            ?.let { f.copy(row = f.row.copy(channel = f.row.channel.copy(name = it))) } ?: f
-                    }
-                    .ranked(variants, limit) { it.channel.name }
-                    // The channel under the typed number comes first, then the names that hold the digits.
-                    .sortedBy { r -> if (byNumber.any { it.id == r.channel.id }) 0 else 1 },
+            channels = named
+                .filter {
+                    !live.hidesChannel(it.row.channel) && !live.isRepeat(it.row.channel) &&
+                        (it.row.channel.categoryId == null || it.row.channel.categoryId !in hiddenLiveCats)
+                }
+                .map { f ->
+                    custLive.itemNames[CustomizeKeys.channel(f.row.channel)]
+                        ?.let { f.copy(row = f.row.copy(channel = f.row.channel.copy(name = it))) } ?: f
+                }
+                .ranked(variants, limit) { it.channel.name }
+                // The channel under the typed number comes first, then the names that hold the digits.
+                .sortedBy { r -> if (byNumber.any { it.id == r.channel.id }) 0 else 1 },
             movies = if (sources.movieSourceIds.isEmpty()) emptyList() else
                 gather(
                     variants, limit, indexOnly, id = { it.id },
@@ -257,9 +260,11 @@ class SearchReader(
             .keys.map { CustomizeKeys.tailOf(it) }.filter { it.isNotEmpty() }.distinct()
         val candidates = keys.chunked(KEY_CHUNK).flatMap { channelDao.byEpgKeys(liveSourceIds, it) } +
             matchedTails.chunked(KEY_CHUNK).flatMap { channelDao.byRemoteIdsOrNames(liveSourceIds, it) }
+        val live = channelDao.withRepeats(cust, liveSourceIds, candidates)
         return candidates
             .distinctBy { it.id }
-            .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId !in hiddenCats) }
+            .filter { !live.hidesChannel(it) && !live.isRepeat(it) }
+            .filter { it.categoryId == null || it.categoryId !in hiddenCats }
             .sortedWith(compareBy({ liveSourceIds.indexOf(it.sourceId) }, { it.sortOrder }))
             .flatMap { ch ->
                 val key = epgKeyOf(ch, cust) ?: return@flatMap emptyList()

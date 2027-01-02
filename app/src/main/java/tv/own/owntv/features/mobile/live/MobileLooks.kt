@@ -60,7 +60,11 @@ internal fun MobileLooks(
     val feel = rememberTouch()
     val palette = LocalStagePalette.current
     LookSwitch(
-        now, looks, LookSizes(DpSize(52.dp, 48.dp), mark = 22.dp, gap = 4.dp, radius = 4.dp),
+        now, looks,
+        LookSizes(
+            DpSize(if (looks.size < ChannelsLook.entries.size) 148.dp else 200.dp, 44.dp),
+            pad = 2.dp, mark = 22.dp, trayRadius = 12.dp, radius = 10.dp, touch = 48.dp,
+        ),
         LookPaint(
             tray = palette.controlFill, rest = mobileAccent.copy(alpha = CHOSEN_GROUND),
             lit = if (palette.isLight) LightFocusFill else SheetFocusFill,

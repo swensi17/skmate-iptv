@@ -3,6 +3,7 @@ package tv.own.owntv.core.repository
 import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tv.own.owntv.core.database.dao.SourceDao
@@ -86,12 +87,16 @@ class SourceRepository(
         ),
     )
 
-    private suspend fun addAndLink(profileId: Long, source: SourceEntity): SourceEntity {
+    /** The same playlist added again is the one there is, with its new address: a second one doubled every list. */
+    private suspend fun addAndLink(profileId: Long, source: SourceEntity): SourceEntity = addMutex.withLock {
+        samePlaylist(sourceDao.observeForProfile(profileId).first(), source)?.let { known ->
+            return@withLock known.addedAgainAs(source).also { sourceDao.update(it) }
+        }
         val id = sourceDao.insert(source)
         // Before its groups arrive: the same playlist added again finds its hidden and renamed ones at once.
         runCatching { customize.playlistAdded(source.identity(), id) }
         sourceDao.link(ProfileSourceCrossRef(profileId = profileId, sourceId = id))
-        return source.copy(id = id)
+        source.copy(id = id)
     }
 
     /**
@@ -225,6 +230,8 @@ class SourceRepository(
         const val TAG = "SourceRepository"
         /** Class-wide: SourceRepository is a Koin singleton, but keep the lock global regardless. */
         val relinkMutex = Mutex()
+        /** Two adds at once, from the TV and from the phone, must see each other. */
+        val addMutex = Mutex()
         val syncLocks = java.util.concurrent.ConcurrentHashMap<Long, Mutex>()
     }
 }

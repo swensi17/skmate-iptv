@@ -7,7 +7,6 @@ import androidx.compose.ui.unit.DpSize
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.ui.components.LookMark
-import tv.own.owntv.ui.stage.FocusCorner
 import tv.own.owntv.ui.stage.LightFocusFill
 import tv.own.owntv.ui.stage.SheetFocusFill
 import tv.own.owntv.ui.stage.focusFrameLook
@@ -60,7 +59,10 @@ internal fun LookTools(
     val mark = textIcon(MARK.mpx)
     LookSwitch(
         now, looks,
-        LookSizes(DpSize(mark + (CELL - MARK).mpx, roomFor(HEIGHT.mpx, TYPE.mpxSp)), mark, GAP.mpx, FocusCorner),
+        LookSizes(
+            DpSize((mark + (CELL - MARK).mpx) * looks.size + (2 * PAD).mpx, roomFor(HEIGHT.mpx, TYPE.mpxSp)),
+            PAD.mpx, mark, TRAY_RADIUS.mpx, RADIUS.mpx,
+        ),
         LookPaint(
             tray = palette.controlFill, rest = palette.segmentOn,
             lit = if (palette.isLight) LightFocusFill else SheetFocusFill,
@@ -72,9 +74,11 @@ internal fun LookTools(
     )
 }
 
-/** In design pixels: as high as the buttons beside it. */
-private const val HEIGHT = 48
-private const val CELL = 52
-private const val MARK = 22
-private const val GAP = 4
+/** In design pixels. The radii are the bubble's own, not the theme's: it is meant to look like one. */
+private const val HEIGHT = 52
+private const val CELL = 56
+private const val MARK = 24
+private const val PAD = 4
+private const val TRAY_RADIUS = 14
+private const val RADIUS = 10
 private const val TYPE = 18

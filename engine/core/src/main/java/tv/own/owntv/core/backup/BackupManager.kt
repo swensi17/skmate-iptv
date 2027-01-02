@@ -20,6 +20,7 @@ import tv.own.owntv.core.database.transaction
 import tv.own.owntv.core.epg.AccountLink
 import tv.own.owntv.core.epg.EpgSourceJson
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.repository.playlistAddress
 import tv.own.owntv.core.stalker.StalkerClient
 import tv.own.owntv.core.settings.SettingsRepository
 
@@ -1784,7 +1785,7 @@ internal fun profileMatchKey(name: String) = name.trim().lowercase()
  * types ignore the argument, so their keys are unchanged.
  */
 internal fun sourceMatchKey(type: String, url: String, username: String?, mac: String? = null): String {
-    val base = "$type|${url.trim()}|${username.orEmpty()}"
+    val base = "$type|${playlistAddress(url)}|${username.orEmpty()}"
     return if (type == SourceType.STALKER.name) "$base|${normalizeMacForMatch(mac)}" else base
 }
 

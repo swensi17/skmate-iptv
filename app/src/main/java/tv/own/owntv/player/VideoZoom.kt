@@ -1,12 +1,7 @@
 package tv.own.owntv.player
 
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -25,7 +20,7 @@ import androidx.compose.ui.unit.dp
  * Must be called inside a [androidx.compose.foundation.layout.BoxWithConstraints] scope so the caller can
  * pass the incoming [maxWidth]/[maxHeight] (the on-screen container).
  *
- * - [aspect] is the video's display aspect ratio (w/h, PAR-corrected). null/≤0 ⇒ no dimensions yet → fill.
+ * - [aspect] is the video's display aspect ratio (w/h, PAR-corrected). null/≤0 ⇒ no dimensions yet, see [pictureBox].
  * - [videoSize] is the video's native pixel (w, h); used only by ORIGINAL (1:1) to render at true size.
  */
 internal const val ZOOM_CROP_FACTOR = 1.2f
@@ -49,6 +44,34 @@ internal fun ZoomMode.inWindow(width: Float, screen: Float): ZoomMode {
 @Composable
 internal fun ZoomMode.label(): String = stringResource(labelRes, name)
 
+/** How large the picture stands in its window; larger than the window is cut by it. */
+internal data class PictureBox(val width: Float, val height: Float)
+
+/**
+ * The picture's box in a window of [width] x [height]; null fills the window. A stream may never say its size
+ * ([aspect]): a shape chosen by its numbers does not need it, and the enlarged ones take the window's own.
+ */
+internal fun ZoomMode.pictureBox(aspect: Float?, width: Float, height: Float): PictureBox? {
+    if (width <= 0f || height <= 0f) return null
+    val own = aspect?.takeIf { it > 0f && it.isFinite() }
+    return when (this) {
+        ZoomMode.STRETCH -> null
+        ZoomMode.FORCE_16_9 -> whole(WIDE_TV, width, height)
+        ZoomMode.FORCE_4_3 -> whole(OLD_TV, width, height)
+        ZoomMode.FORCE_239 -> whole(CINEMA_SCOPE, width, height)
+        // TV-style crop: always visible, even when the video's shape is the window's already.
+        ZoomMode.FILL -> whole(own ?: (width / height), width, height).times(ZOOM_CROP_FACTOR)
+        ZoomMode.SCALE_135 -> whole(own ?: (width / height), width, height).times(ZOOM_135_FACTOR)
+        ZoomMode.FIT, ZoomMode.ORIGINAL -> own?.let { whole(it, width, height) }
+    }
+}
+
+/** The largest box of this shape that stands whole in the window. */
+private fun whole(aspect: Float, width: Float, height: Float): PictureBox =
+    if (aspect >= width / height) PictureBox(width, width / aspect) else PictureBox(height * aspect, height)
+
+private fun PictureBox.times(factor: Float) = PictureBox(width * factor, height * factor)
+
 @Composable
 fun Modifier.videoZoom(
     zoom: ZoomMode,
@@ -57,62 +80,19 @@ fun Modifier.videoZoom(
     maxWidth: Dp,
     maxHeight: Dp,
 ): Modifier {
-    if (aspect == null || aspect <= 0f) {
-        // No video dimensions yet — just fill the slot.
-        return fillMaxSize()
-    }
-    val cw = maxWidth
-    val ch = maxHeight
-    val containerAspect = cw.value / ch.value
+    val density = LocalDensity.current
     val screen = LocalWindowInfo.current.containerSize.width.toFloat()
-    val shown = zoom.inWindow(with(LocalDensity.current) { cw.toPx() }, screen)
-    return when (shown) {
-        ZoomMode.STRETCH -> fillMaxSize()
-        ZoomMode.ORIGINAL -> {
-            val vs = videoSize
-            if (vs != null && vs.first > 0 && vs.second > 0) {
-                // requiredSize (not size): native pixel dims can exceed the container (e.g. a 4K frame on
-                // a smaller output), and a plain size()/width()/height() modifier is clamped back down to
-                // the incoming BoxWithConstraints max — it can shrink a box but never grow one past the
-                // container. requiredSize ignores that ceiling so the view genuinely overflows and the
-                // parent's clipToBounds() does the cropping.
-                val density = LocalDensity.current
-                with(density) { requiredSize(vs.first.toDp(), vs.second.toDp()) }
-            } else {
-                aspectRatio(aspect)
-            }
-        }
-        ZoomMode.FILL, ZoomMode.SCALE_135 -> {
-            // TV-style "zoom/crop": take the letterboxed FIT box, then scale it up by a fixed factor so
-            // it overflows the container on every side; the parent's clipToBounds() crops the excess.
-            // Always visible, even when the video's native aspect already matches the container's (unlike
-            // a plain aspect-correct "cover", which is a no-op in that case). requiredWidth/Height (not
-            // width/height): the whole point is to exceed the container, and plain width()/height() get
-            // silently clamped back to the incoming max constraint.
-            val fitWidthDriven = aspect >= containerAspect
-            val fitW = if (fitWidthDriven) cw.value else ch.value * aspect
-            val fitH = if (fitWidthDriven) cw.value / aspect else ch.value
-            val factor = if (shown == ZoomMode.FILL) ZOOM_CROP_FACTOR else ZOOM_135_FACTOR
-            requiredWidth((fitW * factor).dp).requiredHeight((fitH * factor).dp)
-        }
-        else -> {
-            // Target box aspect for the view; the surface stretches to fill it.
-            val targetAspect = when (shown) {
-                ZoomMode.FORCE_16_9 -> 16f / 9f
-                ZoomMode.FORCE_4_3 -> 4f / 3f
-                ZoomMode.FORCE_239 -> CINEMA_SCOPE
-                else -> aspect // FIT keeps the video aspect
-            }
-            // contain: largest box of targetAspect fitting inside the container.
-            val widthDriven = targetAspect >= containerAspect
-            if (widthDriven) {
-                width(cw).height((cw.value / targetAspect).dp)
-            } else {
-                height(ch).width((ch.value * targetAspect).dp)
-            }
-        }
-    }
+    val shown = zoom.inWindow(with(density) { maxWidth.toPx() }, screen)
+    val pixels = videoSize?.takeIf { shown == ZoomMode.ORIGINAL && it.first > 0 && it.second > 0 }
+    // requiredSize, not size: a cut picture is larger than its window, and a plain size is held to the window's. The
+    // parent's clipToBounds() does the cutting.
+    if (pixels != null) return with(density) { requiredSize(pixels.first.toDp(), pixels.second.toDp()) }
+    val box = shown.pictureBox(aspect, maxWidth.value, maxHeight.value) ?: return fillMaxSize()
+    return requiredSize(box.width.dp, box.height.dp)
 }
+
+private const val WIDE_TV = 16f / 9f
+private const val OLD_TV = 4f / 3f
 
 /** The cinema wide screen, 2.39:1. */
 internal const val CINEMA_SCOPE = 2.39f

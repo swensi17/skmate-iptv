@@ -24,6 +24,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.live.withRepeats
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.core.settings.SettingsRepository
@@ -202,8 +203,9 @@ class RemoteCommands(
             cust.hiddenCategories,
             profileDao.getById(pid)?.isKids == true,
         )
-        channelDao.searchList(q, ids, SEARCH_LIMIT * SEARCH_SPARE)
-            .filter { !cust.hidesChannel(it) && it.categoryId !in hiddenGroups }
+        val found = channelDao.searchList(q, ids, SEARCH_LIMIT * SEARCH_SPARE)
+        val rules = channelDao.withRepeats(cust, ids, found)
+        found.filter { !rules.hidesChannel(it) && !rules.isRepeat(it) && it.categoryId !in hiddenGroups }
             .take(SEARCH_LIMIT)
     }
 

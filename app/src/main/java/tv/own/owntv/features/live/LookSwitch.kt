@@ -7,6 +7,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -27,6 +29,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -47,14 +50,25 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import tv.own.owntv.features.shell.leftOf
+import tv.own.owntv.features.touch.TouchNav
 import tv.own.owntv.ui.components.drawLookMark
 import tv.own.owntv.ui.stage.FocusFrameLook
 import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.theme.DevicePerf
 import tv.own.owntv.ui.theme.MotionPrefs
 
-/** The switch's measures: each look gets one [cell], whichever is chosen, so nothing beside the switch ever moves. */
-internal class LookSizes(val cell: DpSize, val mark: Dp, val gap: Dp, val radius: Dp)
+/**
+ * The switch's measures: the looks share the [tray] equally, whichever is chosen, so nothing beside it ever moves. The
+ * bubble fills one share inside [pad]. [touch] is how high a finger finds it, with the tray in the middle.
+ */
+internal class LookSizes(
+    val tray: DpSize,
+    val pad: Dp,
+    val mark: Dp,
+    val trayRadius: Dp,
+    val radius: Dp,
+    val touch: Dp = tray.height,
+)
 
 /** The mark of the look in use in full colour, the others [quiet]. */
 internal class LookInks(val chosen: Color, val quiet: Color) {
@@ -89,8 +103,8 @@ private class LookBubble(start: Int) {
     val light = Animatable(0f)
     var cursor by mutableStateOf<ChannelsLook?>(null)
 
-    suspend fun goTo(cell: Int, ms: Int) = coroutineScope {
-        launch { light.goTo(if (cursor == null) 0f else 1f, ms) }
+    suspend fun goTo(cell: Int, isLit: Boolean, ms: Int) = coroutineScope {
+        launch { light.goTo(if (isLit) 1f else 0f, ms) }
         at.goTo(cell.toFloat(), ms)
     }
 }
@@ -119,28 +133,35 @@ internal fun LookSwitch(
         // The first frame of a new screen is its longest: the way begins after it.
         withFrameNanos { }
         snapshotFlow {
-            bubbleCell(looks, bubble.cursor, chosen) to (bubble.cursor != null)
-        }.collectLatest { (cell, _) ->
+            // A finger leaves no cursor behind: the bubble rests on the look it picked.
+            val cursor = bubble.cursor.takeUnless { TouchNav.finger }
+            bubbleCell(looks, cursor, chosen) to (cursor != null)
+        }.collectLatest { (cell, isLit) ->
             LookPlace.last = looks.getOrNull(cell)
-            bubble.goTo(cell, bubbleMs())
+            bubble.goTo(cell, isLit, bubbleMs())
         }
     }
     Row(
-        modifier.focusGroup().selectableGroup().drawBehind { drawLooks(looks, now, sizes, paint, bubble) },
+        modifier.focusGroup().selectableGroup()
+            .size(sizes.tray.width, sizes.touch)
+            .drawBehind { drawLooks(looks, now, sizes, paint, bubble) }
+            .padding(horizontal = sizes.pad),
     ) {
         for (look in looks) {
-            LookCell(look, isOn = look == now, sizes.cell, bubble) { if (look != now) onPick(look) }
+            LookCell(look, isOn = look == now, bubble, Modifier.weight(1f).fillMaxHeight()) {
+                if (look != now) onPick(look)
+            }
         }
     }
 }
 
 @Suppress("FunctionNaming")
 @Composable
-private fun LookCell(look: ChannelsLook, isOn: Boolean, size: DpSize, bubble: LookBubble, onClick: () -> Unit) {
+private fun LookCell(look: ChannelsLook, isOn: Boolean, bubble: LookBubble, modifier: Modifier, onClick: () -> Unit) {
     val name = stringResource(look.label)
     val self = remember { FocusRequester() }
     Box(
-        Modifier.size(size)
+        modifier
             .onFocusChanged {
                 if (it.isFocused) bubble.cursor = look else if (bubble.cursor == look) bubble.cursor = null
             }
@@ -166,14 +187,18 @@ private fun DrawScope.drawLooks(
     paint: LookPaint,
     bubble: LookBubble,
 ) {
-    val cell = size.width / looks.size
-    val gap = sizes.gap.toPx()
+    val pad = sizes.pad.toPx()
+    val room = size.width - 2 * pad
+    val cell = room / looks.size
+    val tray = sizes.tray.height.toPx()
+    val over = (size.height - tray) / 2
+    val top = over + pad
     val radius = sizes.radius.toPx()
     val light = bubble.light.value
     val at = bubble.at.value
-    drawRoundRect(paint.tray, cornerRadius = CornerRadius(radius))
-    val left = layoutDirection.leftOf(at * cell, cell, size.width) + gap
-    val right = left + cell - 2 * gap
+    drawRoundRect(paint.tray, Offset(0f, over), Size(size.width, tray), CornerRadius(sizes.trayRadius.toPx()))
+    val left = pad + layoutDirection.leftOf(at * cell, cell, room)
+    val right = left + cell
     val marks = { isOnBubble: Boolean ->
         looks.forEachIndexed { i, look ->
             val away = abs(at - i)
@@ -184,20 +209,20 @@ private fun DrawScope.drawLooks(
                 val plain = paint.inks.of(isOn)
                 val ink = if (isOnBubble) lerp(plain, paint.onLit.of(isOn), light) else plain
                 val side = sizes.mark.toPx()
-                val x = layoutDirection.leftOf(i * cell, cell, size.width) + (cell - side) / 2
+                val x = pad + layoutDirection.leftOf(i * cell, cell, room) + (cell - side) / 2
                 drawLookMark(look.mark, ink, Offset(x, (size.height - side) / 2), side)
             }
         }
     }
-    clipRect(left, gap, right, size.height - gap, ClipOp.Difference) { marks(false) }
-    inset(left, gap, size.width - right, gap) {
+    clipRect(left, top, right, size.height - top, ClipOp.Difference) { marks(false) }
+    inset(left, top, size.width - right, top) {
         drawRoundRect(lerp(paint.rest, paint.lit, light), cornerRadius = CornerRadius(radius))
         if (light > 0f) {
             val frame = paint.frame
             drawInnerRing(frame.color.copy(alpha = frame.color.alpha * light), frame.width.toPx(), radius)
         }
     }
-    clipRect(left, gap, right, size.height - gap) { marks(true) }
+    clipRect(left, top, right, size.height - top) { marks(true) }
 }
 
 private const val BUBBLE_MS = 180

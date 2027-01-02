@@ -53,6 +53,7 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.afterSwitch
 import tv.own.owntv.core.live.mergeFoldersByName
+import tv.own.owntv.core.live.observeChannelRepeats
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.repository.EpgRepository
@@ -986,9 +987,13 @@ class EpgViewModel(
         val lookbackMs = now - windowStart
 
         // Respect customizations: hidden channels stay out of the guide, renames show.
-        val cust = customize.observe(pid, MediaType.LIVE).first()
+        val own = customize.observe(pid, MediaType.LIVE).first()
+        // A second playlist with the same channels does not stand in the guide twice.
+        val repeats = channelDao.observeChannelRepeats(playlistIds).first()
+        val cust = if (repeats.rows.isEmpty()) own else own.copy(repeats = repeats.ids)
         val q = _query.value.trim()
-        val rawChannels = if (settings.guideShowEmpty.first()) channelDao.channelsForGuide(playlistIds, q, MAX_CHANNELS)
+        val rawChannels = if (settings.guideShowEmpty.first())
+                channelDao.channelsForGuide(playlistIds - repeats.playlists, q, MAX_CHANNELS)
             else channelDao.channelsWithGuide(ids, q, MAX_CHANNELS)
         val pin = pinnedId
         val kept = pin?.takeIf { id -> q.isEmpty() && rawChannels.none { it.id == id } }
@@ -1023,7 +1028,7 @@ class EpgViewModel(
         // the main thread (#3/#5) so a 50k-channel playlist never freezes the UI building the guide list.
         val channels = withContext(Dispatchers.Default) {
             val auto = (rawChannels + listOfNotNull(kept))
-                .filter { !cust.hidesChannel(it) }
+                .filter { !cust.hidesChannel(it) && (memberIds != null || !cust.isRepeat(it)) }
                 .filter {
                     memberIds != null || it.categoryId == null || it.categoryId !in hiddenCatIds
                 }
@@ -1150,7 +1155,7 @@ class EpgViewModel(
                 val epgId = matches[key] ?: continue
                 val ch = resolved[CustomizeKeys.tailOf(key)]?.singleOrNull() ?: continue
                 if (CustomizeKeys.channel(ch) in byKey) continue // already in the list, already overridden
-                if (cust.hidesChannel(ch)) continue
+                if (cust.hidesChannel(ch) || cust.isRepeat(ch)) continue
                 val name = cust.itemNames[key] ?: ch.name
                 if (query.isNotBlank() && !name.contains(query, ignoreCase = true)) continue
                 overridden.add(ch.copy(epgChannelId = epgId, name = name))

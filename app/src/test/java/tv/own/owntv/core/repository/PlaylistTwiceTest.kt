@@ -1,0 +1,159 @@
+package tv.own.owntv.core.repository
+
+import android.app.Application
+import androidx.room.Room
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import tv.own.owntv.core.customize.CustomizationStore
+import tv.own.owntv.core.customize.SectionCustomizations
+import tv.own.owntv.core.database.OwnTVDatabase
+import tv.own.owntv.core.database.entity.CategoryEntity
+import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.ProfileEntity
+import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.live.ChannelRepeats
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.isChannelVisible
+import tv.own.owntv.core.live.observeChannelRepeats
+import tv.own.owntv.core.live.withRepeats
+import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.sync.neverAsked
+import tv.own.owntv.core.sync.syncManager
+
+/** One file under two addresses: there is one playlist of it, and where there are two already, one list of channels. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [34])
+class PlaylistTwiceTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val db = Room.inMemoryDatabaseBuilder(context, OwnTVDatabase::class.java).allowMainThreadQueries().build()
+    private val channels = db.channelDao()
+    private var profile = 0L
+
+    @Before
+    fun setUp() = runBlocking { profile = db.profileDao().insert(ProfileEntity(name = "p", avatarColor = 0)) }
+
+    @After
+    fun tearDown() = db.close()
+
+    private fun repository() = SourceRepository(
+        db.sourceDao(), syncManager(context, db), neverAsked(), channels, db.movieDao(), db.seriesDao(),
+        db.categoryDao(), db.playbackQuirkDao(), db.playbackPrefsDao(), db.recordingDao(), db.reminderDao(),
+        CustomizationStore(context), releaseGuides = {},
+    )
+
+    /** A playlist with the channels [names] in the group [group]; the ids begin with the playlist's. */
+    private fun playlist(id: Long, names: List<String>, group: String = "News", addedAt: Long = id) = runBlocking {
+        val source = SourceEntity(id = id, name = "s$id", type = SourceType.M3U, url = "u$id", createdAt = addedAt)
+        db.sourceDao().insert(source)
+        val folder = CategoryEntity(id = id, sourceId = id, name = group, mediaType = MediaType.LIVE)
+        db.categoryDao().insertAll(listOf(folder))
+        channels.insertAll(names.mapIndexed { i, name -> channel(id * 100 + i, id, name) })
+    }
+
+    private fun channel(id: Long, source: Long, name: String) = ChannelEntity(
+        id = id, sourceId = source, categoryId = source, name = name, streamUrl = "http://h.test/$name", remoteId = "$id",
+    )
+
+    private fun repeats(vararg sources: Long): ChannelRepeats =
+        runBlocking { channels.observeChannelRepeats(sources.toList()).first() }
+
+    @Test
+    fun `a playlist added twice is there once, with its new address`() = runBlocking {
+        val sources = repository()
+        val first = sources.addM3uSource(profile, "Mine", "https://www.dropbox.com/a.m3u?rlkey=k&st=1&dl=0")
+        val again = sources.addM3uSource(profile, "Again", "https://www.dropbox.com/a.m3u?rlkey=k&st=2&dl=0")
+        assertEquals(first.id, again.id)
+        val stored = db.sourceDao().observeForProfile(profile).first().single()
+        assertEquals("https://www.dropbox.com/a.m3u?rlkey=k&st=2&dl=0", stored.url)
+        assertEquals("Mine", stored.name)
+        sources.addM3uSource(profile, "Other", "https://www.dropbox.com/b.m3u?rlkey=k&st=1&dl=0")
+        assertEquals(2, db.sourceDao().observeForProfile(profile).first().size)
+    }
+
+    @Test
+    fun `two adds at once make one playlist`() = runBlocking {
+        val sources = repository()
+        val added = List(4) {
+            async(Dispatchers.IO) { sources.addM3uSource(profile, "TV", "http://h.test/a") }
+        }
+        assertEquals(1, added.awaitAll().map { it.id }.distinct().size)
+    }
+
+    @Test
+    fun `another person's playlist is not touched`() = runBlocking {
+        val sources = repository()
+        val other = db.profileDao().insert(ProfileEntity(name = "q", avatarColor = 0))
+        val theirs = sources.addM3uSource(other, "TV", "http://h.test/a")
+        assertTrue(theirs.id != sources.addM3uSource(profile, "TV", "http://h.test/a").id)
+    }
+
+    @Test
+    fun `the second copy is a repeat, and one within a playlist is not`() {
+        playlist(1, listOf("A", "B", "B"))
+        playlist(2, listOf("A", "B", "B", "C"))
+        val again = repeats(1, 2)
+        assertEquals(setOf(200L, 201L, 202L), again.ids)
+        assertEquals("the second one has a channel of its own", emptySet<Long>(), again.playlists + again.groups)
+    }
+
+    @Test
+    fun `the one added earlier stays, whatever its id`() {
+        playlist(1, listOf("A"), addedAt = 20)
+        playlist(2, listOf("A"), addedAt = 10)
+        val again = repeats(1, 2)
+        assertEquals(setOf(100L), again.ids)
+        assertEquals(setOf(1L), again.playlists)
+        assertEquals(setOf(1L), again.groups)
+    }
+
+    @Test
+    fun `another group or another link is another channel`() = runBlocking {
+        playlist(1, listOf("A"))
+        playlist(2, listOf("A"), group = "Sport")
+        playlist(3, emptyList())
+        channels.insertAll(listOf(channel(300, 3, "A").copy(streamUrl = "http://h.test/other")))
+        assertEquals(emptySet<Long>(), repeats(1, 2, 3).ids)
+    }
+
+    @Test
+    fun `with the first playlist off or removed the second is whole`() = runBlocking {
+        playlist(1, listOf("A"))
+        playlist(2, listOf("A"))
+        assertEquals(emptySet<Long>(), repeats(2).ids)
+        db.sourceDao().delete(db.sourceDao().getById(1)!!)
+        assertEquals(emptySet<Long>(), repeats(1, 2).ids)
+        assertEquals(1, channels.countForSourceOnce(2))
+    }
+
+    @Test
+    fun `the lists, their counts and the numbers agree`() = runBlocking {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("A", "B", "C"))
+        val ids = listOf(1L, 2L)
+        val again = repeats(1, 2)
+        val rules = SectionCustomizations(repeats = again.ids)
+        val all = channels.allForSources(ids, 100)
+        fun shown(key: LiveKey) = all.count { isChannelVisible(it, rules, emptySet(), key) }
+        assertEquals(3, shown(LiveKey.All))
+        assertEquals(3, all.size - again.countIn(LiveKey.All, emptySet(), emptySet()))
+        assertEquals("one folder of both groups", 2, again.countIn(LiveKey.Folder(1), emptySet(), setOf(1, 2)))
+        assertEquals(0, again.countIn(LiveKey.All, hiddenCats = setOf(2), folders = emptySet()))
+        assertEquals("a favourite stays where it was put", 5, shown(LiveKey.Favorites))
+        assertEquals(0, again.countIn(LiveKey.Favorites, emptySet(), emptySet()))
+        val found = channels.withRepeats(SectionCustomizations(), ids, all.filter { it.name == "A" })
+        assertEquals(listOf(100L), all.filter { it.name == "A" && !found.isRepeat(it) }.map { it.id })
+    }
+}

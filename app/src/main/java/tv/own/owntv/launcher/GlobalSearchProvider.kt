@@ -23,6 +23,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.epg.EpgShift
 import tv.own.owntv.core.epg.linkedLogoUrl
 import tv.own.owntv.core.launcher.LauncherDeepLink
+import tv.own.owntv.core.live.withRepeats
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
@@ -61,11 +62,14 @@ class GlobalSearchProvider : ContentProvider() {
                         cust.hiddenCategories,
                         isKidsProfile = true,
                     )
-                    val shown = koin.get<ChannelDao>().searchListDetailedFts(fts, ids, MAX_ROWS_READ).asSequence()
+                    val channels = koin.get<ChannelDao>()
+                    val found = channels.searchListDetailedFts(fts, ids, MAX_ROWS_READ)
+                    val rules = channels.withRepeats(cust, ids, found.map { it.channel })
+                    val shown = found.asSequence()
                         .filter {
                             val ch = it.channel
                             // The TV's own search never shows adult channels, locked or not.
-                            !cust.hidesChannel(ch) && ch.categoryId !in hiddenGroups &&
+                            !rules.hidesChannel(ch) && !rules.isRepeat(ch) && ch.categoryId !in hiddenGroups &&
                                 !cust.isAdultItem(CustomizeKeys.channel(ch), ch.name)
                         }
                         .take(MAX_RESULTS)

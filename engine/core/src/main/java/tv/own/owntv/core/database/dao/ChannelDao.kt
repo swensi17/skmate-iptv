@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.ChannelNumberProjection
 import tv.own.owntv.core.database.entity.ContentHashProjection
+import tv.own.owntv.core.database.entity.RepeatedChannel
 
 /** A channel plus its category name, for richer global-search results ("category · #number"). */
 data class ChannelSearchResult(
@@ -38,8 +39,33 @@ data class ChannelWithWatchedAt(
  * (per the plan's count requirements). FTS search joins via `channels_fts.rowid = channels.id`.
  * Favorites/history join the profile-scoped user-data tables.
  */
+/**
+ * Channels of the playlists asked for that an earlier of them has too: the same link, name and group. Added earlier
+ * is earlier. Repeats within one playlist are not looked at. Each is looked up by its name in the index, so a playlist
+ * added twice is not compared channel by channel.
+ */
+private const val REPEATS =
+    "SELECT b.id, b.sourceId, b.categoryId, b.catchup FROM channels b INNER JOIN sources sb ON sb.id = b.sourceId " +
+        "WHERE b.sourceId IN (:sourceIds) AND b.streamUrl != '' AND EXISTS (" +
+        "SELECT 1 FROM sources sa CROSS JOIN channels a WHERE sa.id IN (:sourceIds) " +
+        "AND (sa.createdAt < sb.createdAt OR (sa.createdAt = sb.createdAt AND sa.id < sb.id)) " +
+        "AND a.sourceId = sa.id AND a.name = b.name AND a.streamUrl = b.streamUrl " +
+        "AND (SELECT name FROM categories WHERE id = a.categoryId) IS " +
+        "(SELECT name FROM categories WHERE id = b.categoryId))"
+
 @Dao
 interface ChannelDao {
+    /** Every repeat among these playlists; read again when the channels or the playlists change. */
+    @Query(REPEATS)
+    fun observeRepeats(sourceIds: List<Long>): Flow<List<RepeatedChannel>>
+
+    @Query(REPEATS)
+    suspend fun repeats(sourceIds: List<Long>): List<RepeatedChannel>
+
+    /** Which of the channels [ids] are repeats. */
+    @Query("$REPEATS AND b.id IN (:ids)")
+    suspend fun repeatsAmong(sourceIds: List<Long>, ids: List<Long>): List<RepeatedChannel>
+
     /**
      * Channels whose stream link already belongs to an earlier channel of these playlists: the same link
      * listed twice is one channel shown twice. The first of each link stays. A blank link is never a repeat.
@@ -415,6 +441,13 @@ interface ChannelDao {
             "WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId",
     )
     fun observeCountsByCategory(sourceIds: List<Long>): Flow<List<CategoryItemCount>>
+
+    /** [observeCountsByCategory], once. */
+    @Query(
+        "SELECT categoryId, COUNT(*) AS itemCount FROM channels " +
+            "WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId",
+    )
+    suspend fun countsByCategory(sourceIds: List<Long>): List<CategoryItemCount>
 
     @Query("SELECT COUNT(*) FROM channels WHERE sourceId IN (:sourceIds)")
     fun countAll(sourceIds: List<Long>): Flow<Int>

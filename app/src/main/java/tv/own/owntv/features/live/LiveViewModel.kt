@@ -107,6 +107,8 @@ import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.live.LiveEpgReader
 import tv.own.owntv.core.live.LiveArchiveUrls
 import tv.own.owntv.core.live.CatchupContinue
+import tv.own.owntv.core.live.ChannelRepeats
+import tv.own.owntv.core.live.observeChannelRepeats
 import tv.own.owntv.ui.theme.MotionLoad
 import tv.own.owntv.ui.theme.MotionPrefs
 
@@ -194,9 +196,9 @@ class LiveViewModel(
     fun checkDuplicates() {
         viewModelScope.launch {
             val sources = activeProfileSources(settings, sourceDao).first { it.profileId >= 0 }
-            val cust = customize.observe(sources.profileId, MediaType.LIVE).first()
+            val cust = settledRules().cust
             _duplicates.value = channelDao.duplicatesByUrl(sources.liveSourceIds.ifEmpty { listOf(-1L) })
-                .filterNot(cust::hidesChannel)
+                .filterNot { cust.hidesChannel(it) || cust.isRepeat(it) }
         }
     }
 
@@ -785,13 +787,24 @@ class LiveViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** This profile's hide/rename/reorder customizations for Live TV. */
+    /** The channels a second playlist only repeats, read anew with the channels but not at every step of a refresh. */
+    private val repeatsRead: StateFlow<Pair<Ctx, ChannelRepeats>?> = ctx
+        .flatMapLatest { c -> channelDao.observeChannelRepeats(c.sourceIds).map { c to it }.throttleLatest() }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val repeats: StateFlow<ChannelRepeats> = repeatsRead.map { it?.second ?: ChannelRepeats() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ChannelRepeats())
+
+    /** This profile's hide/rename/reorder customizations for Live TV, and the channels it sees once. */
     private val customRead: StateFlow<SectionCustomizations?> = ctx
         .flatMapLatest { c ->
             if (c.profileId < 0) flowOf<SectionCustomizations?>(null)
             else customize.observe(c.profileId, MediaType.LIVE)
                 .combine(profileDao.observeById(c.profileId)) { cust, profile ->
                     if (profile?.isKids == true) cust.copy(hideAdult = true) else cust
+                }
+                .combine(repeatsRead.filterNotNull().filter { it.first.sourceIds == c.sourceIds }) { cust, (_, again) ->
+                    if (again.rows.isEmpty()) cust else cust.copy(repeats = again.ids)
                 }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -1022,6 +1035,19 @@ class LiveViewModel(
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** How many the SQL count for [key] still includes of what is not shown: hidden by hand, or there [again]. */
+    private fun leftOutOf(
+        key: LiveKey,
+        hidden: List<ChannelEntity>,
+        hiddenCats: Set<Long>,
+        again: ChannelRepeats,
+    ): Int {
+        val folders = (key as? LiveKey.Folder)?.let { folderIds(it.id).toSet() }.orEmpty()
+        val isOwnList = !tv.own.owntv.core.live.hiddenCategoryApplies(key)
+        val byHand = if (isOwnList) hidden else hidden.filterNot { it.id in again.ids }
+        return hiddenInCount(key, byHand, hiddenCats) + again.countIn(key, hiddenCats, folders)
+    }
+
     /** How many of [hidden] the SQL count for [key] still includes. */
     private fun hiddenInCount(key: LiveKey, hidden: List<ChannelEntity>, hiddenCats: Set<Long>): Int = when {
         hidden.isEmpty() -> 0
@@ -1046,7 +1072,10 @@ class LiveViewModel(
         .flatMapLatest { c ->
             if (c.profileId < 0) flowOf(defaultRail)
             else combine(
-                categoryDao.observe(c.sourceIds, MediaType.LIVE),
+                // A group of a second playlist with nothing but repeats is not there.
+                categoryDao.observe(c.sourceIds, MediaType.LIVE)
+                    .combine(repeats) { cats, again -> cats.filterNot { it.id in again.groups } }
+                    .distinctUntilChanged(),
                 custom,
                 sortMode,
                 // Catch-up sits between History and All, but ONLY when the provider actually advertises
@@ -1107,6 +1136,8 @@ class LiveViewModel(
         .combine(mergedFolders) { args, _ -> args }
         // So does another number of recent channels to keep in the list.
         .combine(historyLimit) { args, _ -> args }
+        // And a playlist that has channels of its own now, or none any more.
+        .combine(repeats) { args, _ -> args }
         .flatMapLatest { (key, c, query, sort, cs) ->
             // Customizations are applied to each fresh PagingData inside the pager chain — a PagingData
             // that the UI already collected must never be re-transformed (Paging forbids re-collection,
@@ -1117,7 +1148,8 @@ class LiveViewModel(
                 val cust = cs.cust
                 val hiddenCats = cs.hiddenCats
                 val movedFrom = cust.movedFromOrigin
-                val nothingHidden = cust.hiddenItems.isEmpty() && !cust.hideAdult && hiddenCats.isEmpty()
+                val nothingHidden = cust.hiddenItems.isEmpty() && !cust.hideAdult && hiddenCats.isEmpty() &&
+                    cust.repeats.isEmpty()
                 if (nothingHidden && cust.itemNames.isEmpty() && movedFrom.isEmpty()) paging
                 else paging
                     .filter { ch -> isListed(ch, cs, key) }
@@ -1365,7 +1397,10 @@ class LiveViewModel(
                 }
             combine(single + folders) { parts -> parts.fold(emptyMap<LiveKey, Int>()) { acc, m -> acc + m } }
                 .combine(userHiddenChannels) { counts, h ->
-                    counts.mapValues { (k, n) -> (n - hiddenInCount(k, h, hidden)).coerceAtLeast(0) }
+                    counts to h
+                }
+                .combine(repeats) { (counts, h), again ->
+                    counts.mapValues { (k, n) -> (n - leftOutOf(k, h, hidden, again)).coerceAtLeast(0) }
                 }
                 .throttleLatest()
         }
@@ -1374,7 +1409,8 @@ class LiveViewModel(
     val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds) { key, c, hidden -> Triple(key, c, hidden) }
         .flatMapLatest { (key, c, hidden) ->
             countFlow(key, c, hidden)
-                .combine(userHiddenChannels) { n, h -> (n - hiddenInCount(key, h, hidden)).coerceAtLeast(0) }
+                .combine(userHiddenChannels) { n, h -> n to h }
+                .combine(repeats) { (n, h), again -> (n - leftOutOf(key, h, hidden, again)).coerceAtLeast(0) }
                 .throttleLatest() // Cap live COUNT re-runs during bulk sync
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
@@ -1862,7 +1898,7 @@ class LiveViewModel(
         if (key == LiveKey.History) {
             return historyChannels(HistoryLimit.rows(historyLimit.value, ZAP_LIST_LIMIT)).map { it.channel }
         }
-        val sources = c.sourceIds.ifEmpty { listOf(-1L) }
+        val sources = readFrom(key, c.sourceIds).ifEmpty { listOf(-1L) }
         val raw = withContext(Dispatchers.IO) {
             when (key) {
                 LiveKey.Favorites -> channelDao.snapshotFavoritesManual(c.profileId, ContentOrderEntity.FAV_CONTEXT, sources, ZAP_LIST_LIMIT)
@@ -1946,7 +1982,8 @@ class LiveViewModel(
         val (cust, hiddenCats) = settledRules()
         // The playing channel's own folder stays even when hidden: without it there is no list to open.
         return raw.listed(cust) {
-            !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId == catId || it.categoryId !in hiddenCats)
+            !cust.hidesChannel(it) && (catId != null || !cust.isRepeat(it)) &&
+                (it.categoryId == null || it.categoryId == catId || it.categoryId !in hiddenCats)
         }
     }
 
@@ -3326,11 +3363,19 @@ class LiveViewModel(
         return if (preferred >= 0) profileDao.resolveExistingProfileId(preferred) else null
     }
 
+    /** The playlists the list [key] is read from: one with nothing but repeats would only be read to be left out. */
+    private fun readFrom(key: LiveKey, sourceIds: List<Long>): List<Long> {
+        if (key != LiveKey.All && key != LiveKey.Catchup) return sourceIds
+        // Only what was read for these very playlists: with the first one gone the second repeats nothing.
+        val again = repeatsRead.value?.takeIf { it.first.sourceIds == sourceIds }?.second ?: return sourceIds
+        return sourceIds - again.playlists
+    }
+
     private fun pagingSource(key: LiveKey, c: Ctx, query: String, sort: SettingsRepository.SortMode): PagingSource<Int, ChannelEntity> =
         livePagingSource(
             key = key,
             profileId = c.profileId,
-            sourceIds = c.sourceIds,
+            sourceIds = readFrom(key, c.sourceIds),
             query = query,
             sort = sort,
             channelDao = channelDao,

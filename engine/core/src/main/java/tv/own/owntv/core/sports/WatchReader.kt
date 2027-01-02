@@ -186,7 +186,11 @@ class RoomWatchData(
         val isKids = profileDao.getById(sources.profileId)?.isKids == true
         val hiddenCats = if (cust.hiddenCategories.isEmpty() && !isKids || ids.isEmpty()) emptySet()
         else AdultCategoryClassifier.hiddenCategoryIds(categoryDao.observe(ids, MediaType.LIVE).first(), cust.hiddenCategories, isKids)
-        return Scope(ids, { ch -> !cust.hidesChannel(ch) && (ch.categoryId == null || ch.categoryId !in hiddenCats) }, cust)
+        val repeats = if (ids.size < 2) emptySet() else channelDao.repeats(ids).mapTo(HashSet()) { it.id }
+        val isSeen = { ch: ChannelEntity ->
+            !cust.hidesChannel(ch) && ch.id !in repeats && (ch.categoryId == null || ch.categoryId !in hiddenCats)
+        }
+        return Scope(ids, isSeen, cust)
     }
 
     override suspend fun fingerprint(): String = withContext(Dispatchers.IO) {

@@ -58,11 +58,12 @@ internal fun PanelFollowsCursor(isOpen: Boolean, cursor: () -> PanelCursor, onEn
         if (!isOpen) return@LaunchedEffect
         withFrameNanos { }
         if (now() != PanelCursor.INSIDE) enter()
-        awaitStay({ now() }) { enter() }
-        do {
+        var isThere = awaitStay({ now() }) { enter() }
+        while (isThere) {
             snapshotFlow { now() }.first { !it.keepsOpen }
             // Between two rows, or on its way from the menu, the cursor may be nowhere for a moment.
-        } while (awaitStay({ now() }))
+            isThere = awaitStay({ now() })
+        }
         left()
     }
 }

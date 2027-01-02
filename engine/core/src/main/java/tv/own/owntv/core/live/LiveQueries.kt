@@ -114,6 +114,7 @@ fun liveCountFlow(
  */
 fun isChannelVisible(ch: ChannelEntity, cust: SectionCustomizations, hiddenCats: Set<Long>, key: LiveKey? = null): Boolean =
     !cust.hidesChannel(ch) &&
+        (!hiddenCategoryApplies(key) || !cust.isRepeat(ch)) &&
         (!hiddenCategoryApplies(key) || ch.categoryId == null || ch.categoryId !in hiddenCats)
 
 /** Whether a hidden provider category filters the list shown for [key] (see [isChannelVisible]). */

@@ -31,6 +31,7 @@ import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.kino.SkipMode
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
+import tv.own.owntv.core.live.withRepeats
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.repository.SourceTestResult
@@ -869,9 +870,11 @@ class SettingsViewModel(
             customizations.hiddenCategories,
             isKids,
         )
-        return channelDao.searchList(query.trim(), sourceIds, 500)
+        val found = channelDao.searchList(query.trim(), sourceIds, 500)
+        val rules = channelDao.withRepeats(customizations, sourceIds, found)
+        return found
             .asSequence()
-            .filter { !customizations.hidesChannel(it) }
+            .filter { !rules.hidesChannel(it) && !rules.isRepeat(it) }
             .filter { it.categoryId == null || it.categoryId !in hiddenCategoryIds }
             .take(300)
             .toList()
