@@ -28,10 +28,12 @@ for (const [theme, lang] of [["dark", "ru"], ["light", "ru"], ["dark", "ar"]]) {
   } catch (e) { bad++; console.log("CHECK", tag, "FAIL", theme, lang, String(e).slice(0, 300)); }
   await a.close();
 }
-// Two copies of one list: "All playlists" shows each channel once; the base shows it twice.
+// Two copies of one list: a search by the whole name finds the channel once; the base finds it twice.
 try {
   const a = await open({ dist, seed: seed(TV.url, { liveOpensIn: "list" }) + `;if(!sessionStorage.z){sessionStorage.z=1;localStorage.setItem("skmate.playlists.v1",JSON.stringify({list:[{id:"1",name:"A",url:"${TV.url}"},{id:"2",name:"B",url:"${TV.url}?2"}],activeId:"*all"}))}` });
-  await sleep(9000); const names = await a.ev(`JSON.stringify([].map.call(document.querySelectorAll('[data-focus^="ch-"]'),function(e){return (e.textContent.match(/Канал \\d+/)||[""])[0]}))`);
-  const text = await a.ev("document.body.innerText.replace(/\\s+/g,' ').slice(0,400)"); console.log("CHECK", tag, "two copies", names, text); await a.shot(`out/${tag}-copies.jpg`); await a.close();
-} catch (e) { console.log("CHECK", tag, "copies", String(e).slice(0, 200)); }
+  await sleep(8000); await a.send("Emulation.setFocusEmulationEnabled", { enabled: true });
+  const typed = await a.ev(`(()=>{const i=document.querySelector("input");if(!i)return document.activeElement.outerHTML.slice(0,200);i.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(i,"Канал 577");i.dispatchEvent(new Event("input",{bubbles:true}));return "typed"})()`);
+  await sleep(3000); const n = await a.ev(`(()=>{const o=[];document.querySelectorAll('[data-focus^="ch-"]').forEach((e)=>{if(/Канал 577/.test(e.textContent))o.push(1)});return o.length})()`);
+  await a.shot(`out/${tag}-copies.jpg`); console.log("CHECK", tag, typed); ok("two copies of one list", tag === "base" ? n === 2 : n === 1, `Канал 577 found ${n}`); await a.close();
+} catch (e) { bad++; console.log("CHECK", tag, "FAIL copies", String(e).slice(0, 200)); }
 TV.close(); process.exit(bad ? 1 : 0);
