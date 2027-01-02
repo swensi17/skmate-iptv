@@ -31,6 +31,11 @@ describe("the history belongs to the playlist it was watched in", () => {
     expect(recentSeen(a, "1", left)).toHaveLength(1);
     expect(recentSeen(a, "3", left)).toHaveLength(0);
   });
+  it("watched in the later of two playlists with one channel, it is found in the earlier one among all", () => {
+    const joined = joinPlaylists([{ playlist: "1", channels: a }, { playlist: "3", channels: a }]);
+    expect(joined).toHaveLength(2);
+    expect(recentSeen(joined, "*all", watched(none, a[0] as Channel, "3")).map((c) => c.id)).toEqual(["1@1"]);
+  });
   it("a deleted playlist takes its records along, and nothing is left with the last one", () => {
     const two = watched(seen, b[1] as Channel, "2");
     const left = forgetPlaylist(two, b, "2", "1", 1);

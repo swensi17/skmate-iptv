@@ -97,10 +97,25 @@ export function xtreamGuide(url: string): string | null {
 const SEQ_KEY = "skmate.playlistSeq.v1";
 function lastId(): number { try { return Number(localStorage.getItem(scoped(SEQ_KEY))) || 0; } catch { return 0; } }
 
-/** Adds a playlist; the same link twice is one playlist. */
+/**
+ * One file whatever mark its link was copied with: Dropbox writes a new `st` into every copied link and `dl` only says
+ * how to open it, so one list was added twice and each channel stood in "All playlists" two times.
+ */
+export function sameLink(a: string, b: string): boolean {
+  if (a === b) return true;
+  const of = (url: string): string | null => {
+    const m = /^https?:\/\/(?:www\.)?dropbox\.com(\/[^?#]*)(\?[^#]*)?/i.exec(url);
+    return m && `${m[1]}?${(m[2] ?? "").slice(1).split("&").filter((x) => x && !/^(st|dl|raw)=/.test(x)).sort().join("&")}`;
+  };
+  const one = of(a);
+  return one !== null && one === of(b);
+}
+
+/** Adds a playlist; the same link twice is one playlist, which takes the newer link. */
 const withKind = (p: PlaylistEntry, kind: PlaylistKind): PlaylistEntry => { const { kind: _, ...rest } = p; return kind === "auto" ? rest : { ...rest, kind }; };
 export function addPlaylist(list: readonly PlaylistEntry[], url: string, name?: string, kind?: PlaylistKind): PlaylistEntry[] {
-  if (list.some((p) => p.url === url)) return kind ? list.map((p) => (p.url === url ? withKind(p, kind) : p)) : [...list];
+  const had = list.find((p) => p.url === url) ?? list.find((p) => sameLink(p.url, url));
+  if (had) return list.map((p) => (p !== had ? p : kind ? withKind({ ...p, url }, kind) : { ...p, url }));
   const id = String(Math.max(lastId(), ...list.map((p) => Number(p.id) || 0)) + 1);
   return [...list, withKind({ id, name: name?.trim() || nameFromUrl(url), url }, kind ?? "auto")];
 }
@@ -120,10 +135,26 @@ export function removePlaylist(list: readonly PlaylistEntry[], id: string): Play
 /** The id of "All playlists": every added playlist read together, offered once there are two. Not a stored entry. */
 export const ALL_PLAYLISTS = "*all";
 
-/** Channels of several playlists in one list: each keeps its place, its id marked with the playlist so no two collide. */
-export function joinPlaylists<T extends { id: string }>(parts: ReadonlyArray<{ playlist: string; channels: readonly T[] }>): T[] {
-  const out: T[] = [];
-  for (const part of parts) for (const c of part.channels) out.push({ ...c, id: `${c.id}@${part.playlist}` });
+/**
+ * Channels of several playlists in one list: each keeps its place, its id marked with the playlist so no two collide.
+ * What an earlier playlist already has, with the same address, name and group, is not shown again; repeats inside one
+ * playlist are its own business. The long keys are made only once an address is met again.
+ */
+export function joinPlaylists<T extends { id: string; url?: string; name?: string; group?: string }>(parts: ReadonlyArray<{ playlist: string; channels: readonly T[] }>): T[] {
+  const out: T[] = [], urls = new Set<string>(), keys = new Set<string>();
+  const key = (c: T) => `${c.url}\n${c.name}\n${c.group ?? ""}`;
+  let keyed = 0; // how many of [out] have their key in [keys]
+  parts.forEach((part, i) => {
+    const before = out.length;
+    for (const c of part.channels) {
+      if (i > 0 && c.url && urls.has(c.url)) {
+        for (; keyed < before; keyed++) keys.add(key(out[keyed] as T));
+        if (keys.has(key(c))) continue;
+      }
+      out.push({ ...c, id: `${c.id}@${part.playlist}` });
+    }
+    if (i < parts.length - 1) for (let k = before; k < out.length; k++) { const u = (out[k] as T).url; if (u) urls.add(u); }
+  });
   return out;
 }
 

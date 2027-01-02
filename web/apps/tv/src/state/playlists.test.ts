@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPlaylist, canonicalMac, isStalker, isVportal, nameFromUrl, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, stalkerSource, updatePlaylist, ALL_PLAYLISTS, joinPlaylists, splitLists } from "./playlists";
+import { addPlaylist, canonicalMac, isStalker, isVportal, nameFromUrl, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, sameLink, stalkerSource, updatePlaylist, ALL_PLAYLISTS, joinPlaylists, splitLists } from "./playlists";
 import { channelKey, toggle } from "./favorites";
 import { fetchPlaylist, looksLikeM3U, PlaylistError } from "./fetchPlaylist";
 
@@ -134,6 +134,19 @@ describe("All playlists", () => {
     const all = joinPlaylists([{ playlist: "1", channels: [{ id: "x" }] }, { playlist: "2", channels: [{ id: "x" }, { id: "y" }] }]);
     expect(all.map((c) => c.id)).toEqual(["x@1", "x@2", "y@2"]);
   });
+  it("shows once what an earlier playlist has: the same address, name and group", () => {
+    const ch = (id: string, name: string, url: string, group = "Общие") => ({ id, name, url, group });
+    const one = [ch("1", "Первый", "http://p/1"), ch("2", "Матч", "http://p/2"), ch("3", "Матч", "http://p/2")];
+    const ids = (b: typeof one) => joinPlaylists([{ playlist: "a", channels: one }, { playlist: "b", channels: b }]).map((c) => c.id);
+    expect(ids(one)).toEqual(["1@a", "2@a", "3@a"]); // the second copy of one file adds nothing; repeats inside a playlist stay
+    expect(ids([ch("1", "Первый HD", "http://p/1"), ch("2", "Матч", "http://p/2", "Спорт"), ch("3", "Матч", "http://q/2"), ch("4", "Первый", "http://p/1")])).toEqual(["1@a", "2@a", "3@a", "1@b", "2@b", "3@b"]);
+    expect(joinPlaylists([{ playlist: "b", channels: one.slice(0, 1) }]).map((c) => c.id)).toEqual(["1@b"]);
+  });
+  it("finds the repeats among three playlists", () => {
+    const ch = (id: string, n: number) => ({ id, name: `К${n}`, url: `http://p/${n}`, group: "" });
+    const parts = [[ch("1", 1)], [ch("1", 1), ch("2", 2)], [ch("1", 1), ch("2", 2), ch("3", 3)]].map((channels, i) => ({ playlist: String(i), channels }));
+    expect(joinPlaylists(parts).map((c) => c.id)).toEqual(["1@0", "2@1", "3@2"]);
+  });
 });
 
 describe("playlists of films", () => {
@@ -148,5 +161,19 @@ describe("playlists of films", () => {
   it("an account has its own films: it stays a playlist of channels", () => {
     const xt = { id: "3", name: "X", url: "http://h.example/get.php?username=u&password=p", kind: "movies" as const };
     expect(splitLists([live, xt]).films).toEqual([]);
+  });
+});
+
+describe("one Dropbox file, copied twice", () => {
+  const a = "https://www.dropbox.com/scl/fi/abc/my.m3u?rlkey=K&st=one&dl=0", b = "https://dropbox.com/scl/fi/abc/my.m3u?st=two&rlkey=K&dl=1";
+  it("is one link whatever the mark", () => {
+    expect(sameLink(a, b)).toBe(true);
+    expect(sameLink(a, b.replace("rlkey=K", "rlkey=L"))).toBe(false);
+    expect(sameLink(a, b.replace("abc", "abd"))).toBe(false);
+    expect(sameLink("http://p/get.php?u=1&st=1", "http://p/get.php?u=1&st=2")).toBe(false);
+  });
+  it("stays one playlist, with its name and id, and takes the newer link", () => {
+    const had = addPlaylist([], a, "Мой");
+    expect(addPlaylist(had, b)).toEqual([{ ...had[0], url: b }]);
   });
 });
