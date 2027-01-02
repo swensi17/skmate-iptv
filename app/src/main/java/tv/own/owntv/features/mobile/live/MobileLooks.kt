@@ -1,38 +1,29 @@
-@file:Suppress("FunctionNaming", "MaxLineLength")
+@file:Suppress("FunctionNaming")
 
 package tv.own.owntv.features.mobile.live
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Text
 import tv.own.owntv.features.live.ChannelsLook
-import tv.own.owntv.features.mobile.kit.MobileType
-import tv.own.owntv.features.mobile.kit.felt
+import tv.own.owntv.features.live.LookPaint
+import tv.own.owntv.features.live.LookSizes
+import tv.own.owntv.features.live.LookSwitch
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.player.Dock
 import tv.own.owntv.features.mobile.player.DockPrefs
 import tv.own.owntv.features.mobile.player.dockFor
-import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.stage.LightFocusFill
+import tv.own.owntv.ui.stage.SheetFocusFill
+import tv.own.owntv.ui.stage.focusFrameLook
+import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.StagePalette
 
 private const val COLUMNS_FROM = 600f
 private const val WIDEST_TYPE = 1.3f
@@ -56,33 +47,29 @@ internal val phoneLooks: List<ChannelsLook>
 /** The look in use: a phone stood upright shows the list where its columns have no room. */
 internal fun List<ChannelsLook>.shown(chosen: ChannelsLook): ChannelsLook = if (chosen in this) chosen else ChannelsLook.LIST
 
-/** The switch over the channels: a mark for each look, the one in use with its name. */
+/** The switch over the channels: a mark for each look. */
 @Composable
 internal fun MobileLooks(
     looks: List<ChannelsLook>,
     now: ChannelsLook,
     onPick: (ChannelsLook) -> Unit,
     modifier: Modifier = Modifier,
-) = Row(modifier, Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-    looks.forEach { look ->
-        val isOn = look == now
-        val name = stringResource(look.label)
-        val ink = if (isOn) mobileAccent else StageColors.Muted
-        Row(
-            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(4.dp))
-                .then(if (isOn) Modifier.background(mobileAccent.copy(alpha = CHOSEN_GROUND)) else Modifier)
-                .selectable(isOn, role = Role.Tab, onClick = felt { onPick(look) })
-                .semantics { contentDescription = name }
-                .padding(horizontal = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OwnTVIcon(look.icon, ink, Modifier.size(22.dp))
-            if (isOn) {
-                Text(
-                    name, Modifier.padding(start = 8.dp), ink, style = MobileType.Line,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
+) {
+    val feel = rememberTouch()
+    val palette = LocalStagePalette.current
+    LookSwitch(
+        now, looks, LookSizes(DpSize(52.dp, 48.dp), mark = 22.dp, gap = 4.dp, radius = 4.dp),
+        LookPaint(
+            tray = palette.controlFill, rest = mobileAccent.copy(alpha = CHOSEN_GROUND),
+            chosen = mobileAccent, quiet = palette.muted,
+            lit = if (palette.isLight) LightFocusFill else SheetFocusFill,
+            litChosen = StagePalette.Light.text, litQuiet = StagePalette.Light.muted,
+            frame = focusFrameLook(),
+        ),
+        onPick = {
+            feel(MobileHaptics.TICK)
+            onPick(it)
+        },
+        modifier,
+    )
 }

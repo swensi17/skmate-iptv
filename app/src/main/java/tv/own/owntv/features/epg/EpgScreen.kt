@@ -491,9 +491,7 @@ fun EpgScreen(
                 }
                 // TV-box look: the way back to the channel list, in sight — not only behind Back.
                 if (tv.own.owntv.features.shell.TvBoxNav && looks.isNotEmpty()) {
-                    Row(
-                        Modifier.align(Alignment.BottomEnd).focusGroup(), Arrangement.spacedBy(8.mpx),
-                    ) { LookTools(ChannelsLook.GRID, looks, isNamed = true, onPick = liveVm::lookAt) }
+                    LookTools(ChannelsLook.GRID, looks, liveVm::lookAt, Modifier.align(Alignment.BottomEnd))
                 }
             }
         }
@@ -545,7 +543,7 @@ fun EpgScreen(
                 StageTool(text = null, icon = OwnTVIcon.SEARCH, onClick = { searchOpen = true })
             }
             val narrow = looks.filter { it != ChannelsLook.COLUMNS }
-            LookTools(ChannelsLook.GRID, narrow, isNamed = true, onPick = liveVm::lookAt)
+            LookTools(ChannelsLook.GRID, narrow, liveVm::lookAt)
             Spacer(Modifier.weight(1f))
             matchSummary?.takeIf { review.isEmpty() }?.let {
                 Text(

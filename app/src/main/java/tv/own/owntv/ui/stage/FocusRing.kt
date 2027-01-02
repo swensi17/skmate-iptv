@@ -37,19 +37,29 @@ fun Modifier.chosenFocusRing(
     usual: Dp? = null,
     lift: Boolean = false,
 ): Modifier {
-    val frame = LocalFocusFrame.current
-    val palette = LocalStagePalette.current
-    val accent = stageAccent.accent
-    val width = frame?.width ?: usual ?: OUTLINE_WIDTH.mpx
-    val color = frame?.color ?: plain ?: if (frame == null) focusOutline(accent, palette) else usualFrame(accent)
+    val look = focusFrameLook(plain, usual)
     val shadow = lift && !DevicePerf.lite
     // There without focus too: a part that comes and goes between the others made the element lose the focus it had
     // just been given, and the cursor went to and fro.
     return drawWithContent {
         if (focused && shadow) drawFocusShadow(radius.toPx())
         drawContent()
-        if (focused) drawInnerRing(color, width.toPx(), radius.toPx())
+        if (focused) drawInnerRing(look.color, look.width.toPx(), radius.toPx())
     }
+}
+
+/** The focus frame as the viewer has it. */
+internal class FocusFrameLook(val color: Color, val width: Dp)
+
+@Composable
+internal fun focusFrameLook(plain: Color? = null, usual: Dp? = null): FocusFrameLook {
+    val frame = LocalFocusFrame.current
+    val palette = LocalStagePalette.current
+    val accent = stageAccent.accent
+    return FocusFrameLook(
+        frame?.color ?: plain ?: if (frame == null) focusOutline(accent, palette) else usualFrame(accent),
+        frame?.width ?: usual ?: OUTLINE_WIDTH.mpx,
+    )
 }
 
 /** The frame's colour while the viewer chose the width alone: the accent, or dark where a grey one would not show. */

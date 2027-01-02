@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -87,6 +90,8 @@ fun StagePopup(
             Modifier
                 .fillMaxSize()
                 .background(StageColors.Scrim)
+                // A tablet's bar of apps lies over the window: the buttons at the foot went under it.
+                .windowInsetsPadding(WindowInsets.navigationBars)
                 // A tap or click anywhere outside the panel closes it, like Back (mouse, touch, emulator).
                 .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
                 .trapAllFocusExit()

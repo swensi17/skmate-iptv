@@ -4,11 +4,14 @@ import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListFoot
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.shownByList
+import tv.own.owntv.features.shell.MenuFollowsCursor
 import tv.own.owntv.features.shell.MiniPlayerKeepsClear
+import tv.own.owntv.features.shell.PanelFollowsCursor
 import tv.own.owntv.features.shell.categoriesShown
 import tv.own.owntv.features.shell.categoriesWidth
 import tv.own.owntv.features.shell.components.TvBoxMenuWidth
 import tv.own.owntv.features.shell.components.TvBoxPanels
+import tv.own.owntv.features.shell.panelCursor
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -303,6 +306,8 @@ fun LiveScreen(
     val scope = rememberCoroutineScope()
     var channelPaneFocused by remember { mutableStateOf(false) }
     var railPaneFocused by remember { mutableStateOf(false) }
+    // Anywhere on the screen but the categories over it: the list, the buttons, the programme, the picture.
+    var listSideFocused by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<ChannelEntity?>(null) }
     var changingLogo by remember { mutableStateOf<ChannelEntity?>(null) }
     var matchingEpg by remember { mutableStateOf<ChannelEntity?>(null) }
@@ -567,18 +572,19 @@ fun LiveScreen(
         if (categoryMoveState != null) categoryMoveWasOpen = true
 
         if (contextCategory == null && contextCategoryWasOpen && categoryMoveState == null) {
-            contextCategoryWasOpen = false
             if (!categoryMoveWasOpen) {
                 kotlinx.coroutines.delay(60)
                 awaitLeft(hidingCategory) { railItems }
                 hidingCategory = null
                 restoreToContextCategory()
             }
+            // Only now: until the cursor is on its way back, the categories wait for it open.
+            contextCategoryWasOpen = false
         }
         if (categoryMoveState == null && categoryMoveWasOpen) {
-            categoryMoveWasOpen = false
             kotlinx.coroutines.delay(60)
             restoreToContextCategory()
+            categoryMoveWasOpen = false
         }
     }
     // Returning from fullscreen: scroll to and focus the channel you were watching (waits for the list to load).
@@ -747,16 +753,27 @@ fun LiveScreen(
     }
     var openProgramme by remember { mutableStateOf<Pair<ChannelEntity, tv.own.owntv.core.parser.XtEpgEntry>?>(null) }
     // Back closes the sheet: one level out.
-    // TV-box style only while focus is in the categories: Back on the menu beside them closes the menu first.
-    val byFinger = TouchNav.finger && tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth == 0.dp
+    // Wherever the cursor is, except on the menu beside them: Back there closes the menu first.
     androidx.activity.compose.BackHandler(
-        enabled = categoriesOpen && (railPaneFocused || !tv.own.owntv.features.shell.TvBoxNav || byFinger),
+        enabled = categoriesOpen && (railPaneFocused || !menuOpen),
     ) { categoriesOpen = false; focusCurrentRow() }
-    LaunchedEffect(categoriesOpen) {
-        if (categoriesOpen) { withFrameNanos { }; runCatching { railFocus.requestFocus() } }
-        // However the sheet closed (Back, a pick, ◀ to the rail), the next one starts fresh.
-        else sheetHadFocus = false
-    }
+    // However the sheet closed (Back, a pick, ◀ to the rail), the next one starts fresh.
+    LaunchedEffect(categoriesOpen) { if (!categoriesOpen) sheetHadFocus = false }
+    val isByHand = { TouchNav.finger || TouchNav.cursor }
+    PanelFollowsCursor(
+        isOpen = categoriesOpen,
+        cursor = {
+            val isInWindow = contextCategory != null || categoryMoveState != null || contextCategoryWasOpen || categoryMoveWasOpen
+            panelCursor(railPaneFocused && !listSideFocused, menuOpen, isInWindow, isByHand())
+        },
+        onEnter = { runCatching { railFocus.requestFocus() } },
+        onLeft = {
+            categoriesOpen = false
+            // Nowhere at all, not in another part of the screen: back to the channel.
+            if (previewEnabled && !listSideFocused) focusCurrentRow()
+        },
+    )
+    MenuFollowsCursor(menuOpen, isInList = { listSideFocused && !isByHand() }, onLeft = { onChildFocused(); onMenuLeft() })
 
     // Opened while the list was still loading, focus has nowhere to land but the search field, and the first OK
     // then pops a keyboard. When the first rows arrive and focus is still sitting there untouched, move it to the list.
@@ -1034,7 +1051,16 @@ fun LiveScreen(
         Box(
             Modifier
                 .fillMaxSize()
-                .onFocusChanged { if (tvBox && it.hasFocus && categoriesOpen) categoriesOpen = false }
+                .onFocusChanged {
+                    listSideFocused = it.hasFocus
+                    if (tvBox && it.hasFocus && categoriesOpen) categoriesOpen = false
+                }
+                // ▶ before the cursor has reached the open categories closes them, from any look.
+                .onPreviewKeyEvent { e ->
+                    val closes = tvBox && categoriesOpen && e.sideKey == androidx.compose.ui.input.key.Key.DirectionRight
+                    if (closes && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) categoriesOpen = false
+                    closes
+                }
                 .then(
                     // The categories lie over the list: TV-box style it stays as it is, elsewhere it is dimmed.
                     if (categoriesOpen && !tvBox) Modifier.graphicsLayer { alpha = 0.4f } else Modifier,
@@ -1189,7 +1215,6 @@ fun LiveScreen(
                             programmeBeside && canSplit, tv.own.owntv.ui.theme.ChannelViewPrefs.mode,
                         ),
                         looks = ChannelsLook.entries.filter { canSplit || it != ChannelsLook.COLUMNS },
-                        isNamed = !threeColumnsNow && !separate,
                         onPick = vm::lookAt,
                     )
                     LiveMoreTool(
@@ -1598,6 +1623,8 @@ fun LiveScreen(
             enter = sheetComes(),
             exit = sheetGoes(),
         ) {
+            // Taken off the screen with the cursor on them, they do not say that it has left.
+            DisposableEffect(Unit) { onDispose { railPaneFocused = false } }
             LiveCategories(
                 onPlaylist = { vm.select(LiveKey.All) },
                 entries = categoryEntries,

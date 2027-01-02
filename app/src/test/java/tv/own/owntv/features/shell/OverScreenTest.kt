@@ -105,6 +105,17 @@ class OverScreenTest {
     }
 
     @Test
+    fun `the categories stay only with the cursor in them or beside them in the menu`() {
+        fun stays(isInside: Boolean = false, isInMenu: Boolean = false, isInWindow: Boolean = false, isByHand: Boolean = false) =
+            panelCursor(isInside, isInMenu, isInWindow, isByHand).keepsOpen
+        assertFalse("in the list, the buttons, the programme or nowhere", stays())
+        assertTrue(stays(isInside = true))
+        assertTrue(stays(isInMenu = true))
+        assertTrue("the menu of a held OK over a category", stays(isInWindow = true))
+        assertTrue("a finger and a mouse have no cursor", stays(isByHand = true))
+    }
+
+    @Test
     fun `the menu leaves as one solid strip`() {
         assertEquals(1f, railAlpha(hidden = true, at = -0.5f, fades = false))
         assertEquals(0f, railAlpha(hidden = true, at = -1f, fades = false))
