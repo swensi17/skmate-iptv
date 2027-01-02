@@ -30,16 +30,16 @@ def live(e):
 def film_(e):
     store('vod_engine',e)
     for n,(z,w) in enumerate(WANT.items()):
-        store('default_zoom',z); plavno.go('Медиатека'); ok=False
-        for pat in ('Остров проклятых','^(Смотреть|Воспроизвести|Продолжить|Сначала)'):
-            p=spot(pat,10,4); ok=p is not None
-            if not ok: break
-            touch(p); time.sleep(5); n==0 and snap(f'film-{e}-{pat[1:6]}')
-        if not ok: chk(False,f'film-{e}: opened'); return
-        time.sleep(8); is_(f'film-{e}-{z}',w)
+        # The playlist's own film, by the link the TV's home row opens: the library plays from its own sources only.
+        store('default_zoom',z); say('link',sh(f"am start -a android.intent.action.VIEW -d 'owntv://play/movie?itemId=1' {P}")[-160:]); time.sleep(14)
+        q=spot('^(Смотреть|Воспроизвести|Продолжить|Сначала|С начала)',10,1); q and touch(q); n==0 and snap(f'film-{e}')
+        time.sleep(4); is_(f'film-{e}-{z}',w)
 def kept():
     # Chosen in the player it is this channel's own; the next one has the usual shape, and coming back brings it again.
-    store('live_engine',ENG[0]); store('default_zoom','FIT'); store('live_keys','OK=ASPECT'); full(); key(23,wait=3); snap('shapes'); q=spot('2[.,]39',10,3)
+    store('live_engine',ENG[0]); store('default_zoom','FIT'); store('live_keys','OK=ASPECT,UP=ASPECT,RIGHT=ASPECT'); full(); time.sleep(8); q=None
+    for n,k in enumerate((23,19,22,23)):
+        key(k,wait=3); snap(f'shapes-{n}'); say('asked by',k,names_()[:200]); q=spot('2[.,]39',10,1)
+        if q: break
     if not q: chk(False,'2.39 is in the list'); return
     touch(q); time.sleep(3); key(4,wait=2) if re.search('2[.,]39',names_()) else None
     is_('kept-chosen',WANT['FORCE_239']); key(167,wait=6); is_('kept-next-channel',WANT['FIT']); key(166,wait=6); is_('kept-back',WANT['FORCE_239'])

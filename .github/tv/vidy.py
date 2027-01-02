@@ -71,7 +71,7 @@ def told(v,prior,what):
 def back(v):
     # The hours picked, Back to the channels, the app closed and opened: the hours have to be there again. Then the look shown is pressed.
     say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('speed-profile')
-    for prior in ('Список','Плитки','Колонки'):
+    for prior in os.environ.get('PRIOR','Список,Плитки,Колонки').split(','):
         seed(prior); begin(); time.sleep(14); key(20,wait=1)
         if not reach('Сетка'): continue
         key(23,wait=8); told(v,prior,'1-hours'); key(20,20,wait=.8); key(4,wait=5); told(v,prior,'2-after-back'); begin(); time.sleep(15); f=told(v,prior,'3-opened-again'); f=='Сетка' or BAD.append((v,prior,'the hours are forgotten',f))
@@ -99,11 +99,12 @@ def spot_(far,grid):
 def timed(v,turn):
     say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('speed-profile')
     for far in [x=='far' for x in os.environ.get('PLACE','near,far').split(',')]:
-        for a,b in (('Сетка','Список'),('Сетка','Плитки'),('Сетка','Колонки'),('Список','Сетка'),('Список','Плитки'),('Плитки','Колонки'),('Колонки','Список'))[0 if far or os.environ.get('ALL') else 3:4 if far else 7]: part(lambda:pair(v,turn,far,a,b))
+        for a,b in (('Сетка','Список'),('Сетка','Плитки'),('Сетка','Колонки'),('Список','Сетка'),('Список','Плитки'),('Плитки','Колонки'),('Колонки','Список'))[0 if far or os.environ.get('ALL') else 3:4 if far else 7]:
+            if os.environ.get('TO') and (a,b)!=('Сетка',os.environ['TO']): continue part(lambda:pair(v,turn,far,a,b))
 def pair(v,turn,far,a,b):
     # ▼ twice after D seconds; the place they lead to after ten is the right one. The least D with that place is the wait.
     got={}
-    for d in (10,.1,.3,.6,1,2,4):
+    for d in [float(x) for x in os.environ.get('DELAYS','10,.1,.3,.6,1,2,4').split(',')]:
         seed(a); at=spot_(far,a=='Сетка')
         if not reach(b,far): snap(f'{v}-lost-{a}-{b}'); return
         send([(23,d),(20,.25),(20,.05)]); time.sleep(5); got[d]=re.split(r' Передача|, Передача|  ',focused()[:60])[0]; d==10 and turn==0 and snap(f'{v}-{"far" if far else "near"}-{a}-{b}')

@@ -11,12 +11,21 @@ def tv():
     from tour import zoom
     say('install',adb('install','-g',f'a/{NAMES[0]}.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); dec26.fresh(URL); dec26.see('^(Ваши каналы|Все каналы)[|]',240); time.sleep(150); plavno.scale(True)
     sh("settings put global policy_control 'immersive.full=*'"); flag('weather_enabled',False); zoom(112); theme('LIGHT')
+    if os.environ.get('SHOTS'): return four(os.environ['SHOTS'].split(','))
     for t in ('LIGHT','DARK'):
         theme(t)
         for w in ('Плитки','Сетка','Список'):
             begin(); time.sleep(12); key(20,wait=1); say('pick',w,pick(w,f'pick-{t}-{w}')); time.sleep(6); pic(f'{t}-{w}-0')
             for i in range(1,5):
                 key(*([20]*(3 if w=='Плитки' else 7)),wait=.7); w=='Сетка' or i%2 or key(23,wait=14); time.sleep(6); pic(f'{t}-{w}-{i}')
+def four(shots):
+    # One look and one theme a picture, the cursor on a channel that plays beside it.
+    for s in shots:
+        t,w=s.split(':'); theme(t); begin(); time.sleep(12); key(20,wait=1); say('pick',w,pick(w,f'pick-{t}-{w}')); time.sleep(6)
+        for i in range(3):
+            key(*([20]*(2 if i==0 else 1)),wait=.9)
+            if w!='Сетка': key(23,wait=14)
+            time.sleep(8); pic(f'{t}-{w}-{i}')
 def phone():
     say('install',adb('install','-g',f'a/{NAMES[0]}.apk')); sh('settings put system accelerometer_rotation 0; settings put secure immersive_mode_confirmations confirmed'); begin(); time.sleep(8); put('device_mode','<string name="mode">PHONE</string>'); begin(); time.sleep(25)
     for w in ('Принять','Добавить плейлист','Ссылка на плейлист'): press(w,3)
