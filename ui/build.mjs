@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const [web, dist] = [join(here, "../target/web"), join(here, "dist")];
 const run = (cmd, cwd) => execSync(cmd, { cwd, stdio: "inherit" });
 // Выпуск, с которым выходят эти экраны: в ветке номер ставят позже, а программа сравнивает с ним выпуски на GitHub.
-const screens = "2.9.35";
+const screens = "2.9.36";
 const commit = readFileSync(join(here, "WEB"), "utf8").trim();
 
 if (!existsSync(join(web, ".git"))) {
