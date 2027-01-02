@@ -72,7 +72,11 @@ if __name__=='__main__':
         again(1080,2400,420,1); turn('Горизонтально'); to(.966); chk(offer(look('next-wide')) is not None,'next-wide: the next episode is offered'); key(4,wait=3)
         again(1080,2400,420,1); turn('Авто'); to(.966); s=nodes(); p=at(s,'^Отмена$'); p and touch(p); time.sleep(2); snap('next-cancelled'); chk(p is not None and not offer(nodes()),'cancel puts it away')
         again(1080,2400,420,1); to(.966); s=nodes(); p=offer(s); p and touch(p); time.sleep(5); s=raise_(); snap('next-pressed'); l=[u for u,b,c in s if re.match(r'\d+:\d\d$',u)]; chk(p is not None and not offer(s) and bool(l) and int(l[0].split(':')[0])<1,'next starts the next episode',l)
-    for f in [x for x in (skips,turns,presses,nexts) if x.__name__ in os.environ.get('PARTS','skips turns presses nexts')]: part(f); crash(f.__name__)
+    def boks():
+        # On its side, from the first episode: the last one has no next.
+        again(1080,2400,420,1); turn('Горизонтально'); to(.966); s=look('next-wide'); chk(at(s,'^Следующая серия') is not None,'next-wide: the next episode is offered')
+        p=at(s,'^Следующая серия'); p and touch(p); time.sleep(5); s=raise_(); snap('next-wide-pressed'); l=[u for u,b,c in s if re.match(r'\d+:\d\d$',u)]; chk(p is not None and bool(l) and int(l[0].split(':')[0])<1,'next-wide: starts the next episode',l)
+    for f in [x for x in (skips,turns,presses,nexts,boks) if x.__name__ in os.environ.get('PARTS','skips turns presses nexts')]: part(f); crash(f.__name__)
     def pages():
         size(1080,2400,420,1); begin(); time.sleep(10); press('^Настройки',4)
         for _ in range(5):
