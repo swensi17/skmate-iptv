@@ -25,7 +25,7 @@ import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { scoped } from "../state/scope";
 import { OLD_TV } from "../platform/oldTv";
-import { channelsLook, type Look, looksFor } from "../state/guideLook";
+import { channelsLook, type Look, lookOf, looksFor } from "../state/guideLook";
 import { LookTools } from "./LookTools";
 import { COMPACT_ROWS, TILES_AUTO, tileColumns, type Settings } from "../state/settings";
 import type { Status } from "../state/usePlaylists";
@@ -463,7 +463,7 @@ export function LiveView(p: Props) {
   colsRef.current = shape;
   /** Settings › channels as tiles (#936): four in a row; with three columns the list stays a list. */
   // The light build has no short rows: a set number of channels alone, each row drawn smaller as a whole.
-  const look = channelsLook(p.settings, compact);
+  const look = channelsLook(p.settings, compact); const keptLook = lookOf(p.settings, compact);
   const viewMode = look === "tiles" ? "tiles" : !cols && !compact && !OLD_TV ? p.settings.channelView ?? "list" : "list";
   const tiles = viewMode === "tiles";
   // A set number of channels on screen sets the height of a row (Android ChannelViewPrefs): the rows fill the list exactly;
@@ -1028,14 +1028,14 @@ export function LiveView(p: Props) {
     <div class={`screen home${over ? " over" : ""}`}>
       <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${shape && guideActive ? " guide-on" : ""}${pvClass}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{groupLabel}</h1>
-        {compact ? null : <LookTools class="home-look" now={look} onPick={pickLook} onKeyDown={onLookKey} />}
+        {compact ? null : <LookTools class="home-look" now={look} kept={keptLook} onPick={pickLook} onKeyDown={onLookKey} />}
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
             <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
               entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
               results=".home-rows .vlist"
               onDone={(v) => { setQuery(v); setSettled(v); }} />
-            {compact ? <LookTools class="home-look" now={look} narrow onPick={pickLook} /> : null}
+            {compact ? <LookTools class="home-look" now={look} kept={keptLook} narrow onPick={pickLook} /> : null}
             <button class="st-focusable st-tool boxed home-tool" data-focus="live-sort" aria-label={t("homeSortTitle")} onClick={() => openMenu("sort", "live-sort")}>
               <StageIcon name="sort" size={20} /><span class="st-tool-value">{sort === "provider" ? t("homeProvider") : t(SORT_TEXT[sort].name)}</span>
             </button>

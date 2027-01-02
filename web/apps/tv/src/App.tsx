@@ -422,7 +422,8 @@ export function App() {
     // Opened from the picture: back to it, the same channel or the recording at its minute (#6501).
     if (fromAir.current === section) { backToWatched.current(); underAir(); return true; }
     // Live TV shown as the guide: Back turns it into the list and keeps that (EpgScreen.kt TV-box setLiveView(LIST)).
-    if (section === "guide" && guideAsLive) { showLiveAs("list"); return true; }
+    // Only for this visit: written down, Back undid the grid the viewer had chosen (#6843).
+    if (section === "guide" && guideAsLive) { setGuideAsLive(false); setSection("live"); return true; }
     // The guide goes back to the menu it was opened from; any other place to the channels.
     if (section === "guide") { focusRail(); return true; }
     if (section !== "live") { setSection("live"); return true; }
