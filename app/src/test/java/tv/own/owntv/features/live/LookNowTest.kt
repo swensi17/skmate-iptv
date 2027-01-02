@@ -1,11 +1,15 @@
 package tv.own.owntv.features.live
 
 import android.app.Application
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,6 +23,9 @@ import tv.own.owntv.ui.theme.ChannelViewPrefs
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
 class LookNowTest {
+    @get:Rule
+    val screen = createComposeRule()
+
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val view = MutableStateFlow(LiveView.LIST)
     private val columns = MutableStateFlow(false)
@@ -65,5 +72,27 @@ class LookNowTest {
                 assertEquals("$from, then $to", to, kept)
             }
         }
+    }
+
+    @Test
+    fun `the look shown after back from the hours can be picked`() {
+        ChannelViewPrefs.init(context)
+        val settings = SettingsRepository(context, LocaleStore.from(context))
+        val kept = LookNow(settings.liveView, settings.playerPanelColumns)
+        runBlocking {
+            settings.lookAtChannels(ChannelsLook.LIST)
+            settings.lookAtChannels(ChannelsLook.GRID)
+        }
+        kept.left()
+        val now = runBlocking { channelsLook(kept.view.first(), kept.columns.first(), ChannelViewPrefs.mode) }
+        assertEquals(ChannelsLook.LIST, now)
+        val picked = mutableListOf<ChannelsLook>()
+        screen.setContent { LookTools(now, ChannelsLook.entries, { picked += it }) }
+        screen.onNodeWithContentDescription(context.getString(now.label)).performClick()
+        screen.waitForIdle()
+        assertEquals("the press on the look shown is not passed by", listOf(ChannelsLook.LIST), picked)
+        runBlocking { picked.forEach { settings.lookAtChannels(it) } }
+        kept.over()
+        assertEquals(LiveView.LIST, runBlocking { kept.view.first() })
     }
 }

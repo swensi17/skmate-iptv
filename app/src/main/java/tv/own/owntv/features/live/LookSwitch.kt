@@ -149,7 +149,8 @@ internal fun LookSwitch(
     ) {
         for (look in looks) {
             LookCell(look, isOn = look == now, bubble, Modifier.weight(1f).fillMaxHeight()) {
-                if (look != now) onPick(look)
+                // The one shown too: after Back from the hours, or with no room for the columns, another one is stored.
+                onPick(look)
             }
         }
     }
