@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -146,7 +147,9 @@ private fun GoBackSteps(vm: VersionsViewModel, release: AppRelease) {
 }
 
 @Composable
-private fun Note(title: String, line: String?) = Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+private fun Note(title: String, line: String?) = Column(
+    Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+) {
     MobileText(title, MobileType.Row, StageColors.Text)
     if (line != null) MobileText(line, MobileType.Line, StageColors.Muted, Modifier.padding(top = 4.dp))
 }

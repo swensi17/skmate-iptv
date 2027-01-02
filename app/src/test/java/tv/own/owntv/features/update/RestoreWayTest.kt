@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.update.ReleaseAbi
 
-class PhoneWayBackTest {
+class RestoreWayTest {
 
     @Test
     fun `each version is told the way it has`() {
