@@ -7,7 +7,7 @@ import otkat as ot
 OLD=os.environ.get('OLD','2.9.20'); ok=ot.ok; NAME='^SkMate-IPTV-backup'; FILE=NAME[1:]
 SMALL='wm size 1080x1920; wm density 480'
 def has(pat): return re.search(pat,names_()) is not None
-def row(pat,least=10,tries=16,foot=.995):
+def row(pat,least=10,tries=40,foot=.995):
     # The row by the finger, brought into sight by a swipe.
     w,h=size()
     for i in range(tries):
@@ -24,12 +24,12 @@ def wait(pat,secs=180):
         if has(pat): return True
         time.sleep(3)
     say('waited in vain',pat,names_()[:500]); return False
-def files(pic=None,name=NAME):
+def files(pic=None,name=NAME,pause=3):
     # The system's own window: the file is among the recent ones or in its Downloads.
     time.sleep(4); pic and ot.pic(pic)
     for s in range(8):
         d=ot.seen(); n=find(d,name,5)
-        if n is not None: tap(n); time.sleep(3); return True
+        if n is not None: tap(n); time.sleep(pause); return True
         n=find(d,'^Downloads?[|]|^Загрузки[|]|^Скачанные',10)
         if n is None: n=find(d,'Show roots|Показать корн|Открыть боков|навигац',10)
         if n is not None: tap(n)
@@ -65,21 +65,28 @@ def tuda():
     ok('the last step tells the way of that version','Настройки › Тип устройства › Телевизор › Резервные копии' in t and FILE in t)
     go('^3\\. ',5); ot.pic('udalenie'); n=find(ot.seen(),'^(OK|ОК|Удалить|Uninstall)[|]',10); ok('the system asks to remove',n is not None,ot.front()); n is not None and tap(n); time.sleep(12); ok('the newer one is gone',ot.version()=='-',ot.version())
     apk=next((x for x in sh('ls /sdcard/Download').splitlines() if OLD in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); say('install old',apk,sh('pm install -g /data/local/tmp/old.apk')); ok('the older one is in',ot.version()==OLD,ot.version())
-    API>=30 and sh(f'appops set {P} MANAGE_EXTERNAL_STORAGE allow'); older(was)
+    older(was)
     say('remove the older',sh(f'pm uninstall {P}')); say('install',adb('install','-g',f'a/{APK}.apk')); begin(); time.sleep(12); press('Принять',4); back_from_first('snova'); now=ot.state(); say('AGAIN',json.dumps(now,ensure_ascii=False)); same('the newer one again',was,now); ok('the version',ot.version().startswith('2.9.35'),ot.version()); crash('tuda')
+def aside():
+    for i in range(3):
+        if has('Обновить сейчас'): press('^Позже',4)
+        elif has('Наш чат в Telegram'): press('^Понял, спасибо',4)
+        else: return
 def older(was):
     # The way of its last step, by the finger.
-    sh(SMALL); begin(); time.sleep(12); press('Принять',4); p=spot('^Настройки',10,3); p and touch(p); time.sleep(8)
+    sh(SMALL); begin(); time.sleep(12); press('Принять',4); aside(); p=spot('^Настройки',10,3); p and touch(p); time.sleep(8); aside()
     if 'Тип устройства' not in names_(): p=spot('^Настройки',10,2); p and touch(p); time.sleep(3)
     ok('the older one: Тип устройства',go('^Тип устройства',3,tries=20)); ok('the older one: Телевизор',go('^Телевизор([|]|$)',8)); ot.pic('staraya-tv-telefon'); upright=False
-    for i in range(4):
-        t=names_()
+    for i in range(6):
+        aside(); t=names_()
+        if i and re.search('Резервные копии',t): upright=True; break
         if 'Резервные копии' in t: upright=True; break
-        if i==1: sh('input swipe 540 1500 540 600 500'); time.sleep(2)
-        elif i==2: key(4,wait=3)
+        if i==0: key(4,wait=3)  # what the line says: back once
+        else: sh('input swipe 540 1500 540 700 500'); time.sleep(2)
         ot.pic(f'staraya-stoymya-{i}')
-    say('INFO the page of copies is seen on the upright phone:',upright); sh('wm size 1920x1080; wm density 320'); time.sleep(6); found=False
+    say('INFO the page of copies is seen on the upright phone:',upright); ok('the older one: back once shows the sections',upright); sh('wm size 1920x1080; wm density 320'); time.sleep(6); found=False
     for i in range(5):
+        aside()
         if 'Кто смотрит' in names_(): press('^Профиль',6)
         ot.pic(f'staraya-bokom-{i}')
         if ot.touch('^Резервные копии[|]',10): found=True; break
@@ -88,6 +95,8 @@ def older(was):
     for s in range(30):
         r=dump(); t='' if r is None else texts(r); say('back',s,t[:260])
         if re.search('Восстановлен[оаы]? ',t): done=True; break
+        if 'settings' in ot.front() and 'owntv' not in ot.front():
+            ot.pic('staraya-dostup'); n=None if r is None else find(r,'^Allow access|^Разрешить',5); n is not None and tap(n); time.sleep(2); key(4,wait=4); continue
         if 'Что восстановить' in t: sh('input swipe 960 850 960 300 400'); time.sleep(1); r=dump()
         for p in (NAME,'^Выбрать файл','^Download[|]|^Загрузки[|]','Внутренняя память|^Память','^Восстановить[|]','^Понятно|^Я понимаю','^Продолжить'):
             n=None if r is None else find(r,p,20)
@@ -114,6 +123,6 @@ def vid():
     sh('echo nothing > /sdcard/Download/plohoy.own'); sh(f'pm clear {P}'); begin(); time.sleep(12); press('Принять',4); ot.pic('pervyy-360')
     for name,wm,font in (('krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('bokom','wm size 1920x1080; wm density 480',1.0),('planshet','wm size 1200x1920; wm density 240',1.0),('360',SMALL,1.0)):
         sh(wm+f'; settings put system font_scale {font}'); time.sleep(5); ot.pic(f'pervyy-{name}'); ok(f'first page {name}: three ways',all(x in names_() for x in ('Добавить плейлист','Настройки','Восстановление резервной копии')))
-    go('^Восстановление резервной копии'); files(name='^plohoy'); time.sleep(2); ot.pic('plohoy'); ok('a file that is no copy is told',has('Не удалось прочитать|не читается|Не удалось'),names_()[:200]); time.sleep(6)
+    go('^Восстановление резервной копии'); files(name='^plohoy',pause=1); t=names_(); ot.pic('plohoy'); ok('a file that is no copy is told',re.search('Не удалось|не читается|Не читается',t) is not None,t[:300]); time.sleep(6)
     go('^Восстановление резервной копии'); files(); ok('the first page asks the password',wait('ароль',30)); ot.pic('pervyy-parol'); d=ot.seen(); e=next((x for x in d.iter('node') if 'EditText' in x.get('class','')),None); e is not None and tap(e); time.sleep(1); sh('input text proba1'); time.sleep(1); key(4,wait=2); go('^Разблокировать',3); time.sleep(75); ot.pic('pervyy-posle'); same('from the first page with a password',was,ot.state()); crash('vid')
 API=int(sh('getprop ro.build.version.sdk')); still(False); sh('wm size 1080x1920; wm density 420'); setup(APK); say('playlist is in',names_()[:200]); part(globals()[WHAT]); say('FAILED',ot.BAD); sys.exit(1 if ot.BAD else 0)
