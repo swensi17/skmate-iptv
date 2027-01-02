@@ -1,7 +1,7 @@
 import { clearCaches } from "./backup";
 import { isFull, letGo, settle, settleMs, withRoom } from "./room";
 import { askRoom } from "./updateRoom";
-import { forgetBefore, keepBuilds, OLD_LINE, openOta, otaTx, readOta, StoreSilent } from "./otaStore";
+import { forgetBefore, freeBuild, holdBuild, keepBuilds, OLD_LINE, openOta, otaTx, readOta, StoreSilent } from "./otaStore";
 import { shellSources, shellStateKey } from "./shellUpdates";
 
 /*
@@ -155,6 +155,8 @@ async function run(build: number, progress: (share: number) => void, job: Job, p
   const total = names.reduce((n, f) => n + (man.files[f]?.size ?? 0), 0) || 1;
   let db = await openOta();
   const room = { steps: 0 };
+  holdBuild(man.build);
+  let whole = false;
   const put = async (name: string, blob: Blob): Promise<void> => {
     await withRoom(() => otaTx(db, "readwrite", (st) => st.put(blob, `${man.build}/${name}`)), async (step) => {
       if (step === 1) askRoom(man.build);
@@ -201,7 +203,8 @@ async function run(build: number, progress: (share: number) => void, job: Job, p
       }
       await put("@manifest", new Blob([signed]));
     }
-  } finally { db.close(); }
+    whole = true;
+  } finally { db.close(); if (!whole) freeBuild(man.build); }
   going();
   if (past) return man.build;
   const write = () => {

@@ -76,7 +76,8 @@ export const eu: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "Behean eskuinean",
   setClockCornerBottomLeft: "Behean ezkerrean",
   zoom135: "135%",
-  setRollback: "Aurreko bertsioa",
+  setRollback: "Beste bertsioak",
+  backNoFile: "Ez dago fitxategirik telebista honetarako", backPackage: "Eskuz bakarrik, GitHubeko paketearekin",
   aboutVersions: "Aplikazioa {app}, paketea {pkg}", aboutPackage: "Aplikazioa bere kabuz eguneratzen da; paketearen zenbakia telebistan instalatzean bakarrik aldatzen da.", setRollbackDesc: "Aukeratu aurreko edozein, zerrendak eta ezarpenak gordeko dira",
   setRollbackDo: "Itzuli {v} bertsiora",
   setInfoShowFirst: "Saioa lehenengo",
@@ -342,7 +343,7 @@ export const eu: Record<keyof typeof en, string> = {
   epgBringBack: "Berreskuratu ezabatuak: {n}",
   // home (Android)
   homeSearchIn: "Bilatu: {name}",
-  homeGuideView: "Gida-ikuspegia",
+  homeGuideView: "Gida-ikuspegia", homeLookColumns: "Zutabeak", homeLookGrid: "Sareta", guideGap: "Programarik ez",
   homeProvider: "Hornitzailea",
   homeSortTitle: "Ordenatu kanalak",
   homeSortApplies: "Atal honetako kategoria guztietan aplikatzen da",

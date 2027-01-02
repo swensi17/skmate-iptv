@@ -156,6 +156,12 @@ function watch(): void {
   document.addEventListener("load", (e) => { if ((e.target as Element | null)?.tagName === "LINK") later(); }, true);
 }
 
+/** The stylesheets were written again (state/oldColours.ts): their rules are new, and [applyLook] takes them from the start. */
+export function sheetsRewritten(): void {
+  timed.length = 0;
+  oldSized.length = 0;
+}
+
 /** Sets a custom property only when it changes: --fs feeds every font size, so a needless write restyles the page. */
 export function setVar(root: HTMLElement, name: string, value: string | null): void {
   const now = root.style.getPropertyValue(name);

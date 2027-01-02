@@ -4,7 +4,8 @@ import { applyDeviceLook } from "../platform/look";
 import { motionRough } from "../platform/smooth";
 import { OLD_TV } from "../platform/oldTv";
 import { contrast, inkOn, legible } from "./contrast";
-import { applyLook, fontStack, setVar } from "./look";
+import { applyLook, fontStack, setVar, sheetsRewritten } from "./look";
+import { recolour } from "./oldColours";
 
 /** "black": the dark look on a full black ground (OLED screens). */
 export type ThemeSetting = "system" | "dark" | "light" | "black" | Tone;
@@ -190,9 +191,10 @@ export interface Settings {
   recentLimit: number;
   /** The player's channel panel in three columns, the programme beside the list (2.7.1); off: by ▶ only. */
   threeColumns: boolean;
-  /** The channels screen as a list (default) or as tiles, four in a row (#936). */
   /** How the channels screen draws its list (Android ChannelViewPrefs): rows, short rows or tiles. */
   channelView: ChannelView;
+  /** Which rows, long or short, were there before the tiles: they come back after them (Android KEY_LINES). */
+  channelLines: "list" | "compact";
   /** How many channels the list shows at once: 5, 7, 10, 15 or 20; 0 keeps the usual row. */
   channelRows: ChannelRows;
   /** The player's buttons: the order the person chose (empty: the default) and the hidden ones. */
@@ -327,7 +329,7 @@ export const DEFAULTS: Settings = {
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, backToLive: true, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
-  playerRecents: true, recentPictures: true, recentPreview: false, homeRow: true, recentLimit: 0, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoClockPlace: 0, zapSpinner: true, logoSource: "auto", infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
+  playerRecents: true, recentPictures: true, recentPreview: false, homeRow: true, recentLimit: 0, threeColumns: false, channelView: "list", channelLines: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoClockPlace: 0, zapSpinner: true, logoSource: "auto", infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0, audioLang: "app",
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
@@ -571,6 +573,12 @@ export function applyAll(s: Settings, throttled: boolean): void {
   applyDeviceLook(root);
   // Remote buttons: the list paging keys (CH+/CH-, rewind/forward) follow Settings › Remote buttons in every list.
   setChNavConfig({ enabled: s.chNav, up: s.chNavUp, down: s.chNavDown });
+  // An engine without CSS variables reads none of them: the theme's colours go into the stylesheet itself. The focus plate is the usual one there.
+  if (OLD_TV) {
+    const onUsual = legible(hue ?? BLUE, PLATE);
+    if (recolour(root, { "--st-accent": accent, "--st-blue": hue, "--st-blue-rgb": hue ? rgbOf(hue) : null, "--st-on-blue": hue ? inkOn(hue) : null,
+      "--st-edge": edgeOf(hue, root.getAttribute("data-theme") !== "light"), "--st-plate-blue": hue ? onUsual : null, "--st-on-plate-blue": hue ? inkOn(onUsual) : null })) sheetsRewritten();
+  }
   // settings functions (Android): fonts, popup size, animation speed, focus highlight colour (state/look.ts).
   applyLook(s);
   if (s.logoPlate === "light" || s.logoPlate === "dark") root.setAttribute("data-logo-plate", s.logoPlate); else root.removeAttribute("data-logo-plate");
@@ -580,13 +588,13 @@ export function applyAll(s: Settings, throttled: boolean): void {
   const k = Math.max(70, Math.min(130, s.logoSize || 100)) / 100;
   setVar(root, "--st-row-logo-w", `${Math.round(100 * k)}px`);
   setVar(root, "--st-row-logo-h", `${Math.round(66 * k)}px`);
-  // The focus colour reaches only the ring styles on TV-box (the poster ring of the profile); "" = the accent.
-  setVar(root, "--st-focus-ring", /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : null);
   // The focus plates take the chosen colour too (#webos: "the highlight stays white whatever colour is picked").
   setVar(root, "--st-focus-plate", /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : null);
   // On a dark chosen colour the text on the plate turns white (ui.css [data-plate="dark"]): whichever reads better.
   if (!OLD_TV && /^#[0-9a-fA-F]{6}$/.test(s.focusColor) && plateWantsLightText(s.focusColor)) root.setAttribute("data-plate", "dark");
   else root.removeAttribute("data-plate");
+  setVar(root, "--st-edge", edgeOf(hue, root.getAttribute("data-theme") !== "light"));
+  setVar(root, "--st-edge-w", EDGE_WIDTHS[s.focusWidth] ?? null);
   // What is drawn in the marks' colour, and the quiet words, on the focused row and on plates of that colour.
   const plate = /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : PLATE, onPlate = legible(hue ?? BLUE, plate);
   setVar(root, "--st-on-blue", hue ? inkOn(hue) : null);
@@ -595,6 +603,13 @@ export function applyAll(s: Settings, throttled: boolean): void {
   setVar(root, "--st-plate-muted", legible("#474645", plate));
   setVar(root, "--st-plate-dim", legible("#5C5C5B", plate));
 }
+
+/** The frame of the chosen item by the width picked in the settings; null is the usual one (tokens.css). */
+const EDGE_WIDTHS = ["2px", null, "5px", "7px"];
+/** Of all the grounds a chosen item may lie on, the one hardest to be told from: the lightest plate of the dark themes, the darkest of the light one. */
+export const EDGE_GROUND = { dark: "#3A3A3C", light: "#E0E2E4" };
+/** The colour of that frame: the accent, 3 to 1 on every ground; null (the theme's own ink) without a coloured one. */
+export const edgeOf = (hue: string | null, dark: boolean): string | null => (hue ? legible(hue, dark ? EDGE_GROUND.dark : EDGE_GROUND.light, 3) : null);
 
 /** SkMate's blue, and the darkest of the focus plates drawn while no colour is chosen (white in the lists, a light grey elsewhere). */
 const BLUE = "#0086FC", PLATE = "#E0E2E4";

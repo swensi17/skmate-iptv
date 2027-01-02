@@ -272,7 +272,7 @@ export function EditorLayer({ title, children }: { title: string; children: Comp
   return slot ? createPortal(layer, slot) : layer;
 }
 
-export interface Choice<T> { value: T; label: string; desc?: string; recommended?: boolean }
+export interface Choice<T> { value: T; label: string; desc?: string; recommended?: boolean; /** Cannot be picked; [desc] says why. */ off?: boolean }
 
 /**
  * `PanelChoices` in the sheet: rows 84 high, 24/600 label (text colour when chosen or focused, else muted), an optional
@@ -289,8 +289,8 @@ export function ChoiceList<T>(p: { options: ReadonlyArray<Choice<T>>; value: T; 
       {p.options.map((o, i) => {
         const on = o.value === p.value;
         return (
-          <button key={i} class={cls("st-focusable set-choice", on && "on", o.desc && "two")} data-focus={`${pre}-${i}`}
-            onClick={() => p.onPick(o.value)}
+          <button key={i} class={cls("st-focusable set-choice", on && "on", o.desc && "two", o.off && "off")} data-focus={`${pre}-${i}`} aria-disabled={o.off || undefined}
+            onClick={() => { if (!o.off) p.onPick(o.value); }}
             onFocus={(e) => startMarquee(e.currentTarget as HTMLElement)} onBlur={(e) => stopMarquee(e.currentTarget as HTMLElement)}>
             <span class="set-choice-body">
               <Mq cls="set-choice-label">{o.label}</Mq>

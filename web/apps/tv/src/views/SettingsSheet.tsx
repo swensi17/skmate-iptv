@@ -13,6 +13,7 @@ import { usePostersClosed } from "../state/tmdbVia";
 import type { GuideStatus } from "../state/useGuide";
 import type { Status } from "../state/usePlaylists";
 import type { UpdateState } from "../state/useUpdates";
+import { packageVersion } from "../state/rollback";
 import { AboutPanel } from "./AboutPanel";
 import { BackupPanel } from "./BackupPanel";
 import { Confirm } from "./Confirm";
@@ -464,7 +465,8 @@ export function SettingsSheet(p: Props) {
           onConfirm={() => { setAsk(null); ask.onConfirm(); if (lastFocus.current) focus(lastFocus.current); }}
           onCancel={() => { setAsk(null); ask.onCancel?.(); if (lastFocus.current) focus(lastFocus.current); }} />
       ) : null}
-      {updating ? <UpdatePopup state={p.update.state} check={p.update.check} install={p.update.install} onClose={() => { setUpdating(false); focus("row-check_updates"); }} /> : null}
+      {updating ? <UpdatePopup state={p.update.state} check={p.update.check} install={p.update.install} onClose={() => { setUpdating(false); focus("row-check_updates"); }}
+        onVersions={packageVersion() ? () => { setUpdating(false); setEditor("update_back"); } : undefined} /> : null}
       {picking ? <ProfilePick book={p.book} onPick={(id) => { setPicking(false); if (id !== p.book.activeId) p.onSwitchProfile(id); else focus("sheet-switch"); }} onClose={() => { setPicking(false); focus(page && lastFocus.current ? lastFocus.current : "sheet-switch"); }} /> : null}
       {syncing ? <SyncDialog onClose={() => setSyncing(false)} /> : null}
     </SheetCtx.Provider>

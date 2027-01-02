@@ -76,7 +76,8 @@ export const tr: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "Sağ alt",
   setClockCornerBottomLeft: "Sol alt",
   zoom135: "135%",
-  setRollback: "Önceki sürüm",
+  setRollback: "Diğer sürümler",
+  backNoFile: "Bu televizyon için dosya yok", backPackage: "Yalnızca elle, GitHub paketiyle",
   aboutVersions: "Uygulama {app}, paket {pkg}", aboutPackage: "Uygulama kendini günceller; paket numarası yalnızca paket televizyona kurulduğunda değişir.", setRollbackDesc: "Öncekilerden birini seçin, listeler ve ayarlar kalır",
   setRollbackDo: "{v} sürümüne dön",
   setInfoShowFirst: "Önce program",
@@ -342,7 +343,7 @@ export const tr: Record<keyof typeof en, string> = {
   epgBringBack: "Silinenleri geri getir: {n}",
   // home (Android)
   homeSearchIn: "{name} içinde ara",
-  homeGuideView: "Rehber görünümü",
+  homeGuideView: "Rehber görünümü", homeLookColumns: "Sütunlar", homeLookGrid: "Izgara", guideGap: "Program yok",
   homeProvider: "Sağlayıcı",
   homeSortTitle: "Kanalları sırala",
   homeSortApplies: "Bu bölümdeki tüm kategorilere uygulanır",

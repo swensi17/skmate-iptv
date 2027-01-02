@@ -1,4 +1,5 @@
 import { Title } from "./ChannelRow";
+import { RunName } from "./RunName";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { flussonicCopies, flussonicRecordingUrl, type Channel } from "@skmate/core";
 import type { LeftArchive } from "../state/leftArchive";
@@ -228,7 +229,7 @@ export function PreviewPane(p: {
             {upcoming.map((x, i) => (
               <button key={x.start} class={`st-focusable hp-sched-item${i === 0 ? " next" : ""}`} data-focus={`sched-${i}`}
                 onClick={() => p.onProgramme?.(channel, x)}>
-                <b>{clock(x.start)}</b>{"  "}<Title text={x.title} />
+                <b>{clock(x.start)}</b><RunName class="hp-sched-t" text={x.title} />
               </button>
             ))}
           </div>

@@ -1,4 +1,4 @@
-import type { Release } from "./updates";
+import { NOTES_MAX, type Release } from "./updates";
 
 /** A release on the shell's site, with the names of its files (to follow the shell fetching them). */
 export interface ShellRelease extends Release { files?: string[] }
@@ -36,10 +36,11 @@ export function parseShellManifest(text: string, old: boolean): ShellRelease | n
   try {
     const signed = JSON.parse(text) as { payload?: unknown };
     if (typeof signed.payload !== "string") return null;
-    const m = JSON.parse(signed.payload) as { version?: unknown; build?: unknown; line?: unknown; files?: unknown };
+    const m = JSON.parse(signed.payload) as { version?: unknown; build?: unknown; line?: unknown; files?: unknown; notes?: unknown };
     if (typeof m.version !== "string" || typeof m.build !== "number" || !isFinite(m.build)) return null;
     if ((m.line === "old") !== old) return null;
     const rel: ShellRelease = { version: m.version, build: m.build };
+    if (typeof m.notes === "string" && m.notes) rel.notes = m.notes.slice(0, NOTES_MAX);
     if (m.files && typeof m.files === "object") rel.files = Object.keys(m.files);
     return rel;
   } catch {

@@ -9,20 +9,20 @@ interface Kept { build: number; version: string }
 interface ShellState { current: Kept | null; previous: Kept | null; candidate: Kept | null; tries: number; bad: number[] }
 interface ShellWindow { __skmateShell?: { OLD?: boolean }; __SKMATE_EMBEDDED__?: Kept; __SKMATE_EMBEDDED_OLD__?: Kept }
 
-export interface Rollback { version: string; apply: () => void }
+export interface Rollback { version: string; /** Its files are the shell's, or the package's own. */ build: number; apply: () => void }
 
-/** Goes back to [to], a past release already fetched (ownInstall.ts installPast); false when the storage took no note. */
+/** Goes back to [to], a past release already fetched (ownInstall.ts installPast), or to the package's own with null; false when the storage took no note. */
 export function goBackTo(
-  to: Kept, running: number, old: boolean,
+  to: Kept | null, running: number, old: boolean,
   store: Pick<Storage, "getItem" | "setItem"> = localStorage, reload: () => void = () => location.reload(),
 ): boolean {
   const key = old ? "skmate.ota.old.v1" : "skmate.ota.v1";
   try {
     const s = JSON.parse(store.getItem(key) ?? "null") as ShellState | null;
-    const bad = (s && Array.isArray(s.bad) ? s.bad : []).filter((b) => b !== to.build).slice(-8).concat(running);
+    const bad = (s && Array.isArray(s.bad) ? s.bad : []).filter((b) => b !== to?.build).slice(-8).concat(running);
     if (s?.candidate && s.candidate.build > running) bad.push(s.candidate.build);
     store.setItem(LEFT, JSON.stringify(bad));
-    store.setItem(key, JSON.stringify({ current: { build: to.build, version: to.version }, previous: null, candidate: null, tries: 0, bad }));
+    store.setItem(key, JSON.stringify({ current: to ? { build: to.build, version: to.version } : null, previous: null, candidate: null, tries: 0, bad }));
   } catch { return false; }
   reload();
   return true;
@@ -49,6 +49,7 @@ export function rollbackTarget(
   const before = [s.previous, s.candidate].find((p) => !!p && p.build > own.build && p.build < running && s.bad.indexOf(p.build) < 0) ?? null;
   return {
     version: (before ?? own).version,
+    build: (before ?? own).build,
     apply: () => {
       const bad = s.bad.slice(-8).concat(running);
       if (s.candidate && s.candidate.build > running) bad.push(s.candidate.build);

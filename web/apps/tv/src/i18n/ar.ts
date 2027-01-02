@@ -76,7 +76,8 @@ export const ar: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "أسفل اليمين",
   setClockCornerBottomLeft: "أسفل اليسار",
   zoom135: "135%",
-  setRollback: "الإصدار السابق",
+  setRollback: "إصدارات أخرى",
+  backNoFile: "لا يوجد ملف لهذا التلفاز", backPackage: "يدويًا فقط، بحزمته من GitHub",
   aboutVersions: "التطبيق {app}، الحزمة {pkg}", aboutPackage: "يتحدّث التطبيق تلقائيًا، ولا يتغير رقم الحزمة إلا عند تثبيتها على التلفاز.", setRollbackDesc: "اختر أي إصدار سابق، وتبقى القوائم والإعدادات",
   setRollbackDo: "العودة إلى {v}",
   setInfoShowFirst: "البرنامج أولًا",
@@ -342,7 +343,7 @@ export const ar: Record<keyof typeof en, string> = {
   epgBringBack: "استعادة المحذوفة: {n}",
   // home (Android)
   homeSearchIn: "ابحث في {name}",
-  homeGuideView: "عرض الدليل",
+  homeGuideView: "عرض الدليل", homeLookColumns: "أعمدة", homeLookGrid: "شبكة", guideGap: "لا برامج",
   homeProvider: "المزوّد",
   homeSortTitle: "ترتيب القنوات",
   homeSortApplies: "ينطبق على كل فئة في هذا القسم",

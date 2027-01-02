@@ -76,7 +76,8 @@ export const sv: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "Nederst till höger",
   setClockCornerBottomLeft: "Nederst till vänster",
   zoom135: "135%",
-  setRollback: "Föregående version",
+  setRollback: "Andra versioner",
+  backNoFile: "Det finns ingen fil för den här tv:n", backPackage: "Bara för hand, med paketet från GitHub",
   aboutVersions: "App {app}, paket {pkg}", aboutPackage: "Appen uppdaterar sig själv; paketets nummer ändras bara när paketet installeras på tv:n.", setRollbackDesc: "Välj någon av de tidigare, spellistor och inställningar finns kvar",
   setRollbackDo: "Tillbaka till {v}",
   setInfoShowFirst: "Programmet först",
@@ -342,7 +343,7 @@ export const sv: Record<keyof typeof en, string> = {
   epgBringBack: "Återställ borttagna: {n}",
   // home (Android)
   homeSearchIn: "Sök i {name}",
-  homeGuideView: "Guidevy",
+  homeGuideView: "Guidevy", homeLookColumns: "Kolumner", homeLookGrid: "Rutnät", guideGap: "Inget program",
   homeProvider: "Leverantör",
   homeSortTitle: "Sortera kanaler",
   homeSortApplies: "Gäller alla kategorier i det här avsnittet",

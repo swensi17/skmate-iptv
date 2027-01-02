@@ -1,6 +1,9 @@
 /** What `version.json` next to the deployed app says. */
 export interface Release { version: string; build: number; notes?: string }
 
+/** More than any release ever said; the window scrolls them. */
+export const NOTES_MAX = 20_000;
+
 export interface Running { version: string; build: number }
 
 /** The release in a file's text, or null when the text is not one (a host that answers every address with a page). */
@@ -8,7 +11,7 @@ export function parseRelease(text: string): Release | null {
   try {
     const o = JSON.parse(text) as Partial<Release>;
     if (typeof o.version !== "string" || !/^\d+(\.\d+){0,3}/.test(o.version) || typeof o.build !== "number" || !isFinite(o.build)) return null;
-    return { version: o.version, build: o.build, notes: typeof o.notes === "string" ? o.notes.slice(0, 600) : undefined };
+    return { version: o.version, build: o.build, notes: typeof o.notes === "string" ? o.notes.slice(0, NOTES_MAX) : undefined };
   } catch {
     return null;
   }

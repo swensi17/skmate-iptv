@@ -49,17 +49,19 @@ const polyfills = pick(/id="vite-legacy-polyfill" src="([^"]+)"/);
 const entry = pick(/id="vite-legacy-entry" data-src="([^"]+)"/);
 const css = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\.\/assets\/([^"]+)"/g)].map((m) => m[1]);
 const assets = packedAssets(readdirSync(join(dist, "assets")), css);
-const build = JSON.parse(readFileSync(join(dist, "version.json"), "utf8")).build;
+const { build, notes } = JSON.parse(readFileSync(join(dist, "version.json"), "utf8"));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const filesOf = {};
 for (const n of assets) { const b = readFileSync(join(dist, "assets", n)); filesOf[n] = { size: b.length, sha256: sha(b) }; }
 const manifest = { version, build, minShell: 1, path: "assets/", polyfills, entry, css, files: filesOf };
+// What is new goes signed with the release, for the update window; the package itself has no use for it.
+const told = (m) => JSON.stringify(notes ? { ...m, notes } : m);
 // Read by installed shells from the site (skmate.uz / GitHub Pages): what the newest build is and how to check it,
 // signed with the author's Ed25519 key (kept outside git; SKMATE_OTA_KEY or ~/dev/skmate-secrets/ota/ota-ed25519.pem).
 // Without the key no package is made: a shell runs nothing unsigned, and an unsigned release would never update.
 const keyPath = process.env.SKMATE_OTA_KEY || join(homedir(), "dev/skmate-secrets/ota/ota-ed25519.pem");
 if (!statSync(keyPath, { throwIfNoEntry: false })) { console.error(`update signing key not found: ${keyPath}`); process.exit(1); }
-const payload = JSON.stringify(manifest);
+const payload = told(manifest);
 const sig = sign(null, Buffer.from(payload, "utf8"), createPrivateKey(readFileSync(keyPath))).toString("base64");
 writeFileSync(join(dist, "update.json"), JSON.stringify({ payload, sig }));
 const embedded = { ...manifest, files: Object.fromEntries(assets.map((n) => [n, 1])) };
@@ -98,7 +100,7 @@ const manifestOld = {
 const styled = (dir, m) => (m.css.length > 0 ? m.css.some((n) => statSync(join(dir, "assets", n)).size > 50_000)
   : /\.st-focusable/.test(readFileSync(join(dir, "assets", m.entry), "utf8")));
 for (const [dir, m] of [[dist, manifest], [distOld, manifestOld]]) if (!styled(dir, m)) { console.error(`no stylesheet in ${dir}`); process.exit(1); }
-const payloadOld = JSON.stringify(manifestOld);
+const payloadOld = told(manifestOld);
 const sigOld = sign(null, Buffer.from(payloadOld, "utf8"), createPrivateKey(readFileSync(keyPath))).toString("base64");
 writeFileSync(join(dist, "update-old.json"), JSON.stringify({ payload: payloadOld, sig: sigOld }));
 // What both builds have (languages, pictures, fonts: the name carries the content's hash, compared here all the same) lies

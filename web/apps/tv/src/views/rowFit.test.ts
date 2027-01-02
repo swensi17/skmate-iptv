@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markScale, rowNeed, rowZoom, textFit, textScale, tileText } from "./rowFit";
+import { markScale, rowNeed, rowZoom, textFit, textScale, tileLines, tileText } from "./rowFit";
 
 describe("channel row height", () => {
   it("keeps the usual 92 at the usual text size", () => {
@@ -28,5 +28,15 @@ describe("channel row height", () => {
     expect(tileText(184, 1, 100)).toBe(1);
     expect(tileText(184, 1, 140)).toBe(1.4);
     expect(22 + 94 * 0.6 + 43.3 * 0.6 * tileText(110, 0.6, 140)).toBeLessThanOrEqual(110);
+  });
+});
+
+describe("lines of a channel tile", () => {
+  it("gives the name two lines, then the programme, and only whole ones", () => {
+    expect(tileLines(250, 1.15, 1)).toEqual({ name: 2, prog: 2 }); // twelve tiles, the usual
+    expect(tileLines(184, 1, 1)).toEqual({ name: 2, prog: 1 }); // twenty
+    expect(tileLines(250, 1.15, 1.4)).toEqual({ name: 2, prog: 1 }); // the largest text
+    expect(tileLines(136, 0.74, 1)).toEqual({ name: 1, prog: 1 }); // a phone
+    expect(tileLines(184, 1, 1, true)).toEqual({ name: 1, prog: 1 });
   });
 });

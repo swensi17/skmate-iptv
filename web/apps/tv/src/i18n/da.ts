@@ -76,7 +76,8 @@ export const da: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "Nederst til højre",
   setClockCornerBottomLeft: "Nederst til venstre",
   zoom135: "135%",
-  setRollback: "Forrige version",
+  setRollback: "Andre versioner",
+  backNoFile: "Der er ingen fil til dette tv", backPackage: "Kun manuelt med pakken fra GitHub",
   aboutVersions: "App {app}, pakke {pkg}", aboutPackage: "Appen opdaterer sig selv; pakkens nummer ændres kun, når pakken installeres på tv'et.", setRollbackDesc: "Vælg en af de tidligere, afspilningslister og indstillinger bevares",
   setRollbackDo: "Tilbage til {v}",
   setInfoShowFirst: "Programmet først",
@@ -342,7 +343,7 @@ export const da: Record<keyof typeof en, string> = {
   epgBringBack: "Gendan slettede: {n}",
   // home (Android)
   homeSearchIn: "Søg i {name}",
-  homeGuideView: "Guidevisning",
+  homeGuideView: "Guidevisning", homeLookColumns: "Kolonner", homeLookGrid: "Gitter", guideGap: "Intet program",
   homeProvider: "Udbyder",
   homeSortTitle: "Sorter kanaler",
   homeSortApplies: "Gælder for alle kategorier i denne sektion",

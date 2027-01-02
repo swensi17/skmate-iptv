@@ -76,7 +76,8 @@ export const hi: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "नीचे दाएँ",
   setClockCornerBottomLeft: "नीचे बाएँ",
   zoom135: "135%",
-  setRollback: "पिछला संस्करण",
+  setRollback: "दूसरे संस्करण",
+  backNoFile: "इस टीवी के लिए फ़ाइल नहीं है", backPackage: "केवल हाथ से, GitHub के पैकेज से",
   aboutVersions: "ऐप {app}, पैकेज {pkg}", aboutPackage: "ऐप अपने आप अपडेट होता है; पैकेज का नंबर केवल उसे टीवी पर इंस्टॉल करने पर बदलता है।", setRollbackDesc: "पिछले में से कोई भी चुनें, प्लेलिस्ट और सेटिंग बनी रहेंगी",
   setRollbackDo: "{v} पर वापस जाएँ",
   setInfoShowFirst: "पहले कार्यक्रम",
@@ -342,7 +343,7 @@ export const hi: Record<keyof typeof en, string> = {
   epgBringBack: "हटाए गए वापस लाएँ: {n}",
   // home (Android)
   homeSearchIn: "{name} में खोजें",
-  homeGuideView: "गाइड व्यू",
+  homeGuideView: "गाइड व्यू", homeLookColumns: "कॉलम", homeLookGrid: "ग्रिड", guideGap: "कोई कार्यक्रम नहीं",
   homeProvider: "प्रदाता",
   homeSortTitle: "चैनल क्रम से लगाएँ",
   homeSortApplies: "इस सेक्शन की हर श्रेणी पर लागू",

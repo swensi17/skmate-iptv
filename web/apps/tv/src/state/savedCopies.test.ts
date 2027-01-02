@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildBackup, parseBackup } from "./backup";
-import { copyFault, copyTime, KEEP_COPIES, saveCopy, savedCopies, SILENT_MS, type CopyStore, type SavedCopy } from "./savedCopies";
+import { copyFault, copyTime, everyCopy, KEEP_COPIES, saveCopy, savedCopies, SILENT_MS, type CopyStore, type SavedCopy } from "./savedCopies";
 
 const disk = (room = Infinity) => {
   const kept = new Map<number, SavedCopy>();
@@ -83,5 +83,15 @@ describe("why a copy was not kept", () => {
     const e = new Error("Encountered full disk while committing transaction.");
     e.name = "QuotaExceededError";
     expect(copyFault(e)).toBe("bkNoRoom");
+  });
+});
+
+describe("the copies on an engine without getAll (Chrome before 48)", () => {
+  it("are read one by one", () => {
+    const list = [{ at: 1, text: "a" }, { at: 2, text: "b" }];
+    const req: { result: unknown; onsuccess: (() => void) | null } = { result: null, onsuccess: null };
+    const got = everyCopy({ openCursor: () => req } as unknown as IDBObjectStore);
+    for (let i = 0, on = true; on;) { on = false; req.result = list[i] ? { value: list[i], continue: () => { i++; on = true; } } : null; req.onsuccess!(); }
+    expect(got.result).toEqual(list);
   });
 });

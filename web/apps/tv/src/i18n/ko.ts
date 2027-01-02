@@ -76,7 +76,8 @@ export const ko: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "오른쪽 하단",
   setClockCornerBottomLeft: "왼쪽 하단",
   zoom135: "135%",
-  setRollback: "이전 버전",
+  setRollback: "다른 버전",
+  backNoFile: "이 TV용 파일이 없습니다", backPackage: "GitHub 패키지로 직접 설치해야 합니다",
   aboutVersions: "앱 {app}, 패키지 {pkg}", aboutPackage: "앱은 자동으로 업데이트되며, 패키지 번호는 TV에 패키지를 설치할 때만 바뀝니다.", setRollbackDesc: "이전 버전 중 선택할 수 있으며 재생목록과 설정은 유지됩니다",
   setRollbackDo: "{v}(으)로 돌아가기",
   setInfoShowFirst: "프로그램 먼저",
@@ -342,7 +343,7 @@ export const ko: Record<keyof typeof en, string> = {
   epgBringBack: "삭제한 항목 되돌리기: {n}",
   // home (Android)
   homeSearchIn: "{name} 검색",
-  homeGuideView: "편성표 보기",
+  homeGuideView: "편성표 보기", homeLookColumns: "열", homeLookGrid: "격자", guideGap: "프로그램 없음",
   homeProvider: "제공업체",
   homeSortTitle: "채널 정렬",
   homeSortApplies: "이 섹션의 모든 카테고리에 적용",

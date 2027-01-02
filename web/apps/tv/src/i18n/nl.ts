@@ -76,7 +76,8 @@ export const nl: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "Rechtsonder",
   setClockCornerBottomLeft: "Linksonder",
   zoom135: "135%",
-  setRollback: "Vorige versie",
+  setRollback: "Andere versies",
+  backNoFile: "Er is geen bestand voor deze tv", backPackage: "Alleen handmatig, met het pakket van GitHub",
   aboutVersions: "App {app}, pakket {pkg}", aboutPackage: "De app werkt zichzelf bij; het pakketnummer verandert alleen als het pakket op de tv wordt geïnstalleerd.", setRollbackDesc: "Kies een van de vorige, afspeellijsten en instellingen blijven",
   setRollbackDo: "Terug naar {v}",
   setInfoShowFirst: "Programma eerst",
@@ -342,7 +343,7 @@ export const nl: Record<keyof typeof en, string> = {
   epgBringBack: "Verwijderde terughalen: {n}",
   // home (Android)
   homeSearchIn: "Zoeken in {name}",
-  homeGuideView: "Gidsweergave",
+  homeGuideView: "Gidsweergave", homeLookColumns: "Kolommen", homeLookGrid: "Raster", guideGap: "Geen programma",
   homeProvider: "Aanbieder",
   homeSortTitle: "Zenders sorteren",
   homeSortApplies: "Geldt voor elke categorie in dit onderdeel",

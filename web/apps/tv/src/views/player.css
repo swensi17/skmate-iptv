@@ -75,7 +75,7 @@
 /* The channel's logo in place of its name (Android channelMark): 44 high and twice as wide, on the list's plate,
    growing with the programme text size; level with the line of times. */
 .tb-next { color: rgba(255, 255, 255, .88); }
-.tb-next .tb-next-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tb-next .tb-next-title { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Settings › Размер текста передач (#2400): the programme lines larger, in steps; plain rules, for engines without CSS variables. */
 :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-title { font-size: 41px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-line { font-size: 24px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-line .tb-ch { font-size: 31px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-about { font-size: 23px; }
 :root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-title { font-size: 48px; } :root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-line { font-size: 28px; } :root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-line .tb-ch { font-size: 36px; } :root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-about { font-size: 27px; }
@@ -397,7 +397,7 @@
 .tb-art { flex: none; }
 .tb-about { display: block; max-width: 1300px; margin-top: 8px; font-size: 19px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .9);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tb-about.mq-run { text-overflow: clip; }
+.tb-about.mq-run, .tb-next .tb-next-title.mq-run { text-overflow: clip; }
 /* 2.5.4 nextLine: what follows on the left, the stream facts on its right, level with it. */
 .tb-next .tb-next-title { flex: 1 1 0%; }
 .tb-side { flex: none; align-self: center; margin-left: 24px; }
@@ -498,7 +498,7 @@ html:root[data-layout="compact"] .st-popup.vod-eps .vlist .st-option-title { whi
 .tp-mid { position: absolute; left: 464px; top: 36px; bottom: 36px; width: 644px; }
 .tp-mid .gs { left: 0; right: 0; top: 0; bottom: 0; width: auto; background: none; animation: none; }
 .tp-card { padding: 18px 22px; border-radius: var(--st-r-focus); background: rgba(255, 255, 255, .06); color: #fff; }
-.tp-card-title { font-size: 24px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tp-card-title { font-size: 24px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tp-card-time { display: flex; align-items: center; margin-top: 10px; font-size: 18px; color: rgba(255, 255, 255, .7); }
 .tp-card-time > * + * { margin-left: 12px; }
 .tp-card-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .18); }

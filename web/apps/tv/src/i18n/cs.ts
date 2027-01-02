@@ -76,7 +76,8 @@ export const cs: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "Vpravo dole",
   setClockCornerBottomLeft: "Vlevo dole",
   zoom135: "135%",
-  setRollback: "Předchozí verze",
+  setRollback: "Jiné verze",
+  backNoFile: "Pro tuto televizi není soubor", backPackage: "Jen ručně, balíčkem z GitHubu",
   aboutVersions: "Aplikace {app}, balíček {pkg}", aboutPackage: "Aplikace se aktualizuje sama, číslo balíčku se změní až při jeho instalaci do televize.", setRollbackDesc: "Vyberte kteroukoli z minulých, playlisty a nastavení zůstanou",
   setRollbackDo: "Vrátit {v}",
   setInfoShowFirst: "Nejdřív pořad",
@@ -342,7 +343,7 @@ export const cs: Record<keyof typeof en, string> = {
   epgBringBack: "Vrátit smazané: {n}",
   // home (Android)
   homeSearchIn: "Hledat v {name}",
-  homeGuideView: "Zobrazení průvodce",
+  homeGuideView: "Zobrazení průvodce", homeLookColumns: "Sloupce", homeLookGrid: "Mřížka", guideGap: "Žádný pořad",
   homeProvider: "Poskytovatel",
   homeSortTitle: "Řazení kanálů",
   homeSortApplies: "Platí pro každou kategorii v této sekci",

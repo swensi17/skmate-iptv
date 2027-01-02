@@ -76,7 +76,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "右下",
   setClockCornerBottomLeft: "左下",
   zoom135: "135%",
-  setRollback: "上一版本",
+  setRollback: "其他版本",
+  backNoFile: "没有适用于此电视的文件", backPackage: "只能用 GitHub 上的安装包手动安装",
   aboutVersions: "应用 {app}，安装包 {pkg}", aboutPackage: "应用会自动更新，只有在电视上重新安装时，安装包的版本号才会改变。", setRollbackDesc: "可选择任一旧版本，播放列表和设置会保留",
   setRollbackDo: "返回 {v}",
   setInfoShowFirst: "节目优先",
@@ -342,7 +343,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   epgBringBack: "恢复已删除：{n}",
   // home (Android)
   homeSearchIn: "搜索{name}",
-  homeGuideView: "节目指南视图",
+  homeGuideView: "节目指南视图", homeLookColumns: "分栏", homeLookGrid: "网格", guideGap: "无节目",
   homeProvider: "服务提供商",
   homeSortTitle: "频道排序",
   homeSortApplies: "适用于此版块的所有分类",

@@ -76,7 +76,8 @@ export const en: Record<keyof typeof ru, string> = {
   setClockCornerBottomRight: "Bottom right",
   setClockCornerBottomLeft: "Bottom left",
   zoom135: "135%",
-  setRollback: "Previous version",
+  setRollback: "Other versions",
+  backNoFile: "There is no file for this TV", backPackage: "Only by hand, with its package from GitHub",
   aboutVersions: "App {app}, package {pkg}", aboutPackage: "The app updates itself; the package number changes only when the package is installed on the TV.", setRollbackDesc: "Pick any of the past ones, playlists and settings stay",
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
@@ -342,7 +343,7 @@ export const en: Record<keyof typeof ru, string> = {
   epgBringBack: "Bring back deleted: {n}",
   // home (Android)
   homeSearchIn: "Search {name}",
-  homeGuideView: "Guide view",
+  homeGuideView: "Guide view", homeLookColumns: "Columns", homeLookGrid: "Grid", guideGap: "No programme",
   homeProvider: "Provider",
   homeSortTitle: "Sort channels",
   homeSortApplies: "Applies to every category in this section",

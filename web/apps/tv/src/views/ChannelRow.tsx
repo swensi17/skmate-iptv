@@ -146,8 +146,8 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
           {ui.numbers ? <span class="ltile-num">{props.number ?? props.index + 1}</span> : null}
           {channel.catchupDays ? <DaysTag days={channel.catchupDays} /> : null}
           <span class="ltile-logo"><ChannelLogo channel={channel} tile /></span>
-          <Marquee class="ltile-name" text={channel.name} on={lit} />
-          {on ? <Marquee class="ltile-prog" text={on.title} on={lit} /> : <span class="ltile-prog none">{" "}</span>}
+          <Marquee class="ltile-name" text={channel.name} on={lit} lines />
+          {on ? <Marquee class="ltile-prog" text={on.title} on={lit} lines /> : <span class="ltile-prog none">{" "}</span>}
           {settled && plMark ? <span class="ltile-pl" style={{ color: plMark.color }}>{plMark.name}</span> : null}
           <span class="ltile-bar">{on ? <i style={{ width: `${(progress * 100).toFixed(1)}%` }} /> : null}</span>
           {props.previewing ? <span class="ltile-playing"><StageIcon name="pause_fill" size={22} /></span> : props.favorite ? <span class="ltile-fav"><StageIcon name="favorite_fill" size={18} /></span> : null}
@@ -261,8 +261,24 @@ export function PlaylistCorner(p: { mark: { name: string; color: string }; on: b
   );
 }
 
-/** [endless]: the line goes round without a stop, as the player's title does. */
-export function Marquee(p: { class: string; text: string; tail?: string; on: boolean; endless?: boolean }) {
+/** The same walk by a CSS transition, for the engines without Element.animate (Tizen 2.4): the line stood there cut. */
+function slide(el: HTMLElement, d: number, move: number, rest: number): () => void {
+  let timer: ReturnType<typeof setTimeout>;
+  const put = (how: string, to: string) => { const s = el.style as unknown as Record<string, string>; s.webkitTransition = s.transition = how; s.webkitTransform = s.transform = to; };
+  const go = () => {
+    put("none", "translateX(0)");
+    void el.offsetWidth; // the start is drawn before the walk
+    const s = el.style as unknown as Record<string, string>;
+    s.webkitTransition = `-webkit-transform ${move}ms linear`; s.transition = `transform ${move}ms linear`;
+    s.webkitTransform = s.transform = `translateX(${-d}px)`;
+    timer = setTimeout(go, move + rest);
+  };
+  go();
+  return () => { clearTimeout(timer); put("none", ""); };
+}
+
+/** [endless]: the line goes round without a stop, as the player's title does. [lines]: it may stand in two lines, and runs when they do not hold it. */
+export function Marquee(p: { class: string; text: string; tail?: string; on: boolean; endless?: boolean; lines?: boolean }) {
   // A live broadcast's title (#950): its invisible mark drawn as a red dot before the text.
   const live = liveTitle(p.text);
   const box = useRef<HTMLSpanElement>(null);
@@ -272,18 +288,19 @@ export function Marquee(p: { class: string; text: string; tail?: string; on: boo
     if (!p.on) return;
     const id = setTimeout(() => {
       const el = box.current;
-      if (el && el.scrollWidth > el.clientWidth + 1) setRun(p.endless ? 72 : Math.round(el.clientWidth / 3));
+      if (el && (el.scrollWidth > el.clientWidth + 1 || (p.lines && el.scrollHeight > el.clientHeight + 8))) setRun(p.endless ? 72 : Math.round(el.clientWidth / 3));
     }, MARQUEE_DELAY_MS);
     return () => clearTimeout(id);
   }, [p.on, p.text, p.tail]);
   const inner = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = inner.current;
-    if (run === null || !el || typeof el.animate !== "function") return;
+    if (run === null || !el) return;
     const first = el.firstElementChild as HTMLElement | null;
     const d = (first?.offsetWidth ?? 0) + run;
     const move = (d / MARQUEE_PX_S) * 1000;
     const total = move + MARQUEE_DELAY_MS;
+    if (typeof el.animate !== "function") return slide(el, d, move, p.endless ? 0 : MARQUEE_DELAY_MS);
     const anim = p.endless ? el.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-d}px)` }], { duration: move, iterations: Infinity, easing: "linear" }) : el.animate(
       [{ transform: "translateX(0)" }, { transform: `translateX(${-d}px)`, offset: move / total }, { transform: `translateX(${-d}px)` }],
       { duration: total, iterations: Infinity, easing: "linear" },

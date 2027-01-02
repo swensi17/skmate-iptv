@@ -76,7 +76,8 @@ export const bn: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "নিচে ডানে",
   setClockCornerBottomLeft: "নিচে বাঁয়ে",
   zoom135: "135%",
-  setRollback: "আগের সংস্করণ",
+  setRollback: "অন্য সংস্করণ",
+  backNoFile: "এই টিভির জন্য ফাইল নেই", backPackage: "শুধু হাতে, GitHub-এর প্যাকেজ দিয়ে",
   aboutVersions: "অ্যাপ {app}, প্যাকেজ {pkg}", aboutPackage: "অ্যাপ নিজেই আপডেট হয়; প্যাকেজের নম্বর শুধু টিভিতে প্যাকেজ ইনস্টল করলে বদলায়।", setRollbackDesc: "আগের যেকোনোটি বেছে নিন, প্লেলিস্ট ও সেটিংস থাকবে",
   setRollbackDo: "{v}-এ ফিরে যান",
   setInfoShowFirst: "আগে অনুষ্ঠান",
@@ -342,7 +343,7 @@ export const bn: Record<keyof typeof en, string> = {
   epgBringBack: "মুছে ফেলা ফেরান: {n}",
   // home (Android)
   homeSearchIn: "{name}-এ খুঁজুন",
-  homeGuideView: "গাইড ভিউ",
+  homeGuideView: "গাইড ভিউ", homeLookColumns: "কলাম", homeLookGrid: "গ্রিড", guideGap: "অনুষ্ঠান নেই",
   homeProvider: "প্রদানকারী",
   homeSortTitle: "চ্যানেল সাজান",
   homeSortApplies: "এই বিভাগের প্রতিটি ক্যাটাগরিতে প্রযোজ্য",

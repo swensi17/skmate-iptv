@@ -25,14 +25,17 @@ import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { scoped } from "../state/scope";
 import { OLD_TV } from "../platform/oldTv";
+import { channelsLook, type Look, looksFor } from "../state/guideLook";
+import { LookTools } from "./LookTools";
 import { COMPACT_ROWS, TILES_AUTO, tileColumns, type Settings } from "../state/settings";
 import type { Status } from "../state/usePlaylists";
 import { ChannelSearch } from "../state/channelSearch";
 import { interestRank } from "../state/interests";
-import { mixesPlaylists } from "../state/playlistMark";
+import { mixesPlaylists, showsMarks } from "../state/playlistMark";
 import { GuideContext } from "../state/GuideContext";
+import { UiContext } from "../state/UiContext";
 import { GroupIcon, StageIcon } from "./GroupIcon";
-import { ChannelRow } from "./ChannelRow";
+import { ChannelRow, zoomStyle } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
 import { previewClass, previewSizeOf, tilesAcross } from "./previewSize";
 import { leftOfCats } from "../platform/giveBack";
@@ -42,7 +45,7 @@ import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
 import { holdProps, holdSpent } from "./longPress";
 import "./home.css";
-import { rowNeed, rowZoom, textScale, tileText } from "./rowFit";
+import { rowNeed, rowZoom, textScale, tileLines, tileText } from "./rowFit";
 
 /*
  * The channels screen (the open category), Android's Live TV in the TV-box look: features/live/LiveScreen.kt (state, keys,
@@ -64,6 +67,9 @@ const WIDE_MIN = 900;
 /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
 const LIST_TOP = 186;
 const LIST_HEIGHT = 972 - LIST_TOP;
+/** Compact: a row of tiles and the least width of one. */
+const TILE_C = 148;
+const TILE_C_W = 150;
 /** Focus resting this long on a row moves the preview to it (LiveScreen.kt PreviewDwellMs). */
 const DWELL_MS = 1000;
 const TYPING_PAUSE_MS = 180;
@@ -346,8 +352,8 @@ interface Props {
   recents: Channel[];
   /** A stream is playing full screen: the preview must not compete with it. */
   paused: boolean;
-  /** «Вид телегида»: the guide in place of the list. */
-  onGuideView?: () => void;
+  /** Another way to see the channels (the switch over them); the grid is the guide in their place. */
+  onLook: (look: Look) => void;
   /** OK on a programme to come in the schedule under the preview: watch or be reminded. */
   onUpcoming?: (c: Channel, p: Programme, list: readonly Channel[]) => void;
   /** OK on an aired programme in the channel's guide (▶ on a channel, 2.6.0): play it from the archive. */
@@ -387,6 +393,7 @@ export function LiveView(p: Props) {
   const rowsBox = useRef<HTMLDivElement>(null);
   const chipsBox = useRef<HTMLDivElement>(null);
   const [rowsH, setRowsH] = useState(LIST_HEIGHT);
+  const [rowsW, setRowsW] = useState(0);
   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
   // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
   const [order, setOrder] = useState(loadChannelOrder);
@@ -455,8 +462,9 @@ export function LiveView(p: Props) {
   const colsRef = useRef(shape);
   colsRef.current = shape;
   /** Settings › channels as tiles (#936): four in a row; with three columns the list stays a list. */
-  // The light build has no tiles and no short rows: a set number of channels alone, each row drawn smaller as a whole.
-  const viewMode = !cols && !compact && !OLD_TV ? p.settings.channelView ?? "list" : "list";
+  // The light build has no short rows: a set number of channels alone, each row drawn smaller as a whole.
+  const look = channelsLook(p.settings, compact);
+  const viewMode = look === "tiles" ? "tiles" : !cols && !compact && !OLD_TV ? p.settings.channelView ?? "list" : "list";
   const tiles = viewMode === "tiles";
   // A set number of channels on screen sets the height of a row (Android ChannelViewPrefs): the rows fill the list exactly;
   // "auto" keeps the usual row, and the short-rows view has ten. In tiles the number sets the columns and the rows of tiles.
@@ -469,9 +477,11 @@ export function LiveView(p: Props) {
   // A set number of rows: each is drawn smaller or larger as a whole, exactly as in the list over the picture.
   const zoom = !tiles && !compact && listRows > 0 ? rowZoom(rowPitch, textK) : null;
   const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
-  // A larger window takes room from the list: fewer tiles across, each as big as before.
-  const TILES_PER_ROW = tilesAcross(tileColumns(tileShown), pvSize);
-  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
+  // A larger window takes room from the list: fewer tiles across, each as big as before. A phone and a tablet: as many as
+  // the width has room for, the finger has the rest.
+  const TILES_PER_ROW = compact ? Math.max(2, Math.floor(rowsW / TILE_C_W)) : tilesAcross(tileColumns(tileShown), pvSize);
+  // Whole rows of them on a phone: what is left of the height goes to the tiles.
+  const tilePitch = compact ? Math.max(TILE_C - 28, Math.floor(rowsH / Math.max(1, Math.round(rowsH / TILE_C)))) : Math.floor(LIST_HEIGHT / Math.ceil(tileShown / tileColumns(tileShown)));
   const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
   const [lineProg, setLineProg] = useState<Programme | null>(null);
   // The list stays shrunk only while the focus is in the programme column (its days included).
@@ -531,6 +541,7 @@ export function LiveView(p: Props) {
     setTimeout(() => focusFirst(document, `ch-${c.id}`), 60);
   };
   const guide = useContext(GuideContext);
+  const ui = useContext(UiContext);
   const index = useMemo(() => new ChannelSearch(base, guide.data, guide.now), [base, guide.data, Math.floor(guide.now / 60_000)]);
   // The search runs in short slices (the remote and the picture stay alive: one pass over thousands of names is seconds on a TV);
   // the list on screen stays until the answer is ready.
@@ -548,7 +559,7 @@ export function LiveView(p: Props) {
   const shown = useMemo(() => (settled.trim() !== "" ? found : sorted(found, sort, p.recents)) as Channel[], [found, sort, settled, p.recents]);
   const mixed = useMemo(() => mixesPlaylists(shown), [shown]);
   if (settled.trim() !== "" && !searching) filtered = shown;
-  const tileRows = useMemo(() => { const out: Channel[][] = []; for (let i = 0; i < shown.length; i += TILES_PER_ROW) out.push(shown.slice(i, i + TILES_PER_ROW)); return out; }, [shown]);
+  const tileRows = useMemo(() => { const out: Channel[][] = []; for (let i = 0; i < shown.length; i += TILES_PER_ROW) out.push(shown.slice(i, i + TILES_PER_ROW)); return out; }, [shown, TILES_PER_ROW]);
 
   // Favourites and Recently watched always; Archive only when some channel keeps one (LiveViewModel.kt railItems).
   const groupItems = useMemo<GroupItem[]>(
@@ -867,11 +878,24 @@ export function LiveView(p: Props) {
   const onToolsKey = (e: KeyboardEvent) => {
     const id = (document.activeElement as HTMLElement | null)?.dataset.focus;
     // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
-    if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
+    if (key(e, "ArrowUp", 38)) { stop(e); focusFirst(document, compact ? `chip:${group}` : `look-${look}`); return; }
     if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
     if (key(e, "ArrowLeft", 37) && id === "live-search") { stop(e); openCats(); return; }
-    if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
+    if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); if (!compact) focusFirst(document, `look-${look}`); }
   };
+  // The switch on the heading's line, right of the toolbar: ◀ from its first look and ▼ go back to the toolbar.
+  const onLookKey = (e: KeyboardEvent) => {
+    const dir = key(e, "ArrowLeft", 37) ? -1 : key(e, "ArrowRight", 39) ? 1 : 0;
+    const down = key(e, "ArrowDown", 40);
+    if (dir === 0 && !down && !key(e, "ArrowUp", 38)) return;
+    stop(e);
+    const at = looksFor(false).findIndex((x) => `look-${x}` === (document.activeElement as HTMLElement | null)?.dataset.focus);
+    const to = looksFor(false)[at + dir];
+    // An open programme has taken the toolbar with it: back to the channels then, as by ◀ from it.
+    if (down || (dir < 0 && !to)) { if (!guideActive) focusFirst(document, "live-more"); else if (cols) leaveGuide(); else closeGuide(); } else if (dir !== 0 && to) focusFirst(document, `look-${to}`);
+  };
+  /** Another look: the programme that stood in the channels' place goes, so it never comes to stand over the next one. */
+  const pickLook = (to: Look) => { clearTimeout(guideFollow.current); setGuideCh(null); setGuideActive(false); p.onLook(to); };
   // A row: ◀ the categories, ▶ the schedule under the preview, ▼ past the last row nowhere (▲ past the first: the toolbar).
   const onListKey = (e: KeyboardEvent) => {
     if (!(e.target as HTMLElement).closest?.("[data-index]")) return;
@@ -967,7 +991,7 @@ export function LiveView(p: Props) {
   useLayoutEffect(() => {
     if (!compact) return;
     let late: ReturnType<typeof setTimeout> | undefined;
-    const measure = () => { const h = rowsBox.current?.clientHeight ?? 0; if (h > 0) setRowsH(h); };
+    const measure = () => { const h = rowsBox.current?.clientHeight ?? 0; if (h > 0) setRowsH(h); setRowsW(rowsBox.current?.clientWidth ?? 0); };
     // Once at once, once more after the layout attributes (orientation) have followed a rotation.
     const onSize = () => { measure(); clearTimeout(late); late = setTimeout(measure, 150); };
     onSize();
@@ -990,22 +1014,30 @@ export function LiveView(p: Props) {
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
   const pvClass = previewClass(pvSize);
+  /** The playlist's name stands in a tile only when the joined list has more than one. */
+  const named = showsMarks(mixed, ui.marks);
+  /** The light build draws the tile at the styles' own size and scales it as a whole: nothing in it is scaled once more. */
+  const tileStyle = OLD_TV ? { "--ts": "1", "--tt": String(tileText(tilePitch / tileScale - 10, 1, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) }
+    : { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) };
+  const lines = OLD_TV ? tileLines(tilePitch / tileScale - 10, 1, Math.max(60, Math.min(140, p.settings.fontSize)) / 100, named)
+    : tileLines(tilePitch - 12, tileScale, tileText(tilePitch - 12, tileScale, p.settings.fontSize), named);
+  /** Three columns: the middle one is never empty, also before the cursor has moved. */
+  const sideCh = cols ? guideCh ?? preview ?? shown[Math.max(0, back)] ?? null : null;
 
   return (
     <div class={`screen home${over ? " over" : ""}`}>
       <div class={`home-side${compact && sidePane ? " with-pane" : ""}${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${shape && guideActive ? " guide-on" : ""}${pvClass}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{groupLabel}</h1>
+        {compact ? null : <LookTools class="home-look" now={look} onPick={pickLook} onKeyDown={onLookKey} />}
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
             <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
               entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
               results=".home-rows .vlist"
               onDone={(v) => { setQuery(v); setSettled(v); }} />
+            {compact ? <LookTools class="home-look" now={look} narrow onPick={pickLook} /> : null}
             <button class="st-focusable st-tool boxed home-tool" data-focus="live-sort" aria-label={t("homeSortTitle")} onClick={() => openMenu("sort", "live-sort")}>
               <StageIcon name="sort" size={20} /><span class="st-tool-value">{sort === "provider" ? t("homeProvider") : t(SORT_TEXT[sort].name)}</span>
-            </button>
-            <button class="st-focusable st-tool boxed home-tool" data-focus="live-guide" aria-label={t("homeGuideView")} onClick={() => p.onGuideView?.()}>
-              <StageIcon name="grid" size={20} /><span>{t("homeGuideView")}</span>
             </button>
             <button class="st-focusable st-tool boxed home-tool" data-focus="live-more" aria-label={t("homeMoreTitle")} onClick={() => openMenu("more", "live-more")}>
               <StageIcon name="more" size={20} />
@@ -1021,7 +1053,7 @@ export function LiveView(p: Props) {
               ))}
             </div>
           ) : null}
-          <div class={`home-rows${zoom ? ` rows-zoom${zoom.tight ? " rows-tight" : ""}` : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : !zoom && rowPitch !== ROW_PITCH ? { "--lh": `${rowPitch}px`, "--ls": "1", "--lt": "1" } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class={`home-rows${tiles ? ` in-tiles${lines.name > 1 ? " two-names" : ""}${lines.prog > 1 ? " two-progs" : ""}` : ""}${zoom ? ` rows-zoom${zoom.tight ? " rows-tight" : ""}` : ""}`} style={tiles ? tileStyle : !zoom && rowPitch !== ROW_PITCH ? { "--lh": `${rowPitch}px`, "--ls": "1", "--lt": "1" } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />
@@ -1029,16 +1061,19 @@ export function LiveView(p: Props) {
               </div>
             ) : tiles ? (
               // A list of its own per category: the one before it must not leave its scroll behind (#3229).
-              <VirtualList key={`${group}.${landed}`}
-                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
+              <VirtualList key={`tiles.${group}.${compact ? `${rowsH}.${TILES_PER_ROW}` : 0}.${orderRev}.${landed}`}
+                items={tileRows} rowHeight={tilePitch} height={compact ? rowsH : LIST_HEIGHT} toTop={compact ? t("homeToTop") : undefined} pageSize={3} room={1} columns wrap={p.settings.listWrap} above initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                 renderRow={(row, r) => (
-                  <div class="ltiles">
+                  <div class={`ltiles${OLD_TV ? " whole" : ""}`} style={OLD_TV ? zoomStyle(tileScale) : undefined}>
                     {row.map((c, k) => (
                       <ChannelRow key={c.id} variant="tile" showPlaylist={mixed} onMove={startMove} canMove={canMove} moveOwn={moveOwn} channel={c} index={r * TILES_PER_ROW + k} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
-                        previewing={playing === c.id} watched={watchedIds.has(c.id)}
-                        onOpen={(ch) => okChannel(ch, false)} onFav={p.onFav} onFocus={onFocusChannel} />
+                        previewing={sidePane && playing === c.id} watched={watchedIds.has(c.id)}
+                        onOpen={(ch) => okChannel(ch, false)} onFav={p.onFav} onFocus={onFocusChannel}
+                        onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />
                     ))}
+                    {/* The last row keeps the width of its tiles. */}
+                    {row.length < TILES_PER_ROW ? Array.from({ length: TILES_PER_ROW - row.length }, (_, k) => <span class="ltile-gap" key={`-${k}`} />) : null}
                   </div>
                 )}
               />
@@ -1065,8 +1100,8 @@ export function LiveView(p: Props) {
             onArchive={(c, prog) => { closeGuide(); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
-        {cols && (guideCh ?? preview) ? (
-          <GuideSide channel={(guideCh ?? preview) as Channel} at={p.left?.channel.id === (guideCh ?? preview)?.id ? p.left?.at : null} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
+        {sideCh ? (
+          <GuideSide channel={sideCh} at={p.left?.channel.id === sideCh.id ? p.left?.at : null} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
             onWatch={(c) => { setGuideActive(false); clearTimeout(timer.current); p.onOpen(c, shown); }}
             onArchive={(c, prog) => { setGuideActive(false); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />

@@ -3,3 +3,5 @@
 .view-lost p { margin: 0 0 28px; font-size: 32px; font-weight: 600; }
 :root[data-layout="compact"] .view-lost { position: fixed; width: 300px; padding: 24px 20px; }
 :root[data-layout="compact"] .view-lost p { margin-bottom: 18px; font-size: 18px; }
+/* In place of a screen over the whole page: what lies under it must not show around the message. */
+.view-lost.over::before { content: ""; position: fixed; top: -100vh; right: -100vw; bottom: -100vh; left: -100vw; z-index: -1; background: var(--panel); }

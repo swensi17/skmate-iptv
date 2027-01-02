@@ -76,7 +76,8 @@ export const ml: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "താഴെ വലത്",
   setClockCornerBottomLeft: "താഴെ ഇടത്",
   zoom135: "135%",
-  setRollback: "മുൻ പതിപ്പ്",
+  setRollback: "മറ്റു പതിപ്പുകൾ",
+  backNoFile: "ഈ ടിവിക്കുള്ള ഫയൽ ഇല്ല", backPackage: "GitHub പാക്കേജ് ഉപയോഗിച്ച് നേരിട്ട് മാത്രം",
   aboutVersions: "ആപ്പ് {app}, പാക്കേജ് {pkg}", aboutPackage: "ആപ്പ് സ്വയം അപ്ഡേറ്റ് ആകും; ടിവിയിൽ പാക്കേജ് ഇൻസ്റ്റാൾ ചെയ്യുമ്പോൾ മാത്രമേ അതിന്റെ നമ്പർ മാറൂ.", setRollbackDesc: "മുമ്പത്തെ ഏതും തിരഞ്ഞെടുക്കാം, പ്ലേലിസ്റ്റുകളും ക്രമീകരണങ്ങളും നിലനിൽക്കും",
   setRollbackDo: "{v}-ലേക്ക് മടങ്ങുക",
   setInfoShowFirst: "ആദ്യം പരിപാടി",
@@ -342,7 +343,7 @@ export const ml: Record<keyof typeof en, string> = {
   epgBringBack: "ഇല്ലാതാക്കിയവ തിരികെ കൊണ്ടുവരിക: {n}",
   // home (Android)
   homeSearchIn: "{name}-ൽ തിരയുക",
-  homeGuideView: "ഗൈഡ് കാഴ്ച",
+  homeGuideView: "ഗൈഡ് കാഴ്ച", homeLookColumns: "നിരകൾ", homeLookGrid: "ഗ്രിഡ്", guideGap: "പരിപാടിയില്ല",
   homeProvider: "സേവനദാതാവ്",
   homeSortTitle: "ചാനലുകൾ ക്രമീകരിക്കുക",
   homeSortApplies: "ഈ വിഭാഗത്തിലെ എല്ലാ കാറ്റഗറികൾക്കും ബാധകം",

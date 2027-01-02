@@ -76,7 +76,8 @@ export const ja: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "右下",
   setClockCornerBottomLeft: "左下",
   zoom135: "135%",
-  setRollback: "前のバージョン",
+  setRollback: "ほかのバージョン",
+  backNoFile: "このテレビ用のファイルはありません", backPackage: "GitHubのパッケージで手動インストールのみ",
   aboutVersions: "アプリ {app}、パッケージ {pkg}", aboutPackage: "アプリは自動で更新されます。パッケージの番号は、テレビにインストールし直したときだけ変わります。", setRollbackDesc: "過去の版から選べます。プレイリストと設定は残ります",
   setRollbackDo: "{v} に戻す",
   setInfoShowFirst: "番組を先に表示",
@@ -342,7 +343,7 @@ export const ja: Record<keyof typeof en, string> = {
   epgBringBack: "削除したものを戻す: {n}",
   // home (Android)
   homeSearchIn: "{name}を検索",
-  homeGuideView: "番組表ビュー",
+  homeGuideView: "番組表ビュー", homeLookColumns: "列", homeLookGrid: "グリッド", guideGap: "番組なし",
   homeProvider: "プロバイダー",
   homeSortTitle: "チャンネルを並べ替え",
   homeSortApplies: "このセクションのすべてのカテゴリに適用",

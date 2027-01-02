@@ -76,7 +76,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "右下",
   setClockCornerBottomLeft: "左下",
   zoom135: "135%",
-  setRollback: "上一個版本",
+  setRollback: "其他版本",
+  backNoFile: "沒有適用於此電視的檔案", backPackage: "只能用 GitHub 上的安裝套件手動安裝",
   aboutVersions: "應用程式 {app}，安裝套件 {pkg}", aboutPackage: "應用程式會自動更新，只有在電視上重新安裝時，安裝套件的版本號才會改變。", setRollbackDesc: "可選擇任一舊版本，播放清單和設定會保留",
   setRollbackDo: "返回 {v}",
   setInfoShowFirst: "節目優先",
@@ -342,7 +343,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   epgBringBack: "恢復已刪除：{n}",
   // home (Android)
   homeSearchIn: "搜尋{name}",
-  homeGuideView: "節目表檢視",
+  homeGuideView: "節目表檢視", homeLookColumns: "分欄", homeLookGrid: "網格", guideGap: "無節目",
   homeProvider: "供應商",
   homeSortTitle: "頻道排序",
   homeSortApplies: "套用至此區塊的所有分類",

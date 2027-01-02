@@ -46,7 +46,21 @@ export function otaTx<T>(db: IDBDatabase, mode: IDBTransactionMode, work: (s: ID
   });
 }
 
-/** Removes the files of every build but [keep]; how many went. */
+/**
+ * A build just fetched, or picked to go back to, is not in the shell's record yet: whoever made room meanwhile (the guide,
+ * a copy of the settings) took its files away, and the TV came up with the package's version instead.
+ */
+const held = new Set<number>();
+export function holdBuild(build: number): void { held.add(build); }
+export function freeBuild(build: number): void { held.delete(build); }
+
+/** Whether [build] is here with its manifest, which is written last. */
+export async function isKept(build: number): Promise<boolean> {
+  const db = await openOta();
+  try { return !!(await otaTx<unknown>(db, "readonly", (s) => s.get(`${build}/@manifest`))); } finally { db.close(); }
+}
+
+/** Removes the files of every build but [keep] and the held ones; how many went. */
 export async function keepBuilds(db: IDBDatabase, keep: readonly number[]): Promise<number> {
   let n = 0;
   await otaTx(db, "readwrite", (s) => {
@@ -54,7 +68,8 @@ export async function keepBuilds(db: IDBDatabase, keep: readonly number[]): Prom
     c.onsuccess = () => {
       const cur = c.result;
       if (!cur) return;
-      if (keep.indexOf(Number(String(cur.key).split("/")[0])) < 0) { cur.delete(); n++; }
+      const build = Number(String(cur.key).split("/")[0]);
+      if (keep.indexOf(build) < 0 && !held.has(build)) { cur.delete(); n++; }
       cur.continue();
     };
   });

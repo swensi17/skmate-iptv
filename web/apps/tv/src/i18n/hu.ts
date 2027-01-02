@@ -76,7 +76,8 @@ export const hu: Record<keyof typeof en, string> = {
   setClockCornerBottomRight: "Jobb alul",
   setClockCornerBottomLeft: "Bal alul",
   zoom135: "135%",
-  setRollback: "Előző verzió",
+  setRollback: "Más verziók",
+  backNoFile: "Ehhez a tévéhez nincs fájl", backPackage: "Csak kézzel, a GitHubról letöltött csomaggal",
   aboutVersions: "Alkalmazás: {app}, csomag: {pkg}", aboutPackage: "Az alkalmazás magától frissül, a csomag száma csak a tévére telepítéskor változik.", setRollbackDesc: "Bármelyik korábbi választható, a listák és beállítások megmaradnak",
   setRollbackDo: "Vissza erre: {v}",
   setInfoShowFirst: "Elöl a műsor",
@@ -342,7 +343,7 @@ export const hu: Record<keyof typeof en, string> = {
   epgBringBack: "Töröltek visszaállítása: {n}",
   // home (Android)
   homeSearchIn: "Keresés: {name}",
-  homeGuideView: "Műsorújság nézet",
+  homeGuideView: "Műsorújság nézet", homeLookColumns: "Oszlopok", homeLookGrid: "Rács", guideGap: "Nincs műsor",
   homeProvider: "Szolgáltató",
   homeSortTitle: "Csatornák rendezése",
   homeSortApplies: "A szakasz minden kategóriájára vonatkozik",

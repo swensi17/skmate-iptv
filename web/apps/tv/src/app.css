@@ -307,7 +307,8 @@ html[data-rtl] #app * { unicode-bidi: plaintext; }
 .sc-list { flex: 1; overflow: hidden; padding-bottom: 24px; position: relative; }
 .sc-row { display: flex; gap: 22px; height: 56px; align-items: center; font-size: 25px; color: var(--muted); }
 .sc-at { flex: none; width: 82px; font-variant-numeric: tabular-nums; }
-.sc-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-row > .run-name { flex: 1 1 0%; min-width: 0; }
+.sc-t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-now { color: var(--text); font-weight: 700; } /* over the player bar, which would show through the list */
 
 /* The categories as a quiet list under the playlist's name: text only, the chosen one is a light bar. */
@@ -383,6 +384,10 @@ html.old-tv:not([data-days-color="2"]) .st-focusable.st-lit .st-archive.days,
 html.old-tv:not([data-days-color="2"]) .st-focusable.st-lit .st-archive.days *,
 html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days),
 html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days) * { color: #fff !important; }
+
+/* The marks' own colour on that plate (ui.css sets it by a variable): a pale accent is not read on it. */
+html.old-tv:not([data-days-color="1"]):not([data-days-color="2"]) [data-focus]:focus .st-archive { background: var(--st-plate-blue); }
+html.old-tv .tp-row.playing:focus .tp-row-name .t { color: var(--st-plate-blue); }
 
 /* CodeCard (Android HostingCard): the QR on a white plate rounded 18 with 14 of padding, the code 48/700 in the accent
    with wide spacing right under it, the address and one quiet line; all centred. */

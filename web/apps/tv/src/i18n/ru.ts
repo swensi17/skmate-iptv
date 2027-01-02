@@ -74,7 +74,8 @@ export const ru = {
   setClockCornerBottomRight: "Справа снизу",
   setClockCornerBottomLeft: "Слева снизу",
   zoom135: "135%",
-  setRollback: "Вернуть прошлую версию",
+  setRollback: "Другие версии",
+  backNoFile: "Для этого телевизора файла нет", backPackage: "Ставится только вручную, пакетом с GitHub",
   aboutVersions: "Приложение {app}, пакет {pkg}", aboutPackage: "Приложение обновляется само, а номер пакета меняется только при его установке на телевизор.", setRollbackDesc: "Можно выбрать любую из прошлых, плейлисты и настройки останутся",
   setRollbackDo: "Вернуть {v}",
   setInfoShowFirst: "Сначала передача",
@@ -340,7 +341,7 @@ export const ru = {
   epgBringBack: "Вернуть удалённые: {n}",
   // home (Android)
   homeSearchIn: "Поиск: {name}",
-  homeGuideView: "Вид телегида",
+  homeGuideView: "Вид телегида", homeLookColumns: "Колонки", homeLookGrid: "Сетка", guideGap: "Нет программы",
   homeProvider: "Поставщик",
   homeSortTitle: "Сортировка каналов",
   homeSortApplies: "Применяется ко всем категориям раздела",
