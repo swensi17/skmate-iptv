@@ -19,7 +19,7 @@ def look(name):
     say('keys',name,f'{W}x{H}',keys,'others',small); chk(len(keys)>=2 and not bad,f'{name}: keys are clear of the buttons',bad); chk(all(b[2]<=W and b[3]<=H and b[0]>=0 for b in mine),f'{name}: whole on the screen')
     return s
 def at(s,pat): return next((((b[0]+b[2])//2,(b[1]+b[3])//2) for t,b,c in s if t and re.search(pat,t)),None)
-def size(w,h,d,f): sh(f'settings put system font_scale {f}; wm size {w}x{h}; wm density {d}'); time.sleep(6)
+def size(w,h,d,f): DENS_[0]=d; sh(f'settings put system font_scale {f}; wm size {w}x{h}; wm density {d}'); time.sleep(6)
 def wide(): r=dump(); b=box(next(iter(r.iter('node')))) if r is not None else [0]*4; return b[2]-b[0]>b[3]-b[1]
 def raise_(): # the controls: paused they stay
     for _ in range(4):
@@ -36,12 +36,17 @@ def play():
     p=spot(r'^\|?Смотреть с начала',10,2) or spot('^(Смотреть|Воспроизвести|Продолжить)',10,3); p and touch(p); time.sleep(7); snap('plays')
 def again(w,h,d,f): sh('input keyevent 4'); size(w,h,d,f); play()  # another type makes the screen anew and puts the player away
 def toggle(): s=raise_(); p=at(s,'^(Пауза|Воспроизвести|Воспроизведение|Приостановить)'); p and touch(p); time.sleep(1); return p
-def to(share):
+DENS_=[420]
+def to(share,again_=True):
     # The time line by its place: left of the whole-screen button.
     s=raise_(); f=next((b for t,b,c in s if re.search('весь экран|Мини',t)),None); say('line',f)
     # Between the two times at its ends.
     t=sorted((b for t,b,c in s if re.match(r'\d+:\d\d$',t) and f and b[1]<f[3] and b[3]>f[1]),key=lambda b:b[0]); say('times',t)
-    if len(t)>1: touch((int(t[0][2]+(t[-1][0]-t[0][2])*share),(f[1]+f[3])//2)); time.sleep(4)
+    if len(t)<2: return
+    i=12*DENS_[0]//160; a,b=t[0][2]+i,t[-1][0]-i  # the line stands off the times by 12 dp
+    touch((int(a+(b-a)*share),(f[1]+f[3])//2)); time.sleep(2)
+    now=next((u for u,_,c in nodes() if re.match(r'\d+:\d\d$',u)),''); say('at',now); m=re.match(r'(\d+):(\d\d)',now)
+    if again_ and (not m or abs(int(m[1])*60+int(m[2])-900*share)>60): to(share,False)
 def turn(word):
     s=raise_(); p=at(s,'^Поворот экрана$'); chk(p is not None,'the turn button is there',word); p and touch(p); time.sleep(2); snap('turn-'+word); q=spot('^'+word,10,3); q and touch(q); time.sleep(5); w=wide(); snap('turned-'+word); return w
 if __name__=='__main__':
@@ -61,11 +66,13 @@ if __name__=='__main__':
         s=raise_(); p=at(s,'^Пропустить$'); t0=s; p and touch(p); time.sleep(4); s=raise_(); chk(p is not None and not at(s,'^Пропустить$'),'skip leaves the part',[t for t,b,c in s if re.match(r'\d+:\d\d',t)])
         to(.4); s=look('recap'); p=at(s,'^Смотреть$'); p and touch(p); time.sleep(2); chk(p is not None and not at(nodes(),'^Пропустить$'),'watch keeps the part')
     def nexts():
-        to(.966); look('next-down-or-up'); toggle()
-        for w,h,d,f in ((1080,2400,420,1),(720,1280,320,1),(1080,2400,420,2)): again(w,h,d,f); to(.966); raise_(); look(f'next-{w}x{h}-{f}')
-        again(1080,2400,420,1); to(.966); s=raise_(); p=at(s,'^Следующая серия'); p and touch(p); time.sleep(8); s=raise_(); snap('next-pressed'); chk(p is not None and not at(s,'^Следующая серия'),'next starts the next episode',[t for t,b,c in s if re.match(r'\d+:\d\d',t)])
-        to(.966); s=nodes(); p=at(s,'^Отмена$'); p and touch(p); time.sleep(3); chk(p is not None and not at(nodes(),'^Следующая серия'),'cancel puts it away')
-    for f in (skips,turns,presses,nexts): part(f); crash(f.__name__)
+        offer=lambda s:at(s,'^Следующая серия')
+        for w,h,d,f in ((1080,2400,420,1),(720,1280,320,1),(1080,2400,420,2),(1600,2560,320,1)):
+            again(w,h,d,f); to(.966); n=f'next-{w}x{h}-{f}'; chk(offer(look(n)) is not None,n+': the next episode is offered')
+        again(1080,2400,420,1); turn('Горизонтально'); to(.966); chk(offer(look('next-wide')) is not None,'next-wide: the next episode is offered'); key(4,wait=3)
+        again(1080,2400,420,1); turn('Авто'); to(.966); s=nodes(); p=at(s,'^Отмена$'); p and touch(p); time.sleep(2); snap('next-cancelled'); chk(p is not None and not offer(nodes()),'cancel puts it away')
+        again(1080,2400,420,1); to(.966); s=nodes(); p=offer(s); p and touch(p); time.sleep(5); s=raise_(); snap('next-pressed'); l=[u for u,b,c in s if re.match(r'\d+:\d\d$',u)]; chk(p is not None and not offer(s) and bool(l) and int(l[0].split(':')[0])<1,'next starts the next episode',l)
+    for f in [x for x in (skips,turns,presses,nexts) if x.__name__ in os.environ.get('PARTS','skips turns presses nexts')]: part(f); crash(f.__name__)
     def pages():
         size(1080,2400,420,1); begin(); time.sleep(10); press('^Настройки',4)
         for _ in range(5):
@@ -73,4 +80,4 @@ if __name__=='__main__':
             if m: break
             sh('input swipe 500 1800 500 700 400'); time.sleep(1)
         m and touch(m); time.sleep(3); snap('gestures'); sh('input swipe 500 1900 500 500 400'); time.sleep(1); snap('gestures-2')
-    part(pages); crash('end'); say('FAILED',FAIL); sys.exit(1 if FAIL else 0)
+    os.environ.get('PARTS') or part(pages); crash('end'); say('FAILED',FAIL); sys.exit(1 if FAIL else 0)

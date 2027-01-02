@@ -1,1 +1,1 @@
-runs=[{"name": "telplayer-5", "script": "telplayer", "args": "phone tel40", "env": "SIZE=1080x1920 DENS=420 LCDW=1080 LCDH=1920 ANYCLOCK=1 LIMIT=5400", "api": 34, "cores": 4, "ram": 4096, "from": "53216892030"}]
+runs=[{"name": "telplayer-6", "script": "telplayer", "args": "phone tel40", "env": "SIZE=1080x1920 DENS=420 LCDW=1080 LCDH=1920 ANYCLOCK=1 PARTS=nexts LIMIT=5400", "api": 34, "cores": 4, "ram": 4096, "from": "53216892030"}]
