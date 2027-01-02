@@ -1660,7 +1660,7 @@ index 0e4b5e6b1..602fdde19 100644
    };
    // The switch on the heading's line, right of the toolbar: ◀ from its first look and ▼ go back to the toolbar.
 @@ -1031,6 +1033,12 @@ export function LiveView(p: Props) {
-         {compact ? null : <LookTools class="home-look" now={look} onPick={pickLook} onKeyDown={onLookKey} />}
+         {compact ? null : <LookTools class="home-look" now={look} kept={keptLook} onPick={pickLook} onKeyDown={onLookKey} />}
          <div class="home-list">
            <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
 +            {/* A remote opens the categories with ◀; a mouse has no such key. */}
