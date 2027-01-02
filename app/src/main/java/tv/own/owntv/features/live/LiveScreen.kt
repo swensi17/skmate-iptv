@@ -1576,7 +1576,9 @@ fun LiveScreen(
                             vm.lookAt(look)
                             if (look != ChannelsLook.GRID && !TouchNav.finger) lookPicked++
                         },
-                        modifier = Modifier.onFocusChanged { looksFocused[0] = it.hasFocus },
+                        modifier = Modifier
+                            .entersLooks(looksEntry) { if (!focusCurrentRow()) goTo(listSearchFocus) }
+                            .onFocusChanged { looksFocused[0] = it.hasFocus },
                         keys = lookKeys,
                     )
                 },

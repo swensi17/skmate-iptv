@@ -2,7 +2,9 @@ package tv.own.owntv.features.live
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -61,6 +63,20 @@ internal class LookKeys(
             else -> return e.awayFromMenu && cell == last
         }
         return true
+    }
+}
+
+/**
+ * An arrow that finds the switch by itself comes in on the look in use, never on the nearest one. ▼ comes from nowhere:
+ * the first key after a mouse or a finger looks for a place from the top of the screen, and it belongs to the [channels].
+ */
+internal fun Modifier.entersLooks(entry: FocusRequester, channels: () -> Unit): Modifier = focusProperties {
+    onEnter = {
+        when (requestedFocusDirection) {
+            FocusDirection.Down -> channels()
+            FocusDirection.Up, FocusDirection.Left, FocusDirection.Right -> entry.requestFocus()
+            else -> Unit
+        }
     }
 }
 
