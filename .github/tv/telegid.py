@@ -25,6 +25,7 @@ def edges(name,want):
     b=[m[w] for w in have]; chk(all(x[2]<=y[0]+12 for x,y in zip(b,b[1:])),f'{name}: in a row, apart')
 def theme(t): store('theme_mode',t)
 def tv_():
+    sh("settings put global policy_control 'immersive.full=*'; settings put secure immersive_mode_confirmations confirmed")
     for t in ('LIGHT','DARK'):
         theme(t); begin(); time.sleep(14); key(20,wait=1); snap(f'{t}-first'); edges(t,LOOKS)
         for w in LOOKS:

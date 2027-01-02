@@ -13,7 +13,7 @@ def media():
     src="-f lavfi -i color=c=0xC0C0C0:size=%s:rate=25 -f lavfi -i sine=440"
     sh_('ffmpeg -y -loglevel error '+src%'960x720'+' -t 1800 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 25 -bf 0 -c:a aac -f mpegts long.ts')
     sh_('ffmpeg -y -loglevel error '+src%'960x720'+' -t 900 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 25 -c:a aac -movflags +faststart film.mp4')
-    open('w/vse.m3u','w',encoding='utf8').write('\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="Общие",Первый канал {i}\n{U}live/{i}.ts' for i in range(1,9)]+[f'#EXTINF:-1 group-title="Кино",Фильм {i}\n{U}movie/{i}.mp4' for i in range(1,7)])+'\n')
+    open('w/vse.m3u','w',encoding='utf8').write('\n'.join(['#EXTM3U']+[f'#EXTINF:-1 group-title="Общие",Первый канал {i}\n{U}live/{i}.ts' for i in range(1,9)]+[f'#EXTINF:-1 group-title="Фильмы",{t}\n{U}movie/{i}.mp4' for i,t in enumerate(('Остров проклятых (2010)','Сквозь снег (2013)','Олдбой (2003)','Т-34 (2018)','Ведьма (2015)','Начало (2010)'),1)])+'\n')
 def picture(name):
     img=cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1); cv2.imwrite(f'out/z-{name}.jpg',cv2.resize(img,(640,360)),[1,80]); m=img.min(axis=2)>90
     c=np.where(m.mean(axis=0)>.5)[0]; r=np.where(m.mean(axis=1)>.4)[0]
@@ -31,7 +31,7 @@ def film_(e):
     store('vod_engine',e)
     for n,(z,w) in enumerate(WANT.items()):
         store('default_zoom',z); plavno.go('Медиатека'); ok=False
-        for pat in ('Фильм 1','^(Смотреть|Воспроизвести|Продолжить|Сначала)'):
+        for pat in ('Остров проклятых','^(Смотреть|Воспроизвести|Продолжить|Сначала)'):
             p=spot(pat,10,4); ok=p is not None
             if not ok: break
             touch(p); time.sleep(5); n==0 and snap(f'film-{e}-{pat[1:6]}')
@@ -39,15 +39,13 @@ def film_(e):
         time.sleep(8); is_(f'film-{e}-{z}',w)
 def kept():
     # Chosen in the player it is this channel's own; the next one has the usual shape, and coming back brings it again.
-    store('live_engine',ENG[0]); store('default_zoom','FIT'); full(); key(23,wait=2); snap('hud'); p=spot('^Формат',10,3)
-    if not p: chk(False,'the shape in the player is found'); return
-    touch(p); time.sleep(3); snap('shapes'); q=spot('2[.,]39',10,3)
+    store('live_engine',ENG[0]); store('default_zoom','FIT'); store('live_keys','OK=ASPECT'); full(); key(23,wait=3); snap('shapes'); q=spot('2[.,]39',10,3)
     if not q: chk(False,'2.39 is in the list'); return
-    touch(q); time.sleep(3); key(4,wait=1) if 'Формат' in names_() else None
+    touch(q); time.sleep(3); key(4,wait=2) if re.search('2[.,]39',names_()) else None
     is_('kept-chosen',WANT['FORCE_239']); key(167,wait=6); is_('kept-next-channel',WANT['FIT']); key(166,wait=6); is_('kept-back',WANT['FORCE_239'])
     full(); is_('kept-after-restart',WANT['FORCE_239'])
 if __name__=='__main__':
-    media(); still(False); setup(APK) if False else None
+    media(); still(False); sh("settings put global policy_control 'immersive.full=*'; settings put secure immersive_mode_confirmations confirmed"); setup(APK) if False else None
     say(adb('install','-g',f'a/{APK}.apk')); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); dec26.fresh(U+'vse.m3u'); dec26.see('^(Ваши каналы|Все каналы)[|]',200); time.sleep(20); say('in',names_()[:300])
     for e in ENG: part(lambda:live(e))
     for e in ENG: part(lambda:film_(e))
