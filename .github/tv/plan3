@@ -1,1 +1,1 @@
-runs=[{"name": "telplayer-7", "script": "telplayer", "args": "phone tel40", "env": "SIZE=1080x1920 DENS=420 LCDW=1080 LCDH=1920 ANYCLOCK=1 PARTS=boks LIMIT=5400", "api": 34, "cores": 4, "ram": 4096, "from": "53216892030"}]
+runs=[{"name": "post-tv", "script": "post35", "args": "tv tel40", "env": "LIMIT=3600", "api": 28, "cores": 4, "ram": 4096, "from": "53216892030"}, {"name": "post-tel", "script": "post35", "args": "phone tel40", "env": "SIZE=1080x1920 DENS=420 LCDW=1080 LCDH=1920 ANYCLOCK=1 LIMIT=2700", "api": 34, "cores": 4, "ram": 4096, "from": "53216892030"}]
