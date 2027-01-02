@@ -4,10 +4,10 @@ WHAT,APK=sys.argv[1],sys.argv[2]; sys.argv[1]='phone'
 from slab import *
 sys.argv[1]='none'
 import otkat as ot
-OLD=os.environ.get('OLD','2.9.20'); ok=ot.ok; NAME='SkMate-IPTV-backup'
+OLD=os.environ.get('OLD','2.9.20'); ok=ot.ok; NAME='^SkMate-IPTV-backup'; FILE=NAME[1:]
 SMALL='wm size 1080x1920; wm density 480'
 def has(pat): return re.search(pat,names_()) is not None
-def row(pat,least=10,tries=16,foot=.93):
+def row(pat,least=10,tries=16,foot=.995):
     # The row by the finger, brought into sight by a swipe.
     w,h=size()
     for i in range(tries):
@@ -58,11 +58,11 @@ def tuda():
     if 'permissioncontroller' in ot.front() or 'packageinstaller' in ot.front(): ot.pic('dostup'); n=find(ot.seen(),'^(ALLOW|Allow|Разрешить|РАЗРЕШИТЬ)[|]',10); n is not None and tap(n); time.sleep(4)
     w,h=size(); sh(f'input swipe {w//2} {int(h*.4)} {w//2} {int(h*.85)} 300'); saved=False
     for i in range(60):
-        l=sh('ls -l /sdcard/Download'); saved=NAME in l and OLD in l and not has('Скачивание|Загрузка')
+        l=sh('ls -l /sdcard/Download'); saved=FILE in l and OLD in l and not has('Скачивание|Загрузка')
         if saved: break
         time.sleep(4)
     ok('the copy and the older file are saved',saved,sh('ls -l /sdcard/Download')); ot.pic('shagi-2'); w,h=size(); sh(f'input swipe {w//2} {int(h*.8)} {w//2} {int(h*.2)} 500'); time.sleep(2); ot.pic('shagi-3'); t=names_()
-    ok('the last step tells the way of that version','Настройки › Тип устройства › Телевизор › Резервные копии' in t and NAME in t)
+    ok('the last step tells the way of that version','Настройки › Тип устройства › Телевизор › Резервные копии' in t and FILE in t)
     go('^3\\. ',5); ot.pic('udalenie'); n=find(ot.seen(),'^(OK|ОК|Удалить|Uninstall)[|]',10); ok('the system asks to remove',n is not None,ot.front()); n is not None and tap(n); time.sleep(12); ok('the newer one is gone',ot.version()=='-',ot.version())
     apk=next((x for x in sh('ls /sdcard/Download').splitlines() if OLD in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); say('install old',apk,sh('pm install -g /data/local/tmp/old.apk')); ok('the older one is in',ot.version()==OLD,ot.version())
     API>=30 and sh(f'appops set {P} MANAGE_EXTERNAL_STORAGE allow'); older(was)
@@ -71,10 +71,19 @@ def older(was):
     # The way of its last step, by the finger.
     sh(SMALL); begin(); time.sleep(12); press('Принять',4); p=spot('^Настройки',10,3); p and touch(p); time.sleep(8)
     if 'Тип устройства' not in names_(): p=spot('^Настройки',10,2); p and touch(p); time.sleep(3)
-    ok('the older one: Тип устройства',go('^Тип устройства',3,tries=20)); ok('the older one: Телевизор',go('^Телевизор([|]|$)',8)); ot.pic('staraya-tv-telefon'); sh('wm size 1920x1080; wm density 320'); time.sleep(6); found=False
-    for i in (5,4,6):
-        ot.begin(); time.sleep(5); ot.to_rail(i); key(23,wait=6)
-        if ot.touch('^Резервные копии[|]',12): found=True; break
+    ok('the older one: Тип устройства',go('^Тип устройства',3,tries=20)); ok('the older one: Телевизор',go('^Телевизор([|]|$)',8)); ot.pic('staraya-tv-telefon'); upright=False
+    for i in range(4):
+        t=names_()
+        if 'Резервные копии' in t: upright=True; break
+        if i==1: sh('input swipe 540 1500 540 600 500'); time.sleep(2)
+        elif i==2: key(4,wait=3)
+        ot.pic(f'staraya-stoymya-{i}')
+    say('INFO the page of copies is seen on the upright phone:',upright); sh('wm size 1920x1080; wm density 320'); time.sleep(6); found=False
+    for i in range(5):
+        if 'Кто смотрит' in names_(): press('^Профиль',6)
+        ot.pic(f'staraya-bokom-{i}')
+        if ot.touch('^Резервные копии[|]',10): found=True; break
+        if not press('^Настройки([|]|$)',5): ot.begin(); time.sleep(5); ot.to_rail(5); key(23,wait=6)
     time.sleep(4); ot.pic('staraya-kopii'); ok('the older one: Резервные копии',found); ot.touch('Восстановить из файла',6); time.sleep(4); done=False
     for s in range(30):
         r=dump(); t='' if r is None else texts(r); say('back',s,t[:260])
@@ -105,6 +114,6 @@ def vid():
     sh('echo nothing > /sdcard/Download/plohoy.own'); sh(f'pm clear {P}'); begin(); time.sleep(12); press('Принять',4); ot.pic('pervyy-360')
     for name,wm,font in (('krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('bokom','wm size 1920x1080; wm density 480',1.0),('planshet','wm size 1200x1920; wm density 240',1.0),('360',SMALL,1.0)):
         sh(wm+f'; settings put system font_scale {font}'); time.sleep(5); ot.pic(f'pervyy-{name}'); ok(f'first page {name}: three ways',all(x in names_() for x in ('Добавить плейлист','Настройки','Восстановление резервной копии')))
-    go('^Восстановление резервной копии'); files(name='plohoy'); time.sleep(2); ot.pic('plohoy'); ok('a file that is no copy is told',has('Не удалось прочитать|не читается|Не удалось'),names_()[:200]); time.sleep(6)
+    go('^Восстановление резервной копии'); files(name='^plohoy'); time.sleep(2); ot.pic('plohoy'); ok('a file that is no copy is told',has('Не удалось прочитать|не читается|Не удалось'),names_()[:200]); time.sleep(6)
     go('^Восстановление резервной копии'); files(); ok('the first page asks the password',wait('ароль',30)); ot.pic('pervyy-parol'); d=ot.seen(); e=next((x for x in d.iter('node') if 'EditText' in x.get('class','')),None); e is not None and tap(e); time.sleep(1); sh('input text proba1'); time.sleep(1); key(4,wait=2); go('^Разблокировать',3); time.sleep(75); ot.pic('pervyy-posle'); same('from the first page with a password',was,ot.state()); crash('vid')
-API=int(sh('getprop ro.build.version.sdk')); still(False); sh(SMALL); setup(APK); part(globals()[WHAT]); say('FAILED',ot.BAD); sys.exit(1 if ot.BAD else 0)
+API=int(sh('getprop ro.build.version.sdk')); still(False); sh('wm size 1080x1920; wm density 420'); setup(APK); say('playlist is in',names_()[:200]); part(globals()[WHAT]); say('FAILED',ot.BAD); sys.exit(1 if ot.BAD else 0)
