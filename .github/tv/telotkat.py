@@ -71,7 +71,7 @@ def older(was):
     # The way of its last step, by the finger.
     sh(SMALL); begin(); time.sleep(12); press('Принять',4); p=spot('^Настройки',10,3); p and touch(p); time.sleep(8)
     if 'Тип устройства' not in names_(): p=spot('^Настройки',10,2); p and touch(p); time.sleep(3)
-    ok('the older one: Тип устройства',go('^Тип устройства',3,tries=20)); ok('the older one: Телевизор',go('^Телевизор([|]|$)',8)); ot.pic('staraya-tv-telefon'); sh('wm size 1920x1080; wm density 285'); time.sleep(6); found=False
+    ok('the older one: Тип устройства',go('^Тип устройства',3,tries=20)); ok('the older one: Телевизор',go('^Телевизор([|]|$)',8)); ot.pic('staraya-tv-telefon'); sh('wm size 1920x1080; wm density 320'); time.sleep(6); found=False
     for i in (5,4,6):
         ot.begin(); time.sleep(5); ot.to_rail(i); key(23,wait=6)
         if ot.touch('^Резервные копии[|]',12): found=True; break

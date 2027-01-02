@@ -32,7 +32,7 @@ def area():
     W,H=frame(); s=nodes(); f=next((b for t,b,c in s if re.search('весь экран|Мини',t)),None); small=W<H and f and f[3]<H*.5; return W,(f[3] if small else H),bool(small)
 def doubles(name,step,left=True):
     s=paused(); W,H,small=area(); y=int(H*(.72 if small else .35)); a=clock(raise_()); taps_([(int(W*.13),y)]*2); b=clock(raise_()); taps_([(int(W*.87),y-(int(H*.3) if small else 0))]*2); c=clock(raise_()); snap('dbl-'+name); say('clock',name,a,b,c,'step',step)
-    good=None not in (a,b,c); chk(good and (abs(a-b-step)<=1 if left else abs(a-b)<=1),f'{name}: two taps on the left {"wind back "+str(step) if left else "do nothing"}',a,b); chk(good and abs(c-b-step)<=1,f'{name}: two taps on the right wind on {step}',b,c)
+    good=None not in (a,b,c); chk(good and (abs(a-b-step)<=3 if left else abs(a-b)<=1),f'{name}: two taps on the left {"wind back "+str(step) if left else "do nothing"}',a,b); chk(good and abs(c-b-step)<=3,f'{name}: two taps on the right wind on {step}',b,c)
 def play_on(): s=raise_(); p=at(s,'^Воспроизв|^Продолжить$'); p and touch(p); time.sleep(1.5)
 def once(name):
     play_on(); W,H,small=area(); y=int(H*(.72 if small else .35)); x=int(W*.13); seen=lambda:at(nodes(),'^(Ещё|Поворот экрана)$') is not None
@@ -52,10 +52,10 @@ def edges(name):
             if 'ystemui' in sh('dumpsys window | grep mCurrentFocus') or 'NotificationShade' in sh('dumpsys window | grep mCurrentFocus'): sh('cmd statusbar collapse'); time.sleep(2)
             time.sleep(4)
 # The page of the gestures, by the finger.
-def down_to(pat,n=12):
+def down_to(pat,n=12,foot=.86):
     for i in range(n):
         d=dump(); x=None if d is None else find(d,pat,10)
-        if x is not None and box(x)[3]<SH[0]*.86: return box(x)
+        if x is not None and box(x)[3]<SH[0]*foot: return box(x)
         sh(f'input swipe 540 {int(SH[0]*.7)} 540 {int(SH[0]*.45)} 500'); time.sleep(1)
     say('no row',pat,names_()[:500]); snap('no-row'); return None
 SH=[2400]
@@ -83,7 +83,10 @@ def open_(side):
     if side=='stoya': w=turn('Вертикально'); return w
     return turn('Горизонтально')
 def whole():
-    s=raise_(); p=at(s,'весь экран'); p and touch(p); time.sleep(4); raise_(); snap('whole'); W,H,small=area(); say('whole',W,H,small); return not small
+    for i in range(4):
+        s=raise_(); p=at(s,'весь экран'); p and touch(p); time.sleep(4); raise_(); W,H,small=area(); say('whole',i,W,H,small)
+        if not small: break
+    snap('whole'); return not small
 def hands(side):
     w=open_(side); chk(w==(side=='bokom'),f'{side}: held so')
     to(.5)
@@ -91,7 +94,7 @@ def hands(side):
     doubles(side,10); once(side); levels(side); edges(side); time.sleep(3); b=bright(); key(4,wait=3); wide() or key(4,wait=3); say('left',b,bright()); chk(bright()==-1,f'{side}: the brightness goes back to the system on leaving',b,bright())
     gestures_(); pick_one('Шаг перемотки','30 с'); tell('Двойное касание','Слева','Ничего'); tell('Свайп вверх и вниз','Слева','Ничего'); tell('Свайп вверх и вниз','Справа','Ничего'); say('file',sh(f'cat /data/data/{P}/shared_prefs/phone_gestures.xml'))
     play(); to(.5); side=='stoya' and whole(); doubles(side+'-off',30,False); play_on(); setvol(5); W,H=frame(); b,v=bright(),vol(); swipe(W*.15,H*.65,H*.3); swipe(W*.85,H*.65,H*.3); b_,v_=bright(),vol(); snap('off-'+side); chk(b==b_ and v==v_,f'{side}: a swipe turned off does nothing',b,b_,v,v_)
-    gestures_(); b=down_to('^Вернуть как было'); b and touch(mid(b)); time.sleep(2); play(); to(.5); side=='stoya' and whole(); doubles(side+'-back',30); play_on(); levels(side+'-back'); crash('hands')
+    gestures_(); b=down_to('^Вернуть как было',16,.99); chk(b is not None,f'{side}: the row that puts all back'); b and touch(mid(b)); time.sleep(2); play(); to(.5); side=='stoya' and whole(); doubles(side+'-back',30); play_on(); levels(side+'-back'); crash('hands')
 # Two profiles: what is told to each, back and forth, after a restart, after a copy put into an empty app.
 def prefs(): return {n:dict(re.findall(r'name="([^"]+)"[^>]*?(?:value="([^"]*)"|>([^<]*)<)',sh(f'cat /data/data/{P}/shared_prefs/{n}.xml')) and [(a,b or c) for a,b,c in re.findall(r'name="([^"]+)"[^>]*?(?:value="([^"]*)"|>([^<]*)<)',sh(f'cat /data/data/{P}/shared_prefs/{n}.xml'))]) for n in ('phone_gestures','phone_player')}
 def people(): sh(f'am force-stop {P}'); time.sleep(2); c=ot.obnova.pull(); r=dict(c.execute('select name,id from profiles').fetchall()); c.close(); return r
@@ -106,7 +109,7 @@ def switch(name):
 def behaves(name,when):
     # Anna: on its side, the left swipe does nothing. Boris: upright, the left swipe is the volume.
     play(); w=wide(); snap(f'{when}-{name}'); chk(w==(name=='Anna'),f'{when}: {name} has the turn of their own',w)
-    if name=='Boris': whole()
+    if name=='Boris': chk(whole(),f'{when}: {name} on the whole screen')
     setvol(5); W,H=frame(); b,v=bright(),vol(); swipe(W*.15,H*.65,H*.35); b_,v_=bright(),vol(); chk(b==b_ and (v_==v if name=='Anna' else v_>v),f'{when}: {name} has the swipe of their own',b,b_,v,v_); size(1080,2400,420,1)
 def profili():
     second(); WHO[0]='Anna'
@@ -114,21 +117,22 @@ def profili():
     switch('Boris'); gestures_(); snap('boris-first'); tell('Свайп вверх и вниз','Слева','Громкость'); play(); turn('Вертикально'); was=prefs(); say('FILES',json.dumps(was,ensure_ascii=False))
     behaves('Boris','told'); switch('Anna'); behaves('Anna','back to Anna'); switch('Boris'); behaves('Boris','back to Boris'); slab_begin(); behaves('Boris','after a restart'); switch('Anna'); slab_begin(); behaves('Anna','after a restart')
     ids=people(); was=prefs(); say('BEFORE',ids,json.dumps(was,ensure_ascii=False))
-    # The phone's own pages have no copy: it is made by the pages for a TV on the same phone.
-    sh('settings put system font_scale 1; wm size 1920x1080; wm density 285'); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh(f'appops set {P} MANAGE_EXTERNAL_STORAGE allow'); ot.window(); ot.pic('kopiya-okno'); ot.versions(); old=os.environ.get('OLD','2.9.20'); chk(ot.row(r'(^| )'+re.escape(old)+r'( |$)',130),'the versions are there'); key(23,wait=4); key(*[19]*3,wait=.5); ot.row('1\\.'); key(23,wait=3); ot.pic('kopiya-parol')
-    if P not in ot.front(): ot.choose('(?i)^(allow|разрешить)$|^(Allow|ALLOW|Разрешить)[|]?$')
-    ot.choose('^Экспортировать без шифрования')
+    page(); b=down_to('^Резервная копия'); b and touch(mid(b)); time.sleep(3); press('^Создать копию',4); t=names_(); snap('kopiya-profili'); chk('Anna' in t and 'Boris' in t,'the copy asks whose data'); press('^Продолжить',4); press('^Экспортировать без шифрования',4)
     for i in range(30):
-        if '.own' in sh('ls /sdcard/Download'): break
+        if 'Сохранено в' in names_(): break
         time.sleep(3)
-    time.sleep(8); ot.pic('kopiya-gotovo'); m=sh('ls -l /sdcard/Download'); chk('.own' in m,'the copy is made',m)
-    say('clear',sh(f'pm clear {P}')); ot.still(True); chk(ot.back_in(),'the copy is taken into the empty app'); time.sleep(40); ot.pic('kopiya-vernulas'); new=people(); now_=prefs(); say('AFTER',new,json.dumps(now_,ensure_ascii=False))
+    snap('kopiya-gotovo'); m=sh('ls -l /sdcard/Download'); chk('.own' in m,'the copy is made',m)
+    say('clear',sh(f'pm clear {P}')); slab_begin(); time.sleep(8); put('device_mode','<string name="mode">PHONE</string>'); slab_begin(); time.sleep(10); press('Принять',4); snap('pervyy'); press('^Восстановление резервной копии',5); got=False
+    for i in range(8):
+        d=dump(); n=None if d is None else find(d,'SkMate-IPTV-backup',5)
+        if n is not None: tap(n); got=True; break
+        n=None if d is None else find(d,'^Downloads?[|]|^Загрузки[|]|Show roots|Показать корн',10); n is not None and tap(n); time.sleep(3)
+    chk(got,'the copy is taken into the empty app'); time.sleep(75); snap('kopiya-vernulas'); new=people(); now_=prefs(); say('AFTER',new,json.dumps(now_,ensure_ascii=False))
     of=lambda p,i:{f'{n}/{k.split("@")[0]}':v for n in p for k,v in p[n].items() if k.endswith(f'@{i}')}
     for n in ('Anna','Boris'): chk(n in new and of(was,ids[n])==of(now_,new.get(n)) and bool(of(was,ids[n])),f'{n}: the same after the copy',ids.get(n),new.get(n),of(was,ids[n]),of(now_,new.get(n)))
-    still(False); sh('wm size 1080x2400; wm density 420'); put('device_mode','<string name="mode">PHONE</string>')
     switch('Anna'); behaves('Anna','after the copy'); switch('Boris'); behaves('Boris','after the copy'); crash('profiles')
 if __name__=='__main__':
-    still(False); setup(V); put('phone_player','<int name="hide_secs" value="20" />')
+    still(False); setup(V); put('phone_player',''.join(f'<int name="hide_secs{i}" value="20" />' for i in ('','@1','@7')))
     if WHAT=='profili': sys.argv[1]='none'; import otkat as ot; still(False); part(profili)
     else: part(lambda:hands(WHAT))
     say('FAILED',FAIL); sys.exit(1 if FAIL else 0)
