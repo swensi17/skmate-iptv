@@ -43,18 +43,22 @@ def looks_():
         for t in os.environ.get('THEMES','DARK').split(','):
             telegid.theme(t)
             for i,w in enumerate(LOOKS[:3]):
-                n=f'{lg}-{t}-{w}'; seed(w); begin(); time.sleep(15); key(20,wait=1); time.sleep(4); pic(n); head(n,names,names)
+                n=f'{lg}-{t}-{w}'; seed(w); begin(); time.sleep(15); key(20,wait=1); time.sleep(4); chk(look_at(names) is None,f'{n}: the cursor is on the channels',focused()[:60]); pic(n); head(n,names,names)
                 if os.environ.get('LONG') and lg=='ru': long_(); key(20,wait=3); pic(n+'-long'); head(n+'-long',names,names)
                 if i==2:
                     key(21 if lg=='ar' else 22,wait=3); pic(n+'-programme'); head(n+'-programme',names,names); key(22 if lg=='ar' else 21,wait=2)
                 up(names); pic(n+'-cursor')
+LAST=['']
 def up(names=LOOKS):
+    # The last channel passed on the way is the one the cursor comes back to.
     for i in range(9):
-        w=look_at(names)
+        f=focused(); w=look_at(names)
         if w: return i
+        if re.match(r'\d',f): LAST[0]=f
         key(19,wait=.7)
     say('FAIL the switch is not reached',focused()[:120]); FAIL.append('not reached'); return -1
 def walk():
+    begin(); time.sleep(15); key(20,wait=2); say('the first key',focused()[:60]); chk(look_at() is None,'the first key does not lead to the switch')
     for w in LOOKS[:3]:
         others=[x for x in LOOKS if x!=w]
         seed(w); begin(); time.sleep(15); key(20,wait=1.2); row=focused()[:60]; key(19,wait=1); key(19,wait=1); tools=focused()[:60]; chk(look_at() is None and tools!=row,f'{w}: up from the first row is the line of tools',row,'>',tools)
@@ -81,7 +85,7 @@ def walk():
             if look_at()!=x: chk(False,f'{w} > {x}: reached'); continue
             key(23,wait=3); f=focused()
             if x=='Сетка': pic(f'pult-{w}-{x}'); continue
-            chk(look_at() is None and a[:12] in f,f'{w} > {x}: the cursor is on the channel it was on',a,'>',f[:60]); key(20,wait=1); chk(focused()!=f and look_at() is None,f'{w} > {x}: down goes on',focused()[:60])
+            chk(look_at() is None and re.split(' Передача',LAST[0])[0]==re.split(' Передача',f)[0],f'{w} > {x}: the cursor is on the channel it was on',LAST[0][:40],'>',f[:60]); key(20,wait=1); chk(focused()!=f and look_at() is None,f'{w} > {x}: down goes on',focused()[:60])
     crash('pult')
 if __name__=='__main__':
     still(False); PART=os.environ.get('PART','vidy'); W,H,DPI=(int(os.environ.get(k,d)) for k,d in (('W','1920'),('H','1080'),('DPI','285'))); FONT=os.environ.get('FONT','1')
