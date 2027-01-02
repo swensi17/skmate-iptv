@@ -20,6 +20,8 @@ class SamePlaylistTest {
         same(first, "https://www.dropbox.com/scl/fi/abc/tv.m3u?rlkey=k1&st=bbb&dl=1")
         same(first, "https://WWW.Dropbox.com/scl/fi/abc/tv.m3u?rlkey=k1 ")
         same("https://dropbox.com/s/abc/tv.m3u?dl=1", "https://dropbox.com/s/abc/tv.m3u")
+        same(first, "https://dropbox.com/scl/fi/abc/tv.m3u?raw=1&st=ccc&rlkey=k1")
+        same("https://dropbox.com/a?b=1&rlkey=k", "https://dropbox.com/a?rlkey=k&b=1")
         other(first, "https://www.dropbox.com/scl/fi/abc/tv.m3u?rlkey=k2&st=aaa&dl=0")
         other(first, "https://www.dropbox.com/scl/fi/xyz/tv.m3u?rlkey=k1&st=aaa&dl=0")
     }

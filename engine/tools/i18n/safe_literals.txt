@@ -4855,7 +4855,9 @@
 2	uri	core/src/main/java/tv/own/owntv/core/repository/SamePlaylist.kt	?
 1	uri	core/src/main/java/tv/own/owntv/core/repository/SamePlaylist.kt	dl
 1	url	core/src/main/java/tv/own/owntv/core/repository/SamePlaylist.kt	dropbox.com
+1	url	core/src/main/java/tv/own/owntv/core/repository/SamePlaylist.kt	raw
 1	uri	core/src/main/java/tv/own/owntv/core/repository/SamePlaylist.kt	st
+1	url	core/src/main/java/tv/own/owntv/core/repository/SamePlaylist.kt	www.$DROPBOX
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	${season.id}:$epNo
 1	log	core/src/main/java/tv/own/owntv/core/repository/SeriesRepository.kt	${source.type} episode load failed seriesId=${series.id}

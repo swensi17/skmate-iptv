@@ -6,7 +6,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 private const val DROPBOX = "dropbox.com"
 
 /** Dropbox writes a new mark into the link each time it is copied, and how the file is to be opened. */
-private val DROPBOX_MARKS = setOf("st", "dl")
+private val DROPBOX_MARKS = setOf("st", "dl", "raw")
 
 /**
  * A playlist's address as two of them are compared: the server's name in any case, and a Dropbox link without what
@@ -18,7 +18,8 @@ internal fun playlistAddress(url: String): String {
     val end = address.indexOfAny(charArrayOf('/', '?', '#', '|'), start).takeIf { it > 0 } ?: address.length
     val server = address.substring(start, end)
     val account = server.substringBeforeLast('@', "")
-    val host = server.substringAfterLast('@').lowercase(Locale.ROOT)
+    val named = server.substringAfterLast('@').lowercase(Locale.ROOT)
+    val host = if (named == "www.$DROPBOX") DROPBOX else named
     val scheme = address.substring(0, start).lowercase(Locale.ROOT)
     val rest = address.substring(end)
     val isDropbox = host == DROPBOX || host.endsWith(".$DROPBOX")
@@ -28,7 +29,7 @@ internal fun playlistAddress(url: String): String {
 private fun withoutMarks(rest: String): String {
     val query = rest.substringAfter('?', "")
     if (query.isEmpty()) return rest.removeSuffix("?")
-    val kept = query.split('&').filterNot { it.substringBefore('=') in DROPBOX_MARKS }
+    val kept = query.split('&').filterNot { it.isEmpty() || it.substringBefore('=') in DROPBOX_MARKS }.sorted()
     return rest.substringBefore('?') + if (kept.isEmpty()) "" else kept.joinToString("&", "?")
 }
 

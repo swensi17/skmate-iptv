@@ -23,6 +23,7 @@ import tv.own.owntv.core.database.entity.CategoryEntity
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.live.ChannelRepeats
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.isChannelVisible
@@ -137,6 +138,18 @@ class PlaylistTwiceTest {
         db.sourceDao().delete(db.sourceDao().getById(1)!!)
         assertEquals(emptySet<Long>(), repeats(1, 2).ids)
         assertEquals(1, channels.countForSourceOnce(2))
+    }
+
+    @Test
+    fun `a channel watched in the second playlist stays in the history`() = runBlocking {
+        playlist(1, listOf("A"))
+        playlist(2, listOf("A"))
+        val seen = WatchHistoryEntity(profileId = profile, mediaType = MediaType.LIVE, itemId = 200, watchedAt = 5)
+        db.historyDao().record(seen)
+        val rules = SectionCustomizations(repeats = repeats(1, 2).ids)
+        val watched = channels.recentlyWatchedWithTimestampFiltered(profile, listOf(1, 2), 10).first()
+        assertEquals(listOf(200L), watched.map { it.channel.id })
+        assertTrue(isChannelVisible(watched.single().channel, rules, emptySet(), LiveKey.History))
     }
 
     @Test
