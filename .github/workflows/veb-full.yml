@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          if [ ${{ matrix.v }} = base ]; then git fetch -q --depth 1 origin 58bef1d885ad41ae0b31bb72329ac301017ad858; git checkout -q 58bef1d885ad41ae0b31bb72329ac301017ad858; fi
+          if [ ${{ matrix.v }} = base ]; then git fetch -q --depth 1 origin 5b46abed9f26614d51a9e358d143f6f9e567842f; git checkout -q 5b46abed9f26614d51a9e358d143f6f9e567842f; fi
           cd web; npm ci --no-audit --no-fund >/dev/null
           if [ ${{ matrix.v }} = new ]; then npm run check 2>&1 | tail -40 | sed 's/^/CHECK /'; test ${PIPESTATUS[0]} = 0; fi
           npm run build >/dev/null; npm run build:old > /dev/null
@@ -22,7 +22,7 @@ jobs:
   run:
     needs: build
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { c: [ "fav28 vn/dist new 1 plain hlsjs", "fav28 vb/dist base 1 plain hlsjs", "zap28 vn/dist new 1 plain hlsjs", "zap28 vb/dist base 1 plain hlsjs", "old30 vn/dist-old old79 webos6", "old30 vn/dist-old old120 tizen4" ] } }
+    strategy: { fail-fast: false, matrix: { c: [ "looks vn/dist new 4", "looks vb/dist base 4", "looks vn/dist-old old79 1", "fav28 vn/dist new 1 plain hlsjs", "fav28 vb/dist base 1 plain hlsjs", "zap28 vn/dist new 1 plain hlsjs", "zap28 vb/dist base 1 plain hlsjs", "old30 vn/dist-old old79 webos6", "old30 vn/dist-old old120 tizen4" ] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
           ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=25 -f lavfi -i sine=f=440 -t 4 -c:v libx264 -pix_fmt yuv420p -profile:v main -b:v 4M -minrate 4M -maxrate 4M -bufsize 4M -g 50 -c:a aac -f mpegts seg.ts; ffmpeg -v error -f lavfi -i testsrc2=s=200x120 -frames:v 1 logo.png
-          set -- ${{ matrix.c }}; if [ $3 = old79 ]; then curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/706915/chrome-linux.zip; unzip -q c.zip; export CHROME=$PWD/chrome-linux/chrome; fi
+          set -- ${{ matrix.c }}; if [ "$3" = old79 ]; then curl -sSLo c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/706915/chrome-linux.zip; unzip -q c.zip; export CHROME=$PWD/chrome-linux/chrome; fi
           s=$1; shift; COUNT=80 timeout 1200 node .github/t27/$s.mjs "$@"
       - uses: actions/upload-artifact@v7
         if: always()

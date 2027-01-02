@@ -1,0 +1,30 @@
+// looks.mjs <dist> <tag> <old?> : the switch of the looks: the bubble's place, and the frames while it moves and while a look opens.
+import { open, sleep } from "./cdp.mjs"; import { provider, seed } from "../t/tv.mjs"; import fs from "node:fs";
+const [dist, tag, cpu = "4"] = process.argv.slice(2); fs.mkdirSync("out", { recursive: true }); let bad = 0;
+const ok = (w, c, x = "") => { if (!c) bad++; console.log("CHECK", tag, c ? "PASS" : "FAIL", w, x); };
+const TV = await provider(600);
+for (const [theme, lang] of [["dark", "ru"], ["light", "ru"], ["dark", "ar"]]) {
+  const a = await open({ dist, seed: seed(TV.url, { theme, language: lang, motion: "on" }, `localStorage.setItem("skmate.look","full");`), args: ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"] });
+  try {
+    await sleep(7000); await a.send("Emulation.setCPUThrottlingRate", { rate: Number(cpu) });
+    const has = await a.ev(`!!document.querySelector(".look-bubble")`);
+    const at = () => a.ev(`(()=>{const b=document.querySelector(".look-bubble")?.getBoundingClientRect(),f=document.activeElement?.dataset?.focus,on=document.querySelector(".look-tool.on"),c=(f&&/^look-/.test(f)?document.activeElement:on)?.getBoundingClientRect();return{f,off:b&&c?Math.round(Math.abs(b.left-c.left)+Math.abs(b.width-c.width)):null,slab:Math.round(document.querySelector(".look-tools").getBoundingClientRect().width)}})()`);
+    await a.ev(`window.__f=[];window.__go=true;(function w(t){window.__f.push(t);requestAnimationFrame(w)})(performance.now());1`);
+    const frames = (from) => a.ev(`(()=>{const f=window.__f.filter(t=>t>=${from}),g=f.slice(1).map((t,i)=>t-f[i]).sort((x,y)=>x-y);return{n:g.length,mid:Math.round(g[g.length>>1]),p95:Math.round(g[Math.floor(g.length*.95)]),worst:Math.round(g[g.length-1]),slow:g.filter(x=>x>34).length}})()`);
+    const now = () => a.ev("performance.now()");
+    if (has) ok(`${theme} ${lang} at rest`, (await at()).off <= 1, JSON.stringify(await at()));
+    const slab = (await at()).slab;
+    await a.ev(`document.querySelector('[data-focus="look-tiles"]').focus()`); await sleep(500); let t = await now();
+    for (let r = 0; r < 4; r++) for (const l of ["list", "columns", "grid", "columns", "list", "tiles"]) { await a.ev(`document.querySelector('[data-focus="look-${l}"]').focus()`); await sleep(90); }
+    console.log("CHECK", tag, theme, lang, "moving", JSON.stringify(await frames(t))); await sleep(400);
+    if (has) { ok(`${theme} ${lang} under the cursor`, (await at()).off <= 1, JSON.stringify(await at())); await a.shot(`out/${tag}-${theme}-${lang}-focus.jpg`); }
+    for (const l of ["tiles", "columns", "grid", "list"]) {
+      t = await now(); await a.ev(`document.querySelector('[data-focus="look-${l}"]').click()`); await sleep(2500);
+      console.log("CHECK", tag, theme, lang, "open", l, JSON.stringify(await frames(t)));
+      const p = await at(); if (has) ok(`${theme} ${lang} opened ${l}`, p.off <= 1 && p.slab === slab && await a.ev(`document.querySelector(".look-tool.on").dataset.focus`) === `look-${l}`, JSON.stringify(p));
+      await a.shot(`out/${tag}-${theme}-${lang}-${l}.jpg`);
+    }
+  } catch (e) { bad++; console.log("CHECK", tag, "FAIL", theme, lang, String(e).slice(0, 300)); }
+  await a.close();
+}
+TV.close(); process.exit(bad ? 1 : 0);
