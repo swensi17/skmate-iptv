@@ -32,8 +32,8 @@ internal class VisibleRepeats(
             val rows = LinkedHashMap<Long, RepeatedChannel>()
             val gone = HashSet<Long>()
             for (pair in pairs) {
-                val isFirstHidden = rules.hidesChannel(pair.first())
-                if (isFirstHidden != rules.hidesChannel(pair.copy())) gone += if (isFirstHidden) pair.firstId else pair.id
+                val isFirstHidden = rules.hidesChannel(pair.asFirst())
+                if (isFirstHidden != rules.hidesChannel(pair.asCopy())) gone += if (isFirstHidden) pair.firstId else pair.id
                 if (isFirstHidden || rules.hidesGroup(pair.firstSourceId, pair.firstGroupKey, pair.groupName)) continue
                 rows[pair.id] = RepeatedChannel(pair.id, pair.sourceId, pair.categoryId, pair.catchup)
             }
@@ -64,9 +64,9 @@ internal class VisibleRepeats(
 
         private fun key(source: Long, rest: String?): String = "$source:$rest"
 
-        private fun RepeatedPair.copy() = channel(id, sourceId, remoteId)
+        private fun RepeatedPair.asCopy() = channel(id, sourceId, remoteId)
 
-        private fun RepeatedPair.first() = channel(firstId, firstSourceId, firstRemoteId)
+        private fun RepeatedPair.asFirst() = channel(firstId, firstSourceId, firstRemoteId)
 
         private fun RepeatedPair.channel(id: Long, source: Long, remoteId: String?) =
             ChannelEntity(id = id, sourceId = source, name = name, remoteId = remoteId, streamUrl = "")
