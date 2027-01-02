@@ -30,7 +30,8 @@ def files(pic=None,name=NAME,pause=3):
     for s in range(8):
         d=ot.seen(); n=find(d,name,5)
         if n is not None:
-            tap(n); time.sleep(pause)
+            # Android 11's window wants the finger to stay a moment.
+            b=box(n); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; sh(f'input tap {x} {y}' if s==0 else f'input touchscreen swipe {x} {y} {x} {y} {60+40*s}' if s<4 else f'input tap 110 {y}'); time.sleep(3+pause)
             if P not in ot.front() and find(ot.seen(),name,5) is not None: say('touched again'); continue
             return True
         n=find(d,'^Downloads?[|]|^Загрузки[|]|^Скачанные',10)
@@ -72,13 +73,13 @@ def tuda():
     BLIND.clear(); say('remove the older',sh(f'pm uninstall {P}')); say('install',adb('install','-g',f'a/{APK}.apk')); begin(); time.sleep(12); press('Принять',4); back_from_first('snova'); now=ot.state(); say('AGAIN',json.dumps(now,ensure_ascii=False)); same('the newer one again',was,now); ok('the version',ot.version().startswith('2.9.35'),ot.version()); crash('tuda')
 def aside():
     for i in range(3):
-        if has('Обновить сейчас'): press('^Позже',4)
+        if has('Обновить сейчас|^Обновление приложения|/ Обновление приложения'): press('^Позже',4); has('Обновление приложения') and key(4,wait=3)
         elif has('Наш чат в Telegram'): press('^Понял, спасибо',4)
         else: return
 def older(was):
     if API<30: say(subprocess.run('sudo apt-get update -qq; sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-rus >/dev/null; tesseract --list-langs',shell=True,capture_output=True,text=True).stdout.split()); eye_on()
     # The way of its last step, by the finger.
-    sh(SMALL); begin(); time.sleep(12); press('Принять',4); aside(); p=spot('^Настройки',10,3); p and touch(p); time.sleep(8); aside()
+    sh(SMALL); begin(); time.sleep(12); press('Принять',4); time.sleep(6); aside(); ot.pic('staraya-pervyy'); p=spot('^Настройки',10,3); p and touch(p); time.sleep(8); aside()
     if 'Тип устройства' not in names_(): p=spot('^Настройки',10,2); p and touch(p); time.sleep(3)
     ok('the older one: Тип устройства',go('^Тип устройства',3,tries=20)); ok('the older one: Телевизор',go('^Телевизор([|]|$)',8)); ot.pic('staraya-tv-telefon'); upright=False
     for i in range(6):
@@ -115,7 +116,21 @@ def older(was):
             n=None if r is None else find(r,p,20)
             if n is not None: tap(n); time.sleep(5); break
         else: time.sleep(4)
-    say('INFO the file was hidden before the access:',hidden,'| access given by the finger:',given); ok('the older one took the copy',done); time.sleep(90); ot.pic('staraya-itog'); now=ot.state(); say('OLDER',json.dumps(now,ensure_ascii=False)); same('in the older one',was,now)
+    say('INFO the file was hidden before the access:',hidden,'| access given by the finger:',given); ok('the older one took the copy',done); time.sleep(20); ot.pic('staraya-itog'); now=ot.state(); say('OLDER at once',json.dumps(now,ensure_ascii=False))
+    begin(); time.sleep(75); ot.pic('staraya-perezapusk'); now=ot.state(); say('OLDER after a restart',json.dumps(now,ensure_ascii=False)); say('INFO the channels come by themselves after a restart:',now['channels']>0)
+    if not now['channels']: refresh_list()
+    now=ot.state(); say('OLDER',json.dumps(now,ensure_ascii=False)); same('in the older one',was,now)
+def refresh_list():
+    # As the line says: the type of device set back (here by its file), then the playlist refreshed by the finger.
+    begin(); time.sleep(10)
+    if 'Кто смотрит' in names_(): press('^Профиль',6)
+    aside(); sh("echo '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"mode\">PHONE</string></map>' > /data/local/tmp/dm.xml"); d=f'/data/data/{P}/shared_prefs'; u=sh(f'stat -c %U:%G {d}'); sh(f'am force-stop {P}; cp /data/local/tmp/dm.xml {d}/device_mode.xml; chown {u} {d}/device_mode.xml; chmod 660 {d}/device_mode.xml; restorecon -R {d}')
+    settings_(); aside(); ot.pic('staraya-telefon'); go('^Плейлисты',5); ot.pic('staraya-pleylisty')
+    for i in range(6):
+        t=names_(); say('refresh',i,t[:400])
+        p=spot('^Обновить|^Синхронизировать|[|]Обновить',10,2)
+        if p: touch(p); time.sleep(6); ot.pic('staraya-obnovlenie'); time.sleep(90); return
+        p=spot('^Мой плейлист',10,2); p and touch(p); time.sleep(4); ot.pic(f'staraya-pleylist-{i}')
 def vid():
     sh(SMALL); favourites(); was=ot.state()
     for name,wm,font in (('360',SMALL,1.0),('360-krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('planshet','wm size 1200x1920; wm density 240',1.0),('planshet-bokom','wm size 1920x1200; wm density 240',1.0)):
