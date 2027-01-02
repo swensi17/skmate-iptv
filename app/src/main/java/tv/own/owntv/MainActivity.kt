@@ -111,7 +111,10 @@ open class MainActivity : ComponentActivity() {
         }
         if (menuPressedFiveTimes(event)) return true
         val key = event.exitAsBack()
-        if (dropRepeatThatOutrunsScreen(key) || keyDoor?.invoke(key) == true) return true
+        val isDown = key.action == android.view.KeyEvent.ACTION_DOWN
+        val waits = tv.own.owntv.features.live.KeysAhead.shared
+            .takes(key.keyCode, isDown, key.repeatCount > 0) { super.dispatchKeyEvent(key) }
+        if (waits || dropRepeatThatOutrunsScreen(key) || keyDoor?.invoke(key) == true) return true
         return super.dispatchKeyEvent(key)
     }
 

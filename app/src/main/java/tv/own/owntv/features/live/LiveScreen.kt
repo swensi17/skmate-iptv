@@ -424,6 +424,20 @@ fun LiveScreen(
         tv.own.owntv.features.settings.cyclicScrollFlow()
     }.collectAsStateWithLifecycle(false)
 
+    /** The cursor onto row [idx], asked for until the row is drawn and has it. */
+    suspend fun landOn(idx: Int, id: Long?) {
+        repeat(LAND_TRIES) {
+            withFrameNanos { }
+            val isTaken = runCatching { rowFocus(idx).requestFocus() }.getOrDefault(false)
+            if (isTaken && focusedRowId[0] == id) return
+        }
+    }
+
+    /** What the viewer pressed while the look was changing. Not in an effect: landing ends the effect it ran in. */
+    fun keysOn() {
+        scope.launch { KeysAhead.shared.landed { withFrameNanos { } } }
+    }
+
     /** ▲ or ▼ on the row at [index]. False leaves the key to the focus search, which goes up to the buttons. */
     fun stepList(e: androidx.compose.ui.input.key.KeyEvent, index: Int, up: Boolean): Boolean {
         val held = e.nativeKeyEvent.repeatCount > 0
@@ -601,8 +615,9 @@ fun LiveScreen(
         val idx = if (ch != null) channels.itemSnapshotList.indexOfFirst { it?.id == ch.id } else -1
         if (idx >= 0) {
             revealRow(idx)
-            delay(60)
-            runCatching { selFocus.requestFocus() }
+            // After a look was picked the keys already wait for the cursor.
+            if (!KeysAhead.shared.isWaiting) delay(60)
+            landOn(idx, channels.peekRow(idx)?.id)
         } else {
             delay(60)
             runCatching { firstItemFocus.requestFocus() }
@@ -613,6 +628,7 @@ fun LiveScreen(
                 vm.returnChannel()?.takeIf { it.id == ch.id }?.let { vm.revealChannel(it) }
             }
         }
+        if (vm.reveal.value == null) keysOn()
         onRestored()
     }
     // Opened from the menu: leaving the section stopped the channel, and with it went the row to land on.
@@ -645,6 +661,7 @@ fun LiveScreen(
                     if (r.once || focusedRowId[0] != r.id) runCatching { rowFocus(idx).requestFocus() }
                     withFrameNanos { }
                     found = focusedRowId[0] == r.id
+                    if (found) keysOn()
                     if (found && (r.once || attempt >= 8)) break
                 } else {
                     val last = channels.itemCount - 1
@@ -654,6 +671,7 @@ fun LiveScreen(
             delay(100)
         }
         if (!found && stepsMade[0] == stepsBefore) runCatching { firstItemFocus.requestFocus() }
+        keysOn()
         vm.revealDone()
     }
 
@@ -713,11 +731,12 @@ fun LiveScreen(
     val toolsFocused = remember { booleanArrayOf(false) }
     LaunchedEffect(lookPicked) {
         if (lookPicked == 0) return@LaunchedEffect
-        repeat(LOOK_TRIES) {
+        for (attempt in generateSequence(0) { it + 1 }.take(LOOK_TRIES)) {
             withFrameNanos { }
-            if (!toolsFocused[0]) return@LaunchedEffect
+            if (!toolsFocused[0]) break
             focusCurrentRow()
         }
+        keysOn()
     }
     // ▲ over the categories goes to the buttons over the channels, where the pane would put the cursor on a channel.
     val toTools = remember { booleanArrayOf(false) }
@@ -1326,7 +1345,11 @@ fun LiveScreen(
                                         contextId = contextChannelId, contextFocus = contextFocus,
                                         selectedId = if (targetChannelIdState.value == channel.id) channel.id else null, selectedFocus = selFocus,
                                         firstItemFocus = firstItemFocus,
-                                    ).focusRequester(rowFocus(index))
+                                    ).focusRequester(rowFocus(index)).onPreviewKeyEvent { e ->
+                                        // The tiles step by the focus search: counted here, as stepTo counts the rows.
+                                        if (e.type == KeyEventType.KeyDown) stepsMade[0]++
+                                        false
+                                    }
                                 },
                                 onFocus = { channel ->
                                     focusedRowId[0] = channel.id
@@ -2418,6 +2441,7 @@ private const val STEP_LOAD_WAIT_MS = 3_000L
 
 /** Frames a new look is given to lay out the row the cursor goes to. */
 private const val LOOK_TRIES = 90
+private const val LAND_TRIES = 40
 
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619

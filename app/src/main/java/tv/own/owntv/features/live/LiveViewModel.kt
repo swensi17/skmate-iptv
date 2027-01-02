@@ -1399,6 +1399,7 @@ class LiveViewModel(
     /** Back from the grid to the channels as they were: for this visit, the grid stays the chosen look. */
     fun leaveGrid() {
         isLookNew = true
+        KeysAhead.shared.expect()
         lookNow.left()
     }
 
@@ -1412,6 +1413,7 @@ class LiveViewModel(
 
     internal fun lookAt(look: ChannelsLook) {
         isLookNew = (look == ChannelsLook.GRID) != (liveView.value == SettingsRepository.LiveView.GUIDE)
+        if (look != ChannelsLook.GRID && !tv.own.owntv.features.touch.TouchNav.finger) KeysAhead.shared.expect()
         lookNow.picked(look)
         lookWrite = viewModelScope.launch { settings.lookAtChannels(look) }
     }
