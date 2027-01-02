@@ -124,8 +124,6 @@ class EpgViewModel(
     private val liveEpgReader: tv.own.owntv.core.live.LiveEpgReader,
     /** Which guide feeds are syncing right now: the grid waits for them instead of reloading per batch. */
     private val epgActivity: tv.own.owntv.core.sync.EpgActivityTracker,
-    /** "Recently watched" in the category list reads the same history Live TV does. */
-    private val historyDao: tv.own.owntv.core.database.dao.HistoryDao,
     private val reminderManager: tv.own.owntv.core.reminder.ReminderManager,
 ) : ViewModel(BackgroundErrors.screenScope()) {
 
@@ -1019,9 +1017,10 @@ class EpgViewModel(
         val folders = (filter as? LiveKey.Folder)?.let { namesakes(it, playlistIds, cust, hidesAdult) }.orEmpty()
         val memberIds: Set<Long>? = when (filter) {
             is tv.own.owntv.core.live.LiveKey.Custom -> customCategoryDao.itemIds(pid, MediaType.LIVE, filter.id).toSet()
-            tv.own.owntv.core.live.LiveKey.Favorites -> favoriteIds
+            tv.own.owntv.core.live.LiveKey.Favorites ->
+                channelDao.favoriteIdsShown(pid, playlistIds).toSet()
             tv.own.owntv.core.live.LiveKey.History ->
-                historyDao.getForProfileType(pid, MediaType.LIVE).mapTo(HashSet()) { it.itemId }
+                channelDao.watchedIdsShown(pid, playlistIds).toSet()
             else -> null
         }
         // Heavy work — filter hidden, apply renames + manual EPG matches, sort, category-filter — runs off

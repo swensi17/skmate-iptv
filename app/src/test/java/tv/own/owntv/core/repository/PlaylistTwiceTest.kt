@@ -16,11 +16,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import tv.own.owntv.core.backup.UserDataResolver
+import tv.own.owntv.core.backup.UserDataWriter
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.OwnTVDatabase
 import tv.own.owntv.core.database.entity.CategoryEntity
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.ContentOrderEntity
+import tv.own.owntv.core.database.entity.FavoriteEntity
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
@@ -150,6 +154,100 @@ class PlaylistTwiceTest {
         val watched = channels.recentlyWatchedWithTimestampFiltered(profile, listOf(1, 2), 10).first()
         assertEquals(listOf(200L), watched.map { it.channel.id })
         assertTrue(isChannelVisible(watched.single().channel, rules, emptySet(), LiveKey.History))
+    }
+
+    private suspend fun seen(id: Long, at: Long) = db.historyDao()
+        .record(WatchHistoryEntity(profileId = profile, mediaType = MediaType.LIVE, itemId = id, watchedAt = at))
+
+    private suspend fun liked(id: Long, at: Long) = db.favoriteDao()
+        .add(FavoriteEntity(profileId = profile, mediaType = MediaType.LIVE, itemId = id, addedAt = at))
+
+    private suspend fun watched(vararg sources: Long): List<Long> {
+        val ids = sources.toList()
+        val recent = channels.recentlyWatched(profile, ids, 10).first().map { it.id }
+        val timed = channels.recentlyWatchedWithTimestampFiltered(profile, ids, 10).first().map { it.channel.id }
+        assertEquals("the row of the home screen and the list", recent, timed)
+        assertEquals(recent.size, channels.countHistory(profile, ids).first())
+        assertEquals(recent.toSet(), channels.watchedIdsShown(profile, ids).toSet())
+        return recent
+    }
+
+    private suspend fun favourites(vararg sources: Long): List<Long> {
+        val ids = sources.toList()
+        val kept = channels.snapshotFavoritesManual(profile, ContentOrderEntity.FAV_CONTEXT, ids, 10).map { it.id }
+        assertEquals(kept.toSet(), channels.favoritesListAlpha(profile, ids).first().map { it.id }.toSet())
+        assertEquals(kept.size, channels.countFavorites(profile, ids).first())
+        assertEquals(kept.toSet(), channels.favoriteIdsShown(profile, ids).toSet())
+        return kept
+    }
+
+    @Test
+    fun `a channel watched in both playlists is in the history once, by its later entry`() = runBlocking {
+        playlist(1, listOf("A", "B", "B"))
+        playlist(2, listOf("A", "B"))
+        seen(100, at = 9)
+        seen(200, at = 5)
+        seen(201, at = 7)
+        assertEquals(listOf(100L, 201L), watched(1, 2))
+        seen(200, at = 20)
+        assertEquals(listOf(200L, 201L), watched(1, 2))
+        assertEquals("with the second one off the first has its own", listOf(100L), watched(1))
+        assertEquals("nothing is deleted", 3, db.historyDao().getAllOnce().size)
+        seen(101, at = 30)
+        seen(102, at = 31)
+        assertEquals("two within one playlist are two", listOf(102L, 101L, 200L), watched(1, 2))
+    }
+
+    @Test
+    fun `another person's history and favourites do not count`() = runBlocking {
+        playlist(1, listOf("A"))
+        playlist(2, listOf("A"))
+        val other = db.profileDao().insert(ProfileEntity(name = "q", avatarColor = 0))
+        seen(100, at = 5)
+        liked(100, at = 5)
+        db.historyDao()
+            .record(WatchHistoryEntity(profileId = other, mediaType = MediaType.LIVE, itemId = 200, watchedAt = 9))
+        db.favoriteDao()
+            .add(FavoriteEntity(profileId = other, mediaType = MediaType.LIVE, itemId = 200, addedAt = 9))
+        assertEquals(listOf(100L), watched(1, 2))
+        assertEquals(listOf(100L), favourites(1, 2))
+    }
+
+    @Test
+    fun `a favourite of both playlists is there once`() = runBlocking {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("A", "C"))
+        playlist(3, listOf("A"), group = "Sport")
+        liked(100, at = 5)
+        liked(200, at = 5)
+        liked(101, at = 1)
+        liked(300, at = 2)
+        assertEquals("added together, one stays", listOf(200L, 300L, 101L), favourites(1, 2, 3))
+        assertEquals(listOf(100L, 101L), favourites(1))
+        assertEquals("nothing is deleted", 4, db.favoriteDao().getAllOnce().size)
+    }
+
+    @Test
+    fun `taken out by hand, the channel does not come back from the other playlist`() = runBlocking {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("A"))
+        listOf(100L, 200L, 101L).forEach { seen(it, at = it); liked(it, at = it) }
+        val writer = writer()
+        writer.removeHistory(profile, MediaType.LIVE, 200)
+        writer.removeFavorite(profile, MediaType.LIVE, 200)
+        assertEquals(listOf(101L), watched(1, 2))
+        assertEquals(listOf(101L), favourites(1, 2))
+    }
+
+    private fun writer(): UserDataWriter {
+        val resolver = UserDataResolver(
+            context, channels, db.movieDao(), db.seriesDao(), db.profileDao(), db.favoriteDao(), db.historyDao(),
+            db.progressDao(), db.contentOrderDao(), db.customCategoryDao(), db.seriesSortOrderDao(),
+            db.tombstoneDao(), db,
+        )
+        return UserDataWriter(
+            db, db.favoriteDao(), db.historyDao(), db.progressDao(), db.customCategoryDao(), resolver,
+        )
     }
 
     @Test

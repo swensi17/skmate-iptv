@@ -73,17 +73,17 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="347" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="347" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="350" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="351" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="696" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="803" column="27" source="standard:wrapping" />
-        <error line="810" column="17" source="standard:wrapping" />
-        <error line="1062" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1189" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1194" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1196" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="345" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="345" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="348" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="349" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="694" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="801" column="27" source="standard:wrapping" />
+        <error line="808" column="17" source="standard:wrapping" />
+        <error line="1061" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1188" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1193" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1195" column="9" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/GuideCore.kt">
         <error line="37" column="15" source="standard:property-naming" />

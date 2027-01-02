@@ -53,6 +53,26 @@ private const val REPEATS =
         "AND (SELECT name FROM categories WHERE id = a.categoryId) IS " +
         "(SELECT name FROM categories WHERE id = b.categoryId))"
 
+/** [twin] is the channel [c] in another playlist: the same link, name and group. */
+private const val IS_TWIN =
+    "twin.sourceId != c.sourceId AND twin.name = c.name AND twin.streamUrl = c.streamUrl AND c.streamUrl != '' " +
+        "AND (SELECT name FROM categories WHERE id = twin.categoryId) IS " +
+        "(SELECT name FROM categories WHERE id = c.categoryId) "
+
+/** Of one channel watched in two of the playlists asked for, only the later entry (h, of c) is listed. */
+private const val WATCHED_ONCE =
+    "AND NOT EXISTS (SELECT 1 FROM channels twin CROSS JOIN watch_history later " +
+        "WHERE twin.sourceId IN (:sourceIds) AND $IS_TWIN" +
+        "AND later.itemId = twin.id AND later.profileId = h.profileId AND later.mediaType = 'LIVE' " +
+        "AND (later.watchedAt > h.watchedAt OR (later.watchedAt = h.watchedAt AND later.id > h.id))) "
+
+/** The same for a favourite (f, of c): the one added later is listed. */
+private const val LIKED_ONCE =
+    "AND NOT EXISTS (SELECT 1 FROM channels twin CROSS JOIN favorites later " +
+        "WHERE twin.sourceId IN (:sourceIds) AND $IS_TWIN" +
+        "AND later.itemId = twin.id AND later.profileId = f.profileId AND later.mediaType = 'LIVE' " +
+        "AND (later.addedAt > f.addedAt OR (later.addedAt = f.addedAt AND later.id > f.id))) "
+
 @Dao
 interface ChannelDao {
     /** Every repeat among these playlists; read again when the channels or the playlists change. */
@@ -394,7 +414,7 @@ interface ChannelDao {
         "SELECT c.* FROM channels c " +
             "INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE' " +
             "LEFT JOIN content_order o ON o.itemId = c.id AND o.profileId = :profileId AND o.mediaType = 'LIVE' AND o.contextKey = :contextKey " +
-            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) " +
+            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) " + LIKED_ONCE +
             "ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, f.addedAt DESC",
     )
     fun pagingFavoritesManual(profileId: Long, contextKey: String, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
@@ -422,7 +442,7 @@ interface ChannelDao {
         "SELECT c.* FROM channels c " +
             "INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE' " +
             "LEFT JOIN content_order o ON o.itemId = c.id AND o.profileId = :profileId AND o.mediaType = 'LIVE' AND o.contextKey = :contextKey " +
-            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) " +
+            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) " + LIKED_ONCE +
             "ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, f.addedAt DESC LIMIT :limit",
     )
     suspend fun snapshotFavoritesManual(profileId: Long, contextKey: String, sourceIds: List<Long>, limit: Int): List<ChannelEntity>
@@ -523,15 +543,16 @@ interface ChannelDao {
 
     @Query(
         "SELECT c.* FROM channels c INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE' " +
-            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY f.addedAt DESC",
+            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) " + LIKED_ONCE +
+            "AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY f.addedAt DESC",
     )
     fun searchFavorites(query: String, fts: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
 
     @Query(
         "SELECT c.* FROM channels c INNER JOIN (" +
-            "SELECT w.itemId, w.watchedAt FROM watch_history w INNER JOIN channels k ON k.id = w.itemId " +
-            "WHERE w.profileId = :profileId AND w.mediaType = 'LIVE' AND k.sourceId IN (:sourceIds) " +
-            "ORDER BY w.watchedAt DESC LIMIT :limit) h ON h.itemId = c.id " +
+            "SELECT h.itemId, h.watchedAt FROM watch_history h INNER JOIN channels c ON c.id = h.itemId " +
+            "WHERE h.profileId = :profileId AND h.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds) " + WATCHED_ONCE +
+            "ORDER BY h.watchedAt DESC LIMIT :limit) h ON h.itemId = c.id " +
             "WHERE (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY h.watchedAt DESC",
     )
     fun searchHistory(query: String, fts: String, profileId: Long, sourceIds: List<Long>, limit: Int): PagingSource<Int, ChannelEntity>
@@ -547,29 +568,61 @@ interface ChannelDao {
     @Query(
         "SELECT c.* FROM channels c " +
             "INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE' " +
-            "WHERE f.profileId = :profileId ORDER BY LOWER(c.name) ASC, c.id ASC",
+            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) " + LIKED_ONCE +
+            "ORDER BY LOWER(c.name) ASC, c.id ASC",
     )
-    fun favoritesListAlpha(profileId: Long): Flow<List<ChannelEntity>>
+    fun favoritesListAlpha(profileId: Long, sourceIds: List<Long>): Flow<List<ChannelEntity>>
 
     // Counts via the same join the list uses, so the badge can't show favorites whose channel id went
     // stale on a re-sync (the old "(2) but the folder is empty" bug) before the relink purges them.
     @Query(
         "SELECT COUNT(*) FROM favorites f INNER JOIN channels c ON c.id = f.itemId " +
-            "WHERE f.profileId = :profileId AND f.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds)",
+            "WHERE f.profileId = :profileId AND f.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds) " + LIKED_ONCE,
     )
     fun countFavorites(profileId: Long, sourceIds: List<Long>): Flow<Int>
+
+    /** The ids of the channels the Favorites list shows, for the guide. */
+    @Query(
+        "SELECT c.id FROM favorites f INNER JOIN channels c ON c.id = f.itemId " +
+            "WHERE f.profileId = :profileId AND f.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds) " + LIKED_ONCE,
+    )
+    suspend fun favoriteIdsShown(profileId: Long, sourceIds: List<Long>): List<Long>
+
+    /** The ids of the channels the history shows, for the guide. */
+    @Query(
+        "SELECT c.id FROM watch_history h INNER JOIN channels c ON c.id = h.itemId " +
+            "WHERE h.profileId = :profileId AND h.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds) " + WATCHED_ONCE,
+    )
+    suspend fun watchedIdsShown(profileId: Long, sourceIds: List<Long>): List<Long>
+
+    /** Favourites that are the channel [itemId] in other playlists: taking the star off takes it off them too. */
+    @Query(
+        "SELECT twin.id FROM favorites f INNER JOIN channels twin ON twin.id = f.itemId " +
+            "INNER JOIN channels c ON c.id = :itemId " +
+            "WHERE f.profileId = :profileId AND f.mediaType = 'LIVE' AND " + IS_TWIN,
+    )
+    suspend fun favoriteTwins(profileId: Long, itemId: Long): List<Long>
+
+    /** Entries of the history that are the channel [itemId] in other playlists. */
+    @Query(
+        "SELECT twin.id FROM watch_history h INNER JOIN channels twin ON twin.id = h.itemId " +
+            "INNER JOIN channels c ON c.id = :itemId " +
+            "WHERE h.profileId = :profileId AND h.mediaType = 'LIVE' AND " + IS_TWIN,
+    )
+    suspend fun watchedTwins(profileId: Long, itemId: Long): List<Long>
 
     /** History rail count, joined to channels so it can honor the active-playlist filter. */
     @Query(
         "SELECT COUNT(*) FROM watch_history h INNER JOIN channels c ON c.id = h.itemId " +
-            "WHERE h.profileId = :profileId AND h.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds)",
+            "WHERE h.profileId = :profileId AND h.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds) " + WATCHED_ONCE,
     )
     fun countHistory(profileId: Long, sourceIds: List<Long>): Flow<Int>
 
     @Query(
         "SELECT c.* FROM channels c " +
             "INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
-            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC LIMIT :limit",
+            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) " + WATCHED_ONCE +
+            "ORDER BY h.watchedAt DESC LIMIT :limit",
     )
     fun pagingHistory(profileId: Long, sourceIds: List<Long>, limit: Int): PagingSource<Int, ChannelEntity>
 
@@ -577,7 +630,8 @@ interface ChannelDao {
     @Query(
         "SELECT c.* FROM channels c " +
             "INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
-            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC LIMIT :limit",
+            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) " + WATCHED_ONCE +
+            "ORDER BY h.watchedAt DESC LIMIT :limit",
     )
     fun recentlyWatched(profileId: Long, sourceIds: List<Long>, limit: Int): Flow<List<ChannelEntity>>
 
@@ -585,7 +639,7 @@ interface ChannelDao {
     @Query(
         "SELECT c.*, h.watchedAt FROM channels c " +
             "INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
-            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) " +
+            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) " + WATCHED_ONCE +
             "ORDER BY h.watchedAt DESC LIMIT :limit",
     )
     fun recentlyWatchedWithTimestampFiltered(

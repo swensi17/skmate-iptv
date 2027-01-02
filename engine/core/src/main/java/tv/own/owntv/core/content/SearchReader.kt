@@ -345,8 +345,7 @@ class SearchReader(
                 else seriesDao.unwatchedFavorites(profileId, sources.seriesSourceIds, limit),
             )
             SearchIntent.CHANNELS -> SearchResults(
-                channels = channelDao.favoritesListAlpha(profileId).first()
-                    .filter { it.sourceId in sources.liveSourceIds }
+                channels = channelDao.favoritesListAlpha(profileId, sources.liveSourceIds).first()
                     .take(limit)
                     .map { ChannelSearchResult(it, null) },
             )

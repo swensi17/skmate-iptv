@@ -31,16 +31,22 @@ class UserDataWriter(
     private val userData: UserDataResolver,
 ) {
 
-    /** Unfavorite one item. */
+    /** Unfavorite one item. A channel two playlists have is listed once, so its copy goes with it. */
     suspend fun removeFavorite(profileId: Long, type: MediaType, itemId: Long) = db.transaction {
-        userData.recordDeletion(profileId, "fav", type, itemId)
-        favoriteDao.remove(profileId, type, itemId)
+        val copies = if (type == MediaType.LIVE) db.channelDao().favoriteTwins(profileId, itemId) else emptyList()
+        (copies + itemId).forEach {
+            userData.recordDeletion(profileId, "fav", type, it)
+            favoriteDao.remove(profileId, type, it)
+        }
     }
 
-    /** "Remove from history" for one item. */
+    /** "Remove from history" for one item, and for the same channel watched in another playlist. */
     suspend fun removeHistory(profileId: Long, type: MediaType, itemId: Long) = db.transaction {
-        userData.recordDeletion(profileId, "his", type, itemId)
-        historyDao.remove(profileId, type, itemId)
+        val copies = if (type == MediaType.LIVE) db.channelDao().watchedTwins(profileId, itemId) else emptyList()
+        (copies + itemId).forEach {
+            userData.recordDeletion(profileId, "his", type, it)
+            historyDao.remove(profileId, type, it)
+        }
     }
 
     /** Forget one item's resume position. */

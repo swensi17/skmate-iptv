@@ -194,7 +194,7 @@ class HomeFeedReader(
             val seriesIdsAsync = async { activeSourceIds(settings, sourceDao, profileId, MediaType.SERIES).toSet() }
             val allIdsAsync = async { sourceDao.sourceIdsForProfile(profileId).toSet() }
             val continuationAsync = async { planner.buildContinuationItems(profileId) }
-            val favouritesAsync = async { channelDao.favoritesListAlpha(profileId).first() }
+            val favouritesAsync = async { channelDao.favoritesListAlpha(profileId, liveIdsAsync.await().toList()).first() }
 
             val config = configAsync.await()
             val metadataConfig = metadataAsync.await()
@@ -237,7 +237,6 @@ class HomeFeedReader(
             val liveWithTs = recentLiveAsync.await().filterNot { isChannelHidden(it.channel, hidden) }
             val live = liveWithTs.map { it.channel }
             val favLive = favouritesAsync.await()
-                .filter { c -> c.sourceId in liveIds }
                 .filterNot { isChannelHidden(it, hidden) }
             // Favourites in the user's own Favorites order, so Home and the Favorites folder agree.
             val favMoviesAsync = async {
