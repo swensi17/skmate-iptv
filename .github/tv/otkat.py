@@ -146,10 +146,24 @@ def choose(pat):
         f=cursor()
         if re.search(pat,f) and len(f)<60: say('by the remote',pat,k); key(23,wait=3); return True
     n=find(seen(),pat,10); say('by the finger',pat,n is not None); n is not None and tap(n); time.sleep(3); return n is not None
+def by_finger(r,t):
+    # After a reinstall the copy is not the app's own file: what the folder shows, and the access given on the system's page.
+    f=front()
+    if P not in f and 'ettings' in f:
+        pic('dostup'); n=next((x for x in r.iter('node') if 'Switch' in x.get('class','')),None); n=find(r,'^Allow access|^Permissions|^Files and media|^Allow',5) if n is None else n; n is not None and tap(n); time.sleep(2); a=sh(f'appops get {P} MANAGE_EXTERNAL_STORAGE'); say('access now',a); pic('dostup-posle')
+        if 'allow' in a:
+            for _ in range(4):
+                if P in front(): break
+                key(4,wait=3)
+        return True
+    if 'Выдать доступ' in t and 'свободно' not in t and find(r,'SkMate-IPTV-backup',10) is None:
+        ok('the empty folder says why','прячет копию' in t or 'Включите' in t,t[:300]); pic('pusto'); n=find(r,'^Выдать',10); n is not None and tap(n); time.sleep(4); return True
+    return False
 def back_in():
-    os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE; appops set {P} MANAGE_EXTERNAL_STORAGE allow'); begin(); done=False
+    os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); os.environ.get('NOGRANT') or sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE; appops set {P} MANAGE_EXTERNAL_STORAGE allow'); begin(); done=False
     for s in range(50):
         r=dump(); t='' if r is None else texts(r); say('wizard',s,t[:260]); s%4==0 and pic(f'vozvrat-{s}')
+        if os.environ.get('NOGRANT') and r is not None and by_finger(r,t): continue
         if re.search('Ваши каналы|Все каналы',t) and 'Продолжить|' not in t: done=True; break
         if 'Что восстановить' in t:
             # Everything is ticked at first, and the button lies under the edge: the window is scrolled to it.
@@ -167,7 +181,7 @@ def back_in():
 def save_(old):
     begin(); window(); versions()
     if not row(r'(^| )'+re.escape(old)+r'( |$)',130): pic('otkat-net'); return False
-    key(23,wait=4); pic('otkat-shagi'); key(*[19]*3,wait=.5); row('1\\.'); key(23,wait=3); pic('otkat-parol')
+    key(23,wait=4); pic('otkat-shagi'); key(*[20]*6,wait=.6); pic('otkat-shagi-niz'); say('STEPS',words()[:1500]); key(*[19]*12,wait=.4); row('1\\.'); key(23,wait=3); pic('otkat-parol')
     if P not in front(): choose('(?i)^(allow|разрешить)$|^(Allow|ALLOW|Разрешить)[|]?$'); pic('otkat-parol-2')
     choose('^Экспортировать без шифрования'); pic('otkat-posle-parolya'); time.sleep(4)
     again=0
@@ -189,7 +203,9 @@ def otkat(v):
     if n is not None: tap(n)
     time.sleep(12); ok('the app is removed',P not in sh(f'pm list packages {P}')); files=sh('ls /sdcard/Download'); ok('both files stay','.own' in files and old in files,files)
     # By hand a viewer opens the file with a file manager; here the same file goes in by the shell.
-    apk=next((x for x in files.splitlines() if old in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); say('install old',sh('pm install /data/local/tmp/old.apk')); ok('the older one is in',version()==old,version())
+    apk=next((x for x in files.splitlines() if old in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); 
+    if os.environ.get('SELF'): say('install the same',adb('install',f'a/{v}.apk'))
+    else: say('install old',sh('pm install /data/local/tmp/old.apk')); ok('the older one is in',version()==old,version())
     done=back_in()
     time.sleep(100); pic('vozvrat-itog'); now_=state(); say('AFTER',json.dumps(now_,ensure_ascii=False)); ok('came into the app',done); ok('playlists are back',was['sources']==now_['sources']); ok('favourites are back',was['fav']==now_['fav'] and bool(was['fav'])); ok('channels are back',now_['channels']==was['channels']); ok('profiles are back',was['profiles']==now_['profiles']); begin(); pic('vozvrat-app'); say('VERSION',version(),'of',len(all_))
 still(True)

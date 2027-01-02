@@ -29,7 +29,10 @@ def files(pic=None,name=NAME,pause=3):
     time.sleep(4); pic and ot.pic(pic)
     for s in range(8):
         d=ot.seen(); n=find(d,name,5)
-        if n is not None: tap(n); time.sleep(pause); return True
+        if n is not None:
+            tap(n); time.sleep(pause)
+            if P not in ot.front() and find(ot.seen(),name,5) is not None: say('touched again'); continue
+            return True
         n=find(d,'^Downloads?[|]|^Загрузки[|]|^Скачанные',10)
         if n is None: n=find(d,'Show roots|Показать корн|Открыть боков|навигац',10)
         if n is not None: tap(n)
@@ -64,7 +67,7 @@ def tuda():
     ok('the copy and the older file are saved',saved,sh('ls -l /sdcard/Download')); ot.pic('shagi-2'); w,h=size(); sh(f'input swipe {w//2} {int(h*.8)} {w//2} {int(h*.2)} 500'); time.sleep(2); ot.pic('shagi-3'); t=names_()
     ok('the last step tells the way of that version','Настройки › Тип устройства › Телевизор › Резервные копии' in t and FILE in t)
     go('^3\\. ',5); ot.pic('udalenie'); n=find(ot.seen(),'^(OK|ОК|Удалить|Uninstall)[|]',10); ok('the system asks to remove',n is not None,ot.front()); n is not None and tap(n); time.sleep(12); ok('the newer one is gone',ot.version()=='-',ot.version())
-    apk=next((x for x in sh('ls /sdcard/Download').splitlines() if OLD in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); say('install old',apk,sh('pm install -g /data/local/tmp/old.apk')); ok('the older one is in',ot.version()==OLD,ot.version())
+    apk=next((x for x in sh('ls /sdcard/Download').splitlines() if OLD in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); say('install old',apk,sh('pm install /data/local/tmp/old.apk')); ok('the older one is in',ot.version()==OLD,ot.version())
     older(was)
     BLIND.clear(); say('remove the older',sh(f'pm uninstall {P}')); say('install',adb('install','-g',f'a/{APK}.apk')); begin(); time.sleep(12); press('Принять',4); back_from_first('snova'); now=ot.state(); say('AGAIN',json.dumps(now,ensure_ascii=False)); same('the newer one again',was,now); ok('the version',ot.version().startswith('2.9.35'),ot.version()); crash('tuda')
 def aside():
@@ -87,17 +90,32 @@ def older(was):
         ot.pic(f'staraya-stoymya-{i}')
     ok('the older one: back once shows the sections',upright); found=go('^Резервные копии',6)
     time.sleep(4); ot.pic('staraya-kopii'); ok('the older one: Резервные копии',found); go('^Восстановить из файла',6); ot.pic('staraya-fayl'); done=False
+    given=False; hidden=None
     for s in range(30):
-        r=dump(); t='' if r is None else texts(r); say('back',s,t[:260]); s<14 and ot.pic(f'staraya-shag-{s}')
+        r=dump(); t='' if r is None else texts(r); say('back',s,ot.front(),t[:260]); s<14 and ot.pic(f'staraya-shag-{s}')
         if re.search('Восстановлен[оаы]? ',t): done=True; break
-        if 'settings' in ot.front() and 'owntv' not in ot.front():
-            ot.pic('staraya-dostup'); n=None if r is None else find(r,'^Allow access|^Разрешить',5); n is not None and tap(n); time.sleep(2); key(4,wait=4); continue
+        f=ot.front()
+        if P not in f and ('ettings' in f or 'ermission' in f):
+            # The system's own page: the switch for all files, or on Android 10 and older the way to it.
+            ot.pic(f'staraya-dostup-{s}'); n=next((x for x in r.iter('node') if 'Switch' in x.get('class','')),None)
+            if n is None: n=find(r,'^Allow access|^Allow$|^Allow[|]|^Storage|^Files and media|^Permissions',5)
+            if n is not None: tap(n); time.sleep(2)
+            ot.pic(f'staraya-dostup-{s}-posle'); acc=sh(f'appops get {P} MANAGE_EXTERNAL_STORAGE')+sh(f'dumpsys package {P} | grep -m1 "READ_EXTERNAL_STORAGE: granted"'); say('access now',acc)
+            if 'allow' in acc.lower() or 'granted=true' in acc:
+                given=True
+                for _ in range(4):
+                    if P in ot.front(): break
+                    key(4,wait=3)
+            continue
+        if not given and re.search('Загрузки',t) and 'Выдать' in t and find(r,NAME,10) is None:
+            if re.search('Память.{0,12}Загрузки',t) and 'свободно' not in t: hidden=True
+            if hidden: n=find(r,'^Выдать',10); ot.pic('staraya-ne-vidno'); n is not None and tap(n); time.sleep(4); continue
         if 'Что восстановить' in t: sh('input swipe 540 1400 540 600 400'); time.sleep(1); r=dump()
         for p in (NAME,'^Выбрать файл','^Download[|]|^Загрузки[|]','Внутренняя память|^Память','^Восстановить[|]','^Понятно|^Я понимаю','^Продолжить'):
             n=None if r is None else find(r,p,20)
             if n is not None: tap(n); time.sleep(5); break
         else: time.sleep(4)
-    ok('the older one took the copy',done); time.sleep(90); ot.pic('staraya-itog'); now=ot.state(); say('OLDER',json.dumps(now,ensure_ascii=False)); same('in the older one',was,now)
+    say('INFO the file was hidden before the access:',hidden,'| access given by the finger:',given); ok('the older one took the copy',done); time.sleep(90); ot.pic('staraya-itog'); now=ot.state(); say('OLDER',json.dumps(now,ensure_ascii=False)); same('in the older one',was,now)
 def vid():
     sh(SMALL); favourites(); was=ot.state()
     for name,wm,font in (('360',SMALL,1.0),('360-krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('planshet','wm size 1200x1920; wm density 240',1.0),('planshet-bokom','wm size 1920x1200; wm density 240',1.0)):
