@@ -121,6 +121,7 @@ import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.awayFromMenu
 import tv.own.owntv.features.shell.isUpPress
 import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.features.touch.TouchNav
