@@ -1850,7 +1850,7 @@
     <string name="versions_restore">5. Berreskuratu dena</string>
     <string name="versions_restore_desc">Lehen pantailan hautatu babeskopia eta gero <xliff:g id="file">%1$s</xliff:g> Download karpetan. Baimendu fitxategietarako sarbidea eskatzen badu. Ezarpen berriagoak saltatu egiten dira.</string>
     <string name="versions_restore_phone_desc">Lehen pantailan sakatu <xliff:g id="path">%1$s</xliff:g> eta hautatu <xliff:g id="file">%2$s</xliff:g> Download karpetan.</string>
-    <string name="versions_restore_phone_back">Ondoren itzuli aurreko gailu motara.</string>
+    <string name="versions_restore_phone_back">Atalak ikusten ez badituzu, egin atzera behin. Ondoren itzuli aurreko gailu motara.</string>
     <string name="versions_no_phone_screens">Bertsio honek ez du oraindik telefonorako pantailarik. Telebistan bezala ikusten da.</string>
     <string name="versions_not_for_phone">Bertsio hau ez dabil telefono honetan.</string>
     <string name="versions_storage_failed">Ezin izan da Download karpetan idatzi.</string>

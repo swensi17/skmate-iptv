@@ -3646,7 +3646,7 @@
     <string name="versions_restore">5. Bring everything back</string>
     <string name="versions_restore_desc">On the first screen choose a backup and pick <xliff:g id="file">%1$s</xliff:g> in the Download folder. Allow access to files if asked. Settings newer than that version are skipped.</string>
     <string name="versions_restore_phone_desc">On the first screen tap <xliff:g id="path">%1$s</xliff:g> and pick <xliff:g id="file">%2$s</xliff:g> in the Download folder.</string>
-    <string name="versions_restore_phone_back">Then set the device type back.</string>
+    <string name="versions_restore_phone_back">If you see no sections, go back once. Then set the device type back.</string>
     <string name="versions_no_phone_screens">This version has no screens for a phone yet. It looks as it does on a TV.</string>
     <string name="versions_not_for_phone">This version does not run on this phone.</string>
     <string name="versions_storage_failed">Could not write to the Download folder.</string>

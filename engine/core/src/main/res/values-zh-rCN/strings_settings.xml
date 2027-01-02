@@ -1812,7 +1812,7 @@
     <string name="versions_restore">5. 恢复一切</string>
     <string name="versions_restore_desc">在第一个界面选择备份，然后选 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，请允许访问文件。旧版本没有的设置会被跳过。</string>
     <string name="versions_restore_phone_desc">在第一个界面点按 <xliff:g id="path">%1$s</xliff:g>，然后选 Download 文件夹中的 <xliff:g id="file">%2$s</xliff:g>。</string>
-    <string name="versions_restore_phone_back">之后请改回原来的设备类型。</string>
+    <string name="versions_restore_phone_back">如果看不到分区，请返回一次。之后请改回原来的设备类型。</string>
     <string name="versions_no_phone_screens">此版本还没有手机界面，显示效果与电视相同。</string>
     <string name="versions_not_for_phone">此版本无法在这部手机上运行。</string>
     <string name="versions_storage_failed">无法写入 Download 文件夹。</string>

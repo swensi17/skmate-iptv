@@ -2234,7 +2234,7 @@
     <string name="versions_restore">5. Вернуть всё на место</string>
     <string name="versions_restore_desc">На первом экране выберите резервную копию и укажите <xliff:g id="file">%1$s</xliff:g> в папке Download. Разрешите доступ к файлам, если спросит. Настройки, которых в той версии ещё нет, пропускаются.</string>
     <string name="versions_restore_phone_desc">На первом экране нажмите <xliff:g id="path">%1$s</xliff:g> и укажите <xliff:g id="file">%2$s</xliff:g> в папке Download.</string>
-    <string name="versions_restore_phone_back">Потом верните прежний тип устройства.</string>
+    <string name="versions_restore_phone_back">Если разделов не видно, нажмите Назад. Потом верните прежний тип устройства.</string>
     <string name="versions_no_phone_screens">Экранов для телефона в этой версии ещё нет. Она выглядит как на телевизоре.</string>
     <string name="versions_not_for_phone">На этом телефоне эта версия не запустится.</string>
     <string name="versions_storage_failed">Не удалось записать в папку Download.</string>

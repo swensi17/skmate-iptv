@@ -2156,7 +2156,7 @@
     <string name="versions_restore">5. Hammasini joyiga qaytarish</string>
     <string name="versions_restore_desc">Birinchi ekranda zaxira nusxani tanlang va Download papkasidagi <xliff:g id="file">%1$s</xliff:g> ni koʻrsating. Soʻrasa, fayllarga ruxsat bering. U versiyada hali yoʻq sozlamalar oʻtkazib yuboriladi.</string>
     <string name="versions_restore_phone_desc">Birinchi ekranda <xliff:g id="path">%1$s</xliff:g> ni bosing va Download papkasidagi <xliff:g id="file">%2$s</xliff:g> ni koʻrsating.</string>
-    <string name="versions_restore_phone_back">Keyin avvalgi qurilma turini qaytaring.</string>
+    <string name="versions_restore_phone_back">Boʻlimlar koʻrinmasa, bir marta orqaga qayting. Keyin avvalgi qurilma turini qaytaring.</string>
     <string name="versions_no_phone_screens">Bu versiyada telefon uchun ekranlar hali yoʻq. U televizordagidek koʻrinadi.</string>
     <string name="versions_not_for_phone">Bu versiya ushbu telefonda ishlamaydi.</string>
     <string name="versions_storage_failed">Download papkasiga yozib boʻlmadi.</string>

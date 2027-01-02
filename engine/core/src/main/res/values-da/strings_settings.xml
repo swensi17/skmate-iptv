@@ -1850,7 +1850,7 @@
     <string name="versions_restore">5. Få alt tilbage</string>
     <string name="versions_restore_desc">Vælg en sikkerhedskopi på den første skærm og derefter <xliff:g id="file">%1$s</xliff:g> i mappen Download. Tillad adgang til filer, hvis du bliver spurgt. Nyere indstillinger springes over.</string>
     <string name="versions_restore_phone_desc">Tryk på <xliff:g id="path">%1$s</xliff:g> på den første skærm, og vælg <xliff:g id="file">%2$s</xliff:g> i mappen Download.</string>
-    <string name="versions_restore_phone_back">Vælg derefter den tidligere enhedstype igen.</string>
+    <string name="versions_restore_phone_back">Hvis du ikke ser sektionerne, så gå ét trin tilbage. Vælg derefter den tidligere enhedstype igen.</string>
     <string name="versions_no_phone_screens">Denne version har endnu ingen skærme til telefoner. Den ser ud som på et tv.</string>
     <string name="versions_not_for_phone">Denne version kører ikke på denne telefon.</string>
     <string name="versions_storage_failed">Kunne ikke skrive til mappen Download.</string>
