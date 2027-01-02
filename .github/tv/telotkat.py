@@ -201,11 +201,11 @@ def refresh_list():
         p=spot('^Мой плейлист',10,2); p and touch(p); time.sleep(4); ot.pic(f'staraya-pleylist-{i}')
 def vid():
     sh(SMALL); favourites(); was=ot.state()
-    for name,wm,font in (('360',SMALL,1.0),('360-krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('planshet','wm size 1200x1920; wm density 240',1.0),('planshet-bokom','wm size 1920x1200; wm density 240',1.0)):
+    for name,wm,font in () if os.environ.get('OKNO') else (('360',SMALL,1.0),('360-krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('planshet','wm size 1200x1920; wm density 240',1.0),('planshet-bokom','wm size 1920x1200; wm density 240',1.0)):
         sh(wm+f'; settings put system font_scale {font}'); time.sleep(4); settings_(); ot.pic(f'{name}-nastroyki'); go('^Резервная копия'); ot.pic(f'{name}-kopiya'); ok(f'{name}: both rows of the copy',has('Создать копию') and has('Восстановить')); key(4,wait=2)
         ok(f'{name}: Другие версии',go('^Другие версии')); wait(r'2\.9\.3\d',60); ot.pic(f'{name}-versii'); go(r'^2\.9\.20([|]|$)',4,tries=30); ot.pic(f'{name}-shagi'); w,h=size(); sh(f'input swipe {w//2} {int(h*.8)} {w//2} {int(h*.2)} 500'); time.sleep(2); ot.pic(f'{name}-shagi-niz'); key(4,wait=2); ok(f'{name}: Back leads to the list',has('Другие версии')); ot.pic(f'{name}-versii-nazad')
     sh(SMALL+'; settings put system font_scale 1.0'); time.sleep(3)
-    for v in ('2.9.19','2.7.7'):
+    for v in () if os.environ.get('OKNO') else ('2.9.19','2.7.7'):
         settings_(); go('^Другие версии'); wait(r'2\.9\.3\d',60); go('^'+v.replace('.',r'\.')+'([|]|$)',4,tries=45); sh('input swipe 540 1500 540 500 500'); time.sleep(2); ot.pic(f'shagi-{v}')
     settings_(); go('^Проверить обновления',10); ot.pic('okno'); ok('the window leads to the versions',has('Другие версии')); p=spot('^Другие версии',10,3); p and touch(p); ok('and there they are',wait(r'2\.9\.3\d',60)); ot.pic('okno-versii')
     settings_(); go('^Резервная копия'); go('^Создать копию',4)
@@ -215,6 +215,10 @@ def vid():
     for w_ in ('nepravda','proba1'):
         d=ot.seen(); e=next((x for x in d.iter('node') if 'EditText' in x.get('class','')),None); e is not None and tap(e); time.sleep(1); sh(f'input text {w_}'); time.sleep(1); key(4,wait=2); go('^Разблокировать',6); ot.pic(f'vernut-{w_}')
         if w_=='nepravda': ok('a wrong password is told',has('еверный|е подош|е подход'),names_()[:200])
+    for name,wm in (('planshet','wm size 1200x1920; wm density 240'),('planshet-bokom','wm size 1920x1200; wm density 240'),('bokom','wm size 1920x1080; wm density 420')):
+        # The window turned over the tablet's own panel: its buttons have to stand above it.
+        sh(wm); time.sleep(6); ot.pic(f'chto-{name}'); n=find(dump(),'^Восстановить([|]|$)',10); say('button',name,n is not None and box(n),size(),re.findall(r'type=navigationBars[^}]*frame=(\[[^ ]*\])',sh('dumpsys window windows'))[:2]); ok(f'{name}: the window is there',has('Что восстановить'))
+    sh(SMALL); time.sleep(5)
     ok('what to take is asked',has('Что восстановить')); go('^Восстановить([|]|$)',3); ok('brought back',wait('Восстановлен',120)); ot.pic('vernuli'); now=ot.state(); same('from the settings',was,now)
     sh('echo nothing > /sdcard/Download/plohoy.own'); sh(f'pm clear {P}'); begin(); time.sleep(12); press('Принять',4); ot.pic('pervyy-360')
     for name,wm,font in (('krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('bokom','wm size 1920x1080; wm density 480',1.0),('planshet','wm size 1200x1920; wm density 240',1.0),('360',SMALL,1.0)):
