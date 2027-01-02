@@ -11,7 +11,9 @@ def send(seq): sh(''.join(f'sendevent {D} 1 {CODE[k]} 1; sendevent {D} 0 0 0; sl
 def reach(w,far=False):
     # From far down the held key first; the channel in the window stays the one picked there.
     if far: hold(UP,11); time.sleep(1)
-    key(*[19]*6,wait=.5)
+    for _ in range(9):
+        if re.match('(Плитки|Список|Колонки|Сетка)([ /]|$)',focused()): break
+        key(19,wait=.5)
     for i in range(18):
         if re.match(w,focused()): return True
         key(22 if i<9 else 21,wait=.6)
@@ -51,7 +53,7 @@ def away_and_back():
     key(20,wait=.6); key(23,wait=6)
 def keep(v):
     say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('speed-profile')
-    for a in LOOKS:
+    for a in os.environ.get('FROM','Плитки,Список,Колонки,Сетка').split(','):
         for b in LOOKS:
             if a==b: continue
             part(lambda:one_pair(v,a,b))

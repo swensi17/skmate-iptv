@@ -7,7 +7,9 @@ from plavno import flag,film
 from dec26 import focused
 NAMES=APKS.split(','); TURNS=int(os.environ.get('TURNS','3')); LOOKS=['Плитки','Список','Колонки','Сетка']
 def reach(w):
-    key(*[19]*6,wait=.5)
+    for _ in range(9):
+        if re.match('(Плитки|Список|Колонки|Сетка)([ /]|$)',focused()): break
+        key(19,wait=.5)
     for i in range(18):
         if re.match(w,focused()): return True
         key(22 if i<9 else 21,wait=.6)

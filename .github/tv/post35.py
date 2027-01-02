@@ -22,8 +22,8 @@ def four(shots):
     # One look and one theme a picture, the cursor on a channel that plays beside it.
     for s in shots:
         t,w=s.split(':'); theme(t); begin(); time.sleep(12); key(20,wait=1); say('pick',w,pick(w,f'pick-{t}-{w}')); time.sleep(6)
-        for i in range(3):
-            key(*([20]*(2 if i==0 else 1)),wait=.9)
+        for i in range(int(os.environ.get('SHOTN','3'))):
+            key(*([20]*(int(os.environ.get('STEP','1')) if i else int(os.environ.get('FIRST','2')))),wait=.9)
             if w!='Сетка': key(23,wait=14)
             time.sleep(40 if w=='Колонки' else 8); pic(f'{t}-{w}-{i}')  # the line under the cursor has to stand
 def phone():
