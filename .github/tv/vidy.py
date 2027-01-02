@@ -100,7 +100,8 @@ def timed(v,turn):
     say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('speed-profile')
     for far in [x=='far' for x in os.environ.get('PLACE','near,far').split(',')]:
         for a,b in (('Сетка','Список'),('Сетка','Плитки'),('Сетка','Колонки'),('Список','Сетка'),('Список','Плитки'),('Плитки','Колонки'),('Колонки','Список'))[0 if far or os.environ.get('ALL') else 3:4 if far else 7]:
-            if os.environ.get('TO') and (a,b)!=('Сетка',os.environ['TO']): continue part(lambda:pair(v,turn,far,a,b))
+            if os.environ.get('TO') and (a,b)!=('Сетка',os.environ['TO']): continue
+            part(lambda:pair(v,turn,far,a,b))
 def pair(v,turn,far,a,b):
     # ▼ twice after D seconds; the place they lead to after ten is the right one. The least D with that place is the wait.
     got={}
