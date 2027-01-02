@@ -2997,10 +2997,12 @@ checksum = "cec46f711611ccc34f2e73b2c8a1ae785dc993c84467a374c7f9f70cc30acfb5"
 name = "skmate-data"
 version = "0.1.11"
 dependencies = [
+ "flate2",
  "reqwest",
  "ring",
  "rustls",
  "serde",
+ "serde_json",
  "skmate-types",
  "tokio",
 ]

@@ -12,10 +12,11 @@
     await sleep(3000); at("tgw-ok")?.click(); await sleep(800);
     window.__mark("program", window.skmateDesktop.version);
     at("nav-settings").click();
-    (await until(() => at("sheet-about"), "настройки")).click(); await sleep(800);
+    const about = await until(() => at("sheet-about"), "настройки"), app = at("sheet-app"); // под открытым разделом у строк списка нет имён
+    about.click(); await sleep(800);
     window.__mark("about", document.querySelector(".set-versions")?.textContent ?? "нет");
     document.querySelector(".set-versions")?.scrollIntoView({ block: "center" }); await shown("o-programme");
-    at("sheet-app").click();
+    app.click();
     (await until(() => at("row-check_updates"), "строка обновлений")).click();
     await until(() => at("upd-versions"), "окно обновления"); await shown("okno-obnovleniya");
     window.__mark("update", document.querySelector(".set-update-text, .set-update-version")?.textContent ?? "нет");

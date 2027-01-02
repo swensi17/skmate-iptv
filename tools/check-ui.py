@@ -365,7 +365,7 @@ try:
             need(click('[data-focus="look-columns"]'), "нет колонок"); need(until("!!T.where('.home-3col .lrow')", 5), "колонки не открылись"); p = until("T.where('.lrow', 'Канал 2 ')"); move(*p); time.sleep(1); shot("vid-kolonki")
             a = moved(".vlist .vinner"); wheel(4); time.sleep(.5); say(a != moved(".vlist .vinner"), "колесо крутит каналы в колонках"); wheel(-8); time.sleep(.4)
             need(click('[data-focus="look-grid"]'), "нет сетки"); need(until("!!document.querySelector('.gd-cell')", 15), "сетка не открылась"); time.sleep(1.5); shot("vid-setka"); a = moved(".gd-view .gd-plane"); move(.6, .75); wheel(4); time.sleep(.5); say(a != moved(".gd-view .gd-plane"), "колесо крутит сетку")
-            key("Left"); time.sleep(.3); say(js("!!document.activeElement.closest('.gd')"), "стрелки остаются в сетке", on())
+            key("Right"); time.sleep(.3); say(js("!!document.activeElement.closest('.gd')"), "стрелки остаются в сетке", on())
             need(click('[data-focus="look-list"]'), "нет списка"); need(until("!!T.where('.home-rows .lrow') && !document.querySelector('.home-3col')", 5), "список не вернулся"); say(True, "из сетки обратно в список"); shot("vid-spisok")
         for name, run in (("избранное", favourites), ("категории", categories), ("поиск", find), ("телегид", guide), ("виды", looks)): step(name, run)
         stop()
