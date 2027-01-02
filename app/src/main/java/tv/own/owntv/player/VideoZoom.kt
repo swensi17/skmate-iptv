@@ -86,9 +86,12 @@ fun Modifier.videoZoom(
     val pixels = videoSize?.takeIf { shown == ZoomMode.ORIGINAL && it.first > 0 && it.second > 0 }
     // requiredSize, not size: a cut picture is larger than its window, and a plain size is held to the window's. The
     // parent's clipToBounds() does the cutting.
-    if (pixels != null) return with(density) { requiredSize(pixels.first.toDp(), pixels.second.toDp()) }
-    val box = shown.pictureBox(aspect, maxWidth.value, maxHeight.value) ?: return fillMaxSize()
-    return requiredSize(box.width.dp, box.height.dp)
+    val box = shown.pictureBox(aspect, maxWidth.value, maxHeight.value)
+    return when {
+        pixels != null -> with(density) { requiredSize(pixels.first.toDp(), pixels.second.toDp()) }
+        box != null -> requiredSize(box.width.dp, box.height.dp)
+        else -> fillMaxSize()
+    }
 }
 
 private const val WIDE_TV = 16f / 9f

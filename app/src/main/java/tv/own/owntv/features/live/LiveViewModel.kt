@@ -3365,10 +3365,10 @@ class LiveViewModel(
 
     /** The playlists the list [key] is read from: one with nothing but repeats would only be read to be left out. */
     private fun readFrom(key: LiveKey, sourceIds: List<Long>): List<Long> {
-        if (key != LiveKey.All && key != LiveKey.Catchup) return sourceIds
+        val isWhole = key == LiveKey.All || key == LiveKey.Catchup
         // Only what was read for these very playlists: with the first one gone the second repeats nothing.
-        val again = repeatsRead.value?.takeIf { it.first.sourceIds == sourceIds }?.second ?: return sourceIds
-        return sourceIds - again.playlists
+        val again = repeatsRead.value?.takeIf { isWhole && it.first.sourceIds == sourceIds }?.second
+        return if (again == null) sourceIds else sourceIds - again.playlists
     }
 
     private fun pagingSource(key: LiveKey, c: Ctx, query: String, sort: SettingsRepository.SortMode): PagingSource<Int, ChannelEntity> =
