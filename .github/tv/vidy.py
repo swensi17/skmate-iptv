@@ -90,6 +90,10 @@ def pair(v,turn,far,a,b):
         seed(a); at=spot_(far)
         if not reach(b): return
         send([(23,d),(20,.25),(20,.05)]); time.sleep(5); got[d]=focused()[:60]; d==10 and turn==0 and snap(f'{v}-{"far" if far else "near"}-{a}-{b}')
+    if turn==0 and not far:
+        # OK right after the change: the channel has to start in the window.
+        seed(a); begin(); time.sleep(14); key(20,20,wait=.6)
+        if reach(b): send([(23,.3),(23,.05)]); time.sleep(6); t=names_(); rec(v,'ok',f'{a} > {b}',json.dumps({'plays':'Выберите канал' not in t,'cursor':focused()[:60]},ensure_ascii=False)); snap(f'{v}-ok-{a}-{b}')
     ok=[d for d in got if d<10 and all(got[x]==got[10] for x in got if d<=x<10)]; rec(v,'wait',f'{a} > {b}','far' if far else 'near',json.dumps({'works after, s':min(ok) if ok else '>4','stood on':at,'led to':got},ensure_ascii=False))
 if __name__=='__main__':
     still(False); setup(NAMES[0]); snap('begin')

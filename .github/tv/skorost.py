@@ -17,7 +17,8 @@ def frames(secs,act):
         if c0[0]=='Flags': head=c0
         elif head and len(c0)==len(head) and c0[0].isdigit(): rows.append(dict(zip(head,map(int,c0))))
     ui=sorted((r['SyncQueued']-r['HandleInputStart'])/1e6 for r in rows if r['SyncQueued']>r['HandleInputStart']>0); q=lambda f:round(ui[min(len(ui)-1,int(len(ui)*f))],1) if ui else -1
-    inp=[r['OldestInputEvent'] for r in rows if 0<r['OldestInputEvent']<9e18]; last=0
+    # Newer systems do not tell when the key came: from the first frame that answers it, then.
+    inp=[r['OldestInputEvent'] for r in rows if 0<r.get('OldestInputEvent',0)<9e18] or [r['IntendedVsync'] for r in rows[:1]]; last=0
     if inp:
         t=inp[0]
         for r in sorted(rows,key=lambda r:r['FrameCompleted']):
