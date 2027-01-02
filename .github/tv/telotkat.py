@@ -27,18 +27,26 @@ def wait(pat,secs=180):
 def files(pic=None,name=NAME,pause=3):
     # The system's own window: the file is among the recent ones or in its Downloads.
     time.sleep(4); pic and ot.pic(pic)
-    for s in range(8):
-        d=ot.seen(); n=find(d,name,5)
-        if n is not None:
-            # Android 11's window wants the finger to stay a moment.
-            b=box(n); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; sh(f'input tap {x} {y}' if s==0 else f'input touchscreen swipe {x} {y} {x} {y} {60+40*s}' if s<4 else f'input tap 110 {y}'); time.sleep(3+pause)
-            if P not in ot.front() and find(ot.seen(),name,5) is not None: say('touched again'); continue
-            return True
+    def roots(d):
         n=find(d,'^Downloads?[|]|^Загрузки[|]|^Скачанные',10)
         if n is None: n=find(d,'Show roots|Показать корн|Открыть боков|навигац',10)
         if n is not None: tap(n)
-        time.sleep(3)
-    say('the file is not seen',names_()[:600]); ot.pic('net-fayla'); return False
+    for s in range(10):
+        d=ot.seen(); n=find(d,name,5)
+        if n is None: roots(d); time.sleep(3); continue
+        b=box(n); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
+        if s in (0,3): how='tap'; sh(f'input tap {x} {y}')
+        elif s in (1,4): how='hold'; sh(f'input swipe {x} {y} {x} {y} 90')
+        elif s==2: how='roots'; n=find(d,'Show roots|Показать корн',5); n is not None and tap(n); time.sleep(2); d=ot.seen(); n=find(d,'^Downloads?[|]|^Загрузки[|]',10); n is not None and tap(n); time.sleep(3); continue
+        else: how='keys'; key(61,wait=.5); key(20,wait=.5) if s%2 else key(20,20,wait=.5); say('under the keys',ot.focused()[:200]); key(66,wait=1)
+        time.sleep(2+pause)
+        if P in ot.front(): say('taken by',how,s); return True
+        say('not taken by',how,s,ot.front())
+    say('the file is not seen',names_()[:600]); ot.pic('net-fayla')
+    # The same window opened with no app of ours: does it take a touch at all?
+    sh('am force-stop com.google.android.documentsui; am force-stop com.android.documentsui; echo a > /sdcard/Download/proba.txt'); say(sh("am start -W -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*'")); time.sleep(5); f0=ot.front(); d=ot.seen(); n=find(d,name,5)
+    if n is not None: tap(n); time.sleep(5)
+    say('INFO control: the window without the app',f0,'->',ot.front(),'the file was there',n is not None); ot.pic('kontrol'); return False
 def favourites(k=4):
     c=ot.obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
     for (i,) in c.execute(f'select id from channels order by id limit {k} offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
@@ -125,7 +133,11 @@ def refresh_list():
     begin(); time.sleep(10)
     if 'Кто смотрит' in names_(): press('^Профиль',6)
     aside(); sh("echo '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"mode\">PHONE</string></map>' > /data/local/tmp/dm.xml"); d=f'/data/data/{P}/shared_prefs'; u=sh(f'stat -c %U:%G {d}'); sh(f'am force-stop {P}; cp /data/local/tmp/dm.xml {d}/device_mode.xml; chown {u} {d}/device_mode.xml; chmod 660 {d}/device_mode.xml; restorecon -R {d}')
-    settings_(); aside(); ot.pic('staraya-telefon'); go('^Плейлисты',5); ot.pic('staraya-pleylisty')
+    for i in range(4):
+        settings_() if i==0 else None; aside()
+        if has('Тип устройства|Сменить профиль'): break
+        q=spot('^Настройки',10,2); q and touch(q); time.sleep(3)
+    ot.pic('staraya-telefon'); go('^Плейлисты',5); ot.pic('staraya-pleylisty')
     for i in range(6):
         t=names_(); say('refresh',i,t[:400])
         p=spot('^Обновить|^Синхронизировать|[|]Обновить',10,2)

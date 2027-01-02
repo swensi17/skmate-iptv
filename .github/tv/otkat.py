@@ -160,7 +160,7 @@ def by_finger(r,t):
         ok('the empty folder says why','прячет копию' in t or 'Включите' in t,t[:300]); pic('pusto'); n=find(r,'^Выдать',10); n is not None and tap(n); time.sleep(4); return True
     return False
 def back_in():
-    begin(); os.system('. .github/tv/tvpref.sh >/dev/null 2>&1'); os.environ.get('NOGRANT') or sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE; appops set {P} MANAGE_EXTERNAL_STORAGE allow'); begin(); done=False
+    begin(); os.system('. .github/tv/tvpref.sh'); say('label',sh(f'am force-stop {P}; c=$(stat -c %C /data/data/{P}/files); chcon -R $c /data/data/{P}/shared_prefs; ls -lZ /data/data/{P}/shared_prefs')); os.environ.get('NOGRANT') or sh(f'pm grant {P} android.permission.READ_EXTERNAL_STORAGE; pm grant {P} android.permission.WRITE_EXTERNAL_STORAGE; appops set {P} MANAGE_EXTERNAL_STORAGE allow'); begin(); done=False
     for s in range(50):
         r=dump(); t='' if r is None else texts(r); say('wizard',s,t[:260]); s%4==0 and pic(f'vozvrat-{s}')
         if os.environ.get('NOGRANT') and r is not None and by_finger(r,t): continue
