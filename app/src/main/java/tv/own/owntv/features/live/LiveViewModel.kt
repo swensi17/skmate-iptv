@@ -110,6 +110,8 @@ import tv.own.owntv.core.live.LiveArchiveUrls
 import tv.own.owntv.core.live.CatchupContinue
 import tv.own.owntv.core.live.ChannelRepeats
 import tv.own.owntv.core.live.observeChannelRepeats
+import tv.own.owntv.core.live.allCopiesOf
+import tv.own.owntv.core.live.withRepeats
 import tv.own.owntv.ui.theme.MotionLoad
 import tv.own.owntv.ui.theme.MotionPrefs
 
@@ -788,25 +790,32 @@ class LiveViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** This profile's hide/rename/reorder customizations for Live TV, for the playlists they were read with. */
+    private val ownCustom: StateFlow<Pair<Ctx, SectionCustomizations>?> = ctx
+        .flatMapLatest { c ->
+            if (c.profileId < 0) flowOf<Pair<Ctx, SectionCustomizations>?>(null)
+            else customize.observe(c.profileId, MediaType.LIVE)
+                .combine(profileDao.observeById(c.profileId)) { cust, profile ->
+                    c to (if (profile?.isKids == true) cust.copy(hideAdult = true) else cust)
+                }
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     /** The channels a second playlist only repeats, read anew with the channels but not at every step of a refresh. */
     private val repeatsRead: StateFlow<Pair<Ctx, ChannelRepeats>?> = ctx
-        .flatMapLatest { c -> channelDao.observeChannelRepeats(c.sourceIds).map { c to it }.throttleLatest() }
+        .flatMapLatest { c ->
+            val rules = ownCustom.filterNotNull().filter { it.first == c }.map { it.second }
+            channelDao.observeChannelRepeats(c.sourceIds, rules).map { c to it }.throttleLatest()
+        }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val repeats: StateFlow<ChannelRepeats> = repeatsRead.map { it?.second ?: ChannelRepeats() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ChannelRepeats())
 
-    /** This profile's hide/rename/reorder customizations for Live TV, and the channels it sees once. */
-    private val customRead: StateFlow<SectionCustomizations?> = ctx
-        .flatMapLatest { c ->
-            if (c.profileId < 0) flowOf<SectionCustomizations?>(null)
-            else customize.observe(c.profileId, MediaType.LIVE)
-                .combine(profileDao.observeById(c.profileId)) { cust, profile ->
-                    if (profile?.isKids == true) cust.copy(hideAdult = true) else cust
-                }
-                .combine(repeatsRead.filterNotNull().filter { it.first.sourceIds == c.sourceIds }) { cust, (_, again) ->
-                    if (again.rows.isEmpty()) cust else cust.copy(repeats = again.ids)
-                }
+    /** [ownCustom] with the channels it sees once. */
+    private val customRead: StateFlow<SectionCustomizations?> = ownCustom
+        .combine(repeatsRead) { own, again ->
+            if (own == null || again?.first != own.first) null else again.second.appliedTo(own.second)
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val custom: StateFlow<SectionCustomizations> = customRead.map { it ?: SectionCustomizations() }
@@ -1183,7 +1192,8 @@ class LiveViewModel(
             val found = channelDao.byRemoteIdsOrNames(listOf(channel.sourceId), listOf(name))
             val copies = found.filter { it.name == name }
             if (hidden) copies.forEach { zapList.remove(it.id) }
-            val keys = (copies + channel).associate { CustomizeKeys.channel(it) to channel.name }
+            // The same channel of another playlist would take its place.
+            val keys = (copies + channelDao.allCopiesOf(channel)).associate { CustomizeKeys.channel(it) to channel.name }
             customize.setItemsHidden(pid, MediaType.LIVE, keys, hidden)
         }
     }
@@ -1200,7 +1210,7 @@ class LiveViewModel(
         if (hiddenNow && _previewChannel.value?.id == channel.id) stopPreview()
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
-            customize.setAdultMark(pid, CustomizeKeys.channel(channel), adult)
+            channelDao.allCopiesOf(channel).forEach { customize.setAdultMark(pid, CustomizeKeys.channel(it), adult) }
         }
     }
 
@@ -1248,7 +1258,12 @@ class LiveViewModel(
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             // Every playlist's group of the name: the next one of them would take the place of the first.
-            val all = (key as? LiveKey.Folder)?.let { f -> folderIds(f.id).map { LiveKey.Folder(it) } } ?: listOf(key)
+            val groups = categoryDao.observe(ctx.value.sourceIds, MediaType.LIVE).first()
+            val name = (key as? LiveKey.Folder)?.let { f -> groups.firstOrNull { it.id == f.id }?.name }
+            // Those that only repeat the first one are not among the joined ones.
+            val again = groups.filter { it.name == name && it.id in repeats.value.groups }.map { it.id }
+            val all = (key as? LiveKey.Folder)?.let { f -> (folderIds(f.id) + again).distinct().map { LiveKey.Folder(it) } }
+                ?: listOf(key)
             all.forEach { categoryEditor.hide(pid, MediaType.LIVE, it) }
         }
     }
@@ -2103,7 +2118,7 @@ class LiveViewModel(
         if (channel.sourceId !in current.sourceIds) return false
         if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(current.profileId, channel.categoryId, profileDao, categoryDao)) return false
         val customizations = customize.observe(current.profileId, MediaType.LIVE).first()
-        if (customizations.hidesChannel(channel)) return false
+        if (channelDao.withRepeats(customizations, current.sourceIds, listOf(channel)).hidesChannel(channel)) return false
         val category = channel.categoryId?.let { categoryDao.getById(it) }
         if (category == null || CustomizeKeys.category(category) !in customizations.hiddenCategories) return true
         // Its folder is hidden, but a custom category the user kept it in still shows it (as the lists do).

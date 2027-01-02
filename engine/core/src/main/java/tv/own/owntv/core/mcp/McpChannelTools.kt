@@ -13,6 +13,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.FavoriteEntity
 import tv.own.owntv.core.epg.OwnLogo
+import tv.own.owntv.core.live.allCopiesOf
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 
@@ -165,7 +166,10 @@ internal class McpChannelTools(
         val key = CustomizeKeys.channel(ch)
         if (item.has("name")) store.renameItem(profile, MediaType.LIVE, key, item.takeUnless { it.isNull("name") }?.optString("name")?.trim())
         if (item.has("logo")) store.setItemLogo(profile, MediaType.LIVE, key, item.takeUnless { it.isNull("logo") }?.optString("logo"))
-        if (item.has("hidden")) store.setItemHidden(profile, MediaType.LIVE, key, ch.name, item.optBoolean("hidden"))
+        if (item.has("hidden")) {
+            val copies = channelDao.allCopiesOf(ch).associate { CustomizeKeys.channel(it) to ch.name }
+            store.setItemsHidden(profile, MediaType.LIVE, copies, item.optBoolean("hidden"))
+        }
         if (item.has("favorite")) setFavorite(profile, ch.id, item.optBoolean("favorite"))
     }
 

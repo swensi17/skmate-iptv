@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -27,6 +28,21 @@ object PlaylistTwins {
     /** [among] as it changes. */
     fun observe(sourceIds: List<Long>): Flow<List<Long>> = known.map { it.among(sourceIds) }.distinctUntilChanged()
 
+    private val hiddenCopies = MutableStateFlow<List<Long>>(emptyList())
+
+    /** Copies the viewer hid while another one of the channel is listed: Favorites and History pass them by. */
+    val gone: List<Long> get() = hiddenCopies.value
+
+    /** [ids] are the copies hidden now (see [VisibleRepeats.gone]), as many as one query can take. */
+    internal fun hidden(ids: Set<Long>) {
+        hiddenCopies.value = ids.sorted().take(MAX_GONE)
+    }
+
+    /** What the counts of Favorites and History go by. */
+    data class Look(val twins: List<Long>, val gone: List<Long>)
+
+    fun observeLook(sourceIds: List<Long>): Flow<Look> = observe(sourceIds).combine(hiddenCopies, ::Look)
+
     private fun Known?.among(ids: List<Long>): List<Long> = when {
         ids.size < 2 -> emptyList()
         this == null || !asked.containsAll(ids) -> ids
@@ -41,6 +57,7 @@ object PlaylistTwins {
     /** Nothing is known yet, as before the first look. */
     fun forget() {
         known.value = null
+        hiddenCopies.value = emptyList()
     }
 
     /** Keeps the answer current for the whole run of the app: read from the last run, looked up after each refresh. */
@@ -70,6 +87,8 @@ object PlaylistTwins {
     private const val STATE = "state"
     private const val ASKED = "asked"
     private const val TWINNED = "twinned"
+
+    private const val MAX_GONE = 300
 
     /** A refresh writes the channels in many steps: they are looked at once it has been quiet this long. */
     private const val SETTLE_MS = 2_000L

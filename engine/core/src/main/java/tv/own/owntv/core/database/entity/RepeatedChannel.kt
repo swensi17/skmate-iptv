@@ -7,3 +7,20 @@ data class RepeatedChannel(
     val categoryId: Long?,
     val catchup: Boolean,
 )
+
+/** A copy of a channel and the earlier one it repeats (see `ChannelDao.observePairs`); the name is the same. */
+data class RepeatedPair(
+    val id: Long,
+    val sourceId: Long,
+    val categoryId: Long?,
+    val catchup: Boolean,
+    val name: String,
+    val remoteId: String?,
+    /** What the group is kept under in its playlist, and its name, the same in both. */
+    val groupKey: String?,
+    val groupName: String?,
+    val firstId: Long,
+    val firstSourceId: Long,
+    val firstRemoteId: String?,
+    val firstGroupKey: String?,
+)

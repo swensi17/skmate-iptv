@@ -41,6 +41,7 @@ import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.launcher.LauncherRecommendationPlanner
+import tv.own.owntv.core.live.withRepeats
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import java.security.MessageDigest
@@ -204,8 +205,10 @@ class TvHomeRepository(
         if (!force && now - channelRow.lastPublishedAt < RECENT_LIVE_REFRESH_INTERVAL_MS) return
 
         val liveSourceIds = launcherPlanner.sourcesForProfile(profileId).filter { it.syncLive }.map { it.id }
-        val recentChannels = channelDao.recentlyWatched(profileId, liveSourceIds, RECENT_LIVE_MAX_ITEMS * 2).first()
-            .filter { !isHidden(customizations, it) }
+        val watched = channelDao.recentlyWatched(profileId, liveSourceIds, RECENT_LIVE_MAX_ITEMS * 2).first()
+        val rules = channelDao.withRepeats(customizations, liveSourceIds, watched)
+        val recentChannels = watched
+            .filter { !isHidden(rules, it) }
             .filter { launcherPlanner.isCategoryVisibleToProfile(profileId, it.categoryId) }
             .filter { !launcherPlanner.isCategoryHiddenByUser(it.categoryId, customizations) }
             .distinctBy { it.id }

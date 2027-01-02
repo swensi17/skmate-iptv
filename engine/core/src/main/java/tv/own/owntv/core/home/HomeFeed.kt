@@ -30,6 +30,7 @@ import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.launcher.LauncherRecommendationPlanner
 import tv.own.owntv.core.launcher.LauncherWatchNextType
 import tv.own.owntv.core.live.GuideReader
+import tv.own.owntv.core.live.withRepeats
 import tv.own.owntv.core.model.HomeConfig
 import tv.own.owntv.core.model.HomeLiveRowMode
 import tv.own.owntv.core.model.HomeRow
@@ -234,10 +235,17 @@ class HomeFeedReader(
                 .filterNot { isContinuationHidden(it, hidden) }
             val movies = items.filter { it.kind == LauncherContinuationKind.MOVIE }
             val series = items.filter { it.kind == LauncherContinuationKind.EPISODE }
-            val liveWithTs = recentLiveAsync.await().filterNot { isChannelHidden(it.channel, hidden) }
+            val recentLive = recentLiveAsync.await()
+            // A channel marked adult in one playlist is not shown from another either.
+            val liveHidden = hidden.copy(
+                live = channelDao.withRepeats(
+                    hidden.live, liveIds.toList(), recentLive.map { it.channel } + favouritesAsync.await(),
+                ),
+            )
+            val liveWithTs = recentLive.filterNot { isChannelHidden(it.channel, liveHidden) }
             val live = liveWithTs.map { it.channel }
             val favLive = favouritesAsync.await()
-                .filterNot { isChannelHidden(it, hidden) }
+                .filterNot { isChannelHidden(it, liveHidden) }
             // Favourites in the user's own Favorites order, so Home and the Favorites folder agree.
             val favMoviesAsync = async {
                 if (HomeRow.FAVORITE_MOVIES !in config.visibleOrder || movieIds.isEmpty()) emptyList()

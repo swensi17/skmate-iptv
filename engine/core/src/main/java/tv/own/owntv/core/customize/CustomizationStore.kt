@@ -188,6 +188,8 @@ data class SectionCustomizations(
     val hideAdult: Boolean = false,
     /** Channels an earlier playlist has already ([tv.own.owntv.core.live.ChannelRepeats]). Never stored. */
     val repeats: Set<Long> = emptySet(),
+    /** Channels whose copy in another playlist the viewer marked adult, while adults are hidden. Never stored. */
+    val adultCopies: Set<Long> = emptySet(),
 ) {
     /** Left out of the lists an earlier playlist's copy stands in; never out of the viewer's own. */
     fun isRepeat(channel: ChannelEntity): Boolean = channel.id in repeats
@@ -202,7 +204,7 @@ data class SectionCustomizations(
     /** Whether this channel stays out of every list: hidden by the viewer, or adult while adults are hidden. */
     fun hidesChannel(channel: ChannelEntity): Boolean {
         val key = CustomizeKeys.channel(channel)
-        return hiddenByUser(channel) || (hideAdult && isAdultItem(key, channel.name))
+        return hiddenByUser(channel) || (hideAdult && (isAdultItem(key, channel.name) || channel.id in adultCopies))
     }
 
     /** Hidden by the viewer: by its key, or by its name in the same playlist (see [hiddenNames]). */

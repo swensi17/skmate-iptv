@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -18,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tv.own.owntv.core.backup.UserDataResolver
 import tv.own.owntv.core.backup.UserDataWriter
+import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.OwnTVDatabase
@@ -31,6 +33,7 @@ import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.live.ChannelRepeats
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.PlaylistTwins
+import tv.own.owntv.core.live.allCopiesOf
 import tv.own.owntv.core.live.isChannelVisible
 import tv.own.owntv.core.live.observeChannelRepeats
 import tv.own.owntv.core.live.withRepeats
@@ -302,6 +305,87 @@ class PlaylistTwiceTest {
         val found = async { channels.observeChannelRepeats(listOf(1, 2)).first { it.rows.isNotEmpty() } }
         PlaylistTwins.learn(listOf(1, 2), channels.twinned(listOf(1, 2)))
         assertEquals(setOf(210L), found.await().ids)
+    }
+
+    /** What a viewer with the rules [cust] sees of both playlists in the list [key]. */
+    private fun listed(cust: SectionCustomizations, key: LiveKey = LiveKey.All): List<Long> = runBlocking {
+        val ids = listOf(1L, 2L)
+        val again = channels.observeChannelRepeats(ids, flowOf(cust)).first()
+        val rules = again.appliedTo(cust)
+        val hidden = AdultCategoryClassifier.hiddenCategoryIds(
+            db.categoryDao().observe(ids, MediaType.LIVE).first(), cust.hiddenCategories, isKidsProfile = false,
+        )
+        val all = channels.allForSources(ids, 100)
+        val shown = all.filter { isChannelVisible(it, rules, hidden, key) }.map { it.id }
+        // The search finds the very same ones.
+        val found = channels.withRepeats(cust, ids, all)
+        assertEquals(shown, all.filter { isChannelVisible(it, found, hidden, key) }.map { it.id })
+        shown
+    }
+
+    private val plain = SectionCustomizations(hideAdult = false)
+
+    @Test
+    fun `with the first copy hidden the second one is listed`() {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("A", "B"))
+        assertEquals(listOf(100L, 101L), listed(plain))
+        val first = plain.copy(hiddenItems = mapOf("1:100" to "A"))
+        assertEquals(listOf(101L, 200L), listed(first))
+        val second = plain.copy(hiddenItems = mapOf("2:200" to "A"))
+        assertEquals("the second one hidden", listOf(100L, 101L), listed(second))
+        val both = plain.copy(hiddenItems = first.hiddenItems + second.hiddenItems)
+        assertEquals("both hidden", listOf(101L), listed(both))
+    }
+
+    @Test
+    fun `with the group of the first hidden the second one's is there whole`() = runBlocking {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("A", "B"))
+        val cust = plain.copy(hiddenCategories = setOf("1:News"))
+        assertEquals(listOf(200L, 201L), listed(cust))
+        val again = channels.observeChannelRepeats(listOf(1, 2), flowOf(cust)).first()
+        assertEquals("its group and playlist are read", emptySet<Long>(), again.groups + again.playlists)
+        assertEquals(emptyList<Long>(), listed(plain.copy(hiddenCategories = setOf("1:News", "2:News"))))
+    }
+
+    @Test
+    fun `an adult mark on either copy hides the channel while adults are hidden`() {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("A", "B"))
+        val marked = SectionCustomizations(adultMarks = mapOf("2:200" to "1"))
+        assertEquals(listOf(101L), listed(marked.copy(hideAdult = true)))
+        assertEquals("opened by the PIN", listOf(100L, 101L), listed(marked))
+        assertEquals("in the history too", false, 100L in listed(marked.copy(hideAdult = true), LiveKey.History))
+        val group = SectionCustomizations(hideAdult = true, adultGroups = mapOf("2:News" to "1"))
+        assertEquals(emptyList<Long>(), listed(group.copy(hiddenCategories = setOf("2:News"))))
+    }
+
+    @Test
+    fun `a hidden copy does not stand in the way in the history and favourites`() = runBlocking {
+        playlist(1, listOf("A"))
+        playlist(2, listOf("A"))
+        seen(200, at = 5)
+        seen(100, at = 9)
+        liked(200, at = 5)
+        liked(100, at = 9)
+        assertEquals(listOf(100L), watched(1, 2))
+        val cust = plain.copy(hiddenItems = mapOf("1:100" to "A"))
+        channels.observeChannelRepeats(listOf(1, 2), flowOf(cust)).first()
+        assertEquals("the hidden one is left out by the list itself", listOf(100L, 200L), watched(1, 2))
+        assertEquals(listOf(100L, 200L), favourites(1, 2))
+    }
+
+    @Test
+    fun `three playlists pass the place on`() {
+        playlist(1, listOf("A"))
+        playlist(2, listOf("A"))
+        playlist(3, listOf("A"))
+        val cust = plain.copy(hiddenItems = mapOf("1:100" to "A"))
+        val again = runBlocking { channels.observeChannelRepeats(listOf(1, 2, 3), flowOf(cust)).first() }
+        assertEquals("the second stands in, the third gives way to it", setOf(300L), again.ids)
+        val both = runBlocking { channels.allCopiesOf(channels.getById(200)!!) }
+        assertEquals(setOf(100L, 200L, 300L), both.map { it.id }.toSet())
     }
 
     private fun writer(): UserDataWriter {

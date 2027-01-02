@@ -17,6 +17,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.ChannelNumberProjection
 import tv.own.owntv.core.database.entity.ContentHashProjection
 import tv.own.owntv.core.database.entity.RepeatedChannel
+import tv.own.owntv.core.database.entity.RepeatedPair
 import tv.own.owntv.core.live.PlaylistTwins
 
 /** A channel plus its category name, for richer global-search results ("category · #number"). */
@@ -64,23 +65,48 @@ private const val IS_TWIN =
 
 /**
  * Of one channel watched in two of the playlists asked for, only the later entry (h, of c) is listed. With no
- * :twins, which is what [PlaylistTwins] says where no channel is in two of them, this costs nothing.
+ * :twins, which is what [PlaylistTwins] says where no channel is in two of them, this costs nothing. An entry of a
+ * copy the viewer hid (:gone) is not shown, so it takes the place of no other.
  */
 private const val WATCHED_ONCE =
-    "AND NOT EXISTS (SELECT 1 FROM channels twin CROSS JOIN watch_history later " +
-        "WHERE twin.sourceId IN (:twins) AND $IS_TWIN" +
+    "AND (c.id IN (:gone) OR NOT EXISTS (SELECT 1 FROM channels twin CROSS JOIN watch_history later " +
+        "WHERE twin.sourceId IN (:twins) AND twin.id NOT IN (:gone) AND $IS_TWIN" +
         "AND later.itemId = twin.id AND later.profileId = h.profileId AND later.mediaType = 'LIVE' " +
-        "AND (later.watchedAt > h.watchedAt OR (later.watchedAt = h.watchedAt AND later.id > h.id))) "
+        "AND (later.watchedAt > h.watchedAt OR (later.watchedAt = h.watchedAt AND later.id > h.id)))) "
 
 /** The same for a favourite (f, of c): the one added later is listed. */
 private const val LIKED_ONCE =
-    "AND NOT EXISTS (SELECT 1 FROM channels twin CROSS JOIN favorites later " +
-        "WHERE twin.sourceId IN (:twins) AND $IS_TWIN" +
+    "AND (c.id IN (:gone) OR NOT EXISTS (SELECT 1 FROM channels twin CROSS JOIN favorites later " +
+        "WHERE twin.sourceId IN (:twins) AND twin.id NOT IN (:gone) AND $IS_TWIN" +
         "AND later.itemId = twin.id AND later.profileId = f.profileId AND later.mediaType = 'LIVE' " +
-        "AND (later.addedAt > f.addedAt OR (later.addedAt = f.addedAt AND later.id > f.id))) "
+        "AND (later.addedAt > f.addedAt OR (later.addedAt = f.addedAt AND later.id > f.id)))) "
+
+/** Each copy b of a channel that an earlier playlist has as a, with all that tells whether either is hidden. */
+private const val PAIRS =
+    "SELECT b.id, b.sourceId, b.categoryId, b.catchup, b.name, b.remoteId, " +
+        "COALESCE(cb.remoteId, cb.name) AS groupKey, cb.name AS groupName, a.id AS firstId, " +
+        "a.sourceId AS firstSourceId, a.remoteId AS firstRemoteId, COALESCE(ca.remoteId, ca.name) AS firstGroupKey " +
+        "FROM channels b INNER JOIN sources sb ON sb.id = b.sourceId " +
+        "INNER JOIN channels a ON a.name = b.name AND a.streamUrl = b.streamUrl AND a.sourceId IN (:sourceIds) " +
+        "INNER JOIN sources sa ON sa.id = a.sourceId " +
+        "LEFT JOIN categories cb ON cb.id = b.categoryId LEFT JOIN categories ca ON ca.id = a.categoryId " +
+        "WHERE b.sourceId IN (:sourceIds) AND b.streamUrl != '' AND ca.name IS cb.name " +
+        "AND (sa.createdAt < sb.createdAt OR (sa.createdAt = sb.createdAt AND sa.id < sb.id)) "
 
 @Dao
 interface ChannelDao {
+    /** Every copy with the earlier ones it repeats: read instead of [observeRepeats] where the viewer hid something. */
+    @Query(PAIRS)
+    fun observePairs(sourceIds: List<Long>): Flow<List<RepeatedPair>>
+
+    /** The same, of the channels [ids] only: as the copy or as the one repeated. */
+    @Query("$PAIRS AND b.id IN (:ids) UNION $PAIRS AND a.id IN (:ids)")
+    suspend fun pairsAmong(sourceIds: List<Long>, ids: List<Long>): List<RepeatedPair>
+
+    /** The channel [itemId] as the other playlists have it. */
+    @Query("SELECT twin.* FROM channels c INNER JOIN channels twin ON $IS_TWIN WHERE c.id = :itemId")
+    suspend fun twinsOf(itemId: Long): List<ChannelEntity>
+
     /** Every repeat among these playlists; read again when the channels or the playlists change. */
     @Query(REPEATS)
     fun observeRepeats(sourceIds: List<Long>): Flow<List<RepeatedChannel>>
@@ -428,6 +454,7 @@ interface ChannelDao {
         contextKey: String,
         sourceIds: List<Long>,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): PagingSource<Int, ChannelEntity>
 
     /** Bounded snapshot of a folder in manual order, for the Move session's in-memory reorder. */
@@ -462,6 +489,7 @@ interface ChannelDao {
         sourceIds: List<Long>,
         limit: Int,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): List<ChannelEntity>
 
     /** The rows a set of hidden channels can stand for, by name or by provider id: the counts take them off. */
@@ -569,6 +597,7 @@ interface ChannelDao {
         profileId: Long,
         sourceIds: List<Long>,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): PagingSource<Int, ChannelEntity>
 
     @Query(
@@ -585,6 +614,7 @@ interface ChannelDao {
         sourceIds: List<Long>,
         limit: Int,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): PagingSource<Int, ChannelEntity>
 
     // --- Favorites / History (profile-scoped) ---
@@ -605,6 +635,7 @@ interface ChannelDao {
         profileId: Long,
         sourceIds: List<Long>,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): Flow<List<ChannelEntity>>
 
     // Counts via the same join the list uses, so the badge can't show favorites whose channel id went
@@ -617,6 +648,7 @@ interface ChannelDao {
         profileId: Long,
         sourceIds: List<Long>,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): Flow<Int>
 
     /** The ids of the channels the Favorites list shows, for the guide. */
@@ -628,6 +660,7 @@ interface ChannelDao {
         profileId: Long,
         sourceIds: List<Long>,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): List<Long>
 
     /** The ids of the channels the history shows, for the guide. */
@@ -639,6 +672,7 @@ interface ChannelDao {
         profileId: Long,
         sourceIds: List<Long>,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): List<Long>
 
     /** The favourites, and the same channels in the other playlists: whichever copy is listed has the star. */
@@ -700,6 +734,7 @@ interface ChannelDao {
         profileId: Long,
         sourceIds: List<Long>,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): Flow<Int>
 
     @Query(
@@ -713,6 +748,7 @@ interface ChannelDao {
         sourceIds: List<Long>,
         limit: Int,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): PagingSource<Int, ChannelEntity>
 
     /** Recently-watched row at the top of Live TV, of [sourceIds] only: chosen before the LIMIT is applied. */
@@ -727,6 +763,7 @@ interface ChannelDao {
         sourceIds: List<Long>,
         limit: Int,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): Flow<List<ChannelEntity>>
 
     /** Recently-watched live channels, filtered to [sourceIds] before the LIMIT is applied. */
@@ -741,5 +778,6 @@ interface ChannelDao {
         sourceIds: List<Long>,
         limit: Int,
         twins: List<Long> = PlaylistTwins.among(sourceIds),
+        gone: List<Long> = PlaylistTwins.gone,
     ): Flow<List<ChannelWithWatchedAt>>
 }

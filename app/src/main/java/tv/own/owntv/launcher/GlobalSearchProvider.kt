@@ -64,7 +64,7 @@ class GlobalSearchProvider : ContentProvider() {
                     )
                     val channels = koin.get<ChannelDao>()
                     val found = channels.searchListDetailedFts(fts, ids, MAX_ROWS_READ)
-                    val rules = channels.withRepeats(cust, ids, found.map { it.channel })
+                    val rules = channels.withRepeats(cust.copy(hideAdult = true), ids, found.map { it.channel })
                     val shown = found.asSequence()
                         .filter {
                             val ch = it.channel

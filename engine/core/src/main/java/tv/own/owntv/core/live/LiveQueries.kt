@@ -99,8 +99,10 @@ fun liveCountFlow(
     val ids = sourceIds.ifEmpty { listOf(-1L) }
     return when (key) {
         LiveKey.All -> if (hiddenCats.isEmpty()) channelDao.countAll(ids) else channelDao.countAllExcluding(ids, hiddenCats.toList())
-        LiveKey.Favorites -> PlaylistTwins.observe(ids).flatMapLatest { channelDao.countFavorites(profileId, ids, it) }
-        LiveKey.History -> PlaylistTwins.observe(ids).flatMapLatest { channelDao.countHistory(profileId, ids, it) }
+        LiveKey.Favorites -> PlaylistTwins.observeLook(ids)
+            .flatMapLatest { channelDao.countFavorites(profileId, ids, it.twins, it.gone) }
+        LiveKey.History -> PlaylistTwins.observeLook(ids)
+            .flatMapLatest { channelDao.countHistory(profileId, ids, it.twins, it.gone) }
         LiveKey.Catchup -> channelDao.observeCatchupCount(ids)
         is LiveKey.Custom -> customCategoryDao.countMembers(profileId, MediaType.LIVE, key.id, ids)
         is LiveKey.Folder -> folderIds(key.id).takeIf { it.size > 1 }?.let { channelDao.countByCategories(it) }

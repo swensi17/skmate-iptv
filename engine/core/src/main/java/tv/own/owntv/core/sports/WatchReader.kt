@@ -3,6 +3,7 @@ package tv.own.owntv.core.sports
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -17,6 +18,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeLite
 import tv.own.owntv.core.live.epgKeyOf
+import tv.own.owntv.core.live.observeChannelRepeats
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
@@ -181,14 +183,14 @@ class RoomWatchData(
 
     private suspend fun scope(): Scope {
         val sources = activeProfileSources(settings, sourceDao).first()
-        val cust = customize.observe(sources.profileId, MediaType.LIVE).first()
+        val own = customize.observe(sources.profileId, MediaType.LIVE).first()
         val ids = sources.liveSourceIds
+        val cust = channelDao.observeChannelRepeats(ids, flowOf(own)).first().appliedTo(own)
         val isKids = profileDao.getById(sources.profileId)?.isKids == true
         val hiddenCats = if (cust.hiddenCategories.isEmpty() && !isKids || ids.isEmpty()) emptySet()
         else AdultCategoryClassifier.hiddenCategoryIds(categoryDao.observe(ids, MediaType.LIVE).first(), cust.hiddenCategories, isKids)
-        val repeats = if (ids.size < 2) emptySet() else channelDao.repeats(ids).mapTo(HashSet()) { it.id }
         val isSeen = { ch: ChannelEntity ->
-            !cust.hidesChannel(ch) && ch.id !in repeats && (ch.categoryId == null || ch.categoryId !in hiddenCats)
+            !cust.hidesChannel(ch) && !cust.isRepeat(ch) && (ch.categoryId == null || ch.categoryId !in hiddenCats)
         }
         return Scope(ids, isSeen, cust)
     }

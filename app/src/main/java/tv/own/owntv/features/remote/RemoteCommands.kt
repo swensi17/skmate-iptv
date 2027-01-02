@@ -24,6 +24,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.live.allCopiesOf
 import tv.own.owntv.core.live.withRepeats
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.RemoteShortcutAction
@@ -147,7 +148,8 @@ class RemoteCommands(
             "channels.hide" -> {
                 val ch = channelDao.getById(a.optLong("id")) ?: return JSONObject().put(ERROR, NOT_FOUND)
                 val pid = profileId() ?: return JSONObject().put(ERROR, NOT_FOUND)
-                customize.setItemHidden(pid, MediaType.LIVE, CustomizeKeys.channel(ch), ch.name, true)
+                val copies = channelDao.allCopiesOf(ch).associate { CustomizeKeys.channel(it) to ch.name }
+                customize.setItemsHidden(pid, MediaType.LIVE, copies, true)
                 ok()
             }
             else -> JSONObject().put(ERROR, UNKNOWN)

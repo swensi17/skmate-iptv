@@ -987,8 +987,8 @@ class EpgViewModel(
         // Respect customizations: hidden channels stay out of the guide, renames show.
         val own = customize.observe(pid, MediaType.LIVE).first()
         // A second playlist with the same channels does not stand in the guide twice.
-        val repeats = channelDao.observeChannelRepeats(playlistIds).first()
-        val cust = if (repeats.rows.isEmpty()) own else own.copy(repeats = repeats.ids)
+        val repeats = channelDao.observeChannelRepeats(playlistIds, flowOf(own)).first()
+        val cust = repeats.appliedTo(own)
         val q = _query.value.trim()
         val rawChannels = if (settings.guideShowEmpty.first())
                 channelDao.channelsForGuide(playlistIds - repeats.playlists, q, MAX_CHANNELS)

@@ -308,7 +308,8 @@ class SearchReader(
      * locked. A folder hidden by hand does not empty these lists: the viewer made them, as in Favorites and History.
      */
     private suspend fun allowed(profileId: Long, sources: ActiveProfileSources, found: SearchResults): SearchResults {
-        val live = customize.observe(profileId, MediaType.LIVE).first()
+        val own = customize.observe(profileId, MediaType.LIVE).first()
+        val live = channelDao.withRepeats(own, sources.liveSourceIds, found.channels.map { it.channel })
         val movies = customize.observe(profileId, MediaType.MOVIE).first()
         val series = customize.observe(profileId, MediaType.SERIES).first()
         val isKids = profileDao.getById(profileId)?.isKids == true
