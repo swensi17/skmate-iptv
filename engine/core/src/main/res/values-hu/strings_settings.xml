@@ -1853,6 +1853,7 @@
     <string name="files_no_access_backup">Az Android elrejti az újratelepítés előtt mentett másolatot. Nyomd meg a gombot, és engedélyezd a fájlok elérését.</string>
     <string name="versions_restore_phone_desc">Az első képernyőn koppints ide: <xliff:g id="path">%1$s</xliff:g>, majd válaszd ki a Download mappában ezt: <xliff:g id="file">%2$s</xliff:g>.</string>
     <string name="versions_restore_phone_back">Ha nem látszanak a szakaszok, lépj vissza egyszer. Utána állítsd vissza a korábbi eszköztípust.</string>
+    <string name="versions_restore_phone_update">A csatornák betöltéséhez frissítsd a lejátszási listát.</string>
     <string name="versions_no_phone_screens">Ebben a verzióban még nincsenek telefonos képernyők. Úgy néz ki, mint a tévén.</string>
     <string name="versions_not_for_phone">Ez a verzió nem fut ezen a telefonon.</string>
     <string name="versions_storage_failed">Nem sikerült írni a Download mappába.</string>

@@ -2036,6 +2036,7 @@
     <string name="files_no_access_backup">Android, yeniden yüklemeden önce kaydedilen yedeği gizler. Düğmeye basın ve dosya erişimine izin verin.</string>
     <string name="versions_restore_phone_desc">İlk ekranda <xliff:g id="path">%1$s</xliff:g> seçeneğine dokunun ve Download klasöründeki <xliff:g id="file">%2$s</xliff:g> dosyasını seçin.</string>
     <string name="versions_restore_phone_back">Bölümler görünmüyorsa bir kez geri gidin. Ardından önceki cihaz türünü geri seçin.</string>
+    <string name="versions_restore_phone_update">Kanalların yüklenmesi için oynatma listesini yenileyin.</string>
     <string name="versions_no_phone_screens">Bu sürümde henüz telefon ekranları yok. Televizyondaki gibi görünür.</string>
     <string name="versions_not_for_phone">Bu sürüm bu telefonda çalışmaz.</string>
     <string name="versions_storage_failed">Download klasörüne yazılamadı.</string>

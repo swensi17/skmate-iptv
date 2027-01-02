@@ -1853,6 +1853,7 @@
     <string name="files_no_access_backup">വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യുന്നതിന് മുമ്പുള്ള ബാക്കപ്പ് Android മറയ്ക്കുന്നു. ബട്ടൺ അമർത്തി ഫയൽ അനുമതി നൽകുക.</string>
     <string name="versions_restore_phone_desc">ആദ്യ സ്ക്രീനിൽ <xliff:g id="path">%1$s</xliff:g> അമർത്തി Download ഫോൾഡറിലെ <xliff:g id="file">%2$s</xliff:g> തിരഞ്ഞെടുക്കുക.</string>
     <string name="versions_restore_phone_back">വിഭാഗങ്ങൾ കാണുന്നില്ലെങ്കിൽ ഒരു തവണ പിന്നോട്ട് പോകുക. പിന്നെ പഴയ ഉപകരണ തരം തിരികെ വെക്കുക.</string>
+    <string name="versions_restore_phone_update">ചാനലുകൾ ലോഡ് ചെയ്യാൻ പ്ലേലിസ്റ്റ് പുതുക്കുക.</string>
     <string name="versions_no_phone_screens">ഈ പതിപ്പിൽ ഫോണിനുള്ള സ്ക്രീനുകൾ ഇതുവരെ ഇല്ല. ടിവിയിലേതുപോലെ കാണപ്പെടും.</string>
     <string name="versions_not_for_phone">ഈ പതിപ്പ് ഈ ഫോണിൽ പ്രവർത്തിക്കില്ല.</string>
     <string name="versions_storage_failed">Download ഫോൾഡറിൽ എഴുതാനായില്ല.</string>

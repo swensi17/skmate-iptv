@@ -1853,6 +1853,7 @@
     <string name="files_no_access_backup">পুনরায় ইনস্টলের আগে রাখা ব্যাকআপ Android লুকিয়ে রাখে। বোতামটি চেপে ফাইলের অনুমতি দিন।</string>
     <string name="versions_restore_phone_desc">প্রথম স্ক্রিনে <xliff:g id="path">%1$s</xliff:g> চাপুন এবং Download ফোল্ডারে <xliff:g id="file">%2$s</xliff:g> বাছুন।</string>
     <string name="versions_restore_phone_back">বিভাগগুলো না দেখা গেলে একবার পিছনে যান। তারপর আগের ডিভাইসের ধরন ফিরিয়ে দিন।</string>
+    <string name="versions_restore_phone_update">চ্যানেল লোড করতে প্লেলিস্টটি রিফ্রেশ করুন।</string>
     <string name="versions_no_phone_screens">এই সংস্করণে ফোনের স্ক্রিন এখনও নেই। এটি টিভির মতো দেখায়।</string>
     <string name="versions_not_for_phone">এই সংস্করণ এই ফোনে চলে না।</string>
     <string name="versions_storage_failed">Download ফোল্ডারে লেখা যায়নি।</string>

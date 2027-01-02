@@ -1932,6 +1932,7 @@
     <string name="files_no_access_backup">Android ukrywa kopię zapisaną przed ponowną instalacją. Naciśnij przycisk i zezwól na dostęp do plików.</string>
     <string name="versions_restore_phone_desc">Na pierwszym ekranie dotknij <xliff:g id="path">%1$s</xliff:g> i wybierz <xliff:g id="file">%2$s</xliff:g> w folderze Download.</string>
     <string name="versions_restore_phone_back">Jeśli nie widać sekcji, cofnij się raz. Potem przywróć poprzedni typ urządzenia.</string>
+    <string name="versions_restore_phone_update">Odśwież playlistę, aby wczytać kanały.</string>
     <string name="versions_no_phone_screens">Ta wersja nie ma jeszcze ekranów dla telefonu. Wygląda jak na telewizorze.</string>
     <string name="versions_not_for_phone">Ta wersja nie działa na tym telefonie.</string>
     <string name="versions_storage_failed">Nie udało się zapisać w folderze Download.</string>

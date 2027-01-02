@@ -1854,6 +1854,7 @@
     <string name="files_no_access_backup">Android verbergt een back-up van voor de herinstallatie. Druk op de knop en sta toegang tot bestanden toe.</string>
     <string name="versions_restore_phone_desc">Tik op het eerste scherm op <xliff:g id="path">%1$s</xliff:g> en kies <xliff:g id="file">%2$s</xliff:g> in de map Download.</string>
     <string name="versions_restore_phone_back">Zie je geen onderdelen, ga dan één keer terug. Zet daarna het vorige apparaattype terug.</string>
+    <string name="versions_restore_phone_update">Vernieuw de afspeellijst om de zenders te laden.</string>
     <string name="versions_no_phone_screens">Deze versie heeft nog geen schermen voor een telefoon. Hij ziet eruit als op een tv.</string>
     <string name="versions_not_for_phone">Deze versie werkt niet op deze telefoon.</string>
     <string name="versions_storage_failed">Kon niet schrijven naar de map Download.</string>

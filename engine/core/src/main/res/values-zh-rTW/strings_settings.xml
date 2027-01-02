@@ -1815,6 +1815,7 @@
     <string name="files_no_access_backup">Android 會隱藏重新安裝前儲存的備份。請按按鈕並允許存取檔案。</string>
     <string name="versions_restore_phone_desc">在第一個畫面點按 <xliff:g id="path">%1$s</xliff:g>，然後選 Download 資料夾中的 <xliff:g id="file">%2$s</xliff:g>。</string>
     <string name="versions_restore_phone_back">如果看不到分區，請返回一次。之後請改回原來的裝置類型。</string>
+    <string name="versions_restore_phone_update">請重新整理播放清單以載入頻道。</string>
     <string name="versions_no_phone_screens">此版本還沒有手機畫面，顯示效果與電視相同。</string>
     <string name="versions_not_for_phone">此版本無法在這支手機上執行。</string>
     <string name="versions_storage_failed">無法寫入 Download 資料夾。</string>

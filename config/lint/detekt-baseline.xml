@@ -311,7 +311,6 @@
     <ID>FunctionNaming:FileExplorer.kt$@Composable private fun ExplorerRow(icon: OwnTVIcon, name: String, trailing: String?, modifier: Modifier = Modifier, onClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:FileExplorer.kt$@Composable private fun FileExplorerPage( title: String, fileExtensions: Set&lt;String&gt;?, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, emptyText: String, )</ID>
     <ID>FunctionNaming:FileExplorer.kt$@Composable private fun FolderList(folder: Folder, focusFirst: Boolean, cameFrom: File?, onOpen: (File?) -&gt; Unit, onPick: (File) -&gt; Unit)</ID>
-    <ID>FunctionNaming:FileExplorer.kt$@Composable private fun NoAccess(focusFirst: Boolean)</ID>
     <ID>FunctionNaming:FileExplorer.kt$@Composable private fun PlaceList(places: List&lt;Place&gt;, focusFirst: Boolean, cameFrom: File?, onOpen: (File?) -&gt; Unit)</ID>
     <ID>FunctionNaming:FileRows.kt$@Composable internal fun StageFileRow( title: String, line: String, /** Where the file is, or will be, on disk — the whole path, because the disk is the part worth reading. */ path: String?, focus: FocusRequester, actions: List&lt;StageAction&gt;, onClick: (() -&gt; Unit)?, onFocused: () -&gt; Unit, art: @Composable () -&gt; Unit, status: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:FileRows.kt$@Composable internal fun StageListLabel(text: String, first: Boolean)</ID>
@@ -3369,7 +3368,6 @@
     <ID>MaxLineLength:FileExplorer.kt$LaunchedEffect(places, focusFirst) { if (focusFirst) { delay(FOCUS_DELAY_MS); runCatching { focus.requestFocus() } } }</ID>
     <ID>MaxLineLength:FileExplorer.kt$StageSurface</ID>
     <ID>MaxLineLength:FileExplorer.kt$Text(stringResource(R.string.files_no_access), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:FileExplorer.kt$Text(stringResource(R.string.files_no_access_line), style = stageText(16, 500), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:FileExplorer.kt$dir.absolutePath.removePrefix(volume.dir.absolutePath).split('/').filter { it.isNotEmpty() }</ID>
     <ID>MaxLineLength:FileExplorer.kt$else -&gt; FolderList(folder, focusFirst = true, cameFrom = cameFrom, onOpen = open, onPick = onPick)</ID>
     <ID>MaxLineLength:FileExplorer.kt$if (!last) Text("›", style = stageText(22, 500), color = StageColors.Dim, modifier = Modifier.padding(horizontal = 4.mpx))</ID>

@@ -1748,6 +1748,7 @@
     <string name="files_no_access_backup">Android oculta la copia guardada antes de reinstalar. Pulsa el botón y permite el acceso a los archivos.</string>
     <string name="versions_restore_phone_desc">En la primera pantalla toca <xliff:g id="path">%1$s</xliff:g> y elige <xliff:g id="file">%2$s</xliff:g> en la carpeta Download.</string>
     <string name="versions_restore_phone_back">Si no ves las secciones, vuelve atrás una vez. Después vuelve a poner el tipo de dispositivo anterior.</string>
+    <string name="versions_restore_phone_update">Actualiza la lista para cargar los canales.</string>
     <string name="versions_no_phone_screens">Esta versión aún no tiene pantallas para el teléfono. Se ve como en la tele.</string>
     <string name="versions_not_for_phone">Esta versión no funciona en este teléfono.</string>
     <string name="versions_storage_failed">No se pudo escribir en la carpeta Download.</string>

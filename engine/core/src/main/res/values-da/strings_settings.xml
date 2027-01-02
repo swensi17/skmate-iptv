@@ -1853,6 +1853,7 @@
     <string name="files_no_access_backup">Android skjuler en sikkerhedskopi fra før geninstallationen. Tryk på knappen, og tillad adgang til filer.</string>
     <string name="versions_restore_phone_desc">Tryk på <xliff:g id="path">%1$s</xliff:g> på den første skærm, og vælg <xliff:g id="file">%2$s</xliff:g> i mappen Download.</string>
     <string name="versions_restore_phone_back">Hvis du ikke ser sektionerne, så gå ét trin tilbage. Vælg derefter den tidligere enhedstype igen.</string>
+    <string name="versions_restore_phone_update">Opdater playlisten for at hente kanalerne.</string>
     <string name="versions_no_phone_screens">Denne version har endnu ingen skærme til telefoner. Den ser ud som på et tv.</string>
     <string name="versions_not_for_phone">Denne version kører ikke på denne telefon.</string>
     <string name="versions_storage_failed">Kunne ikke skrive til mappen Download.</string>

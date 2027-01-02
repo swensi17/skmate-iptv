@@ -1892,6 +1892,7 @@
     <string name="files_no_access_backup">Android nasconde il backup salvato prima della reinstallazione. Premi il pulsante e consenti l\'accesso ai file.</string>
     <string name="versions_restore_phone_desc">Nella prima schermata tocca <xliff:g id="path">%1$s</xliff:g> e scegli <xliff:g id="file">%2$s</xliff:g> nella cartella Download.</string>
     <string name="versions_restore_phone_back">Se non vedi le sezioni, torna indietro una volta. Poi reimposta il tipo di dispositivo precedente.</string>
+    <string name="versions_restore_phone_update">Aggiorna la playlist per caricare i canali.</string>
     <string name="versions_no_phone_screens">Questa versione non ha ancora schermate per il telefono. Appare come sulla TV.</string>
     <string name="versions_not_for_phone">Questa versione non funziona su questo telefono.</string>
     <string name="versions_storage_failed">Impossibile scrivere nella cartella Download.</string>

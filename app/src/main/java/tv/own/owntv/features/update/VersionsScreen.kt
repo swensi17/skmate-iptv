@@ -218,7 +218,10 @@ private fun StepsByHand(plan: GoBackPlan, release: AppRelease, page: String) {
     )
     StageSettingRow(
         OwnTVIcon.REFRESH, stringResource(R.string.versions_restore),
-        withAccess(stringResource(R.string.versions_restore_desc, fileOf(plan.backup) ?: VersionsViewModel.BACKUP_NAME), release.version),
+        withAccess(
+            stringResource(R.string.versions_restore_desc, fileOf(plan.backup) ?: VersionsViewModel.BACKUP_NAME),
+            release.version,
+        ),
         null,
         onClick = {},
     )

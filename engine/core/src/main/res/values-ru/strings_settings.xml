@@ -2237,6 +2237,7 @@
     <string name="files_no_access_backup">Android прячет копию, сохранённую до переустановки. Нажмите кнопку и разрешите доступ к файлам.</string>
     <string name="versions_restore_phone_desc">На первом экране нажмите <xliff:g id="path">%1$s</xliff:g> и укажите <xliff:g id="file">%2$s</xliff:g> в папке Download.</string>
     <string name="versions_restore_phone_back">Если разделов не видно, нажмите Назад. Потом верните прежний тип устройства.</string>
+    <string name="versions_restore_phone_update">Обновите плейлист, чтобы загрузились каналы.</string>
     <string name="versions_no_phone_screens">Экранов для телефона в этой версии ещё нет. Она выглядит как на телевизоре.</string>
     <string name="versions_not_for_phone">На этом телефоне эта версия не запустится.</string>
     <string name="versions_storage_failed">Не удалось записать в папку Download.</string>

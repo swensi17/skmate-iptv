@@ -1748,6 +1748,7 @@
     <string name="files_no_access_backup">O Android oculta a cópia guardada antes da reinstalação. Prima o botão e permita o acesso aos ficheiros.</string>
     <string name="versions_restore_phone_desc">No primeiro ecrã, toque em <xliff:g id="path">%1$s</xliff:g> e escolha <xliff:g id="file">%2$s</xliff:g> na pasta Download.</string>
     <string name="versions_restore_phone_back">Se não vir as secções, volte atrás uma vez. Depois reponha o tipo de dispositivo anterior.</string>
+    <string name="versions_restore_phone_update">Atualize a lista para carregar os canais.</string>
     <string name="versions_no_phone_screens">Esta versão ainda não tem ecrãs para telemóvel. Aparece como na TV.</string>
     <string name="versions_not_for_phone">Esta versão não funciona neste telemóvel.</string>
     <string name="versions_storage_failed">Não foi possível escrever na pasta Download.</string>

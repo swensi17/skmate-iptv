@@ -1815,6 +1815,7 @@
     <string name="files_no_access_backup">再インストール前に保存したバックアップはAndroidが隠します。ボタンを押してファイルへのアクセスを許可してください。</string>
     <string name="versions_restore_phone_desc">最初の画面で <xliff:g id="path">%1$s</xliff:g> をタップし、Downloadフォルダの <xliff:g id="file">%2$s</xliff:g> を選びます。</string>
     <string name="versions_restore_phone_back">項目の一覧が見えないときは、一度戻ってください。その後、デバイスの種類を元に戻してください。</string>
+    <string name="versions_restore_phone_update">チャンネルを読み込むには、プレイリストを更新してください。</string>
     <string name="versions_no_phone_screens">このバージョンにはスマートフォン用の画面がまだありません。テレビと同じ表示になります。</string>
     <string name="versions_not_for_phone">このバージョンはこのスマートフォンでは動きません。</string>
     <string name="versions_storage_failed">Downloadフォルダに書き込めませんでした。</string>

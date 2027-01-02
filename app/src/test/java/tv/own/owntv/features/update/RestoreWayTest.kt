@@ -34,6 +34,12 @@ class RestoreWayTest {
     }
 
     @Test
+    fun `before 2_9_34 the channels are fetched by hand`() {
+        val fetched = listOf("2.9.35", "2.9.34", "2.9.33", "2.9.20").map(::fetchesRestored)
+        assertEquals(listOf(true, true, false, false), fetched)
+    }
+
+    @Test
     fun `a phone without 32-bit support is not led to an arm file`() {
         assertFalse(runsOnPhone("2.4.2", ReleaseAbi.ARM64, takes32Bit = false))
         assertTrue(runsOnPhone("2.4.3", ReleaseAbi.ARM64, takes32Bit = false))

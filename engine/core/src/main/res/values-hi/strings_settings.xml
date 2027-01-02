@@ -1853,6 +1853,7 @@
     <string name="files_no_access_backup">दोबारा इंस्टॉल करने से पहले सहेजा गया बैकअप Android छिपा देता है। बटन दबाएँ और फ़ाइलों की अनुमति दें।</string>
     <string name="versions_restore_phone_desc">पहली स्क्रीन पर <xliff:g id="path">%1$s</xliff:g> दबाएँ और Download फ़ोल्डर में <xliff:g id="file">%2$s</xliff:g> चुनें।</string>
     <string name="versions_restore_phone_back">अगर सेक्शन न दिखें, तो एक बार वापस जाएँ। फिर डिवाइस का पिछला प्रकार वापस चुनें।</string>
+    <string name="versions_restore_phone_update">चैनल लोड करने के लिए प्लेलिस्ट रीफ़्रेश करें।</string>
     <string name="versions_no_phone_screens">इस संस्करण में फ़ोन की स्क्रीन अभी नहीं हैं। यह टीवी जैसा दिखता है।</string>
     <string name="versions_not_for_phone">यह संस्करण इस फ़ोन पर नहीं चलता।</string>
     <string name="versions_storage_failed">Download फ़ोल्डर में लिखा नहीं जा सका।</string>

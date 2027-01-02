@@ -1853,6 +1853,7 @@
     <string name="files_no_access_backup">Android verbirgt eine Sicherung von vor der Neuinstallation. Drücke die Taste und erlaube den Dateizugriff.</string>
     <string name="versions_restore_phone_desc">Tippe auf dem ersten Bildschirm auf <xliff:g id="path">%1$s</xliff:g> und wähle <xliff:g id="file">%2$s</xliff:g> im Ordner Download.</string>
     <string name="versions_restore_phone_back">Wenn keine Bereiche zu sehen sind, gehe einmal zurück. Stelle danach den früheren Gerätetyp wieder ein.</string>
+    <string name="versions_restore_phone_update">Aktualisiere die Playlist, um die Sender zu laden.</string>
     <string name="versions_no_phone_screens">Diese Version hat noch keine Ansicht für Telefone. Sie sieht aus wie auf dem Fernseher.</string>
     <string name="versions_not_for_phone">Diese Version läuft nicht auf diesem Telefon.</string>
     <string name="versions_storage_failed">In den Ordner Download konnte nicht geschrieben werden.</string>

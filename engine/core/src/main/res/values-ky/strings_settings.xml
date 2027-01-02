@@ -2159,6 +2159,7 @@
     <string name="files_no_access_backup">Android кайра орнотууга чейин сакталган көчүрмөнү жашырат. Баскычты басып, файлдарга уруксат бериңиз.</string>
     <string name="versions_restore_phone_desc">Биринчи экрандан <xliff:g id="path">%1$s</xliff:g> баскычын басып, Download папкасындагы <xliff:g id="file">%2$s</xliff:g> файлын көрсөтүңүз.</string>
     <string name="versions_restore_phone_back">Бөлүмдөр көрүнбөсө, бир жолу артка кайтыңыз. Андан кийин мурунку түзмөк түрүн кайтарыңыз.</string>
+    <string name="versions_restore_phone_update">Каналдар жүктөлүшү үчүн плейлистти жаңыртыңыз.</string>
     <string name="versions_no_phone_screens">Бул версияда телефон үчүн экрандар али жок. Ал сыналгыдагыдай көрүнөт.</string>
     <string name="versions_not_for_phone">Бул версия ушул телефондо иштебейт.</string>
     <string name="versions_storage_failed">Download папкасына жазылган жок.</string>

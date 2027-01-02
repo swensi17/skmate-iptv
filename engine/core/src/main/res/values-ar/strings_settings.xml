@@ -2009,6 +2009,7 @@
     <string name="files_no_access_backup">يخفي Android النسخة المحفوظة قبل إعادة التثبيت. اضغط الزر واسمح بالوصول إلى الملفات.</string>
     <string name="versions_restore_phone_desc">في الشاشة الأولى اضغط <xliff:g id="path">%1$s</xliff:g> ثم اختر <xliff:g id="file">%2$s</xliff:g> في مجلد Download.</string>
     <string name="versions_restore_phone_back">إذا لم تظهر الأقسام، فارجع خطوة واحدة. بعد ذلك أعد نوع الجهاز السابق.</string>
+    <string name="versions_restore_phone_update">حدّث قائمة التشغيل لتحميل القنوات.</string>
     <string name="versions_no_phone_screens">لا توجد في هذا الإصدار شاشات للهاتف بعد. يظهر كما على التلفاز.</string>
     <string name="versions_not_for_phone">هذا الإصدار لا يعمل على هذا الهاتف.</string>
     <string name="versions_storage_failed">تعذّرت الكتابة في مجلد Download.</string>

@@ -243,6 +243,7 @@ private fun Crumbs(crumbs: List<Pair<String, File?>>, onOpen: (File?) -> Unit) {
     }
 }
 
+@Suppress("FunctionNaming")
 @Composable
 private fun NoAccess(focusFirst: Boolean, backup: Boolean) {
     val context = LocalContext.current
@@ -258,7 +259,10 @@ private fun NoAccess(focusFirst: Boolean, backup: Boolean) {
         OwnTVIcon(OwnTVIcon.WARNING, StageColors.Muted, Modifier.size(32.mpx))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.files_no_access), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(if (backup) R.string.files_no_access_backup else R.string.files_no_access_line), style = stageText(16, 500), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(if (backup) R.string.files_no_access_backup else R.string.files_no_access_line),
+                style = stageText(16, 500), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
         }
         StageButton(
             stringResource(R.string.files_grant),

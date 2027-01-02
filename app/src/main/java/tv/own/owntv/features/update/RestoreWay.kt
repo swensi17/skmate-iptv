@@ -34,6 +34,9 @@ internal fun restoreWay(version: String): RestoreWay {
     }
 }
 
+/** Until 2.9.34 a restore in the settings brought the playlists back and left the channels to be fetched by hand. */
+internal fun fetchesRestored(version: String): Boolean = ReleaseList.compare(version, "2.9.34") >= 0
+
 /**
  * The button of that version's own list of files that lets it see a backup saved before the reinstall: to the
  * system the file is no longer its own. Before 2.5.3 there was none.

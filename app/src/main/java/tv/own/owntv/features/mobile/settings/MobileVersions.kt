@@ -52,6 +52,7 @@ import tv.own.owntv.features.update.SaveStep
 import tv.own.owntv.features.update.VersionsViewModel
 import tv.own.owntv.features.update.apkLine
 import tv.own.owntv.features.update.backupLine
+import tv.own.owntv.features.update.fetchesRestored
 import tv.own.owntv.features.update.fileOf
 import tv.own.owntv.features.update.rememberStoragePermission
 import tv.own.owntv.features.update.restoreWay
@@ -170,7 +171,11 @@ private fun restoreLine(plan: GoBackPlan, release: AppRelease): String {
     return when (restoreWay(release.version)) {
         // The system's own window gives the file there, with no access to ask for.
         RestoreWay.FIRST_SCREEN -> line
-        RestoreWay.TV_LOOK -> "${withAccess(line, release.version)} ${stringResource(R.string.versions_restore_phone_back)}"
+        RestoreWay.TV_LOOK -> listOfNotNull(
+            withAccess(line, release.version),
+            stringResource(R.string.versions_restore_phone_back),
+            if (fetchesRestored(release.version)) null else stringResource(R.string.versions_restore_phone_update),
+        ).joinToString(" ")
         else -> withAccess(line, release.version)
     }
 }
