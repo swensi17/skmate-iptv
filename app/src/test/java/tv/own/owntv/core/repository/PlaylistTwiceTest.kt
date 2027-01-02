@@ -64,7 +64,8 @@ class PlaylistTwiceTest {
     }
 
     private fun channel(id: Long, source: Long, name: String) = ChannelEntity(
-        id = id, sourceId = source, categoryId = source, name = name, streamUrl = "http://h.test/$name", remoteId = "$id",
+        id = id, sourceId = source, categoryId = source, name = name, remoteId = "$id",
+        streamUrl = "http://h.test/$name",
     )
 
     private fun repeats(vararg sources: Long): ChannelRepeats =
