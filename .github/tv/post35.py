@@ -25,7 +25,7 @@ def four(shots):
         for i in range(3):
             key(*([20]*(2 if i==0 else 1)),wait=.9)
             if w!='Сетка': key(23,wait=14)
-            time.sleep(8); pic(f'{t}-{w}-{i}')
+            time.sleep(40 if w=='Колонки' else 8); pic(f'{t}-{w}-{i}')  # the line under the cursor has to stand
 def phone():
     say('install',adb('install','-g',f'a/{NAMES[0]}.apk')); sh('settings put system accelerometer_rotation 0; settings put secure immersive_mode_confirmations confirmed'); begin(); time.sleep(8); put('device_mode','<string name="mode">PHONE</string>'); begin(); time.sleep(25)
     for w in ('Принять','Добавить плейлист','Ссылка на плейлист'): press(w,3)
