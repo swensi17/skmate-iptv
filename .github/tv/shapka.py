@@ -86,5 +86,5 @@ def walk():
 if __name__=='__main__':
     still(False); PART=os.environ.get('PART','vidy'); W,H,DPI=(int(os.environ.get(k,d)) for k,d in (('W','1920'),('H','1080'),('DPI','285'))); FONT=os.environ.get('FONT','1')
     if os.environ.get('LONG'): s=open('w/vse.m3u',encoding='utf8').read(); g=re.findall('group-title="([^"]+)"',s); say('groups',list(dict.fromkeys(g))[:6]); open('w/vse.m3u','w',encoding='utf8').write(s.replace(f'group-title="{g[0]}"',f'group-title="{LONG}"'))
-    setup(APK); flag('weather_enabled',True); store('weather_location','Санкт-Петербург'); sh(f'settings put system font_scale {FONT}; wm size {W}x{H}; wm density {DPI}'); time.sleep(8); part(walk if PART=='pult' else looks_)
+    setup(APK); flag('weather_enabled',True); store('weather_location','Saint Petersburg'); sh(f'settings put system font_scale {FONT}; wm size {W}x{H}; wm density {DPI}'); time.sleep(8); part(walk if PART=='pult' else looks_)
     crash('end'); say('FAILED',len(FAIL),FAIL); sys.exit(1 if FAIL else 0)
