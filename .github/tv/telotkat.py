@@ -73,6 +73,7 @@ def aside():
         elif has('Наш чат в Telegram'): press('^Понял, спасибо',4)
         else: return
 def older(was):
+    if API<30: say(subprocess.run('sudo apt-get update -qq; sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-rus >/dev/null; tesseract --list-langs',shell=True,capture_output=True,text=True).stdout.split()); eye_on()
     # The way of its last step, by the finger.
     sh(SMALL); begin(); time.sleep(12); press('Принять',4); aside(); p=spot('^Настройки',10,3); p and touch(p); time.sleep(8); aside()
     if 'Тип устройства' not in names_(): p=spot('^Настройки',10,2); p and touch(p); time.sleep(3)
@@ -84,20 +85,14 @@ def older(was):
         if i==0: key(4,wait=3)  # what the line says: back once
         else: sh('input swipe 540 1500 540 700 500'); time.sleep(2)
         ot.pic(f'staraya-stoymya-{i}')
-    say('INFO the page of copies is seen on the upright phone:',upright); ok('the older one: back once shows the sections',upright); sh('wm size 1920x1080; wm density 320'); time.sleep(6); found=False
-    for i in range(5):
-        aside()
-        if 'Кто смотрит' in names_(): press('^Профиль',6)
-        ot.pic(f'staraya-bokom-{i}')
-        if ot.touch('^Резервные копии[|]',10): found=True; break
-        if not press('^Настройки([|]|$)',5): ot.begin(); time.sleep(5); ot.to_rail(5); key(23,wait=6)
-    time.sleep(4); ot.pic('staraya-kopii'); ok('the older one: Резервные копии',found); ot.touch('Восстановить из файла',6); time.sleep(4); done=False
+    ok('the older one: back once shows the sections',upright); found=go('^Резервные копии',6)
+    time.sleep(4); ot.pic('staraya-kopii'); ok('the older one: Резервные копии',found); go('^Восстановить из файла',6); ot.pic('staraya-fayl'); done=False
     for s in range(30):
-        r=dump(); t='' if r is None else texts(r); say('back',s,t[:260])
+        r=dump(); t='' if r is None else texts(r); say('back',s,t[:260]); s<14 and ot.pic(f'staraya-shag-{s}')
         if re.search('Восстановлен[оаы]? ',t): done=True; break
         if 'settings' in ot.front() and 'owntv' not in ot.front():
             ot.pic('staraya-dostup'); n=None if r is None else find(r,'^Allow access|^Разрешить',5); n is not None and tap(n); time.sleep(2); key(4,wait=4); continue
-        if 'Что восстановить' in t: sh('input swipe 960 850 960 300 400'); time.sleep(1); r=dump()
+        if 'Что восстановить' in t: sh('input swipe 540 1400 540 600 400'); time.sleep(1); r=dump()
         for p in (NAME,'^Выбрать файл','^Download[|]|^Загрузки[|]','Внутренняя память|^Память','^Восстановить[|]','^Понятно|^Я понимаю','^Продолжить'):
             n=None if r is None else find(r,p,20)
             if n is not None: tap(n); time.sleep(5); break
@@ -125,4 +120,23 @@ def vid():
         sh(wm+f'; settings put system font_scale {font}'); time.sleep(5); ot.pic(f'pervyy-{name}'); ok(f'first page {name}: three ways',all(x in names_() for x in ('Добавить плейлист','Настройки','Восстановление резервной копии')))
     go('^Восстановление резервной копии'); files(name='^plohoy',pause=1); t=names_(); ot.pic('plohoy'); ok('a file that is no copy is told',re.search('Не удалось|не читается|Не читается',t) is not None,t[:300]); time.sleep(6)
     go('^Восстановление резервной копии'); files(); ok('the first page asks the password',wait('ароль',30)); ot.pic('pervyy-parol'); d=ot.seen(); e=next((x for x in d.iter('node') if 'EditText' in x.get('class','')),None); e is not None and tap(e); time.sleep(1); sh('input text proba1'); time.sleep(1); key(4,wait=2); go('^Разблокировать',3); time.sleep(75); ot.pic('pervyy-posle'); same('from the first page with a password',was,ot.state()); crash('vid')
+def by_eye():
+    # Android 9 gives no words of the look for a TV: they are read off the picture.
+    import xml.etree.ElementTree as ET
+    open('eye.png','wb').write(adb('exec-out','screencap -p',out=True)); t=subprocess.run(['tesseract','eye.png','-','--psm','11','-l','rus+eng','tsv'],capture_output=True,text=True).stdout
+    lines={}
+    for l in t.splitlines()[1:]:
+        c=l.split('\t')
+        if len(c)>11 and c[11].strip() and float(c[10])>30: lines.setdefault(tuple(c[1:5]),[]).append((c[11],*map(int,c[6:10])))
+    r=ET.Element('eye')
+    for w in lines.values():
+        x0=min(x[1] for x in w); y0=min(x[2] for x in w); ET.SubElement(r,'node',{'text':' '.join(x[0] for x in w),'content-desc':'','class':'','clickable':'true','bounds':f"[{x0},{y0}][{max(x[1]+x[3] for x in w)},{max(x[2]+x[4] for x in w)}]"})
+    return r
+def eye_on():
+    # Only where the system gives nothing.
+    import drive; old=drive.dump
+    def both(name='u.xml'): r=old(name); return r if r is not None else by_eye()
+    for m in list(sys.modules.values()):
+        if getattr(m,'dump',None) is old: m.dump=both
+import subprocess
 API=int(sh('getprop ro.build.version.sdk')); still(False); sh('wm size 1080x1920; wm density 420'); setup(APK); say('playlist is in',names_()[:200]); part(globals()[WHAT]); say('FAILED',ot.BAD); sys.exit(1 if ot.BAD else 0)
