@@ -562,8 +562,8 @@ class EpgViewModel(
     }
 
     /** Live channels this profile has favourited — so the Guide can show/toggle a channel's star. */
-    val favoriteChannelIds: StateFlow<Set<Long>> = settings.activeProfileId
-        .flatMapLatest { pid -> if (pid < 0) flowOf(emptyList()) else favoriteDao.observeFavoriteIds(pid, MediaType.LIVE) }
+    val favoriteChannelIds: StateFlow<Set<Long>> = tv.own.owntv.core.repository.activeProfileSources(settings, sourceDao)
+        .flatMapLatest { channelDao.observeStarred(it.profileId, it.liveSourceIds) }
         .map { it.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
@@ -996,7 +996,7 @@ class EpgViewModel(
         val pin = pinnedId
         val kept = pin?.takeIf { id -> q.isEmpty() && rawChannels.none { it.id == id } }
             ?.let { channelDao.getById(it) }?.takeIf { it.sourceId in playlistIds }
-        val favoriteIds = favoriteDao.observeFavoriteIds(pid, MediaType.LIVE).first().toSet()
+        val favoriteIds = channelDao.observeStarred(pid, playlistIds).first().toSet()
         val sortGuideMode = settings.sortGuide.first()
         // Hidden categories keep their channels out of the guide too (parity with Live TV), and a
         // filter pointing at a now-hidden category falls back to "All" instead of an empty grid.

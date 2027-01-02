@@ -1,7 +1,9 @@
 package tv.own.owntv.core.live
 
 import androidx.paging.PagingSource
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.ChannelDao
@@ -84,6 +86,7 @@ fun livePagingSource(
 }
 
 /** The live row count for one rail selection. */
+@OptIn(ExperimentalCoroutinesApi::class)
 fun liveCountFlow(
     key: LiveKey,
     profileId: Long,
@@ -96,8 +99,8 @@ fun liveCountFlow(
     val ids = sourceIds.ifEmpty { listOf(-1L) }
     return when (key) {
         LiveKey.All -> if (hiddenCats.isEmpty()) channelDao.countAll(ids) else channelDao.countAllExcluding(ids, hiddenCats.toList())
-        LiveKey.Favorites -> channelDao.countFavorites(profileId, ids)
-        LiveKey.History -> channelDao.countHistory(profileId, ids)
+        LiveKey.Favorites -> PlaylistTwins.observe(ids).flatMapLatest { channelDao.countFavorites(profileId, ids, it) }
+        LiveKey.History -> PlaylistTwins.observe(ids).flatMapLatest { channelDao.countHistory(profileId, ids, it) }
         LiveKey.Catchup -> channelDao.observeCatchupCount(ids)
         is LiveKey.Custom -> customCategoryDao.countMembers(profileId, MediaType.LIVE, key.id, ids)
         is LiveKey.Folder -> folderIds(key.id).takeIf { it.size > 1 }?.let { channelDao.countByCategories(it) }

@@ -170,8 +170,17 @@ internal class McpChannelTools(
     }
 
     private suspend fun setFavorite(profile: Long, id: Long, on: Boolean) {
-        if (on) favoriteDao.add(FavoriteEntity(profileId = profile, mediaType = MediaType.LIVE, itemId = id)) else favoriteDao.remove(profile, MediaType.LIVE, id)
+        // The same channel of another playlist has the same star.
+        val copies = channelDao.favoriteTwins(profile, id)
+        if (!on) {
+            (copies + id).forEach { favoriteDao.remove(profile, MediaType.LIVE, it) }
+        } else if (copies.isEmpty()) {
+            favoriteDao.add(FavoriteEntity(profileId = profile, mediaType = MediaType.LIVE, itemId = id))
+        }
     }
+
+    private suspend fun isFavorite(profile: Long, id: Long): Boolean =
+        favoriteDao.exists(profile, MediaType.LIVE, id) || channelDao.favoriteTwins(profile, id).isNotEmpty()
 
     private suspend fun snapshot(ch: ChannelEntity, custom: tv.own.owntv.core.customize.SectionCustomizations, profile: Long): JSONObject {
         val key = CustomizeKeys.channel(ch)
@@ -179,7 +188,7 @@ internal class McpChannelTools(
             .put("name", custom.itemNames[key] ?: JSONObject.NULL)
             .put("logo", custom.itemLogos[key] ?: JSONObject.NULL)
             .put("hidden", key in custom.hiddenItems)
-            .put("favorite", favoriteDao.exists(profile, MediaType.LIVE, ch.id))
+            .put("favorite", isFavorite(profile, ch.id))
     }
 
     /** Puts back the last batch of channel changes. */

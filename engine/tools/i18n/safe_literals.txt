@@ -1395,6 +1395,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	(SELECT name FROM categories WHERE id = b.categoryId))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	(SELECT name FROM categories WHERE id = c.categoryId)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	) ORDER BY number ASC, name ASC LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:query = '' OR name LIKE '%' || :query || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:query = '' OR name LIKE '%' || :query || '%') ORDER BY number ASC, name ASC LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:query = '' OR name LIKE '%' || :query || '%') ORDER BY sourceId ASC, sortOrder ASC, name ASC
@@ -1411,10 +1412,12 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND NOT EXISTS (SELECT 1 FROM channels twin CROSS JOIN watch_history later
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND a.sourceId = sa.id AND a.name = b.name AND a.streamUrl = b.streamUrl
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :ftsQuery)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND c.sourceId IN (:twins) AND twin.sourceId IN (:twins) AND
 2	regex	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :query) ORDER BY name ASC
 1	technical	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :query))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND later.itemId = twin.id AND later.profileId = f.profileId AND later.mediaType = 'LIVE'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND later.itemId = twin.id AND later.profileId = h.profileId AND later.mediaType = 'LIVE'
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND m.contextKey = :contextKey AND twin.sourceId IN (:twins) AND
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	DELETE FROM channels WHERE sourceId = :sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	DELETE FROM channels WHERE sourceId = :sourceId AND remoteId IN (:remoteIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	DELETE FROM channels WHERE sourceId = :sourceId AND remoteId IS NULL
@@ -1469,6 +1472,7 @@
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT 1 FROM sources sa CROSS JOIN channels a WHERE sa.id IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COALESCE(MAX(catchupDays), 0) FROM channels WHERE sourceId IN (:sourceIds) AND catchup = 1
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE categoryId = :categoryId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE categoryId IN (:categoryIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE sourceId = :sourceId
@@ -1496,7 +1500,10 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT remoteId FROM channels WHERE sourceId = :sourceId AND remoteId IS NOT NULL LIMIT 1
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT remoteId, epgChannelId FROM channels WHERE sourceId = :sourceId AND remoteId IS NOT NULL AND epgChannelId IS NOT NULL
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT remoteId, id, contentHash, sortOrder FROM channels WHERE sourceId = :sourceId AND remoteId IS NOT NULL
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT s.id FROM sources s WHERE s.id IN (:sourceIds) AND EXISTS (SELECT 1 FROM channels c
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT streamUrl FROM channels WHERE sourceId = :sourceId AND streamUrl LIKE :pattern LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT twin.id FROM custom_category_members m INNER JOIN channels twin ON twin.id = m.itemId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT twin.id FROM favorites f CROSS JOIN channels c CROSS JOIN channels twin
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT twin.id FROM favorites f INNER JOIN channels twin ON twin.id = f.itemId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT twin.id FROM watch_history h INNER JOIN channels twin ON twin.id = h.itemId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	UPDATE channels SET number = :number WHERE id = :id
@@ -1506,6 +1513,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY h.watchedAt DESC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE b.sourceId IN (:sourceIds) AND b.streamUrl != '' AND EXISTS (
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.categoryId = :categoryId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.sourceId = s.id AND EXISTS (SELECT 1 FROM channels twin
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.sourceId IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.sourceId IN (:sourceIds) AND c.name LIKE '%' || :query || '%'
 4	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds)
@@ -1517,7 +1525,8 @@
 3	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE h.profileId = :profileId AND h.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE sourceId = :sourceId AND epgChannelId IS NOT NULL AND TRIM(epgChannelId) != ''
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE sourceId IN (:sourceIds) AND categoryId IS NOT NULL GROUP BY categoryId
-2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE twin.sourceId IN (:sourceIds) AND $IS_TWIN
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE twin.sourceId IN (:sourceIds) AND
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE twin.sourceId IN (:twins) AND $IS_TWIN
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	twin.sourceId != c.sourceId AND twin.name = c.name AND twin.streamUrl = c.streamUrl AND c.streamUrl != ''
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ContentOrderDao.kt	(:type = 'LIVE' AND itemId NOT IN (SELECT id FROM channels)) OR
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ContentOrderDao.kt	(:type = 'MOVIE' AND itemId NOT IN (SELECT id FROM movies)) OR
@@ -3032,6 +3041,13 @@
 1	regex	core/src/main/java/tv/own/owntv/core/live/PersonalAddress.kt	^/(live|movie|series|timeshift)/
 1	regex	core/src/main/java/tv/own/owntv/core/live/PersonalAddress.kt	^/[^/]+/[^/]+/\\d+(\\.\\w+)?$
 1	regex	core/src/main/java/tv/own/owntv/core/live/PersonalAddress.kt	^https?://([^/?#]+)(/[^?#]*)?(\\?[^#]*)?
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlaylistTwins.kt	${it.id}@${it.lastSyncAt}
+4	technical	core/src/main/java/tv/own/owntv/core/live/PlaylistTwins.kt	,
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlaylistTwins.kt	:$total
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlaylistTwins.kt	asked
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlaylistTwins.kt	playlist_twins
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlaylistTwins.kt	state
+1	technical	core/src/main/java/tv/own/owntv/core/live/PlaylistTwins.kt	twinned
 1	log	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	ProbeChannelSource
 1	url	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	http
 1	log	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	no probe channels for source ${source.id}: ${it.message}

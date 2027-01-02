@@ -106,6 +106,14 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         }
     }
 
+    /** Whether two playlists have a channel in common: what the lists ask before they look for repeats. */
+    private fun followPlaylistTwins() = appScope.launch {
+        runCatching {
+            val koin = GlobalContext.get()
+            tv.own.owntv.core.live.PlaylistTwins.follow(this@OwnTVApp, koin.get(), koin.get())
+        }
+    }
+
     override fun onCreate() {
         Perf.begin() // zero-point for the OwnTVPerf startup timeline (adb logcat -s OwnTVPerf)
         super.onCreate()
@@ -182,6 +190,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             }
         }
         tellReportsTheAccounts()
+        followPlaylistTwins()
         watchAdultLock()
         tv.own.owntv.ui.theme.watchDownloads(appScope)
         // A downloaded guide older than an hour: a file read, a few deletes, no database work.

@@ -3,6 +3,7 @@ package tv.own.owntv.core.live
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
 import tv.own.owntv.core.customize.SectionCustomizations
@@ -45,21 +46,23 @@ data class ChannelRepeats(
     }
 }
 
-/** The repeats among [sourceIds] as they change; one playlist has none and asks nothing. */
+/** The repeats among [sourceIds] as they change; playlists with no channel in common ask nothing. */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun ChannelDao.observeChannelRepeats(sourceIds: List<Long>): Flow<ChannelRepeats> =
-    if (sourceIds.size < 2) {
-        flowOf(ChannelRepeats())
-    } else {
-        observeRepeats(sourceIds).mapLatest { rows ->
-            if (rows.isEmpty()) return@mapLatest ChannelRepeats()
-            ChannelRepeats.of(
-                rows,
-                inPlaylist = rows.map { it.sourceId }.distinct().associateWith { countForSourceOnce(it) },
-                inGroup = countsByCategory(sourceIds).associate { it.categoryId to it.itemCount },
-            )
-        }.distinctUntilChanged()
-    }
+    PlaylistTwins.observe(sourceIds).flatMapLatest { twins ->
+        if (twins.isEmpty()) {
+            flowOf(ChannelRepeats())
+        } else {
+            observeRepeats(twins).mapLatest { rows ->
+                if (rows.isEmpty()) return@mapLatest ChannelRepeats()
+                ChannelRepeats.of(
+                    rows,
+                    inPlaylist = rows.map { it.sourceId }.distinct().associateWith { countForSourceOnce(it) },
+                    inGroup = countsByCategory(twins).associate { it.categoryId to it.itemCount },
+                )
+            }
+        }
+    }.distinctUntilChanged()
 
 /** [cust] that knows which of [found] are repeats, for the lists read once: search, the phone, the system's search. */
 suspend fun ChannelDao.withRepeats(
@@ -67,7 +70,8 @@ suspend fun ChannelDao.withRepeats(
     sourceIds: List<Long>,
     found: List<ChannelEntity>,
 ): SectionCustomizations {
-    if (sourceIds.size < 2 || found.isEmpty()) return cust
-    val ids = found.map { it.id }.distinct().chunked(IDS_AT_ONCE).flatMap { repeatsAmong(sourceIds, it) }
+    val twins = PlaylistTwins.among(sourceIds)
+    if (twins.isEmpty() || found.isEmpty()) return cust
+    val ids = found.map { it.id }.distinct().chunked(IDS_AT_ONCE).flatMap { repeatsAmong(twins, it) }
     return cust.copy(repeats = ids.mapTo(HashSet()) { it.id })
 }

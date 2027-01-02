@@ -30,6 +30,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.live.ChannelRepeats
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.PlaylistTwins
 import tv.own.owntv.core.live.isChannelVisible
 import tv.own.owntv.core.live.observeChannelRepeats
 import tv.own.owntv.core.live.withRepeats
@@ -51,7 +52,10 @@ class PlaylistTwiceTest {
     fun setUp() = runBlocking { profile = db.profileDao().insert(ProfileEntity(name = "p", avatarColor = 0)) }
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() {
+        PlaylistTwins.forget()
+        db.close()
+    }
 
     private fun repository() = SourceRepository(
         db.sourceDao(), syncManager(context, db), neverAsked(), channels, db.movieDao(), db.seriesDao(),
@@ -237,6 +241,67 @@ class PlaylistTwiceTest {
         writer.removeFavorite(profile, MediaType.LIVE, 200)
         assertEquals(listOf(101L), watched(1, 2))
         assertEquals(listOf(101L), favourites(1, 2))
+    }
+
+    private suspend fun starred(vararg sources: Long): Set<Long> =
+        channels.observeStarred(profile, sources.toList()).first().toSet()
+
+    @Test
+    fun `the star of the second playlist's copy is on the one listed, and comes off both`() = runBlocking {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("A", "B"))
+        playlist(3, listOf("A"), group = "Sport")
+        liked(200, at = 5)
+        assertEquals(setOf(100L, 200L), starred(1, 2, 3))
+        assertEquals("with the second one off it is not in the list either", setOf(200L), starred(1, 3))
+        writer().removeFavorite(profile, MediaType.LIVE, 100)
+        assertEquals(emptySet<Long>(), starred(1, 2, 3))
+        assertEquals(0, db.favoriteDao().getAllOnce().size)
+    }
+
+    @Test
+    fun `a group that has the channel from one playlist knows it from the other`() = runBlocking {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("A", "B"))
+        db.customCategoryDao().appendItem(profile, MediaType.LIVE, "custom:g", 200)
+        suspend fun twins(id: Long, group: String) = channels.memberTwins(profile, group, id, listOf(1, 2))
+        assertEquals(listOf(200L), twins(100, "custom:g"))
+        assertEquals(emptyList<Long>(), twins(101, "custom:g"))
+        assertEquals(emptyList<Long>(), twins(100, "custom:other"))
+    }
+
+    @Test
+    fun `repeats are looked for only between playlists that share a channel`() = runBlocking {
+        playlist(1, listOf("A", "B"))
+        playlist(2, listOf("C"))
+        playlist(3, listOf("B", "D"))
+        val all = listOf(1L, 2L, 3L)
+        assertEquals("nothing is known yet", all, PlaylistTwins.among(all))
+        val twinned = channels.twinned(all)
+        assertEquals(setOf(1L, 3L), twinned.toSet())
+        PlaylistTwins.learn(all, twinned)
+        assertEquals(listOf(1L, 3L), PlaylistTwins.among(all))
+        assertEquals(emptyList<Long>(), PlaylistTwins.among(listOf(1, 2)))
+        assertEquals(emptyList<Long>(), PlaylistTwins.among(listOf(1)))
+        assertEquals("a playlist added since", listOf(1L, 4L), PlaylistTwins.among(listOf(1, 4)))
+        seen(101, at = 5)
+        seen(300, at = 7)
+        liked(300, at = 7)
+        assertEquals(listOf(300L), watched(1, 2, 3))
+        assertEquals(setOf(101L, 300L), starred(1, 2, 3))
+        assertEquals(setOf(300L), repeats(1, 2, 3).ids)
+    }
+
+    @Test
+    fun `a refresh that brings the first repeat is noticed by lists already open`() = runBlocking {
+        playlist(1, listOf("A"))
+        playlist(2, listOf("B"))
+        PlaylistTwins.learn(listOf(1, 2), channels.twinned(listOf(1, 2)))
+        assertEquals(emptySet<Long>(), repeats(1, 2).ids)
+        channels.insertAll(listOf(channel(210, 2, "A")))
+        val found = async { channels.observeChannelRepeats(listOf(1, 2)).first { it.rows.isNotEmpty() } }
+        PlaylistTwins.learn(listOf(1, 2), channels.twinned(listOf(1, 2)))
+        assertEquals(setOf(210L), found.await().ids)
     }
 
     private fun writer(): UserDataWriter {

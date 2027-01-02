@@ -933,7 +933,11 @@ class LiveViewModel(
         if (targetId == originKey) return
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
-            customCategoryDao.appendItem(pid, MediaType.LIVE, targetId, itemId)
+            // The group may have it from another playlist already.
+            val twins = tv.own.owntv.core.live.PlaylistTwins.among(ctx.value.sourceIds)
+            if (channelDao.memberTwins(pid, targetId, itemId, twins).isEmpty()) {
+                customCategoryDao.appendItem(pid, MediaType.LIVE, targetId, itemId)
+            }
             if (!keepInOrigin && originKey != null) {
                 when {
                     originKey == ContentOrderEntity.FAV_CONTEXT -> userDataWriter.removeFavorite(pid, MediaType.LIVE, itemId)
@@ -1055,7 +1059,7 @@ class LiveViewModel(
         key == LiveKey.All -> hidden.count { it.categoryId == null || it.categoryId !in hiddenCats }
         key == LiveKey.Catchup -> hidden.count { it.catchup }
         // Read at the time of counting: the favourites are declared further down this class.
-        key == LiveKey.Favorites -> favoriteIds.value.let { fav -> hidden.count { it.id in fav } }
+        key == LiveKey.Favorites -> storedStars.value.let { fav -> hidden.count { it.id in fav } }
         key is LiveKey.Folder -> folderIds(key.id).toSet().let { ids -> hidden.count { it.categoryId in ids } }
         else -> 0
     }
@@ -1416,8 +1420,15 @@ class LiveViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    val favoriteIds: StateFlow<Set<Long>> = ctx
+    /** The favourites as they are stored: of a channel two playlists have, only the copy the star was put on. */
+    private val storedStars: StateFlow<Set<Long>> = ctx
         .flatMapLatest { favoriteDao.observeFavoriteIds(it.profileId, MediaType.LIVE) }
+        .map { it.toSet() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    /** The channels with a star: both copies of one that two playlists have. */
+    val favoriteIds: StateFlow<Set<Long>> = ctx
+        .flatMapLatest { channelDao.observeStarred(it.profileId, it.sourceIds) }
         .map { it.toSet() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
