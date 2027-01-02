@@ -164,13 +164,9 @@ def back_in():
             if n is not None: tap(n); time.sleep(3); break
         else: key(20,wait=1); (s%3==2) and key(23,wait=3)
     return done
-def otkat(v):
-    old=os.environ.get('OLD','2.9.20'); enter(v,'http://10.0.2.2:8000/vse.m3u'); time.sleep(60); sh(f'am force-stop {P}'); time.sleep(3); c=obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
-    for (i,) in c.execute('select id from channels order by id limit 4 offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
-    c.commit(); c.execute('pragma wal_checkpoint(TRUNCATE)'); c.close(); d=obnova.DD+'/databases'; sh(f'rm -f {d}/owntv.db-wal {d}/owntv.db-shm'); adb('push','db/owntv.db',f'{d}/owntv.db'); obnova.own(d)
-    was=state(); say('BEFORE',json.dumps(was,ensure_ascii=False)); window(); pic('otkat-okno'); versions(); pic('otkat-versii'); all_=count()
+def save_(old):
     begin(); window(); versions()
-    if not row(r'(^| )'+re.escape(old)+r'( |$)',130): pic('otkat-net'); return
+    if not row(r'(^| )'+re.escape(old)+r'( |$)',130): pic('otkat-net'); return False
     key(23,wait=4); pic('otkat-shagi'); key(*[19]*3,wait=.5); row('1\\.'); key(23,wait=3); pic('otkat-parol')
     if P not in front(): choose('(?i)^(allow|разрешить)$|^(Allow|ALLOW|Разрешить)[|]?$'); pic('otkat-parol-2')
     choose('^Экспортировать без шифрования'); pic('otkat-posle-parolya'); time.sleep(4)
@@ -182,6 +178,13 @@ def otkat(v):
         if f'v{old}' in m and '.own' in m and 'Загрузка' not in t: break
         time.sleep(4)
     pic('otkat-gotovo'); f=cursor(); ok('the cursor is on the third step by itself','3.' in f,f[:120]); say('files',sh('ls -l /sdcard/Download')); key(23,wait=5); say('front',front()); pic('otkat-udalit')
+    return True
+def otkat(v):
+    old=os.environ.get('OLD','2.9.20'); enter(v,'http://10.0.2.2:8000/vse.m3u'); time.sleep(60); sh(f'am force-stop {P}'); time.sleep(3); c=obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
+    for (i,) in c.execute('select id from channels order by id limit 4 offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
+    c.commit(); c.execute('pragma wal_checkpoint(TRUNCATE)'); c.close(); d=obnova.DD+'/databases'; sh(f'rm -f {d}/owntv.db-wal {d}/owntv.db-shm'); adb('push','db/owntv.db',f'{d}/owntv.db'); obnova.own(d)
+    was=state(); say('BEFORE',json.dumps(was,ensure_ascii=False)); window(); pic('otkat-okno'); versions(); pic('otkat-versii'); all_=count()
+    if save_(old) is False: return
     n=find(seen(),'^(OK|ОК|Uninstall|Удалить)[|]',10)
     if n is not None: tap(n)
     time.sleep(12); ok('the app is removed',P not in sh(f'pm list packages {P}')); files=sh('ls /sdcard/Download'); ok('both files stay','.own' in files and old in files,files)
