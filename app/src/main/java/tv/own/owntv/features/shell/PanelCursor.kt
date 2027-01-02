@@ -30,7 +30,12 @@ internal enum class PanelCursor {
     val keepsOpen: Boolean get() = this != AWAY
 }
 
-internal fun panelCursor(isInside: Boolean, isInMenu: Boolean, isInWindow: Boolean, isByHand: Boolean): PanelCursor = when {
+internal fun panelCursor(
+    isInside: Boolean,
+    isInMenu: Boolean,
+    isInWindow: Boolean,
+    isByHand: Boolean,
+): PanelCursor = when {
     isInside -> PanelCursor.INSIDE
     isInMenu -> PanelCursor.IN_MENU
     isInWindow -> PanelCursor.IN_WINDOW

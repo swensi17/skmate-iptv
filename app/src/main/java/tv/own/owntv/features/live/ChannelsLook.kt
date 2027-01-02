@@ -62,9 +62,10 @@ internal fun LookTools(
         now, looks,
         LookSizes(DpSize(mark + (CELL - MARK).mpx, roomFor(HEIGHT.mpx, TYPE.mpxSp)), mark, GAP.mpx, FocusCorner),
         LookPaint(
-            tray = palette.controlFill, rest = palette.segmentOn, chosen = palette.text, quiet = palette.muted,
+            tray = palette.controlFill, rest = palette.segmentOn,
             lit = if (palette.isLight) LightFocusFill else SheetFocusFill,
-            litChosen = StagePalette.Light.text, litQuiet = StagePalette.Light.muted,
+            inks = LookInks(palette.text, palette.muted),
+            onLit = LookInks(StagePalette.Light.text, StagePalette.Light.muted),
             frame = focusFrameLook(),
         ),
         onPick, modifier,

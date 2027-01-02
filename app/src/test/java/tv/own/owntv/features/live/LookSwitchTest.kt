@@ -86,11 +86,13 @@ class LookSwitchTest {
     fun `the blocks of a mark lie on its grid and apart`() {
         for (look in ChannelsLook.entries) {
             val blocks = look.mark.blocks.toList()
-            assertTrue(look.name, blocks.all { it.x >= 0 && it.y >= 0 && it.x + it.width <= LOOK_GRID && it.y + it.height <= LOOK_GRID })
+            assertTrue(look.name, blocks.all { it.x >= 0 && it.x + it.width <= LOOK_GRID })
+            assertTrue(look.name, blocks.all { it.y >= 0 && it.y + it.height <= LOOK_GRID })
             for ((i, a) in blocks.withIndex()) {
                 for (b in blocks.drop(i + 1)) {
-                    val isApart = a.x + a.width < b.x || b.x + b.width < a.x || a.y + a.height < b.y || b.y + b.height < a.y
-                    assertTrue(look.name, isApart)
+                    val isBeside = a.x + a.width < b.x || b.x + b.width < a.x
+                    val isOver = a.y + a.height < b.y || b.y + b.height < a.y
+                    assertTrue(look.name, isBeside || isOver)
                 }
             }
         }

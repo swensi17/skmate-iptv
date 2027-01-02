@@ -763,7 +763,8 @@ fun LiveScreen(
     PanelFollowsCursor(
         isOpen = categoriesOpen,
         cursor = {
-            val isInWindow = contextCategory != null || categoryMoveState != null || contextCategoryWasOpen || categoryMoveWasOpen
+            val isInWindow = contextCategory != null || categoryMoveState != null ||
+                contextCategoryWasOpen || categoryMoveWasOpen
             panelCursor(railPaneFocused && !listSideFocused, menuOpen, isInWindow, isByHand())
         },
         onEnter = { runCatching { railFocus.requestFocus() } },
@@ -773,7 +774,14 @@ fun LiveScreen(
             if (previewEnabled && !listSideFocused) focusCurrentRow()
         },
     )
-    MenuFollowsCursor(menuOpen, isInList = { listSideFocused && !isByHand() }, onLeft = { onChildFocused(); onMenuLeft() })
+    MenuFollowsCursor(
+        menuOpen,
+        isInList = { listSideFocused && !isByHand() },
+        onLeft = {
+            onChildFocused()
+            onMenuLeft()
+        },
+    )
 
     // Opened while the list was still loading, focus has nowhere to land but the search field, and the first OK
     // then pops a keyboard. When the first rows arrive and focus is still sitting there untouched, move it to the list.
@@ -1057,8 +1065,9 @@ fun LiveScreen(
                 }
                 // ▶ before the cursor has reached the open categories closes them, from any look.
                 .onPreviewKeyEvent { e ->
-                    val closes = tvBox && categoriesOpen && e.sideKey == androidx.compose.ui.input.key.Key.DirectionRight
-                    if (closes && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) categoriesOpen = false
+                    val isRight = e.sideKey == androidx.compose.ui.input.key.Key.DirectionRight
+                    val closes = tvBox && categoriesOpen && isRight
+                    if (closes && e.type == KeyEventType.KeyDown) categoriesOpen = false
                     closes
                 }
                 .then(

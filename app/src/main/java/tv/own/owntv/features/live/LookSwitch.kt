@@ -56,15 +56,18 @@ import tv.own.owntv.ui.theme.MotionPrefs
 /** The switch's measures: each look gets one [cell], whichever is chosen, so nothing beside the switch ever moves. */
 internal class LookSizes(val cell: DpSize, val mark: Dp, val gap: Dp, val radius: Dp)
 
-/** The bubble [rest]s on the look in use and is [lit] under the cursor; on it the marks have inks of their own. */
+/** The mark of the look in use in full colour, the others [quiet]. */
+internal class LookInks(val chosen: Color, val quiet: Color) {
+    fun of(isOn: Boolean): Color = if (isOn) chosen else quiet
+}
+
+/** The bubble [rest]s on the look in use and is [lit] under the cursor; there the marks have inks of their own. */
 internal class LookPaint(
     val tray: Color,
     val rest: Color,
-    val chosen: Color,
-    val quiet: Color,
     val lit: Color,
-    val litChosen: Color,
-    val litQuiet: Color,
+    val inks: LookInks,
+    val onLit: LookInks,
     val frame: FocusFrameLook,
 )
 
@@ -115,7 +118,9 @@ internal fun LookSwitch(
     LaunchedEffect(looks) {
         // The first frame of a new screen is its longest: the way begins after it.
         withFrameNanos { }
-        snapshotFlow { bubbleCell(looks, bubble.cursor, chosen) to (bubble.cursor != null) }.collectLatest { (cell, _) ->
+        snapshotFlow {
+            bubbleCell(looks, bubble.cursor, chosen) to (bubble.cursor != null)
+        }.collectLatest { (cell, _) ->
             LookPlace.last = looks.getOrNull(cell)
             bubble.goTo(cell, bubbleMs())
         }
@@ -176,8 +181,8 @@ private fun DrawScope.drawLooks(
             val isSeen = if (isOnBubble) away < 1f else away > 0f
             if (isSeen) {
                 val isOn = look == now
-                val plain = if (isOn) paint.chosen else paint.quiet
-                val ink = if (isOnBubble) lerp(plain, if (isOn) paint.litChosen else paint.litQuiet, light) else plain
+                val plain = paint.inks.of(isOn)
+                val ink = if (isOnBubble) lerp(plain, paint.onLit.of(isOn), light) else plain
                 val side = sizes.mark.toPx()
                 val x = layoutDirection.leftOf(i * cell, cell, size.width) + (cell - side) / 2
                 drawLookMark(look.mark, ink, Offset(x, (size.height - side) / 2), side)

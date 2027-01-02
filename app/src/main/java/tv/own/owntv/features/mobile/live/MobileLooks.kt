@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.features.live.ChannelsLook
+import tv.own.owntv.features.live.LookInks
 import tv.own.owntv.features.live.LookPaint
 import tv.own.owntv.features.live.LookSizes
 import tv.own.owntv.features.live.LookSwitch
@@ -45,7 +46,8 @@ internal val phoneLooks: List<ChannelsLook>
     }
 
 /** The look in use: a phone stood upright shows the list where its columns have no room. */
-internal fun List<ChannelsLook>.shown(chosen: ChannelsLook): ChannelsLook = if (chosen in this) chosen else ChannelsLook.LIST
+internal fun List<ChannelsLook>.shown(chosen: ChannelsLook): ChannelsLook =
+    if (chosen in this) chosen else ChannelsLook.LIST
 
 /** The switch over the channels: a mark for each look. */
 @Composable
@@ -61,9 +63,9 @@ internal fun MobileLooks(
         now, looks, LookSizes(DpSize(52.dp, 48.dp), mark = 22.dp, gap = 4.dp, radius = 4.dp),
         LookPaint(
             tray = palette.controlFill, rest = mobileAccent.copy(alpha = CHOSEN_GROUND),
-            chosen = mobileAccent, quiet = palette.muted,
             lit = if (palette.isLight) LightFocusFill else SheetFocusFill,
-            litChosen = StagePalette.Light.text, litQuiet = StagePalette.Light.muted,
+            inks = LookInks(mobileAccent, palette.muted),
+            onLit = LookInks(StagePalette.Light.text, StagePalette.Light.muted),
             frame = focusFrameLook(),
         ),
         onPick = {
