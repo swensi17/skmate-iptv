@@ -67,6 +67,35 @@ def files(pic=None,name=NAME,pause=3):
     sh('am force-stop com.google.android.documentsui; am force-stop com.android.documentsui; echo a > /sdcard/Download/proba.txt'); say(sh("am start -W -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*'")); time.sleep(5); f0=ot.front(); d=ot.seen(); n=find(d,name,5)
     if n is not None: tap(n); time.sleep(5)
     say('INFO control: the window without the app',f0,'->',ot.front(),'the file was there',n is not None); ot.pic('kontrol'); return False
+def okno():
+    # Does the system's own window of a file take a touch at all: first with our app taken off the device, then opened by it.
+    global GL
+    devs=[]; d=None
+    for l in sh('getevent -lp').splitlines():
+        if l.startswith('add device'): d=l.split()[-1]; mx=None
+        m=re.search(r'ABS_MT_POSITION_X.*max (\d+)',l); mx=int(m[1]) if m else mx if d else None
+        m=re.search(r'ABS_MT_POSITION_Y.*max (\d+)',l)
+        if m and mx: devs.append((d,mx,int(m[1])))
+    say('glasses',devs); say(sh("dumpsys input | grep -E 'Device [0-9]+: |AssociatedDisplay|Path: |Viewport INTERNAL'")[:3000])
+    def try_(who,open_):
+        res={}
+        for how in ('tap','hold','icon',*[f'glass{i}' for i in range(len(devs))]):
+            sh('am force-stop com.google.android.documentsui; am force-stop com.android.documentsui'); open_(); time.sleep(6); d=ot.seen(); n=find(d,'^proba',5)
+            if 'PickActivity' not in ot.front() or n is None: res[how]='no window or file '+ot.front(); continue
+            b=box(n); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
+            if how=='tap': sh(f'input tap {x} {y}')
+            elif how=='hold': sh(f'input swipe {x} {y} {x} {y} 120')
+            elif how=='icon': sh(f'input tap {size()[0]//2} {y+20}')
+            else: GL=devs[int(how[5:])]; glass(x,y)
+            time.sleep(5); res[how]='taken' if 'PickActivity' not in ot.front() else 'not taken'
+        say('INFO',who,json.dumps(res)); ot.pic('okno-'+who)
+    for i in (1,2): sh(f'echo a > /sdcard/Download/proba{i}.txt; am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/proba{i}.txt')
+    key(3,wait=2); start="am start -W -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*'"
+    sh(f'pm uninstall {P}'); try_('without-the-app',lambda:(key(3,wait=1),sh(start)))
+    sh('wm size reset; wm density reset'); try_('plain-screen',lambda:(key(3,wait=1),sh(start))); sh(SMALL)
+    adb('install','-g',f'a/{APK}.apk'); begin(); time.sleep(12); press('Принять',4)
+    def ours(): begin(); time.sleep(8); go('^Восстановление резервной копии')
+    try_('from-the-app',ours)
 def favourites(k=4):
     c=ot.obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
     for (i,) in c.execute(f'select id from channels order by id limit {k} offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
