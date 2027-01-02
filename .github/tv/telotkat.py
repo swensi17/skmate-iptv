@@ -1,0 +1,110 @@
+# The phone's own way back to an older version: the copy, the older one, the data in it, the newer one again and the file on its first page. python3 telotkat.py <tuda|vid> <apk>
+import sys,json
+WHAT,APK=sys.argv[1],sys.argv[2]; sys.argv[1]='phone'
+from slab import *
+sys.argv[1]='none'
+import otkat as ot
+OLD=os.environ.get('OLD','2.9.20'); ok=ot.ok; NAME='SkMate-IPTV-backup'
+SMALL='wm size 1080x1920; wm density 480'
+def has(pat): return re.search(pat,names_()) is not None
+def row(pat,least=10,tries=16,foot=.93):
+    # The row by the finger, brought into sight by a swipe.
+    w,h=size()
+    for i in range(tries):
+        d=dump(); n=None if d is None else find(d,pat,least)
+        if n is not None and box(n)[3]<h*foot: b=box(n); return (b[0]+b[2])//2,(b[1]+b[3])//2
+        sh(f'input swipe {w//2} {int(h*.75)} {w//2} {int(h*.45)} 500'); time.sleep(1.2)
+    say('no row',pat,names_()[:500]); ot.pic('net-'+re.sub(r'\W','',pat)[:14]); return None
+def size(): m=re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1]; return int(m[0]),int(m[1])
+def go(pat,after=3,**k): p=row(pat,**k); p and touch(p); time.sleep(after); return p is not None
+def settings_(): begin(); time.sleep(10); p=spot('^Настройки',10,5); p and touch(p); time.sleep(3)
+def wait(pat,secs=180):
+    t=time.time()
+    while time.time()-t<secs:
+        if has(pat): return True
+        time.sleep(3)
+    say('waited in vain',pat,names_()[:500]); return False
+def files(pic=None,name=NAME):
+    # The system's own window: the file is among the recent ones or in its Downloads.
+    time.sleep(4); pic and ot.pic(pic)
+    for s in range(8):
+        d=ot.seen(); n=find(d,name,5)
+        if n is not None: tap(n); time.sleep(3); return True
+        n=find(d,'^Downloads?[|]|^Загрузки[|]|^Скачанные',10)
+        if n is None: n=find(d,'Show roots|Показать корн|Открыть боков|навигац',10)
+        if n is not None: tap(n)
+        time.sleep(3)
+    say('the file is not seen',names_()[:600]); ot.pic('net-fayla'); return False
+def favourites(k=4):
+    c=ot.obnova.pull(); now=int(time.time()*1000); pr=c.execute('select id from profiles').fetchone()[0]
+    for (i,) in c.execute(f'select id from channels order by id limit {k} offset 2').fetchall(): c.execute('insert or ignore into favorites (profileId,mediaType,itemId,addedAt) values (?,?,?,?)',(pr,'LIVE',i,now))
+    c.commit(); c.execute('pragma wal_checkpoint(TRUNCATE)'); c.close(); d=ot.obnova.DD+'/databases'; sh(f'rm -f {d}/owntv.db-wal {d}/owntv.db-shm'); adb('push','db/owntv.db',f'{d}/owntv.db'); ot.obnova.own(d)
+def same(what,was,now):
+    for a,k in (('playlists','sources'),('channels','channels'),('favourites','fav')): ok(f'{what}: {a} are the same',was[k]==now[k] and bool(was[k]),now[k] if k!='fav' else len(now[k]))
+def to_version():
+    settings_(); ok('the row Другие версии',go('^Другие версии')); ok('the list came',wait(r'2\.9\.3\d',60)); ot.pic('versii'); ok('the older one is in the list',go('^'+OLD.replace('.',r'\.')+'([|]|$)',5,tries=30)); ot.pic('shagi-1')
+def back_from_first(tagp):
+    ok(f'{tagp}: the first page offers the copy',wait('Восстановление резервной копии',60)); ot.pic(f'{tagp}-pervyy'); go('^Восстановление резервной копии'); r=files(f'{tagp}-vybor'); t0=time.time()
+    ok(f'{tagp}: the file is taken',r)
+    for i in range(40):
+        t=names_()
+        if re.search('^|Прямой эфир|Каналы',t) and 'Восстановление' not in t and 'Добавить плейлист' not in t: break
+        time.sleep(3)
+    say('from the file to the app, s',round(time.time()-t0)); time.sleep(60); ot.pic(f'{tagp}-posle')
+def tuda():
+    sh(SMALL); begin(); time.sleep(10); sh(f'am force-stop {P}'); time.sleep(3); favourites(); was=ot.state(); say('BEFORE',json.dumps(was,ensure_ascii=False))
+    to_version(); f0=ot.front(); go('^3\\. '); ok('nothing is removed before both files',ot.version()!='-' and ot.front()==f0 and ot.front().startswith(P),ot.front())
+    go('^1\\. ',4); ot.pic('parol'); go('^Экспортировать без шифрования',5)
+    if 'permissioncontroller' in ot.front() or 'packageinstaller' in ot.front(): ot.pic('dostup'); n=find(ot.seen(),'^(ALLOW|Allow|Разрешить|РАЗРЕШИТЬ)[|]',10); n is not None and tap(n); time.sleep(4)
+    w,h=size(); sh(f'input swipe {w//2} {int(h*.4)} {w//2} {int(h*.85)} 300'); saved=False
+    for i in range(60):
+        l=sh('ls -l /sdcard/Download'); saved=NAME in l and OLD in l and not has('Скачивание|Загрузка')
+        if saved: break
+        time.sleep(4)
+    ok('the copy and the older file are saved',saved,sh('ls -l /sdcard/Download')); ot.pic('shagi-2'); w,h=size(); sh(f'input swipe {w//2} {int(h*.8)} {w//2} {int(h*.2)} 500'); time.sleep(2); ot.pic('shagi-3'); t=names_()
+    ok('the last step tells the way of that version','Настройки › Тип устройства › Телевизор › Резервные копии' in t and NAME in t)
+    go('^3\\. ',5); ot.pic('udalenie'); n=find(ot.seen(),'^(OK|ОК|Удалить|Uninstall)[|]',10); ok('the system asks to remove',n is not None,ot.front()); n is not None and tap(n); time.sleep(12); ok('the newer one is gone',ot.version()=='-',ot.version())
+    apk=next((x for x in sh('ls /sdcard/Download').splitlines() if OLD in x),''); sh(f"cp '/sdcard/Download/{apk}' /data/local/tmp/old.apk"); say('install old',apk,sh('pm install -g /data/local/tmp/old.apk')); ok('the older one is in',ot.version()==OLD,ot.version())
+    API>=30 and sh(f'appops set {P} MANAGE_EXTERNAL_STORAGE allow'); older(was)
+    say('remove the older',sh(f'pm uninstall {P}')); say('install',adb('install','-g',f'a/{APK}.apk')); begin(); time.sleep(12); press('Принять',4); back_from_first('snova'); now=ot.state(); say('AGAIN',json.dumps(now,ensure_ascii=False)); same('the newer one again',was,now); ok('the version',ot.version().startswith('2.9.35'),ot.version()); crash('tuda')
+def older(was):
+    # The way of its last step, by the finger.
+    sh(SMALL); begin(); time.sleep(12); press('Принять',4); p=spot('^Настройки',10,3); p and touch(p); time.sleep(8)
+    if 'Тип устройства' not in names_(): p=spot('^Настройки',10,2); p and touch(p); time.sleep(3)
+    ok('the older one: Тип устройства',go('^Тип устройства',3,tries=20)); ok('the older one: Телевизор',go('^Телевизор([|]|$)',8)); ot.pic('staraya-tv-telefon'); sh('wm size 1920x1080; wm density 285'); time.sleep(6); found=False
+    for i in (5,4,6):
+        ot.begin(); time.sleep(5); ot.to_rail(i); key(23,wait=6)
+        if ot.touch('^Резервные копии[|]',12): found=True; break
+    time.sleep(4); ot.pic('staraya-kopii'); ok('the older one: Резервные копии',found); ot.touch('Восстановить из файла',6); time.sleep(4); done=False
+    for s in range(30):
+        r=dump(); t='' if r is None else texts(r); say('back',s,t[:260])
+        if re.search('Восстановлен[оаы]? ',t): done=True; break
+        if 'Что восстановить' in t: sh('input swipe 960 850 960 300 400'); time.sleep(1); r=dump()
+        for p in (NAME,'^Выбрать файл','^Download[|]|^Загрузки[|]','Внутренняя память|^Память','^Восстановить[|]','^Понятно|^Я понимаю','^Продолжить'):
+            n=None if r is None else find(r,p,20)
+            if n is not None: tap(n); time.sleep(5); break
+        else: time.sleep(4)
+    ok('the older one took the copy',done); time.sleep(90); ot.pic('staraya-itog'); now=ot.state(); say('OLDER',json.dumps(now,ensure_ascii=False)); same('in the older one',was,now)
+def vid():
+    sh(SMALL); favourites(); was=ot.state()
+    for name,wm,font in (('360',SMALL,1.0),('360-krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('planshet','wm size 1200x1920; wm density 240',1.0),('planshet-bokom','wm size 1920x1200; wm density 240',1.0)):
+        sh(wm+f'; settings put system font_scale {font}'); time.sleep(4); settings_(); ot.pic(f'{name}-nastroyki'); go('^Резервная копия'); ot.pic(f'{name}-kopiya'); ok(f'{name}: both rows of the copy',has('Создать копию') and has('Восстановить')); key(4,wait=2)
+        ok(f'{name}: Другие версии',go('^Другие версии')); wait(r'2\.9\.3\d',60); ot.pic(f'{name}-versii'); go(r'^2\.9\.20([|]|$)',4,tries=30); ot.pic(f'{name}-shagi'); w,h=size(); sh(f'input swipe {w//2} {int(h*.8)} {w//2} {int(h*.2)} 500'); time.sleep(2); ot.pic(f'{name}-shagi-niz'); key(4,wait=2); ok(f'{name}: Back leads to the list',has('Другие версии')); ot.pic(f'{name}-versii-nazad')
+    sh(SMALL+'; settings put system font_scale 1.0'); time.sleep(3)
+    for v in ('2.9.19','2.7.7'):
+        settings_(); go('^Другие версии'); wait(r'2\.9\.3\d',60); go('^'+v.replace('.',r'\.')+'([|]|$)',4,tries=45); sh('input swipe 540 1500 540 500 500'); time.sleep(2); ot.pic(f'shagi-{v}')
+    settings_(); go('^Проверить обновления',10); ot.pic('okno'); ok('the window leads to the versions',has('Другие версии')); p=spot('^Другие версии',10,3); p and touch(p); ok('and there they are',wait(r'2\.9\.3\d',60)); ot.pic('okno-versii')
+    settings_(); go('^Резервная копия'); go('^Создать копию',4)
+    if has('Какие профили'): go('^Продолжить')
+    d=ot.seen(); n=find(d,'^Пароль',10); e=next((x for x in d.iter('node') if 'EditText' in x.get('class','')),n); e is not None and tap(e); time.sleep(1); sh('input text proba1'); time.sleep(1); ot.pic('kopiya-parol'); key(4,wait=2); go('^Зашифровать и экспортировать',4); ok('saved under a password',wait('Сохранено в',90)); ot.pic('kopiya-est'); say(sh('ls -l /sdcard/Download'))
+    go('^Восстановить',3); ok('the picker',files('vybor')); ok('the password is asked',wait('ароль',30)); ot.pic('vernut-parol')
+    for w_ in ('nepravda','proba1'):
+        d=ot.seen(); e=next((x for x in d.iter('node') if 'EditText' in x.get('class','')),None); e is not None and tap(e); time.sleep(1); sh(f'input text {w_}'); time.sleep(1); key(4,wait=2); go('^Разблокировать',6); ot.pic(f'vernut-{w_}')
+        if w_=='nepravda': ok('a wrong password is told',has('еверный|е подош|е подход'),names_()[:200])
+    ok('what to take is asked',has('Что восстановить')); go('^Восстановить([|]|$)',3); ok('brought back',wait('Восстановлен',120)); ot.pic('vernuli'); now=ot.state(); same('from the settings',was,now)
+    sh('echo nothing > /sdcard/Download/plohoy.own'); sh(f'pm clear {P}'); begin(); time.sleep(12); press('Принять',4); ot.pic('pervyy-360')
+    for name,wm,font in (('krupno',SMALL,1.3),('412-krupno','wm size 1080x2340; wm density 420',2.0),('bokom','wm size 1920x1080; wm density 480',1.0),('planshet','wm size 1200x1920; wm density 240',1.0),('360',SMALL,1.0)):
+        sh(wm+f'; settings put system font_scale {font}'); time.sleep(5); ot.pic(f'pervyy-{name}'); ok(f'first page {name}: three ways',all(x in names_() for x in ('Добавить плейлист','Настройки','Восстановление резервной копии')))
+    go('^Восстановление резервной копии'); files(name='plohoy'); time.sleep(2); ot.pic('plohoy'); ok('a file that is no copy is told',has('Не удалось прочитать|не читается|Не удалось'),names_()[:200]); time.sleep(6)
+    go('^Восстановление резервной копии'); files(); ok('the first page asks the password',wait('ароль',30)); ot.pic('pervyy-parol'); d=ot.seen(); e=next((x for x in d.iter('node') if 'EditText' in x.get('class','')),None); e is not None and tap(e); time.sleep(1); sh('input text proba1'); time.sleep(1); key(4,wait=2); go('^Разблокировать',3); time.sleep(75); ot.pic('pervyy-posle'); same('from the first page with a password',was,ot.state()); crash('vid')
+API=int(sh('getprop ro.build.version.sdk')); still(False); sh(SMALL); setup(APK); part(globals()[WHAT]); say('FAILED',ot.BAD); sys.exit(1 if ot.BAD else 0)
