@@ -76,22 +76,24 @@ def mix(v,gv,col,m,sep):
     view(m); flag('player_panel_columns',col==1); store('live_view',gv); store('live_layout','SEPARATE' if sep else 'STAGE'); begin(); time.sleep(14); s=shown(); want='Сетка' if gv=='GUIDE' else 'Колонки' if col and not sep else 'Плитки' if m==2 else 'Список'
     b='Список' if want!='Список' else 'Плитки'; n=f'{gv} columns={col} mode={m} separate={sep}'; rec(v,'old',n,json.dumps({'screen':s,'want':want},ensure_ascii=False)); s in(want,'?') or BAD.append((v,n,s))
     if reach(b): send([(23,.05)]); time.sleep(4); begin(); time.sleep(12); is_(v,n,b,'picked, started anew',b)
-def spot_(far):
+def spot_(far,grid):
     # The cursor on a channel that plays in the window: the third one, or one far down.
     begin(); time.sleep(14); key(20,20,wait=.6)
     if far: hold(DOWN,9); time.sleep(1)
-    key(23,wait=4); return focused()[:60]
+    # In the rows a press would open the whole screen: there the cursor alone is enough.
+    if grid: key(23,wait=4)
+    return focused()[:60]
 def timed(v,turn):
     say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('speed-profile')
     for far in [x=='far' for x in os.environ.get('PLACE','near,far').split(',')]:
-        for a,b in (('Сетка','Список'),('Сетка','Плитки'),('Сетка','Колонки'),('Список','Сетка'),('Список','Плитки'),('Плитки','Колонки'),('Колонки','Список'))[:4 if far else 7]: part(lambda:pair(v,turn,far,a,b))
+        for a,b in (('Сетка','Список'),('Сетка','Плитки'),('Сетка','Колонки'),('Список','Сетка'),('Список','Плитки'),('Плитки','Колонки'),('Колонки','Список'))[0 if far or os.environ.get('ALL') else 3:4 if far else 7]: part(lambda:pair(v,turn,far,a,b))
 def pair(v,turn,far,a,b):
     # ▼ twice after D seconds; the place they lead to after ten is the right one. The least D with that place is the wait.
     got={}
     for d in (10,.1,.3,.6,1,2,4):
-        seed(a); at=spot_(far)
+        seed(a); at=spot_(far,a=='Сетка')
         if not reach(b,far): snap(f'{v}-lost-{a}-{b}'); return
-        send([(23,d),(20,.25),(20,.05)]); time.sleep(5); got[d]=focused()[:60]; d==10 and turn==0 and snap(f'{v}-{"far" if far else "near"}-{a}-{b}')
+        send([(23,d),(20,.25),(20,.05)]); time.sleep(5); got[d]=re.split(r' Передача|, Передача|  ',focused()[:60])[0]; d==10 and turn==0 and snap(f'{v}-{"far" if far else "near"}-{a}-{b}')
     if turn==0 and not far:
         # OK right after the change: the channel has to start in the window.
         seed(a); begin(); time.sleep(14); key(20,20,wait=.6)
