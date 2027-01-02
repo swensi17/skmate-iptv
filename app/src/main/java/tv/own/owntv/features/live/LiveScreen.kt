@@ -631,13 +631,9 @@ fun LiveScreen(
         if (selectedKey != r.key) return@LaunchedEffect
         if (rememberLive) perCategoryChannelIds[selectedKey] = r.id
         var found = false
+        // Once the viewer goes on from here, the cursor is theirs.
         val stepsBefore = stepsMade[0]
-        for (attempt in 0 until 50) {
-            // The viewer already goes on from here: the cursor is theirs.
-            if (stepsMade[0] != stepsBefore) {
-                found = true
-                break
-            }
+        for (attempt in generateSequence(0) { it + 1 }.take(50).takeWhile { stepsMade[0] == stepsBefore }) {
             if (channels.itemCount > 0) {
                 val idx = channels.itemSnapshotList.indexOfFirst { it?.id == r.id }
                 if (idx >= 0) {
@@ -657,7 +653,7 @@ fun LiveScreen(
             }
             delay(100)
         }
-        if (!found) runCatching { firstItemFocus.requestFocus() }
+        if (!found && stepsMade[0] == stepsBefore) runCatching { firstItemFocus.requestFocus() }
         vm.revealDone()
     }
 
