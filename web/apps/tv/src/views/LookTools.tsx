@@ -21,7 +21,7 @@ export const lookName = (look: Look, narrow = false): string =>
  * The switch over the channels and over the guide (Android LookTools): a mark for each look in cells of one width, and one
  * bubble under them. It stands on the look in use and goes along with the remote; only its transform changes.
  */
-export function LookTools(p: { now: Look; narrow?: boolean; class?: string; onPick: (look: Look) => void; onKeyDown?: (e: KeyboardEvent) => void }) {
+export function LookTools(p: { now: Look; /** The look written down, when another is shown for this visit: a press on the shown one chooses it. */ kept?: Look; narrow?: boolean; class?: string; onPick: (look: Look) => void; onKeyDown?: (e: KeyboardEvent) => void }) {
   const looks = looksFor(p.narrow === true);
   const [now, setNow] = useState<Look>(() => bubbleFrom(looks, p.now));
   const [focused, setFocused] = useState<Look | null>(null);
@@ -41,7 +41,7 @@ export function LookTools(p: { now: Look; narrow?: boolean; class?: string; onPi
           const on = look === p.now, name = lookName(look, p.narrow);
           return (
             <button key={look} class={`st-focusable look-tool${on ? " on" : ""}`} style={{ width }} data-focus={`look-${look}`} aria-label={name} title={name} aria-pressed={on}
-              onFocus={() => setFocused(look)} onBlur={() => setFocused((was) => (was === look ? null : was))} onClick={() => { if (!on) p.onPick(look); }}>
+              onFocus={() => setFocused(look)} onBlur={() => setFocused((was) => (was === look ? null : was))} onClick={() => { if (!on || (p.kept ?? look) !== look) p.onPick(look); }}>
               <svg viewBox="0 0 24 24" aria-hidden="true">{MARK[look].map(([x, y, w, h, r], i) => <rect key={i} x={x} y={y} width={w} height={h} rx={r} fill="currentColor" />)}</svg>
             </button>
           );
