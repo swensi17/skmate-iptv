@@ -1849,6 +1849,10 @@
     <string name="versions_install_desc">Download ഫോൾഡറിലെ <xliff:g id="file">%1$s</xliff:g> ഫയൽ മാനേജറിൽ തുറക്കുക. ഇല്ലെങ്കിൽ മറ്റൊരു ഉപകരണത്തിൽ എടുക്കുക: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. എല്ലാം തിരികെ കൊണ്ടുവരിക</string>
     <string name="versions_restore_desc">ആദ്യ സ്ക്രീനിൽ ബാക്കപ്പ് തിരഞ്ഞെടുത്ത് Download ഫോൾഡറിലെ <xliff:g id="file">%1$s</xliff:g> എടുക്കുക. ചോദിച്ചാൽ ഫയൽ അനുമതി നൽകുക. പുതിയ ക്രമീകരണങ്ങൾ ഒഴിവാക്കും.</string>
+    <string name="versions_restore_phone_desc">ആദ്യ സ്ക്രീനിൽ <xliff:g id="path">%1$s</xliff:g> അമർത്തി Download ഫോൾഡറിലെ <xliff:g id="file">%2$s</xliff:g> തിരഞ്ഞെടുക്കുക.</string>
+    <string name="versions_restore_phone_back">പിന്നെ പഴയ ഉപകരണ തരം തിരികെ വെക്കുക.</string>
+    <string name="versions_no_phone_screens">ഈ പതിപ്പിൽ ഫോണിനുള്ള സ്ക്രീനുകൾ ഇതുവരെ ഇല്ല. ടിവിയിലേതുപോലെ കാണപ്പെടും.</string>
+    <string name="versions_not_for_phone">ഈ പതിപ്പ് ഈ ഫോണിൽ പ്രവർത്തിക്കില്ല.</string>
     <string name="versions_storage_failed">Download ഫോൾഡറിൽ എഴുതാനായില്ല.</string>
     <string name="content_preview_pick_channel">ഇവിടെ കാണാൻ ഒരു ചാനൽ തിരഞ്ഞെടുക്കുക</string>
     <string name="content_no_guide">ഈ ചാനലിന് ടിവി ഗൈഡ് ഇല്ല</string>

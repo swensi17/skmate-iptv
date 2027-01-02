@@ -1811,6 +1811,10 @@
     <string name="versions_install_desc">ファイルマネージャーでDownloadフォルダの<xliff:g id="file">%1$s</xliff:g>を開きます。ない場合は別の端末で入手: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. すべてを元に戻す</string>
     <string name="versions_restore_desc">最初の画面でバックアップを選び、Downloadフォルダの<xliff:g id="file">%1$s</xliff:g>を指定します。求められたらファイルへのアクセスを許可してください。新しい設定項目は省かれます。</string>
+    <string name="versions_restore_phone_desc">最初の画面で <xliff:g id="path">%1$s</xliff:g> をタップし、Downloadフォルダの <xliff:g id="file">%2$s</xliff:g> を選びます。</string>
+    <string name="versions_restore_phone_back">その後、デバイスの種類を元に戻してください。</string>
+    <string name="versions_no_phone_screens">このバージョンにはスマートフォン用の画面がまだありません。テレビと同じ表示になります。</string>
+    <string name="versions_not_for_phone">このバージョンはこのスマートフォンでは動きません。</string>
     <string name="versions_storage_failed">Downloadフォルダに書き込めませんでした。</string>
     <string name="content_preview_pick_channel">チャンネルを選ぶとここに表示されます</string>
     <string name="content_no_guide">このチャンネルの番組表はありません</string>

@@ -45,6 +45,7 @@ import tv.own.owntv.features.sports.SportsPlayback
 import tv.own.owntv.features.sports.SportsSettingsViewModel
 import tv.own.owntv.features.sports.SportsViewModel
 import tv.own.owntv.features.subtitles.SubtitleSearchViewModel
+import tv.own.owntv.features.update.DownloadsBackup
 import tv.own.owntv.features.update.VersionsViewModel
 
 /**
@@ -181,6 +182,7 @@ val appModule = module {
     viewModelOf(::CustomizeViewModel)
     viewModelOf(::GroupsViewModel)
     viewModelOf(::CustomizeItemsViewModel)
+    singleOf(::DownloadsBackup)
     viewModelOf(::BackupViewModel)
     viewModelOf(::VersionsViewModel)
     viewModelOf(::EpgSourcesViewModel)

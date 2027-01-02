@@ -1,11 +1,8 @@
 package tv.own.owntv.features.update
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import java.io.File
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,13 +10,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.update.AppRelease
-import tv.own.owntv.core.update.PublicDownloads
 import tv.own.owntv.core.update.ReleaseArchive
 import tv.own.owntv.core.update.UpdateManager
 
@@ -63,9 +57,8 @@ internal fun openProfiles(all: List<ProfileEntity>, activeId: Long): Set<Long> =
 
 /** Settings › App › Versions: the list of releases, and the two files that make going back to one of them safe. */
 internal class VersionsViewModel(
-    private val context: Context,
     private val archive: ReleaseArchive,
-    private val backup: BackupManager,
+    private val backup: DownloadsBackup,
     private val profiles: ProfileDao,
     private val settings: SettingsRepository,
     private val updates: UpdateManager,
@@ -101,7 +94,7 @@ internal class VersionsViewModel(
     /** A version above the installed one needs none of this: it goes in as an update. */
     fun offerUpdate(release: AppRelease) = updates.offer(release)
 
-    fun canWrite(): Boolean = PublicDownloads.canWrite(context)
+    fun canWrite(): Boolean = backup.canWrite()
 
     /**
      * [password] blank or null: the backup is readable by anyone and leaves the saved passwords out. Once it is safe
@@ -113,7 +106,7 @@ internal class VersionsViewModel(
         viewModelScope.launch {
             val all = profiles.getAllOnce()
             val included = openProfiles(all, settings.activeProfileId.first())
-            val step = writeBackup(password?.takeIf { it.isNotBlank() }, included)
+            val step = backup.save(password?.takeIf { it.isNotBlank() }, included)
                 .fold({ SaveStep.Done(it) }, { SaveStep.Failed(ReleaseArchive.Problem.STORAGE) })
             _plan.update {
                 it.copy(
@@ -125,23 +118,6 @@ internal class VersionsViewModel(
             val plan = _plan.value
             if (step is SaveStep.Done && plan.version == next.version && plan.apk !is SaveStep.Done) saveApk(next)
         }
-    }
-
-    /** Written inside the app first and read back, so what lands in the Download folder is known to open. */
-    private suspend fun writeBackup(password: String?, included: Set<Long>) = withContext(Dispatchers.IO) {
-        val folder = File(context.cacheDir, "go-back").apply { mkdirs() }
-        val everything = BackupManager.Section.entries.toSet()
-        val saved = backup.export(folder, everything, password, included, recordAsBackup = false)
-            .mapCatching { path ->
-                val file = File(path)
-                backup.sectionsIn(file, password).getOrThrow()
-                val name = PublicDownloads.save(context, file, BACKUP_NAME, "application/octet-stream")
-                val place = "$DOWNLOAD_FOLDER/$name"
-                settings.recordBackup(System.currentTimeMillis(), file.length(), password != null, place)
-                name
-            }
-        folder.deleteRecursively()
-        saved
     }
 
     fun saveApk(release: AppRelease) {
@@ -161,8 +137,7 @@ internal class VersionsViewModel(
     }
 
     companion object {
-        /** The folder's own name on every Android, as file managers show it. */
-        const val DOWNLOAD_FOLDER = "Download"
-        const val BACKUP_NAME = "SkMate-IPTV-backup.own"
+        const val DOWNLOAD_FOLDER = DownloadsBackup.FOLDER
+        const val BACKUP_NAME = DownloadsBackup.NAME
     }
 }

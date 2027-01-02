@@ -2155,6 +2155,10 @@
     <string name="versions_install_desc">Download қалтасындағы <xliff:g id="file">%1$s</xliff:g> файлын файл менеджерімен ашыңыз. Ол болмаса, файлды басқа құрылғыда жүктеңіз: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Бәрін орнына қайтару</string>
     <string name="versions_restore_desc">Бірінші экранда сақтық көшірмені таңдап, Download қалтасындағы <xliff:g id="file">%1$s</xliff:g> файлын көрсетіңіз. Сұраса, файлдарға рұқсат беріңіз. Ол нұсқада әлі жоқ баптаулар өткізіледі.</string>
+    <string name="versions_restore_phone_desc">Бірінші экранда <xliff:g id="path">%1$s</xliff:g> түймесін басып, Download қалтасындағы <xliff:g id="file">%2$s</xliff:g> файлын көрсетіңіз.</string>
+    <string name="versions_restore_phone_back">Содан кейін бұрынғы құрылғы түрін қайтарыңыз.</string>
+    <string name="versions_no_phone_screens">Бұл нұсқада телефонға арналған экрандар әлі жоқ. Ол теледидардағыдай көрінеді.</string>
+    <string name="versions_not_for_phone">Бұл нұсқа осы телефонда іске қосылмайды.</string>
     <string name="versions_storage_failed">Download қалтасына жазу мүмкін болмады.</string>
     <string name="settings_programme_first">Хабар атауы ірірек</string>
     <string name="settings_programme_first_desc">Хабар ірі, арна ұсақ қаріппен. Екі арналар тізімінде де</string>

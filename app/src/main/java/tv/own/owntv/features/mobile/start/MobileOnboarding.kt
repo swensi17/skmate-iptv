@@ -3,17 +3,20 @@
 package tv.own.owntv.features.mobile.start
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -22,18 +25,25 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.setup.SourceImporter
 import tv.own.owntv.features.mobile.kit.FormWidth
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileField
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileHaptics
+import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.features.mobile.kit.MobileProblem
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSwitch
 import tv.own.owntv.features.mobile.playlist.MobileAddPlaylist
 import tv.own.owntv.features.mobile.playlist.SetupImport
+import tv.own.owntv.features.mobile.settings.RestorePassword
+import tv.own.owntv.features.mobile.settings.rememberBackupPicker
 import tv.own.owntv.features.setup.PhoneWelcomeScreen
 import tv.own.owntv.features.setup.SetupViewModel
+import tv.own.owntv.features.setup.displayText
 import tv.own.owntv.ui.components.OwnTVAvatars
 import tv.own.owntv.ui.components.OwnTVIcon
 
@@ -49,7 +59,8 @@ internal fun MobileOnboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCanc
     val import = remember(vm) { SetupImport(vm) }
     when (step) {
         // A playlist belongs to a profile, so the default one is made on the way.
-        StartStep.WELCOME -> PhoneWelcomeScreen(
+        StartStep.WELCOME -> Welcome(
+            vm, onDone,
             onAddPlaylist = { vm.createProfile(profileName, avatar, false, null, null) { step = StartStep.ADD } },
             onSettings = { vm.createProfile(profileName, avatar, false, null, null) { vm.finish(onDone) } },
         )
@@ -59,6 +70,31 @@ internal fun MobileOnboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCanc
             import, onDone = { vm.finish(onDone) }, onBackground = { vm.continueInBackground(onDone) },
             onBack = { if (firstRun) vm.finish(onDone) else step = StartStep.PLAYLISTS },
         )
+    }
+}
+
+/** The first page; a backup picked here brings back its profiles with everything of theirs. */
+@Composable
+private fun Welcome(vm: SetupViewModel, onDone: (Long?) -> Unit, onAddPlaylist: () -> Unit, onSettings: () -> Unit) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    var refused by remember { mutableStateOf(false) }
+    // Done stands no longer than it takes to go on: the next import would look finished at once.
+    val restored: (Long?) -> Unit = { id -> vm.reset(); onDone(id) }
+    val pick = rememberBackupPicker(onPick = { vm.importBackup(it, restored) }, onProblem = { refused = true })
+    val now = state
+    if (now == SourceImporter.ImportState.Running) {
+        MobileFullPage(stringResource(R.string.setup_restore_a_backup), {}, swipes = false) { MobileLoading() }
+        return
+    }
+    PhoneWelcomeScreen(onAddPlaylist, onSettings, onRestore = pick)
+    if (now is SourceImporter.ImportState.NeedPassword) {
+        key(now) {
+            RestorePassword(now.retry, now.sealed, onDismiss = vm::reset) { vm.restoreWithPassword(now.file, it, restored) }
+        }
+    }
+    val problem = if (refused) stringResource(R.string.settings_backup_read_error) else (now as? SourceImporter.ImportState.Failed)?.failure?.displayText()
+    if (problem != null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MobileProblem(problem, MobileArt.LINK) { refused = false; vm.reset() } }
     }
 }
 

@@ -143,7 +143,7 @@ private fun VersionRows(
     }
 }
 
-private fun fileOf(step: SaveStep): String? = (step as? SaveStep.Done)?.file
+internal fun fileOf(step: SaveStep): String? = (step as? SaveStep.Done)?.file
 
 /** The steps to an older version: two files saved, the app removed, the older one installed by hand and set up. */
 @Suppress("FunctionNaming")
@@ -226,7 +226,7 @@ private fun StepsByHand(plan: GoBackPlan, release: AppRelease, page: String) {
 
 /** Runs what needs the Download folder; Android 9 and older ask the viewer for the storage first. */
 @Composable
-private fun rememberStoragePermission(granted: () -> Boolean): (() -> Unit) -> Unit {
+internal fun rememberStoragePermission(granted: () -> Boolean): (() -> Unit) -> Unit {
     var waiting by remember { mutableStateOf<(() -> Unit)?>(null) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         val next = waiting
@@ -242,7 +242,7 @@ private fun rememberStoragePermission(granted: () -> Boolean): (() -> Unit) -> U
 }
 
 @Composable
-private fun backupLine(plan: GoBackPlan): String = when (val step = plan.backup) {
+internal fun backupLine(plan: GoBackPlan): String = when (val step = plan.backup) {
     SaveStep.Idle -> stringResource(R.string.versions_backup_desc)
     is SaveStep.Working -> stringResource(R.string.settings_loading)
     is SaveStep.Failed -> stringResource(R.string.settings_backup_export_error)
@@ -258,7 +258,7 @@ private fun backupLine(plan: GoBackPlan): String = when (val step = plan.backup)
 }
 
 @Composable
-private fun apkLine(step: SaveStep, release: AppRelease): String? {
+internal fun apkLine(step: SaveStep, release: AppRelease): String? {
     val context = LocalContext.current
     fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
     return when (step) {

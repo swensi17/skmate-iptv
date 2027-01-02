@@ -20,6 +20,7 @@ class BackupViewModel(
     private val settings: tv.own.owntv.core.settings.SettingsRepository,
     private val companion: tv.own.owntv.core.companion.CompanionController,
     private val restored: tv.own.owntv.core.setup.RestoredPlaylists,
+    private val downloads: tv.own.owntv.features.update.DownloadsBackup,
 ) : ViewModel() {
 
     // ---- Remote restore: another device uploads a backup JSON to the TV over the LAN companion server. ----
@@ -140,6 +141,24 @@ class BackupViewModel(
         }
     }
 
+    fun canSaveToDownloads(): Boolean = downloads.canWrite()
+
+    /** The phone's export: everything of [profileIds] in the Download folder, read back before it counts as saved. */
+    fun saveToDownloads(backupPassword: String?, profileIds: Set<Long>) {
+        if (_state.value == State.Working) return
+        _state.value = State.Working
+        viewModelScope.launch {
+            val password = backupPassword?.takeIf { it.isNotBlank() }
+            _state.value = downloads.save(password, profileIds).fold(
+                onSuccess = {
+                    val path = "${tv.own.owntv.features.update.DownloadsBackup.FOLDER}/$it"
+                    State.Done(DoneKind.EXPORTED, path = path, passwordsOmitted = password == null)
+                },
+                onFailure = { State.Error(BackupError.EXPORT) },
+            )
+        }
+    }
+
     /**
      * Step 1 of restore: inspect the picked file so the section picker can show what's inside.
      *
@@ -226,6 +245,9 @@ class BackupViewModel(
             else -> import(file, sections, null, deviceSettings)
         }
     }
+
+    /** What was picked is no backup. */
+    fun refuseFile() { _state.value = State.Error(BackupError.READ) }
 
     fun reset() { _state.value = State.Idle }
 }

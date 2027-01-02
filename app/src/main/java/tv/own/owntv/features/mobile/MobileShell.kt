@@ -82,6 +82,7 @@ import tv.own.owntv.features.mobile.playlist.MobileEditPlaylist
 import tv.own.owntv.features.mobile.playlist.MobilePlaylists
 import tv.own.owntv.features.mobile.playlist.PendingGuideEffect
 import tv.own.owntv.features.mobile.playlist.SettingsImport
+import tv.own.owntv.features.mobile.settings.MobileBackup
 import tv.own.owntv.features.mobile.settings.MobileBarSettings
 import tv.own.owntv.features.mobile.settings.MobileGestures
 import tv.own.owntv.features.mobile.settings.MobileGuides
@@ -90,6 +91,7 @@ import tv.own.owntv.features.mobile.settings.MobileRowsSettings
 import tv.own.owntv.features.mobile.settings.MobileSettings
 import tv.own.owntv.features.mobile.settings.MobileSubtitleSettings
 import tv.own.owntv.features.mobile.settings.MobileTags
+import tv.own.owntv.features.mobile.settings.MobileVersions
 import tv.own.owntv.features.mobile.settings.StartupUpdate
 import tv.own.owntv.features.mobile.vod.MobileMoviePage
 import tv.own.owntv.features.mobile.vod.MobileMovies
@@ -173,7 +175,7 @@ internal fun MobileShell(
         }
         MobileNotices(Modifier.align(Alignment.TopCenter))
         MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
-        StartupUpdate(shell, quiet = stand != Stand.OPEN && nav.top == null)
+        StartupUpdate(shell, quiet = stand != Stand.OPEN && nav.top == null) { nav.open(MobileRoute.Versions) }
     }
     }
 }
@@ -388,5 +390,7 @@ private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav, v
         MobileRoute.Bar -> MobileBarSettings(visible, nav::back)
         MobileRoute.Rows -> MobileRowsSettings(settings, nav::back)
         MobileRoute.Subtitles -> MobileSubtitleSettings(settings, nav::back)
+        MobileRoute.Backup -> MobileBackup(nav::back)
+        MobileRoute.Versions -> MobileVersions(nav::back)
     }
 }

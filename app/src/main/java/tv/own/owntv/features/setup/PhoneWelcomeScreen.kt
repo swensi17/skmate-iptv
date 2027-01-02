@@ -86,12 +86,12 @@ import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 
 /**
- * The phone's first page: the wordmark and the language, a picture, what the app is, and the two ways on
+ * The phone's first page: the wordmark and the language, a picture, what the app is, and the ways on
  * at the bottom, where a thumb reaches them. Everything is sized from the screen it is on (dp, not the TV
  * design pixels), so a small phone, a large one and landscape all keep the same proportions.
  */
 @Composable
-internal fun PhoneWelcomeScreen(onAddPlaylist: () -> Unit, onSettings: () -> Unit) {
+internal fun PhoneWelcomeScreen(onAddPlaylist: () -> Unit, onSettings: () -> Unit, onRestore: () -> Unit) {
     var choosingLanguage by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().background(SetupBackdrop).safeDrawingPadding()) {
         val landscape = maxWidth > maxHeight
@@ -133,10 +133,21 @@ internal fun PhoneWelcomeScreen(onAddPlaylist: () -> Unit, onSettings: () -> Uni
             }
             Column(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
                 PillButton(stringResource(R.string.setup_add_playlist), filled = true, onClick = onAddPlaylist)
-                PillButton(
-                    stringResource(R.string.common_nav_settings), filled = false, onClick = onSettings,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
+                val settings = @Composable { modifier: Modifier ->
+                    PillButton(stringResource(R.string.common_nav_settings), filled = false, onClick = onSettings, modifier = modifier)
+                }
+                val restore = @Composable { modifier: Modifier ->
+                    PillButton(stringResource(R.string.setup_restore_a_backup), filled = false, onClick = onRestore, modifier = modifier)
+                }
+                if (landscape) {
+                    Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(12.dp)) {
+                        restore(Modifier.weight(1f))
+                        settings(Modifier.weight(1f))
+                    }
+                } else {
+                    restore(Modifier.padding(top = 12.dp))
+                    settings(Modifier.padding(top = 12.dp))
+                }
             }
         }
     }
@@ -320,7 +331,10 @@ private fun PillButton(label: String, filled: Boolean, onClick: () -> Unit, modi
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = phoneText(16.sp, FontWeight.SemiBold), color = if (filled) SetupBackdrop else accent)
+        Text(
+            label, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), if (filled) SetupBackdrop else accent,
+            style = phoneText(16.sp, FontWeight.SemiBold), textAlign = TextAlign.Center,
+        )
     }
 }
 

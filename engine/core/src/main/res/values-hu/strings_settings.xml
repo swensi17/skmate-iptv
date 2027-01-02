@@ -1849,6 +1849,10 @@
     <string name="versions_install_desc">Nyisd meg fájlkezelővel a Download mappában: <xliff:g id="file">%1$s</xliff:g>. Ha nincs, töltsd le egy másik eszközön: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Minden visszaállítása</string>
     <string name="versions_restore_desc">Az első képernyőn válaszd a mentést, majd a Download mappában ezt: <xliff:g id="file">%1$s</xliff:g>. Engedélyezd a fájlok elérését, ha kéri. Az újabb beállítások kimaradnak.</string>
+    <string name="versions_restore_phone_desc">Az első képernyőn koppints ide: <xliff:g id="path">%1$s</xliff:g>, majd válaszd ki a Download mappában ezt: <xliff:g id="file">%2$s</xliff:g>.</string>
+    <string name="versions_restore_phone_back">Utána állítsd vissza a korábbi eszköztípust.</string>
+    <string name="versions_no_phone_screens">Ebben a verzióban még nincsenek telefonos képernyők. Úgy néz ki, mint a tévén.</string>
+    <string name="versions_not_for_phone">Ez a verzió nem fut ezen a telefonon.</string>
     <string name="versions_storage_failed">Nem sikerült írni a Download mappába.</string>
     <string name="content_preview_pick_channel">Válasszon csatornát, és itt megjelenik</string>
     <string name="content_no_guide">Ehhez a csatornához nincs műsorújság</string>

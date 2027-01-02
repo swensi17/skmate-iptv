@@ -2155,6 +2155,10 @@
     <string name="versions_install_desc">Download папкасындагы <xliff:g id="file">%1$s</xliff:g> файлын файл менеджери менен ачыңыз. Ал жок болсо, файлды башка түзмөктөн жүктөңүз: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Баарын ордуна кайтаруу</string>
     <string name="versions_restore_desc">Биринчи экрандан камдык көчүрмөнү тандап, Download папкасындагы <xliff:g id="file">%1$s</xliff:g> файлын көрсөтүңүз. Сураса, файлдарга уруксат бериңиз. Ал версияда али жок жөндөөлөр өткөрүлөт.</string>
+    <string name="versions_restore_phone_desc">Биринчи экрандан <xliff:g id="path">%1$s</xliff:g> баскычын басып, Download папкасындагы <xliff:g id="file">%2$s</xliff:g> файлын көрсөтүңүз.</string>
+    <string name="versions_restore_phone_back">Андан кийин мурунку түзмөк түрүн кайтарыңыз.</string>
+    <string name="versions_no_phone_screens">Бул версияда телефон үчүн экрандар али жок. Ал сыналгыдагыдай көрүнөт.</string>
+    <string name="versions_not_for_phone">Бул версия ушул телефондо иштебейт.</string>
     <string name="versions_storage_failed">Download папкасына жазылган жок.</string>
     <string name="settings_programme_first">Берүүнүн аталышы чоңураак</string>
     <string name="settings_programme_first_desc">Берүү чоң шрифтте, канал кичине. Каналдардын эки тизмесинде тең</string>

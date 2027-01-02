@@ -1849,6 +1849,10 @@
     <string name="versions_install_desc">Öffne <xliff:g id="file">%1$s</xliff:g> im Ordner Download mit einem Dateimanager. Ohne einen lade sie auf einem anderen Gerät: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Alles zurückholen</string>
     <string name="versions_restore_desc">Wähle auf dem ersten Bildschirm eine Sicherung und dann <xliff:g id="file">%1$s</xliff:g> im Ordner Download. Erlaube den Dateizugriff, falls gefragt. Neuere Einstellungen werden übersprungen.</string>
+    <string name="versions_restore_phone_desc">Tippe auf dem ersten Bildschirm auf <xliff:g id="path">%1$s</xliff:g> und wähle <xliff:g id="file">%2$s</xliff:g> im Ordner Download.</string>
+    <string name="versions_restore_phone_back">Stelle danach den früheren Gerätetyp wieder ein.</string>
+    <string name="versions_no_phone_screens">Diese Version hat noch keine Ansicht für Telefone. Sie sieht aus wie auf dem Fernseher.</string>
+    <string name="versions_not_for_phone">Diese Version läuft nicht auf diesem Telefon.</string>
     <string name="versions_storage_failed">In den Ordner Download konnte nicht geschrieben werden.</string>
     <string name="content_preview_pick_channel">Wählen Sie einen Sender für die Vorschau</string>
     <string name="content_no_guide">Kein TV-Programm für diesen Sender</string>

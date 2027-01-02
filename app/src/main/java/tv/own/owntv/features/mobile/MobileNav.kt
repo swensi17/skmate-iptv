@@ -39,6 +39,8 @@ internal sealed interface MobileRoute {
     data object Bar : MobileRoute
     data object Rows : MobileRoute
     data object Subtitles : MobileRoute
+    data object Backup : MobileRoute
+    data object Versions : MobileRoute
 }
 
 /** The pages opened one over another; Back takes the last one off. */

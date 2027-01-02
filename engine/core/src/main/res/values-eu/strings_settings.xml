@@ -1849,6 +1849,10 @@
     <string name="versions_install_desc">Ireki <xliff:g id="file">%1$s</xliff:g> Download karpetan fitxategi-kudeatzaile batekin. Ez baduzu, deskargatu beste gailu batean: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Berreskuratu dena</string>
     <string name="versions_restore_desc">Lehen pantailan hautatu babeskopia eta gero <xliff:g id="file">%1$s</xliff:g> Download karpetan. Baimendu fitxategietarako sarbidea eskatzen badu. Ezarpen berriagoak saltatu egiten dira.</string>
+    <string name="versions_restore_phone_desc">Lehen pantailan sakatu <xliff:g id="path">%1$s</xliff:g> eta hautatu <xliff:g id="file">%2$s</xliff:g> Download karpetan.</string>
+    <string name="versions_restore_phone_back">Ondoren itzuli aurreko gailu motara.</string>
+    <string name="versions_no_phone_screens">Bertsio honek ez du oraindik telefonorako pantailarik. Telebistan bezala ikusten da.</string>
+    <string name="versions_not_for_phone">Bertsio hau ez dabil telefono honetan.</string>
     <string name="versions_storage_failed">Ezin izan da Download karpetan idatzi.</string>
     <string name="content_preview_pick_channel">Aukeratu kate bat hemen ikusteko</string>
     <string name="content_no_guide">Kate honek ez du telebista-gidarik</string>

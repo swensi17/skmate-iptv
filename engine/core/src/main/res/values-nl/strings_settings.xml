@@ -1850,6 +1850,10 @@
     <string name="versions_install_desc">Open <xliff:g id="file">%1$s</xliff:g> in de map Download met een bestandsbeheerder. Zonder zo\'n app haal je het op een ander apparaat op: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Alles terugzetten</string>
     <string name="versions_restore_desc">Kies op het eerste scherm een back-up en dan <xliff:g id="file">%1$s</xliff:g> in de map Download. Sta toegang tot bestanden toe als dat wordt gevraagd. Nieuwere instellingen worden overgeslagen.</string>
+    <string name="versions_restore_phone_desc">Tik op het eerste scherm op <xliff:g id="path">%1$s</xliff:g> en kies <xliff:g id="file">%2$s</xliff:g> in de map Download.</string>
+    <string name="versions_restore_phone_back">Zet daarna het vorige apparaattype terug.</string>
+    <string name="versions_no_phone_screens">Deze versie heeft nog geen schermen voor een telefoon. Hij ziet eruit als op een tv.</string>
+    <string name="versions_not_for_phone">Deze versie werkt niet op deze telefoon.</string>
     <string name="versions_storage_failed">Kon niet schrijven naar de map Download.</string>
     <string name="content_preview_pick_channel">Kies een zender om die hier te bekijken</string>
     <string name="content_no_guide">Geen tv-gids voor deze zender</string>

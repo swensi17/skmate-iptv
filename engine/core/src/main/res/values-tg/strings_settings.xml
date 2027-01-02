@@ -2155,6 +2155,10 @@
     <string name="versions_install_desc"><xliff:g id="file">%1$s</xliff:g>-ро дар ҷузвдони Download бо файл-менеҷер кушоед. Агар он набошад, файлро дар дастгоҳи дигар боргирӣ кунед: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Ҳамаро ба ҷойаш баргардондан</string>
     <string name="versions_restore_desc">Дар экрани аввал нусхаи эҳтиётиро интихоб карда, <xliff:g id="file">%1$s</xliff:g>-ро дар ҷузвдони Download нишон диҳед. Агар пурсад, дастрасиро ба файлҳо иҷозат диҳед. Танзимҳое, ки дар он версия ҳанӯз нестанд, гузаронда мешаванд.</string>
+    <string name="versions_restore_phone_desc">Дар экрани аввал <xliff:g id="path">%1$s</xliff:g>-ро пахш карда, <xliff:g id="file">%2$s</xliff:g>-ро дар ҷузвдони Download нишон диҳед.</string>
+    <string name="versions_restore_phone_back">Баъд навъи пештараи дастгоҳро баргардонед.</string>
+    <string name="versions_no_phone_screens">Дар ин версия экранҳо барои телефон ҳанӯз нестанд. Он мисли телевизор менамояд.</string>
+    <string name="versions_not_for_phone">Ин версия дар ин телефон кор намекунад.</string>
     <string name="versions_storage_failed">Ба ҷузвдони Download навиштан нашуд.</string>
     <string name="settings_programme_first">Номи барнома калонтар</string>
     <string name="settings_programme_first_desc">Барнома бо ҳарфи калон, канал бо хурд. Дар ҳарду рӯйхати каналҳо</string>

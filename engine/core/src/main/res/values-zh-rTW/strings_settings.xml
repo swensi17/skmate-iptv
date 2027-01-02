@@ -1811,6 +1811,10 @@
     <string name="versions_install_desc">用檔案管理員開啟 Download 資料夾中的 <xliff:g id="file">%1$s</xliff:g>。如果沒有，請在其他裝置上下載：<xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. 還原一切</string>
     <string name="versions_restore_desc">在第一個畫面選擇備份，然後選 Download 資料夾中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，請允許存取檔案。舊版本沒有的設定會被略過。</string>
+    <string name="versions_restore_phone_desc">在第一個畫面點按 <xliff:g id="path">%1$s</xliff:g>，然後選 Download 資料夾中的 <xliff:g id="file">%2$s</xliff:g>。</string>
+    <string name="versions_restore_phone_back">之後請改回原來的裝置類型。</string>
+    <string name="versions_no_phone_screens">此版本還沒有手機畫面，顯示效果與電視相同。</string>
+    <string name="versions_not_for_phone">此版本無法在這支手機上執行。</string>
     <string name="versions_storage_failed">無法寫入 Download 資料夾。</string>
     <string name="content_preview_pick_channel">選擇頻道即可在此預覽</string>
     <string name="content_no_guide">此頻道沒有節目表</string>

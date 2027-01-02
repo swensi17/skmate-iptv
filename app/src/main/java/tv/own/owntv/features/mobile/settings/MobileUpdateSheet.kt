@@ -28,6 +28,8 @@ import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileChevron
+import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.kit.MobileText
@@ -36,11 +38,12 @@ import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.update.renderReleaseNotes
 import tv.own.owntv.features.update.updateFailureText
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
 /** The same update states the TV shows, on a sheet. */
 @Composable
-internal fun MobileUpdateSheet(checkOnOpen: Boolean, onDismiss: () -> Unit) {
+internal fun MobileUpdateSheet(checkOnOpen: Boolean, onVersions: (() -> Unit)?, onDismiss: () -> Unit) {
     val manager: UpdateManager = koinInject()
     val state by manager.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { if (checkOnOpen) manager.check() }
@@ -57,6 +60,11 @@ internal fun MobileUpdateSheet(checkOnOpen: Boolean, onDismiss: () -> Unit) {
             if (notes.isNotEmpty()) {
                 MobileText(renderReleaseNotes(notes, StageColors.Text), MobileType.Body, StageColors.Muted, Modifier.padding(top = 12.dp))
             }
+        }
+        if (onVersions != null) {
+            MobileRow(
+                stringResource(R.string.versions_title), { close(onVersions) }, Modifier.padding(top = 12.dp), icon = OwnTVIcon.HISTORY,
+            ) { MobileChevron() }
         }
         val action: Pair<Int, () -> Unit>? = when (state) {
             is UpdateManager.State.Available -> R.string.update_now to { manager.downloadAndInstall() }
@@ -91,7 +99,7 @@ private const val CHECK_AFTER_MS = 5_000L
 
 /** Looks for a newer version once a launch, when the setting says so, and speaks only when there is one. */
 @Composable
-internal fun StartupUpdate(shell: ShellViewModel, quiet: Boolean) {
+internal fun StartupUpdate(shell: ShellViewModel, quiet: Boolean, onVersions: () -> Unit) {
     val manager: UpdateManager = koinInject()
     val settings: SettingsRepository = koinInject()
     val wanted by settings.updateCheckOnStart.collectAsStateWithLifecycle(initialValue = false)
@@ -106,6 +114,6 @@ internal fun StartupUpdate(shell: ShellViewModel, quiet: Boolean) {
     }
     val offered = state is UpdateManager.State.Available || state is UpdateManager.State.Ready
     if (asked && quiet && offered) {
-        MobileUpdateSheet(checkOnOpen = false) { asked = false }
+        MobileUpdateSheet(checkOnOpen = false, onVersions = onVersions) { asked = false }
     }
 }

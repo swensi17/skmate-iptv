@@ -1928,6 +1928,10 @@
     <string name="versions_install_desc">Otevřete <xliff:g id="file">%1$s</xliff:g> ve složce Download správcem souborů. Pokud ho nemáte, stáhněte soubor na jiném zařízení: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Vrátit vše zpět</string>
     <string name="versions_restore_desc">Na první obrazovce zvolte zálohu a pak <xliff:g id="file">%1$s</xliff:g> ve složce Download. Povolte přístup k souborům, pokud se zeptá. Novější nastavení se přeskočí.</string>
+    <string name="versions_restore_phone_desc">Na první obrazovce klepněte na <xliff:g id="path">%1$s</xliff:g> a vyberte <xliff:g id="file">%2$s</xliff:g> ve složce Download.</string>
+    <string name="versions_restore_phone_back">Potom vraťte původní typ zařízení.</string>
+    <string name="versions_no_phone_screens">Tato verze ještě nemá obrazovky pro telefon. Vypadá jako na televizi.</string>
+    <string name="versions_not_for_phone">Tato verze na tomto telefonu nefunguje.</string>
     <string name="versions_storage_failed">Do složky Download se nepodařilo zapsat.</string>
     <string name="content_preview_pick_channel">Vyberte kanál a zobrazí se tu náhled</string>
     <string name="content_no_guide">Pro tento kanál není TV program</string>

@@ -2005,6 +2005,10 @@
     <string name="versions_install_desc">افتح <xliff:g id="file">%1$s</xliff:g> في مجلد Download بمدير ملفات. إن لم يوجد فنزّله على جهاز آخر: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. استعادة كل شيء</string>
     <string name="versions_restore_desc">في الشاشة الأولى اختر نسخة احتياطية ثم <xliff:g id="file">%1$s</xliff:g> في مجلد Download. اسمح بالوصول إلى الملفات إن طُلب ذلك. الإعدادات الأحدث يتم تخطيها.</string>
+    <string name="versions_restore_phone_desc">في الشاشة الأولى اضغط <xliff:g id="path">%1$s</xliff:g> ثم اختر <xliff:g id="file">%2$s</xliff:g> في مجلد Download.</string>
+    <string name="versions_restore_phone_back">بعد ذلك أعد نوع الجهاز السابق.</string>
+    <string name="versions_no_phone_screens">لا توجد في هذا الإصدار شاشات للهاتف بعد. يظهر كما على التلفاز.</string>
+    <string name="versions_not_for_phone">هذا الإصدار لا يعمل على هذا الهاتف.</string>
     <string name="versions_storage_failed">تعذّرت الكتابة في مجلد Download.</string>
     <string name="content_preview_pick_channel">اختر قناة لمعاينتها هنا</string>
     <string name="content_no_guide">لا يوجد دليل برامج لهذه القناة</string>

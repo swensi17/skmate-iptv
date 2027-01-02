@@ -1889,6 +1889,10 @@
     <string name="versions_install_desc">Abra <xliff:g id="file">%1$s</xliff:g> na pasta Download com um gerenciador de arquivos. Se não houver, baixe em outro dispositivo: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Trazer tudo de volta</string>
     <string name="versions_restore_desc">Na primeira tela, escolha um backup e depois <xliff:g id="file">%1$s</xliff:g> na pasta Download. Permita o acesso aos arquivos se for pedido. Configurações mais novas são ignoradas.</string>
+    <string name="versions_restore_phone_desc">Na primeira tela, toque em <xliff:g id="path">%1$s</xliff:g> e escolha <xliff:g id="file">%2$s</xliff:g> na pasta Download.</string>
+    <string name="versions_restore_phone_back">Depois volte ao tipo de dispositivo anterior.</string>
+    <string name="versions_no_phone_screens">Esta versão ainda não tem telas para celular. Ela aparece como na TV.</string>
+    <string name="versions_not_for_phone">Esta versão não funciona neste celular.</string>
     <string name="versions_storage_failed">Não foi possível gravar na pasta Download.</string>
     <string name="content_preview_pick_channel">Escolha um canal para vê-lo aqui</string>
     <string name="content_no_guide">Este canal não tem guia de TV</string>

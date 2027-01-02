@@ -2032,6 +2032,10 @@
     <string name="versions_install_desc">Download klasöründeki <xliff:g id="file">%1$s</xliff:g> dosyasını bir dosya yöneticisiyle açın. Yoksa başka bir cihazda indirin: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Her şeyi geri getir</string>
     <string name="versions_restore_desc">İlk ekranda yedeği seçin ve Download klasöründeki <xliff:g id="file">%1$s</xliff:g> dosyasını gösterin. Sorulursa dosya erişimine izin verin. Daha yeni ayarlar atlanır.</string>
+    <string name="versions_restore_phone_desc">İlk ekranda <xliff:g id="path">%1$s</xliff:g> seçeneğine dokunun ve Download klasöründeki <xliff:g id="file">%2$s</xliff:g> dosyasını seçin.</string>
+    <string name="versions_restore_phone_back">Ardından önceki cihaz türünü geri seçin.</string>
+    <string name="versions_no_phone_screens">Bu sürümde henüz telefon ekranları yok. Televizyondaki gibi görünür.</string>
+    <string name="versions_not_for_phone">Bu sürüm bu telefonda çalışmaz.</string>
     <string name="versions_storage_failed">Download klasörüne yazılamadı.</string>
     <string name="settings_live_player_choice">Canlı TV oynatıcısı</string>
     <string name="settings_programme_first">Program adı daha büyük</string>

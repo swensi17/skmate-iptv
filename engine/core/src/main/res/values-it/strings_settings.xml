@@ -1888,6 +1888,10 @@
     <string name="versions_install_desc">Apri <xliff:g id="file">%1$s</xliff:g> nella cartella Download con un gestore di file. Se non c\'è, scaricalo su un altro dispositivo: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Riporta tutto</string>
     <string name="versions_restore_desc">Nella prima schermata scegli un backup e poi <xliff:g id="file">%1$s</xliff:g> nella cartella Download. Consenti l\'accesso ai file se richiesto. Le impostazioni più recenti vengono saltate.</string>
+    <string name="versions_restore_phone_desc">Nella prima schermata tocca <xliff:g id="path">%1$s</xliff:g> e scegli <xliff:g id="file">%2$s</xliff:g> nella cartella Download.</string>
+    <string name="versions_restore_phone_back">Poi reimposta il tipo di dispositivo precedente.</string>
+    <string name="versions_no_phone_screens">Questa versione non ha ancora schermate per il telefono. Appare come sulla TV.</string>
+    <string name="versions_not_for_phone">Questa versione non funziona su questo telefono.</string>
     <string name="versions_storage_failed">Impossibile scrivere nella cartella Download.</string>
     <string name="content_preview_pick_channel">Scegli un canale per vederlo qui</string>
     <string name="content_no_guide">Nessuna guida TV per questo canale</string>
