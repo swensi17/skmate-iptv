@@ -1,14 +1,21 @@
-/* The switch of the looks (Android LookTools): one slab, the look in use on a plate with its name. */
-.look-tools { display: flex; align-items: center; flex: none; box-sizing: border-box; height: 52px; padding: 4px; border-radius: var(--st-r-focus); background: var(--st-control-solid); }
-.look-tools > * + * { margin-left: 4px; }
-button.look-tool { height: 44px; padding: 0 13px; border: 0; font-family: var(--st-font); cursor: pointer; }
-button.look-tool > svg { width: 22px; height: 22px; }
-button.look-tool.on { background-color: rgba(var(--st-ink-rgb), 0.16); color: var(--st-text); }
-/* Both colours said outright: the light build for old TVs keeps the dark text colour in the light theme. */
-:root[data-theme="light"] button.look-tool.on { background-color: #ffffff; color: #121212; }
-:root[data-theme="light"] button.look-tool.on > .st-tool-value { color: #121212; }
-button.look-tool:focus, :root[data-theme="light"] button.look-tool:focus { background-color: var(--st-focus-fill); color: #121212; }
-button.look-tool:focus .st-tool-value { color: #121212; }
+/* The switch of the looks (Android LookTools): one slab, cells of one width, a bubble under the marks. Choosing a look changes
+   no width, and the bubble moves by its transform alone. */
+.look-tools { display: inline-block; flex: none; box-sizing: border-box; width: 232px; height: 52px; padding: 4px; border-radius: 14px; background: var(--st-control-solid); }
+.look-tools.n3 { width: 176px; }
+.look-cells { position: relative; display: flex; width: 100%; height: 100%; }
+.look-bubble { position: absolute; left: 0; top: 0; height: 100%; box-sizing: border-box; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.16); transition: transform 180ms cubic-bezier(.4, 0, .2, 1); will-change: transform; pointer-events: none; }
+[dir="rtl"] .look-bubble { left: auto; right: 0; }
+:root[data-theme="light"] .look-bubble { background: #ffffff; }
+.look-bubble.lit, :root[data-theme="light"] .look-bubble.lit { background: var(--st-focus-fill); }
+:root:not([data-input="touch"]) .look-bubble.lit { outline: var(--st-edge-w) solid var(--st-edge); outline-offset: calc(0px - var(--st-edge-w)); }
+:root.old-tv[data-theme="light"]:not([data-input="touch"]) .look-bubble.lit { outline-color: #0a84ff; }
+:root[data-motion="off"] .look-bubble, :root[data-look="lite"] .look-bubble { transition: none; }
+button.look-tool { position: relative; display: flex; align-items: center; justify-content: center; flex: none; height: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--st-muted); cursor: pointer; }
+button.look-tool.on { color: var(--st-text); }
+button.look-tool > svg { display: block; flex: none; width: 24px; height: 24px; }
+/* The plate and the line of the focus are the bubble's. */
+:root button.look-tool.look-tool:focus { background: none; color: #121212; }
+:root:root:root button.look-tool.look-tool:focus { outline: none; }
 
 /* The channels screen: on the heading's line, over the column right of the list. */
 .home-look { position: absolute; left: 882px; top: 36px; z-index: 1; }
@@ -27,12 +34,14 @@ button.look-tool:focus .st-tool-value { color: #121212; }
 
 /* The phone and the tablet: in the toolbar, after the search; on a phone held upright and beside the picture the buttons have a line of their own. */
 :root[data-layout="compact"] .home-look { position: static; margin-right: 6px; }
-:root[data-layout="compact"] .look-tools { height: 44px; padding: 2px; }
-:root[data-layout="compact"] button.look-tool { height: 40px; min-height: 40px; min-width: 44px; padding: 0 11px; justify-content: center; font-size: 15px; }
-:root[data-layout="compact"][data-input="touch"] button.look-tool:focus { background-color: transparent; color: var(--st-muted); }
-:root[data-layout="compact"][data-input="touch"] button.look-tool.on:focus { background-color: rgba(var(--st-ink-rgb), 0.16); color: var(--st-text); }
-:root[data-layout="compact"][data-input="touch"] button.look-tool.on:focus .st-tool-value { color: var(--st-text); }
-:root[data-theme="light"][data-layout="compact"][data-input="touch"] button.look-tool.on:focus { background-color: #ffffff; }
+:root[data-layout="compact"] .look-tools { width: 200px; height: 44px; padding: 2px; border-radius: 12px; }
+:root[data-layout="compact"] .look-tools.n3 { width: 148px; }
+:root[data-layout="compact"] button.look-tool { min-height: 40px; }
+:root[data-layout="compact"] button.look-tool > svg { width: 22px; height: 22px; }
+/* A finger leaves the focus on what it touched: no plate for that, the bubble simply stands on the look in use. */
+:root[data-layout="compact"][data-input="touch"] .look-bubble.lit { background: rgba(var(--st-ink-rgb), 0.16); }
+:root[data-theme="light"][data-layout="compact"][data-input="touch"] .look-bubble.lit { background: #ffffff; }
+:root[data-layout="compact"][data-input="touch"] button.look-tool.look-tool:focus { color: var(--st-text); }
 :root[data-layout="compact"] .home .with-pane .home-tools,
 :root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .home .home-tools { flex-wrap: wrap; height: 104px; align-content: space-between; }
 :root[data-layout="compact"] .home .with-pane .home-tools .search-entry, :root[data-layout="compact"] .home .with-pane .home-tools .in-search,
@@ -40,7 +49,6 @@ button.look-tool:focus .st-tool-value { color: #121212; }
 :root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .home .home-tools .in-search { flex: 1 0 100%; margin-right: 0; }
 :root[data-layout="compact"] .with-pane .home-look, :root[data-layout="compact"][data-size="phone"][data-orient="portrait"] .home-look { margin-left: 0; margin-right: auto; }
 :root[data-layout="compact"] .gc-head .look-tools { margin-left: auto; }
-:root[data-layout="compact"] .gc-head .st-tool-value { display: none; }
 
 /* The light build draws the tile at the styles' own size, scaled as a whole (LiveView): it fills its row. */
 .ltiles.whole { padding-bottom: 10px; }
