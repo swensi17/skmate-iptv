@@ -165,13 +165,14 @@ def back_in():
         r=dump(); t='' if r is None else texts(r); say('wizard',s,t[:260]); s%4==0 and pic(f'vozvrat-{s}')
         if os.environ.get('NOGRANT') and r is not None and by_finger(r,t): continue
         if re.search('Ваши каналы|Все каналы',t) and 'Продолжить|' not in t: done=True; break
-        if 'Что восстановить' in t:
+        if 'Что восстановить' in t or 'Настройки персонализации' in t:
             # Everything is ticked at first, and the button lies under the edge: the window is scrolled to it.
             picked=globals().get('PICKED',0); globals()['PICKED']=picked+1
             if picked%3==2: n=find(r,'^Всё[|]?$|^Всё[|]',10); n is not None and tap(n)
             sh('input swipe 960 850 960 300 400'); time.sleep(2); pic(f'vybor-{picked}')
             n=find(seen(),'^Восстановить[|]?$|^Восстановить[|]',10); say('restore',n is not None)
-            if n is not None: tap(n); time.sleep(8)
+            if n is not None and picked%2==0: tap(n); time.sleep(8)
+            else: key(*[20]*14,22,wait=.4); say('restore by the keys',focused()[:120]); pic(f'vybor-knopka-{picked}'); key(23,wait=8)
             continue
         for p in ('Больше не напоминать',*(() if globals().get('PICKED') else ('SkMate-IPTV-backup',)),'^Локальный файл','^Восстановление резервной|^Восстановить из резервной|^Восстановить копию|^Резервная копия|Из резервной копии','^Download[|]|^Загрузки[|]','Внутренн|Внутренняя память|^Память','^Восстановить[|]','^Выбрать файл|^Файл на','^Обычная версия','^Принять|^Понятно|^Я понимаю','^Продолжить','^Готово','^Далее','^Начать'):
             n=None if r is None else find(r,p,20)

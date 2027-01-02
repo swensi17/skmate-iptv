@@ -24,6 +24,19 @@ def wait(pat,secs=180):
         if has(pat): return True
         time.sleep(3)
     say('waited in vain',pat,names_()[:500]); return False
+def glass(x,y):
+    # A true touch, sent by the screen's own device and not by the command that types for a person.
+    global GL
+    if 'GL' not in globals():
+        d=None; GL=None
+        for l in sh('getevent -lp').splitlines():
+            if l.startswith('add device'): d=l.split()[-1]; mx=None
+            m=re.search(r'ABS_MT_POSITION_X.*max (\d+)',l); mx=int(m[1]) if m else mx if d else None
+            m=re.search(r'ABS_MT_POSITION_Y.*max (\d+)',l)
+            if m and mx: GL=(d,mx,int(m[1])); break
+        say('glass',GL)
+    d,mx,my=GL; w,h=size(); e=lambda *q:''.join(f'sendevent {d} {a}; ' for a in q)
+    sh(e('3 47 0','3 57 7',f'3 53 {x*mx//w}',f'3 54 {y*my//h}','3 58 50','1 330 1','0 0 0')+'sleep 0.08; '+e('3 57 4294967295','1 330 0','0 0 0'))
 def files(pic=None,name=NAME,pause=3):
     # The system's own window: the file is among the recent ones or in its Downloads.
     time.sleep(4); pic and ot.pic(pic)
@@ -36,9 +49,16 @@ def files(pic=None,name=NAME,pause=3):
         if n is None: roots(d); time.sleep(3); continue
         b=box(n); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
         if s in (0,3): how='tap'; sh(f'input tap {x} {y}')
-        elif s in (1,4): how='hold'; sh(f'input swipe {x} {y} {x} {y} 90')
-        elif s==2: how='roots'; n=find(d,'Show roots|Показать корн',5); n is not None and tap(n); time.sleep(2); d=ot.seen(); n=find(d,'^Downloads?[|]|^Загрузки[|]',10); n is not None and tap(n); time.sleep(3); continue
-        else: how='keys'; key(61,wait=.5); key(20,wait=.5) if s%2 else key(20,20,wait=.5); say('under the keys',ot.focused()[:200]); key(66,wait=1)
+        elif s in (1,2,4,5): how='glass'; glass(x,y)
+        else:
+            # The keys go down the list until the copy itself is under them.
+            how='keys'; key(61,wait=.5)
+            for _ in range(8):
+                u=ot.focused(); say('under the keys',u[:120])
+                if re.search(name.strip('^'),u): break
+                key(20,wait=.6)
+            else: continue
+            key(66,wait=1)
         time.sleep(2+pause)
         if P in ot.front(): say('taken by',how,s); return True
         say('not taken by',how,s,ot.front())
