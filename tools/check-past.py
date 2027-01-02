@@ -1,11 +1,12 @@
 """Возврат к прошлому выпуску: check-past.py <папка для снимков> <папка данных> <выпуск> <версия программы в нём> <команда...>
 Команда запускает сборку --features check на месте поставленной. Выбранный выпуск должен скачаться с GitHub, встать на место
 программы и открыться сам, данные остаются. Нужен интернет."""
-import json, os, subprocess, sys, time, psutil
+import json, os, re, subprocess, sys, time, psutil
 sys.stdout.reconfigure(encoding="utf-8")
 out, data, release, program = os.path.abspath(sys.argv[1]), *sys.argv[2:5]; cmd = sys.argv[5:]; os.makedirs(out, exist_ok=True)
 WIN = os.name == "nt"; log, js, journal = os.path.join(out, "vozvrat.log"), os.path.join(out, "vozvrat.js"), os.path.join(data, "journal.log")
 here = os.path.dirname(os.path.abspath(__file__))
+screens = re.search(r'const screens = "([^"]+)"', open(os.path.join(here, "../ui/build.mjs"), encoding="utf-8").read())[1]
 open(js, "w", encoding="utf-8").write(f"window.BACK_TO = {json.dumps(release)};\n" + open(os.path.join(here, "check-past.js"), encoding="utf-8").read())
 def shot(name):
     f = os.path.join(out, f"vozvrat-{name}.png")
@@ -42,7 +43,7 @@ if not fault:
     if not ours(): bad.append("прежняя версия закрылась")
     own = json.loads(got["list"])
     if not any("2.9.23" in x and "нет" in x for x in own): bad.append("выпуск без файла не помечен")
-    if "2.9.35" not in got["about"] or got["program"] not in got["about"]: bad.append(f"О программе: {got['about']}")
+    if screens not in got["about"] or got["program"] not in got["about"]: bad.append(f"О программе: {got['about']}")
     if "на месте" not in text(os.path.join(data, "keep.log")): bad.append("правка хранилища перед возвратом потерялась")
 print("журнал:", text(journal)[-900:])
 for q in ours(): q.kill()
