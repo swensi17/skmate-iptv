@@ -22,7 +22,7 @@ jobs:
   run:
     needs: build
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { c: [ "looks vn/dist new 4", "looks vb/dist base 4", "looks vn/dist-old old79 1", "fav28 vn/dist new 1 plain hlsjs", "fav28 vb/dist base 1 plain hlsjs", "zap28 vn/dist new 1 plain hlsjs", "zap28 vb/dist base 1 plain hlsjs", "old30 vn/dist-old old79 webos6", "old30 vn/dist-old old120 tizen4" ] } }
+    strategy: { fail-fast: false, matrix: { c: [ "vid vn/dist new", "vid vn/dist-old old79", "looks vn/dist new 4", "looks vb/dist base 4", "looks vn/dist-old old79 1", "fav28 vn/dist new 1 plain hlsjs", "fav28 vb/dist base 1 plain hlsjs", "zap28 vn/dist new 1 plain hlsjs", "zap28 vb/dist base 1 plain hlsjs", "old30 vn/dist-old old79 webos6", "old30 vn/dist-old old120 tizen4" ] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
