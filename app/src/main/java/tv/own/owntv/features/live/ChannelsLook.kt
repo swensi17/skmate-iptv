@@ -52,6 +52,7 @@ internal fun LookTools(
     looks: List<ChannelsLook>,
     onPick: (ChannelsLook) -> Unit,
     modifier: Modifier = Modifier,
+    keys: LookKeys? = null,
 ) {
     val palette = LocalStagePalette.current
     val mark = textIcon(MARK.mpx)
@@ -68,7 +69,7 @@ internal fun LookTools(
             onLit = LookInks(StagePalette.Light.text, StagePalette.Light.muted),
             frame = focusFrameLook(),
         ),
-        onPick, modifier,
+        onPick, modifier, keys,
     )
 }
 

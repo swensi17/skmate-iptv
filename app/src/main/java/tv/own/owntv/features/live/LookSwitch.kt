@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -126,6 +127,7 @@ internal fun LookSwitch(
     paint: LookPaint,
     onPick: (ChannelsLook) -> Unit,
     modifier: Modifier = Modifier,
+    keys: LookKeys? = null,
 ) {
     val bubble = remember { LookBubble(bubbleCell(looks, LookPlace.last, now)) }
     val chosen by rememberUpdatedState(now)
@@ -145,10 +147,13 @@ internal fun LookSwitch(
         modifier.focusGroup().selectableGroup()
             .size(sizes.tray.width, sizes.touch)
             .drawBehind { drawLooks(looks, now, sizes, paint, bubble) }
+            .onPreviewKeyEvent { keys?.take(it, looks.indexOf(bubble.cursor), looks.lastIndex) ?: false }
             .padding(horizontal = sizes.pad),
     ) {
+        val entry = looks.getOrNull(bubbleCell(looks, cursor = null, now))
         for (look in looks) {
-            LookCell(look, isOn = look == now, bubble, Modifier.weight(1f).fillMaxHeight()) {
+            val comesIn = keys?.entry?.takeIf { look == entry }?.let { Modifier.focusRequester(it) } ?: Modifier
+            LookCell(look, isOn = look == now, bubble, comesIn.weight(1f).fillMaxHeight()) {
                 // The one shown too: after Back from the hours, or with no room for the columns, another one is stored.
                 onPick(look)
             }

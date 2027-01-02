@@ -389,6 +389,12 @@ fun LiveScreen(
     var stepTarget by remember { mutableStateOf<Int?>(null) }
     var stepJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val stepsMade = remember { intArrayOf(0) }
+    // Coming into the channels from outside leads to a row of their choice. This is the place asked for by name.
+    val goingTo = remember { arrayOfNulls<FocusRequester>(1) }
+    fun goTo(place: FocusRequester): Boolean {
+        goingTo[0] = place
+        return runCatching { place.requestFocus() }.getOrDefault(false).also { goingTo[0] = null }
+    }
     fun stepTo(i: Int) {
         stepsMade[0]++
         stepTarget = i
@@ -416,7 +422,7 @@ fun LiveScreen(
                 runCatching { effectiveListState.scrollToItem(i) }
                 withFrameNanos { }
             }
-            runCatching { rowFocus(i).requestFocus() }
+            goTo(rowFocus(i))
             stepTarget = null
         }
     }
@@ -728,23 +734,32 @@ fun LiveScreen(
     }
     // A look picked: the cursor goes on to the channel it was on, as soon as the new look has its row.
     var lookPicked by remember { mutableStateOf(0) }
-    val toolsFocused = remember { booleanArrayOf(false) }
+    val looksFocused = remember { booleanArrayOf(false) }
     LaunchedEffect(lookPicked) {
         if (lookPicked == 0) return@LaunchedEffect
         for (attempt in generateSequence(0) { it + 1 }.take(LOOK_TRIES)) {
             withFrameNanos { }
-            if (!toolsFocused[0]) break
+            if (!looksFocused[0]) break
             focusCurrentRow()
         }
         keysOn()
     }
     // ▲ over the categories goes to the buttons over the channels, where the pane would put the cursor on a channel.
-    val toTools = remember { booleanArrayOf(false) }
     fun focusTools() {
-        toTools[0] = true
-        runCatching { listSearchFocus.requestFocus() }
-        toTools[0] = false
+        goTo(listSearchFocus)
     }
+    // The switch stands apart, over the picture: ▲ from the buttons and ▶ from the last one go to the look in use,
+    // ▼ comes back to the button it was left from.
+    val looksEntry = remember { FocusRequester() }
+    val lastTool = remember { arrayOf(moreToolFocus) }
+    fun toLooks(): Boolean = lockedKey == null && runCatching { looksEntry.requestFocus() }.getOrDefault(false)
+    val lookKeys = LookKeys(
+        looksEntry,
+        before = { goTo(moreToolFocus) },
+        below = { goTo(lastTool[0]) },
+        // The top of a looping list: ▲ goes on to its last channel.
+        above = { closeCircle(it) },
+    )
     val categoriesVisible = lockedKey == null && (separate || categoriesOpen)
     val railCounts by (if (categoriesVisible) vm.railCounts else remember { kotlinx.coroutines.flow.MutableStateFlow(emptyMap<LiveKey, Int>()) })
         .collectAsStateWithLifecycle()
@@ -1109,13 +1124,6 @@ fun LiveScreen(
                     if (categoriesOpen && !tvBox) Modifier.graphicsLayer { alpha = 0.4f } else Modifier,
                 ),
         ) {
-            LiveHeader(
-                category = headerLabel,
-                count = count,
-                showChevron = !separate && lockedKey == null,
-                // TV-box look: level with the clock on the right, clear of the search field below.
-                modifier = Modifier.sduiZone("header").padding(start = if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84), top = if (tv.own.owntv.features.shell.TvBoxNav) 28.mpx else 52.mpx).width(listX - (if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84)) + listWidth + listSqueeze),
-            )
             // Header tools + channel list: one focus group.
             Column(
                 modifier = Modifier
@@ -1184,9 +1192,12 @@ fun LiveScreen(
                     // Entering this pane lands on a channel row, never the search field, unless ▲ asked for it.
                     .focusProperties {
                         onEnter = {
-                            if (toTools[0]) {
-                                runCatching { listSearchFocus.requestFocus() }
-                            } else if (targetChannelId == null || !focusCurrentRow()) {
+                            val place = goingTo[0]
+                            // From the switch: the row the cursor was on, whatever plays.
+                            val isNew = targetChannelId == null && !looksFocused[0]
+                            if (place != null) {
+                                runCatching { place.requestFocus() }
+                            } else if (isNew || !focusCurrentRow()) {
                                 runCatching { firstItemFocus.requestFocus() }
                             }
                         }
@@ -1213,12 +1224,12 @@ fun LiveScreen(
                         .graphicsLayer { alpha = if (threeColumnsNow && inGuide) 0f else 1f }
                         .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.fillMaxWidth().padding(end = 4.mpx) else Modifier)
                         // Up to the tools: a row focus only passed over does not take the preview.
-                        .onFocusChanged {
-                            toolsFocused[0] = it.hasFocus
-                            if (it.hasFocus) pendingPreview.value = null
+                        .onFocusChanged { if (it.hasFocus) pendingPreview.value = null }
+                        // A held ▲ stops here: it ran up the list and not for the switch.
+                        .onKeyEvent { e ->
+                            val isUp = e.isUpPress && !searchEditing && lockedKey == null
+                            isUp && (e.nativeKeyEvent.repeatCount > 0 || toLooks())
                         }
-                        // The top of a looping list: ▲ goes on to its last channel.
-                        .onKeyEvent { e -> e.isUpPress && !searchEditing && lockedKey == null && closeCircle(e) }
                         .focusGroup(),
                 ) {
                     tv.own.owntv.ui.stage.StageSearchField(
@@ -1234,7 +1245,10 @@ fun LiveScreen(
                                 else Modifier.weight(1f, fill = false).width(if (separate) listWidth * (230f / 620f) else listWidth * (456f / 846f)),
                             )
                             .focusRequester(listSearchFocus)
-                            .onFocusChanged { searchHasFocus = it.isFocused }
+                            .onFocusChanged {
+                                searchHasFocus = it.isFocused
+                                if (it.hasFocus) lastTool[0] = listSearchFocus
+                            }
                             // TV-box look: the preview keeps playing while the search is used.
                             .onFocusChanged { if (it.hasFocus && previewEnabled && !tv.own.owntv.features.shell.TvBoxNav) vm.stopPreview() }
                             // ◀ Categories from the search field too, as from the rows (not while typing — a search that found nothing here may be in another category).
@@ -1248,27 +1262,17 @@ fun LiveScreen(
                     LiveSortTool(
                         mode = sortMode.forLive(),
                         boxed = tv.own.owntv.features.shell.TvBoxNav,
-                        modifier = Modifier.focusRequester(sortToolFocus),
-                        // As an icon: the looks beside it and the search need the room of its name.
+                        modifier = Modifier.focusRequester(sortToolFocus)
+                            .onFocusChanged { if (it.hasFocus) lastTool[0] = sortToolFocus },
+                        // As an icon: the search needs the room of its name.
                         iconOnly = true,
                         onClick = { sortOpen = true },
                     )
-                    val canSplit = tv.own.owntv.features.shell.TvBoxNav &&
-                        !separate && previewShown && lockedKey == null
-                    LookTools(
-                        now = channelsLook(
-                            tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST,
-                            programmeBeside && canSplit, tv.own.owntv.ui.theme.ChannelViewPrefs.mode,
-                        ),
-                        looks = ChannelsLook.entries.filter { canSplit || it != ChannelsLook.COLUMNS },
-                        onPick = { look ->
-                            vm.lookAt(look)
-                            if (look != ChannelsLook.GRID && !TouchNav.finger) lookPicked++
-                        },
-                    )
                     LiveMoreTool(
                         boxed = tv.own.owntv.features.shell.TvBoxNav,
-                        modifier = Modifier.focusRequester(moreToolFocus),
+                        modifier = Modifier.focusRequester(moreToolFocus)
+                            .onFocusChanged { if (it.hasFocus) lastTool[0] = moreToolFocus }
+                            .onPreviewKeyEvent { e -> e.awayFromMenu && toLooks() },
                         onClick = { moreOpen = true },
                     )
                 }
@@ -1549,6 +1553,38 @@ fun LiveScreen(
                 tv.own.owntv.ui.stage.StageKeyHints(
                     liveHints,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = margin, bottom = 40.mpx),
+                )
+            }
+
+            // After the channels, so that the screen still opens on them.
+            val headX = fx(48)
+            val canSplit = !separate && previewShown && lockedKey == null
+            LookHead(
+                // The squeezed list leaves the switch where it was.
+                at = listX + listWidth + listSqueeze + gapStage - headX,
+                // Level with the clock on the right, clear of the search field below.
+                modifier = Modifier.padding(start = headX, top = 28.mpx).fillMaxWidth(),
+                looks = {
+                    LookTools(
+                        now = channelsLook(
+                            tv.own.owntv.core.settings.SettingsRepository.LiveView.LIST,
+                            programmeBeside && canSplit, tv.own.owntv.ui.theme.ChannelViewPrefs.mode,
+                        ),
+                        looks = ChannelsLook.entries.filter { canSplit || it != ChannelsLook.COLUMNS },
+                        onPick = { look ->
+                            vm.lookAt(look)
+                            if (look != ChannelsLook.GRID && !TouchNav.finger) lookPicked++
+                        },
+                        modifier = Modifier.onFocusChanged { looksFocused[0] = it.hasFocus },
+                        keys = lookKeys,
+                    )
+                },
+            ) {
+                LiveHeader(
+                    category = headerLabel,
+                    count = count,
+                    showChevron = !separate && lockedKey == null,
+                    modifier = Modifier.sduiZone("header"),
                 )
             }
 
