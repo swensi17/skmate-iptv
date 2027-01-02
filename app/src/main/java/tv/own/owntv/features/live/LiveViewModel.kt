@@ -1193,7 +1193,8 @@ class LiveViewModel(
             val copies = found.filter { it.name == name }
             if (hidden) copies.forEach { zapList.remove(it.id) }
             // The same channel of another playlist would take its place.
-            val keys = (copies + channelDao.allCopiesOf(channel)).associate { CustomizeKeys.channel(it) to channel.name }
+            val all = copies + channelDao.allCopiesOf(channel)
+            val keys = all.associate { CustomizeKeys.channel(it) to channel.name }
             customize.setItemsHidden(pid, MediaType.LIVE, keys, hidden)
         }
     }
@@ -1374,8 +1375,20 @@ class LiveViewModel(
         tv.own.owntv.core.epg.EpgLogoStore.folderAt(settings.logoFolder.first()).pick(namesOf(channel), query)
 
     /** List view or Guide view: what Live TV shows, and so what it opens in next time. */
-    val liveView: StateFlow<SettingsRepository.LiveView> = settings.liveView
+    private val lookNow = LookNow(settings.liveView, settings.playerPanelColumns)
+    val liveView: StateFlow<SettingsRepository.LiveView> = lookNow.view
         .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsRepository.LiveView.LIST)
+
+    /** The programme in a column of its own beside the channels. */
+    val programmeBeside: StateFlow<Boolean> = lookNow.columns.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private var lookWrite: kotlinx.coroutines.Job? = null
+
+    init {
+        // Changed in the settings or by a restored copy: that is what the viewer wants now.
+        val stored = combine(settings.liveView, settings.playerPanelColumns) { view, columns -> view to columns }
+        stored.distinctUntilChanged().drop(1).onEach { if (lookWrite?.isActive != true) lookNow.over() }
+            .launchIn(viewModelScope)
+    }
 
     /** The viewer went between the grid and the channels, and the mark under the remote went with the screen. */
     private var isLookNew = false
@@ -1383,15 +1396,24 @@ class LiveViewModel(
     /** Whether the screen now shown has to take the remote; said once. */
     fun takesRemote(): Boolean = isLookNew.also { isLookNew = false }
 
-    /** Back from the grid to the channels as they were. */
+    /** Back from the grid to the channels as they were: for this visit, the grid stays the chosen look. */
     fun leaveGrid() {
         isLookNew = true
-        viewModelScope.launch { settings.setLiveView(SettingsRepository.LiveView.LIST) }
+        lookNow.left()
+    }
+
+    /** Another section: the channels open in the chosen look again. */
+    fun leftChannels() {
+        viewModelScope.launch {
+            lookWrite?.join()
+            lookNow.over()
+        }
     }
 
     internal fun lookAt(look: ChannelsLook) {
         isLookNew = (look == ChannelsLook.GRID) != (liveView.value == SettingsRepository.LiveView.GUIDE)
-        viewModelScope.launch { settings.lookAtChannels(look) }
+        lookNow.picked(look)
+        lookWrite = viewModelScope.launch { settings.lookAtChannels(look) }
     }
 
     /** Live TV layout: the categories as a sheet on Left (Stage), or a column always on screen. */
@@ -2118,7 +2140,8 @@ class LiveViewModel(
         if (channel.sourceId !in current.sourceIds) return false
         if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(current.profileId, channel.categoryId, profileDao, categoryDao)) return false
         val customizations = customize.observe(current.profileId, MediaType.LIVE).first()
-        if (channelDao.withRepeats(customizations, current.sourceIds, listOf(channel)).hidesChannel(channel)) return false
+        val rules = channelDao.withRepeats(customizations, current.sourceIds, listOf(channel))
+        if (rules.hidesChannel(channel)) return false
         val category = channel.categoryId?.let { categoryDao.getById(it) }
         if (category == null || CustomizeKeys.category(category) !in customizations.hiddenCategories) return true
         // Its folder is hidden, but a custom category the user kept it in still shows it (as the lists do).

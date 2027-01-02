@@ -1497,8 +1497,12 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     val liveView: Flow<LiveView> = prefsFlow { prefs ->
         prefs[Keys.LIVE_VIEW]?.let { runCatching { LiveView.valueOf(it) }.getOrNull() } ?: LiveView.LIST
     }
-    suspend fun setLiveView(view: LiveView) {
-        context.dataStore.edit { it[Keys.LIVE_VIEW] = view.name }
+    /** Both at once: closed between two writes, the app would open in neither look. Null [columns] stay as they are. */
+    suspend fun setChannelsLook(view: LiveView, columns: Boolean?) {
+        context.dataStore.edit {
+            it[Keys.LIVE_VIEW] = view.name
+            if (columns != null) it[Keys.PLAYER_PANEL_COLUMNS] = columns
+        }
     }
 
     /** The look of the channels and the player: the app's own, or the light one in the manner of DRM-play. */

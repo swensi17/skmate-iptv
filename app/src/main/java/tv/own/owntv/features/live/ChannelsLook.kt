@@ -39,11 +39,9 @@ internal fun channelsLook(view: SettingsRepository.LiveView, columns: Boolean, m
 }
 
 internal suspend fun SettingsRepository.lookAtChannels(look: ChannelsLook) {
-    if (look != ChannelsLook.GRID) {
-        ChannelViewPrefs.useTiles(look == ChannelsLook.TILES)
-        setPlayerPanelColumns(look == ChannelsLook.COLUMNS)
-    }
-    setLiveView(if (look == ChannelsLook.GRID) SettingsRepository.LiveView.GUIDE else SettingsRepository.LiveView.LIST)
+    if (look == ChannelsLook.GRID) return setChannelsLook(SettingsRepository.LiveView.GUIDE, columns = null)
+    ChannelViewPrefs.useTiles(look == ChannelsLook.TILES)
+    setChannelsLook(SettingsRepository.LiveView.LIST, columns = look == ChannelsLook.COLUMNS)
 }
 
 /** The switch over the channels and over the grid. */

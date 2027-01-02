@@ -326,7 +326,7 @@ fun LiveScreen(
     // after a channel is kept (null = nothing to say).
     val liveSettings = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     // The setting the player's panel already had: off brings back the programme on ▶, here as there.
-    val programmeBeside by liveSettings.playerPanelColumns.collectAsStateWithLifecycle(initialValue = false)
+    val programmeBeside by vm.programmeBeside.collectAsStateWithLifecycle()
     val multiviewEnabled by liveSettings.multiviewEnabled.collectAsStateWithLifecycle(false)
     val multiviewTiles by liveSettings.multiviewTiles.collectAsStateWithLifecycle(
         tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES,
@@ -388,7 +388,9 @@ fun LiveScreen(
     // still has focus, and the newest press cancels the step still in flight.
     var stepTarget by remember { mutableStateOf<Int?>(null) }
     var stepJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val stepsMade = remember { intArrayOf(0) }
     fun stepTo(i: Int) {
+        stepsMade[0]++
         stepTarget = i
         stepJob?.cancel()
         stepJob = scope.launch {
@@ -629,7 +631,13 @@ fun LiveScreen(
         if (selectedKey != r.key) return@LaunchedEffect
         if (rememberLive) perCategoryChannelIds[selectedKey] = r.id
         var found = false
+        val stepsBefore = stepsMade[0]
         for (attempt in 0 until 50) {
+            // The viewer already goes on from here: the cursor is theirs.
+            if (stepsMade[0] != stepsBefore) {
+                found = true
+                break
+            }
             if (channels.itemCount > 0) {
                 val idx = channels.itemSnapshotList.indexOfFirst { it?.id == r.id }
                 if (idx >= 0) {
@@ -703,6 +711,17 @@ fun LiveScreen(
             }
         }
         return true
+    }
+    // A look picked: the cursor goes on to the channel it was on, as soon as the new look has its row.
+    var lookPicked by remember { mutableStateOf(0) }
+    val toolsFocused = remember { booleanArrayOf(false) }
+    LaunchedEffect(lookPicked) {
+        if (lookPicked == 0) return@LaunchedEffect
+        repeat(LOOK_TRIES) {
+            withFrameNanos { }
+            if (!toolsFocused[0]) return@LaunchedEffect
+            focusCurrentRow()
+        }
     }
     // ▲ over the categories goes to the buttons over the channels, where the pane would put the cursor on a channel.
     val toTools = remember { booleanArrayOf(false) }
@@ -1179,7 +1198,10 @@ fun LiveScreen(
                         .graphicsLayer { alpha = if (threeColumnsNow && inGuide) 0f else 1f }
                         .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.fillMaxWidth().padding(end = 4.mpx) else Modifier)
                         // Up to the tools: a row focus only passed over does not take the preview.
-                        .onFocusChanged { if (it.hasFocus) pendingPreview.value = null }
+                        .onFocusChanged {
+                            toolsFocused[0] = it.hasFocus
+                            if (it.hasFocus) pendingPreview.value = null
+                        }
                         // The top of a looping list: ▲ goes on to its last channel.
                         .onKeyEvent { e -> e.isUpPress && !searchEditing && lockedKey == null && closeCircle(e) }
                         .focusGroup(),
@@ -1224,7 +1246,10 @@ fun LiveScreen(
                             programmeBeside && canSplit, tv.own.owntv.ui.theme.ChannelViewPrefs.mode,
                         ),
                         looks = ChannelsLook.entries.filter { canSplit || it != ChannelsLook.COLUMNS },
-                        onPick = vm::lookAt,
+                        onPick = { look ->
+                            vm.lookAt(look)
+                            if (look != ChannelsLook.GRID && !TouchNav.finger) lookPicked++
+                        },
                     )
                     LiveMoreTool(
                         boxed = tv.own.owntv.features.shell.TvBoxNav,
@@ -2394,6 +2419,9 @@ private const val RETURN_PREVIEW_MS = 350L
 
 /** How long a step waits for the row it goes to. */
 private const val STEP_LOAD_WAIT_MS = 3_000L
+
+/** Frames a new look is given to lay out the row the cursor goes to. */
+private const val LOOK_TRIES = 90
 
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619

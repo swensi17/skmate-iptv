@@ -1188,6 +1188,7 @@ fun OwnTVShell(
             // A row of the guide is only looked at: it is not the channel to come back to.
             if (from == MainSection.EPG) liveVm.stopPreview() else liveVm.leaveList()
         }
+        if (selectedSection != MainSection.LIVE_TV && !settingsOverLive) liveVm.leftChannels()
         if (selectedSection != MainSection.HOME || playerMode != PlayerMode.NONE) homeVm.stopPreview()
     }
     // Under Settings the channel may have to stop, and starts again by itself when the channels are back on top.

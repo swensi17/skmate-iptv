@@ -562,9 +562,9 @@ class EpgViewModel(
     }
 
     /** Live channels this profile has favourited — so the Guide can show/toggle a channel's star. */
-    val favoriteChannelIds: StateFlow<Set<Long>> = tv.own.owntv.core.repository.activeProfileSources(settings, sourceDao)
-        .flatMapLatest { channelDao.observeStarred(it.profileId, it.liveSourceIds) }
-        .map { it.toSet() }
+    val favoriteChannelIds: StateFlow<Set<Long>> = tv.own.owntv.core.repository
+        .activeProfileSources(settings, sourceDao)
+        .flatMapLatest { c -> channelDao.observeStarred(c.profileId, c.liveSourceIds).map { it.toSet() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     /** Add/remove a channel from Favourites directly from the Guide (channel long-press / detail). */
