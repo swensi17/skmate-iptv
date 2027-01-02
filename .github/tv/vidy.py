@@ -65,6 +65,19 @@ def one_pair(v,a,b):
     key(4,wait=3); say('after Back',focused()[:90]); away_and_back(); is_(v,a,b,'Back, menu and back',b)
     begin(); time.sleep(14); is_(v,a,b,'started anew',b)
     sh('input keyevent 223'); time.sleep(6); sh('input keyevent 224'); time.sleep(5); is_(v,a,b,'after sleep',b)
+def told(v,prior,what):
+    d=dump(); m=[(label(n).strip('|'),n.get('selected'),n.get('checked'),box(n)) for n in (d.iter('node') if d is not None else []) if re.match('(Плитки|Список|Колонки|Сетка)([|]|$)',label(n).strip('|'))]
+    f=file_look(); rec(v,'back',prior,what,json.dumps({'file':f,'cursor':focused()[:50]},ensure_ascii=False)); say('marks',m); snap(f'{v}-{prior}-{what}'); return f
+def back(v):
+    # The hours picked, Back to the channels, the app closed and opened: the hours have to be there again. Then the look shown is pressed.
+    say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('speed-profile')
+    for prior in ('Список','Плитки','Колонки'):
+        seed(prior); begin(); time.sleep(14); key(20,wait=1)
+        if not reach('Сетка'): continue
+        key(23,wait=8); told(v,prior,'1-hours'); key(20,20,wait=.8); key(4,wait=5); told(v,prior,'2-after-back'); begin(); time.sleep(15); f=told(v,prior,'3-opened-again'); f=='Сетка' or BAD.append((v,prior,'the hours are forgotten',f))
+        key(20,wait=.8); key(4,wait=5)
+        if not reach(prior): continue
+        key(23,wait=4); told(v,prior,'4-shown-one-pressed'); begin(); time.sleep(15); f=told(v,prior,'5-opened-again'); f==prior or BAD.append((v,prior,'the one pressed is forgotten',f))
 def old(v):
     # The settings of an earlier version, every mix of them: what opens, and whether another look then holds.
     say(v,adb('install','-r','-d',f'a/{v}.apk')); dex('speed-profile')
@@ -103,5 +116,5 @@ if __name__=='__main__':
     still(False); setup(NAMES[0]); snap('begin')
     for r in range(int(os.environ.get('TURNS','1'))):
         for v in NAMES:
-            part(lambda:{'keep':lambda:keep(v),'old':lambda:old(v),'time':lambda:timed(v,r)}[PART]()); crash(v)
+            part(lambda:{'keep':lambda:keep(v),'old':lambda:old(v),'back':lambda:back(v),'time':lambda:timed(v,r)}[PART]()); crash(v)
     say('FAILED',len(BAD),BAD)
