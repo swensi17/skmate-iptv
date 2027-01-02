@@ -2154,7 +2154,9 @@
     <string name="versions_install">4. Ескісін орнату</string>
     <string name="versions_install_desc">Download қалтасындағы <xliff:g id="file">%1$s</xliff:g> файлын файл менеджерімен ашыңыз. Ол болмаса, файлды басқа құрылғыда жүктеңіз: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Бәрін орнына қайтару</string>
-    <string name="versions_restore_desc">Бірінші экранда сақтық көшірмені таңдап, Download қалтасындағы <xliff:g id="file">%1$s</xliff:g> файлын көрсетіңіз. Сұраса, файлдарға рұқсат беріңіз. Ол нұсқада әлі жоқ баптаулар өткізіледі.</string>
+    <string name="versions_restore_desc">Бірінші экранда сақтық көшірмені таңдап, Download қалтасындағы <xliff:g id="file">%1$s</xliff:g> файлын көрсетіңіз. Ол нұсқада әлі жоқ баптаулар өткізіледі.</string>
+    <string name="versions_restore_access">Файл көрінбесе, <xliff:g id="button">%1$s</xliff:g> түймесін басып, файлдарға рұқсат беріңіз.</string>
+    <string name="files_no_access_backup">Android қайта орнатуға дейін сақталған көшірмені жасырады. Түймені басып, файлдарға рұқсат беріңіз.</string>
     <string name="versions_restore_phone_desc">Бірінші экранда <xliff:g id="path">%1$s</xliff:g> түймесін басып, Download қалтасындағы <xliff:g id="file">%2$s</xliff:g> файлын көрсетіңіз.</string>
     <string name="versions_restore_phone_back">Бөлімдер көрінбесе, бір рет артқа қайтыңыз. Содан кейін бұрынғы құрылғы түрін қайтарыңыз.</string>
     <string name="versions_no_phone_screens">Бұл нұсқада телефонға арналған экрандар әлі жоқ. Ол теледидардағыдай көрінеді.</string>

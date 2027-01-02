@@ -1743,7 +1743,9 @@
     <string name="versions_install">4. Instalar la anterior</string>
     <string name="versions_install_desc">Abre <xliff:g id="file">%1$s</xliff:g> en la carpeta Download con un gestor de archivos. Si no tienes, descárgalo en otro dispositivo: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Recuperarlo todo</string>
-    <string name="versions_restore_desc">En la primera pantalla elige una copia y después <xliff:g id="file">%1$s</xliff:g> en la carpeta Download. Permite el acceso a los archivos si lo pide. Los ajustes más nuevos se omiten.</string>
+    <string name="versions_restore_desc">En la primera pantalla elige una copia y después <xliff:g id="file">%1$s</xliff:g> en la carpeta Download. Los ajustes más nuevos se omiten.</string>
+    <string name="versions_restore_access">Si no ves el archivo, pulsa <xliff:g id="button">%1$s</xliff:g> y permite el acceso a los archivos.</string>
+    <string name="files_no_access_backup">Android oculta la copia guardada antes de reinstalar. Pulsa el botón y permite el acceso a los archivos.</string>
     <string name="versions_restore_phone_desc">En la primera pantalla toca <xliff:g id="path">%1$s</xliff:g> y elige <xliff:g id="file">%2$s</xliff:g> en la carpeta Download.</string>
     <string name="versions_restore_phone_back">Si no ves las secciones, vuelve atrás una vez. Después vuelve a poner el tipo de dispositivo anterior.</string>
     <string name="versions_no_phone_screens">Esta versión aún no tiene pantallas para el teléfono. Se ve como en la tele.</string>

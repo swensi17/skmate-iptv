@@ -1848,7 +1848,9 @@
     <string name="versions_install">4. A régebbi telepítése</string>
     <string name="versions_install_desc">Nyisd meg fájlkezelővel a Download mappában: <xliff:g id="file">%1$s</xliff:g>. Ha nincs, töltsd le egy másik eszközön: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Minden visszaállítása</string>
-    <string name="versions_restore_desc">Az első képernyőn válaszd a mentést, majd a Download mappában ezt: <xliff:g id="file">%1$s</xliff:g>. Engedélyezd a fájlok elérését, ha kéri. Az újabb beállítások kimaradnak.</string>
+    <string name="versions_restore_desc">Az első képernyőn válaszd a mentést, majd a Download mappában ezt: <xliff:g id="file">%1$s</xliff:g>. Az újabb beállítások kimaradnak.</string>
+    <string name="versions_restore_access">Ha a fájl nem látszik, nyomd meg ezt: <xliff:g id="button">%1$s</xliff:g>, és engedélyezd a fájlok elérését.</string>
+    <string name="files_no_access_backup">Az Android elrejti az újratelepítés előtt mentett másolatot. Nyomd meg a gombot, és engedélyezd a fájlok elérését.</string>
     <string name="versions_restore_phone_desc">Az első képernyőn koppints ide: <xliff:g id="path">%1$s</xliff:g>, majd válaszd ki a Download mappában ezt: <xliff:g id="file">%2$s</xliff:g>.</string>
     <string name="versions_restore_phone_back">Ha nem látszanak a szakaszok, lépj vissza egyszer. Utána állítsd vissza a korábbi eszköztípust.</string>
     <string name="versions_no_phone_screens">Ebben a verzióban még nincsenek telefonos képernyők. Úgy néz ki, mint a tévén.</string>

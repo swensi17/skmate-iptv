@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.R
 import tv.own.owntv.core.update.ReleaseAbi
 
 class RestoreWayTest {
@@ -23,6 +24,13 @@ class RestoreWayTest {
         assertTrue(restoreWay("2.9.20").hasPhoneScreens)
         assertTrue(restoreWay("2.10.0").hasPhoneScreens)
         assertFalse(restoreWay("2.9.19").hasPhoneScreens)
+    }
+
+    @Test
+    fun `the button that shows the backup is named as in that version`() {
+        val buttons = listOf("2.9.35", "2.8.1", "2.7.8", "2.5.3", "2.5.2").map(::accessButton)
+        val old = R.string.storage_allow_files
+        assertEquals(listOf(R.string.files_grant, R.string.files_grant, old, old, null), buttons)
     }
 
     @Test

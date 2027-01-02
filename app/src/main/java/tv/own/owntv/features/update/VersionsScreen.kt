@@ -218,10 +218,17 @@ private fun StepsByHand(plan: GoBackPlan, release: AppRelease, page: String) {
     )
     StageSettingRow(
         OwnTVIcon.REFRESH, stringResource(R.string.versions_restore),
-        stringResource(R.string.versions_restore_desc, fileOf(plan.backup) ?: VersionsViewModel.BACKUP_NAME),
+        withAccess(stringResource(R.string.versions_restore_desc, fileOf(plan.backup) ?: VersionsViewModel.BACKUP_NAME), release.version),
         null,
         onClick = {},
     )
+}
+
+/** The step, and what to press when that version's own list of files does not show the backup. */
+@Composable
+internal fun withAccess(line: String, version: String): String {
+    val button = accessButton(version) ?: return line
+    return "$line ${stringResource(R.string.versions_restore_access, stringResource(button))}"
 }
 
 /** Runs what needs the Download folder; Android 9 and older ask the viewer for the storage first. */

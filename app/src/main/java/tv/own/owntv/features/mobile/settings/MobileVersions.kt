@@ -56,6 +56,7 @@ import tv.own.owntv.features.update.fileOf
 import tv.own.owntv.features.update.rememberStoragePermission
 import tv.own.owntv.features.update.restoreWay
 import tv.own.owntv.features.update.runsOnPhone
+import tv.own.owntv.features.update.withAccess
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
@@ -162,9 +163,14 @@ private fun restoreLine(plan: GoBackPlan, release: AppRelease): String {
         RestoreWay.FIRST_SCREEN -> listOf(R.string.setup_restore_a_backup)
         RestoreWay.TV_LOOK -> listOf(R.string.common_nav_settings, R.string.settings_device_mode, R.string.settings_device_tv, R.string.settings_short_backup)
         RestoreWay.ADD_PLAYLIST -> listOf(R.string.setup_add_playlist, R.string.setup_import)
-        RestoreWay.TV_STEPS -> return stringResource(R.string.versions_restore_desc, file)
+        RestoreWay.TV_STEPS -> return withAccess(stringResource(R.string.versions_restore_desc, file), release.version)
     }
     val buttons = path.map { stringResource(it) }.joinToString(" › ")
     val line = stringResource(R.string.versions_restore_phone_desc, buttons, file)
-    return if (restoreWay(release.version) == RestoreWay.TV_LOOK) "$line ${stringResource(R.string.versions_restore_phone_back)}" else line
+    return when (restoreWay(release.version)) {
+        // The system's own window gives the file there, with no access to ask for.
+        RestoreWay.FIRST_SCREEN -> line
+        RestoreWay.TV_LOOK -> "${withAccess(line, release.version)} ${stringResource(R.string.versions_restore_phone_back)}"
+        else -> withAccess(line, release.version)
+    }
 }

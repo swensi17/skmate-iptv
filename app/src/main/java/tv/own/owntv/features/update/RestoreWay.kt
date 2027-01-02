@@ -1,5 +1,7 @@
 package tv.own.owntv.features.update
 
+import androidx.annotation.StringRes
+import tv.own.owntv.R
 import tv.own.owntv.core.update.ReleaseAbi
 import tv.own.owntv.core.update.ReleaseList
 
@@ -30,6 +32,17 @@ internal fun restoreWay(version: String): RestoreWay {
         since("2.7.8") -> RestoreWay.ADD_PLAYLIST
         else -> RestoreWay.TV_STEPS
     }
+}
+
+/**
+ * The button of that version's own list of files that lets it see a backup saved before the reinstall: to the
+ * system the file is no longer its own. Before 2.5.3 there was none.
+ */
+@StringRes
+internal fun accessButton(version: String): Int? = when {
+    ReleaseList.compare(version, "2.8.1") >= 0 -> R.string.files_grant
+    ReleaseList.compare(version, "2.5.3") >= 0 -> R.string.storage_allow_files
+    else -> null
 }
 
 /** Before 2.4.3 there was only the 32-bit arm file, and a phone without 32-bit support cannot take it. */

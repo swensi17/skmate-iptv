@@ -2004,7 +2004,9 @@
     <string name="versions_install">4. تثبيت الإصدار الأقدم</string>
     <string name="versions_install_desc">افتح <xliff:g id="file">%1$s</xliff:g> في مجلد Download بمدير ملفات. إن لم يوجد فنزّله على جهاز آخر: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. استعادة كل شيء</string>
-    <string name="versions_restore_desc">في الشاشة الأولى اختر نسخة احتياطية ثم <xliff:g id="file">%1$s</xliff:g> في مجلد Download. اسمح بالوصول إلى الملفات إن طُلب ذلك. الإعدادات الأحدث يتم تخطيها.</string>
+    <string name="versions_restore_desc">في الشاشة الأولى اختر نسخة احتياطية ثم <xliff:g id="file">%1$s</xliff:g> في مجلد Download. الإعدادات الأحدث يتم تخطيها.</string>
+    <string name="versions_restore_access">إذا لم يظهر الملف، فاضغط <xliff:g id="button">%1$s</xliff:g> واسمح بالوصول إلى الملفات.</string>
+    <string name="files_no_access_backup">يخفي Android النسخة المحفوظة قبل إعادة التثبيت. اضغط الزر واسمح بالوصول إلى الملفات.</string>
     <string name="versions_restore_phone_desc">في الشاشة الأولى اضغط <xliff:g id="path">%1$s</xliff:g> ثم اختر <xliff:g id="file">%2$s</xliff:g> في مجلد Download.</string>
     <string name="versions_restore_phone_back">إذا لم تظهر الأقسام، فارجع خطوة واحدة. بعد ذلك أعد نوع الجهاز السابق.</string>
     <string name="versions_no_phone_screens">لا توجد في هذا الإصدار شاشات للهاتف بعد. يظهر كما على التلفاز.</string>

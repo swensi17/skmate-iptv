@@ -152,7 +152,7 @@ private fun FileExplorerPage(
                 // The list takes focus when it has something in it; the grant button only on the list of
                 // places opened afresh, or in a folder that shows nothing without access.
                 val buttonFirst = if (dir == null) cameFrom == null else listEmpty
-                if (noAccess) NoAccess(focusFirst = buttonFirst)
+                if (noAccess) NoAccess(focusFirst = buttonFirst, backup = "own" in fileExtensions.orEmpty())
                 if (noAccess && mark == OwnTVIcon.PLAYLIST) systemPicker(fileExtensions.orEmpty(), onPick)
                 if (dir == null) {
                     PlaceList(places, focusFirst = !noAccess || !buttonFirst, cameFrom = cameFrom, onOpen = open)
@@ -244,7 +244,7 @@ private fun Crumbs(crumbs: List<Pair<String, File?>>, onOpen: (File?) -> Unit) {
 }
 
 @Composable
-private fun NoAccess(focusFirst: Boolean) {
+private fun NoAccess(focusFirst: Boolean, backup: Boolean) {
     val context = LocalContext.current
     val focus = remember { FocusRequester() }
     LaunchedEffect(focusFirst) { if (focusFirst) { delay(FOCUS_DELAY_MS); runCatching { focus.requestFocus() } } }
@@ -258,7 +258,7 @@ private fun NoAccess(focusFirst: Boolean) {
         OwnTVIcon(OwnTVIcon.WARNING, StageColors.Muted, Modifier.size(32.mpx))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.files_no_access), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.files_no_access_line), style = stageText(16, 500), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(if (backup) R.string.files_no_access_backup else R.string.files_no_access_line), style = stageText(16, 500), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         StageButton(
             stringResource(R.string.files_grant),

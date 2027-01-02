@@ -1810,7 +1810,9 @@
     <string name="versions_install">4. 古いバージョンをインストール</string>
     <string name="versions_install_desc">ファイルマネージャーでDownloadフォルダの<xliff:g id="file">%1$s</xliff:g>を開きます。ない場合は別の端末で入手: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. すべてを元に戻す</string>
-    <string name="versions_restore_desc">最初の画面でバックアップを選び、Downloadフォルダの<xliff:g id="file">%1$s</xliff:g>を指定します。求められたらファイルへのアクセスを許可してください。新しい設定項目は省かれます。</string>
+    <string name="versions_restore_desc">最初の画面でバックアップを選び、Downloadフォルダの<xliff:g id="file">%1$s</xliff:g>を指定します。新しい設定項目は省かれます。</string>
+    <string name="versions_restore_access">ファイルが見えないときは、<xliff:g id="button">%1$s</xliff:g> を押してファイルへのアクセスを許可してください。</string>
+    <string name="files_no_access_backup">再インストール前に保存したバックアップはAndroidが隠します。ボタンを押してファイルへのアクセスを許可してください。</string>
     <string name="versions_restore_phone_desc">最初の画面で <xliff:g id="path">%1$s</xliff:g> をタップし、Downloadフォルダの <xliff:g id="file">%2$s</xliff:g> を選びます。</string>
     <string name="versions_restore_phone_back">項目の一覧が見えないときは、一度戻ってください。その後、デバイスの種類を元に戻してください。</string>
     <string name="versions_no_phone_screens">このバージョンにはスマートフォン用の画面がまだありません。テレビと同じ表示になります。</string>

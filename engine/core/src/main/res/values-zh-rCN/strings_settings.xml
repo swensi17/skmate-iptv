@@ -1810,7 +1810,9 @@
     <string name="versions_install">4. 安装旧版本</string>
     <string name="versions_install_desc">用文件管理器打开 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如果没有，请在其他设备上下载：<xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. 恢复一切</string>
-    <string name="versions_restore_desc">在第一个界面选择备份，然后选 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，请允许访问文件。旧版本没有的设置会被跳过。</string>
+    <string name="versions_restore_desc">在第一个界面选择备份，然后选 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。旧版本没有的设置会被跳过。</string>
+    <string name="versions_restore_access">如果看不到文件，请按 <xliff:g id="button">%1$s</xliff:g> 并允许访问文件。</string>
+    <string name="files_no_access_backup">Android 会隐藏重新安装前保存的备份。请按按钮并允许访问文件。</string>
     <string name="versions_restore_phone_desc">在第一个界面点按 <xliff:g id="path">%1$s</xliff:g>，然后选 Download 文件夹中的 <xliff:g id="file">%2$s</xliff:g>。</string>
     <string name="versions_restore_phone_back">如果看不到分区，请返回一次。之后请改回原来的设备类型。</string>
     <string name="versions_no_phone_screens">此版本还没有手机界面，显示效果与电视相同。</string>

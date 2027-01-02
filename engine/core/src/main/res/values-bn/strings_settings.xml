@@ -1848,7 +1848,9 @@
     <string name="versions_install">4. পুরোনোটি ইনস্টল করুন</string>
     <string name="versions_install_desc">Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g> ফাইল ম্যানেজার দিয়ে খুলুন। না থাকলে অন্য ডিভাইসে নামান: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. সব ফিরিয়ে আনুন</string>
-    <string name="versions_restore_desc">প্রথম স্ক্রিনে ব্যাকআপ বাছুন, তারপর Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g>। চাইলে ফাইলের অনুমতি দিন। নতুনতর সেটিং বাদ যায়।</string>
+    <string name="versions_restore_desc">প্রথম স্ক্রিনে ব্যাকআপ বাছুন, তারপর Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g>। নতুনতর সেটিং বাদ যায়।</string>
+    <string name="versions_restore_access">ফাইলটি না দেখা গেলে <xliff:g id="button">%1$s</xliff:g> চাপুন এবং ফাইলের অনুমতি দিন।</string>
+    <string name="files_no_access_backup">পুনরায় ইনস্টলের আগে রাখা ব্যাকআপ Android লুকিয়ে রাখে। বোতামটি চেপে ফাইলের অনুমতি দিন।</string>
     <string name="versions_restore_phone_desc">প্রথম স্ক্রিনে <xliff:g id="path">%1$s</xliff:g> চাপুন এবং Download ফোল্ডারে <xliff:g id="file">%2$s</xliff:g> বাছুন।</string>
     <string name="versions_restore_phone_back">বিভাগগুলো না দেখা গেলে একবার পিছনে যান। তারপর আগের ডিভাইসের ধরন ফিরিয়ে দিন।</string>
     <string name="versions_no_phone_screens">এই সংস্করণে ফোনের স্ক্রিন এখনও নেই। এটি টিভির মতো দেখায়।</string>

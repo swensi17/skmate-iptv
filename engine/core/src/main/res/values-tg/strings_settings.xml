@@ -2154,7 +2154,9 @@
     <string name="versions_install">4. Насби версияи кӯҳна</string>
     <string name="versions_install_desc"><xliff:g id="file">%1$s</xliff:g>-ро дар ҷузвдони Download бо файл-менеҷер кушоед. Агар он набошад, файлро дар дастгоҳи дигар боргирӣ кунед: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. Ҳамаро ба ҷойаш баргардондан</string>
-    <string name="versions_restore_desc">Дар экрани аввал нусхаи эҳтиётиро интихоб карда, <xliff:g id="file">%1$s</xliff:g>-ро дар ҷузвдони Download нишон диҳед. Агар пурсад, дастрасиро ба файлҳо иҷозат диҳед. Танзимҳое, ки дар он версия ҳанӯз нестанд, гузаронда мешаванд.</string>
+    <string name="versions_restore_desc">Дар экрани аввал нусхаи эҳтиётиро интихоб карда, <xliff:g id="file">%1$s</xliff:g>-ро дар ҷузвдони Download нишон диҳед. Танзимҳое, ки дар он версия ҳанӯз нестанд, гузаронда мешаванд.</string>
+    <string name="versions_restore_access">Агар файл намоён набошад, <xliff:g id="button">%1$s</xliff:g>-ро пахш карда, дастрасиро ба файлҳо иҷозат диҳед.</string>
+    <string name="files_no_access_backup">Android нусхаи пеш аз насби дубора нигоҳдошташударо пинҳон мекунад. Тугмаро пахш карда, дастрасиро ба файлҳо иҷозат диҳед.</string>
     <string name="versions_restore_phone_desc">Дар экрани аввал <xliff:g id="path">%1$s</xliff:g>-ро пахш карда, <xliff:g id="file">%2$s</xliff:g>-ро дар ҷузвдони Download нишон диҳед.</string>
     <string name="versions_restore_phone_back">Агар бахшҳо намоён набошанд, як бор ба қафо гардед. Баъд навъи пештараи дастгоҳро баргардонед.</string>
     <string name="versions_no_phone_screens">Дар ин версия экранҳо барои телефон ҳанӯз нестанд. Он мисли телевизор менамояд.</string>

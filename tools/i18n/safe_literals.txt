@@ -844,7 +844,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileUpdateSheet.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileUpdateSheet.kt	MaxLineLength
-1	technical	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileVersions.kt	$line ${stringResource(R.string.versions_restore_phone_back)}
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileVersions.kt	${withAccess(line, release.version)} ${stringResource(R.string.versions_restore_phone_back)}
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileVersions.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileVersions.kt	MaxLineLength
 1	file-path	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileVersions.kt	v${release.version}.apk
@@ -2296,7 +2296,9 @@
 1	mime	app/src/main/java/tv/own/owntv/features/update/DownloadsBackup.kt	application/octet-stream
 1	file-path	app/src/main/java/tv/own/owntv/features/update/DownloadsBackup.kt	go-back
 1	protocol	app/src/main/java/tv/own/owntv/features/update/RestoreWay.kt	2.4.3
+1	protocol	app/src/main/java/tv/own/owntv/features/update/RestoreWay.kt	2.5.3
 1	protocol	app/src/main/java/tv/own/owntv/features/update/RestoreWay.kt	2.7.8
+1	protocol	app/src/main/java/tv/own/owntv/features/update/RestoreWay.kt	2.8.1
 1	protocol	app/src/main/java/tv/own/owntv/features/update/RestoreWay.kt	2.9.20
 1	protocol	app/src/main/java/tv/own/owntv/features/update/RestoreWay.kt	2.9.35
 6	compiler	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	FunctionNaming
@@ -2306,6 +2308,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/update/UpdateNotes.kt	•
 1	compiler	app/src/main/java/tv/own/owntv/features/update/UpdateStatusToast.kt	FunctionNaming
 2	empty	app/src/main/java/tv/own/owntv/features/update/VersionsScreen.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/update/VersionsScreen.kt	$line ${stringResource(R.string.versions_restore_access, stringResource(button))}
 2	file-path	app/src/main/java/tv/own/owntv/features/update/VersionsScreen.kt	${VersionsViewModel.DOWNLOAD_FOLDER}/${step.file}
 5	technical	app/src/main/java/tv/own/owntv/features/update/VersionsScreen.kt	FunctionNaming
 1	file-path	app/src/main/java/tv/own/owntv/features/update/VersionsScreen.kt	v${release.version}.apk
@@ -2393,6 +2396,7 @@
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	.$it
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	/
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	m3u
+1	file-path	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	own
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	·
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	›
 1	compiler	app/src/main/java/tv/own/owntv/ui/components/FilmWait.kt	FunctionNaming

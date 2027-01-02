@@ -1848,7 +1848,9 @@
     <string name="versions_install">4. पुराना इंस्टॉल करें</string>
     <string name="versions_install_desc">Download फ़ोल्डर में <xliff:g id="file">%1$s</xliff:g> को फ़ाइल मैनेजर से खोलें। न हो तो दूसरे डिवाइस पर डाउनलोड करें: <xliff:g id="address">%2$s</xliff:g></string>
     <string name="versions_restore">5. सब कुछ वापस लाएँ</string>
-    <string name="versions_restore_desc">पहली स्क्रीन पर बैकअप चुनें और फिर Download फ़ोल्डर में <xliff:g id="file">%1$s</xliff:g>। पूछने पर फ़ाइलों की अनुमति दें। नई सेटिंग छोड़ दी जाती हैं।</string>
+    <string name="versions_restore_desc">पहली स्क्रीन पर बैकअप चुनें और फिर Download फ़ोल्डर में <xliff:g id="file">%1$s</xliff:g>। नई सेटिंग छोड़ दी जाती हैं।</string>
+    <string name="versions_restore_access">फ़ाइल न दिखे, तो <xliff:g id="button">%1$s</xliff:g> दबाएँ और फ़ाइलों की अनुमति दें।</string>
+    <string name="files_no_access_backup">दोबारा इंस्टॉल करने से पहले सहेजा गया बैकअप Android छिपा देता है। बटन दबाएँ और फ़ाइलों की अनुमति दें।</string>
     <string name="versions_restore_phone_desc">पहली स्क्रीन पर <xliff:g id="path">%1$s</xliff:g> दबाएँ और Download फ़ोल्डर में <xliff:g id="file">%2$s</xliff:g> चुनें।</string>
     <string name="versions_restore_phone_back">अगर सेक्शन न दिखें, तो एक बार वापस जाएँ। फिर डिवाइस का पिछला प्रकार वापस चुनें।</string>
     <string name="versions_no_phone_screens">इस संस्करण में फ़ोन की स्क्रीन अभी नहीं हैं। यह टीवी जैसा दिखता है।</string>
